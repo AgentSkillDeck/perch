@@ -34,6 +34,8 @@ import { defaultPetName } from '../../shared/species/index.js';
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
+import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
+import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
 const api = window.perchSettings;
 
@@ -211,7 +213,7 @@ const previewCtx = previewCanvas.getContext('2d')!;
 const preview3dCanvas = $<HTMLCanvasElement>('preview3d');
 let previewImg: HTMLImageElement | null = null;
 let previewPack: PackInfo | null = null;
-let previewColor: string | undefined;
+let previewColor: PetColorChoice | undefined;
 let previewFrame = 0;
 let previewTimer: number | null = null;
 
@@ -254,7 +256,7 @@ function start3d(): void {
   if (pet3dTimer === null) tick3d();
 }
 
-function load3d(pack: PackInfo, color: string | undefined): void {
+function load3d(pack: PackInfo, color: PetColorChoice | undefined): void {
   if (!pet3d) {
     try {
       pet3d = new Pet3D(preview3dCanvas, 'high');
@@ -272,9 +274,9 @@ function load3d(pack: PackInfo, color: string | undefined): void {
   });
 }
 
-function loadPreview(pack: PackInfo, color: string | undefined): void {
+function loadPreview(pack: PackInfo, color: PetColorChoice | undefined): void {
   const samePack = previewPack?.manifest.id === pack.manifest.id;
-  if (samePack && color === previewColor) return;
+  if (samePack && JSON.stringify(color) === JSON.stringify(previewColor)) return;
   const prevPack = previewPack;
   previewPack = pack;
   previewColor = color;
@@ -337,44 +339,112 @@ function resumePreview(): void {
 document.addEventListener('visibilitychange', resumePreview);
 window.addEventListener('resize', () => pet3d?.setSize(previewSize(), previewSize()));
 
-/** Round colour chips under the preview (from the loaded rig, else the shared table). */
+/** Round colour chips under the preview (from the loaded rig, else the shared table), saved custom swatches, "+". */
 function renderColors(): void {
   const root = $('colors');
   const s = snap?.settings;
   const pack = previewPack;
   const colorRow = $('colorName').closest('.row') as HTMLElement;
+  const customBox = $('customColor');
   if (!s || !pack || pack.manifest.type === 'sprite') {
     root.replaceChildren();
     root.hidden = true;
     colorRow.hidden = true;
+    customBox.hidden = true;
     return;
   }
   const fromRig = pet3d?.colors() ?? [];
   const presets = fromRig.length > 1 ? fromRig : (PET_COLORS[speciesOf(pack)] ?? []);
-  if (presets.length <= 1) {
-    root.replaceChildren();
-    root.hidden = true;
-    colorRow.hidden = true;
-    return;
-  }
   root.hidden = false;
   colorRow.hidden = false;
-  const current = s.petColors[pack.manifest.id] ?? presets[0].id;
-  $('colorName').textContent = presets.find((c) => c.id === current)?.name ?? current;
-  root.replaceChildren(
-    ...presets.map((c) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.role = 'radio';
-      b.title = c.name;
-      b.setAttribute('aria-label', c.name);
-      b.setAttribute('aria-checked', String(c.id === current));
-      b.style.background = chipColor(speciesOf(pack), c.id, c.name);
-      b.addEventListener('click', () => set({ petColors: { ...s.petColors, [pack.manifest.id]: c.id } }));
-      return b;
-    }),
-  );
+  const id = pack.manifest.id;
+  const choice = s.petColors[id];
+  const custom = isCustomChoice(choice) ? choice.custom : null;
+  const current = typeof choice === 'string' ? choice : choice === undefined ? presets[0]?.id : undefined;
+  $('colorName').textContent = custom ? customLabel(custom) : (presets.find((c) => c.id === current)?.name ?? current ?? '');
+  const chip = (bg: string, name: string, checked: boolean, onClick: () => void) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.role = 'radio';
+    b.title = name;
+    b.setAttribute('aria-label', name);
+    b.setAttribute('aria-checked', String(checked));
+    b.style.background = bg;
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  const same = (a: CustomColor, b: CustomColor | null) => !!b && a.body === b.body && a.belly === b.belly && a.markings === b.markings && a.eyes === b.eyes;
+  const saved = s.savedColors[id] ?? [];
+  const chips: HTMLElement[] = presets.map((c) => chip(chipColor(speciesOf(pack), c.id, c.name), c.name, c.id === current, () => set({ petColors: { ...s.petColors, [id]: c.id } })));
+  saved.forEach((c, i) => {
+    const b = chip(c.body, `Saved · ${c.body}`, same(c, custom), () => set({ petColors: { ...s.petColors, [id]: { custom: c } } }));
+    b.classList.add('saved-dot');
+    const x = document.createElement('span');
+    x.className = 'x';
+    x.textContent = '✕';
+    x.setAttribute('role', 'button');
+    x.setAttribute('aria-label', 'Remove this swatch');
+    x.addEventListener('click', (e) => {
+      e.stopPropagation();
+      set({ savedColors: { ...s.savedColors, [id]: removeSavedColor(saved, i) } });
+    });
+    b.append(x);
+    chips.push(b);
+  });
+  if (custom && !saved.some((c) => same(c, custom))) chips.push(chip(custom.body, customLabel(custom), true, () => undefined));
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'chip add-dot';
+  add.textContent = '+';
+  add.title = 'Custom colour';
+  add.setAttribute('aria-label', 'Custom colour');
+  add.setAttribute('aria-expanded', String(!customBox.hidden));
+  add.addEventListener('click', () => {
+    customBox.hidden = !customBox.hidden;
+    renderColors();
+  });
+  chips.push(add);
+  root.replaceChildren(...chips);
+  // the picker itself lives beside the preview and survives re-renders
+  if (!customBox.hidden) {
+    const initial = custom ?? { body: chipColor(speciesOf(pack), current ?? '', presets.find((c) => c.id === current)?.name ?? '') };
+    const safe = initial.body.startsWith('#') ? initial : { body: '#f0953c' };
+    if (!denPicker || denPickerFor !== id) {
+      denPickerFor = id;
+      denPicker = createColorPicker({
+        species: speciesOf(pack),
+        initial: safe,
+        onChange: (c, live) => {
+          // the live preview follows the drag at once; the setting (and the desktop pet) at most ~8 times a second
+          pet3d?.setColor({ custom: c });
+          persistCustom(id, c, live);
+        },
+        onSave: (c) => {
+          const cur = snap?.settings;
+          if (cur) set({ petColors: { ...cur.petColors, [id]: { custom: c } }, savedColors: { ...cur.savedColors, [id]: addSavedColor(cur.savedColors[id] ?? [], c) } });
+        },
+      });
+      customBox.replaceChildren(denPicker.el);
+    } else denPicker.set(safe, speciesOf(pack));
+  }
+}
+
+let denPicker: ColorPicker | null = null;
+let denPickerFor = '';
+let persistTimer: number | null = null;
+let persistColor: CustomColor | null = null;
+function persistCustom(id: string, c: CustomColor, live: boolean): void {
+  persistColor = c;
+  const write = () => {
+    persistTimer = null;
+    const cur = snap?.settings;
+    if (cur && persistColor) set({ petColors: { ...cur.petColors, [id]: { custom: persistColor } } });
+  };
+  if (!live) {
+    if (persistTimer !== null) clearTimeout(persistTimer);
+    write();
+  } else if (persistTimer === null) persistTimer = window.setTimeout(write, 120);
 }
 
 /** A representative swatch colour for a preset: the table's hex when it has one, else a hue from the name. */

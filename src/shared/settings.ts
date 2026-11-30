@@ -4,6 +4,7 @@
 
 import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from './watch/settings.js';
 import { DEFAULT_MENU_SECTIONS, menuSelection, type MenuSectionId } from './menu-sections.js';
+import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColorChoice } from './pet-palette.js';
 
 export const SETTINGS_VERSION = 7;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -71,8 +72,10 @@ export interface Settings {
   showOverFullscreen: boolean;
   /** Last known pet position (global DIP, feet point) so it comes back where it was. */
   petPosition: { x: number; y: number; displayId: number } | null;
-  /** colour preset per pet id (3D pets) */
-  petColors: Record<string, string>;
+  /** colour per pet id (3D pets): a preset id, or { custom: { body, belly?, markings?, eyes? } } (src/shared/pet-palette.ts) */
+  petColors: Record<string, PetColorChoice>;
+  /** up to 6 saved custom swatches per pet id, newest first */
+  savedColors: Record<string, CustomColor[]>;
   /** Low: no antialias, no shadow, 24 fps cap. */
   quality: Quality;
   sounds: boolean;
@@ -162,6 +165,7 @@ export function defaultSettings(): Settings {
     showOverFullscreen: true,
     petPosition: null,
     petColors: {},
+    savedColors: {},
     quality: 'high',
     sounds: true,
     soundVolume: DEFAULT_SOUND_VOLUME,
@@ -257,11 +261,20 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
     }
   }
   if (isRecord(r.petColors)) {
-    const colors: Record<string, string> = {};
+    const colors: Record<string, PetColorChoice> = {};
     for (const [k, v] of Object.entries(r.petColors)) {
-      if (/^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) && typeof v === 'string' && /^[a-z0-9_-]{1,32}$/.test(v)) colors[k] = v;
+      const c = /^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) ? sanitizeColorChoice(v) : null;
+      if (c !== null) colors[k] = c;
     }
     out.petColors = colors;
+  }
+  if (isRecord(r.savedColors)) {
+    const saved: Record<string, CustomColor[]> = {};
+    for (const [k, v] of Object.entries(r.savedColors).slice(0, 64)) {
+      const list = /^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) ? sanitizeSavedList(v) : [];
+      if (list.length) saved[k] = list;
+    }
+    out.savedColors = saved;
   }
   if (typeof r.quality === 'string' && (QUALITIES as readonly string[]).includes(r.quality)) out.quality = r.quality as Quality;
   out.sounds = bool(r.sounds, out.sounds);
@@ -338,7 +351,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 4: agents / watch sections added.
  * - version 5: sounds off by default, no volume.
  * - version 6: sounds on by default at soundVolume 0.6.
- * - version 7: current. `menuSections` (the popover's sections; missing means the defaults).
+ * - version 7: current. `menuSections` (the popover's sections; missing means the defaults), custom pet colours
+ *   (`petColors` values may be `{ custom }`) and `savedColors`. Old preset ids stay valid as they are.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -425,6 +439,7 @@ function migrateV5toV6(d: Record<string, unknown>): Record<string, unknown> {
 function migrateV6toV7(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 7 };
   if (!Array.isArray(d.menuSections)) out.menuSections = [...DEFAULT_MENU_SECTIONS];
+  if (!isRecord(d.savedColors)) out.savedColors = {};
   return out;
 }
 

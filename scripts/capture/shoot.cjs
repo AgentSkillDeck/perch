@@ -287,6 +287,54 @@ groups.settings = async (filter) => {
     win.destroy();
   }
 };
+// ---- custom colours (src/shared/pet-palette.ts): the real overlay renderer painting a { custom } colour ----
+const CUSTOM = [
+  ['cat-blue', 'cat', { body: '#4f8fbf' }],
+  ['dragon-midnight', 'dragon', { body: '#1f2a44', markings: '#7b5cff' }],
+  ['bunny-pastel', 'bunny', { body: '#f7c6d9' }],
+];
+groups.custom = async (filter) => {
+  // one theme per process (re-opening a Shot in one long process is flaky): run.sh custom light / custom dark
+  for (const dark of filter === 'dark' ? [true] : [false]) {
+    const t = dark ? 'dark' : 'light';
+    const s = await new Shot({ w: 400, h: 400, species: 'cat', size: 460, floor: 400 / 2 - 0.54 * 460, dark, bg: dark ? '#1e1e24' : '#f5f5f7' }).open();
+    for (const [name, sp, custom] of CUSTOM) {
+      fit(s, sp, 400, 460); await s.setPet(sp, { custom }); await settle(s, 400);
+      const f = path.join(OUT, 'pets', `custom-${name}-${t}.png`);
+      await s.still(f); note(f, fs.statSync(f).size);
+    }
+    await s.close();
+  }
+};
+// ---- the Den's Pet pane with the custom colour picker open ----
+groups.denColour = async () => {
+  const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'];
+  const snapshot = () => ({
+    settings: { ...data.settings, petId: 'cat', petColors: { cat: { custom: { body: '#4f8fbf' } } }, savedColors: { cat: [{ body: '#4f8fbf' }, { body: '#b48be0' }, { body: '#2b2d36', eyes: '#f2c14e' }] } },
+    packs: ids.map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true, portraitUrl: `perch-pet://portrait/${id}.png` })),
+    tricks: [], platform: 'darwin', version: '0.1.0', userPetsDir: '~/Library/Application Support/Perch/pets', launchAtLoginSupported: true,
+    brains: [{ id: 'local', name: 'Built-in lines', available: true, detail: 'bundled' }], pane: 'pet',
+  });
+  ipcMain.handle('settings:get', snapshot);
+  ipcMain.handle('settings:set', snapshot);
+  ipcMain.handle('den:home', homeState);
+  const win = new BrowserWindow({ width: 1720, height: 1200, useContentSize: true, show: false, webPreferences: { offscreen: true, preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+  let latest = null; win.webContents.on('paint', (_e, _d, img) => { latest = img; }); win.webContents.setFrameRate(10);
+  await win.loadFile(path.join(TMP, 'renderer', 'settings', 'index.html'));
+  win.webContents.setZoomFactor(2);
+  await sleep(1200);
+  for (const t of ['light', 'dark']) {
+    nativeTheme.themeSource = t;
+    await win.webContents.executeJavaScript(`window.__perchShowPane('pet'); true`);
+    await sleep(1600);
+    await win.webContents.executeJavaScript(`(() => { const add = document.querySelector('#colors .add-dot'); if (document.getElementById('customColor').hidden) add.click(); const adv = document.querySelector('#customColor .cp-adv'); if (adv && adv.getAttribute('aria-expanded') !== 'true') adv.click(); return true })()`);
+    await sleep(900);
+    const f = path.join(OUT, 'app', `den-pet-colour-${t}.png`);
+    fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
+  }
+  win.destroy();
+};
 // ---- hero banner: each pet recorded alone on a transparent window, then composited over a desk with ffmpeg ----
 groups.hero = async () => {
   const { composeHtml } = require('./lib.cjs');

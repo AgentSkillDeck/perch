@@ -15,6 +15,15 @@ const PORT = 9361;
 const SETS = {
   defaults: null,
   all: { menuSections: ['play', 'pet', 'sound', 'replies', 'agents', 'privacy'] },
+  // the custom colour picker open (Advanced too), with a custom cat colour and saved swatches
+  colour: {
+    menuSections: ['pet', 'sound'],
+    petColors: { cat: { custom: { body: '#4f8fbf' } } },
+    savedColors: { cat: [{ body: '#4f8fbf' }, { body: '#b48be0' }, { body: '#2b2d36', eyes: '#f2c14e' }] },
+  },
+};
+const SCRIPTS = {
+  colour: "window.__perchMenu({ color: true }); setTimeout(() => document.querySelector('.cp-adv')?.click(), 100); true",
 };
 const only = process.argv[2];
 
@@ -51,6 +60,10 @@ for (const [name, seed] of Object.entries(SETS)) {
     });
     try {
       await wait(6000);
+      if (SCRIPTS[name]) {
+        await evalIn('popover/index.html', SCRIPTS[name]);
+        await wait(1200);
+      }
       const b = await evalIn('popover/index.html', '({x: screenX, y: screenY, w: outerWidth, h: outerHeight})');
       const m = 14;
       const rect = [b.x - m, b.y - 6, b.w + m + 6, b.h + m + 6]; // the popover sits 6 px from the right edge

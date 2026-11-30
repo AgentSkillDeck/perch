@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 import * as THREE from 'three';
 import { legSwing } from '../../../shared/gait.js';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
@@ -174,6 +175,15 @@ export function createDog(): PetRig {
     whiteM.color.setHex(c.white);
     markM.color.setHex(c.marking);
     earM.color.setHex(c.ear);
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    whiteM.color.set(p.belly);
+    markM.color.set(p.markings);
+    earM.color.set(p.nose);
+    eyes.setColors(p.eye);
   }
 
   /** Decaying head-to-tail body shake: returns the root roll; call sites lag head/rear/ears by phase. */
@@ -547,6 +557,7 @@ export function createDog(): PetRig {
     height: 1.05,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     legs,

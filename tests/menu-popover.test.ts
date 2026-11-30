@@ -132,7 +132,7 @@ describe('popover action allow-list', () => {
   it('accepts every known action shape', () => {
     const ok: unknown[] = [
       { type: 'talk' }, { type: 'feed' }, { type: 'feed', food: 'fish' }, { type: 'trick' }, { type: 'trick', id: 'backflip' }, { type: 'breathe' },
-      { type: 'party' }, { type: 'bringHere' }, { type: 'pet', id: 'dog' }, { type: 'color', id: 'grey' }, { type: 'sounds', on: false },
+      { type: 'party' }, { type: 'bringHere' }, { type: 'pet', id: 'dog' }, { type: 'color', id: 'grey' }, { type: 'customColor', custom: { body: '#123456' } }, { type: 'saveColor', custom: { body: '#123456' } }, { type: 'removeSaved', index: 0 }, { type: 'sounds', on: false },
       { type: 'volume', value: 0.45 }, { type: 'shy', on: true }, { type: 'quiet', choice: 'tomorrow' }, { type: 'replies', on: true },
       { type: 'alerts', on: false }, { type: 'pause', on: true }, { type: 'openDen' }, { type: 'openDen', pane: 'sounds' }, { type: 'website' },
       { type: 'quit' }, { type: 'close' },

@@ -15,6 +15,7 @@ import path from 'node:path';
 import { addAgentTime, bumpStat, emptyStats, localDayKey, parseStats, rollStats, type StatKind } from '../../shared/day-stats.js';
 import { HOME_ACTION_TYPES, POPOVER_CH, WEBSITE_URL, parseMenuAction, quietUntilFor, type Box, type DayStats, type MenuAction } from '../../shared/popover.js';
 import { pickTrick } from '../../shared/tricks/index.js';
+import { addSavedColor, removeSavedColor } from '../../shared/pet-palette.js';
 import type { ProviderStatus } from '../../shared/brain-types.js';
 import type { PackManager } from '../packs.js';
 import type { PetController } from '../pet-controller.js';
@@ -143,6 +144,23 @@ export function installMenu(d: MenuDeps): MenuHandle {
       case 'color':
         d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: a.id } });
         break;
+      case 'customColor':
+        if (pet.currentPack.manifest.type === 'procedural') d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: { custom: a.custom } } });
+        break;
+      case 'saveColor': {
+        const id = pet.currentPack.manifest.id;
+        if (pet.currentPack.manifest.type !== 'procedural') break;
+        d.store.update({
+          petColors: { ...s.petColors, [id]: { custom: a.custom } },
+          savedColors: { ...s.savedColors, [id]: addSavedColor(s.savedColors[id] ?? [], a.custom) },
+        });
+        break;
+      }
+      case 'removeSaved': {
+        const id = pet.currentPack.manifest.id;
+        d.store.update({ savedColors: { ...s.savedColors, [id]: removeSavedColor(s.savedColors[id] ?? [], a.index) } });
+        break;
+      }
       case 'sounds':
         d.store.update({ sounds: a.on });
         break;

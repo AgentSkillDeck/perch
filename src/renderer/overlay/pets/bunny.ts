@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 /**
  * Bunny rig (Clover): a dumpling with ears. See design/species-additions/bunny-hamster.md §1.
  *
@@ -210,6 +211,19 @@ export function createBunny(): PetRig {
     dutch = c.dutch;
     blaze.visible = dutch;
     saddle.visible = dutch;
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    accentM.color.set(p.markings);
+    bellyM.color.set(p.belly);
+    extraM.color.set(p.nose);
+    blushM.color.set(p.nose);
+    dutch = false;
+    blaze.visible = false;
+    saddle.visible = false;
+    eyes.setColors(p.eye);
   }
 
   function update(p: PetPose, dt: number) {
@@ -578,6 +592,7 @@ export function createBunny(): PetRig {
     height: 1.0,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     dispose: () => disposeGroup(root),

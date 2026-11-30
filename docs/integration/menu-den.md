@@ -68,6 +68,19 @@ You'll need to add your channels (`updates:state`, `updates:check`, `updates:res
 - **Menu icons.** `scripts/gen-menu-icons.ts` (part of `npm run build`) writes `resources/icons/menu/`. That folder is gitignored and shipped by the existing `resources/icons → icons` extraResource, so `electron-builder.yml` is untouched. It needs `sharp`; without it the build logs a warning and the menu has no icons.
 - **Removed from the tray** (all are in the Den): Size, Speed, Quality, Behaviour, Watch, Brain, Voice, Tap does, Stress relief (now inside Trick ▸), Import pet, Open pets folder, the About dialog and "Add another pet".
 
+## Custom colours (extra item)
+
+- **Settings.** `petColors[id]` is now a preset id **or** `{ custom: { body, belly?, markings?, eyes? } }`. `savedColors[id]` holds up to 6 swatches. Both are validated in `src/shared/pet-palette.ts` and are hex only. They are folded into the unreleased v7, and old preset strings stay valid unchanged.
+- **One generic rig path.** `pet3d.setColor(choice)` and `pet3d.load(pack, choice)` accept either form.
+  - A preset id goes to `rig.setColor`.
+  - A custom colour goes to `rig.applyPalette(derivePalette(species, custom))`.
+  - Switching from a custom colour back to a preset rebuilds the rig, so the eyes and the preset-only parts reset cleanly. No rig `setColor` was changed.
+- **Overlay main.ts.** Not edited. It passes `settings.petColors[id]` straight to `pet3d.load`/`setColor` and still compiles, because the types widened. One follow-up for the overlay owner: `petColour()` (the chat sender dot) falls back to the first preset for a custom colour. Use `derivePalette(species, choice.custom).base` there.
+- **Popover actions.** The new actions are `customColor`, `saveColor` and `removeSaved {index}`. While dragging, the popover writes at most about 12 times a second, and the Den about 8 times a second. The Den's own preview follows every frame.
+- **Not recoloured.**
+  - The popover's orb and avatar portraits are pre-rendered PNGs, so they stay in the preset colours.
+  - Sprite (2D) and glTF pets offer no "+".
+
 ## Expected conflicts
 
 | File | Why | How to resolve |
@@ -78,6 +91,10 @@ You'll need to add your channels (`updates:state`, `updates:check`, `updates:res
 | `src/main/pet-controller.ts` | 19 added lines: the `onStat` field, three `this.onStat?.(...)` calls (tap, trick/breath in `startTrick`, treat in `feed`), and `needsView()`, `mode()` and `recentLines()` getters. | Keep both sides. |
 | `src/renderer/settings/*`, `src/shared/settings-panes.ts` | Home and Menu bar panes, the `#updates-row`, the title. | Keep both sides; pane ids are unchanged. |
 | `tests/sound-map.test.ts`, `tests/review-fixes.test.ts`, `tests/settings-panes.test.ts` | Version pin loosened; the tray kid-mode check now asserts the tray never writes `kidMode`; the tray deep-link regex changed. | Keep this side. |
+| `src/renderer/overlay/pet3d.ts` | Custom colours: `applyColorChoice()` helper, `setColor(choice)`, `load(pack, choice)`, `customColor` / `lastPack` fields (about 25 lines). | Keep both sides; the overlay agent edits this file heavily. |
+| `src/renderer/overlay/pets/{cat,dog,dragon,duck,frog,hamster,penguin,slime,bunny}.ts` | One new `applyPalette(p)` function after each `setColor` (6–11 lines), one `applyPalette,` in the returned object, one `import type { PetPalette }` line. | Keep both sides. If a rig renamed a material, point its `applyPalette` line at the new name; `tests/pet-palette.test.ts` checks every rig paints the body colour. |
+| `src/renderer/overlay/pets/rig-utils.ts` | `Eyes.setColors(pupil, white?)` (5 lines). | Keep both sides. |
+| `src/renderer/overlay/pets/types.ts` | `applyPalette?(p: PetPalette)` on `PetRig`, and an import. | Keep both sides. |
 | `docs/screenshots/app/settings-*.png` | Deleted and replaced by `den-*.png` and `popover-*.png`; README and GALLERY now point at the new names. | If the site links to `settings-light.png` / `settings-dark.png`, point it at `den-home-light.png` / `den-home-dark.png`. |
 
-Not touched: `src/renderer/overlay/**`, `src/main/agents/**`, `src/main/watch/**`, `electron-builder.yml`.
+Not touched: `src/main/agents/**`, `src/main/watch/**`, `electron-builder.yml`, and `src/renderer/overlay/main.ts`. Under `src/renderer/overlay/**` only the custom-colour lines listed above changed: the coordinator asked for them, and they are kept minimal.

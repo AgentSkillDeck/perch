@@ -8,6 +8,7 @@ import type { ProviderStatus } from '../../shared/brain-types.js';
 import { favouriteFor, foodsFor } from '../../shared/food.js';
 import { menuSelection } from '../../shared/menu-sections.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
+import { isCustomChoice } from '../../shared/pet-palette.js';
 import { needBars, statusText, type DayStats, type HomeState, type MenuState } from '../../shared/popover.js';
 import { getSpecies, defaultPetName } from '../../shared/species/index.js';
 import { TRICKS } from '../../shared/tricks/index.js';
@@ -79,7 +80,8 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   });
   const fav = favouriteFor(species);
   const colours = pack.manifest.type === 'procedural' ? (PET_COLORS[species] ?? []) : [];
-  const currentColor = s.petColors[pack.manifest.id] ?? colours[0]?.id;
+  const choice = s.petColors[pack.manifest.id];
+  const currentColor = typeof choice === 'string' ? choice : choice === undefined ? colours[0]?.id : undefined;
   const privacy = d.privacy();
   const quietOn = s.dndUntil !== null && s.dndUntil > now;
   return {
@@ -108,7 +110,10 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
         portraitUrl: d.packs.portraitUrl(p),
         current: p.manifest.id === pack.manifest.id,
       })),
-    colors: colours.length > 1 ? colours.map((c) => ({ id: c.id, name: c.name, swatch: swatchFor(species, c.id), current: c.id === currentColor })) : [],
+    colors: colours.length > 1 || pack.manifest.type === 'procedural' ? colours.map((c) => ({ id: c.id, name: c.name, swatch: swatchFor(species, c.id), current: c.id === currentColor })) : [],
+    customAllowed: pack.manifest.type === 'procedural',
+    custom: isCustomChoice(choice) ? choice.custom : null,
+    saved: s.savedColors[pack.manifest.id] ?? [],
     sound: {
       on: s.sounds,
       volume: s.soundVolume,

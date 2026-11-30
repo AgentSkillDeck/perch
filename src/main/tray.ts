@@ -170,7 +170,7 @@ export class PerchTray {
         submenu: colours.map((c) => ({
           label: c.name,
           type: 'radio',
-          checked: (s.petColors[pack.manifest.id] ?? colours[0].id) === c.id,
+          checked: (s.petColors[pack.manifest.id] ?? colours[0].id) === c.id, // a custom colour ticks none
           click: () => set({ petColors: { ...s.petColors, [pack.manifest.id]: c.id } }),
         })),
       });

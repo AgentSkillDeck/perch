@@ -7,6 +7,7 @@ import type { PackInfo, SettingsApi, SettingsSnapshot } from '../../shared/ipc.j
 import type { HomeState, MenuAction } from '../../shared/popover.js';
 import { formatWatched } from '../../shared/day-stats.js';
 import { Pet3D } from '../overlay/pet3d.js';
+import type { PetColorChoice } from '../../shared/pet-palette.js';
 
 const FPS = 24;
 const REFRESH_MS = 5000;
@@ -30,7 +31,7 @@ export function initHome(api: SettingsApi, isActive: () => boolean): HomeHandle 
   const portrait = $('homePortrait') as HTMLImageElement;
   let pet3d: Pet3D | null = null;
   let pack: PackInfo | null = null;
-  let color: string | undefined;
+  let color: PetColorChoice | undefined;
   let loopTimer: number | null = null;
   let refreshTimer: number | null = null;
   let last = 0;
@@ -85,7 +86,7 @@ export function initHome(api: SettingsApi, isActive: () => boolean): HomeHandle 
       pet3d.setSize(size(), size());
       loaded = '';
     }
-    const key = `${pack.manifest.id}/${color ?? ''}`;
+    const key = `${pack.manifest.id}/${JSON.stringify(color ?? '')}`;
     if (key === loaded) return;
     const sameRig = loaded.split('/')[0] === pack.manifest.id;
     loaded = key;

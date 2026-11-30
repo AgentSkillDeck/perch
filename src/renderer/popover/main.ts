@@ -4,6 +4,8 @@
  */
 import { MENU_SECTIONS, type MenuSectionId } from '../../shared/menu-sections.js';
 import type { MenuAction, MenuState } from '../../shared/popover.js';
+import type { CustomColor } from '../../shared/pet-palette.js';
+import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
 const api = window.perchMenu;
 const $ = (id: string) => document.getElementById(id)!;
@@ -12,6 +14,27 @@ let state: MenuState | null = null;
 const infoOpen = new Set<MenuSectionId>();
 let picker: 'feed' | 'trick' | null = null;
 let draggingVolume = false;
+/** the custom colour picker under the Pet section ("+" chip) */
+let colorOpen = false;
+let picker2: ColorPicker | null = null;
+let pickerSpecies = '';
+let liveTimer: number | null = null;
+let liveColor: CustomColor | null = null;
+/** live colour while dragging: at most ~12 writes a second, the last one always lands */
+function sendLive(c: CustomColor, live: boolean): void {
+  liveColor = c;
+  if (!live) {
+    if (liveTimer !== null) clearTimeout(liveTimer);
+    liveTimer = null;
+    api.act({ type: 'customColor', custom: c });
+    return;
+  }
+  if (liveTimer !== null) return;
+  liveTimer = window.setTimeout(() => {
+    liveTimer = null;
+    if (liveColor) api.act({ type: 'customColor', custom: liveColor });
+  }, 80);
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -158,23 +181,72 @@ function petSection(s: MenuState): HTMLElement[] {
     av.append(b);
   }
   const out = [...heading('pet'), av];
-  if (s.colors.length) {
+  if (s.colors.length || s.customAllowed) {
     const dots = el('div', 'dots');
     dots.setAttribute('role', 'radiogroup');
     dots.setAttribute('aria-label', 'Colour');
-    for (const c of s.colors) {
+    const dot = (bg: string, name: string, current: boolean, onClick: () => void) => {
       const b = el('button', 'dot');
       b.type = 'button';
       b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(c.current));
-      b.title = c.name;
-      b.setAttribute('aria-label', c.name);
-      b.style.background = c.swatch;
-      b.addEventListener('click', () => !c.current && act({ type: 'color', id: c.id }));
+      b.setAttribute('aria-checked', String(current));
+      b.title = name;
+      b.setAttribute('aria-label', name);
+      b.style.background = bg;
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    for (const c of s.colors) dots.append(dot(c.swatch, c.name, c.current, () => !c.current && act({ type: 'color', id: c.id })));
+    // saved custom swatches: ✕ on hover, or a long press, removes one
+    s.saved.forEach((c, i) => {
+      const cur = !!s.custom && s.custom.body === c.body && s.custom.belly === c.belly && s.custom.markings === c.markings && s.custom.eyes === c.eyes;
+      const b = dot(c.body, `Saved · ${c.body}`, cur, () => act({ type: 'customColor', custom: c }));
+      b.classList.add('saved-dot');
+      const x = el('span', 'x', '✕');
+      x.setAttribute('role', 'button');
+      x.setAttribute('aria-label', 'Remove this swatch');
+      x.addEventListener('click', (e) => {
+        e.stopPropagation();
+        act({ type: 'removeSaved', index: i });
+      });
+      let t: number | null = null;
+      b.addEventListener('pointerdown', () => (t = window.setTimeout(() => act({ type: 'removeSaved', index: i }), 700)));
+      b.addEventListener('pointerup', () => t !== null && clearTimeout(t));
+      b.addEventListener('pointerleave', () => t !== null && clearTimeout(t));
+      b.append(x);
       dots.append(b);
+    });
+    // a custom colour that is not one of the saved ones shows as its own selected dot
+    if (s.custom && !s.saved.some((c) => c.body === s.custom!.body && c.belly === s.custom!.belly && c.markings === s.custom!.markings && c.eyes === s.custom!.eyes))
+      dots.append(dot(s.custom.body, customLabel(s.custom), true, () => undefined));
+    if (s.customAllowed) {
+      const add = el('button', 'dot add-dot', '+');
+      add.type = 'button';
+      add.title = 'Custom colour';
+      add.setAttribute('aria-label', 'Custom colour');
+      add.setAttribute('aria-expanded', String(colorOpen));
+      add.addEventListener('click', () => {
+        colorOpen = !colorOpen;
+        render();
+      });
+      dots.append(add);
     }
-    dots.append(el('span', 'dot-name', s.colors.find((c) => c.current)?.name ?? ''));
+    const name = s.custom ? customLabel(s.custom) : (s.colors.find((c) => c.current)?.name ?? '');
+    dots.append(el('span', 'dot-name', name));
     out.push(dots);
+    if (colorOpen && s.customAllowed) {
+      const initial = s.custom ?? { body: s.colors.find((c) => c.current)?.swatch.startsWith('#') ? s.colors.find((c) => c.current)!.swatch : '#f0953c' };
+      if (!picker2 || pickerSpecies !== s.species) {
+        pickerSpecies = s.species;
+        picker2 = createColorPicker({
+          species: s.species,
+          initial,
+          onChange: (c, live) => sendLive(c, live),
+          onSave: (c) => act({ type: 'saveColor', custom: c }),
+        });
+      } else picker2.set(initial, s.species);
+      out.push(picker2.el);
+    }
   }
   return out;
 }
@@ -306,8 +378,8 @@ function render(): void {
   pause.title = s.paused ? 'Resume' : 'Pause';
   pause.setAttribute('aria-label', pause.title);
 
-  // keep the volume slider under the pointer while it is dragged
-  if (draggingVolume) return;
+  // keep the volume slider / colour picker under the pointer while it is dragged or typed in
+  if (draggingVolume || picker2?.busy()) return;
   const root = $('sections');
   const nodes: HTMLElement[] = [];
   for (const id of s.sections) {
@@ -339,6 +411,7 @@ window.addEventListener('pointerup', () => (draggingVolume = false));
 // a fresh open starts with the pickers closed
 window.addEventListener('blur', () => {
   picker = null;
+  colorOpen = false;
   draggingVolume = false;
 });
 
@@ -352,8 +425,9 @@ api.onState((s) => {
 });
 
 // capture harness hook (scripts/capture): open an ⓘ or a picker from outside
-(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | null }) => void }).__perchMenu = (o) => {
+(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | null; color?: boolean }) => void }).__perchMenu = (o) => {
   if (o.info) for (const id of o.info) infoOpen.add(id);
   if (o.picker !== undefined) picker = o.picker;
+  if (o.color !== undefined) colorOpen = o.color;
   render();
 };

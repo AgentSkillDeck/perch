@@ -114,6 +114,12 @@ export class Eyes {
     }
   }
 
+  /** Custom colours: the pupil colour, and optionally the white (beady-eyed rigs). Hex '#rrggbb'. */
+  setColors(pupil: string, white?: string): void {
+    for (const p of this.pupils) (p.material as THREE.MeshStandardMaterial).color.set(pupil);
+    if (white) for (const w of this.whites) (w.material as THREE.MeshStandardMaterial).color.set(white);
+  }
+
   /**
    * Start a blink now (the micro-idle scheduler routes `blink` here). Calling this
    * turns the internal random blink timer off, so blinks come from one place.

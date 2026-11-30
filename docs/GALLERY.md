@@ -217,6 +217,22 @@ Left-click on the menu-bar icon (macOS, Windows). These are **real-app** shots: 
 | Default sections (Play, Pet, Sound & quiet, Coding agents) | ![](screenshots/app/popover-defaults-light.png) | ![](screenshots/app/popover-defaults-dark.png) |
 | Every section (adds Smart replies and Privacy) | ![](screenshots/app/popover-all-light.png) | ![](screenshots/app/popover-all-dark.png) |
 
+### Custom colours
+
+Any colour, not just the presets: "+" after the preset chips opens a small HTML picker (hue, saturation, lightness, hex, 🎲 Random, Save) in the popover and in the Den's Pet pane. **Advanced** sets Body, Belly, Markings and Eyes separately; each one left on "auto" is derived from Body (`derivePalette` in `src/shared/pet-palette.ts`: OKLCH lightness offsets, a lighter and softer belly, darker markings, a pink nose for mammals, the duck's and penguin's own beak and feet, eyes with at least 3:1 contrast against the body). Up to six saved swatches per pet; ✕ on hover, or a long press, removes one.
+
+| | Light | Dark |
+|---|---|---|
+| Popover, picker open | ![](screenshots/app/popover-colour-light.png) | ![](screenshots/app/popover-colour-dark.png) |
+| Den, picker open | ![](screenshots/app/den-pet-colour-light.png) | ![](screenshots/app/den-pet-colour-dark.png) |
+
+| Blue cat `#4f8fbf` | Midnight dragon `#1f2a44`, violet markings | Pastel bunny `#f7c6d9` |
+|---|---|---|
+| ![](screenshots/pets/custom-cat-blue-light.png) | ![](screenshots/pets/custom-dragon-midnight-light.png) | ![](screenshots/pets/custom-bunny-pastel-light.png) |
+| ![](screenshots/pets/custom-cat-blue-dark.png) | ![](screenshots/pets/custom-dragon-midnight-dark.png) | ![](screenshots/pets/custom-bunny-pastel-dark.png) |
+
+The pets are the real overlay renderer (`scripts/capture/run.sh custom light`, then `custom dark`), the Den shot is `run.sh denColour`, and the popover shots are `node scripts/capture/popover-real.mjs colour`.
+
 ### The Den
 
 The Den (formerly the Settings window) is a System Settings style shell: a sidebar with search and thirteen sections, Home first, one pane at a time, only the pane scrolls. 860x600 by default (shown here at 2x), resizable down to 720x480; `scripts/capture/run.sh settings min` writes the 720x480 set to `/tmp/perch-capture/settings-min` for checking that nothing is cut off. Home is fed a stand-in day (`homeState()` in `scripts/capture/shoot.cjs`).

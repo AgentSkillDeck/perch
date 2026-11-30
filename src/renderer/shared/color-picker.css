@@ -1,0 +1,168 @@
+/* The custom colour picker (color-picker.ts), shared by the popover and the Den. Uses the host page's --fg / --muted /
+   --line / --accent where they exist. */
+.cp {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.25));
+  background: color-mix(in srgb, var(--fg, #000) 4%, transparent);
+}
+.cp-slider {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.cp-lab {
+  font-size: 11px;
+  color: var(--muted, #6b7280);
+}
+.cp-slider input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--a, #000), var(--m, var(--a, #000)), var(--b, #fff));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  width: 100%;
+}
+.cp-slider input.hue {
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.cp-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.cp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cp-swatch {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.cp-hex {
+  flex: 1;
+  min-width: 0;
+  width: 80px;
+  font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
+  background: transparent;
+  color: var(--fg, inherit);
+}
+.cp-btn {
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 5px 9px;
+  min-height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
+  background: color-mix(in srgb, var(--fg, #000) 6%, transparent);
+  color: var(--fg, inherit);
+}
+.cp-btn.cp-rand {
+  font-size: 15px;
+  padding: 3px 8px;
+}
+.cp-btn:disabled {
+  opacity: 0.4;
+}
+.cp-save {
+  background: var(--accent, #ff9446);
+  border-color: transparent;
+  color: #1a1206;
+}
+.cp-head {
+  display: flex;
+}
+.cp-adv {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 600 11.5px/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--muted, #6b7280);
+}
+.cp-adv::before {
+  content: '▸ ';
+}
+.cp-adv[aria-expanded='true']::before {
+  content: '▾ ';
+}
+.cp-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.cp-parts[hidden] {
+  display: none;
+}
+.cp-part {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
+  background: transparent;
+  color: var(--fg, inherit);
+  font: 12px/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-align: left;
+}
+.cp-part[aria-checked='true'] {
+  border-color: var(--accent, #ff9446);
+  box-shadow: 0 0 0 1px var(--accent, #ff9446);
+}
+.cp-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+/* saved swatches: a ✕ on hover (and on focus), long-press removes too */
+.saved-dot {
+  position: relative;
+}
+.saved-dot .x {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  font: 700 8px/13px -apple-system, sans-serif;
+  text-align: center;
+  background: #3b3f4a;
+  color: #fff;
+  display: none;
+}
+.saved-dot:hover .x,
+.saved-dot:focus-within .x {
+  display: block;
+}
+.add-dot {
+  font: 700 13px/1 -apple-system, sans-serif;
+  color: var(--muted, #6b7280);
+  display: grid;
+  place-items: center;
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1.5px var(--line, rgba(127, 127, 127, 0.4)) !important;
+}
+.add-dot[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent, #ff9446) !important;
+  color: var(--accent, #ff9446);
+}

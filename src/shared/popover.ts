@@ -3,6 +3,7 @@
  * Pure (no Electron), shared by main, the popover renderer and the Den's Home pane.
  */
 import type { MenuSectionId } from './menu-sections.js';
+import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
 
 export const POPOVER_WIDTH = 340;
 export const POPOVER_MIN_HEIGHT = 160;
@@ -204,6 +205,10 @@ export interface MenuState {
   };
   pets: MenuPet[];
   colors: MenuColor[];
+  /** custom colours (3D pets only): the current one if custom, and the saved swatches */
+  customAllowed: boolean;
+  custom: CustomColor | null;
+  saved: CustomColor[];
   sound: { on: boolean; volume: number; shy: boolean; shyAvailable: boolean; quietUntil: number | null; quietLabel: string };
   replies: { on: boolean; provider: string };
   agents: { enabled: boolean; rows: MenuAgentRow[]; more: number };
@@ -253,6 +258,9 @@ export type MenuAction =
   | { type: 'bringHere' }
   | { type: 'pet'; id: string }
   | { type: 'color'; id: string }
+  | { type: 'customColor'; custom: CustomColor }
+  | { type: 'saveColor'; custom: CustomColor }
+  | { type: 'removeSaved'; index: number }
   | { type: 'sounds'; on: boolean }
   | { type: 'volume'; value: number }
   | { type: 'shy'; on: boolean }
@@ -266,7 +274,7 @@ export type MenuAction =
   | { type: 'close' };
 
 export const MENU_ACTION_TYPES = [
-  'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
+  'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
   'openDen', 'website', 'quit', 'close',
 ] as const satisfies readonly MenuAction['type'][];
 
@@ -306,6 +314,15 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'color': {
       const v = id(r.id);
       return v ? { type: t, id: v } : null;
+    }
+    case 'customColor':
+    case 'saveColor': {
+      const c = sanitizeCustomColor(r.custom);
+      return c ? { type: t, custom: c } : null;
+    }
+    case 'removeSaved': {
+      const i = r.index;
+      return typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < MAX_SAVED_COLORS ? { type: 'removeSaved', index: i } : null;
     }
     case 'sounds':
     case 'shy':
