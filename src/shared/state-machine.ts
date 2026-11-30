@@ -219,7 +219,28 @@ export function createPet(displays: DisplayInfo[], opts?: { x?: number; y?: numb
 }
 
 /** Which sprite animation to show for a state: trick.anim → behaviour.anim (idle/sit) → the mode. */
+/** Anims that are themselves a way of travelling (or flying): they keep showing while the pet translates. */
+export const TRAVEL_ANIMS: ReadonlySet<string> = new Set(['walk', 'run', 'slide', 'bellySlide', 'tumble', 'fall', 'drag']);
+
+/** True while the state machine is moving the pet along the ground under its own power. */
+export function isTravelling(s: PetState): boolean {
+  if (s.mode === 'walk' || s.mode === 'run') return true;
+  if (s.mode !== 'trick' || !s.trick) return false;
+  if (s.trick.motion === 'zoomies') return true;
+  return s.trick.motion === 'fetch' && s.trick.phase > 0 && s.trick.phase < 3;
+}
+
+/**
+ * The rig anim for a state. A pet that is travelling always shows a locomotion anim (walk / run; each rig turns
+ * those into its own gait: trot, waddle, hop, bounce), never an idle, behaviour or trick pose, unless the anim is
+ * itself a way of travelling (the penguin's belly slide, the throw tumble).
+ */
 export function animationFor(s: PetState): string {
+  if (isTravelling(s)) {
+    const own = s.mode === 'trick' ? s.trick?.anim : undefined;
+    if (own && TRAVEL_ANIMS.has(own)) return own;
+    return s.mode === 'walk' ? 'walk' : 'run';
+  }
   if (s.mode === 'trick' && s.trick?.anim) return s.trick.anim;
   if (s.behaviour && (s.mode === 'idle' || s.mode === 'sit')) return s.behaviour.anim;
   switch (s.mode) {

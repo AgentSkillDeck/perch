@@ -47,7 +47,16 @@ export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 export const easeOut = (t: number): number => 1 - Math.pow(1 - clamp01(t), 3);
 export const easeInOut = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 /** damped spring-ish approach: moves `cur` toward `target` at rate k per second */
-export const approach = (cur: number, target: number, k: number, dt: number): number => cur + (target - cur) * (1 - Math.exp(-k * dt));
+/** Below this distance an eased value lands on its target, so a blend factor really returns to 0. */
+export const APPROACH_EPS = 1e-4;
+/**
+ * Exponential ease towards `target`. It lands exactly once it is within APPROACH_EPS: a pose weight that only ever
+ * got asymptotically close to 0 stayed "on" for ever, and `if (sitK > 0) rx = …` then froze the walking legs.
+ */
+export const approach = (cur: number, target: number, k: number, dt: number): number => {
+  const next = cur + (target - cur) * (1 - Math.exp(-k * dt));
+  return Math.abs(target - next) < APPROACH_EPS ? target : next;
+};
 
 export type EyeState = 'open' | 'happy' | 'closed' | 'wide' | 'dizzy' | 'squint' | 'half';
 

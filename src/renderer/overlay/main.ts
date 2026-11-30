@@ -1,4 +1,4 @@
-import { advanceGait, strideFor } from '../../shared/gait.js';
+import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
@@ -204,7 +204,8 @@ function applyPet(snap: PetSnapshot): void {
   const jump = snap.mode === 'drag' || prev === null || Math.abs((prev?.x ?? 0) - snap.x) > 200 || Math.abs((prev?.y ?? 0) - snap.y) > 200;
   // Gait phase advances with distance travelled (no foot sliding); teleports and drags don't count.
   const nowMs = performance.now();
-  if (prev && !jump && (snap.mode === 'walk' || snap.mode === 'run' || snap.mode === 'trick')) {
+  if (prev && !jump && snap.mode !== 'fall' && snap.y === prev.y) {
+    // any ground translation counts, whatever the mode: legs must step whenever the pet moves
     const dx = snap.x - prev.x;
     gait = advanceGait(gait, dx, strideFor(species(), snap.height));
     const dtS = Math.max(0.016, (nowMs - lastSnapAt) / 1000);
@@ -212,6 +213,7 @@ function applyPet(snap: PetSnapshot): void {
   } else {
     petSpeed = 0;
   }
+  if (dbg) dbg.snaps.push({ t: Math.round(nowMs), mode: snap.mode, anim: snap.anim, x: Math.round(snap.x * 10) / 10, dx: prev ? Math.round((snap.x - prev.x) * 10) / 10 : 0, gait: Math.round(gait * 100) / 100 });
   lastSnapAt = nowMs;
   petWrap.classList.toggle('no-transition', jump);
   petWrap.style.transform = `translate3d(${petRect.x.toFixed(2)}px, ${petRect.y.toFixed(2)}px, 0)`;
@@ -347,6 +349,8 @@ function targetFps(now: number): number {
   const restingBody = m === 'idle' || m === 'sit' || m === 'sleep';
   const busy =
     !restingBody ||
+    (petSpeed > 0 && now - lastSnapAt < 250) || // any translation gets the full rate, whatever the anim says
+    gaitShown < gait ||
     !REST_ANIMS.has(pet.anim) ||
     squishHeld ||
     squish > 0.005 ||
@@ -401,8 +405,11 @@ function tick3d(): void {
 const glanceOut = { x: 0, y: 0 };
 const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0, cheeks: 0 };
 let gait = 0;
+let gaitShown = 0;
 let petSpeed = 0;
 let lastSnapAt = 0;
+/** PERCH_DEBUG=1 probe (read over CDP): what the overlay received and what it drew. */
+let dbg: { snaps: unknown[]; frames: unknown[] } | null = null;
 
 function frame3d(dt: number, now: number): void {
   if (!pet3d || !pet) return;
@@ -479,7 +486,9 @@ function frame3d(dt: number, now: number): void {
   poseOut.breath = breath;
   poseOut.dizzy = pet.anim === 'dizzy' ? 1 : 0;
   poseOut.tempo = (pet as PetSnapshot & { tempo?: number }).tempo ?? 1;
-  poseOut.gait = gait;
+  // the drawn phase follows the distance-driven one per rendered frame, a quarter cycle at most (no aliasing)
+  gaitShown = stepGaitShown(gaitShown, gait);
+  poseOut.gait = gaitShown;
   poseOut.speed = petSpeed;
   poseOut.cheeks = pet.cheeks ?? 0;
   pet3d.setPose(poseOut);
@@ -487,6 +496,7 @@ function frame3d(dt: number, now: number): void {
   else if (!activeTransform) pet3d.setTransform(null);
   pet3d.frame(dt);
   frameSeq++;
+  if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now) });
   // hover hit test right after the render, while the buffer is still valid: one readPixels per frame at most, and
   // only when the pointer is over the pet box (review M15)
   const lx = lastPointer.x - petRect.x;
@@ -1633,6 +1643,7 @@ function cancelListening(): void {
 
 perch.onInit((i, cfg, snap) => {
   init = i;
+  if (i.debug) (window as unknown as { __perchDebug: typeof dbg }).__perchDebug = dbg = { snaps: [], frames: [] };
   effects.resize();
   pet3d?.setPixelRatio(window.devicePixelRatio || 1);
   void applyConfig(cfg).then(() => applyPet(snap));

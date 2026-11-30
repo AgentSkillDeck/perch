@@ -125,6 +125,7 @@ export class OverlayManager {
       scaleFactor: d.scaleFactor,
       platform: process.platform,
       demo: this.deps.demo,
+      debug: process.env.PERCH_DEBUG === '1' || undefined,
     };
   }
 

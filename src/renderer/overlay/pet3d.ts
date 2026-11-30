@@ -368,6 +368,11 @@ export class Pet3D {
     return this.reducedMotion;
   }
 
+  /** PERCH_DEBUG probe: each leg joint's rotation.x (empty when the rig exposes none). */
+  debugLegs(): number[] {
+    return (this.rig?.legs ?? []).map((l) => Math.round(l.rotation.x * 1000) / 1000);
+  }
+
   /** True when the spring and any recent micro twitch have come to rest (safe to render at a low fps). */
   get settled(): boolean {
     return !this.spring.active && performance.now() > this.microUntil;

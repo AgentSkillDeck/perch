@@ -32,6 +32,8 @@ export interface OverlayInit {
   scaleFactor: number;
   platform: string;
   demo: boolean;
+  /** PERCH_DEBUG=1: the overlay exposes window.__perchDebug (snapshot and frame logs) for CDP probes */
+  debug?: boolean;
 }
 
 /** Everything the overlay needs besides the live pet position. */

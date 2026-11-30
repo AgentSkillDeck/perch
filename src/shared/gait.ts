@@ -7,8 +7,8 @@ export const TAU = Math.PI * 2;
 
 /** Stride length (px per full gait cycle) as a fraction of the pet's on-screen height, per rig. */
 export const STRIDE_FRACTION: Record<string, number> = {
-  cat: 0.85,
-  dog: 0.8,
+  cat: 0.5, // = the paw's ground travel over one cycle at the rig's walk swing (no sliding, two steps a second)
+  dog: 0.5,
   duck: 0.55, // short waddle
   penguin: 0.45,
   frog: 1.3, // one hop per cycle
@@ -33,4 +33,32 @@ export function advanceGait(gait: number, dxPx: number, stridePx: number): numbe
 export function gaitCycle(gait: number): number {
   const c = (gait / TAU) % 1;
   return c < 0 ? c + 1 : c;
+}
+
+/** The most the drawn phase may advance in one rendered frame: a quarter cycle, so legs never alias into a freeze. */
+export const MAX_GAIT_STEP = Math.PI / 2;
+
+/**
+ * The phase to draw this frame: walks from `shown` towards `target` (the distance-driven phase), at most
+ * MAX_GAIT_STEP per frame. A backlog of whole cycles (a stalled renderer, sparse snapshots) is dropped first, so
+ * the legs catch up within a few frames and never spin. Never goes backwards.
+ */
+export function stepGaitShown(shown: number, target: number, maxStep = MAX_GAIT_STEP): number {
+  if (!Number.isFinite(shown)) return Number.isFinite(target) ? target : 0;
+  if (!Number.isFinite(target) || target <= shown) return shown;
+  let s = shown;
+  const behind = target - s;
+  if (behind > TAU) s += Math.floor(behind / TAU) * TAU;
+  return Math.min(target, s + maxStep);
+}
+
+/**
+ * One leg of a walking quadruped / biped at phase `gait + offset`.
+ * swing: -1..1 around the hip (multiply by the rig's amplitude; negative = foot forward for a leg hanging down -Y
+ * and rotating about X). lift: 0..1, non-zero only while the foot travels forward, so each paw visibly leaves the
+ * ground and plants again instead of sweeping like a pendulum.
+ */
+export function legSwing(gait: number, offset = 0): { swing: number; lift: number } {
+  const th = gait + offset;
+  return { swing: Math.sin(th), lift: Math.max(0, -Math.cos(th)) };
 }

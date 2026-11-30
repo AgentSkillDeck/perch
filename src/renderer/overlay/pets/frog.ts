@@ -324,8 +324,8 @@ export function createFrog(): PetRig {
         shinRx = 2.8;
       }
       if (sleepK > 0) {
-        thighRz = s * 0.5 * sleepK;
-        thighRx = -0.3 * sleepK;
+        thighRz = lerp(thighRz, s * 0.5, sleepK);
+        thighRx = lerp(thighRx, -0.3, sleepK);
       }
       if (sitK > 0) thighRx = lerp(thighRx, -0.35, sitK * (1 - le));
       if (anim === 'dance') {
@@ -372,10 +372,10 @@ export function createFrog(): PetRig {
       }
       if (anim === 'stretch' && t >= 0.6 && t < 2.0) rx = -0.15 - 0.5 * sideStretch; // braces on the front feet
       if (sleepK > 0) {
-        rz = s * 0.5 * sleepK;
-        rx = 0.4 * sleepK;
+        rz = lerp(rz, s * 0.5, sleepK);
+        rx = lerp(rx, 0.4, sleepK);
       }
-      if (sitK > 0 && anim !== 'think' && anim !== 'wave') rx = 0.1 * sitK;
+      if (sitK > 0 && anim !== 'think' && anim !== 'wave') rx = lerp(rx, 0.1, sitK);
       arms[i].rotation.z = approach(arms[i].rotation.z, rz, 16, dt);
       arms[i].rotation.x = approach(arms[i].rotation.x, rx, 16, dt);
     }

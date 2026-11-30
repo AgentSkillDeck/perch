@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { aliasAnim, applyComa, approach, box, bump, capsule, chompDip, cone, disposeGroup, Eyes, glanceAtUser, lerp, mat, MicroTwitch, phase, smooth, sphere, squishScale, torus, type EyeState } from './rig-utils.js';
+import { legSwing } from '../../../shared/gait.js';
+import { aliasAnim, applyComa, approach, box, bump, capsule, chompDip, cone, cylinder, disposeGroup, Eyes, glanceAtUser, lerp, mat, MicroTwitch, phase, smooth, sphere, squishScale, torus, type EyeState } from './rig-utils.js';
 
 const OWN_FOOD_ANIMS = ['chomp', 'coma', 'refusePush'] as const;
 
@@ -11,6 +12,12 @@ const COLORS = [
   { id: 'cream', name: 'Cream', body: 0xf5e2c3, belly: 0xfff8ea, stripe: 0xd9bb8d, ear: 0xf7b6a3 },
   { id: 'calico', name: 'Calico', body: 0xf4efe6, belly: 0xffffff, stripe: 0xe38a3c, ear: 0xf7b6a3 },
 ];
+
+const TAIL_SEGS = 9;
+const TAIL_SEG_LEN = 0.068;
+/** rest bend per tail joint (rad about X): back and out from the rump, then up and forward again: a lazy S */
+const TAIL_CURVE = [0, -0.5, -0.42, -0.2, 0.08, 0.3, 0.36, 0.3, 0.2];
+const LEG_Y = 0.22;
 
 export function createCat(): PetRig {
   const root = new THREE.Group();
@@ -92,7 +99,7 @@ export function createCat(): PetRig {
   ];
   for (const [x, z] of legPos) {
     const leg = new THREE.Group();
-    leg.position.set(x, 0.22, z);
+    leg.position.set(x, LEG_Y, z);
     const upper = capsule(0.075, 0.12, bodyM);
     upper.position.y = -0.08;
     const paw = sphere(0.085, bellyM, 1, 0.7, 1.1, 10);
@@ -102,17 +109,26 @@ export function createCat(): PetRig {
     body.add(leg);
   }
 
-  // ---- tail (chain) ----
+  // ---- tail: one smooth tapered tube (overlapping tapered segments on a joint chain), darker towards the tip ----
   const tail = new THREE.Group();
-  tail.position.set(0, 0.42, -0.36);
+  tail.position.set(0, 0.4, -0.34);
   const tailSegs: THREE.Group[] = [];
   let parent: THREE.Object3D = tail;
-  for (let i = 0; i < 6; i++) {
+  const tailR = (i: number) => 0.058 - (i / TAIL_SEGS) * 0.026;
+  for (let i = 0; i < TAIL_SEGS; i++) {
     const seg = new THREE.Group();
-    const s = sphere(0.062 - i * 0.004, i % 2 ? stripeM : bodyM, 1, 1, 1, 10);
-    s.position.y = 0.06;
-    seg.add(s);
-    seg.position.y = i === 0 ? 0 : 0.1;
+    const m = i >= TAIL_SEGS - 2 ? stripeM : bodyM;
+    // a tapered sleeve from this joint to the next, with a ball at the joint so a bend never opens a gap
+    const sleeve = cylinder(tailR(i + 1), tailR(i), TAIL_SEG_LEN, m, 14);
+    sleeve.position.y = TAIL_SEG_LEN / 2;
+    const joint = sphere(tailR(i), m, 1, 1, 1, 14);
+    seg.add(sleeve, joint);
+    if (i === TAIL_SEGS - 1) {
+      const tip = sphere(tailR(i + 1), m, 1, 1, 1, 14);
+      tip.position.y = TAIL_SEG_LEN;
+      seg.add(tip);
+    }
+    seg.position.y = i === 0 ? 0 : TAIL_SEG_LEN;
     parent.add(seg);
     parent = seg;
     tailSegs.push(seg);
@@ -151,7 +167,7 @@ export function createCat(): PetRig {
     const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
     const moving = anim === 'walk' || anim === 'run';
     const legFreq = anim === 'run' ? 11 : 6.5;
-    const legAmp = anim === 'run' ? 0.9 : 0.55;
+    const legAmp = anim === 'run' ? 0.95 : 0.7;
 
     // micro-idle layer (§9): additive twitches on top of whatever the body does
     tw.fire(p.micro, time);
@@ -223,15 +239,21 @@ export function createCat(): PetRig {
       const phase = i === 0 || i === 3 ? 0 : Math.PI;
       let rx = 0;
       let rz = 0;
-      if (moving) rx = Math.sin(p.gait + phase) * legAmp;
+      // walk / run: diagonal pairs; each paw lifts while it travels forward and plants again
+      let lift = 0;
+      if (moving) {
+        const g = legSwing(p.gait, phase);
+        rx = g.swing * legAmp;
+        lift = g.lift * (anim === 'run' ? 0.075 : 0.055);
+      }
       if (anim === 'drag') rx = Math.sin(time * 3 + i) * 0.25 + 0.3;
       if (anim === 'fall') {
         rx = i < 2 ? -0.9 : 0.9;
         rz = (i % 2 ? 1 : -1) * 0.5;
       }
-      if (sitK > 0 && i >= 2) rx = -1.2 * sitK; // back legs tuck
-      if (sitK > 0 && i < 2) rx = 0.35 * sitK;
-      if (sleepK > 0) rx = (i < 2 ? -1.3 : 1.2) * sleepK;
+      // pose weights blend over the gait (never replace it): a weight still fading out must not freeze the walk
+      if (sitK > 0) rx = lerp(rx, i >= 2 ? -1.2 : 0.35, sitK); // back legs tuck
+      if (sleepK > 0) rx = lerp(rx, i < 2 ? -1.3 : 1.2, sleepK);
       if (anim === 'wave' && i === 1) {
         rx = -2.2;
         rz = Math.sin(time * 14) * 0.35 - 0.3;
@@ -269,6 +291,7 @@ export function createCat(): PetRig {
       }
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
+      leg.position.y = approach(leg.position.y, LEG_Y + lift, 24, dt);
       // loaf: legs visually shortened (folded under)
       const legScale = 1 - 0.8 * loafK;
       leg.scale.y = approach(leg.scale.y, legScale, 10, dt);
@@ -298,10 +321,10 @@ export function createCat(): PetRig {
     const lash = offended ? bump(phase(t, 0.15, 0.35)) : 0;
     for (let i = 0; i < tailSegs.length; i++) {
       const seg = tailSegs[i];
-      seg.rotation.z = Math.sin(time * tailWag - i * 0.6) * tailAmp * (i === 0 ? 0.4 : 1) * 0.5 + lash * 0.35 * (i / tailSegs.length) + (i >= 4 ? tailTwitchK * 0.5 : 0);
-      seg.rotation.x = i === 0 ? 0 : -0.28 + 0.1 * sleepK + Math.sin(time * tailWag * 0.5 + i) * 0.06 - 0.3 * loafK * (i / tailSegs.length);
+      seg.rotation.z = Math.sin(time * tailWag - i * 0.45) * tailAmp * (i === 0 ? 0.4 : 1) * 0.36 + lash * 0.35 * (i / tailSegs.length) + (i >= TAIL_SEGS - 3 ? tailTwitchK * 0.4 : 0);
+      seg.rotation.x = i === 0 ? 0 : (TAIL_CURVE[i] ?? 0) * (1 - 0.6 * loafK) - 0.12 * loafK + 0.06 * sleepK + Math.sin(time * tailWag * 0.5 + i * 0.7) * 0.05;
       // think: tail tip taps
-      if (anim === 'think' && i >= 4) seg.rotation.z += Math.sin(time * 5) * 0.25;
+      if (anim === 'think' && i >= TAIL_SEGS - 3) seg.rotation.z += Math.sin(time * 5) * 0.25;
     }
 
     // ears
@@ -438,7 +461,7 @@ export function createCat(): PetRig {
       pitch = -0.25;
     }
     if (anim === 'fall') pitch = Math.sin(time * 4) * 0.2;
-    if (stretchK > 0) pitch = 0.2 * stretchK; // rear up
+    if (stretchK > 0) pitch = lerp(pitch, 0.2, stretchK); // rear up
     const faintTarget = anim === 'faint' ? (t < 0.5 ? 0 : Math.PI / 2) : 0;
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     root.rotation.z = roll + faintRoll;
@@ -467,6 +490,7 @@ export function createCat(): PetRig {
     setColor,
     update,
     mouth: mouthAnchor,
+    legs,
     dispose: () => disposeGroup(root),
   };
 }

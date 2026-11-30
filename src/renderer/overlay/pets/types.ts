@@ -66,6 +66,8 @@ export interface PetRig {
    * TODO(main.ts owner): call `rig.setTint?.(out.tint ?? null)` when routeFeed returns a tint.
    */
   setTint?(hex: string | null): void;
+  /** leg joints, for the PERCH_DEBUG gait probe (rotation.x per leg) */
+  legs?: readonly THREE.Object3D[];
   dispose(): void;
 }
 

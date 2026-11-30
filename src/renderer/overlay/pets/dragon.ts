@@ -476,18 +476,19 @@ export function createDragon(): PetRig {
         rx = -1.1;
         rz = s * 0.6;
       }
+      // pose weights blend over the gait (never replace it): a weight still fading out must not freeze the hop
       if (sitK > 0) {
-        rx = -1.2 * sitK;
-        rz = s * 0.5 * sitK;
-        fy = 0.09 + 0.06 * sitK;
+        rx = lerp(rx, -1.2, sitK);
+        rz = lerp(rz, s * 0.5, sitK);
+        fy = lerp(fy, 0.15, sitK);
       }
       if (sleepK > 0) {
-        rx = -1.3 * sleepK;
-        rz = s * 0.3 * sleepK;
+        rx = lerp(rx, -1.3, sleepK);
+        rz = lerp(rz, s * 0.3, sleepK);
       }
       if (anim === 'dance') rx = Math.sin(time * 7 + i * Math.PI) * 0.6;
       if (flapAir > 0) rx = -0.8 * flapAir;
-      if (heroK > 0) rz = s * 0.3 * heroK;
+      if (heroK > 0) rz = lerp(rz, s * 0.3, heroK);
       if (comaK > 0) {
         rx = lerp(rx, -0.9 + 0.2 * Math.sin(time * 1.5 + i), comaK); // feet in the air
         rz = lerp(rz, s * 0.4, comaK);
@@ -655,7 +656,7 @@ export function createDragon(): PetRig {
       pitch = -0.08 * flapAir;
     }
     if (puffT >= 0) pitch = -0.12 * puffBack + 0.15 * puffSnap;
-    if (heroK > 0) pitch = -0.1 * heroK;
+    if (heroK > 0) pitch = lerp(pitch, -0.1, heroK);
     const faintTarget = anim === 'faint' ? (t < 0.5 ? 0 : Math.PI / 2) : 0;
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     root.rotation.z = roll + faintRoll;

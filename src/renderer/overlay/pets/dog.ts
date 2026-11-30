@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { legSwing } from '../../../shared/gait.js';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
 import {
@@ -206,7 +207,7 @@ export function createDog(): PetRig {
 
     const moving = anim === 'walk' || anim === 'run';
     const legFreq = anim === 'run' ? 12 : 7;
-    const legAmp = anim === 'run' ? 0.95 : 0.6;
+    const legAmp = anim === 'run' ? 0.95 : 0.7;
     const pleased = anim === 'happy' || p.pet > 0.3;
 
     // ---- choreography windows for the new anims ----
@@ -296,18 +297,24 @@ export function createDog(): PetRig {
       const legPhase = i === 0 || i === 3 ? 0 : Math.PI;
       let rx = 0;
       let rz = 0;
-      if (moving) rx = Math.sin(p.gait + legPhase) * legAmp;
+      // trot: diagonal pairs; each paw lifts while it travels forward and plants again
+      let lift = 0;
+      if (moving) {
+        const g = legSwing(p.gait, legPhase);
+        rx = g.swing * legAmp;
+        lift = g.lift * (anim === 'run' ? 0.07 : 0.05);
+      }
       if (anim === 'sniff') rx = Math.sin(time * legFreq * 0.7 + legPhase) * legAmp * 0.7;
       if (anim === 'drag') rx = Math.sin(time * 3 + i) * 0.25 + (i < 2 ? 0.5 : -0.3);
       if (anim === 'fall') {
         rx = i < 2 ? -1 : 1;
         rz = (i % 2 ? 1 : -1) * 0.6;
       }
-      if (sitK > 0 && i >= 2) rx = -1.4 * sitK;
-      if (sitK > 0 && i < 2) rx = 0.45 * sitK;
+      // pose weights blend over the gait (never replace it): a weight still fading out must not freeze the walk
+      if (sitK > 0) rx = lerp(rx, i >= 2 ? -1.4 : 0.45, sitK);
       if (sleepK > 0) {
-        rx = (i < 2 ? -1.2 : 1.3) * sleepK;
-        rz = (i % 2 ? 1 : -1) * 0.5 * sleepK;
+        rx = lerp(rx, i < 2 ? -1.2 : 1.3, sleepK);
+        rz = lerp(rz, (i % 2 ? 1 : -1) * 0.5, sleepK);
       }
       if (loafK > 0) {
         // sploot: hind legs point backwards, front paws forward
@@ -338,6 +345,7 @@ export function createDog(): PetRig {
       }
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
+      leg.position.y = approach(leg.position.y, (i < 2 ? 0.2 : -0.16) + lift, 24, dt);
     }
 
     // tail: wag normally, helicopter when pleased
@@ -541,6 +549,7 @@ export function createDog(): PetRig {
     setColor,
     update,
     mouth: mouthAnchor,
+    legs,
     dispose: () => disposeGroup(root),
   };
 }

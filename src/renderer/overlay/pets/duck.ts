@@ -296,7 +296,7 @@ export function createDuck(): PetRig {
         rx = lerp(rx, -0.6, flapAir) - flapAnt * 0.8; // knees bend in the wind-up, tuck in the air
       }
       if (stare) rx = 0.35;
-      if (ninjaK > 0 && i === 0) rx = -0.5 * ninjaK; // stance
+      if (ninjaK > 0 && i === 0) rx = lerp(rx, -0.5, ninjaK); // stance
       if (sitK > 0.01) {
         rx = lerp(rx, 1.3, sitK);
         ly = lerp(ly, 0.14, sitK);
