@@ -39,7 +39,7 @@ One tap sometimes logs two or three `play` lines (tap sound, then the trick's or
 
 ## Queue, in order
 
-### 1. Pet clipped at the top while jumping, paired with perf fix #1 (pet-sized window)
+### 1. Pet-sized window that follows the pet (perf fix #1), plus the jump-clipping fix
 
 Both change the same geometry, so do them together.
 
@@ -52,39 +52,13 @@ Both change the same geometry, so do them together.
 
 Existing related code: `src/renderer/overlay/pets/fit.ts` (`fitHeightFor`, `wideStepFor`, `VISIBLE_TOP`) and `Pet3D.fitWidth` / `wideK` in `pet3d.ts`, which already widens the canvas for lying poses. There is no height equivalent.
 
-### 2. Auto-update from GitHub (must be in v0.1.0-beta.1)
+### 2. The remaining perf fixes (#2 to #8)
 
-Use `electron-updater` with the GitHub provider (`AgentSkillDeck/perch`, public). Mirror the UX and copy of Keepwatch's updater (read-only): `Keepwatch/Sources/KeepwatchCore/UpdateCheck.swift` and `UpdateInstaller.swift`.
+From `perf/REPORT.md`. Done when `scripts/perf/budget-check.sh` passes.
 
-1. **Config.** `electron-builder.yml` needs a `publish` entry so `app-update.yml` is generated: `{ provider: github, owner: AgentSkillDeck, repo: perch, releaseType: draft }` (it is `publish: null` today). Keep building with `--publish never`; our scripts upload the assets.
-   - `.github/workflows/release.yml`: Windows uploads `latest.yml` plus `*.exe.blockmap`; Linux uploads `latest-linux.yml` (and `latest-linux-arm64.yml` if built) plus the AppImage blockmaps.
-   - `scripts/release/mac.sh`: upload `latest-mac.yml` plus the zip and its blockmap. The mac updater needs the zip, and the yml sha512 must match the stapled zip, so generate or regenerate the yml AFTER stapling.
-   - Update `publish.sh`'s expected-asset list and `docs/RELEASING.md`.
-2. **Platforms.** macOS: Squirrel.Mac needs a signed app with the same Team ID; in dev or unsigned builds disable the updater with a clear log line. Windows: NSIS auto-update works unsigned. Linux: the AppImage auto-updates; for .deb and any non-AppImage Linux only notify, with a "Download" button that opens the release page.
-3. **Channels.** Setting `updateChannel: 'stable' | 'beta'`, default beta while only betas exist. `allowPrerelease` follows it. `allowDowngrade: false`.
-4. **Behaviour.**
-   - Check 30 s after launch, then every 6 h on a timer with jitter. Skip on battery below 20%, in Low Power Mode, or during DND/shy.
-   - "Automatically download updates" setting, default on. Install on quit by default.
-   - When downloaded: the popover shows a Keepwatch-style banner "Perch 0.1.1 is ready. [Restart now] [Later]" with release notes from the GitHub release body (sanitized plain text, first lines, plus a "What's new" link); the pet shows one gentle bubble, once: "psst, I learned new tricks. restart me later? ✨".
-   - Optional system notification, off by default.
-   - About pane: current version, a "Check for updates" button with status (checking, up to date, downloading %, ready, error with message), the toggles, the channel picker.
-   - Tray native menu: "Check for updates…" near Quit.
-5. **Security and privacy.** Only contact `github.com` and `objects.githubusercontent.com`. sha512 from the yml is verified by electron-updater; never execute anything except through its install path. Add those hosts to the README "what Perch connects to" section and say checks can be turned off: add `autoCheckUpdates`, default on. CSP and URL allow-lists permit this in the main process only, not the renderers.
-6. **Tests.** The settings migration, channel → `allowPrerelease`, the skip conditions (battery/DND), release-note sanitizing, expected asset names in `publish.sh`.
-7. **Local verification without a real release.** Point the updater at a local fake server (`dev-app-update.yml` + `forceDevUpdateConfig`, generic provider on a temp dir holding a higher-version `latest-mac.yml` and an unsigned zip) and confirm check, download and "ready" up to the install step. Skip the mac install (needs a signed build). Document the real end-to-end test for when v0.1.0-beta.1 and beta.2 exist.
+### 3. Menu UI: popover, Den and native menu. MUST-HAVE for beta.1
 
-Settings are at version 6 now; this adds version 7 (`updateChannel`, `autoCheckUpdates`, auto-download, notification toggle).
-
-### 3. Licence bits
-
-`LICENSE` (Apache-2.0) and `NOTICE` are already at the repo root.
-- `"license": "Apache-2.0"` in `package.json`.
-- A short "License" section at the end of `README.md`: "Apache-2.0. Sound credits in resources/sounds/CREDITS.md."
-- electron-builder `copyright`: "Copyright © 2026 agentskilldeck contributors", if not already set.
-
-**The coordinator asked for a stop and a report after auto-update and the licence bits, so the release can be cut.** The rest follows after the release.
-
-### 4. Menu-bar popover in Keepwatch style, and the "Den"
+The user says this is a must-have for the first release. It must also meet the perf budget: the popover is pre-created hidden and nothing polls while it is closed.
 
 Use the `ui:deck-design` skill and the palette in `assets/brand/README.md` (apricot `#FF9446`, rose on dark `#FF8FA6`). Study, read-only: `Keepwatch/Sources/Keepwatch/MenuView.swift`, `Theme.swift` (Panel, SectionHeader, MenuHeading with Eyebrow + ⓘ info toggle, SwitchRow, IconBadge, StatusOrb), `KeepwatchCore/MenuSection.swift`, `DashboardView.swift`, and its screenshots.
 
@@ -99,7 +73,7 @@ Use the `ui:deck-design` skill and the palette in `assets/brand/README.md` (apri
    - **Coding agents** (default on): live sessions like Keepwatch's MenuAgents ("No agents running." when empty, up to 4 rows such as "Claude Code · working · ~/Project/x", then "and N more").
    - **Privacy** (default off): mic/camera state and the watch-alerts switch, in Keepwatch's compact PrivacySwitches style.
 3. **Footer row** (borderless buttons, callout font): left, **"Den"** with a house icon, shortcut Cmd/Ctrl+, , opens the main window; then a 🌐 button opening https://agentskilldeck.github.io/perch/; ⏻ **Quit** on the right. A Pause control was in the first version of the spec; keep it reachable.
-4. The update banner from item 2 lives at the top of the popover.
+4. The update banner from the auto-update item lives at the top of the popover.
 
 **The Den window** replaces and absorbs the Settings window.
 - Same sidebar layout as today, plus a new first pane **"Home"**: a large live 3D pet, need bars (energy, affection, curiosity; soft, no guilt), today's stats (taps, treats, tricks, agent time watched, breaths taken), recent lines the pet said, quick actions.
@@ -129,9 +103,39 @@ Pause · Check for updates… · Quit
 
 **Verify:** capture the popover (all sections on, and the defaults) and the Den Home pane, each in light and dark with `PERCH_THEME`, at the top-right position; view them next to a Keepwatch screenshot if its repo has one. Capture the native menu if possible, otherwise describe it. Update `docs/screenshots/app/`, `docs/GALLERY.md`, and README wording from "Settings" to "Den" where it means the window.
 
-### 5. Perf fixes
+### 4. Auto-update from GitHub (must be in v0.1.0-beta.1)
 
-From `perf/REPORT.md` once the perf agent lands it. Fix #1 (pet-sized window) pairs with queue item 1.
+Use `electron-updater` with the GitHub provider (`AgentSkillDeck/perch`, public). Mirror the UX and copy of Keepwatch's updater (read-only): `Keepwatch/Sources/KeepwatchCore/UpdateCheck.swift` and `UpdateInstaller.swift`.
+
+1. **Config.** `electron-builder.yml` needs a `publish` entry so `app-update.yml` is generated: `{ provider: github, owner: AgentSkillDeck, repo: perch, releaseType: draft }` (it is `publish: null` today). Keep building with `--publish never`; our scripts upload the assets.
+   - `.github/workflows/release.yml`: Windows uploads `latest.yml` plus `*.exe.blockmap`; Linux uploads `latest-linux.yml` (and `latest-linux-arm64.yml` if built) plus the AppImage blockmaps.
+   - `scripts/release/mac.sh`: upload `latest-mac.yml` plus the zip and its blockmap. The mac updater needs the zip, and the yml sha512 must match the stapled zip, so generate or regenerate the yml AFTER stapling.
+   - Update `publish.sh`'s expected-asset list and `docs/RELEASING.md`.
+2. **Platforms.** macOS: Squirrel.Mac needs a signed app with the same Team ID; in dev or unsigned builds disable the updater with a clear log line. Windows: NSIS auto-update works unsigned. Linux: the AppImage auto-updates; for .deb and any non-AppImage Linux only notify, with a "Download" button that opens the release page.
+3. **Channels.** Setting `updateChannel: 'stable' | 'beta'`, default beta while only betas exist. `allowPrerelease` follows it. `allowDowngrade: false`.
+4. **Behaviour.**
+   - Check 30 s after launch, then every 6 h on a timer with jitter. Skip on battery below 20%, in Low Power Mode, or during DND/shy.
+   - "Automatically download updates" setting, default on. Install on quit by default.
+   - When downloaded: the popover shows a Keepwatch-style banner "Perch 0.1.1 is ready. [Restart now] [Later]" with release notes from the GitHub release body (sanitized plain text, first lines, plus a "What's new" link); the pet shows one gentle bubble, once: "psst, I learned new tricks. restart me later? ✨".
+   - Optional system notification, off by default.
+   - About pane: current version, a "Check for updates" button with status (checking, up to date, downloading %, ready, error with message), the toggles, the channel picker.
+   - Tray native menu: "Check for updates…" near Quit.
+5. **Security and privacy.** Only contact `github.com` and `objects.githubusercontent.com`. sha512 from the yml is verified by electron-updater; never execute anything except through its install path. Add those hosts to the README "what Perch connects to" section and say checks can be turned off: add `autoCheckUpdates`, default on. CSP and URL allow-lists permit this in the main process only, not the renderers.
+6. **Tests.** The settings migration, channel → `allowPrerelease`, the skip conditions (battery/DND), release-note sanitizing, expected asset names in `publish.sh`.
+7. **Local verification without a real release.** Point the updater at a local fake server (`dev-app-update.yml` + `forceDevUpdateConfig`, generic provider on a temp dir holding a higher-version `latest-mac.yml` and an unsigned zip) and confirm check, download and "ready" up to the install step. Skip the mac install (needs a signed build). Document the real end-to-end test for when v0.1.0-beta.1 and beta.2 exist.
+
+Settings are at version 6 now; the popover section choices and the updater settings each need a migration step, so this lands on version 7 or 8 (`updateChannel`, `autoCheckUpdates`, auto-download, notification toggle).
+
+### 5. Licence bits
+
+`LICENSE` (Apache-2.0) and `NOTICE` are already at the repo root.
+- `"license": "Apache-2.0"` in `package.json`.
+- A short "License" section at the end of `README.md`: "Apache-2.0. Sound credits in resources/sounds/CREDITS.md."
+- electron-builder `copyright`: "Copyright © 2026 agentskilldeck contributors", if not already set.
+
+### 6. Stop for the release
+
+Everything above ships in v0.1.0-beta.1. After item 5, stop and report so the coordinator can cut the release.
 
 ## Where the code lives
 
