@@ -7,7 +7,8 @@ import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
 import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
 import { approach, disposeGroup, SquashSpring, squishScale } from './pets/rig-utils.js';
-import { fitHeightFor, wideStepFor } from './pets/fit.js';
+import { fitHeightFor } from './pets/fit.js';
+import { PetStage, visibleRegion } from './pets/stage.js';
 
 export type EyeLook = { x: number; y: number } | null;
 
@@ -113,27 +114,15 @@ function makeShadowTexture(): THREE.Texture {
 export class Pet3D {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60);
+  /** posed rig, in-place transform, world offset and canvas overhang (jump clipping fix) */
+  private readonly stage = new PetStage();
+  readonly camera = this.stage.camera;
   private rig: PetRig | null = null;
   private rigId = '';
   private shadow: THREE.Mesh;
   private key: THREE.DirectionalLight;
   private rim: THREE.DirectionalLight;
   private hemi: THREE.HemisphereLight;
-  /** canvas size in CSS px: `baseWidth` is the pet box from the snapshot, `width` = baseWidth × wideK */
-  private baseWidth = 96;
-  private width = 96;
-  private height = 96;
-  /**
-   * Lying, sliding and fainting poses are wider than the pet box (the camera frames by height). The canvas grows
-   * sideways in steps and is re-centred with a negative margin, so nothing is cut at the edge and the pet keeps
-   * its scale (gallery issue 2).
-   */
-  private wideK = 1;
-  private shrinkChecks = 0;
-  private frameNo = 0;
-  /** camera fit height: the rig's nominal height, or more when its rest-pose box reaches higher (bunny ears, gallery issue 1) */
-  private fitH = 1;
   private readonly box = new THREE.Box3();
   private quality: Quality = 'high';
   private transform: PetTransform | null = null;
@@ -149,7 +138,8 @@ export class Pet3D {
   private gltfSource: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; map: Record<string, string> } | null = null;
   private loadToken = 0;
   private disco = 0;
-  private flipGroup = new THREE.Group();
+  /** last CSS transform written to the canvas (it follows the world offset every frame) */
+  private canvasCss = '';
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -197,7 +187,7 @@ export class Pet3D {
     this.shadow.position.y = 0.005;
     this.shadow.scale.set(1.25, 0.8, 1);
     this.shadow.visible = quality === 'high';
-    this.scene.add(this.shadow, this.flipGroup);
+    this.scene.add(this.shadow, this.stage.group);
     this.setSize(96, 96);
   }
 
@@ -261,15 +251,15 @@ export class Pet3D {
   private attach(rig: PetRig, id: string): void {
     this.rig = rig;
     this.rigId = id;
-    this.flipGroup.add(rig.root);
     this.shadow.visible = this.quality === 'high';
-    this.fitH = fitHeightFor(rig, this.box);
-    this.fitCamera();
+    // camera fit height: the rig's nominal height, or more when its rest-pose box reaches higher (bunny ears, gallery issue 1)
+    this.stage.attach(rig, fitHeightFor(rig, this.box));
+    this.applyCanvasSize();
   }
 
   private clearRig(): void {
     if (this.rig) {
-      this.flipGroup.remove(this.rig.root);
+      this.stage.detach();
       this.rig.dispose();
       this.rig = null;
     }
@@ -295,39 +285,31 @@ export class Pet3D {
   setSize(width: number, height: number): void {
     const w = Math.max(16, width);
     const h = Math.max(16, height);
-    if (w === this.baseWidth && h === this.height && this.width === w * this.wideK) return;
-    this.baseWidth = w;
-    this.height = h;
+    if (w === this.stage.baseW && h === this.stage.baseH) return;
+    this.stage.setBox(w, h);
     this.applyCanvasSize();
   }
 
-  /** Real canvas size = pet box × wideK, re-centred on the box. */
+  /** Real canvas size = pet box plus the stage's overhang; the camera keeps the pet box's scale. */
   private applyCanvasSize(): void {
-    this.width = Math.round(this.baseWidth * this.wideK);
-    this.renderer.setSize(this.width, this.height, true);
-    this.canvas.style.marginLeft = `${-(this.width - this.baseWidth) / 2}px`;
-    this.camera.aspect = this.width / this.height;
-    this.fitCamera();
+    this.renderer.setSize(this.stage.canvasWidth, this.stage.canvasHeight, true);
+    this.stage.applyCamera();
+    this.positionCanvas();
   }
 
-  /** How far the (possibly widened) canvas starts left of the pet box, in CSS px. */
-  private get sideOffset(): number {
-    return (this.width - this.baseWidth) / 2;
+  /** Place the canvas over the pet box: overhang plus the world offset (jump arcs move the canvas, not the model). */
+  private positionCanvas(): void {
+    const r = this.stage.canvasRect();
+    const css = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`;
+    if (css !== this.canvasCss) {
+      this.canvasCss = css;
+      this.canvas.style.transform = css;
+    }
   }
 
-  /** The canvas's extra width on each side of the pet box, in CSS px (0 while the pose fits the box). */
-  get sideOverhang(): number {
-    return this.sideOffset;
-  }
-
-  private fitCamera(): void {
-    const h = this.rig ? this.fitH : 1;
-    // Leave headroom for hops/flips: the model fills ~62% of the canvas height.
-    const visible = h / 0.62;
-    const d = visible / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    this.camera.position.set(0, h * 0.62, d);
-    this.camera.lookAt(0, h * 0.4, 0);
-    this.camera.updateProjectionMatrix();
+  /** The canvas rect relative to the pet box's top-left, CSS px (it can be bigger than the box and offset from it). */
+  canvasRect(): { x: number; y: number; width: number; height: number } {
+    return this.stage.canvasRect();
   }
 
   /** Update the animated pose. An `anim` change resets the per-anim clock at the next frame. `micro` is consumed by the next frame. */
@@ -396,33 +378,6 @@ export class Pet3D {
     }
   }
 
-  /**
-   * Widen the canvas when the posed model is wider than the pet box (lying, slide, faint, tumble), back to 1× once
-   * it has fitted for a while. Steps of 1 / 1.5 / 2 keep canvas reallocations rare.
-   */
-  private fitWidth(): void {
-    const rig = this.rig;
-    if (!rig) return;
-    this.box.setFromObject(this.flipGroup);
-    if (this.box.isEmpty() || !Number.isFinite(this.box.min.x) || !Number.isFinite(this.box.max.x)) return;
-    const modelW = 2 * Math.max(Math.abs(this.box.min.x), Math.abs(this.box.max.x));
-    const boxW = (this.fitH / 0.62) * (this.baseWidth / this.height); // units visible across the pet box
-    const want = wideStepFor(modelW, boxW);
-    if (want > this.wideK) {
-      this.wideK = want;
-      this.shrinkChecks = 0;
-      this.applyCanvasSize();
-    } else if (want < this.wideK) {
-      if (++this.shrinkChecks >= 15) {
-        this.wideK = want;
-        this.shrinkChecks = 0;
-        this.applyCanvasSize();
-      }
-    } else {
-      this.shrinkChecks = 0;
-    }
-  }
-
   /** Advance and draw one frame. */
   frame(dt: number): void {
     const rig = this.rig;
@@ -453,31 +408,22 @@ export class Pet3D {
     this.pose.anim = anim;
     this.pose.micro = [];
     this.spring.step(dt);
-    if (++this.frameNo % 4 === 0) this.fitWidth();
 
-    // procedural trick transform (backflip = X flip, spin = Y turntable, dy in px → units)
-    const t = this.transform;
-    const unitsPerPx = (this.fitH / 0.62) / this.height;
-    if (t) {
-      this.flipGroup.position.set((t.dx ?? 0) * unitsPerPx, -(t.dy ?? 0) * unitsPerPx, 0);
-      this.flipGroup.rotation.set(THREE.MathUtils.degToRad(-(t.rotate ?? 0)), THREE.MathUtils.degToRad(t.spin ?? 0), 0);
-      this.flipGroup.scale.set((t.scaleX ?? 1) * this.spring.sxz, (t.scaleY ?? 1) * this.spring.sy, (t.scaleX ?? 1) * this.spring.sxz);
-      // flips rotate around the body centre, not the feet
-      const c = rig.height * 0.45;
-      this.flipGroup.position.y += c - c * Math.cos(THREE.MathUtils.degToRad(t.rotate ?? 0));
-    } else {
-      if (this.flipGroup.rotation.x !== 0 || this.flipGroup.position.y !== 0) {
-        this.flipGroup.position.set(0, 0, 0);
-        this.flipGroup.rotation.set(0, 0, 0);
-      }
-      this.flipGroup.scale.set(this.spring.sxz, this.spring.sy, this.spring.sxz);
-    }
+    // in-place transform (backflip = X flip about the body centre, spin = Y turntable); the jump arc, dx/dy and any
+    // lift of the body centre come out of the scene as a canvas offset, so the camera framing never clips them
+    if (this.stage.place(this.transform, this.spring.sxz, this.spring.sy)) this.renderer.setSize(this.stage.canvasWidth, this.stage.canvasHeight, true);
+    this.stage.applyCamera();
+    this.positionCanvas();
 
-    // contact shadow: shrink and fade with height above the floor
-    const lift = rig.root.position.y + this.flipGroup.position.y;
+    // contact shadow: stays on the floor (counter to the offset), shrinks and fades with height, hidden below the canvas
+    const off = this.stage.offsetUnits;
+    const lift = Math.max(0, off.y);
     const k = Math.max(0.35, 1 - lift * 0.8);
+    this.shadow.position.set(-off.x, 0.005 - off.y, 0);
     this.shadow.scale.set(1.25 * k * rig.root.scale.x, 0.8 * k * rig.root.scale.x, 1);
     (this.shadow.material as THREE.MeshBasicMaterial).opacity = Math.max(0.25, 1 - lift * 0.7);
+    const bottom = visibleRegion(this.stage.fitH, this.stage.baseW, this.stage.baseH, this.stage.over).minY;
+    this.shadow.visible = this.quality === 'high' && 0.005 - off.y > bottom + 0.05;
 
     if (this.disco) {
       const hue = (this.pose.time * 0.5) % 1;
@@ -495,7 +441,8 @@ export class Pet3D {
    */
   headAnchor(): { x: number; y: number } {
     const rig = this.rig;
-    if (!rig) return { x: this.width / 2, y: this.height * 0.2 };
+    const r = this.stage.canvasRect();
+    if (!rig) return { x: this.stage.baseW / 2, y: this.stage.baseH * 0.2 };
     const head = (rig as PetRig & { head?: THREE.Object3D }).head;
     const v = new THREE.Vector3();
     if (head) {
@@ -506,10 +453,10 @@ export class Pet3D {
       v.set(0, rig.height * 0.8, 0).applyMatrix4(rig.root.matrixWorld);
     }
     v.project(this.camera);
-    const x = ((v.x + 1) / 2) * this.width - this.sideOffset;
-    const y = ((1 - v.y) / 2) * this.height;
+    const x = ((v.x + 1) / 2) * r.width + r.x;
+    const y = ((1 - v.y) / 2) * r.height + r.y;
     const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : (lo + hi) / 2);
-    return { x: clamp(x, 0, this.baseWidth), y: clamp(y, 0, this.height) };
+    return { x: clamp(x, r.x, r.x + r.width), y: clamp(y, r.y, r.y + r.height) };
   }
 
   private readonly hitBuf = new Uint8Array(4 * 9);
@@ -535,9 +482,10 @@ export class Pet3D {
   hitPixel(x: number, y: number, rerender = true): boolean {
     const gl = this.renderer.getContext();
     const dpr = this.renderer.getPixelRatio();
-    const px = Math.floor((x + this.sideOffset) * dpr);
-    const py = Math.floor((this.height - y) * dpr);
-    if (px < 0 || py < 0 || px >= this.width * dpr || py >= this.height * dpr) return false;
+    const r = this.stage.canvasRect();
+    const px = Math.floor((x - r.x) * dpr);
+    const py = Math.floor((r.height - (y - r.y)) * dpr);
+    if (px < 0 || py < 0 || px >= r.width * dpr || py >= r.height * dpr) return false;
     if (this.contextLost) return true; // the rect is the best we have (review L17)
     const buf = this.hitBuf;
     try {

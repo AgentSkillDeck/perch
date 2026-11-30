@@ -499,7 +499,7 @@ export function createDog(): PetRig {
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     if (p.pet > 0.3) targetY = Math.abs(Math.sin(time * 9)) * 0.04 * p.pet;
     targetY += bowHop;
-    bob = approach(bob, Math.min(0.17, targetY), 20, dt); // canvas is the pet box: cap airborne rise
+    bob = approach(bob, targetY, 20, dt); // the canvas follows the lift (pets/stage.ts), so no cap
     root.position.y = bob;
 
     // facing

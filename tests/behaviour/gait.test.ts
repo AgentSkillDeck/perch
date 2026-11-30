@@ -23,7 +23,7 @@ describe('gait phase', () => {
     expect(advanceGait(1, 10, 0)).toBe(1);
     expect(gaitCycle(TAU * 2.25)).toBeCloseTo(0.25);
     expect(strideFor('unknown', 100)).toBe(80);
-    expect(strideFor('frog', 100)).toBeGreaterThan(strideFor('penguin', 100));
+    expect(strideFor('frog', 100)).toBeLessThan(strideFor('slime', 100)); // a quick hop (see jump-clipping.test.ts)
   });
 });
 

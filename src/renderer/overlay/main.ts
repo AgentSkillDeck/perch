@@ -124,6 +124,14 @@ function species(): string {
   if (m.type === 'procedural') return m.model ?? 'cat';
   return m.id;
 }
+/** Where the pet can be drawn, display-local: the pet box, or the 3D canvas when it is bigger or offset (hops, flips). */
+function petDrawRect(): Rect {
+  if (!is3d || !pet3d) return petRect;
+  const c = pet3d.canvasRect();
+  const x = Math.min(petRect.x, petRect.x + c.x);
+  const y = Math.min(petRect.y, petRect.y + c.y);
+  return { x, y, width: Math.max(petRect.x + petRect.width, petRect.x + c.x + c.width) - x, height: Math.max(petRect.y + petRect.height, petRect.y + c.y + c.height) - y };
+}
 function petInfo(): PetRectInfo {
   return {
     x: petRect.x,
@@ -503,7 +511,8 @@ function frame3d(dt: number, now: number): void {
   // only when the pointer is over the pet box (review M15)
   const lx = lastPointer.x - petRect.x;
   const ly = lastPointer.y - petRect.y;
-  if (!gestures.isDown && lx >= -3 && ly >= -3 && lx <= petRect.width + 3 && ly <= petRect.height + 3) {
+  const dr = petDrawRect();
+  if (!gestures.isDown && lastPointer.x >= dr.x - 3 && lastPointer.y >= dr.y - 3 && lastPointer.x <= dr.x + dr.width + 3 && lastPointer.y <= dr.y + dr.height + 3) {
     hitCache.x = lastPointer.x;
     hitCache.y = lastPointer.y;
     hitCache.seq = frameSeq;
@@ -1014,7 +1023,8 @@ const hitCache = { x: NaN, y: NaN, seq: -1, hit: false };
 function overPet(x: number, y: number): boolean {
   if (!petVisible || !pet) return false;
   const pad = 3;
-  if (x < petRect.x - pad || x > petRect.x + petRect.width + pad || y < petRect.y - pad || y > petRect.y + petRect.height + pad) return false;
+  const dr = petDrawRect();
+  if (x < dr.x - pad || x > dr.x + dr.width + pad || y < dr.y - pad || y > dr.y + dr.height + pad) return false;
   if (is3d) {
     if (!pet3d) return true;
     // same frame and the pointer barely moved: the per-frame sample is good enough (≤ 33 ms old)
@@ -1123,7 +1133,8 @@ function scheduleShape(): void {
     const rects: Rect[] = [];
     if (petVisible) {
       const pad = 8;
-      rects.push({ x: petRect.x - pad, y: petRect.y - pad - 48, width: petRect.width + pad * 2, height: petRect.height + pad * 2 + 72 });
+      const dr = petDrawRect();
+      rects.push({ x: dr.x - pad, y: dr.y - pad - 48, width: dr.width + pad * 2, height: dr.height + pad * 2 + 72 });
     }
     for (const el of [threadEl, wrapEl, chatEl, captionEl, helpEl]) {
       if (el.hidden) continue;

@@ -392,7 +392,7 @@ export function createSlime(): PetRig {
     drip.scale.y = 1.2 + 0.6 * dripBulge;
     mainBody.visible = showMain;
     for (const h of halves) h.visible = !showMain;
-    hopY = approach(hopY, Math.min(0.17, y), 25, dt); // canvas is the pet box: cap airborne rise
+    hopY = approach(hopY, y, 25, dt); // the canvas follows the lift (pets/stage.ts), so no cap
     root.position.y = hopY;
 
     // melted: keep the eyes round and peeking from the top of the puddle

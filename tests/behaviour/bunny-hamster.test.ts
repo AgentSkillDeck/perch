@@ -61,8 +61,8 @@ describe('bunny and hamster: species data', () => {
   });
 
   it('hop and scurry strides exist and differ', () => {
-    expect(STRIDE_FRACTION.bunny).toBeGreaterThan(STRIDE_FRACTION.hamster);
-    expect(strideFor('bunny', 100)).toBeCloseTo(110);
+    expect(STRIDE_FRACTION.bunny).not.toBe(STRIDE_FRACTION.hamster);
+    expect(strideFor('bunny', 100)).toBeCloseTo(34);
     expect(strideFor('hamster', 100)).toBeCloseTo(50);
   });
 

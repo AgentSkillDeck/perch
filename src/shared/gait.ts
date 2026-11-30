@@ -11,10 +11,10 @@ export const STRIDE_FRACTION: Record<string, number> = {
   dog: 0.5,
   duck: 0.55, // short waddle
   penguin: 0.45,
-  frog: 1.3, // one hop per cycle
-  dragon: 1.1,
+  frog: 0.38, // one hop per cycle: ~0.85 s per hop at walk speed (1.3 played a hop in ~2.8 s, slow motion)
+  dragon: 0.38, // one bound per cycle, ~0.85 s at walk speed
   slime: 1.0,
-  bunny: 1.1, // one hop per cycle, shorter than the frog's
+  bunny: 0.34, // one hop per cycle, a little quicker than the frog's (~0.75 s at walk speed)
   hamster: 0.5, // scurry: two tiny leg cycles per stride
 };
 

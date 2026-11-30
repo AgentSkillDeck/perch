@@ -35,7 +35,7 @@ const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinu
 const BASE = {
   version: 5, petId: 'cat', tapDoes: 'random', disabledTricks: [], size: 1, speed: 'normal', walkAround: true, sleepWhenIdle: true,
   chaseCursor: true, speechBubbles: true, idleToSleepMinutes: 5, quips: [], paused: false, launchAtLogin: false, showOverFullscreen: true,
-  petColors: {}, quality: 'high', sounds: false, stretchReminders: false, stretchIntervalMinutes: 45, smartReplies: false,
+  petColors: {}, quality: 'high', sounds: false, soundsTouched: true, stretchReminders: false, stretchIntervalMinutes: 45, smartReplies: false,
   brainProvider: 'auto', brainModels: {}, brainMaxPerHour: 30, brainConsentShown: false, voiceMode: 'off', micEnabled: false,
   micShortcut: 'Control+Alt+Space', whisperModel: 'onnx-community/whisper-tiny.en', dndUntil: null,
   quietHours: { enabled: true, start: '22:00', end: '08:00' }, reducedMotion: 'off', gentleMode: false, mischief: false, kidMode: true,
