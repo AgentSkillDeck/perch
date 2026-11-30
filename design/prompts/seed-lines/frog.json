@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/frog.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "frog",
+  "version": 1,
+  "lines": [
+    {
+      "id": "frog-01",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Oh. Hello. You're here too.",
+      "level": null
+    },
+    {
+      "id": "frog-02",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Wet. Good. Wait, that was your finger. Still good.",
+      "level": null
+    },
+    {
+      "id": "frog-03",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "think",
+      "say": "Something touched me. I'll think about it until Thursday.",
+      "level": null
+    },
+    {
+      "id": "frog-04",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I jumped a little on the inside. Outside, nothing.",
+      "level": null
+    },
+    {
+      "id": "frog-05",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "You tapped. I blinked. That's a whole conversation.",
+      "level": null
+    },
+    {
+      "id": "frog-06",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "happy",
+      "say": "A tap is like a raindrop. Except dry. And it's you.",
+      "level": null
+    },
+    {
+      "id": "frog-07",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. I was about to move. Now I won't. Thank you.",
+      "level": null
+    },
+    {
+      "id": "frog-08",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps. I'm going to jump about it. Once.",
+      "level": null
+    },
+    {
+      "id": "frog-09",
+      "trigger": "doubleTap",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "That's a lot of taps for one {time_of_day}. I'll need a nap.",
+      "level": null
+    },
+    {
+      "id": "frog-10",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I've become flat. Flat is just another way to sit.",
+      "level": null
+    },
+    {
+      "id": "frog-11",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "My eyes went up. They'll come back down. They always do.",
+      "level": null
+    },
+    {
+      "id": "frog-12",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Squeeze. Release. Squeeze. You're breathing with your hand.",
+      "level": null
+    },
+    {
+      "id": "frog-13",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm mostly water and patience. Both squish.",
+      "level": null
+    },
+    {
+      "id": "frog-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This is the best log I've ever been.",
+      "level": null
+    },
+    {
+      "id": "frog-15",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow down. Slower. Yes. Now we're both frogs.",
+      "level": null
+    },
+    {
+      "id": "frog-16",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm melting a little. That's allowed here.",
+      "level": null
+    },
+    {
+      "id": "frog-17",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Keep doing that and I'll be asleep in eleven flies.",
+      "level": null
+    },
+    {
+      "id": "frog-18",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "none",
+      "say": "Huh. The sky tapped me.",
+      "level": 1
+    },
+    {
+      "id": "frog-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I'm puffing up. It's a warning. Please read it.",
+      "level": 2
+    },
+    {
+      "id": "frog-20",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "none",
+      "say": "I've turned to face a different, calmer wall.",
+      "level": 3
+    },
+    {
+      "id": "frog-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "There are two flies. Or one fly, twice. Hard to say.",
+      "level": 4
+    },
+    {
+      "id": "frog-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "It's fine. Water forgets. I'm mostly water.",
+      "level": 5
+    },
+    {
+      "id": "frog-23",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I flew. It was fine. I won't need to do it again.",
+      "level": null
+    },
+    {
+      "id": "frog-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landed. Didn't blink. Still sitting. Very professional.",
+      "level": null
+    },
+    {
+      "id": "frog-25",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That was a big jump. Not mine. Still counts.",
+      "level": null
+    },
+    {
+      "id": "frog-26",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "I caught it. It was not a fly. I gave it back.",
+      "level": null
+    },
+    {
+      "id": "frog-27",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "Round. Dry. Not food. You can have it.",
+      "level": null
+    },
+    {
+      "id": "frog-28",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I used my tongue. The ball didn't like it. Fair.",
+      "level": null
+    },
+    {
+      "id": "frog-29",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting is going well. I'll let you know if that changes.",
+      "level": null
+    },
+    {
+      "id": "frog-30",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "The screen glows like a pond at night. I'll stay.",
+      "level": null
+    },
+    {
+      "id": "frog-31",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "A fly went by four minutes ago. I'm still thinking about it.",
+      "level": null
+    },
+    {
+      "id": "frog-32",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Some days you jump. Today, I sit. Tomorrow, also sit.",
+      "level": null
+    },
+    {
+      "id": "frog-33",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I haven't moved in an hour. Personal best.",
+      "level": null
+    },
+    {
+      "id": "frog-34",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Morning. The light is nice. I'll look at it for a while.",
+      "level": null
+    },
+    {
+      "id": "frog-35",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Morning. Is it damp out? I hope it's damp out.",
+      "level": null
+    },
+    {
+      "id": "frog-36",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "A new day. Same log. Good log.",
+      "level": null
+    },
+    {
+      "id": "frog-37",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Oh, you left? I didn't notice. I mean that kindly.",
+      "level": null
+    },
+    {
+      "id": "frog-38",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Welcome back. I kept the quiet warm for you.",
+      "level": null
+    },
+    {
+      "id": "frog-39",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Mm. Say it again, slower. Frogs take things in slowly.",
+      "level": null
+    },
+    {
+      "id": "frog-40",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "I didn't catch that. I was watching a fly.",
+      "level": null
+    }
+  ]
+}

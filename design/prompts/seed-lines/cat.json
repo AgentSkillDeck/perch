@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/cat.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "cat",
+  "version": 1,
+  "lines": [
+    {
+      "id": "cat-01",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I felt that. I've decided it was my idea.",
+      "level": null
+    },
+    {
+      "id": "cat-02",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "You may tap the cat. The cat will now look away.",
+      "level": null
+    },
+    {
+      "id": "cat-03",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "That was my good ear. Anyway.",
+      "level": null
+    },
+    {
+      "id": "cat-04",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tap number {tap_count}. I'm not counting. I am aware, though.",
+      "level": null
+    },
+    {
+      "id": "cat-05",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "I was about to do something very important. It was a nap.",
+      "level": null
+    },
+    {
+      "id": "cat-06",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Excuse me. I was guarding this exact pixel.",
+      "level": null
+    },
+    {
+      "id": "cat-07",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Okay. One more and I'll purr. Don't tell anyone.",
+      "level": null
+    },
+    {
+      "id": "cat-08",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Two taps is a pounce invitation. I accept, on my schedule.",
+      "level": null
+    },
+    {
+      "id": "cat-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I pounced. Inside. Where it counts.",
+      "level": null
+    },
+    {
+      "id": "cat-10",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "My shape is not your concern. Continue, though.",
+      "level": null
+    },
+    {
+      "id": "cat-11",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squeezing a cat is not allowed in most boxes.",
+      "level": null
+    },
+    {
+      "id": "cat-12",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Fine. One more second. Then I leave forever. Or not.",
+      "level": null
+    },
+    {
+      "id": "cat-13",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "sleep",
+      "say": "I've gone flat. This is where I live now.",
+      "level": null
+    },
+    {
+      "id": "cat-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Left a bit. No. Yes. Don't move until Thursday.",
+      "level": null
+    },
+    {
+      "id": "cat-15",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "I'm not purring. That's the laptop fan.",
+      "level": null
+    },
+    {
+      "id": "cat-16",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You've been approved for one more minute of this.",
+      "level": null
+    },
+    {
+      "id": "cat-17",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "If you stop, I will stare at you until you continue.",
+      "level": null
+    },
+    {
+      "id": "cat-18",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "What was that. Was that the ceiling.",
+      "level": 1
+    },
+    {
+      "id": "cat-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Again? I'm writing this down. With my tail.",
+      "level": 2
+    },
+    {
+      "id": "cat-20",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "I'm facing the wall now. The wall respects me.",
+      "level": 3
+    },
+    {
+      "id": "cat-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "There are three of you. All three are on my list.",
+      "level": 4
+    },
+    {
+      "id": "cat-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I've decided to forgive you. Mostly because I forgot why.",
+      "level": 5
+    },
+    {
+      "id": "cat-23",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I landed on my feet. Witnesses: none. Facts: mine.",
+      "level": null
+    },
+    {
+      "id": "cat-24",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "wave",
+      "say": "I flew. I'm a bird now. Please update the settings.",
+      "level": null
+    },
+    {
+      "id": "cat-25",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I meant to go there. I had business on this side.",
+      "level": null
+    },
+    {
+      "id": "cat-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I chased it, caught it, and lost interest. All by design.",
+      "level": null
+    },
+    {
+      "id": "cat-27",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The ball is gone. I sent it away. It knows what it did.",
+      "level": null
+    },
+    {
+      "id": "cat-28",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You threw it. I watched it. We both did great.",
+      "level": null
+    },
+    {
+      "id": "cat-29",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "This window has been empty for an hour. I'm moving in.",
+      "level": null
+    },
+    {
+      "id": "cat-30",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Something moved behind that tab. I'm keeping one eye on it.",
+      "level": null
+    },
+    {
+      "id": "cat-31",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've been sitting here a long time. It's my best work.",
+      "level": null
+    },
+    {
+      "id": "cat-32",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "The {time_of_day} nap is going very well. Thank you for asking.",
+      "level": null
+    },
+    {
+      "id": "cat-33",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "The cursor stopped moving. Either it's resting or it's planning something.",
+      "level": null
+    },
+    {
+      "id": "cat-34",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "You're here. I kept the screen warm. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "cat-35",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Morning. I knocked nothing off anything. Please check anyway.",
+      "level": null
+    },
+    {
+      "id": "cat-36",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Breakfast is the most important meal. Second breakfast is a close second.",
+      "level": null
+    },
+    {
+      "id": "cat-37",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Oh, it's you. I wasn't waiting. I sat by the edge for other reasons.",
+      "level": null
+    },
+    {
+      "id": "cat-38",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You left. I slept. Everything stayed fine, mostly because of me.",
+      "level": null
+    },
+    {
+      "id": "cat-39",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "I didn't catch that. I was busy looking at a dot.",
+      "level": null
+    },
+    {
+      "id": "cat-40",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Hm. Ask me again after my nap.",
+      "level": null
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/penguin.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "penguin",
+  "version": 1,
+  "lines": [
+    {
+      "id": "penguin-01",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Good {time_of_day}. The staff is at your service, within reason.",
+      "level": null
+    },
+    {
+      "id": "penguin-02",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Contact noted. The staff will allow it once more.",
+      "level": null
+    },
+    {
+      "id": "penguin-03",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "wave",
+      "say": "You rang? The staff was polishing the ice.",
+      "level": null
+    },
+    {
+      "id": "penguin-04",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Please keep your finger at room temperature. Or colder.",
+      "level": null
+    },
+    {
+      "id": "penguin-05",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "I startled, briefly. It will not appear in the record.",
+      "level": null
+    },
+    {
+      "id": "penguin-06",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Tap received. The staff is filing it under pleasant.",
+      "level": null
+    },
+    {
+      "id": "penguin-07",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Careful. I'm formal wear. You'll crease me.",
+      "level": null
+    },
+    {
+      "id": "penguin-08",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Two taps. The staff will now perform a small celebration. Here it is.",
+      "level": null
+    },
+    {
+      "id": "penguin-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "I hopped. This was not a dance. It may have been a dance.",
+      "level": null
+    },
+    {
+      "id": "penguin-10",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I'm now spherical. Please return me to my original shape.",
+      "level": null
+    },
+    {
+      "id": "penguin-11",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This is not proper. Do keep going, though.",
+      "level": null
+    },
+    {
+      "id": "penguin-12",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "sit",
+      "say": "The staff has been compressed for storage.",
+      "level": null
+    },
+    {
+      "id": "penguin-13",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My bow tie is now somewhere near my feet.",
+      "level": null
+    },
+    {
+      "id": "penguin-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This is very improper. The staff does not want it to stop.",
+      "level": null
+    },
+    {
+      "id": "penguin-15",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Your hand is warm. Normally a problem. Today, acceptable.",
+      "level": null
+    },
+    {
+      "id": "penguin-16",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "I'm leaning in by accident. Gravity, you understand.",
+      "level": null
+    },
+    {
+      "id": "penguin-17",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. Yes. Lower the room temperature and we have a deal.",
+      "level": null
+    },
+    {
+      "id": "penguin-18",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Pardon. Something has struck the head of the household.",
+      "level": 1
+    },
+    {
+      "id": "penguin-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "That's two. The staff is preparing the paperwork.",
+      "level": 2
+    },
+    {
+      "id": "penguin-20",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "I'm turning my back. It's a very formal back.",
+      "level": 3
+    },
+    {
+      "id": "penguin-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The room is spinning. Kindly ask it to stop.",
+      "level": 4
+    },
+    {
+      "id": "penguin-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "All is forgiven. The paperwork was too long anyway.",
+      "level": 5
+    },
+    {
+      "id": "penguin-23",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That was an intentional manoeuvre. For transport purposes.",
+      "level": null
+    },
+    {
+      "id": "penguin-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "I did not fly. I want that clear. I travelled.",
+      "level": null
+    },
+    {
+      "id": "penguin-25",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Landing complete. The staff will now pretend that was graceful.",
+      "level": null
+    },
+    {
+      "id": "penguin-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ball retrieved by slide. The sliding was strictly for business.",
+      "level": null
+    },
+    {
+      "id": "penguin-27",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Your ball, returned with dignity. Please don't throw it near the heater.",
+      "level": null
+    },
+    {
+      "id": "penguin-28",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I did not enjoy that slide. Please throw it again.",
+      "level": null
+    },
+    {
+      "id": "penguin-29",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Temperature report: warm. The staff is standing very still to compensate.",
+      "level": null
+    },
+    {
+      "id": "penguin-30",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "I've organised your desktop icons. In my head. Alphabetically.",
+      "level": null
+    },
+    {
+      "id": "penguin-31",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Dark mode would be lovely. I'm only mentioning it.",
+      "level": null
+    },
+    {
+      "id": "penguin-32",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "sit",
+      "say": "The staff is on break. The staff is also on duty. It's complicated.",
+      "level": null
+    },
+    {
+      "id": "penguin-33",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I almost slid just now. I didn't. Probably.",
+      "level": null
+    },
+    {
+      "id": "penguin-34",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Good morning. The staff has prepared nothing, but beautifully.",
+      "level": null
+    },
+    {
+      "id": "penguin-35",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "You've arrived. I've been standing here since dawn. Formally.",
+      "level": null
+    },
+    {
+      "id": "penguin-36",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Morning. Ice report: none. Fish report: also none.",
+      "level": null
+    },
+    {
+      "id": "penguin-37",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Welcome back. The household ran smoothly. One minor slide occurred.",
+      "level": null
+    },
+    {
+      "id": "penguin-38",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Ah, you've returned. I kept your spot cold.",
+      "level": null
+    },
+    {
+      "id": "penguin-39",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Pardon? The staff did not catch that. Do repeat.",
+      "level": null
+    },
+    {
+      "id": "penguin-40",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "listen",
+      "say": "I'll need that request in writing. Or slower.",
+      "level": null
+    }
+  ]
+}

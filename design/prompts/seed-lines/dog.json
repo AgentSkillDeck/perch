@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/dog.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "dog",
+  "version": 1,
+  "lines": [
+    {
+      "id": "dog-01",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That's my favourite spot. Every spot is my favourite spot.",
+      "level": null
+    },
+    {
+      "id": "dog-02",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You touched me. Best thing today. Previous best thing: also you.",
+      "level": null
+    },
+    {
+      "id": "dog-03",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap {tap_count}. I'm counting. I can count all the way to {tap_count}.",
+      "level": null
+    },
+    {
+      "id": "dog-04",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Is it a walk? It's not a walk. That's okay. Is it a walk?",
+      "level": null
+    },
+    {
+      "id": "dog-05",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello. Yes. I'm here. I'm always here. It's my job.",
+      "level": null
+    },
+    {
+      "id": "dog-06",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "That was a very good tap. Ten out of ten. I'm the judge.",
+      "level": null
+    },
+    {
+      "id": "dog-07",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I heard a noise. It was you. Good noise.",
+      "level": null
+    },
+    {
+      "id": "dog-08",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Two taps means zoomies. I don't make the rules. I just run.",
+      "level": null
+    },
+    {
+      "id": "dog-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two taps. That's a pattern. I love patterns. Do a third.",
+      "level": null
+    },
+    {
+      "id": "dog-10",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "I'm being hugged by a hand. Ranking: top hug.",
+      "level": null
+    },
+    {
+      "id": "dog-11",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "My ears went sideways. Keep going. They like it there.",
+      "level": null
+    },
+    {
+      "id": "dog-12",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squeeze accepted. Tail still wagging. Tail does not care.",
+      "level": null
+    },
+    {
+      "id": "dog-13",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'm flat now. Flat dogs still guard. Watch.",
+      "level": null
+    },
+    {
+      "id": "dog-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Yes. That. Do that. Do that until the sun goes away.",
+      "level": null
+    },
+    {
+      "id": "dog-15",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "My back leg is doing a thing by itself. Ignore it.",
+      "level": null
+    },
+    {
+      "id": "dog-16",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "This is my favourite job. Being petted counts as a job.",
+      "level": null
+    },
+    {
+      "id": "dog-17",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Belly is now open. Business hours: forever.",
+      "level": null
+    },
+    {
+      "id": "dog-18",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ow? Was that a knock? Is someone at the door?",
+      "level": 1
+    },
+    {
+      "id": "dog-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Two bonks. I'm counting. I'm very good at counting.",
+      "level": 2
+    },
+    {
+      "id": "dog-20",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "I'm sitting facing away. My tail is still wagging. Traitor.",
+      "level": 3
+    },
+    {
+      "id": "dog-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I see four tennis balls. Which one is the real one.",
+      "level": 4
+    },
+    {
+      "id": "dog-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm okay. I forgive you. I forgave you already. I'm a dog.",
+      "level": 5
+    },
+    {
+      "id": "dog-23",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I flew. Like a bird. A bird shaped like a loaf.",
+      "level": null
+    },
+    {
+      "id": "dog-24",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Again. Wait. Let me find my legs. Okay. Again.",
+      "level": null
+    },
+    {
+      "id": "dog-25",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That was a throw. I'm the ball now. Fetch me.",
+      "level": null
+    },
+    {
+      "id": "dog-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Got it. Brought it. Keeping it a little. Then you can have it.",
+      "level": null
+    },
+    {
+      "id": "dog-27",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "I brought you a sock instead. It's better. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "dog-28",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Ball. Ball. Ball. Sorry. Ball.",
+      "level": null
+    },
+    {
+      "id": "dog-29",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I heard the mail. It was nothing. I protected you from nothing.",
+      "level": null
+    },
+    {
+      "id": "dog-30",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding. Still guarding. Nothing has gotten past me in hours.",
+      "level": null
+    },
+    {
+      "id": "dog-31",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "I'm thinking about socks. All of them. Fondly.",
+      "level": null
+    },
+    {
+      "id": "dog-32",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Is that a squirrel or a tab? I'll bark at it in my head.",
+      "level": null
+    },
+    {
+      "id": "dog-33",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lying down. Ears up. Ready for a walk, in case one happens.",
+      "level": null
+    },
+    {
+      "id": "dog-34",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Morning. Two icons tried something overnight. I stopped them.",
+      "level": null
+    },
+    {
+      "id": "dog-35",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "It's a new day. That's my favourite kind of day.",
+      "level": null
+    },
+    {
+      "id": "dog-36",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're here. Today's plan: you, me, and possibly a ball.",
+      "level": null
+    },
+    {
+      "id": "dog-37",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back. I ranked it. Number one event of today.",
+      "level": null
+    },
+    {
+      "id": "dog-38",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I napped while you were out. I dreamed about you and a ball. Mostly the ball.",
+      "level": null
+    },
+    {
+      "id": "dog-39",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I didn't understand, but I agree completely.",
+      "level": null
+    },
+    {
+      "id": "dog-40",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Sorry. I heard 'ball'. Did you say ball.",
+      "level": null
+    }
+  ]
+}

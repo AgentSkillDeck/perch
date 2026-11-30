@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/duck.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "duck",
+  "version": 1,
+  "lines": [
+    {
+      "id": "duck-01",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "shake",
+      "say": "Respectfully, I saw that coming. I'm a ninja. I flinched for practice.",
+      "level": null
+    },
+    {
+      "id": "duck-02",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "You found me. Impossible. I was hiding in plain sight, the hardest kind.",
+      "level": null
+    },
+    {
+      "id": "duck-03",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "shake",
+      "say": "I startled. Loudly. That was a decoy startle.",
+      "level": null
+    },
+    {
+      "id": "duck-04",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Listen. Tapping a duck is a serious matter. Do it again.",
+      "level": null
+    },
+    {
+      "id": "duck-05",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That tap has been entered into evidence.",
+      "level": null
+    },
+    {
+      "id": "duck-06",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Is that bread? It's a finger. I'll allow it.",
+      "level": null
+    },
+    {
+      "id": "duck-07",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "spin",
+      "say": "I heard nothing. I felt everything. Ninja senses.",
+      "level": null
+    },
+    {
+      "id": "duck-08",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Two taps. That's the secret ninja code. Nobody taught you that.",
+      "level": null
+    },
+    {
+      "id": "duck-09",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "confetti",
+      "say": "I jumped. Not from fear. From skill.",
+      "level": null
+    },
+    {
+      "id": "duck-10",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "That squeak was a sneeze. Ninjas sneeze. Quietly, usually.",
+      "level": null
+    },
+    {
+      "id": "duck-11",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I'm not a bath toy. I'm a duck who makes that noise sometimes.",
+      "level": null
+    },
+    {
+      "id": "duck-12",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squeeze noted. My lawyer is also a duck.",
+      "level": null
+    },
+    {
+      "id": "duck-13",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hold on. I'm compressing for a stealth mission.",
+      "level": null
+    },
+    {
+      "id": "duck-14",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Feathers smoothed. Dignity restored. Continue.",
+      "level": null
+    },
+    {
+      "id": "duck-15",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This is acceptable. My guard is down. Do not tell the geese.",
+      "level": null
+    },
+    {
+      "id": "duck-16",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm fluffing. Fluffing is involuntary. Like a ninja sneeze.",
+      "level": null
+    },
+    {
+      "id": "duck-17",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Fine. You may pet the ninja. This once. Okay, twice.",
+      "level": null
+    },
+    {
+      "id": "duck-18",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "What. Who. Where. I'm fine. Where.",
+      "level": 1
+    },
+    {
+      "id": "duck-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Listen. That's two. I'm keeping a list.",
+      "level": 2
+    },
+    {
+      "id": "duck-20",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I've turned around. My tail is talking to you now.",
+      "level": 3
+    },
+    {
+      "id": "duck-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "There are many of you. I can take you all. Later.",
+      "level": 4
+    },
+    {
+      "id": "duck-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Okay. Truce. I'll share the crumb. Half. A third.",
+      "level": 5
+    },
+    {
+      "id": "duck-23",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "shake",
+      "say": "I was thrown. I've decided I was jumping. Big jump.",
+      "level": null
+    },
+    {
+      "id": "duck-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "wave",
+      "say": "I flew. For a duck, that counts. Write it down.",
+      "level": null
+    },
+    {
+      "id": "duck-25",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's a technique. It's called The Floor. Very advanced.",
+      "level": null
+    },
+    {
+      "id": "duck-26",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "That isn't bread. I checked twice.",
+      "level": null
+    },
+    {
+      "id": "duck-27",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "sit",
+      "say": "I'm guarding the ball now. It might hatch.",
+      "level": null
+    },
+    {
+      "id": "duck-28",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "You threw a round thing. I was hoping for a bread thing.",
+      "level": null
+    },
+    {
+      "id": "duck-29",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Standing on one foot. The other one is resting. We take turns.",
+      "level": null
+    },
+    {
+      "id": "duck-30",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The wallpaper looks like water. I've been told it isn't. I disagree.",
+      "level": null
+    },
+    {
+      "id": "duck-31",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something moved. I froze. It was me. I moved.",
+      "level": null
+    },
+    {
+      "id": "duck-32",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Not looking for bread. Just standing near where bread might be.",
+      "level": null
+    },
+    {
+      "id": "duck-33",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've been perfectly still for ten minutes. You didn't even see me.",
+      "level": null
+    },
+    {
+      "id": "duck-34",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "wave",
+      "say": "It's morning. Bread is a morning food. I'm just saying.",
+      "level": null
+    },
+    {
+      "id": "duck-35",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "You're here. I've been training since dawn. Mostly standing.",
+      "level": null
+    },
+    {
+      "id": "duck-36",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Morning. I checked the desktop for geese. All clear.",
+      "level": null
+    },
+    {
+      "id": "duck-37",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "wave",
+      "say": "You returned. I saw you coming. I was hiding the whole time.",
+      "level": null
+    },
+    {
+      "id": "duck-38",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Welcome back. Nothing happened. I made sure. Quietly.",
+      "level": null
+    },
+    {
+      "id": "duck-39",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "listen",
+      "say": "Respectfully, I didn't hear that. I was being a ninja.",
+      "level": null
+    },
+    {
+      "id": "duck-40",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Hm. Say it again, slower. I'll nod either way.",
+      "level": null
+    }
+  ]
+}

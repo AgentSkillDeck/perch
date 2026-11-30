@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/slime.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "slime",
+  "version": 1,
+  "lines": [
+    {
+      "id": "slime-01",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You touched me and now you're a little bit slime too. Hi.",
+      "level": null
+    },
+    {
+      "id": "slime-02",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Boing. That's my new word. Do it again?",
+      "level": null
+    },
+    {
+      "id": "slime-03",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I wobbled. Look. Still wobbling. Okay, done.",
+      "level": null
+    },
+    {
+      "id": "slime-04",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hi, big finger. I like you, big finger.",
+      "level": null
+    },
+    {
+      "id": "slime-05",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ooh. That left a dent. It's my favourite dent.",
+      "level": null
+    },
+    {
+      "id": "slime-06",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tap {tap_count}. I'm keeping them all inside. Next to a crumb.",
+      "level": null
+    },
+    {
+      "id": "slime-07",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "I'm 90% water and 10% happy you did that.",
+      "level": null
+    },
+    {
+      "id": "slime-08",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Double boing. I went up and I came down. Both good.",
+      "level": null
+    },
+    {
+      "id": "slime-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two taps make me a tall slime. Look how tall. Gone.",
+      "level": null
+    },
+    {
+      "id": "slime-10",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm a plate now. A happy plate.",
+      "level": null
+    },
+    {
+      "id": "slime-11",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squeeze more. I want to see what I turn into.",
+      "level": null
+    },
+    {
+      "id": "slime-12",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "I came out the sides. Is that allowed?",
+      "level": null
+    },
+    {
+      "id": "slime-13",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm a puddle with eyes. Please keep the eyes.",
+      "level": null
+    },
+    {
+      "id": "slime-14",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Ripples. You made ripples. Make more ripples.",
+      "level": null
+    },
+    {
+      "id": "slime-15",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm turning a warm colour. That means yes.",
+      "level": null
+    },
+    {
+      "id": "slime-16",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Mm. Melting. On purpose this time.",
+      "level": null
+    },
+    {
+      "id": "slime-17",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Your hand is a nice shape. I'm copying it.",
+      "level": null
+    },
+    {
+      "id": "slime-18",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dent. A dent appeared. On me.",
+      "level": 1
+    },
+    {
+      "id": "slime-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hey. That's two dents. I only had room for one.",
+      "level": 2
+    },
+    {
+      "id": "slime-20",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I moved my eyes to the back. Now my back is my front.",
+      "level": 3
+    },
+    {
+      "id": "slime-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "My eyes are going round and round. Wheee. No. Hmm.",
+      "level": 4
+    },
+    {
+      "id": "slime-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm a puddle. Puddles forgive. Help me back up?",
+      "level": 5
+    },
+    {
+      "id": "slime-23",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Splat. I'm flat. Hold on. Making shape. Done.",
+      "level": null
+    },
+    {
+      "id": "slime-24",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I flew and then I was a pancake. Again?",
+      "level": null
+    },
+    {
+      "id": "slime-25",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "I stretched the whole way. I was so long.",
+      "level": null
+    },
+    {
+      "id": "slime-26",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I ate the ball. Wait. I'll give it back. Pop.",
+      "level": null
+    },
+    {
+      "id": "slime-27",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "The ball was inside me. It looked happy in there.",
+      "level": null
+    },
+    {
+      "id": "slime-28",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Got it. It's a bit sticky now. That's friendship.",
+      "level": null
+    },
+    {
+      "id": "slime-29",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "I tried being a square. Couldn't hold it. Back to round.",
+      "level": null
+    },
+    {
+      "id": "slime-30",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "The cursor waved at me. I think. I waved back with my whole body.",
+      "level": null
+    },
+    {
+      "id": "slime-31",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Something dusty is nearby. I'm not going over there.",
+      "level": null
+    },
+    {
+      "id": "slime-32",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "A bubble is going up inside me. It's going to be a big one.",
+      "level": null
+    },
+    {
+      "id": "slime-33",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "sit",
+      "say": "I'm being very still. That's hard when you're jelly. I'm not jelly.",
+      "level": null
+    },
+    {
+      "id": "slime-34",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning. I'm round again today. Big day for round.",
+      "level": null
+    },
+    {
+      "id": "slime-35",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're here. I jiggled. That means hello in slime.",
+      "level": null
+    },
+    {
+      "id": "slime-36",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I slept as a puddle. Now I'm a ball. Good morning.",
+      "level": null
+    },
+    {
+      "id": "slime-37",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back. I stayed the same shape the whole time. Mostly.",
+      "level": null
+    },
+    {
+      "id": "slime-38",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hi again. I absorbed a crumb while you were gone. Want to see?",
+      "level": null
+    },
+    {
+      "id": "slime-39",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I didn't understand, but I wobbled, so that's something.",
+      "level": null
+    },
+    {
+      "id": "slime-40",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Words went in. Bubbles came out. Again, slower?",
+      "level": null
+    }
+  ]
+}

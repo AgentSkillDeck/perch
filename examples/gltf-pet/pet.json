@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "my-gltf-pet",
+  "name": "My glTF Pet",
+  "author": "you",
+  "type": "gltf",
+  "model": "pet.glb",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "rotation": { "x": 0, "y": 0, "z": 0 },
+  "offset": { "x": 0, "y": 0, "z": 0 },
+  "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Run",
+    "sit": "Sit",
+    "sleep": "Sleep",
+    "happy": "Jump"
+  },
+  "quips": ["hello from a .glb", "I have real bones"]
+}

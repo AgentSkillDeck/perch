@@ -1,16 +1,18 @@
 # Perch — v1 plan
 
-A small animated pet that lives on top of your desktop. Tap it and it does something fun on screen. Everything is set from a menu-bar / system-tray icon, in the style of Keepwatch. Runs on macOS, Windows and Linux.
+A small 3D pet that lives on top of your desktop. Tap it and it does something fun on screen; squish it, throw it, talk to it. Everything is set from a menu-bar / system-tray icon, in the style of Keepwatch. Runs on macOS, Windows and Linux.
+
+> Revision history: the first cut used 2D sprite sheets. v1 as built renders the pet in 3D (Three.js) with procedural built-in rigs, adds stress-relief interactions, optional AI "brains" for smart replies, and local push-to-talk voice commands. The 2D sprite format is kept as a secondary pack type. The sections below describe the design as built.
 
 Background and sources: [research/RESEARCH.md](research/RESEARCH.md).
 
 ## Stack
 
-- Electron + TypeScript + Vite (electron-vite or plain Vite + tsc for main/preload) + electron-builder.
+- Electron + TypeScript + Vite (renderer) + tsc (main/preload) + electron-builder. Three.js for the pet and effects (no native deps). `@huggingface/transformers` for local Whisper (pure JS/WASM).
 - Targets: dmg (mac, arm64 + x64), nsis (win), AppImage + deb (linux).
 - Tests: vitest. Scripts: `npm run dev`, `npm run typecheck`, `npm test`, `npm run build` (compile only), `npm run dist` (package).
 - Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` where possible, a small typed `contextBridge` API only.
-- No network access. No OS permissions (no Accessibility, Input Monitoring, Screen Recording).
+- No network access by default. Network only when the user turns on an AI brain (their own CLI login or local Ollama) or enables voice commands (one-time Whisper model download). No OS permissions except the microphone, only when voice commands are enabled. No Accessibility, Input Monitoring or Screen Recording.
 
 ## Architecture
 
@@ -30,8 +32,9 @@ Background and sources: [research/RESEARCH.md](research/RESEARCH.md).
   - mac/win: start with `setIgnoreMouseEvents(true, { forward: true })`. The renderer hit-tests the pet's rect (and any interactive effect objects, like the ball) on forwarded `mousemove`, and sends IPC `overlay:set-interactive(true|false)` only when the state changes. Main toggles `setIgnoreMouseEvents(false)` / `(true, { forward: true })`.
   - Linux: `forward` is not supported. Use `win.setShape([petRect])` updated as the pet moves (throttled), so only the pet's rect takes clicks. Document the fallback.
   - Never use `-webkit-app-region` on the overlay.
-- Rendering: a pet-sized canvas positioned with CSS transform, drawing frames from the sprite sheet at the sprite's fps (not 60 fps). A full-screen effects canvas runs `requestAnimationFrame` only while an effect is alive, then stops. Pause rendering while asleep (just the slow Zzz loop) or when paused.
-- Input on the pet: pointer events. Single tap, double tap, long press (≥500 ms), drag (moves > 4 px). Drag sends positions to main; release → `fall` with gravity.
+- Rendering (3D): a pet-sized `WebGLRenderer` canvas (`alpha: true`, `premultipliedAlpha: true`, clear colour alpha 0) positioned with a CSS transform. Perspective camera, hemisphere + warm key + cool rim light, a blurred contact-shadow plane. Frame cap: 30 fps moving (24 on Quality › Low), ~10 fps idle, 2 fps asleep, 0 when paused or the window is hidden. Pixel hit-testing reads the rendered alpha. The full-screen effects layer is a second Three.js scene (orthographic, instanced particles, mini pet copies, a 3D ball) whose `requestAnimationFrame` loop runs only while an effect is alive. 2D `sprite` packs use the original canvas path.
+- Built-in pets are procedural rigs (`src/renderer/overlay/pets/*.ts`): cat, slime, dog, dragon, duck, penguin, frog. Each implements `PetRig { root, update(pose, dt), setColor, colors }` and animates every state (idle breathing/blink, walk/run, sit, sleep, drag, fall, happy, dizzy, faint, squish, breathe, listen, think, dance, wave, spin, tailchase) plus glance-at-cursor and turn-towards-direction. Custom glTF models are adapted to the same interface with an AnimationMixer and 0.25 s crossfades.
+- Input on the pet: pointer events. Single tap, double tap, press-and-hold = squish (≥500 ms), drag (moves > 4 px), rubbing back and forth = petting, Alt/Option-click = listen. Drag sends positions to main; release → `fall` with gravity and a tumble proportional to the throw.
 
 **Linux / Wayland**
 - Force XWayland: `app.commandLine.appendSwitch('ozone-platform', 'x11')` at the very top of main, AND `--ozone-platform=x11` in the electron-builder Linux desktop entry `Exec`, AND document `ELECTRON_OZONE_PLATFORM_HINT=x11`. Mark as untested.
@@ -42,13 +45,18 @@ Background and sources: [research/RESEARCH.md](research/RESEARCH.md).
 ```
 Perch
 ──────────
-Pet ▸            (radio: every installed pack)
+Pet ▸            (radio: every installed pack; Colour ▸ presets for the built-in 3D pets)
 Tap does ▸       (radio: Random trick, or one specific trick)
 Tricks ▸         (checkbox per trick: which ones Random can pick)
+Stress relief ▸  Breathe with me · Bubble wrap · Party mode · ✓ Stretch reminders · ✓ Sounds
 Size ▸           (radio: Small 0.75x, Normal 1x, Large 1.5x, Huge 2x)
 Speed ▸          (radio: Lazy, Normal, Zoomy)
+Quality ▸        (radio: Low / High)
 Behaviour ▸      ✓ Walk around  ✓ Sleep when idle  ✓ Chase cursor sometimes  ✓ Speech bubbles
+Brain ▸          ✓ Smart replies · Auto / Claude Code / Codex / Gemini CLI / Ollama / Local only · Rescan brains · status line
+Voice ▸          Off / Gibberish / Read aloud · ✓ Voice commands (mic) · Listen… (Ctrl+Alt+Space)
 ──────────
+Talk to <pet>…
 Pause / Resume
 Bring pet here   (move pet to the display with the cursor)
 Add another pet  (later: v1 can be one pet; keep the state machine multi-instance ready)
@@ -78,9 +86,17 @@ Each trick is a module with `id`, `name`, `run(ctx)`; registered in one list so 
 9. **Stickers**: leaves a few emoji/stamp stickers on screen that fade after a while (click one to remove it early).
 10. **Screen shake**: shakes only the overlay contents (the pet and effects), never other windows.
 
-Gestures: single tap → setting "Tap does"; double tap → Confetti; long press → pet sits and purrs (hearts); drag → pick up and throw.
+11. **Spin**: turntable. 12. **Dance**: bounce + sway with music notes, species flavour. 13. **Wave**.
+
+Hidden reactions (not in menus, reached by behaviour): offended → dizzy → faint (bonk streak of 3 / 5 / 7 taps), purr (petting), boing (squish release), tailchase (cat/dog idle), firepuff (dragon idle).
+
+Stress relief: squish (press and hold; jelly physics in the rig), petting, throw tumble, Breathe with me (3 × 4-7-8, ~57 s, bubble cues from `shared/breathing.ts`), Bubble wrap (DOM grid, pops with sound), Party mode (several tricks + disco lights), stretch reminders, WebAudio-synthesized sounds (off by default).
+
+Gestures: single tap → setting "Tap does"; double tap → Confetti; press and hold → squish; double tap then hold → chat box; rub → petting; drag → pick up and throw.
 
 ## Pet packs (custom pets)
+
+`pet.json` with `"type": "gltf"` (primary: a `.glb`/`.gltf` plus a `clips` map from Perch states to clip names; `idle` and `walk` required, fallbacks as for sprites), `"type": "sprite"` (below), or `"type": "procedural"` (a built-in rig by id). See docs/PET_FORMAT.md. Legacy sprite packs:
 
 Folder with `pet.json` + one sprite sheet (PNG or WebP):
 
@@ -114,17 +130,29 @@ Folder with `pet.json` + one sprite sheet (PNG or WebP):
 - Built-in pets are generated by a script (`scripts/gen-pets.ts`) that draws pixel-art frames to canvas/SVG → PNG, in exactly this format. At least two: a cat and a blob/slime. No fan art, no Shimeji art bundled.
 - `docs/PET_FORMAT.md` explains it with a five-minute "make your own pet" guide, and `examples/my-first-pet/` is a working minimal pack.
 
+## Smart replies (brains)
+
+- `src/main/brain/`: provider interface `{ id, name, detect(), ask(prompt, opts), buildArgs() }` for Claude Code, Codex CLI, Gemini CLI, Ollama and Local. Detection runs `command -v` through the login shell (GUI apps lack the shell PATH) with fallback dirs; cached; tray "Rescan brains".
+- Shared prompt builder + JSON reply parser/validator (`shared/brain-types.ts`): `say` ≤ 140 chars, control chars stripped; `action` whitelisted (trick ids + sleep/none) else `none`; `mood`, optional `sound`. User text is fenced as data in the prompt.
+- Measured: live calls take 3–8 s, so taps are served from a per-(species, event) line cache (offline seeds + background batch refills of 10 lines, rate limited); live calls only for typed/spoken chat. One request at a time, ≥ 5 s apart, ≤ N per hour.
+- Off by default; one-time consent dialog naming the provider, its cost and what is sent. `PERCH_FAKE_BRAIN=1` for tests and demo.
+
+## Voice commands
+
+- Push-to-talk only (global shortcut, tray item, Alt-click). Local Whisper via `@huggingface/transformers` in the overlay renderer (WebGPU, else WASM), model downloaded on first use after the mic is enabled. Mic stream released after each utterance. macOS: `askForMediaAccess`, usage description, audio-input entitlement.
+- `shared/intents.ts`: a fast local intent parser for common commands (unit-tested); everything else goes to the brain as chat.
+
 ## Settings window
 
 A small, clean window that mirrors the tray menu, plus: edit quips, idle-to-sleep minutes, per-trick toggles, preview of the selected pet, list of installed pets with Remove (user packs only).
 
 ## Verification
 
-- `--demo` flag (and `PERCH_DEMO=1`): the pet runs every trick in turn every ~3 s, so a screenshot can prove the overlay renders.
-- vitest: pack validation, settings migration, state machine transitions, trick registry.
+- `--demo` flag (and `PERCH_DEMO=1`): the pet runs every trick in turn every ~3 s and cycles through the built-in pets, with the fake brain, so a screenshot can prove the overlay renders a shaded 3D pet on a transparent background.
+- vitest: pack validation (sprite, gltf, procedural), settings migration (v0→v3), state machine (incl. squish, reactions, hand-off), trick registry (all tricks run against a fake context), zip reader, brain parsing/validation/rate limiter/detection/provider args/line cache, intent parser, STT gate.
 - `npm run typecheck && npm test && npm run build` must pass.
 - GitHub Actions matrix workflow (macos, windows, ubuntu) that runs typecheck, tests and `electron-builder --dir`. Copy the shape of Keepwatch's CI. Do not push or create a remote.
 
 ## Not in v1
 
-Perching on top of other app windows (needs native code + macOS permission), cursor grabbing, keystroke reactions, multiple simultaneous pets, Shimeji/GIF/Aseprite import, code signing and notarization, auto-update.
+Perching on top of other app windows (needs native code + macOS permission), cursor grabbing, keystroke reactions, multiple simultaneous pets, Shimeji/GIF/Aseprite import, code signing and notarization, auto-update, always-on listening.

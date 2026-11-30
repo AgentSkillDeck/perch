@@ -1,0 +1,327 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/dragon.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "dragon",
+  "version": 1,
+  "lines": [
+    {
+      "id": "dragon-01",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Who dares poke the great dragon. Oh. You. Carry on.",
+      "level": null
+    },
+    {
+      "id": "dragon-02",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Careful. I am extremely dangerous. On a small scale.",
+      "level": null
+    },
+    {
+      "id": "dragon-03",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The realm acknowledges your tap. The realm is this taskbar.",
+      "level": null
+    },
+    {
+      "id": "dragon-04",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I almost breathed fire at you. Out of respect, I sneezed instead.",
+      "level": null
+    },
+    {
+      "id": "dragon-05",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Your tap has been added to the hoard. It's my favourite coin now.",
+      "level": null
+    },
+    {
+      "id": "dragon-06",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "That startled me. On purpose. I was practising being startled.",
+      "level": null
+    },
+    {
+      "id": "dragon-07",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tap {tap_count}. A dragon remembers every single one. Up to about four.",
+      "level": null
+    },
+    {
+      "id": "dragon-08",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "fireworks",
+      "say": "Two taps. That's how you summon a dragon. Behold. Me.",
+      "level": null
+    },
+    {
+      "id": "dragon-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "I flew. Briefly. Upward. Then, for a while, downward.",
+      "level": null
+    },
+    {
+      "id": "dragon-10",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Do not squeeze the dragon. The dragon may leak a small smoke.",
+      "level": null
+    },
+    {
+      "id": "dragon-11",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "My wings are sideways now. This is a battle stance.",
+      "level": null
+    },
+    {
+      "id": "dragon-12",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Gentle. I'm full of fire. Well. Warm air, technically.",
+      "level": null
+    },
+    {
+      "id": "dragon-13",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're squishing royalty. Royalty is fine with it. This once.",
+      "level": null
+    },
+    {
+      "id": "dragon-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Keep going. The belly glows when it approves.",
+      "level": null
+    },
+    {
+      "id": "dragon-15",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "A dragon allows this rarely. Today is rarely.",
+      "level": null
+    },
+    {
+      "id": "dragon-16",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "breathe",
+      "say": "I'm doing the purr of a much larger dragon.",
+      "level": null
+    },
+    {
+      "id": "dragon-17",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "hearts",
+      "say": "If anyone asks, I was being terrifying this whole time.",
+      "level": null
+    },
+    {
+      "id": "dragon-18",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Who struck the crown. I have no crown. Who struck the head.",
+      "level": 1
+    },
+    {
+      "id": "dragon-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bonk two. Smoke is coming out. That's a warning smoke.",
+      "level": 2
+    },
+    {
+      "id": "dragon-20",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "I've turned my back. This is my cape. It's a wing.",
+      "level": 3
+    },
+    {
+      "id": "dragon-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The realm is spinning. Is the realm supposed to spin.",
+      "level": 4
+    },
+    {
+      "id": "dragon-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I forgive you. Here, a gem. It's a crumb. Treat it like a gem.",
+      "level": 5
+    },
+    {
+      "id": "dragon-23",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "wave",
+      "say": "I flew. Do not check the details. I flew.",
+      "level": null
+    },
+    {
+      "id": "dragon-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Dragons don't fall. We visit the floor. Briefly. With style.",
+      "level": null
+    },
+    {
+      "id": "dragon-25",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "fireworks",
+      "say": "I would like that recorded as my first flight.",
+      "level": null
+    },
+    {
+      "id": "dragon-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The ball has joined the hoard. Visiting hours: none.",
+      "level": null
+    },
+    {
+      "id": "dragon-27",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "I fetched it. I'm not giving it back. That's not how hoards work.",
+      "level": null
+    },
+    {
+      "id": "dragon-28",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Round. Shiny-ish. Acceptable. Into the pile.",
+      "level": null
+    },
+    {
+      "id": "dragon-29",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "I counted the hoard. Three coins, one button, a crumb. Rich.",
+      "level": null
+    },
+    {
+      "id": "dragon-30",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I warmed this corner of the screen. It's my corner now. Officially.",
+      "level": null
+    },
+    {
+      "id": "dragon-31",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've been very fearsome for an hour. Nobody noticed. That's how good I am.",
+      "level": null
+    },
+    {
+      "id": "dragon-32",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "My wings are small because they're concentrated.",
+      "level": null
+    },
+    {
+      "id": "dragon-33",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "If it rains, the realm is closed.",
+      "level": null
+    },
+    {
+      "id": "dragon-34",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "The sun rises over my realm. The realm is your desktop.",
+      "level": null
+    },
+    {
+      "id": "dragon-35",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Good morning. I only toasted one small thing, and it was in a dream.",
+      "level": null
+    },
+    {
+      "id": "dragon-36",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "wave",
+      "say": "You've entered the dragon's lair. Please wipe your cursor.",
+      "level": null
+    },
+    {
+      "id": "dragon-37",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "You're back. I guarded the hoard. Nobody tried. They were too scared.",
+      "level": null
+    },
+    {
+      "id": "dragon-38",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "The realm was safe while you were away. I napped on top of it.",
+      "level": null
+    },
+    {
+      "id": "dragon-39",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "I didn't hear that. A dragon's ears are small. For their power.",
+      "level": null
+    },
+    {
+      "id": "dragon-40",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "think",
+      "say": "Speak up. I was busy being ancient.",
+      "level": null
+    }
+  ]
+}

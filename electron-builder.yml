@@ -26,6 +26,9 @@ mac:
   gatekeeperAssess: false
   extendInfo:
     LSUIElement: true
+    NSMicrophoneUsageDescription: Perch listens only while you hold the push-to-talk shortcut, and recognises speech on this Mac.
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
 
 dmg:
   sign: false
