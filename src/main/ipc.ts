@@ -185,6 +185,11 @@ export function registerIpc(deps: IpcDeps): void {
     if (displayOf(e) === null) return;
     void pet.openHelp();
   });
+  ipcMain.on('overlay:enable-mic', (e) => {
+    if (displayOf(e) === null) return;
+    void deps.enableMic(true).catch((err) => console.warn('[perch] enable mic failed:', (err as Error).message));
+  });
+
   ipcMain.on('overlay:open-settings', (e) => {
     if (displayOf(e) === null) return;
     deps.openSettings?.();

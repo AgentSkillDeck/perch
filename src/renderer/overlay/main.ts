@@ -322,6 +322,12 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   const packChanged = prevPack !== m.id;
   const qualityChanged = prevQuality !== undefined && prevQuality !== cfg.settings.quality;
   if (!cfg.settings.sounds) clips.stopAll(); // sounds off ends any loop at once (review M11)
+  if (micEnablePending && cfg.settings.micEnabled) {
+    // "Turn on mic" went through: drop the note and start listening if the compose field is still open
+    micEnablePending = false;
+    hideChatNote();
+    if (chatOpen && !listening) window.setTimeout(() => void startListening(), 0);
+  }
   clips.volume = sfx.volume = volumeGain(cfg.settings.soundVolume);
   if (packChanged) pet3d?.setDisco(false);
 
@@ -1480,6 +1486,19 @@ function toggleChat(): void {
   if (voice) void startListening();
 }
 
+/**
+ * The mic is off: "Turn on mic" asks main to turn it on directly (macOS permission, the consent dialog, the shortcut).
+ * The note stays up until the config comes back with the mic on, so a cancelled dialog leaves it there.
+ */
+let micEnablePending = false;
+function showMicOffNote(): void {
+  showChatNote('Voice chat is off.', 'Turn on mic', () => {
+    micEnablePending = true;
+    perch.enableMic();
+    showMicOffNote();
+  });
+}
+
 function showChatNote(text: string, action: string | null, onAction: (() => void) | null): void {
   chatNoteText.textContent = text;
   chatNoteAction.hidden = !action;
@@ -1529,7 +1548,7 @@ function tapMic(): void {
     return;
   }
   if (!config?.settings.micEnabled) {
-    showChatNote('The microphone is off in Perch settings.', 'Enable', () => perch.openSettings());
+    showMicOffNote();
     return;
   }
   void startListening();

@@ -76,6 +76,9 @@ const api: OverlayApi = {
   openSettings() {
     ipcRenderer.send('overlay:open-settings');
   },
+  enableMic() {
+    ipcRenderer.send('overlay:enable-mic');
+  },
   webglFailed(detail) {
     ipcRenderer.send('overlay:webgl-failed', String(detail).slice(0, 500));
   },

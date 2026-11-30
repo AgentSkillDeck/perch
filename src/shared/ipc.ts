@@ -211,6 +211,8 @@ export interface OverlayApi {
   openHelp(): void;
   /** "Enable" on the mic-off note: asks main to open the Settings window */
   openSettings(): void;
+  /** "Turn on mic" on the mic-off note: main runs the mic opt-in (permission, consent dialog, shortcut) */
+  enableMic(): void;
   /** WebGL could not start (blocklisted GPU, broken driver): main switches to a 2D pack (review M13) */
   webglFailed(detail: string): void;
 }
@@ -273,6 +275,7 @@ export const CH = {
   overlayOpenSettings: 'overlay:open-settings',
   overlayFrame: 'overlay:frame',
   overlayExtents: 'overlay:extents',
+  overlayEnableMic: 'overlay:enable-mic',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',
