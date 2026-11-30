@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, box, capsule, cone, disposeGroup, Eyes, lerp, mat, sphere, torus } from './rig-utils.js';
+import { approach, box, bump, capsule, cone, disposeGroup, Eyes, glanceAtUser, lerp, mat, MicroTwitch, phase, smooth, sphere, squishScale, torus, type EyeState } from './rig-utils.js';
 
 const COLORS = [
   { id: 'orange', name: 'Orange tabby', body: 0xf0953c, belly: 0xfbe2bd, stripe: 0xc56a1f, ear: 0xf7b6a3 },
@@ -129,6 +129,10 @@ export function createCat(): PetRig {
   let faintRoll = 0;
   let sitK = 0;
   let sleepK = 0;
+  let loafK = 0;
+  let backTurn = 0; // 0..1 → turned away from the camera (offended)
+  let hopSquash = 0;
+  const tw = new MicroTwitch();
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
@@ -139,31 +143,67 @@ export function createCat(): PetRig {
   }
 
   function update(p: PetPose, dt: number) {
-    const t = p.t;
-    const time = p.time;
+    const t = p.t * p.tempo;
+    const time = p.time * p.tempo;
     const anim = p.anim;
     const moving = anim === 'walk' || anim === 'run';
     const legFreq = anim === 'run' ? 11 : 6.5;
     const legAmp = anim === 'run' ? 0.9 : 0.55;
 
+    // micro-idle layer (§9): additive twitches on top of whatever the body does
+    tw.fire(p.micro, time);
+    if (p.micro.includes('blink')) eyes.blink(0.12);
+    const glanceK = tw.k('glance', 0.4);
+    const earFlickK = tw.k('earFlick', 0.18);
+    const tailTwitchK = tw.k('tailTwitch', 0.25);
+
+    // NEW anim choreography (§10 recipes, design/species/cat.json)
+    const loaf = anim === 'loaf' || (anim === 'knead' && t > 0.1);
+    const groom = anim === 'groom';
+    const groomC = groom ? t % 3.2 : -1; // 0-0.4 paw up, 0.4-1.6 licks, 1.6-2.2 paw over ear, 2.2-3.2 freeze + glance
+    const stare = anim === 'stare';
+    const stretchA = anim === 'stretch';
+    const hop = anim === 'hop';
+    const hopC = hop ? t % 1.4 : -1; // 0-0.15 crouch, 0.15-0.6 leap, 0.6-0.8 land squash, rest settle
+    const offended = anim === 'offended';
+    const shrug = anim === 'shrug';
+    const knead = anim === 'knead';
+
     // targets
-    let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
+    let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' || stare || offended ? 1 : 0;
+    if (shrug && t > 0.9) sitTarget = 1;
+    if (groom) sitTarget = 1;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     if (anim === 'faint') sitTarget = 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, sleepTarget, 4, dt);
+    loafK = approach(loafK, loaf ? 1 : 0, 5, dt);
+    backTurn = approach(backTurn, offended && t > 0.5 ? 1 : 0, 4, dt);
 
-    // body pose: sit = tilt torso back & raise front, sleep = flatten
-    body.rotation.x = -0.55 * sitK;
-    body.position.y = 0.1 * sitK - 0.12 * sleepK;
-    body.scale.set(1 + 0.1 * sleepK, 1 - 0.3 * sleepK, 1 + 0.08 * sleepK);
-    head.position.set(0, lerp(0.7, 0.82, sitK) - 0.3 * sleepK, lerp(0.24, 0.16, sitK) + 0.12 * sleepK);
+    // body pose: sit = tilt torso back & raise front, sleep = flatten, loaf = low and compact
+    body.rotation.x = -0.55 * sitK * (1 - loafK) - 0.05 * loafK;
+    body.position.y = 0.1 * sitK * (1 - loafK) - 0.12 * sleepK - 0.08 * loafK;
+    body.scale.set(1 + 0.1 * sleepK + 0.06 * loafK, 1 - 0.3 * sleepK - 0.12 * loafK, 1 + 0.08 * sleepK + 0.04 * loafK);
+    head.position.set(0, lerp(lerp(0.7, 0.82, sitK), 0.62, loafK) - 0.3 * sleepK, lerp(lerp(0.24, 0.16, sitK), 0.22, loafK) + 0.12 * sleepK);
     head.rotation.x = 0.5 * sleepK;
 
-    // breathing
+    // stretch: front legs forward, chest down, rear up (pitch -20°) for 1.2 s, then a yawn
+    const stretchK = stretchA ? smooth(Math.min(1, t / 0.4)) * (t < 1.2 ? 1 : Math.max(0, 1 - (t - 1.2) / 0.4)) : 0;
+    const yawnK = stretchA ? bump(phase(t, 1.2, 0.9)) : 0;
+    if (stretchK > 0) {
+      body.rotation.x += -0.35 * stretchK;
+      body.position.y += -0.06 * stretchK;
+      head.position.y += -0.12 * stretchK;
+      head.position.z += 0.14 * stretchK;
+    }
+
+    // breathing (loaf: breathing only; stare: none)
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.6 : 2.4));
-    const breathAmp = anim === 'breathe' ? 0.16 : anim === 'sleep' ? 0.04 : 0.025;
+    const breathAmp = stare ? 0 : anim === 'breathe' ? 0.16 : anim === 'sleep' ? 0.04 : 0.025;
     torso.scale.set(1 + breathAmp * breath, 0.82 + breathAmp * 0.8 * breath, 1.12 + breathAmp * breath);
+    // knead: body bobs 2% per press
+    const kneadPh = knead ? (t % 0.7) / 0.7 : -1;
+    if (knead) torso.scale.y += 0.02 * Math.abs(Math.sin(kneadPh * Math.PI));
 
     // legs
     for (let i = 0; i < 4; i++) {
@@ -185,8 +225,31 @@ export function createCat(): PetRig {
         rz = Math.sin(time * 14) * 0.35 - 0.3;
       }
       if (anim === 'dance') rx = Math.sin(time * 8 + phase) * 0.6;
+      // loaf: legs folded under the body
+      if (loafK > 0) rx = lerp(rx, i < 2 ? 1.4 : -1.4, loafK);
+      // knead: front paws alternate presses
+      if (knead && i < 2) rx = lerp(rx, -0.9 + 0.5 * Math.sin(kneadPh * Math.PI * 2 + (i === 0 ? 0 : Math.PI)), 0.9);
+      // groom: right front paw up to the mouth, then over the ear
+      if (groom && i === 1) {
+        if (groomC < 1.6) rx = -2.0 + 0.25 * Math.sin(time * 12);
+        else if (groomC < 2.2) rx = -2.6;
+        else rx = -2.4; // frozen mid-groom
+      }
+      // stretch: front legs forward, rear planted
+      if (stretchK > 0) rx = lerp(rx, i < 2 ? -1.3 : 0.2, stretchK);
+      // hop: tuck in the air, splay on landing
+      if (hop) {
+        if (hopC < 0.15) rx = lerp(rx, 0.5, hopC / 0.15);
+        else if (hopC < 0.6) rx = i < 2 ? -0.8 : 0.9;
+        else rx = 0.3 * Math.max(0, 1 - (hopC - 0.6) / 0.4);
+      }
+      // shrug: lick one paw after the landing pause
+      if (shrug && t > 1.0 && i === 1) rx = -2.0 + 0.2 * Math.sin(time * 10);
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
+      // loaf: legs visually shortened (folded under)
+      const legScale = 1 - 0.8 * loafK;
+      leg.scale.y = approach(leg.scale.y, legScale, 10, dt);
     }
 
     // tail
@@ -202,20 +265,32 @@ export function createCat(): PetRig {
       tailWag = 6;
       tailAmp = 0.35;
     }
+    // loaf: tail wraps around the front; offended: one lash
+    if (loafK > 0.01) tailBase = lerp(tailBase, 2.0, loafK);
+    if (offended) {
+      tailBase = 0.6;
+      tailAmp = 0.12;
+    }
+    if (p.pet > 0.2) tailBase = 0.2; // upright quiver when petted
     tail.rotation.x = approach(tail.rotation.x, tailBase, 6, dt);
+    const lash = offended ? bump(phase(t, 0.15, 0.35)) : 0;
     for (let i = 0; i < tailSegs.length; i++) {
       const seg = tailSegs[i];
-      seg.rotation.z = Math.sin(time * tailWag - i * 0.6) * tailAmp * (i === 0 ? 0.4 : 1) * 0.5;
-      seg.rotation.x = i === 0 ? 0 : -0.28 + 0.1 * sleepK + Math.sin(time * tailWag * 0.5 + i) * 0.06;
+      seg.rotation.z = Math.sin(time * tailWag - i * 0.6) * tailAmp * (i === 0 ? 0.4 : 1) * 0.5 + lash * 0.35 * (i / tailSegs.length) + (i >= 4 ? tailTwitchK * 0.5 : 0);
+      seg.rotation.x = i === 0 ? 0 : -0.28 + 0.1 * sleepK + Math.sin(time * tailWag * 0.5 + i) * 0.06 - 0.3 * loafK * (i / tailSegs.length);
+      // think: tail tip taps
+      if (anim === 'think' && i >= 4) seg.rotation.z += Math.sin(time * 5) * 0.25;
     }
 
     // ears
-    const perk = anim === 'listen' ? 1 : 0;
+    const perk = anim === 'listen' || (anim === 'happy' && t < 0.4) ? 1 : 0;
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
-      const flat = anim === 'dizzy' || anim === 'faint' || p.squish > 0.3 ? 1 : 0;
+      const flat = anim === 'dizzy' || anim === 'faint' || p.squish > 0.3 || offended ? 1 : 0;
+      // judge stare: one ear rotates 40° back at 60% of the hold; earFlick micro: one ear 25° back and return
+      const back = (stare && t > 1.2 && i === 1 ? 0.7 : 0) + (i === 1 ? earFlickK * 0.45 : 0);
       ears[i].rotation.z = approach(ears[i].rotation.z, -s * (0.25 - 0.2 * perk + 0.9 * flat), 10, dt);
-      ears[i].rotation.x = approach(ears[i].rotation.x, perk * -0.3 + flat * 0.5, 10, dt);
+      ears[i].rotation.x = approach(ears[i].rotation.x, perk * -0.3 + flat * 0.5 + back, 14, dt);
     }
 
     // head: glance + tilts
@@ -240,33 +315,85 @@ export function createCat(): PetRig {
       headPitch = Math.abs(Math.sin(time * 8)) * -0.2;
     }
     if (anim === 'tailchase') headYaw = -1.1;
-    if (p.pet > 0.05) headPitch += -0.2 * p.pet;
+    if (p.pet > 0.05) {
+      headPitch += -0.2 * p.pet;
+      headRoll += (p.glance?.x ?? 0) * 0.1 * p.pet; // leans toward the hand
+    }
+    // glance micro: eyes first, then the head follows harder for 0.4 s
+    if (glanceK > 0 && p.glance) headYaw += p.glance.x * 0.35 * glanceK;
+    // groom: head dips in licks, then the freeze + glance at the user
+    if (groom) {
+      if (groomC >= 0.4 && groomC < 1.6) headPitch += 0.35 + 0.15 * Math.sin(time * 12);
+      else if (groomC < 2.2) headRoll += 0.3;
+      if (groomC >= 2.2) {
+        const g = glanceAtUser(groomC, 2.2, 1.0);
+        headYaw = lerp(headYaw, -yaw, g); // face the camera
+        headPitch = lerp(headPitch, -0.05, g);
+      }
+    }
+    // stare: face the camera, slow blink or judge
+    if (stare) {
+      headYaw = lerp(headYaw, -yaw * 0.9, 0.8);
+      headPitch = 0;
+    }
+    // stretch yawn / knead / loaf head
+    if (yawnK > 0) headPitch += -0.3 * yawnK;
+    if (loafK > 0) headPitch += 0.1 * loafK;
+    // offended: head turned away, glance back over the shoulder at 1.0 s
+    if (offended) {
+      headPitch += 0.15;
+      if (t > 1.0) headYaw += -0.9 * glanceAtUser(t, 1.0, 0.5) * (yaw >= 0 ? 1 : -1);
+    }
+    // shrug: shake the head after the pause
+    if (shrug && t > 0.5 && t < 0.9) headRoll += Math.sin((t - 0.5) * 40) * 0.25 * (1 - (t - 0.5) / 0.4);
     head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
     head.rotation.x = approach(head.rotation.x, headPitch + 0.5 * sleepK, 10, dt);
     head.rotation.z = approach(head.rotation.z, headRoll, 10, dt);
 
     // eyes
-    let eyeState: Parameters<Eyes['update']>[2] = 'open';
+    let eyeState: EyeState = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
     else if (anim === 'happy' || p.pet > 0.3 || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
-    else if (p.squish > 0.25) eyeState = 'squint';
-    eyes.update(dt, p.glance, eyeState, time);
-    mouth.scale.y = anim === 'happy' || p.pet > 0.3 ? 1.6 : anim === 'fall' ? 1.8 : 0.6;
+    else if (p.squish > 0.25 || yawnK > 0.3 || offended) eyeState = 'squint';
+    else if (loafK > 0.5 || knead) eyeState = 'half';
+    // stare: no blinking for the whole hold; slow blink = a long lid override in the first 1.5 s
+    eyes.blinkEnabled = !stare;
+    if (stare && t < 1.5) {
+      const k = t < 0.6 ? 1 - smooth(t / 0.6) : t < 0.9 ? 0 : smooth((t - 0.9) / 0.6);
+      eyes.lidOverride = Math.max(0.08, k);
+    } else eyes.lidOverride = -1;
+    eyes.update(dt, stare ? { x: 0, y: 0 } : p.glance, eyeState, time);
+    mouth.scale.y = anim === 'happy' || p.pet > 0.3 ? 1.6 : anim === 'fall' ? 1.8 : yawnK > 0 ? 0.6 + 1.6 * yawnK : 0.6;
     mouth.scale.x = anim === 'fall' ? 0.6 : 1;
 
     // whole-body motion
     let targetY = 0;
+    let squashK = 0; // positive = stretched tall, negative = squashed
     if (moving) targetY = Math.abs(Math.sin(time * legFreq)) * (anim === 'run' ? 0.06 : 0.03);
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.18;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
-    bob = approach(bob, targetY, 20, dt);
+    // hop (pounce): crouch 0.15 s, leap with stretch, land with squash
+    if (hop) {
+      if (hopC < 0.15) squashK = -0.12 * (hopC / 0.15);
+      else if (hopC < 0.6) {
+        const k = (hopC - 0.15) / 0.45;
+        targetY = Math.sin(k * Math.PI) * 0.16;
+        squashK = 0.14 * (1 - k);
+      } else if (hopC < 0.8) squashK = -0.18 * bump((hopC - 0.6) / 0.2);
+    }
+    // shrug (throw landing): squash, pause, then sit
+    if (shrug && t < 0.25) squashK = -0.2 * bump(t / 0.25);
+    bob = approach(bob, targetY, hop ? 30 : 20, dt);
+    hopSquash = approach(hopSquash, squashK, 25, dt);
     root.position.y = bob;
 
-    // facing: 3/4 view toward the walking direction; dragging hangs; tailchase spins
+    // facing: 3/4 view toward the walking direction; dragging hangs; tailchase spins; offended turns its back
     let yawTarget = p.facing === 1 ? 0.75 : -0.75;
     if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.45;
+    if (stare) yawTarget = 0;
+    if (backTurn > 0) yawTarget = lerp(yawTarget, Math.PI * (p.facing === 1 ? 1 : -1), backTurn);
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 7, dt);
@@ -282,6 +409,7 @@ export function createCat(): PetRig {
       pitch = -0.25;
     }
     if (anim === 'fall') pitch = Math.sin(time * 4) * 0.2;
+    if (stretchK > 0) pitch = 0.2 * stretchK; // rear up
     const faintTarget = anim === 'faint' ? (t < 0.5 ? 0 : Math.PI / 2) : 0;
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     root.rotation.z = roll + faintRoll;
@@ -289,10 +417,12 @@ export function createCat(): PetRig {
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.12 * (faintRoll / (Math.PI / 2));
 
-    // squish: squash under the pointer with a little lean away from it
+    // squish: volume-preserving squash under the pointer (max depth 0.85) with a little lean away from it,
+    // combined with the hop squash & stretch
     const sq = p.squish;
-    const sx = 1 + 0.45 * sq;
-    const sy = 1 - 0.5 * sq;
+    const sqs = squishScale(sq, 0.85);
+    const sy = sqs.sy * (1 + hopSquash);
+    const sx = sqs.sxz / Math.sqrt(1 + hopSquash);
     root.scale.set(sx, sy, sx);
     if (p.squishPoint && sq > 0.01) {
       root.rotation.z += -p.squishPoint.x * 0.25 * sq;

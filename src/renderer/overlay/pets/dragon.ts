@@ -1,6 +1,26 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, capsule, cone, disposeGroup, Eyes, lerp, mat, sphere, torus } from './rig-utils.js';
+import type { EyeState } from './rig-utils.js';
+import {
+  approach,
+  bump,
+  capsule,
+  clamp01,
+  cone,
+  disposeGroup,
+  Eyes,
+  glanceAtUser,
+  lerp,
+  mat,
+  MicroTwitch,
+  overshoot,
+  phase,
+  smooth,
+  sphere,
+  SquashSpring,
+  squishScale,
+  torus,
+} from './rig-utils.js';
 
 const COLORS = [
   { id: 'ember', name: 'Ember', body: 0xe0523a, belly: 0xffd58a, wing: 0xb53a2c, horn: 0xfff1d6, spike: 0xffb347 },
@@ -8,6 +28,8 @@ const COLORS = [
   { id: 'frost', name: 'Frost', body: 0x7cc6ec, belly: 0xf0fbff, wing: 0x4d9fd1, horn: 0xffffff, spike: 0xcfefff },
   { id: 'violet', name: 'Violet', body: 0x9b6fd6, belly: 0xf4dcff, wing: 0x6f48ad, horn: 0xfff3e6, spike: 0xd9b8ff },
 ];
+
+const TAU = Math.PI * 2;
 
 export function createDragon(): PetRig {
   const root = new THREE.Group();
@@ -71,6 +93,13 @@ export function createDragon(): PetRig {
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.1, 0.37);
   head.add(mouthAnchor);
+
+  // tiny grey smoke puff from one nostril (smokePuff micro + the puff anim)
+  const smokeM = mat(0x9a9a9a, { transparent: true, opacity: 0, roughness: 1 });
+  const smoke = sphere(0.045, smokeM, 1, 1, 1, 10);
+  smoke.position.set(0.05, -0.04, 0.37);
+  smoke.visible = false;
+  head.add(smoke);
 
   // ---- wings: two segments, flat membranes ----
   const wings: THREE.Group[] = [];
@@ -164,9 +193,27 @@ export function createDragon(): PetRig {
   let faintRoll = 0;
   let sitK = 0;
   let sleepK = 0;
+  let perchK = 0;
   let hopSquash = 0;
   let flapA = 0;
   let hover = 0;
+  /** anim-driven smoke puff timer in seconds, -1 when idle (the micro one lives in `tw`) */
+  let smokeT = -1;
+  let lastKick = '';
+  let lastSmoke = '';
+  const spring = new SquashSpring();
+  const tw = new MicroTwitch();
+  /** one impulse per unique key (key should include the anim start / loop index) */
+  const kick = (key: string, a: number) => {
+    if (lastKick === key) return;
+    lastKick = key;
+    spring.impulse(a);
+  };
+  const puffSmoke = (key: string) => {
+    if (lastSmoke === key) return;
+    lastSmoke = key;
+    smokeT = 0;
+  };
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
@@ -178,29 +225,97 @@ export function createDragon(): PetRig {
   }
 
   function update(p: PetPose, dt: number) {
-    const t = p.t;
-    const time = p.time;
+    const time = p.time * p.tempo;
+    const t = p.t * p.tempo;
     const anim = p.anim;
+    tw.fire(p.micro, time);
+    if (p.micro.includes('blink')) eyes.blink();
+    spring.step(dt);
+    if (smokeT >= 0) {
+      smokeT += dt;
+      if (smokeT > 0.6) smokeT = -1;
+    }
     const moving = anim === 'walk' || anim === 'run';
     const pleased = anim === 'happy' || p.pet > 0.3;
     const hopFreq = anim === 'run' ? 5.5 : 3.4;
+    const side = p.facing === 1 ? 1 : -1;
+    /** stable id of this anim instance, so one-shot kicks fire once per play */
+    const animStart = Math.round((time - t) * 10);
+
+    // ---- choreography clocks for the recipe anims ----
+    const flapT = anim === 'flap' ? t % 3 : -1;
+    const flapCycle = Math.floor(t / 3);
+    const puffT = anim === 'puff' ? t % 2.6 : -1;
+    const puffCycle = Math.floor(t / 2.6);
+    const isOff = anim === 'offended';
+    const isShrug = anim === 'shrug';
+    const isStretch = anim === 'stretch';
+
+    // flap: rise 0..1.5 with a wobble, drop and land at 1.8
+    let flapAir = 0;
+    if (flapT >= 0) {
+      flapAir = smooth(flapT / 0.35) * (flapT < 1.5 ? 1 : 1 - smooth((flapT - 1.5) / 0.3));
+      if (flapT >= 1.8) kick(`flap-${animStart}-${flapCycle}`, 0.3);
+    }
+    const flapGlance = flapT >= 0 ? glanceAtUser(flapT, 1.9, 0.4) : 0;
+    const dustOff = flapT >= 0 ? bump(phase(flapT, 2.2, 0.7)) : 0;
+
+    // puff: head back in 2 beats (0-0.6), hold to 1.2, snap forward
+    let puffBack = 0;
+    let puffSnap = 0;
+    if (puffT >= 0) {
+      if (puffT < 0.3) puffBack = 0.5 * smooth(puffT / 0.3);
+      else if (puffT < 0.6) puffBack = 0.5 + 0.5 * smooth((puffT - 0.3) / 0.3);
+      else if (puffT < 1.2) puffBack = 1;
+      else {
+        const k = (puffT - 1.2) / 0.5;
+        puffSnap = k < 0.12 ? smooth(k / 0.12) : 1 - smooth((k - 0.12) / 0.88);
+        kick(`puff-${animStart}-${puffCycle}`, 0.35);
+        puffSmoke(`puff-${animStart}-${puffCycle}`);
+      }
+    }
+    const cheekPuff = puffT >= 0 ? bump(phase(puffT, 1.1, 0.35)) : 0;
+
+    // offended: huff at 0.2, turn the back after 0.5, glance over the shoulder at 1.0
+    const huff = isOff ? bump(phase(t, 0.1, 0.4)) : 0;
+    if (isOff && t >= 0.2) puffSmoke(`off-${animStart}`);
+    const offBack = isOff && t >= 0.5 ? 1 : 0;
+    const offGlance = isOff ? glanceAtUser(t, 1.0, 0.4) : 0;
+
+    // shrug: landing squash at 0, double flap 0.5-0.9, heroic pose from 1.0
+    if (isShrug) kick(`shrug-${animStart}`, 0.3);
+    const heroK = isShrug && t >= 1 ? overshoot((t - 1) / 0.45, 0.12) : 0;
+    const fluff = isShrug && t >= 0.5 && t < 0.9;
+
+    // stretch: yawn 0-0.8, wings out 0.4-1.4
+    const yawnK = isStretch ? bump(phase(t, 0, 0.8)) : 0;
+    const wingStretch = isStretch ? bump(phase(t, 0.4, 1.0)) : 0;
+
+    // micro-idles
+    const gRaw = tw.raw('glance', 0.4);
+    const gEyes = gRaw < 0 ? 0 : bump(gRaw);
+    const gHead = gRaw < 0 ? 0 : bump((gRaw - 0.15) / 0.85);
+    const tailFlick = tw.k('tailTwitch', 0.25);
 
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
     if (anim === 'faint') sitTarget = 0;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, sleepTarget, 4, dt);
+    perchK = approach(perchK, anim === 'sit' ? 1 : 0, 8, dt);
 
     // body pose: sit = plop down on the belly, legs out front; sleep = curl, head down
     body.position.y = -0.06 * sitK - 0.12 * sleepK;
-    body.rotation.x = 0.1 * sitK + 0.25 * sleepK;
-    body.scale.set(1 + 0.06 * sitK + 0.1 * sleepK, 1 - 0.08 * sitK - 0.22 * sleepK, 1 + 0.05 * sleepK);
+    body.position.z = -0.06 * (puffT >= 0 ? bump(phase(puffT, 1.2, 0.5)) : 0); // startled hop backwards
+    body.rotation.x = 0.1 * sitK + 0.25 * sleepK - 0.08 * heroK;
+    body.scale.set(1 + 0.06 * sitK + 0.1 * sleepK, 1 - 0.08 * sitK - 0.22 * sleepK + 0.05 * wingStretch, 1 + 0.05 * sleepK);
 
     // breathing (big round belly makes this obvious)
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.4 : 2.2));
     const breathAmp = anim === 'breathe' ? 0.16 : anim === 'sleep' ? 0.05 : 0.03;
-    belly.scale.set(1 + breathAmp * breath, 1.02 + breathAmp * 0.7 * breath, 0.95 + breathAmp * breath);
-    plate.scale.set(0.8 + breathAmp * breath, 1, 0.55);
+    const chest = (1 + 0.05 * perchK) * (1 + 0.1 * heroK) * (1 + 0.06 * huff);
+    belly.scale.set(1 + breathAmp * breath, 1.02 + breathAmp * 0.7 * breath, (0.95 + breathAmp * breath) * chest);
+    plate.scale.set(0.8 + breathAmp * breath, 1, 0.55 * chest);
 
     // hop-walk: both feet together, crouch then stretch
     let targetY = 0;
@@ -216,24 +331,70 @@ export function createDragon(): PetRig {
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 7)) * 0.12;
     if (anim === 'tailchase') targetY = Math.abs(Math.sin(time * 9)) * 0.05;
     if (p.pet > 0.3) targetY = 0.05 * p.pet + Math.sin(time * 6) * 0.03 * p.pet;
-    bob = approach(bob, targetY, 18, dt);
+    // rise 0.06..0.17 with a wobble (the overlay canvas clips anything higher)
+    if (flapT >= 0) targetY = flapAir * (0.115 + 0.04 * Math.sin(time * 13) + 0.015 * Math.sin(time * 31));
+    if (puffT >= 0) targetY = 0.08 * bump(phase(puffT, 1.2, 0.3));
+    bob = flapT >= 0 || puffT >= 0 ? targetY : approach(bob, targetY, 18, dt);
     hopSquash = approach(hopSquash, stretch, 22, dt);
     root.position.y = bob;
     hover = approach(hover, anim === 'happy' || p.pet > 0.3 ? 1 : 0, 6, dt);
 
     // wings: slow idle flap, fast flap when excited / falling / dancing
     const fast = anim === 'happy' || anim === 'fall' || anim === 'dance' || anim === 'drag' || p.pet > 0.3 ? 1 : 0;
-    const flapRate = fast ? 16 : moving ? 7 : anim === 'sleep' ? 0 : 2.2;
-    flapA += dt * flapRate;
-    const flapAmp = fast ? 0.7 : moving ? 0.35 : 0.18;
-    const fold = anim === 'sleep' ? 1 : anim === 'faint' ? 0.8 : p.squish > 0.3 ? 0.6 : 0;
+    let flapRate = fast ? 16 : moving ? 7 : anim === 'sleep' ? 0 : 2.2;
+    let flapAmp = fast ? 0.7 : moving ? 0.35 : 0.18;
+    let base = fast ? 0.35 : 0.1;
+    const bigFlap = flapT >= 0 && flapT < 1.8;
+    if (bigFlap) {
+      flapRate = 9 * TAU;
+      flapAmp = 1.0;
+      base = 0.3;
+    } else if (fluff) {
+      flapRate = 5 * TAU;
+      flapAmp = 0.8;
+      base = 0.3;
+    }
+    flapA += dt * p.tempo * flapRate;
+    const fold = anim === 'sleep' ? 1 : anim === 'faint' ? 0.8 : 0;
+    const spread = clamp01((p.squish - 0.15) * 2); // squish: wings pop out sideways
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
       const flap = Math.sin(flapA) * flapAmp;
-      const base = fast ? 0.35 : 0.1;
-      wings[i].rotation.z = approach(wings[i].rotation.z, s * (-(base + flap) + 0.9 * fold), 20, dt);
-      wings[i].rotation.y = approach(wings[i].rotation.y, s * (-0.6 - 0.5 * fold + 0.3 * fast), 10, dt);
-      wingTips[i].rotation.z = approach(wingTips[i].rotation.z, s * (-0.25 - flap * 0.8 + 1.4 * fold), 20, dt);
+      let rz = s * (-(base + flap) + 0.9 * fold);
+      let ry = s * (-0.6 - 0.5 * fold + 0.3 * fast);
+      let tz = s * (-0.25 - flap * 0.8 + 1.4 * fold);
+      let rate = bigFlap || fluff ? 40 : 20;
+      if (spread > 0) {
+        rz = lerp(rz, s * 0.15, spread);
+        ry = lerp(ry, s * 0.1, spread);
+        tz = lerp(tz, 0, spread);
+        rate = 30;
+      }
+      if (wingStretch > 0) {
+        rz = lerp(rz, s * 0.15, wingStretch);
+        ry = lerp(ry, 0, wingStretch);
+        tz = lerp(tz, 0, wingStretch);
+      }
+      if (heroK > 0) {
+        rz = lerp(rz, s * 0.3, heroK);
+        ry = lerp(ry, s * -0.25, heroK);
+        tz = lerp(tz, s * -0.1, heroK);
+      }
+      if (isOff) {
+        // wings swung forward and crossed like arms; after the turn one wing is raised like a cape
+        rz = s * 0.25;
+        ry = s * 1.25;
+        tz = s * 0.9;
+        if (offBack && i === 1) {
+          rz = 1.5;
+          ry = 0.3;
+          tz = 0.4;
+        }
+        rate = 14;
+      }
+      wings[i].rotation.z = approach(wings[i].rotation.z, rz, rate, dt);
+      wings[i].rotation.y = approach(wings[i].rotation.y, ry, 10, dt);
+      wingTips[i].rotation.z = approach(wingTips[i].rotation.z, tz, rate, dt);
     }
 
     // arms: little paddle when hovering, flail when falling, wave
@@ -268,6 +429,26 @@ export function createDragon(): PetRig {
         rz = -1.1;
         rx = -1.6; // hand to chin
       }
+      if (flapT >= 0) {
+        // arms tucked while airborne; right arm brushes the chest for the dust-off
+        if (flapAir > 0) rz = s * (0.1 + 0.4 * flapAir);
+        if (dustOff > 0 && i === 1) {
+          rz = -0.6 * dustOff + Math.sin(time * TAU * 4.5) * 0.35 * dustOff;
+          rx = -1.3 * dustOff;
+        }
+      }
+      if (isOff) {
+        rz = s * 0.9; // crossed arms
+        rx = -1.4;
+      }
+      if (heroK > 0) {
+        rz = lerp(rz, s * 0.85, heroK); // fists on hips
+        rx = lerp(rx, -0.1, heroK);
+      }
+      if (wingStretch > 0) {
+        rz = lerp(rz, s * 1.3, wingStretch);
+        rx = lerp(rx, -0.2, wingStretch);
+      }
       arms[i].rotation.z = approach(arms[i].rotation.z, rz, 16, dt);
       arms[i].rotation.x = approach(arms[i].rotation.x, rx, 16, dt);
     }
@@ -294,15 +475,17 @@ export function createDragon(): PetRig {
         rz = s * 0.3 * sleepK;
       }
       if (anim === 'dance') rx = Math.sin(time * 7 + i * Math.PI) * 0.6;
+      if (flapAir > 0) rx = -0.8 * flapAir;
+      if (heroK > 0) rz = s * 0.3 * heroK;
       feet[i].rotation.x = approach(feet[i].rotation.x, rx, 16, dt);
       feet[i].rotation.z = approach(feet[i].rotation.z, rz, 16, dt);
       feet[i].position.y = fy;
     }
 
-    // tail: lazy sway, whip when excited, curl when sleeping
+    // tail: lazy sway, whip when excited, curl when sleeping (and around the feet when perched)
     const tailRate = pleased || anim === 'dance' ? 9 : moving ? 6 : anim === 'tailchase' ? 10 : 1.8;
     const tailAmp = pleased || anim === 'tailchase' ? 0.5 : moving ? 0.3 : 0.18;
-    const curl = anim === 'sleep' ? 1 : 0;
+    const curl = anim === 'sleep' ? 1 : 0.6 * perchK;
     const droop = anim === 'drag' || anim === 'fall' ? 1 : 0;
     for (let i = 0; i < tailSegs.length; i++) {
       const seg = tailSegs[i];
@@ -311,14 +494,19 @@ export function createDragon(): PetRig {
       seg.rotation.y = approach(seg.rotation.y, ry, 12, dt);
       seg.rotation.x = approach(seg.rotation.x, rx, 8, dt);
     }
+    // tailTwitch micro: the spade flicks
+    tailSegs[3].rotation.z = tailFlick * 0.6;
+    spade.rotation.z = tailFlick * 0.9;
 
     // head
     let headYaw = 0;
-    let headPitch = -0.25 * sleepK;
+    let headPitch = -0.25 * sleepK - 0.17 * perchK; // perch: chin up 10°
     let headRoll = 0;
+    let headRate = 10;
     if (p.glance) {
-      headYaw += p.glance.x * 0.5;
-      headPitch += -p.glance.y * 0.3;
+      headYaw += p.glance.x * (0.5 + 0.5 * gHead);
+      headPitch += -p.glance.y * (0.3 + 0.3 * gHead);
+      headRate += 20 * gHead;
     }
     if (anim === 'think') {
       headRoll = 0.3;
@@ -342,28 +530,91 @@ export function createDragon(): PetRig {
     if (p.pet > 0.05) headPitch += -0.25 * p.pet;
     if (anim === 'drag') headPitch -= 0.15;
     if (moving) headPitch += -hopSquash * 0.6;
-    head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
-    head.rotation.x = approach(head.rotation.x, headPitch, 10, dt);
-    head.rotation.z = approach(head.rotation.z, headRoll, 10, dt);
+    if (flapT >= 0) {
+      if (bigFlap) {
+        headPitch += -0.15 * flapAir + Math.sin(time * 13) * 0.05 * flapAir; // strained
+        headRoll = Math.sin(time * 9) * 0.06 * flapAir;
+      }
+      if (flapGlance > 0) {
+        headYaw = lerp(headYaw, -yaw, flapGlance);
+        headPitch = lerp(headPitch, -0.1, flapGlance);
+        headRate = 30;
+      }
+      if (dustOff > 0) headPitch += 0.25 * dustOff; // looks down at the brushing
+    }
+    if (puffT >= 0) {
+      headPitch += -0.5 * puffBack + 0.6 * puffSnap;
+      headRoll = 0.08 * puffBack;
+      headRate = puffSnap > 0 ? 45 : 14;
+    }
+    if (isOff) {
+      headPitch += -0.3 * huff + 0.1 * offBack; // nose in the air
+      headYaw = offBack ? -side * 0.2 : 0;
+      if (offGlance > 0) {
+        headYaw = lerp(headYaw, side * 1.3, offGlance); // over the shoulder
+        headPitch = lerp(headPitch, -0.05, offGlance);
+        headRate = 30;
+      }
+    }
+    if (heroK > 0) {
+      headPitch = lerp(headPitch, -0.3, heroK); // chin up
+      headYaw = lerp(headYaw, side * 0.25, heroK);
+    }
+    if (isStretch) {
+      headPitch += -0.4 * yawnK + 0.1 * wingStretch;
+      headRoll = side * 0.1 * wingStretch;
+    }
+    head.rotation.y = approach(head.rotation.y, headYaw, headRate, dt);
+    head.rotation.x = approach(head.rotation.x, headPitch, headRate, dt);
+    head.rotation.z = approach(head.rotation.z, headRoll, headRate, dt);
     head.position.y = lerp(0.82, 0.78, sitK) - 0.12 * sleepK;
     head.position.z = 0.1 + 0.12 * sleepK;
+    // puff: nose wrinkle + cheeks
+    snoutPlate.scale.y = 0.5 * (1 - 0.35 * puffBack);
+    snoutPlate.position.y = -0.13 + 0.02 * puffBack;
+    snout.scale.set(1.25, 0.7 * (1 - 0.15 * puffBack), 0.95);
+    skull.scale.set(1.05 * (1 + 0.1 * cheekPuff + 0.04 * huff), 0.95, 0.95);
 
     // eyes
-    let eyeState: Parameters<Eyes['update']>[2] = 'open';
+    let eyeState: EyeState = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
     else if (pleased || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25) eyeState = 'squint';
-    eyes.update(dt, p.glance, eyeState, time);
-    mouthLine.scale.y = pleased || anim === 'dance' ? 1.4 : anim === 'fall' ? 1.7 : 0.5;
+    if (bigFlap) eyeState = 'squint';
+    if (puffT >= 0) eyeState = phase(puffT, 1.15, 0.35) >= 0 ? 'closed' : puffT > 0.3 && puffT < 1.2 ? 'squint' : 'open';
+    if (isOff) eyeState = 'squint';
+    if (isStretch) eyeState = yawnK > 0.4 ? 'closed' : t < 1.4 ? 'half' : 'open';
+    const faceUser = Math.max(flapGlance, offGlance);
+    let look = p.glance ? { x: p.glance.x * (1 + 0.6 * gEyes), y: p.glance.y * (1 + 0.6 * gEyes) } : null;
+    if (faceUser > 0) look = { x: lerp(look?.x ?? 0, 0, faceUser), y: lerp(look?.y ?? 0, 0, faceUser) };
+    eyes.update(dt, look, eyeState, time);
+    let mouthY = pleased || anim === 'dance' ? 1.4 : anim === 'fall' ? 1.7 : 0.5;
+    if (yawnK > 0) mouthY = 0.5 + 1.7 * yawnK; // yawn wide
+    if (puffSnap > 0) mouthY = 0.5 + 1.2 * puffSnap;
+    if (heroK > 0) mouthY = lerp(mouthY, 1.1, heroK);
+    mouthLine.scale.y = mouthY;
     mouthLine.scale.x = anim === 'fall' ? 0.6 : 1;
+
+    // smoke puff (micro or anim driven): scales up, fades and drifts up 0.1 over 0.6 s
+    const sk = Math.max(tw.raw('smokePuff', 0.6), smokeT >= 0 ? smokeT / 0.6 : -1);
+    if (sk >= 0) {
+      smoke.visible = true;
+      smoke.scale.setScalar(0.5 + 1.5 * sk);
+      smoke.position.set(0.05 + 0.02 * sk, -0.04 + 0.1 * sk, 0.37 + 0.04 * sk);
+      smokeM.opacity = 0.45 * (1 - sk);
+    } else {
+      smoke.visible = false;
+    }
 
     // facing
     let yawTarget = p.facing === 1 ? 0.75 : -0.75;
     if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
+    if (offBack) yawTarget += Math.PI * side; // turns its back
+    yawTarget = lerp(yawTarget, 0, faceUser);
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 7, dt);
     root.rotation.y = yaw;
 
@@ -379,6 +630,12 @@ export function createDragon(): PetRig {
     }
     if (anim === 'fall') pitch = Math.sin(time * 4) * 0.25;
     if (moving) pitch = -hopSquash * 0.5;
+    if (bigFlap) {
+      roll = Math.sin(time * 11) * 0.05 * flapAir;
+      pitch = -0.08 * flapAir;
+    }
+    if (puffT >= 0) pitch = -0.12 * puffBack + 0.15 * puffSnap;
+    if (heroK > 0) pitch = -0.1 * heroK;
     const faintTarget = anim === 'faint' ? (t < 0.5 ? 0 : Math.PI / 2) : 0;
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     root.rotation.z = roll + faintRoll;
@@ -386,14 +643,15 @@ export function createDragon(): PetRig {
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.3 * (faintRoll / (Math.PI / 2));
 
-    // squash & stretch + squish
-    const sq = p.squish;
-    const sxz = (1 + 0.45 * sq) * (1 - hopSquash * 0.6);
-    const sy = (1 - 0.5 * sq) * (1 + hopSquash);
+    // squash & stretch + squish (all volume preserving)
+    const sq = squishScale(p.squish, 0.85);
+    const airStretch = 1 + 0.1 * flapAir;
+    const sxz = sq.sxz * spring.sxz * (1 - hopSquash * 0.6) / Math.sqrt(airStretch);
+    const sy = sq.sy * spring.sy * (1 + hopSquash) * airStretch;
     root.scale.set(sxz, sy, sxz);
-    if (p.squishPoint && sq > 0.01) {
-      root.rotation.z += -p.squishPoint.x * 0.25 * sq;
-      root.rotation.x += p.squishPoint.y * 0.15 * sq;
+    if (p.squishPoint && p.squish > 0.01) {
+      root.rotation.z += -p.squishPoint.x * 0.25 * p.squish;
+      root.rotation.x += p.squishPoint.y * 0.15 * p.squish;
     }
   }
 

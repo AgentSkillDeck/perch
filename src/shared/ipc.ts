@@ -38,6 +38,8 @@ export interface RuntimeConfig {
   pack: PackInfo;
   /** resolved quips: user list if non-empty, else the pack's */
   quips: string[];
+  /** effective reduced-motion flag resolved by main (settings + OS); the renderer ORs it with prefers-reduced-motion */
+  reducedMotion?: boolean;
 }
 
 export interface PetSnapshot {
@@ -57,7 +59,36 @@ export interface PetSnapshot {
   paused: boolean;
 }
 
-export type GestureKind = 'tap' | 'doubleTap' | 'longPress' | 'dragStart' | 'dragMove' | 'dragEnd' | 'squishStart' | 'squishEnd' | 'pet' | 'chatOpen';
+/**
+ * Gestures the overlay reports to main (BEHAVIOUR_SPEC §6).
+ * - press: pointerdown on the pet (the renderer already squashed 6%; main may hit-stop/ack)
+ * - tap / doubleTap: value = tap streak
+ * - longPress / squishStart: the hold crossed 500 ms (squish begins)
+ * - squishEnd: release after a squish, value = heldMs
+ * - longPressEnd: same release, value = heldMs (sent alongside squishEnd for the §6 router)
+ * - rub: hover-rub petting sample, value = intensity 0..1 (sent on start and when intensity changes)
+ * - rubEnd: the rub stopped
+ * - pet: legacy alias of rub start (value = intensity), kept for older main handlers
+ */
+export type GestureKind =
+  | 'press'
+  | 'tap'
+  | 'doubleTap'
+  | 'longPress'
+  | 'longPressEnd'
+  | 'dragStart'
+  | 'dragMove'
+  | 'dragEnd'
+  | 'squishStart'
+  | 'squishEnd'
+  | 'rub'
+  | 'rubEnd'
+  | 'pet'
+  | 'chatOpen';
+
+export const GESTURE_KINDS: readonly GestureKind[] = [
+  'press', 'tap', 'doubleTap', 'longPress', 'longPressEnd', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'rub', 'rubEnd', 'pet', 'chatOpen',
+];
 
 export interface GestureMessage {
   type: GestureKind;
@@ -66,7 +97,7 @@ export interface GestureMessage {
   y: number;
   vx?: number;
   vy?: number;
-  /** squishEnd: seconds held; pet: intensity 0..1 */
+  /** tap/doubleTap: streak; squishEnd/longPressEnd: ms held; rub/pet: intensity 0..1 */
   value?: number;
 }
 
@@ -143,6 +174,8 @@ export interface SettingsApi {
   importPack(): Promise<ImportResult>;
   removePack(id: string): Promise<SettingsSnapshot>;
   openPetsFolder(): Promise<void>;
+  /** Re-detect AI CLIs / Ollama (same as the tray's "Rescan brains"). */
+  rescanBrains(): Promise<SettingsSnapshot>;
   onChanged(cb: (snap: SettingsSnapshot) => void): void;
 }
 
@@ -169,6 +202,7 @@ export const CH = {
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',
+  settingsRescanBrains: 'settings:rescan-brains',
   packsImport: 'packs:import',
   packsRemove: 'packs:remove',
   packsOpenFolder: 'packs:open-folder',

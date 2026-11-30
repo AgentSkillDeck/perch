@@ -2,6 +2,7 @@
  * Pet voices: real speech via Web Speech, or Animal-Crossing-style gibberish
  * blips synthesised with WebAudio. Browser-only.
  */
+import { getSpecies, type VoiceDef } from '../../shared/species/index.js';
 
 export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog';
 
@@ -27,8 +28,17 @@ export const VOICE_PROFILES: Record<string, VoiceProfile> = {
 
 const DEFAULT_PROFILE: VoiceProfile = { pitch: 1, rate: 1, blipHz: 440 };
 
+/**
+ * Voice profile for a species. The ear-tuned table above wins; anything it does not
+ * cover (new species, imported packs that name a species) is derived from
+ * design/species/*.json `voice` (HANDOFF step 9): tts.pitch/rate → pitch/rate, gibberish.basePitchHz → blipHz.
+ */
 export function profileFor(species: string): VoiceProfile {
-  return VOICE_PROFILES[species] ?? DEFAULT_PROFILE;
+  const tuned = VOICE_PROFILES[species];
+  if (tuned) return tuned;
+  const v = getSpecies(species)?.voice;
+  if (!v) return DEFAULT_PROFILE;
+  return { pitch: v.tts.pitch, rate: v.tts.rate, blipHz: v.gibberish.basePitchHz };
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +138,42 @@ interface PatternSpec {
   wobbleHz: number;
   durMs: [number, number];
   gapMs: [number, number];
+  /** alternate the glide sign per chunk (bounce / question contours) */
+  alternate?: boolean;
+  /** cap on blips per utterance */
+  maxSyllables?: number;
+}
+
+/**
+ * Derive a blip spec from species JSON `voice.gibberish` (HANDOFF step 9):
+ * wave → type, pitchJitter → jitter ≈ 12·log2(1 + pitchJitter) semitones, syllablesPerSec → durMs + gapMs ≈ 1000 / sps,
+ * contour → glide sign (rise +, fall −, flat 0, bounce/question alternate).
+ */
+export function specFromVoice(g: VoiceDef['gibberish']): PatternSpec {
+  const period = 1000 / Math.max(1, g.syllablesPerSec);
+  const dur = period * 0.42;
+  const gap = period - dur;
+  const jitter = 12 * Math.log2(1 + Math.max(0, g.pitchJitter));
+  const glide = g.contour === 'rise' ? 2 : g.contour === 'fall' ? -2 : g.contour === 'flat' ? 0 : g.contour === 'question' ? 3 : 2;
+  return {
+    type: g.wave,
+    jitter,
+    glide,
+    wobble: 0,
+    wobbleHz: 0,
+    durMs: [dur * 0.9, dur * 1.1],
+    gapMs: [gap * 0.9, gap * 1.1],
+    alternate: g.contour === 'bounce' || g.contour === 'question',
+    maxSyllables: g.maxSyllables,
+  };
+}
+
+/** Ear-tuned spec when one exists for the species, else the JSON-derived one, else the default. */
+export function specFor(species: string, profile: VoiceProfile): PatternSpec {
+  const tuned = profile.blipPattern ? PATTERNS[profile.blipPattern] : undefined;
+  const voice = getSpecies(species)?.voice.gibberish;
+  if (tuned) return voice ? { ...tuned, maxSyllables: voice.maxSyllables } : tuned;
+  return voice ? specFromVoice(voice) : PATTERNS.default;
 }
 
 const PATTERNS: Record<BlipPattern | 'default', PatternSpec> = {
@@ -135,7 +181,7 @@ const PATTERNS: Record<BlipPattern | 'default', PatternSpec> = {
   cat: { type: 'sine', jitter: 6, glide: 3, wobble: 0, wobbleHz: 0, durMs: [45, 60], gapMs: [65, 85] },
   duck: { type: 'triangle', jitter: 5, glide: -2, wobble: 0, wobbleHz: 0, durMs: [40, 50], gapMs: [60, 70] },
   dragon: { type: 'triangle', jitter: 3, glide: -1, wobble: 4, wobbleHz: 18, durMs: [60, 70], gapMs: [80, 90] },
-  dog: { type: 'triangle', jitter: 5, glide: 2, wobble: 0, wobbleHz: 0, durMs: [45, 60], gapMs: [60, 75] },
+  dog: { type: 'triangle', jitter: 5, glide: 2, wobble: 0, wobbleHz: 0, durMs: [45, 60], gapMs: [60, 75], alternate: true },
   slime: { type: 'sine', jitter: 4, glide: 0, wobble: 12, wobbleHz: 7, durMs: [60, 70], gapMs: [70, 90] },
   penguin: { type: 'sine', jitter: 5, glide: 2, wobble: 0, wobbleHz: 0, durMs: [40, 55], gapMs: [60, 80] },
   frog: { type: 'triangle', jitter: 2, glide: -3, wobble: 6, wobbleHz: 30, durMs: [55, 70], gapMs: [75, 90] },
@@ -149,7 +195,8 @@ export function gibberish(text: string, species: string, audioCtx: AudioContext)
   if (audioCtx.state === 'suspended') void audioCtx.resume().catch(() => undefined);
 
   const profile = profileFor(species);
-  const spec = PATTERNS[profile.blipPattern ?? 'default'];
+  const spec = specFor(species, profile);
+  const limit = Math.min(chunks.length, spec.maxSyllables ?? chunks.length);
   const master = audioCtx.createGain();
   master.gain.value = 0.35;
   master.connect(audioCtx.destination);
@@ -159,7 +206,7 @@ export function gibberish(text: string, species: string, audioCtx: AudioContext)
   let t = t0;
   const lerp = (r: [number, number], k: number) => r[0] + (r[1] - r[0]) * k;
 
-  for (let i = 0; i < chunks.length; i++) {
+  for (let i = 0; i < limit; i++) {
     const c = chunks[i];
     const j = hash(c);
     const j2 = hash(c + i);
@@ -169,7 +216,8 @@ export function gibberish(text: string, species: string, audioCtx: AudioContext)
 
     const semis = (j - 0.5) * 2 * spec.jitter;
     const f0 = profile.blipHz * Math.pow(2, semis / 12);
-    const f1 = f0 * Math.pow(2, spec.glide / 12);
+    const glide = spec.alternate ? (i % 2 ? -Math.abs(spec.glide) : Math.abs(spec.glide)) : spec.glide;
+    const f1 = f0 * Math.pow(2, glide / 12);
 
     const osc = audioCtx.createOscillator();
     osc.type = spec.type;

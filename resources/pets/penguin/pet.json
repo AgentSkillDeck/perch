@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "penguin",
-  "name": "Admiral the penguin",
+  "name": "Pascal the penguin",
   "author": "Perch",
   "type": "procedural",
   "model": "penguin",
@@ -9,7 +9,7 @@
   "width": 110,
   "height": 110,
   "quips": [
-    "good day. I am Admiral.",
+    "good day. I am Pascal.",
     "I do not waddle. I march.",
     "it is too warm. it is always too warm.",
     "sliding is dignified if done correctly",

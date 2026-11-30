@@ -9,7 +9,7 @@ Built with Electron, TypeScript and Three.js, packaged with electron-builder for
 ## What it does
 
 **A 3D pet on your desktop**
-- Seven built-in pets, each procedurally built from Three.js geometry (no model files) with its own personality, motion and quips: **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi (butt wiggle, tail helicopter, chases its tail), **Pip** the baby dragon (wing flaps, hop-walk, fire sneezes), **Quackers** the duck (waddle, panics), **Admiral** the penguin (belly slide), **Pond** the frog (big hops, throat pulse). Colour presets per pet.
+- Seven built-in pets, each procedurally built from Three.js geometry (no model files) with its own personality, motion and quips: **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi (butt wiggle, tail helicopter, chases its tail), **Pip** the baby dragon (wing flaps, hop-walk, fire sneezes), **Gerald** the duck (waddle, panics), **Pascal** the penguin (belly slide), **Pond** the frog (big hops, throat pulse). Colour presets per pet.
 - Walks along the bottom of the screen (on top of the Dock or taskbar), turns towards where it is going, glances at your cursor, blinks, breathes, sits, sleeps.
 - Drag it anywhere and throw it; it tumbles, bounces with gravity and gets up dizzy after a hard landing.
 - Walks across to another display when the screens touch at floor height. One click-through overlay per display.

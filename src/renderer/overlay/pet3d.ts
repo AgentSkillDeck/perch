@@ -5,8 +5,8 @@ import type { PackInfo } from '../../shared/ipc.js';
 import { resolveClip } from '../../shared/pet-format.js';
 import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
-import { getRig, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
-import { approach } from './pets/rig-utils.js';
+import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
+import { approach, SquashSpring, squishScale } from './pets/rig-utils.js';
 
 export type EyeLook = { x: number; y: number } | null;
 
@@ -118,20 +118,15 @@ export class Pet3D {
   private height = 96;
   private quality: Quality = 'high';
   private transform: PetTransform | null = null;
-  private pose: PetPose = {
-    anim: 'idle',
-    facing: 1,
-    t: 0,
-    time: 0,
-    speed: 0,
-    glance: null,
-    squish: 0,
-    squishPoint: null,
-    pet: 0,
-    breath: 0,
-    dizzy: 0,
-  };
-  private animStart = 0;
+  private pose: PetPose = idlePose();
+  /** press-ack / release spring layered over the rig (volume preserving, ζ = 0.35, ω = 14) */
+  private spring = new SquashSpring();
+  private reducedMotion = false;
+  private microUntil = 0;
+  /** tempo-integrated clocks so a tempo change never jumps the phase of cyclic motion */
+  private clock = 0;
+  private animClock = 0;
+  private lastAnim = '';
   private gltfSource: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; map: Record<string, string> } | null = null;
   private loadToken = 0;
   private disco = 0;
@@ -214,7 +209,7 @@ export class Pet3D {
         const rig = new GltfRig(gltf.scene, gltf.animations, this.gltfSource.map, { offset: m.offset, rotation: m.rotation });
         this.attach(rig, 'gltf:' + m.id);
       } catch (err) {
-        window.perch.log(`glTF load failed for ${m.id}: ${(err as Error).message}; falling back to the cat`);
+        window.perch?.log(`glTF load failed for ${m.id}: ${(err as Error).message}; falling back to the cat`);
         const def = getRig('cat')!;
         const rig = def.create();
         rig.setColor(def.defaultColor);
@@ -274,10 +269,47 @@ export class Pet3D {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Update the animated pose. `anim` changes reset the per-anim clock. */
+  /** Update the animated pose. An `anim` change resets the per-anim clock at the next frame. `micro` is consumed by the next frame. */
   setPose(p: Partial<Omit<PetPose, 't' | 'time'>>): void {
-    if (p.anim !== undefined && p.anim !== this.pose.anim) this.animStart = performance.now();
-    Object.assign(this.pose, p);
+    const { micro, ...rest } = p;
+    Object.assign(this.pose, rest);
+    if (micro && micro.length) {
+      this.microUntil = performance.now() + 600;
+      this.pose.micro = [...this.pose.micro, ...micro]; // accumulate until the next frame consumes them
+    }
+  }
+
+  /**
+   * Kick the body spring: a in -1..1, positive = squash. 0.06 = the pointerdown ack (BEHAVIOUR_SPEC §6),
+   * ~0.3 = a squish release with 3 visible overshoots. Halved under reduced motion.
+   */
+  impulse(a: number): void {
+    this.spring.impulse(this.reducedMotion ? a * 0.5 : a);
+  }
+
+  /**
+   * Squish release: start the body spring from the depth the rig was squashed to so it pops back
+   * past rest and settles in ~3 visible overshoots (ζ = 0.35). Call it on the same frame the
+   * caller snaps pose.squish to 0. `squish` is the raw 0..1 value that was held.
+   */
+  release(squish: number): void {
+    const depth = this.rigId === 'slime' ? 1 : 0.85;
+    const s = this.reducedMotion ? squish * 0.5 : squish;
+    this.spring.hold(squishScale(s, depth).sy - 1);
+  }
+
+  /** Reduced motion (§7.3): halves squash amplitude; rigs read it through pose scaling, main caps particles/tumble. */
+  setReducedMotion(on: boolean): void {
+    this.reducedMotion = on;
+  }
+
+  get isReducedMotion(): boolean {
+    return this.reducedMotion;
+  }
+
+  /** True when the spring and any recent micro twitch have come to rest (safe to render at a low fps). */
+  get settled(): boolean {
+    return !this.spring.active && performance.now() > this.microUntil;
   }
 
   setTransform(t: PetTransform | null): void {
@@ -298,9 +330,31 @@ export class Pet3D {
     const rig = this.rig;
     if (!rig) return;
     const now = performance.now();
-    this.pose.time = now / 1000;
-    this.pose.t = (now - this.animStart) / 1000;
+    // Rigs compute `time = p.time * p.tempo`. Integrate dt·tempo here and hand them clock/tempo, so the
+    // product is a smooth clock even when the body mood changes tempo mid-cycle.
+    const tempo = this.pose.tempo > 0 ? this.pose.tempo : 1;
+    if (this.pose.anim !== this.lastAnim) {
+      this.lastAnim = this.pose.anim;
+      this.animClock = 0;
+    }
+    if (this.clock === 0) this.clock = (now / 1000) * tempo;
+    this.clock += dt * tempo;
+    this.animClock += dt * tempo;
+    this.pose.time = this.clock / tempo;
+    this.pose.t = this.animClock / tempo;
+    const squish = this.pose.squish;
+    const anim = this.pose.anim;
+    if (this.reducedMotion) {
+      // §7.3: half squash, and nothing spins
+      this.pose.squish = squish * 0.5;
+      if (anim === 'tumble') this.pose.anim = 'fall';
+      else if (anim === 'spin' || anim === 'tailchase') this.pose.anim = 'happy';
+    }
     rig.update(this.pose, dt);
+    this.pose.squish = squish;
+    this.pose.anim = anim;
+    this.pose.micro = [];
+    this.spring.step(dt);
 
     // procedural trick transform (backflip = X flip, spin = Y turntable, dy in px → units)
     const t = this.transform;
@@ -308,14 +362,16 @@ export class Pet3D {
     if (t) {
       this.flipGroup.position.set((t.dx ?? 0) * unitsPerPx, -(t.dy ?? 0) * unitsPerPx, 0);
       this.flipGroup.rotation.set(THREE.MathUtils.degToRad(-(t.rotate ?? 0)), THREE.MathUtils.degToRad(t.spin ?? 0), 0);
-      this.flipGroup.scale.set(t.scaleX ?? 1, t.scaleY ?? 1, t.scaleX ?? 1);
+      this.flipGroup.scale.set((t.scaleX ?? 1) * this.spring.sxz, (t.scaleY ?? 1) * this.spring.sy, (t.scaleX ?? 1) * this.spring.sxz);
       // flips rotate around the body centre, not the feet
       const c = rig.height * 0.45;
       this.flipGroup.position.y += c - c * Math.cos(THREE.MathUtils.degToRad(t.rotate ?? 0));
-    } else if (this.flipGroup.rotation.x !== 0 || this.flipGroup.position.y !== 0 || this.flipGroup.scale.x !== 1) {
-      this.flipGroup.position.set(0, 0, 0);
-      this.flipGroup.rotation.set(0, 0, 0);
-      this.flipGroup.scale.set(1, 1, 1);
+    } else {
+      if (this.flipGroup.rotation.x !== 0 || this.flipGroup.position.y !== 0) {
+        this.flipGroup.position.set(0, 0, 0);
+        this.flipGroup.rotation.set(0, 0, 0);
+      }
+      this.flipGroup.scale.set(this.spring.sxz, this.spring.sy, this.spring.sxz);
     }
 
     // contact shadow: shrink and fade with height above the floor

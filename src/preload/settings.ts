@@ -9,6 +9,7 @@ const api: SettingsApi = {
   importPack: () => ipcRenderer.invoke('packs:import'),
   removePack: (id: string) => ipcRenderer.invoke('packs:remove', String(id)),
   openPetsFolder: () => ipcRenderer.invoke('packs:open-folder'),
+  rescanBrains: () => ipcRenderer.invoke('settings:rescan-brains'),
   onChanged(cb) {
     ipcRenderer.on('settings:changed', (_e, snap: SettingsSnapshot) => cb(snap));
   },

@@ -1,6 +1,26 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, cone, cylinder, disposeGroup, Eyes, lerp, mat, sphere, torus } from './rig-utils.js';
+import type { EyeState } from './rig-utils.js';
+import {
+  anticipate,
+  approach,
+  bump,
+  cone,
+  cylinder,
+  disposeGroup,
+  Eyes,
+  glanceAtUser,
+  lerp,
+  mat,
+  MicroTwitch,
+  overshoot,
+  phase,
+  smooth,
+  sphere,
+  SquashSpring,
+  squishScale,
+  torus,
+} from './rig-utils.js';
 
 const COLORS = [
   { id: 'yellow', name: 'Rubber yellow', body: 0xffd23f, head: 0xffd23f, wing: 0xf5c021, bill: 0xff8a2a, feet: 0xff8a2a, ring: false },
@@ -8,6 +28,8 @@ const COLORS = [
   { id: 'mallard', name: 'Mallard', body: 0x8c6a4a, head: 0x2f8f5b, wing: 0x6d5038, bill: 0xf2c43d, feet: 0xff8a2a, ring: true },
   { id: 'pink', name: 'Bubblegum', body: 0xffa8c8, head: 0xffa8c8, wing: 0xf58fb6, bill: 0xff8a2a, feet: 0xff8a2a, ring: false },
 ];
+
+const TAU = Math.PI * 2;
 
 export function createDuck(): PetRig {
   const root = new THREE.Group();
@@ -124,9 +146,19 @@ export function createDuck(): PetRig {
   let faintRoll = 0;
   let sitK = 0;
   let sleepK = 0;
+  let loafK = 0;
   let billOpen = 0;
   let roll = 0;
   let pitch = 0;
+  let lastKick = '';
+  const spring = new SquashSpring();
+  const tw = new MicroTwitch();
+  /** one impulse per unique key (key should include the anim start / loop index) */
+  const kick = (key: string, a: number) => {
+    if (lastKick === key) return;
+    lastKick = key;
+    spring.impulse(a);
+  };
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
@@ -139,48 +171,122 @@ export function createDuck(): PetRig {
   }
 
   function update(p: PetPose, dt: number) {
-    const t = p.t;
-    const time = p.time;
+    const time = p.time * p.tempo;
+    const t = p.t * p.tempo;
     const anim = p.anim;
+    const stare = anim === 'stare';
+    tw.fire(p.micro, time);
+    if (p.micro.includes('blink') && !stare) eyes.blink();
+    eyes.blinkEnabled = !stare;
+    spring.step(dt);
     const moving = anim === 'walk' || anim === 'run';
     const stepFreq = anim === 'run' ? 12 : 7;
     const step = Math.sin(time * stepFreq);
     const happy = anim === 'happy' || p.pet > 0.3;
     const panic = anim === 'fall' || anim === 'drag';
+    const side = p.facing === 1 ? 1 : -1;
+    /** stable id of this anim instance, so one-shot kicks fire once per play */
+    const animStart = Math.round((time - t) * 10);
+
+    // ---- choreography clocks for the recipe anims ----
+    const groomT = anim === 'groom' ? t % 3 : -1;
+    const peckT = anim === 'peck' ? t % 3.4 : -1;
+    const flapT = anim === 'flap' ? t % 2 : -1;
+    const isOff = anim === 'offended';
+    const isShrug = anim === 'shrug';
+    const isStretch = anim === 'stretch';
+
+    // groom: head into the wing 0-2.1, tail wiggle 2-2.5
+    const groomIn = groomT < 0 ? 0 : groomT < 2.1 ? smooth(groomT / 0.3) : 1 - smooth((groomT - 2.1) / 0.4);
+    const groomWiggle = phase(groomT, 2, 0.5);
+    // peck: pitch forward to 1.8 then pop up with an overshoot, 3 pecks 2.2-2.9
+    const dabble = peckT < 0 ? 0 : peckT < 1.8 ? smooth(peckT / 0.35) : 1 - overshoot((peckT - 1.8) / 0.45, 0.12);
+    const pecks = phase(peckT, 2.2, 0.7);
+    // flap: wind-up crouch, hop 0.2-0.6, land, tuck, glance with chest out 0.9-1.4
+    const flapAir = flapT < 0 ? 0 : bump(phase(flapT, 0.2, 0.4));
+    const flapAnt = flapT < 0 ? 0 : Math.min(0, anticipate(flapT, 0.03, 0.17, 0.4)); // negative during the wind-up
+    const flapGlance = flapT < 0 ? 0 : glanceAtUser(flapT, 0.9, 0.5);
+    const beating = flapT >= 0 && flapT < 0.9;
+    if (flapT >= 0.6) kick(`flap-${animStart}-${Math.floor(t / 2)}`, 0.3);
+    // offended: protest 0-0.7, then turn the back and wag the tail
+    const protest = isOff && t < 0.7;
+    const offBack = isOff && t >= 0.7;
+    // shrug: wobble 0-0.6, composure shake 0.6-1.0, ninja pose from 1.0
+    if (isShrug) kick(`shrug-${animStart}`, 0.3);
+    const ninjaK = isShrug && t >= 1 ? overshoot((t - 1) / 0.35, 0.12) : 0;
+    // stretch: untuck 0-0.4, left wing 0.4-0.9, right wing 0.9-1.4
+    const untuck = isStretch ? 1 - smooth(t / 0.4) : 0;
+    const stretchL = isStretch ? bump(phase(t, 0.4, 0.5)) : 0;
+    const stretchR = isStretch ? bump(phase(t, 0.9, 0.5)) : 0;
+
+    // micro-idles
+    const gRaw = tw.raw('glance', 0.3);
+    const snap = gRaw < 0 ? 0 : gRaw < 0.15 ? smooth(gRaw / 0.15) : 1 - smooth((gRaw - 0.55) / 0.45); // sharp ninja head snap
+    const tailTw = tw.raw('tailTwitch', 0.5);
+    const feather = tw.k('feather', 0.4);
 
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
     if (anim === 'faint') sitTarget = 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, anim === 'sleep' ? 1 : 0, 4, dt);
+    loafK = approach(loafK, anim === 'loaf' ? 1 : 0, 6, dt);
 
-    // body: sit = squat down (legs vanish into feathers), sleep = flatten and tuck
-    body.position.y = -0.12 * sitK - 0.16 * sleepK;
-    body.scale.set(1 + 0.06 * sitK + 0.1 * sleepK, 1 - 0.05 * sitK - 0.14 * sleepK, 1 + 0.04 * sitK + 0.06 * sleepK);
+    // body: sit = squat down (legs vanish into feathers), sleep = flatten and tuck, loaf = fluffed ball
+    let bodyY = -0.12 * sitK - 0.16 * sleepK - 0.2 * loafK + 0.15 * flapAnt;
+    let bsx = 1 + 0.06 * sitK + 0.1 * sleepK;
+    let bsy = 1 - 0.05 * sitK - 0.14 * sleepK;
+    let bsz = 1 + 0.04 * sitK + 0.06 * sleepK;
+    bsx = lerp(bsx, 1.08, loafK);
+    bsy = lerp(bsy, 1.08, loafK);
+    bsz = lerp(bsz, 1.08, loafK);
+    bsz *= 1 + 0.06 * flapGlance; // chest out
+    const fluff = 1 + 0.05 * feather;
+    if (stare) {
+      // hard stop: crouched 20%
+      bodyY = -0.08;
+      bsy = 0.9;
+    }
+    body.position.y = bodyY;
+    body.scale.set(bsx * fluff, bsy * fluff, bsz * fluff);
     body.rotation.x = 0.1 * sitK;
-    head.position.set(0, lerp(0.78, 0.64, sitK) - 0.3 * sleepK, 0.1 - 0.04 * sleepK);
+    head.position.set(0, lerp(0.78, 0.64, sitK) - 0.3 * sleepK - 0.14 * loafK + 0.15 * flapAnt - (stare ? 0.08 : 0), 0.1 - 0.04 * sleepK);
 
-    // breathing
-    const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.5 : 2.6));
-    const breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : 0.02;
-    torso.scale.set(1 + breathAmp * breath, 0.86 + breathAmp * 0.7 * breath, 1.08 + breathAmp * breath);
+    // breathing (frozen in the ninja stare)
+    if (stare) {
+      torso.scale.set(1, 0.86, 1.08);
+    } else {
+      const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.5 : 2.6));
+      const breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : 0.02;
+      torso.scale.set(1 + breathAmp * breath, 0.86 + breathAmp * 0.7 * breath, 1.08 + breathAmp * breath);
+    }
 
     // legs: waddle alternates feet forward/back; hang when dragged; splay when falling
     for (let i = 0; i < 2; i++) {
       const leg = legs[i];
-      const phase = i === 0 ? 0 : Math.PI;
+      const ph = i === 0 ? 0 : Math.PI;
       let rx = 0;
       let rz = 0;
       let ly = 0.18;
+      let rate = 18;
       if (moving) {
-        rx = Math.sin(time * stepFreq + phase) * (anim === 'run' ? 0.9 : 0.6);
-        ly = 0.18 + Math.max(0, Math.cos(time * stepFreq + phase)) * 0.05;
+        rx = Math.sin(time * stepFreq + ph) * (anim === 'run' ? 0.9 : 0.6);
+        ly = 0.18 + Math.max(0, Math.cos(time * stepFreq + ph)) * 0.05;
       }
       if (anim === 'drag') rx = 0.35 + Math.sin(time * 3 + i * 2) * 0.2;
       if (anim === 'fall') {
-        rx = -0.5 + Math.sin(time * 18 + phase) * 0.5;
+        rx = -0.5 + Math.sin(time * 18 + ph) * 0.5;
         rz = (i === 0 ? -1 : 1) * 0.5;
       }
-      if (anim === 'dance') rx = Math.sin(time * 8 + phase) * 0.5;
+      if (anim === 'dance') rx = Math.sin(time * 8 + ph) * 0.5;
+      if (dabble > 0) {
+        rx = lerp(rx, Math.sin(time * TAU * 5 + ph) * 0.8, dabble); // paddling in the air
+        rate = 30;
+      }
+      if (flapT >= 0) {
+        rx = lerp(rx, -0.6, flapAir) - flapAnt * 0.8; // knees bend in the wind-up, tuck in the air
+      }
+      if (stare) rx = 0.35;
+      if (ninjaK > 0 && i === 0) rx = -0.5 * ninjaK; // stance
       if (sitK > 0.01) {
         rx = lerp(rx, 1.3, sitK);
         ly = lerp(ly, 0.14, sitK);
@@ -189,8 +295,12 @@ export function createDuck(): PetRig {
         rx = lerp(rx, 1.5, sleepK);
         ly = lerp(ly, 0.14, sleepK);
       }
-      leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
-      leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
+      if (loafK > 0.01) {
+        rx = lerp(rx, 1.5, loafK);
+        ly = lerp(ly, 0.12, loafK);
+      }
+      leg.rotation.x = approach(leg.rotation.x, rx, rate, dt);
+      leg.rotation.z = approach(leg.rotation.z, rz, rate, dt);
       leg.position.y = ly;
     }
 
@@ -199,6 +309,7 @@ export function createDuck(): PetRig {
       const s = i === 0 ? -1 : 1;
       let rz = s * 0.05;
       let rx = 0;
+      let rate = 16;
       if (happy) rz = s * (0.5 + Math.abs(Math.sin(time * 12)) * 0.9);
       if (anim === 'dance') rz = s * (0.6 + Math.sin(time * 8 + i * Math.PI) * 0.5);
       if (panic) rz = s * (1.0 + Math.sin(time * 26 + i) * 0.8);
@@ -208,30 +319,63 @@ export function createDuck(): PetRig {
         rx = 0.2;
       }
       if (anim === 'listen' || anim === 'think') rz = s * 0.0;
+      if (groomT >= 0 && i === (side === 1 ? 1 : 0)) rz = s * 0.5 * groomIn; // lifts the wing it is preening
+      if (dabble > 0) rz = s * 0.35 * dabble; // out for balance
+      if (beating) {
+        rz = s * (0.9 + Math.sin(time * TAU * 10) * 0.8);
+        rate = 40;
+      }
+      if (protest) {
+        rz = s * 0.5; // wings on hips
+        rx = 0.35;
+      }
+      if (isShrug) {
+        if (t >= 0.6 && t < 1) rz = s * 0.6;
+        if (ninjaK > 0) {
+          rz = i === 1 ? 2.2 * ninjaK : -1.0 * ninjaK; // one wing up, the other out
+          rx = i === 1 ? 0.2 : 0;
+          rate = 30;
+        }
+      }
+      if (isStretch) {
+        if (i === 0) rz = lerp(rz, -2.4, stretchL);
+        else rz = lerp(rz, 2.4, stretchR);
+      }
+      if (stare) rz = s * 0.0;
       if (sleepK > 0.01) rz = lerp(rz, 0, sleepK);
-      wings[i].rotation.z = approach(wings[i].rotation.z, rz, 16, dt);
-      wings[i].rotation.x = approach(wings[i].rotation.x, rx, 16, dt);
+      if (loafK > 0.01) rz = lerp(rz, 0, loafK);
+      wings[i].rotation.z = approach(wings[i].rotation.z, rz, rate, dt);
+      wings[i].rotation.x = approach(wings[i].rotation.x, rx, rate, dt);
     }
 
     // tail tuft wiggles
     const tailWag = happy || anim === 'dance' ? 12 : moving ? stepFreq : 2;
     const tailAmp = happy ? 0.35 : anim === 'dance' ? 0.3 : moving ? 0.18 : 0.06;
-    tail.rotation.z = Math.sin(time * tailWag) * tailAmp;
-    tail.rotation.x = -0.15 * sleepK + 0.2 * sitK + (anim === 'tailchase' ? Math.sin(time * 10) * 0.3 : 0);
+    let tz = Math.sin(time * tailWag) * tailAmp;
+    if (groomWiggle >= 0) tz = Math.sin(groomWiggle * TAU * 3) * 0.5; // 3 fast oscillations
+    if (dabble > 0) tz = lerp(tz, Math.sin(time * TAU * 5) * 0.35, dabble);
+    if (offBack) tz = Math.sin(time * TAU * 6) * 0.45; // wags pointedly at the user
+    if (stare) tz = 0;
+    if (tailTw >= 0) tz += Math.sin(tailTw * TAU * 3) * 0.4 * (1 - 0.5 * tailTw); // tailTwitch micro
+    tail.rotation.z = tz;
+    tail.rotation.x = -0.15 * sleepK + 0.2 * sitK - 0.2 * loafK + (anim === 'tailchase' ? Math.sin(time * 10) * 0.3 : 0);
 
     // head: glance + bob + tilts
     let headYaw = 0;
     let headPitch = 0;
     let headRoll = 0;
     let headZ = 0;
-    if (p.glance) {
-      headYaw = p.glance.x * 0.45;
-      headPitch = -p.glance.y * 0.3;
+    let headRate = 10;
+    if (p.glance && !stare) {
+      headYaw = p.glance.x * (0.45 + 0.4 * snap);
+      headPitch = -p.glance.y * (0.3 + 0.25 * snap);
+      headRate += 50 * snap;
     }
     if (moving) {
-      // pigeon-ish forward/back head bob
+      // pigeon-ish forward/back head bob; head stays level against the waddle roll
       headZ = Math.sin(time * stepFreq * 2) * (anim === 'run' ? 0.05 : 0.035);
       headPitch += Math.sin(time * stepFreq * 2 + 1) * 0.08;
+      headRoll -= roll;
     }
     if (anim === 'think') {
       headRoll = 0.3;
@@ -258,25 +402,92 @@ export function createDuck(): PetRig {
       headPitch += -0.25 * p.pet;
       headRoll += Math.sin(time * 6) * 0.15 * p.pet;
     }
-    head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
-    head.rotation.x = approach(head.rotation.x, headPitch + 0.55 * sleepK, 10, dt);
-    head.rotation.z = approach(head.rotation.z, headRoll, 10, dt);
+    if (groomT >= 0) {
+      headYaw = lerp(headYaw, side * 2.1, groomIn); // ~120° into the wing
+      headPitch = lerp(headPitch, 0.55, groomIn);
+      headRoll = lerp(headRoll, side * 0.15, groomIn);
+      headZ = -0.08 * groomIn;
+    }
+    if (peckT >= 0) {
+      headPitch = lerp(headPitch, 0.3, dabble);
+      if (pecks >= 0) {
+        headPitch = Math.max(0, Math.sin(pecks * Math.PI * 3)) * 0.9; // 3 rapid pecks
+        headRate = 40;
+      }
+    }
+    if (stare) {
+      headYaw = 0;
+      headPitch = 0;
+      headRoll = 0;
+      headRate = 40;
+    }
+    if (flapT >= 0) {
+      headPitch += -0.1 * flapAir;
+      if (flapGlance > 0) {
+        headYaw = lerp(headYaw, -yaw, flapGlance);
+        headPitch = lerp(headPitch, -0.15, flapGlance);
+        headRate = 30;
+      }
+    }
+    if (loafK > 0.01) {
+      headPitch = lerp(headPitch, 0.4, loafK);
+      headYaw = lerp(headYaw, side * 0.6, loafK);
+    }
+    if (isOff) {
+      if (protest) headPitch += 0.15 + Math.sin(time * TAU * 4) * 0.03;
+      else {
+        headYaw = -side * 0.4;
+        headPitch -= 0.1; // nose in the air
+      }
+    }
+    if (ninjaK > 0) {
+      headYaw = lerp(headYaw, 0.3, ninjaK);
+      headPitch = lerp(headPitch, -0.1, ninjaK);
+    }
+    if (isStretch) {
+      headYaw = lerp(headYaw, side * 1.2, untuck);
+      headPitch = lerp(headPitch, 0.3, untuck);
+      headRoll += -0.2 * stretchL + 0.2 * stretchR;
+    }
+    head.rotation.y = approach(head.rotation.y, headYaw, headRate, dt);
+    head.rotation.x = approach(head.rotation.x, headPitch + 0.55 * sleepK, headRate, dt);
+    head.rotation.z = approach(head.rotation.z, headRoll, headRate, dt);
     head.position.z += headZ;
 
     // eyes + bill
-    let eyeState: Parameters<Eyes['update']>[2] = 'open';
+    let eyeState: EyeState = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
     else if (happy || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
     else if (panic || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25) eyeState = 'squint';
-    eyes.update(dt, p.glance, eyeState, time);
+    if (groomT >= 0) eyeState = 'half';
+    if (beating) eyeState = 'wide';
+    if (loafK > 0.5) eyeState = 'half';
+    if (isOff) eyeState = 'squint';
+    if (ninjaK > 0) eyeState = 'squint';
+    if (isStretch && t < 0.5) eyeState = 'half';
+    if (stare) eyeState = 'open'; // lidless, only the pupils track the cursor
+    let look = p.glance ? { x: p.glance.x * (1 + 0.5 * snap), y: p.glance.y * (1 + 0.5 * snap) } : null;
+    if (flapGlance > 0) look = { x: lerp(look?.x ?? 0, 0, flapGlance), y: lerp(look?.y ?? 0, 0, flapGlance) };
+    eyes.update(dt, look, eyeState, time);
     let openTarget = 0;
+    let billRate = 14;
     if (panic) openTarget = 0.6 + Math.sin(time * 20) * 0.15;
     else if (anim === 'happy') openTarget = 0.35;
     else if (anim === 'dance') openTarget = 0.2 + Math.abs(Math.sin(time * 8)) * 0.15;
     else if (anim === 'dizzy') openTarget = 0.15;
-    billOpen = approach(billOpen, openTarget, 14, dt);
+    if (groomT >= 0 && groomT < 2) {
+      openTarget = (0.15 + Math.sin(time * TAU * 6) * 0.15) * groomIn; // nibbles at 6 Hz
+      billRate = 40;
+    }
+    if (pecks >= 0) openTarget = Math.max(0, Math.sin(pecks * Math.PI * 3)) * 0.25;
+    if (protest) {
+      openTarget = 0.5 + Math.sin(time * TAU * 4) * 0.2; // loud about it
+      billRate = 40;
+    }
+    if (isStretch && t < 0.5) openTarget = 0.3 * untuck; // yawn
+    billOpen = approach(billOpen, openTarget, billRate, dt);
     lowerBill.rotation.x = billOpen;
     smileLine.visible = billOpen < 0.1;
 
@@ -286,7 +497,8 @@ export function createDuck(): PetRig {
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.16;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     if (p.pet > 0.3) targetY = Math.abs(Math.sin(time * 7)) * 0.03;
-    bob = approach(bob, targetY, 20, dt);
+    if (flapT >= 0) targetY = 0.15 * flapAir;
+    bob = flapT >= 0 || stare ? targetY : approach(bob, targetY, 20, dt);
     root.position.y = bob;
 
     // facing / spin
@@ -294,6 +506,8 @@ export function createDuck(): PetRig {
     if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
+    if (offBack) yawTarget += Math.PI * side; // turns its back
+    yawTarget = lerp(yawTarget, 0, flapGlance);
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 7, dt);
     root.rotation.y = yaw;
 
@@ -313,8 +527,16 @@ export function createDuck(): PetRig {
     }
     if (anim === 'run') pitchT = 0.12;
     if (p.pet > 0.3) rollT = Math.sin(time * 7) * 0.08 * p.pet;
+    if (isOff) pitchT = protest ? 0.25 : 0.05;
+    if (stare) pitchT = 0.1;
+    if (flapT >= 0) pitchT = -0.1 * flapGlance;
     roll = approach(roll, rollT, 14, dt);
     pitch = approach(pitch, pitchT, 10, dt);
+    if (peckT >= 0) pitch = 1.22 * dabble; // ~70° forward, tail up; direct so the overshoot reads
+    if (isShrug) {
+      if (t < 0.6) roll = Math.sin(t * TAU * 2.5) * 0.35 * (1 - t / 0.6); // rights itself with a wobble
+      else if (t < 1) roll = Math.sin(time * TAU * 14) * 0.08; // composure shake
+    }
     const faintTarget = anim === 'faint' ? (t < 0.5 ? 0 : Math.PI / 2) : 0;
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     root.rotation.z = roll + faintRoll;
@@ -322,14 +544,15 @@ export function createDuck(): PetRig {
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.1 * (faintRoll / (Math.PI / 2));
 
-    // squish
-    const sq = p.squish;
-    const sx = 1 + 0.45 * sq;
-    const sy = 1 - 0.5 * sq;
-    root.scale.set(sx, sy, sx);
-    if (p.squishPoint && sq > 0.01) {
-      root.rotation.z += -p.squishPoint.x * 0.25 * sq;
-      root.rotation.x += p.squishPoint.y * 0.15 * sq;
+    // squash & stretch + squish (volume preserving)
+    const sq = squishScale(p.squish, 0.85);
+    const airStretch = 1 + 0.1 * flapAir;
+    const sxz = (sq.sxz * spring.sxz) / Math.sqrt(airStretch);
+    const sy = sq.sy * spring.sy * airStretch;
+    root.scale.set(sxz, sy, sxz);
+    if (p.squishPoint && p.squish > 0.01) {
+      root.rotation.z += -p.squishPoint.x * 0.25 * p.squish;
+      root.rotation.x += p.squishPoint.y * 0.15 * p.squish;
     }
   }
 
@@ -346,9 +569,9 @@ export function createDuck(): PetRig {
 
 export const duckRig: RigDefinition = {
   id: 'duck',
-  name: 'Pip the duck',
+  name: 'Gerald the duck',
   species: 'duck',
-  personality: 'easily startled, loud, convinced it is a ninja',
+  personality: 'easily startled, very loud about it, convinced it is a ninja',
   defaultColor: 'yellow',
   create: createDuck,
 };

@@ -1,6 +1,26 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, capsule, disposeGroup, Eyes, lerp, mat, sphere, torus } from './rig-utils.js';
+import {
+  anticipate,
+  approach,
+  bump,
+  capsule,
+  clamp01,
+  cylinder,
+  disposeGroup,
+  Eyes,
+  glanceAtUser,
+  lerp,
+  mat,
+  MicroTwitch,
+  overshoot,
+  phase,
+  smooth,
+  sphere,
+  SquashSpring,
+  squishScale,
+  torus,
+} from './rig-utils.js';
 
 const COLORS = [
   { id: 'leaf', name: 'Leaf', body: 0x6cc24a, belly: 0xf1f7c8, spot: 0x4a9a34, throat: 0xfff0b8 },
@@ -17,6 +37,7 @@ export function createFrog(): PetRig {
   const throatM = mat(COLORS[0].throat);
   const darkM = mat(0x2a2320, { roughness: 0.4 });
   const cheekM = mat(0xff9f9f, { transparent: true, opacity: 0.5 });
+  const tongueM = mat(0xff6f8a, { roughness: 0.35 });
 
   // ---- body: squat and wide ----
   const body = new THREE.Group();
@@ -60,6 +81,9 @@ export function createFrog(): PetRig {
     cheek.position.set(s * 0.26, 0.0, 0.17);
     head.add(cheek);
   }
+  // the two eye sub-groups (left, right) for per-eye yaw / lid tricks
+  const eyeL = eyes.group.children[0];
+  const eyeR = eyes.group.children[1];
   // throat pouch
   const throat = sphere(0.11, throatM, 1.2, 0.9, 0.9, 12);
   throat.position.set(0, -0.14, 0.17);
@@ -69,6 +93,19 @@ export function createFrog(): PetRig {
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.05, 0.45);
   head.add(mouthAnchor);
+
+  // ---- tongue: thin pink rod growing out of the mouth along +z (hidden until tongueSnap) ----
+  const tongue = new THREE.Group();
+  tongue.position.set(0, -0.04, 0.3);
+  const tongueRod = cylinder(0.022, 0.028, 1, tongueM, 8);
+  tongueRod.rotation.x = Math.PI / 2;
+  tongueRod.position.z = 0.5;
+  const tongueTip = sphere(0.04, tongueM, 1, 1, 1, 8);
+  tongueTip.position.z = 1;
+  tongue.add(tongueRod, tongueTip);
+  tongue.scale.set(1, 1, 0.001);
+  tongue.visible = false;
+  head.add(tongue);
 
   // ---- front arms ----
   const arms: THREE.Group[] = [];
@@ -121,6 +158,14 @@ export function createFrog(): PetRig {
   let sleepK = 0;
   let stretchK = 0;
   let legExt = 0;
+  // §10 additions
+  const tw = new MicroTwitch();
+  const spring = new SquashSpring();
+  const legExtSide = [0, 0]; // per-leg extension (shared legExt plus one-sided stretches)
+  let puffK = 0; // torso puff (croak long note, offended)
+  let backYaw = 0; // offended turns its back
+  let prevT = 0;
+  let prevAnim = '';
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
@@ -131,18 +176,43 @@ export function createFrog(): PetRig {
   }
 
   function update(p: PetPose, dt: number) {
-    const t = p.t;
-    const time = p.time;
+    const time = p.time * p.tempo;
+    const t = p.t * p.tempo;
     const anim = p.anim;
+    tw.fire(p.micro, time);
+    if (p.micro.includes('blink')) eyes.blink(0.25);
+    /** true on the frame `t` passes `at` (once, or every `loop` seconds) */
+    const crossed = (at: number, loop = 0): boolean =>
+      loop > 0 ? Math.floor((t - at) / loop) > Math.floor((prevT - at) / loop) : prevT < at && t >= at;
+    const started = anim !== prevAnim;
+
     const moving = anim === 'walk' || anim === 'run';
+    const hopping = anim === 'hop';
+    const staring = anim === 'stare';
     const pleased = anim === 'happy' || p.pet > 0.3;
     const hopFreq = anim === 'run' ? 2.6 : 1.5;
+    const hl = t % 2; // hop loop
+    const tl = t % 2.2; // tongue loop
+    const pl = t % 3.6; // puff loop
+    const sq = p.squish;
+    const kGlance = tw.k('glance', 0.4);
+    const kThroat = tw.k('throatPulse', 0.4);
 
-    let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
+    spring.step(dt);
+    if (anim === 'shrug' && started) spring.impulse(0.3); // throwLand: lands in a perfect sit
+
+    let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' || anim === 'shrug' ? 1 : 0;
     if (anim === 'faint') sitTarget = 0;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, sleepTarget, 4, dt);
+    backYaw = approach(backYaw, anim === 'offended' && t > 0.3 ? Math.PI : 0, 4, dt);
+
+    // torso puff: the long croak and the offended ball
+    let puffTarget = 0;
+    if (anim === 'puff') puffTarget = 0.15 * clamp01(bump(phase(pl, 1.8, 1.2)) * 1.5);
+    if (anim === 'offended') puffTarget = 0.15 * (t < 1.0 ? 1 : 1 - smooth((t - 1.0) / 0.5));
+    puffK = approach(puffK, puffTarget, 14, dt);
 
     // body pose: sit = upright-ish perched, sleep = flattened puddle
     body.rotation.x = -0.18 * sitK;
@@ -151,10 +221,23 @@ export function createFrog(): PetRig {
 
     // breathing + throat pouch
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.3 : 2.1));
-    const breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : 0.025;
-    torso.scale.set(1.25 + breathAmp * breath, 0.72 + breathAmp * 0.8 * breath, 1 + breathAmp * breath);
+    let breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : anim === 'sit' ? 0.01 : 0.025;
+    if (staring) breathAmp = 0; // freezeHide: no breathing at all
+    const pf = 1 + puffK;
+    torso.scale.set((1.25 + breathAmp * breath) * pf, (0.72 + breathAmp * 0.8 * breath) * pf, (1 + breathAmp * breath) * pf);
     const pulse = anim === 'breathe' ? 0.5 + 0.5 * p.breath : anim === 'sleep' ? 0.3 + 0.15 * breath : 0.5 + 0.5 * Math.sin(time * 3.2);
-    const throatScale = anim === 'sleep' ? 0.6 + pulse * 0.3 : 0.75 + pulse * 0.55;
+    let throatScale = anim === 'sleep' ? 0.6 + pulse * 0.3 : 0.75 + pulse * 0.55;
+    if (staring) throatScale = 1.0; // fixed
+    if (anim === 'puff') {
+      // rule of three: two short, one long (0.3 s up, 0.3 s down)
+      const k = Math.max(bump(phase(pl, 0, 0.6)), bump(phase(pl, 0.8, 0.6)), clamp01(bump(phase(pl, 1.8, 1.2)) * 1.5));
+      throatScale = lerp(throatScale, 2.2, k);
+    }
+    if (anim === 'tongue') throatScale = lerp(throatScale, 1.5, bump(phase(tl, 0.6, 0.4))); // swallow
+    if (anim === 'offended') throatScale = lerp(throatScale, 1.6, t < 1.0 ? 1 : 1 - smooth((t - 1.0) / 0.5));
+    if (anim === 'shrug') throatScale = lerp(throatScale, 1.8, bump(phase(t, 1.0, 0.5))); // one peaceful croak
+    throatScale = lerp(throatScale, 1.8, sq); // squish: the throat inflates
+    throatScale *= 1 + 0.08 * kThroat; // micro 'throatPulse' adds on top
     throat.scale.set(1.2 * throatScale, 0.9 * throatScale, 0.9 * throatScale);
 
     // hop cycle: crouch (squash, legs fold) -> leap (stretch, legs extend) -> land
@@ -176,6 +259,20 @@ export function createFrog(): PetRig {
         ext = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
       }
     }
+    if (hopping) {
+      // hop in place: 0.3 s crouch (squash 15%), 0.5 s in the air (stretch 20%, apex 0.17), land with 25% squash, then still
+      const a = anticipate(hl, 0, 0.3, 0.5);
+      if (hl < 0.3) {
+        stretch = a * 0.43;
+        ext = 0;
+      } else if (hl < 0.8) {
+        const k = (hl - 0.3) / 0.5;
+        targetY = Math.sin(k * Math.PI) * 0.17;
+        stretch = 0.2 * (k < 0.5 ? 1 : 1 - (k - 0.5) * 2);
+        ext = k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2;
+      }
+      if (crossed(0.8, 2)) spring.impulse(0.25);
+    }
     if (anim === 'happy') {
       targetY = Math.abs(Math.sin(t * 7)) * 0.2;
       ext = Math.abs(Math.sin(t * 7)) * 0.6;
@@ -187,17 +284,27 @@ export function createFrog(): PetRig {
     }
     if (anim === 'fall' || anim === 'drag') ext = anim === 'fall' ? 1 : 0.5;
     if (p.pet > 0.3) stretch = Math.sin(time * 5) * 0.04 * p.pet;
-    bob = approach(bob, targetY, 20, dt);
+    bob = approach(bob, targetY, hopping ? 40 : 20, dt);
     stretchK = approach(stretchK, stretch, 22, dt);
     legExt = approach(legExt, ext, 18, dt);
     root.position.y = bob;
 
+    // wake stretch: one back leg (right) extends fully behind, 0.6-1.6 s
+    let sideStretch = 0;
+    if (anim === 'stretch') {
+      const k = phase(t, 0.6, 1.0);
+      if (k >= 0) sideStretch = Math.min(1, overshoot(Math.min(1, k * 2)));
+      else if (t >= 1.6) sideStretch = 1 - smooth((t - 1.6) / 0.4);
+    }
+
     // back legs
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
-      let thighRx = -0.2 + 2.6 * legExt; // knee forward when folded, trailing down-back when extended
+      legExtSide[i] = approach(legExtSide[i], Math.max(ext, i === 1 ? sideStretch : 0), 18, dt);
+      const le = legExtSide[i];
+      let thighRx = -0.2 + 2.6 * le; // knee forward when folded, trailing down-back when extended
       let thighRz = 0;
-      let shinRx = -0.8 + 3.4 * legExt;
+      let shinRx = -0.8 + 3.4 * le;
       if (anim === 'fall') {
         thighRz = s * 0.7;
       }
@@ -209,10 +316,12 @@ export function createFrog(): PetRig {
         thighRz = s * 0.5 * sleepK;
         thighRx = -0.3 * sleepK;
       }
-      if (sitK > 0) thighRx = -0.35 * sitK;
+      if (sitK > 0) thighRx = lerp(thighRx, -0.35, sitK * (1 - le));
       if (anim === 'dance') {
         thighRz = s * (0.3 + Math.sin(time * 6 + i * Math.PI) * 0.3);
       }
+      if (hopping && hl >= 0.3 && hl < 0.8) thighRz = s * 0.3; // legs splayed in the air
+      if (i === 1) thighRz += s * 0.35 * sideStretch;
       thighs[i].rotation.x = approach(thighs[i].rotation.x, thighRx, 18, dt);
       thighs[i].rotation.z = approach(thighs[i].rotation.z, thighRz, 14, dt);
       shins[i].rotation.x = approach(shins[i].rotation.x, shinRx, 18, dt);
@@ -223,7 +332,7 @@ export function createFrog(): PetRig {
       const s = i === 0 ? -1 : 1;
       let rz = -s * 0.15;
       let rx = -0.15;
-      if (moving) rx = -0.15 - legExt * 1.1;
+      if (moving || hopping) rx = -0.15 - legExt * 1.1;
       if (anim === 'fall') {
         rz = s * 1.5;
         rx = Math.sin(time * 12 + i) * 0.4;
@@ -245,6 +354,7 @@ export function createFrog(): PetRig {
         rz = -0.9;
         rx = -1.9; // hand to chin
       }
+      if (anim === 'stretch' && t >= 0.6 && t < 2.0) rx = -0.15 - 0.5 * sideStretch; // braces on the front feet
       if (sleepK > 0) {
         rz = s * 0.5 * sleepK;
         rx = 0.4 * sleepK;
@@ -258,7 +368,7 @@ export function createFrog(): PetRig {
     let headYaw = 0;
     let headPitch = 0.18 * sitK;
     let headRoll = 0;
-    if (p.glance) {
+    if (p.glance && !staring) {
       headYaw += p.glance.x * 0.4;
       headPitch += -p.glance.y * 0.25;
     }
@@ -282,29 +392,75 @@ export function createFrog(): PetRig {
     if (anim === 'sleep') headPitch += 0.3;
     if (anim === 'happy') headPitch += -0.15;
     if (p.pet > 0.05) headPitch += -0.2 * p.pet;
-    if (moving) headPitch += -legExt * 0.35;
+    if (moving || hopping) headPitch += -legExt * 0.35;
+    // --- new anims ---
+    if (anim === 'tongue') {
+      headRoll = 0.2 * smooth(tl / 0.4) * (tl < 0.6 ? 1 : 1 - smooth((tl - 0.6) / 0.3)); // silent head-tilt anticipation
+      if (p.glance) headYaw += p.glance.x * 0.3 * smooth(tl / 0.4);
+    }
+    if (anim === 'puff') headRoll = Math.sin(time * 1.5) * 0.06; // sways with the croak
+    if (anim === 'offended') headPitch = t < 0.3 ? -0.1 : 0.1;
+    if (anim === 'stretch') headPitch += 0.15 * (1 - smooth(t / 0.8)) - 0.15 * sideStretch;
+    if (anim === 'stare') headPitch = 0;
+    // micro 'glance': the head yaws a touch (one eye does the real work below)
+    if (p.glance && !staring) headYaw += p.glance.x * 0.15 * kGlance;
     head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
     head.rotation.x = approach(head.rotation.x, headPitch, 10, dt);
     head.rotation.z = approach(head.rotation.z, headRoll, 10, dt);
     head.position.y = lerp(0.46, 0.5, sitK) - 0.08 * sleepK;
     head.position.z = 0.14 + 0.04 * sleepK;
 
+    // tongue (tongueSnap): out for ~150 ms at 0.4 s of each loop
+    const tongueK = anim === 'tongue' ? bump(phase(tl, 0.4, 0.15)) : 0;
+    tongue.visible = tongueK > 0.01;
+    tongue.scale.z = Math.max(0.001, 0.9 * tongueK);
+
     // eyes
+    eyes.blinkEnabled = !staring;
     let eyeState: Parameters<Eyes['update']>[2] = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
     else if (pleased || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
-    else if (p.squish > 0.25) eyeState = 'squint';
-    eyes.update(dt, p.glance, eyeState, time);
+    else if (anim === 'offended' || sq > 0.25) eyeState = 'squint';
+    // wake: one eye opens first (lid override + the other eye held shut), then both half, then open
+    let lid = -1;
+    let shutR = 1;
+    if (anim === 'stretch') {
+      if (t < 0.4) {
+        lid = 0.5;
+        shutR = 0.16; // right eye still shut → effectively 0.08 open on that side
+      } else if (t < 0.8) lid = 0.5;
+    }
+    eyes.lidOverride = lid;
+    eyeR.scale.y = approach(eyeR.scale.y, shutR, 20, dt);
+    let look = p.glance;
+    if (anim === 'tongue' && p.glance && tl < 0.6) look = { x: p.glance.x * 1.6, y: p.glance.y * 1.6 }; // tracks the fly hard
+    if (anim === 'shrug' && crossed(0.6)) eyes.blink(0.6);
+    eyes.update(dt, look, eyeState, time);
+    // per-eye yaw: stare crosses both eyes every ~3 s; micro 'glance' turns one eye only
+    const cross = staring ? bump(phase(time % 3, 2.5, 0.5)) : 0;
+    let yawL = 0.5 * cross;
+    let yawR = -0.5 * cross;
+    if (p.glance) yawR += p.glance.x * 0.6 * kGlance;
+    eyeL.rotation.y = approach(eyeL.rotation.y, yawL, 24, dt);
+    eyeR.rotation.y = approach(eyeR.rotation.y, yawR, 24, dt);
+    // eyes retract while swallowing; bulge upward under a squish
+    const retract = anim === 'tongue' ? bump(phase(tl, 0.6, 0.4)) : 0;
+    eyes.group.position.y = -0.08 * retract + 0.05 * sq;
+    const es = 1 - 0.3 * retract;
+    eyes.group.scale.set(es, es, es);
     mouthLine.scale.y = pleased || anim === 'dance' ? 0.9 : anim === 'fall' || anim === 'drag' ? 1.1 : anim === 'sleep' ? 0.2 : 0.5;
     mouthLine.scale.x = anim === 'fall' ? 0.6 : 1;
+    if (anim === 'tongue' && tl >= 0.35 && tl < 0.6) mouthLine.scale.y = 1.0;
 
     // facing
     let yawTarget = p.facing === 1 ? 0.75 : -0.75;
     if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 6;
+    if (hopping) yawTarget = lerp(yawTarget, 0, glanceAtUser(hl, 0.9, 0.4)); // a look at the user after each landing
+    yawTarget += backYaw; // offended turns its back
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 7, dt);
     root.rotation.y = yaw;
 
@@ -318,7 +474,9 @@ export function createFrog(): PetRig {
       pitch = -0.3;
     }
     if (anim === 'fall') pitch = Math.sin(time * 4) * 0.25;
-    if (moving) pitch = -legExt * 0.15 - stretchK * 0.2;
+    if (moving || hopping) pitch = -legExt * 0.15 - stretchK * 0.2;
+    if (anim === 'puff') roll = Math.sin(time * 1.5) * 0.05; // gentle sway
+    if (anim === 'stretch') pitch = -0.12 * sideStretch; // nose down as the leg goes back
     const faintTarget = anim === 'faint' ? (t < 0.5 ? 0 : Math.PI / 2) : 0;
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     root.rotation.z = roll + faintRoll;
@@ -326,15 +484,18 @@ export function createFrog(): PetRig {
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.4 * (faintRoll / (Math.PI / 2));
 
-    // squash & stretch + squish
-    const sq = p.squish;
-    const sxz = (1 + 0.45 * sq) * (1 - stretchK * 0.5);
-    const sy = (1 - 0.5 * sq) * (1 + stretchK);
+    // squash & stretch + squish (all volume preserving)
+    const ss = squishScale(sq, 0.85);
+    const st = Math.max(0.2, 1 + stretchK);
+    const sy = ss.sy * spring.sy * st;
+    const sxz = (ss.sxz * spring.sxz) / Math.sqrt(st);
     root.scale.set(sxz, sy, sxz);
     if (p.squishPoint && sq > 0.01) {
       root.rotation.z += -p.squishPoint.x * 0.25 * sq;
       root.rotation.x += p.squishPoint.y * 0.15 * sq;
     }
+    prevT = t;
+    prevAnim = anim;
   }
 
   return {

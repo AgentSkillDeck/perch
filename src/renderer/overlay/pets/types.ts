@@ -2,7 +2,11 @@ import type * as THREE from 'three';
 
 /** Everything a procedural rig needs to animate one frame. */
 export interface PetPose {
-  /** idle | walk | run | sit | sleep | drag | fall | happy | dizzy | faint | squish | breathe | listen | think | dance | wave | spin | tailchase */
+  /**
+   * One of ANIMS (src/shared/behaviour/vocab.ts): idle | walk | run | sit | sleep | drag | fall | happy | dizzy | faint |
+   * squish | breathe | listen | think | dance | wave | spin | tailchase | loaf | groom | stretch | yawn | stare | sniff |
+   * bow | flap | peck | puff | shiver | hop | slide | tumble | offended | shrug | knead | tongue | gulp | split | melt | reach
+   */
   anim: string;
   facing: 1 | -1;
   /** seconds in the current anim */
@@ -23,6 +27,18 @@ export interface PetPose {
   breath: number;
   /** 0..1 dizziness */
   dizzy: number;
+  /** animation time scale from the body mood (1 = normal; sleepy ≈ 0.8, playful ≈ 1.2) */
+  tempo: number;
+  /**
+   * Micro-idle ids that fired this frame (BEHAVIOUR_SPEC §9): blink | glance | earFlick | tailTwitch | sniff | shiver |
+   * throatPulse | jiggle | smokePuff | feather. Rigs play a short additive twitch and ignore ids they have no part for.
+   */
+  micro: string[];
+}
+
+/** A PetPose with every field at rest; spread it and override what you need. */
+export function idlePose(): PetPose {
+  return { anim: 'idle', facing: 1, t: 0, time: 0, speed: 0, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: [] };
 }
 
 export interface ColorPreset {

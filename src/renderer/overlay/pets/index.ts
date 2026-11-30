@@ -8,6 +8,7 @@ import { penguinRig } from './penguin.js';
 import { frogRig } from './frog.js';
 
 export type { PetPose, PetRig, RigDefinition, ColorPreset } from './types.js';
+export { idlePose } from './types.js';
 
 export const RIGS: readonly RigDefinition[] = [catRig, slimeRig, dogRig, dragonRig, duckRig, penguinRig, frogRig];
 

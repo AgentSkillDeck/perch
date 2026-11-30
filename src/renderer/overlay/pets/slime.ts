@@ -1,6 +1,24 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, disposeGroup, Eyes, glossy, mat, sphere, torus } from './rig-utils.js';
+import type { EyeState } from './rig-utils.js';
+import {
+  anticipate,
+  approach,
+  bump,
+  disposeGroup,
+  Eyes,
+  glanceAtUser,
+  glossy,
+  lerp,
+  mat,
+  MicroTwitch,
+  overshoot,
+  phase,
+  smooth,
+  sphere,
+  squishScale,
+  torus,
+} from './rig-utils.js';
 
 const COLORS = [
   { id: 'green', name: 'Mint green', body: 0x5fd3a0, core: 0x2f9a6c },
@@ -17,6 +35,8 @@ export function createSlime(): PetRig {
   const darkM = mat(0x1e2a26);
 
   const jelly = new THREE.Group();
+  // everything that is "the one slime" lives in mainBody so the split anim can swap it for two halves
+  const mainBody = new THREE.Group();
   const body = sphere(0.5, bodyM, 1, 0.84, 1, 28);
   body.position.y = 0.42;
   const core = sphere(0.2, coreM, 1, 0.8, 1, 14);
@@ -33,12 +53,37 @@ export function createSlime(): PetRig {
   for (const s of [-1, 1]) {
     const cheek = sphere(0.05, cheekM, 1.4, 0.8, 0.4, 8);
     cheek.position.set(s * 0.27, 0.36, 0.42);
-    jelly.add(cheek);
+    mainBody.add(cheek);
   }
   // tiny drip blobs on top for charm
   const drip = sphere(0.09, bodyM, 1, 1.2, 1, 10);
   drip.position.set(0.12, 0.86, 0.02);
-  jelly.add(body, core, highlight, eyes.group, mouth, drip);
+  mainBody.add(body, core, highlight, eyes.group, mouth, drip);
+  jelly.add(mainBody);
+
+  // bubble burp: a translucent sphere that rises through the body (puff anim)
+  const bubbleM = glossy(0xffffff, { transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false });
+  const bubble = sphere(0.1, bubbleM, 1, 1, 1, 14);
+  bubble.visible = false;
+  jelly.add(bubble);
+
+  // split: two half-size blobs with tiny eyes, hidden until the split anim
+  const halves: THREE.Group[] = [];
+  for (const s of [-1, 1]) {
+    const g = new THREE.Group();
+    const blob = sphere(0.3, bodyM, 1, 0.84, 1, 20);
+    blob.position.y = 0.25;
+    for (const e of [-1, 1]) {
+      const dot = sphere(0.035, darkM, 1, 1, 0.6, 8);
+      dot.position.set(e * 0.09, 0.3, 0.27);
+      g.add(dot);
+    }
+    g.add(blob);
+    g.visible = false;
+    g.userData.side = s;
+    jelly.add(g);
+    halves.push(g);
+  }
   root.add(jelly);
 
   const mouthAnchor = new THREE.Object3D();
@@ -52,6 +97,15 @@ export function createSlime(): PetRig {
   let yaw = 0;
   let faintRoll = 0;
   let hopY = 0;
+  let meltK = 0;
+  // one-shot bookkeeping for the choreographed anims
+  let lastAnim = '';
+  let reachSnapped = false;
+  let shrugKicked = false;
+  let puffCycle = -1;
+  let splitCycle = -1;
+  let jiggleArmed = false;
+  const tw = new MicroTwitch();
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
@@ -60,9 +114,46 @@ export function createSlime(): PetRig {
   }
 
   function update(p: PetPose, dt: number) {
-    const { anim, time, t } = p;
+    const anim = p.anim;
+    const time = p.time * p.tempo;
+    const t = p.t * p.tempo;
+
+    // ---- micro-idle layer ----
+    tw.fire(p.micro, time);
+    if (p.micro.includes('blink')) eyes.blink();
+    if (tw.playing('jiggle', 0.3)) {
+      if (!jiggleArmed) {
+        jiggleArmed = true;
+        wobbleV += 0.6; // ≈ 0.04 scale impulse on the jelly spring
+      }
+    } else jiggleArmed = false;
+    const glanceK = tw.k('glance', 0.4);
+
+    if (anim !== lastAnim) {
+      lastAnim = anim;
+      reachSnapped = false;
+      shrugKicked = false;
+      puffCycle = -1;
+      splitCycle = -1;
+    }
+
     const moving = anim === 'walk' || anim === 'run';
     const hopFreq = anim === 'run' ? 7 : 4.2;
+
+    // per-frame overrides the choreographed anims can set
+    let exX = 1; // extra non-uniform x scale (reach, bulge)
+    let exZ = 1;
+    let jellyX = 0; // one-sided lean of the jelly within root (never root.position.x)
+    let bodyScaleX = 1; // main body sphere pinch (split)
+    let leanExtra = 0;
+    let jellyYawTarget = 0;
+    let faceUser = 0;
+    let eyesVisible = true;
+    let eyeOverride: EyeState | null = null;
+    let mouthOverride: { x: number; y: number } | null = null;
+    let dripBulge = 0;
+    let showMain = true;
+    bubble.visible = false;
 
     // squash & stretch hop while moving / happy / dance
     let sy = 1;
@@ -96,6 +187,117 @@ export function createSlime(): PetRig {
     } else if (anim === 'faint') {
       sy = 0.5;
       sxz = 1.3;
+    } else if (anim === 'hop') {
+      // mega bounce: max canvas-safe height, 45% squash on contact, stretched in the air (volume preserving)
+      const u = ((time * 4.5) / (Math.PI * 2)) % 1;
+      if (u < 0.7) {
+        const a = Math.sin((u / 0.7) * Math.PI);
+        y = a * 0.17; // canvas-safe max rise
+        sy = 1 + 0.22 * a;
+      } else {
+        const c = Math.sin(((u - 0.7) / 0.3) * Math.PI);
+        sy = 1 - 0.45 * c;
+      }
+      sxz = 1 / Math.sqrt(sy);
+    } else if (anim === 'melt') {
+      // puddle: flat and wide over 0.4 s, eyes peek from the top (see eye compensation below)
+      const k = smooth(t / 0.4);
+      sy = lerp(1, 0.25, k);
+      sxz = lerp(1, 1.5, k); // 1.6 in the recipe; 1.5 keeps the puddle inside the canvas
+    } else if (anim === 'stretch') {
+      // reform tall with a slow sway
+      const k = smooth(t / 0.5);
+      sy = lerp(1, 1.3, k);
+      sxz = lerp(1, 0.88, k);
+      leanExtra = Math.sin(time * 1.5) * 0.08 * k;
+      eyeOverride = 'happy';
+    } else if (anim === 'shrug') {
+      // splat flat, pause, reform with wobbles; eyes reappear last
+      if (t < 0.5) {
+        sy = 0.5;
+        sxz = 1 / Math.sqrt(0.5);
+      } else {
+        const k = overshoot((t - 0.5) / 0.5, 0.12);
+        sy = lerp(0.5, 1, k);
+        sxz = 1 / Math.sqrt(Math.max(0.3, sy));
+        if (!shrugKicked) {
+          shrugKicked = true;
+          wobbleV += 2.5;
+        }
+      }
+      eyesVisible = t >= 0.9;
+      faceUser = glanceAtUser(t, 1.0, 0.5);
+    } else if (anim === 'offended') {
+      // dented top, slow protest wobble, then it turns its back
+      sy = 0.9 + Math.sin(time * 3) * 0.03;
+      sxz = 1 / Math.sqrt(sy);
+      leanExtra = Math.sin(time * 3) * 0.06;
+      eyeOverride = 'squint';
+      mouthOverride = { x: 0.8, y: -0.5 }; // frown
+      jellyYawTarget = Math.PI * smooth((t - 1) / 0.5);
+    } else if (anim === 'reach') {
+      // stretch toward the cursor on one side (max 1.35x, canvas-safe), touch at ~0.8 s, snap back with wobbles
+      const dir = p.glance ?? { x: p.facing, y: 0 };
+      const ry0 = Math.max(0, dir.y);
+      const len = Math.hypot(dir.x, ry0) || 1;
+      const rx = dir.x / len;
+      const ry = ry0 / len;
+      const a = anticipate(t, 0, 0.2, 0.6);
+      exX = 1 + 0.35 * a * Math.abs(rx);
+      sy = 1 + 0.35 * a * ry;
+      exZ = 1 / Math.sqrt(Math.max(0.3, exX * sy));
+      jellyX = 0.08 * Math.max(0, a) * rx;
+      leanExtra = -0.25 * Math.max(0, a) * rx;
+      if (t >= 0.8 && !reachSnapped) {
+        reachSnapped = true;
+        wobbleV += 2.0;
+      }
+      if (t >= 0.7 && t < 1.2) eyeOverride = 'happy';
+    } else if (anim === 'puff') {
+      // bubble burp, every 2.5 s: a bubble rises 1.5 s, the top bulges, pop → wobble
+      const c = t % 2.5;
+      const cyc = Math.floor(t / 2.5);
+      if (c < 1.5) {
+        const k = c / 1.5;
+        bubble.visible = true;
+        bubble.position.set(Math.sin(k * 6) * 0.05, lerp(0.12, 0.78, k), 0.05);
+        const bs = lerp(0.5, 1.1, k);
+        bubble.scale.set(bs, bs, bs);
+      }
+      const bul = bump(phase(c, 1.1, 0.5));
+      sy += 0.14 * bul;
+      sxz -= 0.05 * bul;
+      dripBulge = bul;
+      if (bul > 0.2) mouthOverride = { x: 0.8, y: 1.2 + bul };
+      if (c >= 1.5 && puffCycle !== cyc) {
+        puffCycle = cyc;
+        wobbleV += 1.6;
+      }
+    } else if (anim === 'split') {
+      // pinch 1 s → two halves wobble apart, look at each other → slide together → merge with a jiggle (4 s loop)
+      const c = t % 4;
+      const cyc = Math.floor(t / 4);
+      if (c < 1) {
+        const k = smooth(c);
+        bodyScaleX = lerp(1, 0.6, k);
+        sy += 0.08 * k;
+      } else if (c < 3) {
+        showMain = false;
+        const sep = c < 2.2 ? 0.25 * overshoot((c - 1) / 0.8, 0.12) : 0.25 * (1 - smooth((c - 2.2) / 0.8));
+        const look = Math.min(1, (c - 1) / 0.3);
+        const settle = Math.exp(-(c - 1) * 2.5);
+        for (const h of halves) {
+          const s = h.userData.side as number;
+          h.position.x = s * sep;
+          h.rotation.y = -s * 0.7 * look;
+          const wy = 1 + 0.1 * Math.sin(time * 14 + s) * settle;
+          h.scale.set(1 / Math.sqrt(wy), wy, 1 / Math.sqrt(wy));
+          h.rotation.z = -s * 0.15 * (sep / 0.25);
+        }
+      } else if (splitCycle !== cyc) {
+        splitCycle = cyc;
+        wobbleV += 1.8;
+      }
     }
     // idle breathing
     const breath = Math.sin(time * (anim === 'sleep' ? 1.4 : 2.2)) * (anim === 'sleep' ? 0.03 : 0.035);
@@ -104,28 +306,49 @@ export function createSlime(): PetRig {
 
     // jelly spring: squish input drives it, release boings back
     const sq = p.squish;
-    if (prevSquish > 0.15 && sq < 0.05) wobbleV += prevSquish * 6; // release impulse
+    if (prevSquish > 0.15 && sq < 0.05) wobbleV += prevSquish * 3; // release impulse (Pet3D adds the main overshoot)
     prevSquish = sq;
     const k = 60;
     const damp = 5;
     wobbleV += (-k * wobble - damp * wobbleV) * dt;
     wobble += wobbleV * dt;
-    sy = sy * (1 - 0.55 * sq) + wobble * 0.5;
-    sxz = sxz * (1 + 0.5 * sq) - wobble * 0.3;
+    const ss = squishScale(sq, 1.0); // deepest squash of all pets, volume preserving
+    sy = sy * ss.sy + wobble * 0.5;
+    sxz = sxz * ss.sxz - wobble * 0.3;
+    if (p.squishPoint && sq > 0.01) {
+      // bulge out around the press point
+      const b = 1 + 0.06 * sq;
+      exX *= b;
+      exZ *= b;
+    }
 
-    jelly.scale.set(sxz, Math.max(0.2, sy), sxz);
-    hopY = approach(hopY, y, 25, dt);
+    const syJ = Math.max(0.2, sy);
+    jelly.scale.set(sxz * exX, syJ, sxz * exZ);
+    jelly.position.x = jellyX;
+    body.scale.x = approach(body.scale.x, bodyScaleX, 14, dt);
+    core.scale.x = body.scale.x;
+    drip.scale.y = 1.2 + 0.6 * dripBulge;
+    mainBody.visible = showMain;
+    for (const h of halves) h.visible = !showMain;
+    hopY = approach(hopY, Math.min(0.17, y), 25, dt); // canvas is the pet box: cap airborne rise
     root.position.y = hopY;
 
+    // melted: keep the eyes round and peeking from the top of the puddle
+    meltK = approach(meltK, anim === 'melt' ? 1 : 0, 10, dt);
+    const topWorld = 0.84 * syJ - 0.07;
+    eyes.group.scale.set(lerp(1, 1.4 / (sxz * exX), meltK), lerp(1, 1 / syJ, meltK), 1);
+    eyes.group.position.y = lerp(0, (topWorld - 0.46) / syJ, meltK);
+    eyes.group.visible = eyesVisible;
+
     // lean / glance
-    let lean = 0;
+    let lean = leanExtra;
     let tilt = 0;
     if (moving) lean = (anim === 'run' ? 0.3 : 0.15) * p.facing;
     if (anim === 'dance') lean = Math.sin(time * 5) * 0.25;
     if (anim === 'dizzy') lean = Math.sin(time * 5) * 0.2;
     if (anim === 'think') lean = 0.2;
     if (anim === 'listen') lean = -0.2;
-    if (p.glance) tilt = -p.glance.y * 0.15;
+    if (p.glance) tilt = -p.glance.y * 0.15 * (1 + glanceK);
     if (p.squishPoint && sq > 0.01) {
       lean += -p.squishPoint.x * 0.3 * sq;
       tilt += p.squishPoint.y * 0.2 * sq;
@@ -134,24 +357,28 @@ export function createSlime(): PetRig {
     faintRoll = approach(faintRoll, faintTarget, 6, dt);
     jelly.rotation.z = approach(jelly.rotation.z, lean, 8, dt) + faintRoll;
     jelly.rotation.x = approach(jelly.rotation.x, tilt, 8, dt);
+    jelly.rotation.y = approach(jelly.rotation.y, jellyYawTarget, 6, dt);
 
     let yawTarget = p.facing === 1 ? 0.55 : -0.55;
     if (!moving) yawTarget *= 0.4;
-    if (p.glance) yawTarget += p.glance.x * 0.35;
+    if (p.glance) yawTarget += p.glance.x * 0.35 * (1 + 1.5 * glanceK); // glance micro: head follows the eyes
+    if (faceUser > 0) yawTarget = lerp(yawTarget, 0, faceUser);
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 6;
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 6, dt);
     root.rotation.y = yaw;
 
-    let eyeState: Parameters<Eyes['update']>[2] = 'open';
+    let eyeState: EyeState = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
     else if (anim === 'happy' || p.pet > 0.3 || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (sq > 0.25) eyeState = 'squint';
-    eyes.update(dt, p.glance, eyeState, time);
+    if (eyeOverride) eyeState = eyeOverride;
+    eyes.update(dt, faceUser > 0 ? { x: 0, y: 0.1 } : p.glance, eyeState, time);
     const grin = anim === 'happy' || p.pet > 0.3 || anim === 'dance';
-    mouth.scale.set(grin ? 1.6 : anim === 'fall' ? 0.7 : 1, grin ? 1.2 : anim === 'fall' ? 1.4 : 0.5, 1);
+    if (mouthOverride) mouth.scale.set(mouthOverride.x, mouthOverride.y, 1);
+    else mouth.scale.set(grin ? 1.6 : anim === 'fall' ? 0.7 : 1, grin ? 1.2 : anim === 'fall' ? 1.4 : 0.5, 1);
     (highlight.material as THREE.MeshStandardMaterial).opacity = anim === 'sleep' ? 0.4 : 0.8;
   }
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data:; font-src 'self'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data: blob:; font-src 'self'; worker-src 'none'"
     />
     <title>Perch Settings</title>
     <link rel="stylesheet" href="./settings.css" />
@@ -19,11 +19,20 @@
       <section>
         <h2>Pet</h2>
         <div class="row pets">
-          <div class="preview">
-            <canvas id="preview" width="64" height="64"></canvas>
+          <div class="preview-col">
+            <div class="preview">
+              <canvas id="preview" width="64" height="64" hidden></canvas>
+              <canvas id="preview3d" width="128" height="128"></canvas>
+            </div>
+            <div id="colors" class="swatches" aria-label="Colour preset"></div>
           </div>
           <div class="grow">
             <ul id="pets" class="list"></ul>
+            <label class="inline">
+              Name
+              <input type="text" id="petName" maxlength="24" autocomplete="off" spellcheck="false" />
+            </label>
+            <p class="muted small" id="petNameNote">Letters, digits, spaces, apostrophes and hyphens. Leave empty for the default name.</p>
             <div class="actions">
               <button id="import">Import pet…</button>
               <button id="open-folder" class="secondary">Open pets folder</button>
@@ -36,7 +45,7 @@
       <section>
         <h2>Tap does</h2>
         <select id="tapDoes"></select>
-        <p class="muted small">Double tap: Confetti. Long press: sits and purrs. Drag: pick up and throw.</p>
+        <p class="muted small">Double tap: the pet’s own trick. Press and hold: squish. Rub back and forth with the mouse: petting. Drag: pick up and throw.</p>
       </section>
 
       <section>
@@ -63,12 +72,73 @@
           <label><input type="checkbox" id="sleepWhenIdle" /> Sleep when idle</label>
           <label><input type="checkbox" id="chaseCursor" /> Chase cursor sometimes</label>
           <label><input type="checkbox" id="speechBubbles" /> Speech bubbles</label>
+          <label><input type="checkbox" id="sounds" /> Sounds</label>
           <label id="fullscreen-row"><input type="checkbox" id="showOverFullscreen" /> Show over full-screen apps</label>
           <label><input type="checkbox" id="paused" /> Paused</label>
         </div>
         <label class="inline">
           Fall asleep after
           <input type="number" id="idleToSleepMinutes" min="1" max="240" step="1" /> minutes without interaction
+        </label>
+
+        <h3>Temperament</h3>
+        <div class="grid">
+          <label><input type="checkbox" id="gentleMode" /> Gentle mode <span class="desc">— no dizzy or fainting when poked a lot</span></label>
+          <label><input type="checkbox" id="mischief" /> Mischief <span class="desc">— knocking things over, growling at the cursor</span></label>
+          <label><input type="checkbox" id="kidMode" /> Kid-safe replies</label>
+        </div>
+        <p class="muted small">
+          Kid-safe keeps replies gentle and free of scary, rude or romantic content. Smart replies send text to your own AI account, whose terms
+          usually require an age of 13 or 18, so turning them on while kid-safe is on asks a grown-up to confirm.
+        </p>
+
+        <h3>Quiet</h3>
+        <div class="dnd">
+          <span id="dndStatus" class="status"></span>
+          <div class="actions">
+            <button class="secondary" id="dnd30">30 min</button>
+            <button class="secondary" id="dnd60">1 h</button>
+            <button class="secondary" id="dndTomorrow">Until tomorrow</button>
+            <button class="secondary" id="dndOff">Off</button>
+          </div>
+        </div>
+        <p class="muted small">While quiet the pet stays silent and still unless you touch it. Also <code>Control+Alt+Q</code> from anywhere.</p>
+        <label class="inline">
+          <input type="checkbox" id="quietEnabled" /> Quiet hours from
+          <input type="time" id="quietStart" step="60" /> to
+          <input type="time" id="quietEnd" step="60" />
+        </label>
+
+        <h3>Motion</h3>
+        <div id="reducedMotion" class="radios inline-radios"></div>
+        <p class="muted small">Reduced motion: no zoomies, spins, flights or flashing; fewer particles; softer squashes.</p>
+      </section>
+
+      <section>
+        <h2>Smart replies</h2>
+        <label><input type="checkbox" id="smartReplies" /> Smart replies <span class="desc">— uses an AI tool already on this computer for chat and the odd remark</span></label>
+        <p class="muted small" id="brainStatus"></p>
+        <h3>Provider</h3>
+        <div id="brainProvider" class="radios"></div>
+        <h3>Model</h3>
+        <div id="brainModels" class="models"></div>
+        <label class="inline">
+          At most
+          <input type="number" id="brainMaxPerHour" min="1" max="200" step="1" /> replies per hour
+        </label>
+        <div class="actions">
+          <button id="rescanBrains" class="secondary">Rescan brains</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Voice</h2>
+        <div id="voiceMode" class="radios inline-radios"></div>
+        <label class="inline"><input type="checkbox" id="micEnabled" /> Push-to-talk microphone <span class="desc">— local Whisper, nothing leaves this computer</span></label>
+        <p class="muted small">Hold <code id="micShortcut"></code> or Alt-click the pet, then speak.</p>
+        <label class="inline">
+          Speech model
+          <select id="whisperModel"></select>
         </label>
       </section>
 

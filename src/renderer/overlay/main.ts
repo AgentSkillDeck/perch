@@ -11,6 +11,10 @@ import { Sprite } from './sprite.js';
 import { Sfx } from '../voice/sfx.js';
 import { cancelSpeech, gibberish, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
+import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
+import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroState } from '../../shared/behaviour/micro.js';
+import { getSpecies } from '../../shared/species/index.js';
+import { approach } from './pets/rig-utils.js';
 
 const perch = window.perch;
 
@@ -57,16 +61,24 @@ let chatOpen = false;
 let listening = false;
 let stt: Stt | null = null;
 
-// squish / petting / tumble state
-let squish = 0;
-let squishTarget = 0;
+// squish / petting / tumble / micro-idle state (BEHAVIOUR_SPEC §6, §9)
+let squish = 0; // 0..1 depth passed to the rig (rigs clamp to their max depth)
+let squishHeld = false; // between onLongPress and its release
 let squishPoint: { x: number; y: number } | null = null;
-let squishHeldSince = 0;
-let petLevel = 0;
-let rubDir = 0;
-let rubFlips: number[] = [];
+let petLevel = 0; // smoothed pose.pet
+let rub: RubState = defaultRubState();
+let rubSentIntensity = -1;
+let micro: MicroState = defaultMicroState();
+const microFired: string[] = []; // reused each frame (no per-frame allocation)
+let microBusyUntil = 0; // keep the fast tier briefly after a micro twitch
 let tumble = 0;
 let tumbleV = 0;
+
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+/** §7.3: main resolves settings + OS; the renderer falls back to the media query (Linux). */
+function reducedMotion(): boolean {
+  return config?.reducedMotion ?? motionQuery.matches;
+}
 
 const effects = new Effects3D(fxCanvas, stickersEl, () => pet3d?.makeCopy() ?? null, true);
 
@@ -198,6 +210,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
     petCanvas.hidden = true;
     pet3dCanvas.hidden = false;
     if (pet) pet3d.setPose({ anim: pet.anim, facing: pet.facing });
+    applyMotionPrefs();
   } else {
     is3d = false;
     pet3dCanvas.hidden = true;
@@ -212,59 +225,112 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   scheduleRender();
 }
 
-// ---------- 3D render loop (fps-capped, stops when nothing moves) ----------
+// ---------- 3D render loop ----------
+//
+// Three tiers: 30 fps (24 on low quality) while anything moves, 6 fps when the
+// pet rests (idle/sit/loaf: breathing + micro twitches only), 3 fps asleep.
+// The loop stops entirely when the pet is hidden, off-screen or paused.
 
 let renderTimer: number | null = null;
 let lastRender = 0;
 let renderUntil = 0; // keep rendering at least until this time after a wake
+let frameSeq = 0; // increments per rendered frame (hit-test cache key)
 
-function targetFps(): number {
-  if (!pet || !petVisible || !is3d || document.hidden) return 0;
+const REST_ANIMS = new Set(['idle', 'sit', 'sleep', 'loaf']);
+
+function targetFps(now: number): number {
+  if (!pet || !petVisible || !is3d || document.hidden || pet.paused) return 0;
   const low = config?.settings.quality === 'low';
-  if (pet.paused) return 0;
-  const moving = pet.mode === 'walk' || pet.mode === 'run' || pet.mode === 'fall' || pet.mode === 'drag' || pet.mode === 'trick';
-  const busy = moving || squish > 0.01 || petLevel > 0.01 || effects.isAlive || Math.abs(tumbleV) > 0.1 || chatOpen || listening;
-  if (pet.mode === 'sleep' && !busy) return 2;
+  const m = pet.mode;
+  const restingBody = m === 'idle' || m === 'sit' || m === 'sleep';
+  const busy =
+    !restingBody ||
+    !REST_ANIMS.has(pet.anim) ||
+    squishHeld ||
+    squish > 0.005 ||
+    rub.active ||
+    petLevel > 0.01 ||
+    effects.isAlive ||
+    Math.abs(tumbleV) > 0.1 ||
+    Math.abs(tumble % 360) > 1 ||
+    chatOpen ||
+    listening ||
+    thinking ||
+    now < microBusyUntil ||
+    !(pet3d?.settled ?? true);
   if (busy) return low ? 24 : 30;
-  return 10;
+  return m === 'sleep' ? 3 : 6;
 }
 
-function scheduleRender(): void {
+/** Wake the loop. `urgent` renders right now (press ack within one frame). */
+function scheduleRender(urgent = false): void {
   renderUntil = performance.now() + 400;
+  if (urgent && renderTimer !== null) {
+    clearTimeout(renderTimer);
+    renderTimer = null;
+  }
   if (renderTimer === null) tick3d();
 }
 
 function tick3d(): void {
   renderTimer = null;
-  const fps = targetFps();
   const now = performance.now();
+  const fps = targetFps(now);
   if (fps === 0 && now > renderUntil) {
     lastRender = 0;
     return;
   }
   const dt = lastRender ? Math.min(0.1, (now - lastRender) / 1000) : 1 / 30;
   lastRender = now;
-  frame3d(dt);
-  renderTimer = window.setTimeout(tick3d, 1000 / Math.max(fps, 10));
+  frame3d(dt, now);
+  // re-evaluate after the frame: a micro that just fired (blink ≈ 120 ms) needs the fast tier now,
+  // and at rest wake up in time for the next due micro so twitches start on time
+  const after = performance.now();
+  let delay = 1000 / Math.max(targetFps(after), 3);
+  for (const id in micro.next) delay = Math.min(delay, Math.max(16, micro.next[id] - after));
+  renderTimer = window.setTimeout(tick3d, delay);
 }
 
-function frame3d(dt: number): void {
+const glanceOut = { x: 0, y: 0 };
+const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired };
+
+function frame3d(dt: number, now: number): void {
   if (!pet3d || !pet) return;
-  // squish spring
-  squish += (squishTarget - squish) * Math.min(1, dt * 14);
-  petLevel = Math.max(0, petLevel - dt * 0.6);
-  // throw tumble: spin while flying fast
+  const rm = reducedMotion();
+
+  // long-press squish: depth ramps with the hold (§6); the release spring lives in the rig (pet3d.impulse)
+  if (squishHeld) {
+    const held = gestures.heldMs(now);
+    // raw depth; Pet3D halves it (and impulses) under reduced motion
+    const target = Math.min(1, Math.max(0, (held - LONG_PRESS_MS) / 1500));
+    squish = approach(squish, target, 20, dt);
+  } else {
+    squish = 0;
+  }
+
+  // hover rub: keep stepping with the resting x so the 700 ms hold can expire
+  if (rub.active) {
+    const was = rub.active;
+    rub = rubStep(rub, rub.lastX, 0, now);
+    syncRub(was, lastPointer.x, lastPointer.y);
+  }
+  petLevel = approach(petLevel, rub.active ? rub.intensity : 0, rub.active ? 8 : 2, dt);
+  if (!rub.active && petLevel < 0.01) petLevel = 0;
+
+  // throw tumble: spin while flying fast (no spin under reduced motion, see onDragEnd)
   if (pet.mode === 'fall') {
-    tumbleV += dt * 0; // keep whatever the throw gave
     tumble += tumbleV * dt;
   } else if (Math.abs(tumble % 360) > 1) {
-    // settle upright
     const target = Math.round(tumble / 360) * 360;
     tumble += (target - tumble) * Math.min(1, dt * 8);
     if (Math.abs(target - tumble) < 1) tumble = target;
+  } else {
+    tumbleV = 0;
   }
+
+  // glance at the cursor
   let glance: { x: number; y: number } | null = null;
-  if (petVisible) {
+  {
     const cx = petRect.x + petRect.width / 2;
     const cy = petRect.y + petRect.height * 0.4;
     const dx = lastPointer.x - cx;
@@ -272,28 +338,51 @@ function frame3d(dt: number): void {
     const dist = Math.hypot(dx, dy);
     if (dist < 420 && dist > 1) {
       const k = Math.min(1, dist / 220);
-      glance = { x: (dx / dist) * k, y: (dy / dist) * k };
+      glanceOut.x = (dx / dist) * k;
+      glanceOut.y = (dy / dist) * k;
+      glance = glanceOut;
     }
   }
+
   let breath = 0;
   if (pet.anim === 'breathe') {
-    const t = (performance.now() - breatheStart) / 1000;
+    const t = (now - breatheStart) / 1000;
     breath = breathAt(PATTERNS[BREATHE_PATTERN], t).value;
   }
-  pet3d.setPose({
-    anim: listening ? 'listen' : thinking ? 'think' : pet.anim,
-    facing: pet.facing,
-    glance,
-    squish,
-    squishPoint,
-    pet: petLevel,
-    breath,
-    dizzy: pet.anim === 'dizzy' ? 1 : 0,
-  });
+
+  // micro-idle layer (§9): Poisson timers per species, layered over the body anim
+  const asleep = pet.mode === 'sleep';
+  const busyBody = pet.mode === 'drag' || pet.mode === 'fall';
+  const defs = getSpecies(species())?.micro ?? DEFAULT_MICROS;
+  const due = dueMicros(micro, defs, now, { asleep, reducedMotion: rm, busyBody }, Math.random);
+  micro = due.state;
+  microFired.length = 0;
+  for (const id of due.fire) microFired.push(id);
+  if (microFired.length) microBusyUntil = now + 600;
+
+  poseOut.anim = listening ? 'listen' : thinking ? 'think' : pet.anim;
+  poseOut.facing = pet.facing;
+  poseOut.glance = glance;
+  poseOut.squish = squish;
+  poseOut.squishPoint = squishHeld ? squishPoint : null;
+  poseOut.pet = petLevel;
+  poseOut.breath = breath;
+  poseOut.dizzy = pet.anim === 'dizzy' ? 1 : 0;
+  poseOut.tempo = (pet as PetSnapshot & { tempo?: number }).tempo ?? 1;
+  pet3d.setPose(poseOut);
   if (Math.abs(tumble) > 0.5 && !activeTransform) pet3d.setTransform({ rotate: tumble });
   else if (!activeTransform) pet3d.setTransform(null);
   pet3d.frame(dt);
+  frameSeq++;
 }
+
+/** Push reduced-motion to the 3D layers (squash ×0.5 and no spins happen in the rigs; particles cap at 3). */
+function applyMotionPrefs(): void {
+  const rm = reducedMotion();
+  pet3d?.setReducedMotion(rm);
+  effects.setParticleCap(rm ? 3 : Infinity);
+}
+motionQuery.addEventListener('change', applyMotionPrefs);
 
 let breatheStart = 0;
 let thinking = false;
@@ -479,11 +568,24 @@ effects.onSfx = (id) => playSound(id);
 
 // ---------- hit testing & click-through ----------
 
+// The 3D hit test reads pixels back from the GPU; cache it per rendered frame and
+// pointer position so an idle pet never pays for readPixels on every mousemove.
+const hitCache = { x: NaN, y: NaN, seq: -1, hit: false };
+
 function overPet(x: number, y: number): boolean {
   if (!petVisible || !pet) return false;
   const pad = 3;
   if (x < petRect.x - pad || x > petRect.x + petRect.width + pad || y < petRect.y - pad || y > petRect.y + petRect.height + pad) return false;
-  if (is3d) return pet3d ? pet3d.hitPixel(x - petRect.x, y - petRect.y) : true;
+  if (is3d) {
+    if (!pet3d) return true;
+    if (hitCache.seq === frameSeq && Math.abs(hitCache.x - x) < 3 && Math.abs(hitCache.y - y) < 3) return hitCache.hit;
+    const hit = pet3d.hitPixel(x - petRect.x, y - petRect.y);
+    hitCache.x = x;
+    hitCache.y = y;
+    hitCache.seq = frameSeq;
+    hitCache.hit = hit;
+    return hit;
+  }
   if (!sprite.ready) return false;
   let fx = ((x - petRect.x) / petRect.width) * sprite.frameWidth;
   const fy = ((y - petRect.y) / petRect.height) * sprite.frameHeight;
@@ -497,7 +599,7 @@ function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
     if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
   }
   if (wrapHit(x, y)) return 'ui';
-  if (effects.hitObject(x, y)) return 'object';
+  if (effects.isAlive && effects.hitObject(x, y)) return 'object';
   if (overPet(x, y)) return 'pet';
   return null;
 }
@@ -508,38 +610,64 @@ function setInteractive(v: boolean): void {
   if (init?.platform !== 'linux') perch.setInteractive(v);
 }
 
-function updateHover(x: number, y: number): void {
-  if (gestures.isDown) return;
+function updateHover(x: number, y: number): ReturnType<typeof hitTest> {
+  if (gestures.isDown) return null;
   const hit = hitTest(x, y);
   setInteractive(hit !== null || chatOpen);
   petWrap.classList.toggle('grab', hit === 'pet');
+  return hit;
 }
 
-/** Rubbing back and forth over the pet = petting. */
-function trackRub(x: number, y: number, now: number): void {
-  if (!overPet(x, y)) {
-    rubDir = 0;
-    return;
-  }
-  const dx = x - lastPointer.x;
-  if (Math.abs(dx) < 2) return;
-  const dir = Math.sign(dx);
-  if (rubDir !== 0 && dir !== rubDir) {
-    rubFlips.push(now);
-    rubFlips = rubFlips.filter((t) => now - t < 1500);
-    if (rubFlips.length >= 3) {
-      const was = petLevel;
-      petLevel = Math.min(1, petLevel + 0.35);
-      if (was < 0.3 && petLevel >= 0.3) {
-        const g = toGlobal(x, y);
-        perch.gesture({ type: 'pet', x: g.x, y: g.y, value: petLevel });
-        runTrick('purr', Math.random());
-      }
-      rubFlips = [];
-      scheduleRender();
+/**
+ * Petting is a hover rub with the button up (§6): the pure RubDetector decides,
+ * the renderer only reports transitions and drives pose.pet.
+ */
+function syncRub(wasActive: boolean, x: number, y: number): void {
+  const g = toGlobal(x, y);
+  if (rub.active) {
+    if (!wasActive) {
+      rubSentIntensity = -1;
+      runTrick('purr', Math.random());
     }
+    if (Math.abs(rub.intensity - rubSentIntensity) >= 0.1 || !wasActive) {
+      rubSentIntensity = rub.intensity;
+      perch.gesture({ type: 'rub', x: g.x, y: g.y, value: rub.intensity });
+    }
+    if (!wasActive) scheduleRender(true);
+  } else if (wasActive) {
+    rubSentIntensity = -1;
+    perch.gesture({ type: 'rubEnd', x: g.x, y: g.y });
   }
-  rubDir = dir;
+}
+
+// rubEnd must not depend on the render loop (it stops when the pet hides or pauses),
+// so a cheap timer re-steps the detector while a rub is active.
+let rubTimer: number | null = null;
+function armRubTimer(): void {
+  if (rubTimer !== null || !rub.active) return;
+  rubTimer = window.setTimeout(() => {
+    rubTimer = null;
+    if (!rub.active) return;
+    const was = rub.active;
+    if (!petVisible || pet?.paused) rub = defaultRubState();
+    else rub = rubStep(rub, rub.lastX, 0, performance.now());
+    syncRub(was, lastPointer.x, lastPointer.y);
+    armRubTimer();
+  }, 250);
+}
+
+function feedRub(x: number, y: number, now: number): void {
+  const was = rub.active;
+  rub = rubStep(rub, x, y, now);
+  syncRub(was, x, y);
+  armRubTimer();
+}
+
+function endRub(x: number, y: number): void {
+  if (rub.lastT < 0 && !rub.active) return;
+  const was = rub.active;
+  rub = defaultRubState();
+  syncRub(was, x, y);
 }
 
 /** Linux: report drawable/clickable rects (throttled). */
@@ -573,6 +701,14 @@ let tapStreak = 0;
 let chatArmedUntil = 0; // after a double tap, a hold opens chat
 
 const gestures = new GestureTracker({
+  onPress(x, y) {
+    // immediate acknowledgement: a 6% squash impulse, rendered this frame (hides the 260 ms double-tap wait)
+    pet3d?.impulse(0.06);
+    endRub(x, y);
+    const g = toGlobal(x, y);
+    perch.gesture({ type: 'press', x: g.x, y: g.y });
+    scheduleRender(true);
+  },
   onTap(x, y) {
     const now = performance.now();
     tapStreak = now - lastTapAt < 1600 ? tapStreak + 1 : 1;
@@ -596,12 +732,28 @@ const gestures = new GestureTracker({
       openChat();
       return;
     }
-    squishHeldSince = performance.now();
-    squishTarget = 1;
+    squishHeld = true;
     squishPoint = { x: ((x - petRect.x) / petRect.width) * 2 - 1, y: 1 - ((y - petRect.y) / petRect.height) * 2 };
     const g = toGlobal(x, y);
     perch.gesture({ type: 'squishStart', x: g.x, y: g.y });
-    scheduleRender();
+    scheduleRender(true);
+  },
+  onLongPressEnd(x, y, heldMs) {
+    if (!squishHeld) return; // the hold opened chat instead
+    squishHeld = false;
+    const depth = squish;
+    squishPoint = null;
+    // release: the spring starts from the held depth and pops past rest → ~3 overshoots (ζ = 0.35);
+    // pose.squish snaps to 0 on the same frame so the rig does not also ease it down
+    pet3d?.release(depth);
+    squish = 0;
+    pet3d?.setPose({ squish: 0 });
+    const g = toGlobal(x, y);
+    perch.gesture({ type: 'squishEnd', x: g.x, y: g.y, value: heldMs });
+    perch.gesture({ type: 'longPressEnd', x: g.x, y: g.y, value: heldMs });
+    runTrick('boing', Math.random());
+    scheduleRender(true);
+    updateHover(x, y);
   },
   onDragStart(x, y) {
     petWrap.classList.add('grabbing');
@@ -618,30 +770,29 @@ const gestures = new GestureTracker({
     petWrap.classList.remove('grabbing');
     const g = toGlobal(x + grabOffset.dx, y + grabOffset.dy);
     perch.gesture({ type: 'dragEnd', x: g.x, y: g.y, vx, vy });
-    // ragdoll tumble proportional to the throw
-    tumbleV = Math.max(-900, Math.min(900, vx * 0.9));
+    // ragdoll tumble proportional to the throw (no spin under reduced motion, §7.3)
+    tumbleV = reducedMotion() ? 0 : Math.max(-900, Math.min(900, vx * 0.9));
     updateHover(x, y);
     scheduleRender();
   },
 });
 
-function releaseSquish(x: number, y: number): void {
-  if (squishTarget === 0) return;
-  squishTarget = 0;
-  squishPoint = null;
-  const held = (performance.now() - squishHeldSince) / 1000;
-  const g = toGlobal(x, y);
-  perch.gesture({ type: 'squishEnd', x: g.x, y: g.y, value: held });
-  runTrick('boing', Math.random());
-  scheduleRender();
-}
-
 window.addEventListener('mousemove', (e) => {
   const now = performance.now();
-  trackRub(e.clientX, e.clientY, now);
-  lastPointer = { x: e.clientX, y: e.clientY };
-  updateHover(e.clientX, e.clientY);
-  if (is3d && petVisible) scheduleRender();
+  const x = e.clientX;
+  const y = e.clientY;
+  lastPointer.x = x;
+  lastPointer.y = y;
+  if (gestures.isDown) return;
+  updateHover(x, y); // pixel-accurate: grab cursor + click-through only
+  // hover rub over the pet RECT (button up) feeds the RubDetector (§6): crossing transparent gaps
+  // between ears/legs must not wipe the reversal history; its own 700 ms gap ends a stopped rub
+  const pad = 6;
+  const inRect = petVisible && x >= petRect.x - pad && x <= petRect.x + petRect.width + pad && y >= petRect.y - pad && y <= petRect.y + petRect.height + pad;
+  if (inRect && !pet?.paused) feedRub(x, y, now);
+  else endRub(x, y);
+  // the loop already runs while the pet is visible; only wake it if it stopped (e.g. after hidden)
+  if (is3d && petVisible && renderTimer === null) scheduleRender();
 });
 
 window.addEventListener('pointerdown', (e) => {
@@ -670,32 +821,22 @@ window.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('pointermove', (e) => {
-  if (gestures.isDown) {
-    if (squishTarget > 0) {
-      // while squishing, moving the pointer moves the squish point (no drag)
-      squishPoint = { x: ((e.clientX - petRect.x) / petRect.width) * 2 - 1, y: 1 - ((e.clientY - petRect.y) / petRect.height) * 2 };
-      return;
-    }
-    gestures.pointerMove(e.clientX, e.clientY);
+  if (!gestures.isDown) return;
+  if (gestures.isLongPressed) {
+    // while squishing, moving the pointer moves the squish point (never a drag)
+    if (squishHeld) squishPoint = { x: ((e.clientX - petRect.x) / petRect.width) * 2 - 1, y: 1 - ((e.clientY - petRect.y) / petRect.height) * 2 };
+    return;
   }
+  gestures.pointerMove(e.clientX, e.clientY);
 });
 
 window.addEventListener('pointerup', (e) => {
-  if (squishTarget > 0) {
-    releaseSquish(e.clientX, e.clientY);
-    gestures.cancel();
-    return;
-  }
   if (gestures.isDown) gestures.pointerUp(e.clientX, e.clientY);
 });
 
-window.addEventListener('pointercancel', () => {
-  if (squishTarget > 0) releaseSquish(lastPointer.x, lastPointer.y);
-  gestures.cancel();
-});
+window.addEventListener('pointercancel', () => gestures.cancel());
 window.addEventListener('blur', () => {
-  if (squishTarget > 0) releaseSquish(lastPointer.x, lastPointer.y);
-  if (gestures.isDragging) gestures.cancel();
+  if (gestures.isDragging || gestures.isLongPressed) gestures.cancel();
 });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('visibilitychange', () => scheduleRender());

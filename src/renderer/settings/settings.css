@@ -201,3 +201,102 @@ label.inline {
   align-items: center;
   margin-top: 12px;
 }
+
+/* ---- v4 settings: live preview, swatches, temperament, quiet, brains, voice ---- */
+h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 16px 0 8px;
+  font-weight: 600;
+}
+.preview-col {
+  display: grid;
+  gap: 8px;
+  flex: none;
+}
+.preview {
+  width: 128px;
+  height: 128px;
+  padding: 0;
+  place-items: center;
+  overflow: hidden;
+}
+#preview3d {
+  width: 128px;
+  height: 128px;
+  display: block;
+}
+#preview3d[hidden],
+#preview[hidden] {
+  display: none;
+}
+.swatches {
+  display: grid;
+  gap: 4px;
+  width: 128px;
+}
+.swatches[hidden] {
+  display: none;
+}
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.swatch input {
+  margin: 0;
+}
+.dnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dnd .actions {
+  margin: 0;
+}
+.status {
+  font-weight: 600;
+}
+.status.on {
+  color: var(--accent);
+}
+.inline-radios {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.radios label.disabled {
+  color: var(--muted);
+}
+.models {
+  display: grid;
+  gap: 6px;
+}
+.models .model {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+input[type='text'],
+input[type='time'] {
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+input[type='text'] {
+  max-width: 260px;
+}
+label.inline .desc,
+section > label .desc {
+  color: var(--muted);
+  font-size: 12px;
+}

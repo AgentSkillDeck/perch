@@ -2,6 +2,8 @@
  * Colour presets of the built-in procedural pets, mirrored from the rigs so the
  * tray (main process) can list them without loading Three.js.
  */
+import { allSpecies } from './species/index.js';
+
 export interface ColorPreset {
   id: string;
   name: string;
@@ -54,13 +56,10 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
   ],
 };
 
-/** Species personality shown to the AI brain. */
-export const SPECIES_PERSONALITY: Record<string, { name: string; personality: string }> = {
-  cat: { name: 'Mochi', personality: 'aloof but secretly affectionate, judges your tabs, loves boxes' },
-  slime: { name: 'Blub', personality: 'cheerful, slightly sticky, 90% water, easily impressed' },
-  dog: { name: 'Biscuit', personality: 'enthusiastic, loyal, thinks every noise is a visitor, would die for a sock' },
-  dragon: { name: 'Pip', personality: 'tiny, proud, sneezes sparks, believes it is enormous' },
-  duck: { name: 'Quackers', personality: 'easily startled, loud, convinced it is a ninja' },
-  penguin: { name: 'Admiral', personality: 'dignified, formal, secretly loves sliding, hates the heat' },
-  frog: { name: 'Pond', personality: 'calm, zen, occasionally existential, snaps at flies' },
-};
+/**
+ * Species name + personality shown to the AI brain, derived from design/species/*.json
+ * (defaultName, tagline) so there is one source of truth for "who is this pet".
+ */
+export const SPECIES_PERSONALITY: Record<string, { name: string; personality: string }> = Object.fromEntries(
+  allSpecies().map((sp) => [sp.id, { name: sp.defaultName, personality: sp.tagline }]),
+);

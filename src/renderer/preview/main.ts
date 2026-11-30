@@ -1,10 +1,14 @@
 /**
  * Dev-only preview of the procedural rigs: `npx vite --config vite.preview.config.ts`
- * then open http://localhost:5179/?rig=cat&anim=walk&color=grey&grid=1
- * `grid=1` renders every rig side by side (idle) for a quick charm check.
+ * then open http://localhost:5179/?rig=cat&anim=loaf&color=grey&grid=1
+ * `grid=1` renders every rig side by side (same anim) for a quick charm check.
+ * `tempo=1.2` scales animation time; `micro=0` turns the micro-idle layer off.
  */
 import * as THREE from 'three';
-import { RIGS, getRig, type PetPose, type PetRig } from '../overlay/pets/index.js';
+import { ANIMS } from '../../shared/behaviour/vocab.js';
+import { DEFAULT_MICROS, defaultMicroState, dueMicros } from '../../shared/behaviour/micro.js';
+import { getSpecies } from '../../shared/species/index.js';
+import { RIGS, getRig, idlePose, type PetPose, type PetRig } from '../overlay/pets/index.js';
 
 const q = new URLSearchParams(location.search);
 const rigId = q.get('rig') ?? 'cat';
@@ -12,6 +16,8 @@ let anim = q.get('anim') ?? 'idle';
 const color = q.get('color');
 const grid = q.get('grid') === '1';
 const facing = (Number(q.get('facing') ?? 1) < 0 ? -1 : 1) as 1 | -1;
+const tempo = Number(q.get('tempo') ?? 1) || 1;
+const microOn = q.get('micro') !== '0';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -33,14 +39,14 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 32), new THREE.MeshSta
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
 
-const rigs: { rig: PetRig; x: number }[] = [];
+const rigs: { id: string; rig: PetRig; x: number; micro: ReturnType<typeof defaultMicroState> }[] = [];
 if (grid) {
   RIGS.forEach((def, i) => {
     const rig = def.create();
     rig.setColor(def.defaultColor);
     rig.root.position.x = (i - (RIGS.length - 1) / 2) * 1.6;
     scene.add(rig.root);
-    rigs.push({ rig, x: rig.root.position.x });
+    rigs.push({ id: def.id, rig, x: rig.root.position.x, micro: defaultMicroState() });
   });
   camera.position.set(0, 1.6, 9.5);
   camera.lookAt(0, 0.45, 0);
@@ -49,15 +55,14 @@ if (grid) {
   const rig = def.create();
   rig.setColor(color ?? def.defaultColor);
   scene.add(rig.root);
-  rigs.push({ rig, x: 0 });
+  rigs.push({ id: def.id, rig, x: 0, micro: defaultMicroState() });
   camera.position.set(0, 0.9, 3.4);
   camera.lookAt(0, 0.45, 0);
 }
 
 const bar = document.getElementById('bar')!;
-const anims = ['idle', 'walk', 'run', 'sit', 'sleep', 'drag', 'fall', 'happy', 'dizzy', 'faint', 'squish', 'breathe', 'listen', 'think', 'dance', 'wave', 'spin', 'tailchase'];
 let t0 = performance.now();
-for (const a of anims) {
+for (const a of ANIMS) {
   const b = document.createElement('button');
   b.textContent = a;
   b.classList.toggle('on', a === anim);
@@ -65,17 +70,29 @@ for (const a of anims) {
     anim = a;
     t0 = performance.now();
     for (const x of bar.children) x.classList.toggle('on', x.textContent === a);
+    history.replaceState(null, '', `?${new URLSearchParams({ ...Object.fromEntries(q), anim: a })}`);
   };
   bar.appendChild(b);
 }
 
 let last = performance.now();
+let clock = 0;
+let animClock = 0;
+let lastAnim = anim;
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  const time = now / 1000;
-  const t = (now - t0) / 1000;
-  const pose: PetPose = {
+  // same tempo-integrated clock as Pet3D.frame: rigs multiply by tempo, so hand them clock / tempo
+  if (anim !== lastAnim || now - t0 < 20) {
+    lastAnim = anim;
+    animClock = 0;
+  }
+  clock += dt * tempo;
+  animClock += dt * tempo;
+  const time = clock / tempo;
+  const t = animClock / tempo;
+  const base: PetPose = {
+    ...idlePose(),
     anim,
     facing,
     t,
@@ -84,12 +101,19 @@ function frame(now: number) {
     glance: { x: Math.sin(time * 0.7) * 0.6, y: Math.cos(time * 0.5) * 0.3 },
     squish: anim === 'squish' ? 0.5 + 0.5 * Math.sin(time * 3) : 0,
     squishPoint: anim === 'squish' ? { x: 0.3, y: 0.5 } : null,
-    pet: 0,
     breath: Math.sin(time * 0.8),
     dizzy: anim === 'dizzy' ? 1 : 0,
+    tempo,
   };
   for (const r of rigs) {
-    r.rig.update(pose, dt);
+    let fire: string[] = [];
+    if (microOn) {
+      const defs = getSpecies(r.id)?.micro ?? DEFAULT_MICROS;
+      const res = dueMicros(r.micro, defs, now, { asleep: anim === 'sleep', reducedMotion: false, busyBody: anim === 'drag' || anim === 'fall' }, Math.random);
+      r.micro = res.state;
+      fire = res.fire;
+    }
+    r.rig.update({ ...base, micro: fire }, dt);
     r.rig.root.position.x = r.x; // rigs only own y/rotation
   }
   renderer.render(scene, camera);

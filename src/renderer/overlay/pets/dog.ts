@@ -1,6 +1,24 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, capsule, cone, disposeGroup, Eyes, lerp, mat, sphere, torus } from './rig-utils.js';
+import type { EyeState } from './rig-utils.js';
+import {
+  approach,
+  bump,
+  capsule,
+  cone,
+  disposeGroup,
+  Eyes,
+  glanceAtUser,
+  lerp,
+  mat,
+  MicroTwitch,
+  overshoot,
+  phase,
+  smooth,
+  sphere,
+  squishScale,
+  torus,
+} from './rig-utils.js';
 
 const COLORS = [
   { id: 'corgi', name: 'Corgi', body: 0xe8923a, white: 0xfff6ea, marking: 0xd3782a, ear: 0xf4b4a4 },
@@ -8,6 +26,8 @@ const COLORS = [
   { id: 'cream', name: 'Cream', body: 0xf3dfb9, white: 0xfffaf0, marking: 0xdcc091, ear: 0xf4b4a4 },
   { id: 'black', name: 'Black', body: 0x2b2728, white: 0xf4efe8, marking: 0x4a4345, ear: 0xc48f93 },
 ];
+
+const TAU = Math.PI * 2;
 
 export function createDog(): PetRig {
   const root = new THREE.Group();
@@ -134,9 +154,13 @@ export function createDog(): PetRig {
   let faintRoll = 0;
   let sitK = 0;
   let sleepK = 0;
+  let loafK = 0;
   let tailSpinA = 0;
   let tongueK = 1;
   let wiggleK = 0;
+  let flickEar = 0;
+  let flickArmed = false;
+  const tw = new MicroTwitch();
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
@@ -146,26 +170,91 @@ export function createDog(): PetRig {
     earM.color.setHex(c.ear);
   }
 
+  /** Decaying head-to-tail body shake: returns the root roll; call sites lag head/rear/ears by phase. */
+  function shakeRoll(s: number, dur: number, amp: number, hz = 10): number {
+    if (s < 0 || s > dur) return 0;
+    return Math.sin(s * TAU * hz) * amp * Math.exp(-(s / dur) * 2.2);
+  }
+
   function update(p: PetPose, dt: number) {
-    const t = p.t;
-    const time = p.time;
+    const t = p.t * p.tempo;
+    const time = p.time * p.tempo;
     const anim = p.anim;
+
+    // ---- micro-idle layer ----
+    tw.fire(p.micro, time);
+    if (p.micro.includes('blink')) eyes.blink();
+    const glanceK = tw.k('glance', 0.4);
+    const earFlickK = tw.k('earFlick', 0.25);
+    if (tw.playing('earFlick', 0.25)) {
+      if (!flickArmed) {
+        flickArmed = true;
+        flickEar = Math.random() < 0.5 ? 0 : 1;
+      }
+    } else flickArmed = false;
+    const tailTwitchRaw = tw.raw('tailTwitch', 0.5);
+
     const moving = anim === 'walk' || anim === 'run';
     const legFreq = anim === 'run' ? 12 : 7;
     const legAmp = anim === 'run' ? 0.95 : 0.6;
     const pleased = anim === 'happy' || p.pet > 0.3;
 
-    let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
+    // ---- choreography windows for the new anims ----
+    // play bow weight (front down, rear up): bow loops, shrug and stretch use it one-shot
+    let bowK = 0;
+    let bowHop = 0;
+    if (anim === 'bow') {
+      const c = t % 2.2;
+      bowK = c < 1.5 ? smooth(c / 0.25) : 1 - overshoot((c - 1.5) / 0.5, 0.12);
+      bowHop = bump((c - 1.5) / 0.3) * 0.08;
+    }
+    // shrug: hop 0-0.3, shake 0.3-0.9, play bow toward the cursor 0.9-1.4, then normal
+    let shakeS = -1;
+    let shakeDur = 1;
+    let shakeAmp = 0.25;
+    if (anim === 'shrug') {
+      bowHop = bump(t / 0.3) * 0.12;
+      shakeS = t - 0.3;
+      shakeDur = 0.6;
+      shakeAmp = 0.22;
+      if (t >= 0.9) bowK = t < 1.4 ? smooth((t - 0.9) / 0.2) : 1 - smooth((t - 1.4) / 0.3);
+    }
+    // groom: scratch 0-1.4, shake 1.4-2.4 (loop)
+    const groomC = anim === 'groom' ? t % 2.4 : -1;
+    const scratching = groomC >= 0 && groomC < 1.4;
+    if (groomC >= 1.4) {
+      shakeS = groomC - 1.4;
+      shakeDur = 1.0;
+      shakeAmp = 0.25;
+    }
+    const shake = shakeRoll(shakeS, shakeDur, shakeAmp);
+    const shakeLag = (lag: number) => shakeRoll(shakeS - lag, shakeDur, shakeAmp);
+    // stretch: wake stretch 0-1.2, yawn 1.2-2.0, then normal
+    let stretchK = 0;
+    let yawnK = 0;
+    if (anim === 'stretch') {
+      stretchK = t < 1.2 ? smooth(t / 0.25) : 1 - smooth((t - 1.2) / 0.3);
+      yawnK = bump(phase(t, 1.2, 0.8));
+      yawnK = Math.min(1, yawnK * 1.6);
+    }
+    // sniff: 2 s cycle with a hard sniff at 1.2 s
+    const sniffC = anim === 'sniff' ? t % 2 : -1;
+    const hardSniff = sniffC >= 0 ? phase(sniffC, 1.2, 0.5) : -1;
+    // offended: sits with its back turned, peeks back twice
+    const peek = anim === 'offended' ? Math.max(glanceAtUser(t, 0.6, 0.4), glanceAtUser(t, 1.2, 0.4)) : 0;
+
+    let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' || anim === 'offended' || scratching ? 1 : 0;
     if (anim === 'faint') sitTarget = 0;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, sleepTarget, 4, dt);
+    loafK = approach(loafK, anim === 'loaf' ? 1 : 0, 6, dt);
 
-    // body pose: sit = front up, rear planted; sleep = flat pancake (corgi sploot)
+    // body pose: sit = front up, rear planted; sleep = flat pancake (corgi sploot); loaf = sploot, awake
     body.rotation.x = -0.45 * sitK;
-    body.position.y = 0.08 * sitK - 0.14 * sleepK;
+    body.position.y = 0.08 * sitK - 0.14 * sleepK - 0.14 * loafK - 0.08 * bowK - 0.06 * stretchK;
     body.position.z = 0.1 * sitK;
-    body.scale.set(1 + 0.08 * sleepK, 1 - 0.28 * sleepK, 1 + 0.06 * sleepK);
+    body.scale.set(1 + 0.08 * sleepK + 0.06 * loafK, (1 - 0.28 * sleepK) * (1 - 0.25 * loafK), 1 + 0.06 * sleepK + 0.04 * loafK);
     rear.position.y = 0.36 - 0.02 * sitK;
     rear.scale.set(1 + 0.12 * sitK, 1 - 0.1 * sitK, 1);
 
@@ -173,22 +262,30 @@ export function createDog(): PetRig {
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.5 : 2.6));
     const breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : 0.025;
     torso.scale.set(1 + breathAmp * breath, 0.85 + breathAmp * 0.8 * breath, 1.3 + breathAmp * breath);
+    // sploot sigh: chest inflates then drops over the first second
+    let sigh = 0;
+    if (anim === 'loaf') {
+      const k = t / 1.0;
+      sigh = k < 0.45 ? smooth(k / 0.45) : 1 - smooth((k - 0.45) / 0.3);
+    }
+    chest.scale.set(0.92 * (1 + 0.2 * sigh), 0.62 * (1 + 0.35 * sigh), 1.25 * (1 + 0.1 * sigh));
 
     // butt wiggle
-    const wiggleTarget = moving ? 1 : pleased || anim === 'dance' ? 0.7 : 0;
+    const wiggleTarget = moving ? 1 : pleased || anim === 'dance' ? 0.7 : anim === 'bow' ? 0.5 : 0;
     wiggleK = approach(wiggleK, wiggleTarget, 8, dt);
     const wf = moving ? legFreq : 9;
     rear.rotation.y = Math.sin(time * wf) * 0.22 * wiggleK;
-    rear.rotation.z = Math.cos(time * wf) * 0.14 * wiggleK;
+    rear.rotation.z = Math.cos(time * wf) * 0.14 * wiggleK + shakeLag(0.09) * 0.7;
     rear.rotation.x = 0.35 * sitK;
 
     // legs
     for (let i = 0; i < 4; i++) {
       const leg = legs[i];
-      const phase = i === 0 || i === 3 ? 0 : Math.PI;
+      const legPhase = i === 0 || i === 3 ? 0 : Math.PI;
       let rx = 0;
       let rz = 0;
-      if (moving) rx = Math.sin(time * legFreq + phase) * legAmp;
+      if (moving) rx = Math.sin(time * legFreq + legPhase) * legAmp;
+      if (anim === 'sniff') rx = Math.sin(time * legFreq * 0.7 + legPhase) * legAmp * 0.7;
       if (anim === 'drag') rx = Math.sin(time * 3 + i) * 0.25 + (i < 2 ? 0.5 : -0.3);
       if (anim === 'fall') {
         rx = i < 2 ? -1 : 1;
@@ -200,12 +297,26 @@ export function createDog(): PetRig {
         rx = (i < 2 ? -1.2 : 1.3) * sleepK;
         rz = (i % 2 ? 1 : -1) * 0.5 * sleepK;
       }
+      if (loafK > 0) {
+        // sploot: hind legs point backwards, front paws forward
+        rx = lerp(rx, i < 2 ? -1.2 : 1.5, loafK);
+        rz = lerp(rz, (i % 2 ? 1 : -1) * 0.35, loafK);
+      }
       if (anim === 'wave' && i === 1) {
         rx = -2.1;
         rz = 0.75 + Math.sin(time * 14) * 0.35;
       }
-      if (anim === 'dance') rx = Math.sin(time * 8 + phase) * 0.7;
-      if (anim === 'happy') rx = Math.sin(t * 9 + phase) * 0.5;
+      if (anim === 'dance') rx = Math.sin(time * 8 + legPhase) * 0.7;
+      if (anim === 'happy') rx = Math.sin(t * 9 + legPhase) * 0.5;
+      if (bowK > 0 || stretchK > 0) {
+        const k = Math.max(bowK, stretchK);
+        rx = lerp(rx, i < 2 ? -1.1 : 0.15, k);
+      }
+      if (scratching && i === 3) {
+        // right hind leg scratching near the right ear at 9 Hz
+        rx = -2.0 + Math.sin(groomC * TAU * 9) * 0.35;
+        rz = 0.55;
+      }
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
     }
@@ -218,43 +329,74 @@ export function createDog(): PetRig {
       tailSpin.rotation.y = 0;
     } else {
       tailSpin.rotation.z = approach(tailSpin.rotation.z, 0, 10, dt);
-      const wag = moving ? 9 : anim === 'tailchase' ? 12 : 2.5;
-      const amp = anim === 'sleep' || anim === 'faint' ? 0.05 : moving ? 0.45 : 0.25;
-      tailSpin.rotation.y = Math.sin(time * wag) * amp;
+      let wag = moving ? 9 : anim === 'tailchase' ? 12 : 2.5;
+      let amp = anim === 'sleep' || anim === 'faint' ? 0.05 : moving ? 0.45 : 0.25;
+      if (anim === 'bow') {
+        wag = 40;
+        amp = 0.5;
+      } else if (anim === 'sniff') {
+        wag = hardSniff >= 0 ? 24 : 5;
+        amp = 0.35;
+      } else if (anim === 'offended') {
+        wag = 3; // the tail betrays it
+        amp = 0.15;
+      } else if (anim === 'loaf') {
+        wag = 1.8;
+        amp = 0.3;
+      }
+      wag += 12 * glanceK; // glance micro: a short wag burst
+      amp += 0.2 * glanceK;
+      let ty = Math.sin(time * wag) * amp;
+      if (tailTwitchRaw >= 0) ty += Math.sin(tailTwitchRaw * TAU * 2) * 0.5; // two quick wags
+      tailSpin.rotation.y = ty;
     }
     let tailPitch = anim === 'sleep' || anim === 'faint' ? -0.6 : anim === 'drag' || anim === 'fall' ? -0.9 : 0.2;
     if (anim === 'tailchase') tailPitch = 0.9;
+    if (anim === 'bow') tailPitch = 0.7;
+    if (anim === 'offended') tailPitch = -0.3;
     tail.rotation.x = approach(tail.rotation.x, tailPitch, 8, dt);
 
     // tongue: out most of the time, in when sleeping / thinking / squished
     const tongueTarget =
-      anim === 'sleep' || anim === 'think' || anim === 'faint' || p.squish > 0.3 ? 0 : anim === 'listen' || anim === 'sit' ? 0.4 : 1;
+      anim === 'sleep' || anim === 'think' || anim === 'faint' || anim === 'offended' || anim === 'sniff' || p.squish > 0.3
+        ? 0
+        : anim === 'listen' || anim === 'sit'
+          ? 0.4
+          : 1;
     tongueK = approach(tongueK, tongueTarget, 8, dt);
-    const pant = moving || pleased || anim === 'tailchase' ? Math.sin(time * 16) * 0.08 : Math.sin(time * 4) * 0.03;
+    const pant = moving || pleased || anim === 'tailchase' || anim === 'bow' ? Math.sin(time * 16) * 0.08 : Math.sin(time * 4) * 0.03;
     tongue.scale.set(1, Math.max(0.01, tongueK), Math.max(0.01, tongueK));
     tongue.rotation.x = 0.25 + pant;
 
     // ears: perk when listening, flop back when moving fast, droop when sad/sleep
-    const perk = anim === 'listen' || anim === 'think' ? 1 : 0;
+    const perk = anim === 'listen' || anim === 'think' || anim === 'bow' ? 1 : 0;
     const flop = anim === 'run' || anim === 'fall' || anim === 'drag' ? 1 : 0;
     const droop = anim === 'sleep' || anim === 'faint' || anim === 'dizzy' || p.squish > 0.3 ? 1 : 0;
+    const earsBack = anim === 'offended' ? 1 : Math.max(yawnK, loafK * 0.5);
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
-      let rz = -s * (0.4 - 0.2 * perk + 0.5 * droop);
-      let rx = -0.1 * perk + 0.9 * flop * -1 + 0.3 * droop;
+      let rz = -s * (0.4 - 0.2 * perk + 0.5 * droop - 0.25 * earsBack);
+      let rx = -0.1 * perk + 0.9 * flop * -1 + 0.3 * droop + 0.55 * earsBack;
       if (moving && !flop) rx += Math.sin(time * legFreq + i) * 0.12;
       if (anim === 'happy' || anim === 'dance') rz += Math.sin(time * 9 + i * Math.PI) * 0.12;
+      if (scratching && i === 1) rz += Math.sin(groomC * TAU * 9) * 0.15;
       ears[i].rotation.z = approach(ears[i].rotation.z, rz, 10, dt);
       ears[i].rotation.x = approach(ears[i].rotation.x, rx, 10, dt);
+      // additive: shake lag and the ear-flick micro
+      ears[i].rotation.z += shakeLag(0.17) * 1.2;
+      if (i === flickEar) {
+        ears[i].rotation.z += -s * 0.6 * earFlickK;
+        ears[i].rotation.x += -0.35 * earFlickK;
+      }
     }
 
     // head: glance + tilts. Counter the body's sit tilt so the head stays level.
     let headYaw = 0;
     let headPitch = 0.45 * sitK;
     let headRoll = 0;
-    if (p.glance) {
-      headYaw += p.glance.x * 0.5;
-      headPitch += -p.glance.y * 0.3;
+    if (p.glance && anim !== 'offended') {
+      headYaw += p.glance.x * 0.5 * (1 + glanceK);
+      headPitch += -p.glance.y * 0.3 * (1 + glanceK);
     }
     if (anim === 'think') {
       headRoll = 0.3;
@@ -277,42 +419,68 @@ export function createDog(): PetRig {
     if (p.pet > 0.05) headPitch += -0.25 * p.pet;
     if (anim === 'sleep') headPitch += 0.55;
     if (anim === 'drag') headPitch -= 0.2;
+    if (anim === 'sniff') {
+      headPitch += 0.5; // nose to the ground
+      headYaw += Math.sin(time * TAU * 8) * 0.05;
+      if (hardSniff >= 0) headPitch += Math.abs(Math.sin(hardSniff * Math.PI * 3)) * 0.14; // 3 quick bobs
+    }
+    if (scratching) {
+      headRoll = -0.4;
+      headYaw = 0.3;
+      headPitch += 0.1;
+    }
+    if (anim === 'offended') headYaw = p.facing * 1.1 * peek;
+    if (anim === 'loaf') headPitch += 0.12 * loafK;
+    headPitch -= 0.4 * bowK + 0.5 * stretchK + 0.35 * yawnK;
     head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
     head.rotation.x = approach(head.rotation.x, headPitch, 10, dt);
-    head.rotation.z = approach(head.rotation.z, headRoll, 10, dt);
-    head.position.y = lerp(0.74, 0.7, sitK) - 0.1 * sleepK;
-    head.position.z = lerp(0.34, 0.3, sitK) + 0.08 * sleepK;
+    head.rotation.z = approach(head.rotation.z, headRoll, 10, dt) + shakeLag(0.06) * -0.8;
+    head.position.y = lerp(0.74, 0.7, sitK) - 0.1 * sleepK - 0.1 * loafK;
+    head.position.z = lerp(0.34, 0.3, sitK) + 0.08 * sleepK + 0.06 * loafK;
+    nose.position.x = anim === 'sniff' ? Math.sin(time * TAU * 8 + 1) * 0.01 : 0;
 
     // eyes
-    let eyeState: Parameters<Eyes['update']>[2] = 'open';
+    let eyeState: EyeState = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
     else if (pleased || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25) eyeState = 'squint';
-    eyes.update(dt, p.glance, eyeState, time);
-    mouthLine.scale.y = pleased ? 1.4 : anim === 'fall' ? 1.6 : 0.5;
+    if (scratching || yawnK > 0.3) eyeState = 'squint';
+    else if (anim === 'loaf') eyeState = 'half';
+    else if (anim === 'bow') eyeState = 'happy';
+    const look = anim === 'offended' ? (peek > 0 ? { x: p.facing * 0.8, y: 0 } : { x: -p.facing * 0.4, y: -0.2 }) : p.glance;
+    eyes.update(dt, look, eyeState, time);
+    let mouthY = pleased ? 1.4 : anim === 'fall' ? 1.6 : 0.5;
+    if (anim === 'bow') mouthY = 1.3;
+    if (anim === 'offended') mouthY = -0.4;
+    mouthY = lerp(mouthY, 2.2, yawnK);
+    mouthLine.scale.y = mouthY;
 
     // whole-body motion
     let targetY = 0;
     if (moving) targetY = Math.abs(Math.sin(time * legFreq)) * (anim === 'run' ? 0.07 : 0.03);
+    if (anim === 'sniff') targetY = Math.abs(Math.sin(time * legFreq * 0.7)) * 0.02;
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.16;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     if (p.pet > 0.3) targetY = Math.abs(Math.sin(time * 9)) * 0.04 * p.pet;
-    bob = approach(bob, targetY, 20, dt);
+    targetY += bowHop;
+    bob = approach(bob, Math.min(0.17, targetY), 20, dt); // canvas is the pet box: cap airborne rise
     root.position.y = bob;
 
     // facing
     let yawTarget = p.facing === 1 ? 0.75 : -0.75;
     if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
+    if (anim === 'offended') yawTarget += Math.PI; // back to the camera
+    if (anim === 'shrug' && p.glance) yawTarget += p.glance.x * 0.5 * bowK; // bow toward the cursor
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7.5;
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 7, dt);
     root.rotation.y = yaw;
 
     // roll / pitch / faint
-    let roll = 0;
-    let pitch = 0;
+    let roll = shake;
+    let pitch = 0.4 * bowK + 0.4 * stretchK;
     if (anim === 'dance') roll = Math.sin(time * 8) * 0.18;
     if (anim === 'dizzy') roll = Math.sin(time * 5) * 0.12;
     if (anim === 'run') pitch = -0.08;
@@ -329,11 +497,10 @@ export function createDog(): PetRig {
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.3 * (faintRoll / (Math.PI / 2));
 
-    // squish
+    // squish (volume preserving)
     const sq = p.squish;
-    const sx = 1 + 0.45 * sq;
-    const sy = 1 - 0.5 * sq;
-    root.scale.set(sx, sy, sx);
+    const ss = squishScale(sq, 0.85);
+    root.scale.set(ss.sxz, ss.sy, ss.sxz);
     if (p.squishPoint && sq > 0.01) {
       root.rotation.z += -p.squishPoint.x * 0.25 * sq;
       root.rotation.x += p.squishPoint.y * 0.15 * sq;
@@ -355,7 +522,7 @@ export const dogRig: RigDefinition = {
   id: 'dog',
   name: 'Biscuit the dog',
   species: 'dog',
-  personality: 'enthusiastic, loyal, thinks every noise is a visitor, would die for a sock',
+  personality: 'enthusiastic, loyal, thinks every noise is a visitor, would do anything for a sock',
   defaultColor: 'corgi',
   create: createDog,
 };

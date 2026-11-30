@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { BallSpec, ParticleSpec, PetTransform, StickerSpec } from '../../shared/tricks/types.js';
 import type { Rect } from '../../shared/ipc.js';
-import type { PetRig } from './pets/index.js';
+import { idlePose, type PetRig } from './pets/index.js';
 
 interface Particle extends ParticleSpec {
   age: number;
@@ -126,6 +126,8 @@ export class Effects3D {
   private dummy = new THREE.Object3D();
   private color = new THREE.Color();
   private miniCount = 0;
+  /** max simultaneous particles (reduced motion caps this at 3) */
+  particleCap = Infinity;
 
   onAliveChange: ((alive: boolean) => void) | null = null;
   onFrame: ((petTransform: PetTransform | null, shake: { x: number; y: number } | null) => void) | null = null;
@@ -199,7 +201,13 @@ export class Effects3D {
 
   // ---------- TrickContext capabilities ----------
 
+  /** Cap live particles (BEHAVIOUR_SPEC §7.3: 3 under reduced motion). */
+  setParticleCap(n: number): void {
+    this.particleCap = n;
+  }
+
   spawn(p: ParticleSpec): void {
+    if (this.particles.length >= this.particleCap) return;
     const part: Particle = { ...p, age: -(p.delayMs ?? 0), rot: p.rotation ?? 0, rotX: Math.random() * Math.PI * 2, started: false };
     if (p.kind === 'sprite') {
       if (this.miniCount >= 14) return;
@@ -522,7 +530,7 @@ export class Effects3D {
         rig.root.position.set(p.x + wobble, -(p.y + p.size / 2), 20);
         rig.root.scale.setScalar(s * Math.max(0.05, fade));
         rig.update(
-          { anim: p.landed ? 'happy' : 'fall', facing: p.vx >= 0 ? 1 : -1, t: p.age / 1000, time: performance.now() / 1000, speed: 0, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0 },
+          { ...idlePose(), anim: p.landed ? 'happy' : 'fall', facing: p.vx >= 0 ? 1 : -1, t: p.age / 1000, time: performance.now() / 1000 },
           1 / 60,
         );
         rig.root.rotation.z = p.landed ? 0 : p.rot;
