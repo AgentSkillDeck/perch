@@ -4,7 +4,15 @@
 
 import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from './watch/settings.js';
 
-export const SETTINGS_VERSION = 5;
+export const SETTINGS_VERSION = 6;
+/** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
+export const DEFAULT_SOUND_VOLUME = 0.6;
+export const VOLUME_STEPS = [0.25, 0.5, 0.75, 1] as const;
+/** Gain multiplier for a volume setting: the default (0.6) plays clips at their mastered level, 100% is 1.67 times that. */
+export function volumeGain(volume: number): number {
+  if (!Number.isFinite(volume)) return 1;
+  return Math.min(1, Math.max(0, volume)) / DEFAULT_SOUND_VOLUME;
+}
 
 export const SIZES = [0.75, 1, 1.5, 2] as const;
 export type PetSize = (typeof SIZES)[number];
@@ -67,6 +75,12 @@ export interface Settings {
   /** Low: no antialias, no shadow, 24 fps cap. */
   quality: Quality;
   sounds: boolean;
+  /** Master volume for clips and synthesised effects, 0..1. Default 0.6 (gentle). */
+  soundVolume: number;
+  /** True once the user has switched Sounds on or off themselves; the v6 migration leaves such a choice alone. */
+  soundsTouched: boolean;
+  /** The one-time "shh, quiet hours" bubble (first tap while sounds are muted) has been shown. */
+  soundHintShown: boolean;
   stretchReminders: boolean;
   stretchIntervalMinutes: number;
   /** Smart replies via an AI "brain". Off by default. */
@@ -109,10 +123,11 @@ export interface Settings {
 
 /**
  * Settings a renderer may write over IPC. Never: `version` (migration bookkeeping), `petPosition` (the controller
- * owns it) and `brainConsentShown` (the consent dialog in main sets it; a page must not be able to skip it).
+ * owns it), `brainConsentShown` (the consent dialog in main sets it; a page must not be able to skip it) and the
+ * sound bookkeeping flags (`soundsTouched`, `soundHintShown`; the store and the controller set them).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -145,7 +160,10 @@ export function defaultSettings(): Settings {
     petPosition: null,
     petColors: {},
     quality: 'high',
-    sounds: false,
+    sounds: true,
+    soundVolume: DEFAULT_SOUND_VOLUME,
+    soundsTouched: false,
+    soundHintShown: false,
     stretchReminders: false,
     stretchIntervalMinutes: 45,
     smartReplies: false,
@@ -243,6 +261,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   }
   if (typeof r.quality === 'string' && (QUALITIES as readonly string[]).includes(r.quality)) out.quality = r.quality as Quality;
   out.sounds = bool(r.sounds, out.sounds);
+  if (typeof r.soundVolume === 'number' && Number.isFinite(r.soundVolume)) out.soundVolume = Math.round(Math.min(1, Math.max(0, r.soundVolume)) * 100) / 100;
+  out.soundsTouched = bool(r.soundsTouched, out.soundsTouched);
+  out.soundHintShown = bool(r.soundHintShown, out.soundHintShown);
   out.stretchReminders = bool(r.stretchReminders, out.stretchReminders);
   if (typeof r.stretchIntervalMinutes === 'number' && Number.isFinite(r.stretchIntervalMinutes)) {
     out.stretchIntervalMinutes = Math.min(480, Math.max(5, Math.round(r.stretchIntervalMinutes)));
@@ -310,7 +331,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 2: no 3D fields (petColors, quality, sounds, stretch reminders).
  * - version 3: no behaviour fields (quiet hours, DND, reduced motion, gentle, mischief, kid mode, pet names); has brainTapRatio.
  * - version 4: agents / watch sections added.
- * - version 5: current.
+ * - version 5: sounds off by default, no volume.
+ * - version 6: current. Sounds on by default at soundVolume 0.6.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -323,6 +345,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 2) data = migrateV2toV3(data);
   if (version <= 3) data = migrateV3toV4(data);
   if (version <= 4) data = migrateV4toV5(data);
+  if (version <= 5) data = migrateV5toV6(data);
 
   return sanitizeSettings(data);
 }
@@ -378,6 +401,17 @@ function migrateV3toV4(d: Record<string, unknown>): Record<string, unknown> {
 function migrateV4toV5(d: Record<string, unknown>): Record<string, unknown> {
   // version 5 adds the nested `watch` block and the agents toggles; all take defaults via sanitizeSettings.
   return { ...d, version: 5 };
+}
+
+/**
+ * Version 6 turns sounds on by default (they were off, so a tap was silent and looked broken) and adds the volume.
+ * Earlier versions never recorded whether the user chose `sounds: false` or just kept the default, so the flag is
+ * flipped to true once here; from now on `soundsTouched` records an explicit choice and nothing overrides it.
+ */
+function migrateV5toV6(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, version: 6 };
+  if (d.soundsTouched !== true) out.sounds = true;
+  return out;
 }
 
 /** Parse the on-disk file text. Corrupt JSON yields defaults. */

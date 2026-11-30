@@ -1,3 +1,4 @@
+import { volumeGain } from '../../shared/settings.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
@@ -167,7 +168,7 @@ function playSound(id: string): void {
   }
   if (id.startsWith('clip:')) {
     const key = id.slice(5);
-    if (clips.play(key)) return;
+    if (clips.play(key, { loop: false })) return; // a one-shot, even for a clip the manifest marks as a loop (purr)
     const synth = synthFor(key);
     if (synth) sfx.play(synth);
     return;
@@ -266,6 +267,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   const packChanged = prevPack !== m.id;
   const qualityChanged = prevQuality !== undefined && prevQuality !== cfg.settings.quality;
   if (!cfg.settings.sounds) clips.stopAll(); // sounds off ends any loop at once (review M11)
+  clips.volume = sfx.volume = volumeGain(cfg.settings.soundVolume);
   if (packChanged) pet3d?.setDisco(false);
 
   // bubble theme follows the OS (main resolves nativeTheme; the CSS media query is the fallback)

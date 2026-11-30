@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: { on: vi.fn() }, shell: { openExternal: vi.fn() } }));
-import { defaultSettings, pickIpcWritable } from '../src/shared/settings';
+import { defaultSettings, IPC_READONLY_KEYS, pickIpcWritable } from '../src/shared/settings';
 import { isAllowedExternalUrl } from '../src/shared/watch/settings-urls';
 import { navigationAllowed } from '../src/main/web-security';
 
@@ -17,7 +17,7 @@ describe('pickIpcWritable (review M5)', () => {
     const all = Object.fromEntries(Object.keys(defaultSettings()).map((k) => [k, 1]));
     const out = pickIpcWritable(all);
     expect(Object.keys(out)).not.toContain('brainConsentShown');
-    expect(Object.keys(out).length).toBe(Object.keys(all).length - 3);
+    expect(Object.keys(out).length).toBe(Object.keys(all).length - IPC_READONLY_KEYS.length);
   });
 });
 

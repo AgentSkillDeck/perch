@@ -538,6 +538,10 @@ function render(next: SettingsSnapshot): void {
   for (const key of BOOL_KEYS) $<HTMLInputElement>(key).checked = s[key];
   $('fullscreen-row').hidden = next.platform !== 'darwin';
   $<HTMLInputElement>('idleToSleepMinutes').value = String(s.idleToSleepMinutes);
+  const vol = $<HTMLInputElement>('soundVolume');
+  if (document.activeElement !== vol) vol.value = String(Math.round(s.soundVolume * 100));
+  vol.disabled = !s.sounds;
+  $('soundVolumeOut').textContent = `${Math.round(s.soundVolume * 100)}%`;
   $<HTMLInputElement>('stretchIntervalMinutes').value = String(s.stretchIntervalMinutes);
   $<HTMLInputElement>('stretchIntervalMinutes').disabled = !s.stretchReminders;
   const quips = $<HTMLTextAreaElement>('quips');
@@ -752,6 +756,12 @@ for (const [id, key, min] of [
     if (Number.isFinite(v) && v >= min) set({ [key]: v } as Partial<Settings>);
   });
 }
+$<HTMLInputElement>('soundVolume').addEventListener('input', (e) => {
+  const v = Number((e.target as HTMLInputElement).value);
+  if (!Number.isFinite(v)) return;
+  $('soundVolumeOut').textContent = `${Math.round(v)}%`;
+  set({ soundVolume: v / 100 });
+});
 $('rescanBrains').addEventListener('click', () => {
   const b = $<HTMLButtonElement>('rescanBrains');
   b.disabled = true;

@@ -25,6 +25,8 @@ export class Sfx {
   private noiseBuf: AudioBuffer | null = null;
   /** semitone offset applied to every oscillator of the current shot (play({ detune })) */
   private detune = 0;
+  /** master volume multiplier (Settings ▸ Sounds ▸ Volume); 1 = the default loudness */
+  volume = 1;
 
   get ids(): SfxId[] {
     return [...SFX_IDS];
@@ -39,7 +41,7 @@ export class Sfx {
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const out = ctx.createGain();
-    out.gain.value = Math.max(0, Math.min(1, opts.gain ?? 0.5));
+    out.gain.value = Math.max(0, Math.min(1, (opts.gain ?? 0.5) * this.volume));
     out.connect(ctx.destination);
     this.detune = opts.detune ?? 0;
     const env: Env = { ctx, out, t: ctx.currentTime + 0.005 };

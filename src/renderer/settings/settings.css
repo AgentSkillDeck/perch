@@ -661,3 +661,16 @@ label.row {
     transition: none;
   }
 }
+
+/* Sounds ▸ Volume */
+input[type='range'] {
+  width: 160px;
+  accent-color: var(--accent, #ff9446);
+  vertical-align: middle;
+}
+#soundVolumeOut {
+  display: inline-block;
+  min-width: 3.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

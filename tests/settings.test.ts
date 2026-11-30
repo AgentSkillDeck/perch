@@ -35,7 +35,8 @@ describe('settings migration', () => {
     expect(s.version).toBe(SETTINGS_VERSION);
     expect(s.petColors).toEqual({ slime: 'blue' });
     expect(s.quality).toBe('high');
-    expect(s.sounds).toBe(false);
+    expect(s.sounds).toBe(true);
+    expect(s.soundVolume).toBe(0.6);
     expect(s.smartReplies).toBe(false);
     expect(s.micEnabled).toBe(false);
     expect(s.voiceMode).toBe('off');

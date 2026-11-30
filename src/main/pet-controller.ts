@@ -21,7 +21,7 @@ import type { Trigger, BodyMood, Sound } from '../shared/behaviour/vocab.js';
 import { prepareChat } from '../shared/brain-pipeline.js';
 import { crisisCopy } from '../shared/safety.js';
 import { mapActionForReducedMotion } from '../shared/brain-schema.js';
-import { isAction } from '../shared/behaviour/vocab.js';
+import { isAction, SOUNDS } from '../shared/behaviour/vocab.js';
 import { getSpecies, type SpeciesDef, type ReactionKey } from '../shared/species/index.js';
 import { DEFAULT_NEEDS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects, type Needs } from '../shared/behaviour/needs.js';
 import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
@@ -36,6 +36,10 @@ import { Notification } from 'electron';
 import type { PetMessage, WatchEvent } from '../shared/watch/types.js';
 import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
+import {
+  BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
+  clipFor, mutedHint, reactionSfxFor, sfxIdFor, treatClipFor,
+} from '../shared/sound-map.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
@@ -52,34 +56,8 @@ const HISTORY_MAX = 6;
 const HISTORY_MAX_KID = 4;
 const RECENT_LINES = 8;
 
-/** Vocabulary sound id → renderer SFX id. 'call' is the species voice. null = silent. */
-const SPECIES_CALL: Record<string, string> = {
-  cat: 'purr', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire', penguin: 'squeak', slime: 'boing', bunny: 'snuffle', hamster: 'squeak',
-};
-const SOUND_SFX: Record<Sound, string | null> = { call: null, chirp: 'chime', purr: 'purr', squeak: 'squeak', boop: 'pop', yawn: null, sigh: null, pop: 'pop' };
-/** Per-species override of the vocab sound → sfx map (the JSON uses the vocab placeholders; no new SOUNDS needed). */
-const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string>>> = {
-  bunny: { boop: 'thump', purr: 'brux' },
-  hamster: { chirp: 'wheel' },
-};
-/**
- * Recorded clips (resources/sounds/manifest.json, credits in CREDITS.md) that replace a synthesised sfx id when the
- * species has one; `<species>/<clip>`, a list = pick one at random. Anything not listed keeps the synth voice.
- */
-const CLIP_FOR: Record<string, Partial<Record<string, string[]>>> = {
-  cat: { purr: ['cat/purr'], chime: ['cat/chirp'] },
-  dog: { woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'] },
-  duck: { quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'] },
-  penguin: { squeak: ['penguin/squawk1', 'penguin/squawk2'], chime: ['penguin/chirp'] },
-  frog: { croak: ['frog/croak1', 'frog/croak2', 'frog/croak3', 'frog/ribbit'] },
-  dragon: { fire: ['dragon/squeak_roar1', 'dragon/squeak_roar2'], sneeze: ['dragon/sneeze_puff'] },
-  slime: { boing: ['slime/bloop'], pop: ['slime/squelch1', 'slime/squelch2'] },
-  bunny: { snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'], brux: ['bunny/tooth_purr'] },
-  hamster: { squeak: ['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3'], chime: ['hamster/chitter'], wheel: ['hamster/wheel'] },
-};
-/** Loops started by a behaviour and stopped when it ends: hamster wheel, dog pant after zoomies. */
-const BEHAVIOUR_LOOP: Record<string, Record<string, string>> = { hamster: { wheel: 'hamster/wheel' } };
-const DOG_PANT_MS = 4000;
+/** A petting loop never outlives a missed rubEnd. */
+const PETTING_LOOP_MAX_MS = 20_000;
 /** How long an agent must run before "still going" lines (the poller's own long-run threshold is 30 min). */
 const AGENT_LINE_COOLDOWN_MS = 10 * 60_000;
 
@@ -419,8 +397,12 @@ export class PetController {
       this.budget = spend(this.budget, 'sound', now);
       const delay = Math.max(0, pick.def.sound.at * pick.durationMs);
       const id = pick.def.id;
+      // a behaviour with its own clip (the duck's panic run) plays that instead of the generic call
+      const own = BEHAVIOUR_SFX[sp.id]?.[id];
       setTimeout(() => {
-        if (this.state.behaviour?.id === id) this.sfx(pick.def.sound!.id);
+        if (this.state.behaviour?.id !== id) return;
+        if (own) this.playSfxId(own);
+        else this.sfx(pick.def.sound!.id);
       }, delay);
     }
     if (pick.def.line && can(this.budget, 'bubble', this.gates(now), now)) {
@@ -635,7 +617,7 @@ export class PetController {
     if (sp?.id === 'hamster' && frac >= 0.5) this.onHamsterBehaviourDone(def.id);
     if (BEHAVIOUR_LOOP[sp?.id ?? '']?.[def.id]) this.stopLoop();
     // the dog pants for a few seconds after a zoomies run
-    if (sp?.id === 'dog' && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop('dog/pant', DOG_PANT_MS);
+    if (sp?.id === 'dog' && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop(DOG_PANT_CLIP, DOG_PANT_MS);
   }
 
   /** Hamster cheek/stash bookkeeping (design/species-additions §4.1, §4.3): cheekStuff +1, hoard unloads to the stash. */
@@ -765,6 +747,7 @@ export class PetController {
       case 'doubleTap': {
         const wasAsleep = this.state.mode === 'sleep';
         const quiet = this.quietHours(now);
+        this.maybeMutedHint(now);
         if (wasAsleep) {
           if (quiet) {
             // Quiet hours: one eye opens, then back to sleep after 3 s.
@@ -792,6 +775,7 @@ export class PetController {
         this.act({ type: 'squish', amount: 1 });
         this.routeInteraction({ kind: 'squishStart' }, now);
         this.currentReaction = { key: 'squish', until: now + 60_000 };
+        this.playSoundOf('squish', now);
         break;
       case 'squishEnd': {
         // value is held time in ms
@@ -809,7 +793,10 @@ export class PetController {
         break;
       case 'rub':
       case 'pet': {
-        if (this.rubActiveSince === null) this.rubActiveSince = now;
+        if (this.rubActiveSince === null) {
+          this.rubActiveSince = now;
+          this.startPettingSound(now);
+        }
         const out = this.routeInteraction({ kind: 'rub', intensity: g.value ?? 0.5, activeMs: now - this.rubActiveSince }, now);
         if (out.reaction === 'petLong') this.playReaction('petLong', now);
         else this.currentReaction = { key: 'petting', until: now + 1500 };
@@ -819,6 +806,7 @@ export class PetController {
       }
       case 'rubEnd':
         this.rubActiveSince = null;
+        if (this.activeLoop && this.activeLoop === PETTING_LOOP[this.species()]) this.stopLoop();
         this.routeInteraction({ kind: 'rubEnd' }, now);
         if (this.currentReaction?.key === 'petting') this.currentReaction = null;
         break;
@@ -837,11 +825,11 @@ export class PetController {
       const trick = pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
       this.playSoundOf('tap', now);
       if (trick) this.startTrick(trick.id);
-      else this.playReaction('tap', now);
+      else this.playReaction('tap', now, true); // the tap sound already played
     } else if (out.reaction === 'doubleTap') {
       const id = sp?.doubleTapTrick ?? 'confetti';
       this.playSoundOf('doubleTap', now);
-      if (!this.startTrick(id)) this.playReaction('doubleTap', now);
+      if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);
     } else if (out.reaction) {
       this.playReaction(out.reaction as ReactionKey, now);
       if (out.reaction === 'recover') this.overlays.sendTrick(this.state.displayId, { id: 'hearts', seed: Math.random() });
@@ -888,24 +876,48 @@ export class PetController {
   /** A direct interaction's sound: never spends the unprompted budget; muted in DND / quiet hours. */
   private playSoundOf(key: ReactionKey, now: number, holdMs = 0): void {
     const r = this.speciesDef()?.reactions[key];
-    if (!r?.sound || !this.soundsAllowed(now)) return;
-    const delay = Math.min(holdMs, 3000) * r.sound.at;
-    const id = r.sound.id;
-    if (delay > 30) setTimeout(() => this.sfx(id), delay);
-    else this.sfx(id);
+    const id = reactionSfxFor(this.species(), key, r?.sound?.id);
+    if (!id || !this.soundsAllowed(now)) return;
+    const delay = Math.min(holdMs, 3000) * (r?.sound?.at ?? 0);
+    if (delay > 30) setTimeout(() => this.playSfxId(id), delay);
+    else this.playSfxId(id);
   }
 
   private sfx(id: Sound): void {
-    const species = this.species();
-    const mapped = id === 'call' ? SPECIES_CALL[species] ?? null : SPECIES_SOUND_OVERRIDE[species]?.[id] ?? SOUND_SFX[id] ?? null;
+    const mapped = sfxIdFor(this.species(), id);
     if (mapped) this.playSfxId(mapped);
   }
 
   /** A raw sfx id (sneeze, thump, …): the species' recorded clip when there is one, else the synthesised voice. */
   private playSfxId(id: string): void {
-    const clips = CLIP_FOR[this.species()]?.[id];
-    const clip = clips && clips.length ? clips[Math.floor(Math.random() * clips.length)] : null;
+    const clip = clipFor(this.species(), id);
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
+  }
+
+  /** The species' "offended" sound (hiss, whine, growl, thump) for a refused treat or a camera stare. */
+  private playOffended(now: number): void {
+    const id = OFFENDED_SFX[this.species()];
+    if (id && this.soundsAllowed(now)) this.playSfxId(id);
+  }
+
+  /** Petting: the cat purrs and the bunny tooth-purrs for as long as the hand strokes; others play their petting sound once. */
+  private startPettingSound(now: number): void {
+    const loop = PETTING_LOOP[this.species()];
+    if (loop) this.startLoop(loop, PETTING_LOOP_MAX_MS);
+    else this.playSoundOf('petting', now);
+  }
+
+  /**
+   * The first tap while sounds are on but muted by quiet hours or Quiet mode: say so once, ever, so the silence
+   * never looks broken. Shy mode hides the pet, so there is no tap to explain.
+   */
+  private maybeMutedHint(now: number): void {
+    const s = this.store.get();
+    if (!s.sounds || s.soundHintShown || this.shy) return;
+    const text = mutedHint({ quietHours: s.quietHours, dndUntil: s.dndUntil }, now);
+    if (!text) return;
+    this.store.update({ soundHintShown: true });
+    this.say({ text });
   }
 
   /** Start a looping clip (wheel, pant); stops any previous one. */
@@ -1005,13 +1017,14 @@ export class PetController {
     if (out.reaction === 'treatDislike') {
       const anim = out.refuse === 'bury' ? 'bury' : out.refuse === 'push' ? 'refusePush' : 'offended';
       this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs: 2200 });
+      if (anim === 'offended') this.playOffended(now);
       this.sayLine(out.line.trigger, out.line.level);
       return;
     }
     // eat: chomp (or absorb / tongue), a treat sound, then the line and any follow-up
     const eatAnim = out.eatAnim === 'refuse' ? 'chomp' : out.eatAnim;
     this.act({ type: 'react', id: `anim:${eatAnim}`, anim: eatAnim, holdMs: 1400 });
-    if (this.soundsAllowed(now)) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', species === 'cat' ? 'clip:treats/slurp' : `clip:treats/crunch${Math.random() < 0.5 ? 1 : 2}`);
+    if (this.soundsAllowed(now)) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `clip:${treatClipFor(species)}`);
     if (out.tint) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:tint', out.tint);
     if (species === 'hamster' && out.reaction !== 'foodComa') this.setCheeks(this.cheekFill + 1);
     if (out.reaction === 'foodComa') {
@@ -1058,6 +1071,7 @@ export class PetController {
     const species = this.species();
     const anim = species === 'cat' ? 'offended' : species === 'dog' ? 'listen' : 'stare';
     if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs: 2000 });
+    if (anim === 'offended') this.playOffended(now);
     this.currentReaction = { key: device === 'mic' ? 'listen' : 'gentle', until: now + 2000 };
   }
 
@@ -1346,7 +1360,7 @@ export class PetController {
     const rm = this.reducedMotion();
     if (action && isAction(action)) action = mapActionForReducedMotion(action, rm);
     this.say({ text, action, sound: sound ?? undefined, emoji: emoji && emoji.length ? emoji : undefined });
-    if (sound && (sound as Sound) in SOUND_SFX && this.soundsAllowed(Date.now())) this.sfx(sound as Sound);
+    if (sound && (SOUNDS as readonly string[]).includes(sound) && this.soundsAllowed(Date.now())) this.sfx(sound as Sound);
     if (!action || action === 'none') return;
     if (action === 'sleep') this.nap();
     else if (action === 'wake') this.wake();

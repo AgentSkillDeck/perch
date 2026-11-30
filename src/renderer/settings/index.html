@@ -262,8 +262,12 @@
             <div class="text"><span class="label">Sounds</span><span class="help">Meows, barks, squeaks and a few effects. Off mutes everything but the voice.</span></div>
             <input type="checkbox" class="switch" role="switch" id="sounds" />
           </label>
+          <label class="row" data-k="volume loud quiet level slider">
+            <div class="text"><span class="label">Volume</span><span class="help">How loud the pet's sounds are. It never changes your system volume.</span></div>
+            <span class="with-unit"><input type="range" id="soundVolume" min="0" max="100" step="5" aria-label="Volume" /> <output id="soundVolumeOut" for="soundVolume"></output></span>
+          </label>
         </div>
-        <p class="hint">Recorded clips are short and quiet; synthesised blips fill in for anything without a clip. Quiet hours and Quiet mode silence them too.</p>
+        <p class="hint">Recorded clips are short and gentle; synthesised blips fill in for anything without a clip. Sounds stay muted during quiet hours, Quiet mode and while the pet is shy in a meeting.</p>
       </section>
 
       <!-- ============ Behaviour & Quiet hours ============ -->

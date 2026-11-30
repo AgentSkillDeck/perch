@@ -21,6 +21,8 @@ export class ClipPlayer {
   private gen = new Map<string, number>();
   /** called when a listed clip cannot be fetched or decoded (review L20) */
   onMissing: ((key: string) => void) | null = null;
+  /** master volume multiplier (Settings ▸ Sounds ▸ Volume); 1 = the default loudness */
+  volume = 1;
 
   constructor(private readonly ctx: () => AudioContext) {}
 
@@ -103,11 +105,12 @@ export class ClipPlayer {
       src.loop = loop;
       if (opts.detune) src.detune.value = opts.detune * 100;
       const gain = ctx.createGain();
-      const g = Math.max(0, Math.min(1, opts.gain ?? 0.6));
+      const g = Math.max(0.0002, Math.min(1, (opts.gain ?? 0.6) * this.volume));
       gain.gain.setValueAtTime(0.0001, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(g, ctx.currentTime + 0.02);
       src.connect(gain).connect(ctx.destination);
       src.start();
+      console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)}`);
       if (loop) this.loops.set(key, { src, gain });
       else src.onended = () => gain.disconnect();
     });

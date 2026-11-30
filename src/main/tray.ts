@@ -1,6 +1,6 @@
 import { app, dialog, Menu, nativeImage, nativeTheme, shell, Tray, type MenuItemConstructorOptions } from 'electron';
 import path from 'node:path';
-import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, type Settings } from '../shared/settings.js';
+import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, VOLUME_STEPS, type Settings } from '../shared/settings.js';
 import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
 import { foodsFor } from '../shared/food.js';
 import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS } from '../shared/watch/settings.js';
@@ -128,7 +128,20 @@ export class PerchTray {
       ...RELIEF_TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => this.deps.pet.startTrick(t.id) })),
       { type: 'separator' },
       { label: `Stretch reminders (every ${s.stretchIntervalMinutes} min)`, type: 'checkbox', checked: s.stretchReminders, click: (i) => set({ stretchReminders: i.checked }) },
-      { label: 'Sounds', type: 'checkbox', checked: s.sounds, click: (i) => set({ sounds: i.checked }) },
+    ];
+    // Sounds ▸ On / Volume. The nearest step is ticked when the slider sits between two.
+    const nearest = VOLUME_STEPS.reduce((a, b) => (Math.abs(b - s.soundVolume) < Math.abs(a - s.soundVolume) ? b : a));
+    const soundItems: MenuItemConstructorOptions[] = [
+      { label: 'Sounds on', type: 'checkbox', checked: s.sounds, click: (i) => set({ sounds: i.checked }) },
+      {
+        label: 'Volume',
+        submenu: VOLUME_STEPS.map<MenuItemConstructorOptions>((v) => ({
+          label: `${Math.round(v * 100)}%`,
+          type: 'radio',
+          checked: v === nearest,
+          click: () => set({ soundVolume: v }),
+        })),
+      },
     ];
 
     const statuses = this.deps.brainStatuses();
@@ -293,6 +306,7 @@ export class PerchTray {
       { label: 'Tap does', submenu: withLink(tapItems, 'tricks') },
       { label: 'Tricks', submenu: withLink(trickItems, 'tricks') },
       { label: 'Stress relief', submenu: withLink(reliefItems, 'relief') },
+      { label: 'Sounds', submenu: withLink(soundItems, 'sounds') },
       { label: 'Size', submenu: withLink(sizeItems, 'behaviour') },
       { label: 'Speed', submenu: withLink(speedItems, 'behaviour') },
       { label: 'Quality', submenu: withLink(qualityItems, 'behaviour') },

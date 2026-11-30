@@ -55,6 +55,8 @@ export class SettingsStore {
   }
 
   update(partial: Partial<Settings>): Settings {
+    // switching Sounds on or off is an explicit choice: record it so no later default change overrides it
+    if (partial.sounds !== undefined && partial.sounds !== this.settings.sounds) partial = { ...partial, soundsTouched: true };
     const next = sanitizeSettings({ ...this.settings, ...partial }, this.settings);
     const changed = (Object.keys(next) as (keyof Settings)[]).filter(
       (k) => JSON.stringify(next[k]) !== JSON.stringify(this.settings[k]),
