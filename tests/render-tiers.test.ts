@@ -1,6 +1,6 @@
 /** perf/REPORT.md fixes 3 and 6: lower idle and sleep frame rates, no wake-ups for twitches that cannot fire. */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MICROS, defaultMicroState } from '../src/shared/behaviour/micro.js';
+import { DEFAULT_MICROS, defaultMicroState, type MicroDef } from '../src/shared/behaviour/micro.js';
 import { nextDelay, targetFps, type TierInput } from '../src/renderer/overlay/render-tiers.js';
 import { QUIET_TICK_MS, tickInterval } from '../src/main/pet-controller.js';
 
@@ -35,7 +35,7 @@ describe('render loop wake-ups', () => {
   it('asleep: the delay is >= 300 ms unless a sleepOk micro is due', () => {
     const m = { ...defaultMicroState(), next: { blink: now + 50, glance: now + 80 } }; // neither is sleepOk
     expect(nextDelay(2, now, m, DEFAULT_MICROS, { asleep: true, reducedMotion: false, busyBody: false })).toBeGreaterThanOrEqual(300);
-    const defs = [...DEFAULT_MICROS, { id: 'earFlick', meanMs: 8000, sleepOk: true, recipe: '' }];
+    const defs: MicroDef[] = [...DEFAULT_MICROS, { id: 'earFlick', meanMs: 8000, sleepOk: true, recipe: '' }];
     expect(nextDelay(2, now, { ...m, next: { ...m.next, earFlick: now + 100 } }, defs, { asleep: true, reducedMotion: false, busyBody: false })).toBe(100);
   });
   it('awake: wakes in time for the next due micro, but not before the stagger gap', () => {
