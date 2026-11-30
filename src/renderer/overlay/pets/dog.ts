@@ -284,7 +284,7 @@ export function createDog(): PetRig {
       const legPhase = i === 0 || i === 3 ? 0 : Math.PI;
       let rx = 0;
       let rz = 0;
-      if (moving) rx = Math.sin(time * legFreq + legPhase) * legAmp;
+      if (moving) rx = Math.sin(p.gait + legPhase) * legAmp;
       if (anim === 'sniff') rx = Math.sin(time * legFreq * 0.7 + legPhase) * legAmp * 0.7;
       if (anim === 'drag') rx = Math.sin(time * 3 + i) * 0.25 + (i < 2 ? 0.5 : -0.3);
       if (anim === 'fall') {
@@ -377,7 +377,7 @@ export function createDog(): PetRig {
       const s = i === 0 ? -1 : 1;
       let rz = -s * (0.4 - 0.2 * perk + 0.5 * droop - 0.25 * earsBack);
       let rx = -0.1 * perk + 0.9 * flop * -1 + 0.3 * droop + 0.55 * earsBack;
-      if (moving && !flop) rx += Math.sin(time * legFreq + i) * 0.12;
+      if (moving && !flop) rx += Math.sin(p.gait + i) * 0.12;
       if (anim === 'happy' || anim === 'dance') rz += Math.sin(time * 9 + i * Math.PI) * 0.12;
       if (scratching && i === 1) rz += Math.sin(groomC * TAU * 9) * 0.15;
       ears[i].rotation.z = approach(ears[i].rotation.z, rz, 10, dt);
@@ -459,7 +459,7 @@ export function createDog(): PetRig {
 
     // whole-body motion
     let targetY = 0;
-    if (moving) targetY = Math.abs(Math.sin(time * legFreq)) * (anim === 'run' ? 0.07 : 0.03);
+    if (moving) targetY = Math.abs(Math.sin(p.gait)) * (anim === 'run' ? 0.07 : 0.03);
     if (anim === 'sniff') targetY = Math.abs(Math.sin(time * legFreq * 0.7)) * 0.02;
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.16;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
@@ -469,8 +469,8 @@ export function createDog(): PetRig {
     root.position.y = bob;
 
     // facing
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
+    let yawTarget = p.facing === 1 ? 1.05 : -1.05;
+    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'offended') yawTarget += Math.PI; // back to the camera
     if (anim === 'shrug' && p.glance) yawTarget += p.glance.x * 0.5 * bowK; // bow toward the cursor
     if (anim === 'spin') yawTarget = yaw + dt * 11;

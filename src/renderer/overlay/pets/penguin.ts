@@ -227,8 +227,8 @@ export function createPenguin(): PetRig {
       let rz = 0;
       let ly = 0.07;
       if (walking) {
-        rx = Math.sin(time * stepFreq + ph) * 0.35;
-        ly = 0.07 + Math.max(0, Math.cos(time * stepFreq + ph)) * 0.035;
+        rx = Math.sin(p.gait + ph) * 0.35;
+        ly = 0.07 + Math.max(0, Math.cos(p.gait + ph)) * 0.035;
       }
       if (anim === 'drag') rx = 0.45 + Math.sin(time * 3 + i * 2) * 0.2;
       if (anim === 'fall') {
@@ -261,7 +261,7 @@ export function createPenguin(): PetRig {
       let rx = 0;
       if (walking) {
         rz = s * 0.35;
-        rx = Math.sin(time * stepFreq + (i === 0 ? 0 : Math.PI)) * 0.2;
+        rx = Math.sin(p.gait + (i === 0 ? 0 : Math.PI)) * 0.2;
       }
       if (happy) rz = s * (0.6 + Math.abs(Math.sin(time * 12)) * 0.9);
       if (anim === 'dance') rz = s * (0.7 + Math.sin(time * 8 + i * Math.PI) * 0.6);
@@ -346,7 +346,7 @@ export function createPenguin(): PetRig {
       headYaw += p.glance.x * 0.5 * kGlance;
       headPitch += -p.glance.y * 0.3 * kGlance;
     }
-    if (walking) headRoll = Math.sin(time * stepFreq * 0.5) * 0.06;
+    if (walking) headRoll = Math.sin(p.gait * 0.5) * 0.06;
     if (anim === 'think') {
       headRoll = 0.28;
       headPitch = -0.35;
@@ -444,7 +444,7 @@ export function createPenguin(): PetRig {
     // whole-body motion
     let targetY = 0;
     let airStretch = 0;
-    if (walking) targetY = Math.abs(Math.sin(time * stepFreq)) * 0.02;
+    if (walking) targetY = Math.abs(Math.sin(p.gait)) * 0.02;
     if (sliding || bellySlide) targetY = Math.abs(Math.sin(time * 5)) * 0.03;
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.17;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
@@ -461,8 +461,8 @@ export function createPenguin(): PetRig {
 
     // facing / spin
     const moving = walking || sliding || bellySlide;
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
+    let yawTarget = p.facing === 1 ? 1.05 : -1.05;
+    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
     if (anim === 'shrug') yawTarget = lerp(yawTarget, 0, glanceAtUser(t, 1.0, 0.6)); // bows to the user
@@ -474,7 +474,7 @@ export function createPenguin(): PetRig {
     let rollT = 0;
     let pitchT = 0;
     let hfRoll = 0; // high-frequency roll, applied without smoothing
-    if (walking) rollT = Math.sin(time * stepFreq) * 0.13;
+    if (walking) rollT = Math.sin(p.gait) * 0.13;
     if (sliding || bellySlide) rollT = Math.sin(time * 5) * 0.04;
     if (anim === 'dance') rollT = Math.sin(time * 8) * 0.2;
     if (anim === 'dizzy') rollT = Math.sin(time * 5) * 0.14;

@@ -143,7 +143,9 @@ export class Pet3D {
       antialias: quality === 'high',
       premultipliedAlpha: true,
       powerPreference: 'low-power',
-      preserveDrawingBuffer: true,
+      // No preserveDrawingBuffer: it forces a buffer copy every frame on macOS. The hit test
+      // re-renders right before readPixels instead (same task, so the buffer is still intact).
+      preserveDrawingBuffer: false,
     });
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.setClearAlpha(0);
@@ -398,6 +400,7 @@ export class Pet3D {
     if (px < 0 || py < 0 || px >= this.width * dpr || py >= this.height * dpr) return false;
     const buf = new Uint8Array(4 * 9);
     try {
+      this.renderer.render(this.scene, this.camera);
       gl.readPixels(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3, gl.RGBA, gl.UNSIGNED_BYTE, buf);
     } catch {
       return true;

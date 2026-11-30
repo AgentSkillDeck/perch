@@ -1,0 +1,375 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/bunny.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Lines with an explicit \"emoji\" keep it (about 40%, from the species allowlist plus SHARED_EMOJI); see design/species-additions/bunny-hamster.md §6 for the one-line generator change that honours it.",
+  "species": "bunny",
+  "version": 1,
+  "lines": [
+    {
+      "id": "bunny-01",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You startled me. I thumped once, officially. It is on the record now.",
+      "level": null
+    },
+    {
+      "id": "bunny-02",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A tap. My ears went up so fast they're still catching up.",
+      "level": null
+    },
+    {
+      "id": "bunny-03",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I was periscoping. I saw everything. Mostly a folder.",
+      "level": null
+    },
+    {
+      "id": "bunny-04",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "My nose has filed your tap under: probably friendly.",
+      "level": null,
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-05",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Tap {tap_count}. I'll forgive each one separately. It takes a while.",
+      "level": null
+    },
+    {
+      "id": "bunny-06",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Oh. It's you. My ears relaxed before I did.",
+      "level": null,
+      "emoji": [
+        "🌸"
+      ]
+    },
+    {
+      "id": "bunny-07",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I did half a binky. The other half is saved for later.",
+      "level": null
+    },
+    {
+      "id": "bunny-08",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "backflip",
+      "say": "Two taps! Joy came out sideways. That's how binkies work.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "bunny-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I jumped and twisted in the air. Nobody asked. I simply had to.",
+      "level": null
+    },
+    {
+      "id": "bunny-10",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Gently. I'm a bunny, not a cushion. Though I see the confusion.",
+      "level": null
+    },
+    {
+      "id": "bunny-11",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Squished into a loaf. Loaves are my best shape anyway.",
+      "level": null
+    },
+    {
+      "id": "bunny-12",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My ears went flat. They do that when I'm a pancake.",
+      "level": null
+    },
+    {
+      "id": "bunny-13",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Fine. One more squeeze. Then I'm flopping, dramatically, nearby.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "bunny-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "That clicking is my teeth. It means keep going. Bunny purring is complicated.",
+      "level": null
+    },
+    {
+      "id": "bunny-15",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "Between the ears. Yes. I've stopped having opinions.",
+      "level": null
+    },
+    {
+      "id": "bunny-16",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm flopping. I'm not unwell. This is what happiness looks like sideways.",
+      "level": null,
+      "emoji": [
+        "🌸"
+      ]
+    },
+    {
+      "id": "bunny-17",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My nose stopped twitching. That only happens for very good pets.",
+      "level": null
+    },
+    {
+      "id": "bunny-18",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Thump. That was my foot. It means I noticed.",
+      "level": 1
+    },
+    {
+      "id": "bunny-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Thump, thump. That's two. The whole meadow has been warned.",
+      "level": 2,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-20",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've turned around. You may look at my tail and think about it.",
+      "level": 3
+    },
+    {
+      "id": "bunny-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's spinning. My ears are on different sides of the room.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "bunny-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I've forgiven you. I nudged your hand to make it official.",
+      "level": 5,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "bunny-23",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I flew. Bunnies aren't meant to fly. I've thumped about it twice.",
+      "level": null
+    },
+    {
+      "id": "bunny-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I landed. Then I groomed my face so it looked planned.",
+      "level": null
+    },
+    {
+      "id": "bunny-25",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "That was the biggest binky of my life. I didn't even do it.",
+      "level": null
+    },
+    {
+      "id": "bunny-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I tossed it. Rabbits toss things. It's how we say no thank you.",
+      "level": null
+    },
+    {
+      "id": "bunny-27",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "I rubbed my chin on the ball. It's mine now. You can visit it.",
+      "level": null,
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-28",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "sit",
+      "say": "I sniffed it. It isn't a carrot. I've lost interest forever. Or a minute.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "bunny-29",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "I am asleep. My eyes are open. Bunnies can do both.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "bunny-30",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've chin-marked this window. And the taskbar. It's all my territory now.",
+      "level": null,
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-31",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "There's something under the taskbar. I've been digging. It's still under there.",
+      "level": null
+    },
+    {
+      "id": "bunny-32",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "The {time_of_day} loaf is going well. Paws in. Thoughts out.",
+      "level": null
+    },
+    {
+      "id": "bunny-33",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "I heard a noise. It was me. I thumped at myself anyway.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-34",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good morning! I binkied when you arrived. You missed it. Arrive again?",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "bunny-35",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Morning. I guarded the screen all night with one ear up.",
+      "level": null
+    },
+    {
+      "id": "bunny-36",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "You're here. I'd feared the worst. The worst was a late breakfast.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "bunny-37",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I did a lap. It was a celebration lap.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "bunny-38",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "You were gone. I sat by the edge and sighed at it. Very sweetly.",
+      "level": null
+    },
+    {
+      "id": "bunny-39",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "My ears caught most of that. My nose caught the rest. Neither understood.",
+      "level": null
+    },
+    {
+      "id": "bunny-40",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Hm. I'll think about it in a loaf. Back in a bit.",
+      "level": null
+    }
+  ]
+}

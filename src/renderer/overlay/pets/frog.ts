@@ -1,3 +1,4 @@
+import { gaitCycle } from '../../../shared/gait.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import {
@@ -245,7 +246,7 @@ export function createFrog(): PetRig {
     let stretch = 0;
     let ext = 0;
     if (moving) {
-      const ph = (time * hopFreq) % 1;
+      const ph = gaitCycle(p.gait);
       if (ph < 0.3) {
         // crouch
         const k = ph / 0.3;
@@ -455,8 +456,8 @@ export function createFrog(): PetRig {
     if (anim === 'tongue' && tl >= 0.35 && tl < 0.6) mouthLine.scale.y = 1.0;
 
     // facing
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
+    let yawTarget = p.facing === 1 ? 1.05 : -1.05;
+    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 6;
     if (hopping) yawTarget = lerp(yawTarget, 0, glanceAtUser(hl, 0.9, 0.4)); // a look at the user after each landing

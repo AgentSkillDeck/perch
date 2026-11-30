@@ -1,3 +1,4 @@
+import { advanceGait, strideFor } from '../../shared/gait.js';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../../shared/ipc.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
@@ -144,6 +145,17 @@ function applyPet(snap: PetSnapshot): void {
   petWrap.hidden = !petVisible;
 
   const jump = snap.mode === 'drag' || prev === null || Math.abs((prev?.x ?? 0) - snap.x) > 200 || Math.abs((prev?.y ?? 0) - snap.y) > 200;
+  // Gait phase advances with distance travelled (no foot sliding); teleports and drags don't count.
+  const nowMs = performance.now();
+  if (prev && !jump && (snap.mode === 'walk' || snap.mode === 'run' || snap.mode === 'trick')) {
+    const dx = snap.x - prev.x;
+    gait = advanceGait(gait, dx, strideFor(species(), snap.height));
+    const dtS = Math.max(0.016, (nowMs - lastSnapAt) / 1000);
+    petSpeed = Math.abs(dx) / dtS;
+  } else {
+    petSpeed = 0;
+  }
+  lastSnapAt = nowMs;
   petWrap.classList.toggle('no-transition', jump);
   petWrap.style.transform = `translate3d(${petRect.x.toFixed(2)}px, ${petRect.y.toFixed(2)}px, 0)`;
 
@@ -255,10 +267,15 @@ function targetFps(now: number): number {
     Math.abs(tumble % 360) > 1 ||
     chatOpen ||
     listening ||
-    thinking ||
-    now < microBusyUntil ||
-    !(pet3d?.settled ?? true);
-  if (busy) return low ? 24 : 30;
+    thinking;
+  // a micro twitch or a settling spring on a resting body: a middle tier is enough (blink ≈ 120 ms)
+  if (!busy && (now < microBusyUntil || !(pet3d?.settled ?? true))) return 15;
+  if (busy) {
+    // a stationary ambient anim (groom, knead, stare, stretch…) reads fine at 20 fps; travel, tricks and input get the full rate
+    const stationaryAnim = restingBody && !squishHeld && squish <= 0.005 && !rub.active && petLevel <= 0.01 && !effects.isAlive && !chatOpen && !listening && !thinking && Math.abs(tumbleV) <= 0.1;
+    if (stationaryAnim) return 20;
+    return low ? 24 : 30;
+  }
   return m === 'sleep' ? 3 : 6;
 }
 
@@ -292,7 +309,10 @@ function tick3d(): void {
 }
 
 const glanceOut = { x: 0, y: 0 };
-const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired };
+const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0 };
+let gait = 0;
+let petSpeed = 0;
+let lastSnapAt = 0;
 
 function frame3d(dt: number, now: number): void {
   if (!pet3d || !pet) return;
@@ -358,7 +378,7 @@ function frame3d(dt: number, now: number): void {
   micro = due.state;
   microFired.length = 0;
   for (const id of due.fire) microFired.push(id);
-  if (microFired.length) microBusyUntil = now + 600;
+  if (microFired.length) microBusyUntil = now + 350;
 
   poseOut.anim = listening ? 'listen' : thinking ? 'think' : pet.anim;
   poseOut.facing = pet.facing;
@@ -369,6 +389,8 @@ function frame3d(dt: number, now: number): void {
   poseOut.breath = breath;
   poseOut.dizzy = pet.anim === 'dizzy' ? 1 : 0;
   poseOut.tempo = (pet as PetSnapshot & { tempo?: number }).tempo ?? 1;
+  poseOut.gait = gait;
+  poseOut.speed = petSpeed;
   pet3d.setPose(poseOut);
   if (Math.abs(tumble) > 0.5 && !activeTransform) pet3d.setTransform({ rotate: tumble });
   else if (!activeTransform) pet3d.setTransform(null);

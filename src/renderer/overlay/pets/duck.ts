@@ -181,7 +181,7 @@ export function createDuck(): PetRig {
     spring.step(dt);
     const moving = anim === 'walk' || anim === 'run';
     const stepFreq = anim === 'run' ? 12 : 7;
-    const step = Math.sin(time * stepFreq);
+    const step = Math.sin(p.gait);
     const happy = anim === 'happy' || p.pet > 0.3;
     const panic = anim === 'fall' || anim === 'drag';
     const side = p.facing === 1 ? 1 : -1;
@@ -269,8 +269,8 @@ export function createDuck(): PetRig {
       let ly = 0.18;
       let rate = 18;
       if (moving) {
-        rx = Math.sin(time * stepFreq + ph) * (anim === 'run' ? 0.9 : 0.6);
-        ly = 0.18 + Math.max(0, Math.cos(time * stepFreq + ph)) * 0.05;
+        rx = Math.sin(p.gait + ph) * (anim === 'run' ? 0.9 : 0.6);
+        ly = 0.18 + Math.max(0, Math.cos(p.gait + ph)) * 0.05;
       }
       if (anim === 'drag') rx = 0.35 + Math.sin(time * 3 + i * 2) * 0.2;
       if (anim === 'fall') {
@@ -373,8 +373,8 @@ export function createDuck(): PetRig {
     }
     if (moving) {
       // pigeon-ish forward/back head bob; head stays level against the waddle roll
-      headZ = Math.sin(time * stepFreq * 2) * (anim === 'run' ? 0.05 : 0.035);
-      headPitch += Math.sin(time * stepFreq * 2 + 1) * 0.08;
+      headZ = Math.sin(p.gait * 2) * (anim === 'run' ? 0.05 : 0.035);
+      headPitch += Math.sin(p.gait * 2 + 1) * 0.08;
       headRoll -= roll;
     }
     if (anim === 'think') {
@@ -493,7 +493,7 @@ export function createDuck(): PetRig {
 
     // whole-body motion
     let targetY = 0;
-    if (moving) targetY = Math.abs(Math.sin(time * stepFreq)) * (anim === 'run' ? 0.06 : 0.025);
+    if (moving) targetY = Math.abs(Math.sin(p.gait)) * (anim === 'run' ? 0.06 : 0.025);
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.16;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     if (p.pet > 0.3) targetY = Math.abs(Math.sin(time * 7)) * 0.03;
@@ -502,8 +502,8 @@ export function createDuck(): PetRig {
     root.position.y = bob;
 
     // facing / spin
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
+    let yawTarget = p.facing === 1 ? 1.05 : -1.05;
+    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
     if (offBack) yawTarget += Math.PI * side; // turns its back

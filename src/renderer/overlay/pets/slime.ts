@@ -161,7 +161,8 @@ export function createSlime(): PetRig {
     let y = 0;
     if (moving || anim === 'happy' || anim === 'dance') {
       const f = anim === 'happy' ? 6 : anim === 'dance' ? 5 : hopFreq;
-      const ph = (time * f) % (Math.PI * 2);
+      // moving: one bounce per stride (distance-driven, so no sliding); happy/dance stay time-based
+      const ph = moving ? p.gait % (Math.PI * 2) : (time * f) % (Math.PI * 2);
       const s = Math.sin(ph);
       const airborne = Math.max(0, s);
       y = airborne * (anim === 'run' ? 0.3 : anim === 'happy' ? 0.35 : 0.2);

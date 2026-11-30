@@ -211,7 +211,7 @@ export function createCat(): PetRig {
       const phase = i === 0 || i === 3 ? 0 : Math.PI;
       let rx = 0;
       let rz = 0;
-      if (moving) rx = Math.sin(time * legFreq + phase) * legAmp;
+      if (moving) rx = Math.sin(p.gait + phase) * legAmp;
       if (anim === 'drag') rx = Math.sin(time * 3 + i) * 0.25 + 0.3;
       if (anim === 'fall') {
         rx = i < 2 ? -0.9 : 0.9;
@@ -371,7 +371,7 @@ export function createCat(): PetRig {
     // whole-body motion
     let targetY = 0;
     let squashK = 0; // positive = stretched tall, negative = squashed
-    if (moving) targetY = Math.abs(Math.sin(time * legFreq)) * (anim === 'run' ? 0.06 : 0.03);
+    if (moving) targetY = Math.abs(Math.sin(p.gait)) * (anim === 'run' ? 0.06 : 0.03);
     if (anim === 'happy') targetY = Math.abs(Math.sin(t * 9)) * 0.18;
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     // hop (pounce): crouch 0.15 s, leap with stretch, land with squash
@@ -390,8 +390,8 @@ export function createCat(): PetRig {
     root.position.y = bob;
 
     // facing: 3/4 view toward the walking direction; dragging hangs; tailchase spins; offended turns its back
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.45;
+    let yawTarget = p.facing === 1 ? 1.05 : -1.05;
+    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (stare) yawTarget = 0;
     if (backTurn > 0) yawTarget = lerp(yawTarget, Math.PI * (p.facing === 1 ? 1 : -1), backTurn);
     if (anim === 'spin') yawTarget = yaw + dt * 11;

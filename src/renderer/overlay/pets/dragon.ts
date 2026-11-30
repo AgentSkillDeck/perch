@@ -1,3 +1,4 @@
+import { gaitCycle } from '../../../shared/gait.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
@@ -321,7 +322,7 @@ export function createDragon(): PetRig {
     let targetY = 0;
     let stretch = 0;
     if (moving) {
-      const ph = (time * hopFreq) % 1; // 0..1 per hop
+      const ph = gaitCycle(p.gait); // 0..1 per hop
       const air = Math.sin(ph * Math.PI);
       targetY = air * (anim === 'run' ? 0.22 : 0.14);
       // squash just before take-off and on landing, stretch at apex
@@ -609,8 +610,8 @@ export function createDragon(): PetRig {
     }
 
     // facing
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.4;
+    let yawTarget = p.facing === 1 ? 1.05 : -1.05;
+    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
     if (offBack) yawTarget += Math.PI * side; // turns its back

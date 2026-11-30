@@ -1,0 +1,34 @@
+/**
+ * Distance-driven gait phase (no foot sliding). The renderer advances the
+ * phase by the distance the pet actually travelled divided by its stride, so a
+ * stopped pet never cycles its legs and a fast pet steps faster. Pure.
+ */
+export const TAU = Math.PI * 2;
+
+/** Stride length (px per full gait cycle) as a fraction of the pet's on-screen height, per rig. */
+export const STRIDE_FRACTION: Record<string, number> = {
+  cat: 0.85,
+  dog: 0.8,
+  duck: 0.55, // short waddle
+  penguin: 0.45,
+  frog: 1.3, // one hop per cycle
+  dragon: 1.1,
+  slime: 1.0,
+};
+
+export function strideFor(rigId: string, heightPx: number): number {
+  const frac = STRIDE_FRACTION[rigId] ?? 0.8;
+  return Math.max(8, heightPx * frac);
+}
+
+/** gait + 2π·|dx|/stride. Non-finite or zero dx leaves the phase alone. */
+export function advanceGait(gait: number, dxPx: number, stridePx: number): number {
+  if (!Number.isFinite(dxPx) || !Number.isFinite(stridePx) || stridePx <= 0) return gait;
+  return gait + (TAU * Math.abs(dxPx)) / stridePx;
+}
+
+/** 0..1 within the current cycle. */
+export function gaitCycle(gait: number): number {
+  const c = (gait / TAU) % 1;
+  return c < 0 ? c + 1 : c;
+}

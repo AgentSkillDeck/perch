@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { ANIMS } from '../../shared/behaviour/vocab.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros } from '../../shared/behaviour/micro.js';
 import { getSpecies } from '../../shared/species/index.js';
+let previewGait = 0;
 import { RIGS, getRig, idlePose, type PetPose, type PetRig } from '../overlay/pets/index.js';
 
 const q = new URLSearchParams(location.search);
@@ -113,7 +114,8 @@ function frame(now: number) {
       r.micro = res.state;
       fire = res.fire;
     }
-    r.rig.update({ ...base, micro: fire }, dt);
+    previewGait += dt * (base.anim === 'run' ? 11 : 6.5);
+    r.rig.update({ ...base, micro: fire, gait: previewGait }, dt);
     r.rig.root.position.x = r.x; // rigs only own y/rotation
   }
   renderer.render(scene, camera);

@@ -168,6 +168,14 @@ export class PetController {
   start(): void {
     this.lastTick = Date.now();
     this.schedule(FAST_TICK_MS);
+    if (process.env.PERCH_DEBUG_WALK === '1') {
+      // Dev aid: force a long wander every 6 s so gait rendering can be screenshotted.
+      setInterval(() => {
+        if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
+        const def = { ...IDLE_BEHAVIOUR, id: 'debugWalk', body: 'patrol' as const, anim: 'walk' as const, durationMs: [6000, 6000] as [number, number] };
+        this.act({ type: 'behave', pick: { def, variant: 0, durationMs: 6000, score: 1 } });
+      }, 6000);
+    }
     if (this.demo) {
       this.demoTimer = setInterval(() => this.demoStep(), DEMO_INTERVAL_MS);
       setTimeout(() => this.demoStep(), 900);
@@ -306,6 +314,7 @@ export class PetController {
     if (!s.walkAround) return false;
     if (this.dnd(now) || this.reducedMotion()) return false;
     // Cursor politeness: no travel when the user is working with the cursor right by the pet.
+    if (process.env.PERCH_DEBUG_WALK === '1') return true;
     if (this.activity.activity === 'active' && this.cursor && Math.abs(this.cursor.x - this.state.x) < CURSOR_POLITE_PX) return false;
     return true;
   }

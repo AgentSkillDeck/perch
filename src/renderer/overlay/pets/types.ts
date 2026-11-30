@@ -15,6 +15,8 @@ export interface PetPose {
   time: number;
   /** horizontal speed, px/s (abs) */
   speed: number;
+  /** locomotion phase in radians, advanced by distance travelled ÷ stride (src/shared/gait.ts); never by time */
+  gait: number;
   /** where the cursor is relative to the pet, -1..1 (x right, y up); null = unknown */
   glance: { x: number; y: number } | null;
   /** 0..1 how hard the user is squishing */
@@ -38,7 +40,7 @@ export interface PetPose {
 
 /** A PetPose with every field at rest; spread it and override what you need. */
 export function idlePose(): PetPose {
-  return { anim: 'idle', facing: 1, t: 0, time: 0, speed: 0, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: [] };
+  return { anim: 'idle', facing: 1, t: 0, time: 0, speed: 0, gait: 0, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: [] };
 }
 
 export interface ColorPreset {
