@@ -1,5 +1,5 @@
 /**
- * Claude Code CLI provider.
+ * Claude Code CLI provider (BRAIN_CALLS.md §1).
  *
  * Flags verified against `claude --help` (2.1.332):
  *   -p, --print                      Print response and exit
@@ -12,11 +12,9 @@
  *   --json-schema <schema>           JSON Schema for structured output validation -> `structured_output`
  *   --system-prompt <prompt>         REPLACES the default (about 30k-token) Claude Code system prompt
  *   --no-session-persistence         Don't save sessions to disk
- * There is no --max-turns in this build. `--bare` is NOT used: it restricts auth to
- * ANTHROPIC_API_KEY and never reads OAuth/keychain, which breaks subscription logins.
- * stdin must be closed ('ignore') or claude stalls 3 s waiting for piped input.
- *
- * Measured (research/PROMPTS.md): lean set about 3.0-3.7 s per call; default context 6.7-7 s.
+ * No --bare (it refuses OAuth/subscription logins), no --max-turns (not in this build).
+ * stdin is closed ('ignore') in runCli, or claude stalls 3 s waiting for piped input.
+ * `--json-schema` rejects the draft-2020-12 `$schema` URL, so the schema goes through schemaForCli().
  *
  * `--output-format json` yields {"result": "<model text>", "structured_output": {...}, "is_error": bool}.
  * When not logged in, result is "Not logged in · Please run /login" with is_error true.
@@ -24,33 +22,56 @@
 import { findExecutable } from '../detect.js';
 import { runCli, CliError } from '../cli.js';
 import type { ProviderStatus } from '../../../shared/brain-types.js';
+import { schemaForCli, firstJsonObject, isRecord } from '../../../shared/brain-schema.js';
 import type { AskOptions, BrainProvider, Prompt } from './types.js';
 import { ProviderUnavailable } from './types.js';
 
 export const CLAUDE_DEFAULT_MODEL = 'haiku';
+export const CLAUDE_LIVE_TIMEOUT_MS = 12000;
+export const CLAUDE_BATCH_TIMEOUT_MS = 25000;
 
-export function claudeArgs(prompt: Prompt, model?: string, schema?: Record<string, unknown>): string[] {
-  const args = [
+export function claudeArgs(p: Prompt, model: string | undefined, schema: object): string[] {
+  return [
     '-p',
-    prompt.user,
-    '--output-format',
-    'json',
+    p.user,
     '--model',
     model || CLAUDE_DEFAULT_MODEL,
+    '--output-format',
+    'json',
+    '--json-schema',
+    JSON.stringify(schemaForCli(schema as Record<string, unknown>)),
+    '--system-prompt',
+    p.system,
     '--tools',
     '',
     '--setting-sources',
     '',
     '--disable-slash-commands',
     '--strict-mcp-config',
+    '--no-session-persistence',
   ];
-  if (schema) args.push('--json-schema', JSON.stringify(schema));
-  args.push('--system-prompt', prompt.system, '--no-session-persistence');
-  return args;
 }
 
 function notLoggedIn(text: string): boolean {
   return /not logged in|please run \/login|invalid api key|authentication_error|401/i.test(text);
+}
+
+/** Parse the CLI envelope: structured_output first, then the first JSON object in `result`. */
+export function parseClaudeOutput(stdout: string): { text: string; isError: boolean; errorText: string } {
+  let env: Record<string, unknown> | null = null;
+  try {
+    const parsed: unknown = JSON.parse(stdout);
+    if (isRecord(parsed)) env = parsed;
+  } catch {
+    /* not an envelope */
+  }
+  if (!env) return { text: stdout, isError: false, errorText: '' };
+  const isError = env.is_error === true;
+  const result = typeof env.result === 'string' ? env.result : '';
+  if (isError) return { text: '', isError, errorText: result };
+  if (isRecord(env.structured_output)) return { text: JSON.stringify(env.structured_output), isError: false, errorText: '' };
+  const inner = firstJsonObject(result);
+  return { text: inner ? JSON.stringify(inner) : result, isError: false, errorText: '' };
 }
 
 export class ClaudeProvider implements BrainProvider {
@@ -60,7 +81,7 @@ export class ClaudeProvider implements BrainProvider {
 
   constructor(private readonly find: (name: string) => Promise<string | null> = findExecutable) {}
 
-  buildArgs(prompt: Prompt, model?: string, schema?: Record<string, unknown>): { cmd: string; args: string[] } {
+  buildArgs(prompt: Prompt, model?: string, schema: Record<string, unknown> = {}): { cmd: string; args: string[] } {
     return { cmd: 'claude', args: claudeArgs(prompt, model, schema) };
   }
 
@@ -82,23 +103,19 @@ export class ClaudeProvider implements BrainProvider {
     const exe = this.exe ?? (await this.find('claude'));
     if (!exe) throw new ProviderUnavailable('claude not found');
     this.exe = exe;
-    const r = await runCli(exe, claudeArgs(prompt, opts.model, opts.schema), { timeoutMs: opts.timeoutMs });
+    const schema = opts.schema ?? {};
+    const r = await runCli(exe, claudeArgs(prompt, opts.model, schema), { timeoutMs: opts.timeoutMs });
     const out = r.stdout.trim();
     if (!out) {
       if (notLoggedIn(r.stderr)) throw new ProviderUnavailable('not logged in');
       throw new CliError(`claude exited ${r.code} with no output: ${r.stderr.slice(0, 200)}`, r);
     }
-    let env: { is_error?: boolean; result?: unknown } | null = null;
-    try {
-      env = JSON.parse(out) as { is_error?: boolean; result?: unknown };
-    } catch {
-      /* not an envelope: let the parser try the raw text */
-    }
-    if (env?.is_error && typeof env.result === 'string') {
-      if (notLoggedIn(env.result)) throw new ProviderUnavailable('not logged in');
-      throw new CliError(`claude error: ${env.result.slice(0, 200)}`, r);
+    const parsed = parseClaudeOutput(out);
+    if (parsed.isError) {
+      if (notLoggedIn(parsed.errorText)) throw new ProviderUnavailable('not logged in');
+      throw new CliError(`claude error: ${parsed.errorText.slice(0, 200)}`, r);
     }
     if (r.code !== 0 && notLoggedIn(out + r.stderr)) throw new ProviderUnavailable('not logged in');
-    return out;
+    return parsed.text;
   }
 }

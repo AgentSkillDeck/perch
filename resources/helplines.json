@@ -1,0 +1,15 @@
+{
+  "reviewedBy": null,
+  "reviewedAt": null,
+  "default": { "name": "Find A Helpline", "url": "https://findahelpline.com/", "verified": true },
+  "regions": {
+    "US": [{ "name": "988 Suicide & Crisis Lifeline", "call": "988", "text": "988", "url": "https://988lifeline.org/", "verified": true }]
+  },
+  "unverified_do_not_ship": {
+    "GB": [{ "name": "Samaritans", "call": "116 123" }],
+    "IE": [{ "name": "Samaritans", "call": "116 123" }],
+    "AU": [{ "name": "Lifeline", "call": "13 11 14" }],
+    "IN": [{ "name": "iCall", "call": "9152987821" }],
+    "US-child": [{ "name": "Childhelp National Child Abuse Hotline", "call": "1-800-422-4453" }]
+  }
+}

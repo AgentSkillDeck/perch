@@ -29,6 +29,8 @@ export class CliError extends Error {
   }
 }
 
+export type SpawnFn = typeof spawn;
+
 export interface RunCliOptions {
   timeoutMs: number;
   /** called with the temp cwd before spawning, so callers can place files in it */
@@ -36,7 +38,12 @@ export interface RunCliOptions {
   /** read anything from the temp cwd before it is removed */
   collect?: (cwd: string) => Promise<void> | void;
   extraEnv?: Record<string, string>;
+  /** injectable for tests (asserting stdio[0] === 'ignore'); defaults to node:child_process.spawn */
+  spawn?: SpawnFn;
 }
+
+/** stdin is always closed: claude waits 3 s for piped input otherwise, and codex reads /dev/null. */
+export const CLI_STDIO = ['ignore', 'pipe', 'pipe'] as const;
 
 export async function runCli(exePath: string, args: string[] | ((cwd: string) => string[]), opts: RunCliOptions): Promise<CliResult> {
   const cwd = await mkdtemp(join(tmpdir(), 'perch-brain-'));
@@ -58,9 +65,10 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
     let timedOut = false;
     let settled = false;
     const env = { ...process.env, PATH: augmentedPath(exePath), ...(opts.extraEnv ?? {}) };
+    const spawnFn: SpawnFn = opts.spawn ?? spawn;
     let child: ReturnType<typeof spawn>;
     try {
-      child = spawn(exePath, args, { cwd, env, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawnFn(exePath, args, { cwd, env, shell: false, stdio: [...CLI_STDIO] });
     } catch (err) {
       reject(err instanceof Error ? err : new CliError(String(err)));
       return;

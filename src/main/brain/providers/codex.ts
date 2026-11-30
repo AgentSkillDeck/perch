@@ -1,22 +1,25 @@
 /**
- * OpenAI Codex CLI provider (non-interactive `codex exec`).
+ * OpenAI Codex CLI provider (non-interactive `codex exec`), BRAIN_CALLS.md §2.
  *
  * Flags verified against `codex exec --help` (codex-cli 0.155.1):
  *   --output-schema <FILE>            JSON Schema FILE describing the final response shape
  *   -s, --sandbox <SANDBOX_MODE>      read-only | workspace-write | danger-full-access
  *   --ephemeral                       Run without persisting session files to disk
  *   --ignore-user-config              Do not load $CODEX_HOME/config.toml; auth still uses CODEX_HOME
+ *   --ignore-rules                    Do not load AGENTS.md / rules
  *   --skip-git-repo-check             Allow running Codex outside a Git repository
- *   -c, --config <key=value>          Override a config value (TOML), e.g. model_reasoning_effort="minimal"
+ *   -c, --config <key=value>          Override a config value (TOML), e.g. model_reasoning_effort="low"
  *   -o, --output-last-message <FILE>  File where the last message from the agent is written
  *   -m, --model <MODEL>               Model the agent should use
- * `codex exec` is non-interactive with approval policy "never" (printed in its banner), so no
- * approval flag is needed. The prompt is a positional argument; stdin is /dev/null.
- * Stderr is noisy (skill/MCP load errors), so we read ONLY the -o file.
+ * Codex has no system-prompt flag, so the system text goes first in the single prompt string.
+ * Stderr is noisy (skill/MCP load errors), so we read ONLY the -o file and ignore stderr unless
+ * the exit code is non-zero.
  *
- * Measured (research/PROMPTS.md): about 3.2 s with reasoning effort minimal, 6.5 s at default.
+ * `minimal` effort is rejected by every model on this account today (400 "Unsupported value"),
+ * so the effort is chosen per model by pickCodexModel() and self-heals (§2.1), never hardcoded.
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile as fsReadFile, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { findExecutable } from '../detect.js';
 import { runCli, CliError } from '../cli.js';
@@ -24,59 +27,77 @@ import type { ProviderStatus } from '../../../shared/brain-types.js';
 import type { AskOptions, BrainProvider, Prompt } from './types.js';
 import { ProviderUnavailable } from './types.js';
 
-export const CODEX_LAST_MESSAGE_FILE = 'last-message.txt';
-export const CODEX_SCHEMA_FILE = 'reply-schema.json';
+export const CODEX_LAST_MESSAGE_FILE = 'last-message.json';
+export const CODEX_SCHEMA_FILE = 'schema.json';
+export const CODEX_LIVE_TIMEOUT_MS = 15000;
+export const CODEX_BATCH_TIMEOUT_MS = 30000;
+export const CODEX_PREFERRED_MODELS: readonly string[] = ['gpt-6-luna', 'gpt-5.6-luna'];
 
-export function codexArgs(prompt: Prompt, model?: string, cwd = '.', withSchema = true): string[] {
-  const args = ['exec'];
-  if (withSchema) args.push('--output-schema', join(cwd, CODEX_SCHEMA_FILE));
-  args.push(
-    '-s',
-    'read-only',
-    '--ephemeral',
-    '--ignore-user-config',
-    '--skip-git-repo-check',
-    // "minimal" is rejected by some models (verified: gpt-6-astra returns 400 "Supported values are:
-    // 'low', 'medium', 'high', 'xhigh', and 'max'"), so "low" is the fastest portable setting.
-    '-c',
-    'model_reasoning_effort="low"',
-    '-o',
-    join(cwd, CODEX_LAST_MESSAGE_FILE),
-  );
+export type CodexEffort = 'minimal' | 'low';
+
+export function codexArgs(p: Prompt, cwd: string, model: string | undefined, effort: CodexEffort | undefined): string[] {
+  const args = ['exec', '--skip-git-repo-check', '--ephemeral', '--ignore-user-config', '--ignore-rules', '-s', 'read-only', '--color', 'never', '-C', cwd];
+  if (effort) args.push('-c', `model_reasoning_effort="${effort}"`);
+  args.push('--output-schema', join(cwd, CODEX_SCHEMA_FILE), '-o', join(cwd, CODEX_LAST_MESSAGE_FILE));
   if (model) args.push('-m', model);
-  args.push(`${prompt.system}\n\n${prompt.user}`);
+  args.push(`${p.system}\n\n${p.user}\n\nDo not run any commands. Reply with the JSON object only.`);
   return args;
 }
 
-/**
- * OpenAI strict structured outputs demand that `required` lists EVERY key in `properties`
- * (verified: codex 0.155.1 returned 400 "invalid_json_schema ... Missing 'sound'").
- * Optional keys become required-but-nullable; our parser treats null as absent.
- */
-export function toStrictSchema(schema: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...schema };
-  const props = out.properties;
-  if (props && typeof props === 'object' && !Array.isArray(props)) {
-    const required = new Set(Array.isArray(out.required) ? (out.required as string[]) : []);
-    const next: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(props as Record<string, unknown>)) {
-      let sub = v && typeof v === 'object' && !Array.isArray(v) ? toStrictSchema(v as Record<string, unknown>) : v;
-      if (!required.has(k) && sub && typeof sub === 'object') {
-        const s = sub as Record<string, unknown>;
-        const t = s.type;
-        sub = { ...s, type: Array.isArray(t) ? [...new Set([...t, 'null'])] : t ? [t, 'null'] : 'null' };
-      }
-      next[k] = sub;
-    }
-    out.properties = next;
-    out.required = Object.keys(next);
-    out.additionalProperties = false;
-  }
-  if (out.items && typeof out.items === 'object' && !Array.isArray(out.items)) {
-    out.items = toStrictSchema(out.items as Record<string, unknown>);
-  }
-  return out;
+// ---------------------------------------------------------------------------
+// §2.1 Model and effort selection
+// ---------------------------------------------------------------------------
+
+export interface PickCodexModelOptions {
+  settingsModel?: string;
+  codexHome?: string;
+  readFile?: (file: string) => Promise<string>;
+  home?: string;
 }
+
+export interface CodexModelChoice {
+  model: string | undefined;
+  effort: CodexEffort;
+}
+
+interface ModelsCacheEntry {
+  slug?: string;
+  supported_reasoning_levels?: (string | { effort?: string })[];
+}
+
+function levelsOf(m: ModelsCacheEntry): string[] {
+  return (m.supported_reasoning_levels ?? []).map((l) => (typeof l === 'string' ? l : (l?.effort ?? ''))).filter(Boolean);
+}
+
+/**
+ * 1. settings.brainModels.codex wins. 2. Else read $CODEX_HOME/models_cache.json (optional):
+ * first of ['gpt-6-luna', 'gpt-5.6-luna'], then any slug containing 'mini' or 'luna'; none → no -m.
+ * 3. Effort: 'minimal' only if that model's supported levels contain it, else 'low'.
+ */
+export async function pickCodexModel(opts: PickCodexModelOptions = {}): Promise<CodexModelChoice> {
+  const readFile = opts.readFile ?? ((f: string) => fsReadFile(f, 'utf8'));
+  const home = opts.codexHome ?? process.env.CODEX_HOME ?? join(opts.home ?? homedir(), '.codex');
+  let models: ModelsCacheEntry[] = [];
+  try {
+    const parsed = JSON.parse(await readFile(join(home, 'models_cache.json'))) as { models?: unknown } | unknown[];
+    const list = Array.isArray(parsed) ? parsed : Array.isArray((parsed as { models?: unknown }).models) ? ((parsed as { models: unknown[] }).models) : [];
+    models = list.filter((m): m is ModelsCacheEntry => !!m && typeof m === 'object');
+  } catch {
+    models = [];
+  }
+  const bySlug = new Map(models.filter((m) => typeof m.slug === 'string').map((m) => [m.slug as string, m]));
+
+  let model: string | undefined = opts.settingsModel || undefined;
+  if (!model) {
+    model = CODEX_PREFERRED_MODELS.find((s) => bySlug.has(s));
+    if (!model) model = [...bySlug.keys()].find((s) => /mini|luna/.test(s));
+  }
+  const entry = model ? bySlug.get(model) : undefined;
+  const effort: CodexEffort = entry && levelsOf(entry).includes('minimal') ? 'minimal' : 'low';
+  return { model, effort };
+}
+
+export const EFFORT_ERROR_RE = /reasoning\.effort|Unsupported value/;
 
 function notLoggedIn(text: string): boolean {
   return /not logged in|login required|run `?codex login|unauthorized|401|no api key/i.test(text);
@@ -86,11 +107,17 @@ export class CodexProvider implements BrainProvider {
   readonly id = 'codex' as const;
   readonly name = 'Codex CLI';
   private exe: string | null = null;
+  private choice: CodexModelChoice | null = null;
+  /** effort that worked this session, after self-heal (undefined = no -c flag) */
+  private effortOverride: CodexEffort | undefined | 'unset' = 'unset';
 
-  constructor(private readonly find: (name: string) => Promise<string | null> = findExecutable) {}
+  constructor(
+    private readonly find: (name: string) => Promise<string | null> = findExecutable,
+    private readonly pick: (settingsModel?: string) => Promise<CodexModelChoice> = (settingsModel) => pickCodexModel({ settingsModel }),
+  ) {}
 
-  buildArgs(prompt: Prompt, model?: string, schema?: Record<string, unknown>): { cmd: string; args: string[] } {
-    return { cmd: 'codex', args: codexArgs(prompt, model, '.', schema !== undefined) };
+  buildArgs(prompt: Prompt, model?: string): { cmd: string; args: string[] } {
+    return { cmd: 'codex', args: codexArgs(prompt, '.', model, 'low') };
   }
 
   async detect(): Promise<ProviderStatus> {
@@ -104,23 +131,31 @@ export class CodexProvider implements BrainProvider {
     } catch {
       /* cosmetic */
     }
+    this.choice = null;
+    this.effortOverride = 'unset';
     return { id: this.id, name: this.name, available: true, detail };
   }
 
-  async ask(prompt: Prompt, opts: AskOptions): Promise<string> {
-    const exe = this.exe ?? (await this.find('codex'));
-    if (!exe) throw new ProviderUnavailable('codex not found');
-    this.exe = exe;
+  /** The (model, effort) in use; resolved once per session (or per settings model). */
+  async modelChoice(settingsModel?: string): Promise<CodexModelChoice> {
+    if (!this.choice || (settingsModel && this.choice.model !== settingsModel)) {
+      this.choice = await this.pick(settingsModel);
+      this.effortOverride = 'unset';
+    }
+    return this.choice;
+  }
+
+  private async runOnce(exe: string, prompt: Prompt, opts: AskOptions, model: string | undefined, effort: CodexEffort | undefined): Promise<string> {
     let last = '';
     let r;
     try {
-      r = await runCli(exe, (cwd) => codexArgs(prompt, opts.model, cwd, opts.schema !== undefined), {
+      r = await runCli(exe, (cwd) => codexArgs(prompt, cwd, model, effort), {
         timeoutMs: opts.timeoutMs,
         prepare: async (cwd) => {
-          if (opts.schema) await writeFile(join(cwd, CODEX_SCHEMA_FILE), JSON.stringify(toStrictSchema(opts.schema)), 'utf8');
+          await writeFile(join(cwd, CODEX_SCHEMA_FILE), JSON.stringify(opts.schema ?? { type: 'object' }), 'utf8');
         },
         collect: async (cwd) => {
-          last = await readFile(join(cwd, CODEX_LAST_MESSAGE_FILE), 'utf8').catch(() => '');
+          last = await fsReadFile(join(cwd, CODEX_LAST_MESSAGE_FILE), 'utf8').catch(() => '');
         },
       });
     } catch (err) {
@@ -135,5 +170,37 @@ export class CodexProvider implements BrainProvider {
       throw new CliError(`codex exited ${r.code} without writing a last message: ${r.stderr.slice(0, 200)}`, r);
     }
     return text;
+  }
+
+  async ask(prompt: Prompt, opts: AskOptions): Promise<string> {
+    const exe = this.exe ?? (await this.find('codex'));
+    if (!exe) throw new ProviderUnavailable('codex not found');
+    this.exe = exe;
+    const choice = await this.modelChoice(opts.model);
+    const model = opts.model || choice.model;
+    const effort: CodexEffort | undefined = this.effortOverride === 'unset' ? choice.effort : this.effortOverride;
+
+    const isEffortError = (err: unknown) => err instanceof CliError && EFFORT_ERROR_RE.test(`${err.result.stderr ?? ''}${err.result.stdout ?? ''}${err.message}`);
+    try {
+      const text = await this.runOnce(exe, prompt, opts, model, effort);
+      this.effortOverride = effort;
+      return text;
+    } catch (err) {
+      if (!isEffortError(err)) throw err;
+      // §2.1 self-heal: retry once with 'low', then without the -c flag; cache what works.
+      const ladder: (CodexEffort | undefined)[] = effort === 'low' ? [undefined] : ['low', undefined];
+      let lastErr: unknown = err;
+      for (const e of ladder) {
+        try {
+          const text = await this.runOnce(exe, prompt, opts, model, e);
+          this.effortOverride = e;
+          return text;
+        } catch (err2) {
+          lastErr = err2;
+          if (!isEffortError(err2)) throw err2;
+        }
+      }
+      throw lastErr;
+    }
   }
 }

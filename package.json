@@ -15,7 +15,7 @@
     "demo": "npm run build && electron . --demo",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
-    "build": "npm run build:main && npm run build:renderer",
+    "build": "tsx scripts/check-helplines.ts && npm run build:main && npm run build:renderer",
     "build:main": "tsc -p tsconfig.build.json",
     "build:renderer": "vite build",
     "dist": "npm run build && electron-builder",
