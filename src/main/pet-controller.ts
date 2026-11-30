@@ -1095,23 +1095,16 @@ export class PetController {
   }
 
   /**
-   * Shy mode: the pet leaves the screen (teleports past the nearest edge of its display) and stays silent until
-   * `returnFromShy`. Interactions still route if the user finds it; nothing unprompted happens.
+   * Shy mode: the pet hides (snapshot.visible = false: the overlay window is hidden, nothing renders) and stays silent
+   * until `returnFromShy`, which brings it back in from the nearest edge. It used to teleport past the screen edge,
+   * but the state machine's fall then clamped it back inside the display, so it stayed on screen and kept rendering
+   * (perf/REPORT.md offender 6).
    */
   hideShy(reason: 'camera' | 'screenShare' | null): void {
     if (this.shy) return;
     this.overlays.clearEffects();
     this.stopLoop();
-    const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
-    const { width } = this.dims();
-    const homeX = this.state.x;
-    this.shy = { reason, homeX };
-    if (d) {
-      const leftEdge = d.workArea.x - width * 1.5;
-      const rightEdge = d.workArea.x + d.workArea.width + width * 1.5;
-      const x = homeX - d.workArea.x < d.workArea.width / 2 ? leftEdge : rightEdge;
-      this.act({ type: 'teleport', x, y: this.state.y });
-    }
+    this.shy = { reason, homeX: this.state.x };
     this.publish(true);
   }
 
