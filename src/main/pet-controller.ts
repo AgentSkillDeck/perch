@@ -47,6 +47,15 @@ import type { SettingsStore } from './settings-store.js';
 
 const FAST_TICK_MS = 33;
 const SLOW_TICK_MS = 250;
+/** asleep, paused or shy: nothing moves, so main ticks once a second (perf/REPORT.md offender 7) */
+export const QUIET_TICK_MS = 1000;
+
+/** The main loop's next tick: 30 Hz while the pet moves, 4 Hz awake, 1 Hz asleep, paused or shy. */
+export function tickInterval(s: { paused: boolean; shy: boolean; asleep: boolean; active: boolean }): number {
+  if (s.active) return FAST_TICK_MS;
+  if (s.paused || s.shy || s.asleep) return QUIET_TICK_MS;
+  return SLOW_TICK_MS;
+}
 const DEMO_INTERVAL_MS = 3000;
 const IDLE_POLL_MS = 5000;
 const BATCH_POLL_MS = 30_000;
@@ -541,7 +550,11 @@ export class PetController {
 
   private tickInner(): void {
     const now = Date.now();
-    const dt = Math.min(250, now - this.lastTick);
+    const raw = now - this.lastTick;
+    // the state machine steps at most 250 ms at once; needs and ruffle drift by the real time, so a 1 Hz tick
+    // (asleep, paused, shy) does not slow them down
+    const dt = Math.min(250, raw);
+    const driftDt = Math.min(QUIET_TICK_MS * 1.5, raw);
     this.lastTick = now;
     const s = this.store.get();
     this.sampleCursor(now);
@@ -550,8 +563,8 @@ export class PetController {
     // Needs drift, ruffle decay, day rollover.
     const sp = this.speciesDef();
     const asleep = this.state.mode === 'sleep';
-    this.needs = driftNeeds(this.needs, dt, asleep, sp?.needRateMul ?? {});
-    this.ruffle = decayRuffle(this.ruffle, dt);
+    this.needs = driftNeeds(this.needs, driftDt, asleep, sp?.needRateMul ?? {});
+    this.ruffle = decayRuffle(this.ruffle, driftDt);
     const today = localDay(now);
     if (this.memory.day !== today) this.memory = { ...this.memory, playsToday: {}, day: today };
 
@@ -600,7 +613,7 @@ export class PetController {
       this.maybeBatch(now, s);
       this.persist(now);
     }
-    this.schedule(env.paused ? SLOW_TICK_MS * 2 : isActive(this.state) ? FAST_TICK_MS : SLOW_TICK_MS);
+    this.schedule(tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }));
   }
 
   /** Apply a behaviour's pro-rata effects when it ends or is interrupted. */

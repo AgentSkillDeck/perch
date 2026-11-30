@@ -42,7 +42,7 @@ export function nextInterval(meanMs: number, rng: Rng): number {
   return Math.min(3 * meanMs, Math.max(0.4 * meanMs, x));
 }
 
-function eligible(def: MicroDef, ctx: MicroCtx): boolean {
+export function eligible(def: MicroDef, ctx: MicroCtx): boolean {
   if (ctx.busyBody) return false;
   if (ctx.reducedMotion && def.id !== 'blink') return false;
   if (ctx.asleep && !def.sleepOk) return false;

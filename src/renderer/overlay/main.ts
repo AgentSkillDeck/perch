@@ -19,6 +19,7 @@ import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroState } from '../../shared/behaviour/micro.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { approach } from './pets/rig-utils.js';
+import { nextDelay, targetFps as tierFps } from './render-tiers.js';
 
 const perch = window.perch;
 
@@ -284,6 +285,7 @@ function applyPet(snap: PetSnapshot): void {
     sprite.setPaused(snap.paused || !petVisible);
   }
   zzzEl.hidden = snap.mode !== 'sleep' || snap.paused;
+  zzzEl.classList.toggle('css-anim', !is3d);
 
   effects.petCenter = {
     x: petRect.x + petRect.width / 2,
@@ -386,46 +388,38 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
 
 // ---------- 3D render loop ----------
 //
-// Three tiers: 30 fps (24 on low quality) while anything moves, 6 fps when the
-// pet rests (idle/sit/loaf: breathing + micro twitches only), 3 fps asleep.
-// The loop stops entirely when the pet is hidden, off-screen or paused.
+// Tiers in render-tiers.ts: 30 fps (24 on low quality) while anything moves, 12 for an ambient anim or a twitch,
+// 5 fps when the pet rests (breathing only), 2 fps asleep. The loop stops entirely when the pet is hidden,
+// off-screen or paused.
 
 let renderTimer: number | null = null;
 let lastRender = 0;
 let renderUntil = 0; // keep rendering at least until this time after a wake
 let frameSeq = 0; // increments per rendered frame (hit-test cache key)
 
-const REST_ANIMS = new Set(['idle', 'sit', 'sleep', 'loaf']);
-
 function targetFps(now: number): number {
-  if (!pet || !petVisible || !is3d || document.hidden || pet.paused) return 0;
-  const low = config?.settings.quality === 'low';
-  const m = pet.mode;
-  const restingBody = m === 'idle' || m === 'sit' || m === 'sleep';
-  const busy =
-    !restingBody ||
-    (petSpeed > 0 && now - lastSnapAt < 250) || // any translation gets the full rate, whatever the anim says
-    gaitShown < gait ||
-    !REST_ANIMS.has(pet.anim) ||
-    squishHeld ||
-    squish > 0.005 ||
-    rub.active ||
-    petLevel > 0.01 ||
-    effects.isAlive ||
-    Math.abs(tumbleV) > 0.1 ||
-    Math.abs(tumble % 360) > 1 ||
-    chatOpen ||
-    listening ||
-    thinking;
-  // a micro twitch or a settling spring on a resting body: a middle tier is enough (blink ≈ 120 ms)
-  if (!busy && (now < microBusyUntil || !(pet3d?.settled ?? true))) return 15;
-  if (busy) {
-    // a stationary ambient anim (groom, knead, stare, stretch…) reads fine at 20 fps; travel, tricks and input get the full rate
-    const stationaryAnim = restingBody && !squishHeld && squish <= 0.005 && !rub.active && petLevel <= 0.01 && !effects.isAlive && !chatOpen && !listening && !thinking && Math.abs(tumbleV) <= 0.1;
-    if (stationaryAnim) return 20;
-    return low ? 24 : 30;
-  }
-  return m === 'sleep' ? 3 : 6;
+  if (!pet) return 0;
+  return tierFps({
+    visible: petVisible && is3d && !document.hidden,
+    paused: pet.paused,
+    low: config?.settings.quality === 'low',
+    mode: pet.mode,
+    anim: pet.anim,
+    moving: (petSpeed > 0 && now - lastSnapAt < 250) || gaitShown < gait, // any translation gets the full rate
+    interacting:
+      squishHeld ||
+      squish > 0.005 ||
+      rub.active ||
+      petLevel > 0.01 ||
+      effects.isAlive ||
+      Math.abs(tumbleV) > 0.1 ||
+      Math.abs(tumble % 360) > 1 ||
+      chatOpen ||
+      listening ||
+      thinking,
+    microBusy: now < microBusyUntil,
+    settled: pet3d?.settled ?? true,
+  });
 }
 
 /** Wake the loop. `urgent` renders right now (press ack within one frame). */
@@ -452,8 +446,8 @@ function tick3d(): void {
   // re-evaluate after the frame: a micro that just fired (blink ≈ 120 ms) needs the fast tier now,
   // and at rest wake up in time for the next due micro so twitches start on time
   const after = performance.now();
-  let delay = 1000 / Math.max(targetFps(after), 3);
-  for (const id in micro.next) delay = Math.min(delay, Math.max(16, micro.next[id] - after));
+  const defs = getSpecies(species())?.micro ?? DEFAULT_MICROS;
+  const delay = nextDelay(targetFps(after), after, micro, defs, { asleep: pet?.mode === 'sleep', reducedMotion: reducedMotion(), busyBody: pet?.mode === 'drag' || pet?.mode === 'fall' });
   renderTimer = window.setTimeout(tick3d, delay);
 }
 
@@ -551,7 +545,7 @@ function frame3d(dt: number, now: number): void {
   else if (!activeTransform) pet3d.setTransform(null);
   pet3d.frame(dt);
   frameSeq++;
-  if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now) });
+  if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now), ms: Math.round((performance.now() - now) * 100) / 100 });
   // hover hit test right after the render, while the buffer is still valid: one readPixels per frame at most, and
   // only when the pointer is over the pet box (review M15)
   const lx = lastPointer.x - petRect.x;
@@ -565,6 +559,19 @@ function frame3d(dt: number, now: number): void {
   }
   // the tail tracks the projected head through hops, flips and walks
   if (!threadEl.hidden) positionThread();
+  updateZzz(now);
+}
+
+/** The three z's drift up and fade on a 3.6 s cycle, a third apart, stepped by whatever tick is drawing (2 fps asleep). */
+const zzzSpans = Array.from(zzzEl.children) as HTMLElement[];
+function updateZzz(now: number): void {
+  if (zzzEl.hidden || !is3d) return;
+  for (let i = 0; i < zzzSpans.length; i++) {
+    const p = ((((now / 1000 + (zzzSpans.length - i) * 1.2) % 3.6) + 3.6) % 3.6) / 3.6;
+    const o = p < 0.15 ? (p / 0.15) * 0.9 : 0.9 * (1 - (p - 0.15) / 0.85);
+    zzzSpans[i].style.opacity = o.toFixed(2);
+    zzzSpans[i].style.transform = `translate(${(14 * p).toFixed(1)}px, ${(-34 * p).toFixed(1)}px) scale(${(0.6 + 0.6 * p).toFixed(2)})`;
+  }
 }
 
 /** Push reduced-motion to the 3D layers (squash ×0.5 and no spins happen in the rigs; particles cap at 3). */
