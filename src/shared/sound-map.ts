@@ -30,14 +30,16 @@ export const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string
 /**
  * A species' own sfx id for one reaction, used instead of the reaction's generic sound (or where it has none).
  * bonk2 / bonk3 are the "offended" turn-away, bonk5 the faint. A cat purrs only while petted, so its squish
- * release and recovery meow.
+ * release and recovery meow. Where a species has a real clip, a reaction uses it
+ * rather than the generic synth (a duck's rubber-duck squish squeak stays on purpose).
  */
 export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> = {
-  cat: { squishRelease: 'meow', recover: 'meow', bonk2: 'hiss', bonk3: 'hiss', bonk5: 'hiss' },
-  dog: { bonk2: 'whine', bonk3: 'whine', bonk5: 'whine', petting: 'purr' },
-  duck: { bonk3: 'panic', bonk5: 'panic' },
-  dragon: { bonk2: 'growl', bonk3: 'growl' },
-  frog: { squish: 'grunt' },
+  cat: { bonk1: 'chime', squishRelease: 'meow', recover: 'meow', bonk2: 'hiss', bonk3: 'hiss', bonk5: 'hiss' },
+  dog: { bonk1: 'woof', squishRelease: 'purr', bonk2: 'whine', bonk3: 'whine', bonk5: 'whine', petting: 'purr' },
+  duck: { bonk1: 'quack', bonk3: 'panic', bonk5: 'panic' },
+  dragon: { doubleTap: 'fire', bonk1: 'sneeze', bonk2: 'growl', bonk3: 'growl', recover: 'sneeze' },
+  frog: { doubleTap: 'croak', squish: 'grunt', squishRelease: 'croak', bonk1: 'grunt' },
+  slime: { bonk1: 'pop' },
   bunny: { bonk2: 'thump', bonk3: 'thump' },
 };
 
