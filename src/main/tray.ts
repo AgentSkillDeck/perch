@@ -21,6 +21,8 @@ export interface TrayDeps {
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
   listen(): void;
+  /** Manual "Quiet" (DND): ms epoch to be quiet until, or null to end it. */
+  setQuiet(untilMs: number | null): void;
 }
 
 const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
@@ -156,6 +158,43 @@ export class PerchTray {
         ? [{ label: 'Show over full-screen apps', type: 'checkbox' as const, checked: s.showOverFullscreen, click: (i: Electron.MenuItem) => set({ showOverFullscreen: i.checked }) }]
         : []),
       { label: 'Take a nap now', click: () => this.deps.pet.nap() },
+      { type: 'separator' },
+      { label: 'Gentle mode (no dizzy or faint)', type: 'checkbox', checked: s.gentleMode, click: (i) => set({ gentleMode: i.checked }) },
+      { label: 'Mischief (knock things off)', type: 'checkbox', checked: s.mischief, click: (i) => set({ mischief: i.checked }) },
+      { label: 'Kid-safe replies', type: 'checkbox', checked: s.kidMode, click: (i) => set({ kidMode: i.checked }) },
+      {
+        label: 'Reduced motion',
+        submenu: [
+          { label: 'Follow system', type: 'radio', checked: s.reducedMotion === 'system', click: () => set({ reducedMotion: 'system' }) },
+          { label: 'On', type: 'radio', checked: s.reducedMotion === 'on', click: () => set({ reducedMotion: 'on' }) },
+          { label: 'Off', type: 'radio', checked: s.reducedMotion === 'off', click: () => set({ reducedMotion: 'off' }) },
+        ],
+      },
+    ];
+
+    const now = Date.now();
+    const quietOn = s.dndUntil !== null && s.dndUntil > now;
+    const untilTomorrow = (() => {
+      const d = new Date(now);
+      d.setDate(d.getDate() + 1);
+      d.setHours(8, 0, 0, 0);
+      return d.getTime();
+    })();
+    const quietItems: MenuItemConstructorOptions[] = [
+      { label: quietOn ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Not quiet', enabled: false },
+      { type: 'separator' },
+      { label: 'Quiet for 30 min', click: () => this.deps.setQuiet(Date.now() + 30 * 60_000) },
+      { label: 'Quiet for 1 hour', click: () => this.deps.setQuiet(Date.now() + 60 * 60_000) },
+      { label: 'Quiet until tomorrow', click: () => this.deps.setQuiet(untilTomorrow) },
+      { label: 'Off', enabled: quietOn, click: () => this.deps.setQuiet(null) },
+      { type: 'separator' },
+      { label: 'Toggle with Ctrl+Alt+Q', enabled: false },
+      {
+        label: `Quiet hours ${s.quietHours.enabled ? `(${s.quietHours.start}–${s.quietHours.end})` : '(off)'}`,
+        type: 'checkbox',
+        checked: s.quietHours.enabled,
+        click: (i) => set({ quietHours: { ...s.quietHours, enabled: i.checked } }),
+      },
     ];
 
     const template: MenuItemConstructorOptions[] = [
@@ -169,6 +208,7 @@ export class PerchTray {
       { label: 'Speed', submenu: speedItems },
       { label: 'Quality', submenu: qualityItems },
       { label: 'Behaviour', submenu: behaviourItems },
+      { label: quietOn ? 'Quiet  ●' : 'Quiet', submenu: quietItems },
       { label: 'Brain', submenu: brainItems },
       { label: 'Voice', submenu: voiceItems },
       { type: 'separator' },

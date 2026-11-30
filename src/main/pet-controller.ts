@@ -17,7 +17,10 @@ import {
 import { ALL_TRICKS, DOUBLE_TAP_TRICK, getTrick, pickTrick, TRICKS } from '../shared/tricks/index.js';
 import { parseIntent, describeIntent, type Intent } from '../shared/intents.js';
 import { SPECIES_PERSONALITY } from '../shared/pet-colors.js';
-import type { BrainContext, BrainEvent, BrainTurn } from '../shared/brain-types.js';
+import type { BrainEvent, BrainTurn } from '../shared/brain-types.js';
+import type { Trigger } from '../shared/behaviour/vocab.js';
+import { prepareChat } from '../shared/brain-pipeline.js';
+import { crisisCopy } from '../shared/safety.js';
 import type { Brain } from './brain/index.js';
 import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
@@ -370,6 +373,12 @@ export class PetController {
     this.act({ type: 'nap' });
   }
 
+  /** Manual quiet (DND) changed: stop unprompted effects at once. */
+  onQuietChanged(): void {
+    this.overlays.clearEffects();
+    this.publish(true);
+  }
+
   wake(): void {
     this.act({ type: 'wake' });
   }
@@ -410,7 +419,7 @@ export class PetController {
       this.overlays.broadcastConfig(this.config());
       this.publish(true);
     }
-    if (keys.includes('smartReplies') && settings.smartReplies) void this.refillLines();
+    // Refills run on the brain's batch lane (Brain.maybeRunBatch), driven by the scheduler tick.
   }
 
   refreshPack(): void {
@@ -438,67 +447,53 @@ export class PetController {
     return [...TRICKS.map((t) => t.id), 'breathe', ...BRAIN_EXTRA_ACTIONS];
   }
 
-  private brainContext(event: BrainEvent, message?: string): BrainContext {
-    const sp = this.species();
-    const who = SPECIES_PERSONALITY[sp] ?? { name: this.pack.manifest.name, personality: 'friendly desktop pet' };
-    const h = new Date().getHours();
-    const timeOfDay = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 22 ? 'evening' : 'night';
-    return {
-      petName: this.pack.manifest.name.split(' ')[0] || who.name,
-      species: sp,
-      personality: who.personality,
-      allowedActions: this.allowedActions(),
-      allowedSounds: SOUND_IDS,
-      event,
-      message,
-      timeOfDay,
-      history: this.history.slice(-6),
-    };
+  /** Line-cache trigger for a controller event (chat events have no bucket: use 'fallback'). */
+  private triggerFor(event: BrainEvent): Trigger {
+    return event === 'message' || event === 'voice' ? 'fallback' : event;
   }
 
   /** Quick line for an event: cached smart line if enabled, else a local quip. */
   private sayLine(event: BrainEvent, fallback?: string): void {
     const s = this.store.get();
     if (!s.speechBubbles) return;
-    if (s.smartReplies) {
-      const line = this.brain.quickLine(this.species(), event);
-      if (line) {
-        this.perform(line.say, line.action, line.sound);
-        if (this.brain.needsRefill(this.species(), event)) void this.refillLines(event);
-        return;
-      }
+    // Taps never spawn a process: the pool is sync (seed pack + generated lines; seeds only
+    // when smart replies are off). Refills happen on the batch lane (Brain.maybeRunBatch).
+    const line = this.brain.quickLine(this.species(), this.triggerFor(event), { slots: { tap_count: this.tapCount } });
+    if (line) {
+      this.perform(line.say, line.action);
+      return;
     }
     const quips = this.config().quips;
     const text = fallback ?? quips[Math.floor(Math.random() * quips.length)];
     if (text) this.say({ text });
   }
 
-  private async refillLines(event: BrainEvent = 'tap'): Promise<void> {
-    const s = this.store.get();
-    if (!s.smartReplies) return;
-    try {
-      await this.brain.refill(this.brainContext(event), this.species());
-    } catch (err) {
-      console.warn('[perch] refill failed:', (err as Error).message);
-    }
-  }
-
   /** Typed or spoken chat: live brain call, with local fallback. */
   async chat(text: string, source: 'message' | 'voice' = 'message'): Promise<void> {
     const t = text.trim().slice(0, 500);
     if (!t) return;
-    if (source === 'voice') {
-      const intent = parseIntent(t);
-      if (intent.kind !== 'chat') {
-        this.runIntent(intent);
+    const s = this.store.get();
+    // safety.md §1: distress check on the RAW text first, then local intents, then the LLM.
+    const plan = prepareChat(t, s.kidMode);
+    if (plan.kind === 'crisis') {
+      // Nothing stored, no history, no effects (BEHAVIOUR_SPEC §6.3). The panel wiring comes with the controller rewire.
+      this.perform(crisisCopy(plan.hit.category, s.kidMode), 'breathe');
+      return;
+    }
+    if (plan.kind === 'intent') {
+      if (source === 'voice' || plan.intent.kind !== 'chat') {
+        this.runIntent(plan.intent);
         return;
       }
+    }
+    if (plan.kind === 'empty') {
+      this.sayLine(source);
+      return;
     }
     if (this.chatBusy) {
       this.say({ text: 'one sec…' });
       return;
     }
-    const s = this.store.get();
     this.history.push({ role: 'user', text: t });
     if (!s.smartReplies) {
       this.localReply();
@@ -507,10 +502,10 @@ export class PetController {
     this.chatBusy = true;
     this.say({ text: '', thinking: true });
     try {
-      const reply = await this.brain.ask(this.brainContext(source, t));
+      const reply = await this.brain.askLive({ species: this.species(), text: t, event: source, tapCount: this.tapCount, history: this.history.slice(-4) });
       if (reply) {
-        this.history.push({ role: 'pet', text: reply.say });
-        this.perform(reply.say, reply.action, reply.sound);
+        if (!reply.crisis) this.history.push({ role: 'pet', text: reply.say });
+        this.perform(reply.say, reply.action, reply.sound ?? undefined);
       } else {
         this.localReply();
       }

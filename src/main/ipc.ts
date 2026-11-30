@@ -1,5 +1,5 @@
 import { app, dialog, ipcMain, shell, type IpcMainEvent } from 'electron';
-import type { GestureMessage, ImportResult, SettingsSnapshot, ShapeMessage } from '../shared/ipc.js';
+import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
 import { TRICKS } from '../shared/tricks/index.js';
 import { launchAtLoginSupported, isLaunchAtLoginEnabled, setLaunchAtLogin } from './login-item.js';
@@ -105,8 +105,7 @@ export function registerIpc(deps: IpcDeps): void {
 
   ipcMain.on('overlay:gesture', (e, g: unknown) => {
     if (displayOf(e) === null || !isRecord(g)) return;
-    const kinds = ['tap', 'doubleTap', 'longPress', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'pet', 'chatOpen'];
-    if (typeof g.type !== 'string' || !kinds.includes(g.type)) return;
+    if (typeof g.type !== 'string' || !(GESTURE_KINDS as readonly string[]).includes(g.type)) return;
     if (typeof g.x !== 'number' || typeof g.y !== 'number' || !Number.isFinite(g.x) || !Number.isFinite(g.y)) return;
     const msg: GestureMessage = { type: g.type as GestureMessage['type'], x: g.x, y: g.y };
     if (typeof g.vx === 'number' && Number.isFinite(g.vx)) msg.vx = g.vx;
@@ -168,6 +167,13 @@ export function registerIpc(deps: IpcDeps): void {
       }
       store.update(p);
     }
+    const snap = snapshotFor(deps);
+    pushSettingsChanged(deps);
+    return snap;
+  });
+
+  ipcMain.handle('settings:rescan-brains', async () => {
+    await deps.brain.rescan();
     const snap = snapshotFor(deps);
     pushSettingsChanged(deps);
     return snap;

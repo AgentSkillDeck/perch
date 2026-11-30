@@ -81,6 +81,7 @@ function main(): void {
         getSettings: () => s.get(),
         fake: FAKE_BRAIN || (DEMO && process.env.PERCH_FAKE_BRAIN !== '0'),
         cacheFile: path.join(app.getPath('userData'), 'brain-lines.json'),
+        usageFile: path.join(app.getPath('userData'), 'brain-usage.json'),
       });
       const theBrain = brain;
       await theBrain.loadCache().catch(() => undefined);
@@ -112,6 +113,22 @@ function main(): void {
         const choice = s.get().brainProvider;
         const order = ['claude', 'codex', 'gemini', 'ollama'];
         const chosen = choice === 'auto' ? order.find((id) => statuses.find((x) => x.id === id)?.available) ?? 'local' : choice;
+        if (s.get().kidMode) {
+          // Kid-safe replies are on: a grown-up confirms before any text goes to an AI account.
+          const g = await dialog.showMessageBox({
+            type: 'warning',
+            title: 'Grown-up check',
+            message: 'Kid-safe replies are on. Is a grown-up turning this on?',
+            detail: 'Smart replies send what is typed or said to the pet to your own AI account (Claude, Codex, Gemini or a local Ollama). Those services usually require users to be 13 or 18 or older. Kid-safe filtering stays on for the replies.',
+            buttons: ['Yes, a grown-up agrees', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1,
+          });
+          if (g.response !== 0) {
+            s.update({ smartReplies: false });
+            return;
+          }
+        }
         if (!s.get().brainConsentShown) {
           const name = PROVIDER_NAMES[chosen] ?? chosen;
           const r = await dialog.showMessageBox({
@@ -196,17 +213,42 @@ function main(): void {
         ov.sendToPetDisplay(controller.snapshot().displayId, 'overlay:listen', { op: listeningToggle ? 'start' : 'stop' });
         if (listeningToggle) setTimeout(() => (listeningToggle = false), 15_000);
       };
+      let micShortcutRegistered: string | null = null;
       const registerMicShortcut = (on: boolean) => {
-        globalShortcut.unregisterAll();
+        if (micShortcutRegistered) {
+          try {
+            globalShortcut.unregister(micShortcutRegistered);
+          } catch {
+            /* ignore */
+          }
+          micShortcutRegistered = null;
+        }
         if (!on) return;
         try {
           const ok = globalShortcut.register(s.get().micShortcut, listen);
-          if (!ok) console.warn('[perch] could not register the mic shortcut', s.get().micShortcut);
+          if (ok) micShortcutRegistered = s.get().micShortcut;
+          else console.warn('[perch] could not register the mic shortcut', s.get().micShortcut);
         } catch (err) {
           console.warn('[perch] bad mic shortcut:', (err as Error).message);
         }
       };
       if (s.get().micEnabled) registerMicShortcut(true);
+
+      // Manual "Quiet" (DND). Ctrl+Alt+Q toggles 1 h of quiet.
+      const setQuiet = (untilMs: number | null) => {
+        s.update({ dndUntil: untilMs });
+        controller?.onQuietChanged();
+      };
+      const QUIET_SHORTCUT = 'Control+Alt+Q';
+      try {
+        const ok = globalShortcut.register(QUIET_SHORTCUT, () => {
+          const cur = s.get().dndUntil;
+          setQuiet(cur !== null && cur > Date.now() ? null : Date.now() + 60 * 60_000);
+        });
+        if (!ok) console.warn('[perch] could not register', QUIET_SHORTCUT);
+      } catch (err) {
+        console.warn('[perch] bad quiet shortcut:', (err as Error).message);
+      }
 
       const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic };
       registerIpc(deps);
@@ -230,6 +272,7 @@ function main(): void {
         enableSmartReplies,
         enableMic,
         listen,
+        setQuiet,
       });
 
       powerMonitor.on('suspend', () => controller?.setSuspended(true));
