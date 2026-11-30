@@ -1,37 +1,39 @@
 {
- "generatedAt": "2026-12-01T08:55:07.595Z",
+ "generatedAt": "2026-12-01T09:02:49.288Z",
  "states": {
   "asleep": {
-   "runs": 1,
+   "runs": 2,
    "drift": [
+    0,
     0
    ],
-   "cpuMean": 8.3,
+   "cpuMean": 7.8,
    "cpuMeanRuns": [
-    8.3
+    8.3,
+    7.3
    ],
-   "cpuP95": 11.4,
-   "cpuP95ps": 12.94,
+   "cpuP95": 12.4,
+   "cpuP95ps": 12.96,
    "childCpu": 0,
-   "cpuWithChildren": 8.3,
+   "cpuWithChildren": 7.8,
    "byKind": {
-    "main": 0.42,
-    "renderer": 3.26,
+    "main": 0.93,
+    "renderer": 2.92,
     "utility:network": 0,
-    "gpu": 4.61
+    "gpu": 3.95
    },
-   "energy": 8.18,
-   "energyP95": 11.4,
-   "idleWakeupsPerSec": 1.4,
+   "energy": 7.7,
+   "energyP95": 12.4,
+   "idleWakeupsPerSec": 1.14,
    "spawnsPerMin": 0,
    "spawnsByCmd": {},
-   "windowServerCpu": 29.02,
-   "rssTotalMB": 453.8,
+   "windowServerCpu": 31.67,
+   "rssTotalMB": 459.8,
    "rssMB": {
-    "main": 181.9,
-    "renderer": 131.5,
-    "utility:network": 47.4,
-    "gpu": 93.1
+    "main": 186.8,
+    "renderer": 132.7,
+    "utility:network": 47.2,
+    "gpu": 93.15
    }
   },
   "chat": {
@@ -381,9 +383,145 @@
    }
   }
  },
- "instr": {},
+ "instr": {
+  "hidden": {
+   "renderer": {
+    "secs": 35,
+    "installedWhile": "complete",
+    "rafPerSec": 8.72,
+    "timeoutsPerSec": 15.87,
+    "timeoutByDelay": {
+     "20-39": 179,
+     "40-79": 225,
+     "80-199": 79,
+     "<20": 70,
+     "400-999": 1,
+     "200-399": 1
+    },
+    "intervalsCreated": 0,
+    "callbackP95Ms": 3.5,
+    "callbackMaxMs": 19.5,
+    "rafCbP95Ms": 5.600000001490116,
+    "longTasks": 0,
+    "longTaskMaxMs": 0,
+    "gl": {
+     "textures": 5,
+     "buffers": 41,
+     "programs": 6,
+     "framebuffers": 3,
+     "renderbuffers": 0,
+     "vaos": 10,
+     "contexts": 1
+    },
+    "canvases": {
+     "fx": {
+      "fps": 4.38,
+      "drawsPerSec": 1206.7,
+      "frameIntervalP50": 33.30000000447035,
+      "frameIntervalP95": 35,
+      "backing": "2940x1912",
+      "css": "1470x956",
+      "hidden": false
+     },
+     "pet": {
+      "fps": 0,
+      "drawsPerSec": 0,
+      "frameIntervalP50": null,
+      "frameIntervalP95": null,
+      "backing": "64x64",
+      "css": "0x0",
+      "hidden": true
+     },
+     "pet3d": {
+      "fps": 15.98,
+      "drawsPerSec": 630.7,
+      "frameIntervalP50": 52.599999994039536,
+      "frameIntervalP95": 171.89999999850988,
+      "backing": "220x220",
+      "css": "110x110",
+      "hidden": false
+     }
+    },
+    "runningAnimations": [],
+    "hidden": false,
+    "dpr": 2,
+    "inner": "1470x956",
+    "firstPetDrawAt": 540,
+    "timeOrigin": 1796115516850.9,
+    "paint": [
+     [
+      "first-paint",
+      8284
+     ],
+     [
+      "first-contentful-paint",
+      8284
+     ]
+    ],
+    "heapUsed": 10000000
+   },
+   "mainTimers": {
+    "created": 225,
+    "perSec": 7.5,
+    "top": [
+     [
+      "setTimeout 250ms pet-controller.js:542:22",
+      126
+     ],
+     [
+      "setTimeout 33ms pet-controller.js:542:22",
+      98
+     ],
+     [
+      "setTimeout 400ms settings-store.js:85:26",
+      1
+     ]
+    ]
+   },
+   "spawns": {
+    "total": 0,
+    "byCmd": {},
+    "perMin": 0
+   },
+   "cpu": 11.646
+  }
+ },
  "control": {},
- "whatif": {},
+ "whatif": {
+  "asleep+nozzz": {
+   "runs": 1,
+   "drift": [
+    4
+   ],
+   "cpuMean": 8.38,
+   "cpuMeanRuns": [
+    8.38
+   ],
+   "cpuP95": 20.8,
+   "cpuP95ps": 22.98,
+   "childCpu": 0,
+   "cpuWithChildren": 8.38,
+   "byKind": {
+    "main": 1.72,
+    "renderer": 3.08,
+    "utility:network": 0,
+    "gpu": 3.58
+   },
+   "energy": 8.74,
+   "energyP95": 20.8,
+   "idleWakeupsPerSec": 1.85,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 31.64,
+   "rssTotalMB": 463.2,
+   "rssMB": {
+    "main": 181.5,
+    "renderer": 135.7,
+    "utility:network": 47.4,
+    "gpu": 98.6
+   }
+  }
+ },
  "input": null,
  "startup": null,
  "soak": null,
@@ -395,23 +533,22 @@
   "secs": 60,
   "wsCpuMean": 23.17
  },
- "dropped": [
-  "asleep run 2 (drift 10)"
- ],
+ "dropped": [],
  "table": [
   {
    "state": "asleep",
    "label": "Asleep",
    "target": 0.3,
-   "cpu": 8.3,
+   "cpu": 7.8,
    "child": 0,
-   "total": 8.3,
-   "p95": 11.4,
-   "energy": 8.18,
+   "total": 7.8,
+   "p95": 12.4,
+   "energy": 7.7,
    "energyMax": 1,
    "verdict": "FAIL",
    "energyVerdict": "FAIL",
    "drift": [
+    0,
     0
    ]
   },

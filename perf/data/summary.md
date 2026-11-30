@@ -1,6 +1,6 @@
 | State | Target (total CPU %) | App procs CPU % (mean) | + spawned children | Total | p95 (1 s) | Energy (avg) | CPU | Energy |
 |---|---|---|---|---|---|---|---|---|
-| Asleep | ≤ 0.3 | 8.3 | 0 | **8.3** | 11.4 | 8.18 (≤ 1) | FAIL | FAIL |
+| Asleep | ≤ 0.3 | 7.8 | 0 | **7.8** | 12.4 | 7.7 (≤ 1) | FAIL | FAIL |
 | Awake idle (micro-idles) | ≤ 1.5 | 8.66 | 0 | **8.66** | 18.65 | 8.85 (≤ 1) | FAIL | FAIL |
 | Walking / wandering | ≤ 4 | 18.87 | 0 | **18.87** | 25.35 | 19.76 | FAIL | - |
 | Effect bursts (confetti/fireworks every 4 s) | ≤ 12 | 19.05 | 0 | **19.05** | 26.9 | 19.13 | FAIL | - |

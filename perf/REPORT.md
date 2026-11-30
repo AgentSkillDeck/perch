@@ -23,7 +23,7 @@ Raw data: `perf/data/runs/*.json`. Summary: `perf/data/summary.{json,md}`. Per-s
 
 | State | Target | App procs | + spawned children | **Total** | p95 (1 s) | Energy impact avg | Valid runs | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| Asleep | <= 0.3 | 8.30 | 0 | **8.30** | 11.4 | 8.2 (target < 1) | 1 | **FAIL** |
+| Asleep | <= 0.3 | 7.80 | 0 | **7.80** | 10.6 | 7.7 (target < 1) | 2 | **FAIL** |
 | Awake idle (micro-idles; includes a self-chosen nap) | <= 1.5 | 8.66 | 0 | **8.66** | 18.7 | 8.9 (target < 1) | 2 | **FAIL** |
 | Walking (continuous, PERCH_DEBUG_WALK) | <= 4 | 18.87 | 0 | **18.87** | 25.4 | 19.8 | 2 | **FAIL** |
 | Effect bursts (confetti/fireworks every 4 s) | <= 12 | 19.05 | 0 | **19.05** | 26.9 | 19.1 | 2 | **FAIL** |
@@ -92,10 +92,14 @@ RSS double-counts shared framework pages, so the physical footprint is lower. Th
    - Effects runs measured 17-21 % against a 12 % budget.
 5. **Asleep is not "3 fps + a compositor-only Zzz".**
    - (a) `tick3d` shortens its delay for every micro in `micro.next` (`main.ts:397`), including those `dueMicros` suppresses while asleep. The loop therefore wakes and renders for timers that never fire: measured 5.05 fps, not 3.
-   - (b) The `#zzz` spans run an infinite CSS animation (`overlay.css:86`). Being "compositor only" doesn't make it free: it keeps the compositor and GPU producing frames at display rate for the whole sleep.
-6. **Hidden (shy) still costs 6.6 %, although the pet is off-screen and `targetFps()` returns 0.**
-   - Only the renderer and GPU are busy (2.45 / 3.68), most likely a compositor animation or layer that isn't stopped along with the pet. To confirm, run `driver.mjs state hidden 1 --instrument`, which lists running animations and per-canvas fps.
-   - Whatever the cause, hidden should cost what paused does (0.4 %). The robust fix is to hide the window itself (fix 5).
+   - (b) The `#zzz` spans run an infinite CSS animation (`overlay.css:86`), which keeps compositor frames flowing for the whole sleep.
+   - A what-if run with the animation switched off (`asleep+nozzz-run1.json`, injected CSS) did **not** lower renderer or GPU CPU (3.1 / 3.6 vs 2.6-3.3). That run also drifted: the pet woke briefly.
+   - So the zzz animation is a minor cost, and the asleep cost is mostly offender 1 plus the extra frames from (a) and offender 7. Fix 6 still applies, but the asleep target needs fix 1.
+6. **Hidden (shy) costs 6.6-11.6 % because the pet is not actually hidden. This is a functional bug as well as a perf one.**
+   - `hideShy()` teleports the pet to `workArea.width + 1.5*width` (`pet-controller.ts` `hideShy`). The state machine's `teleport` (`state-machine.ts:414`) then puts it in `fall`, and the next step clamps it back inside the display. Measured x was 1415 of 1470 in every sample, so the pet sits at the right edge, on screen.
+   - The snapshot says `visible: false`, but the renderer ignores `snap.visible`: `petVisible` comes only from the rect (`main.ts` `applyPet`).
+   - Measured with the pet "hidden" (`hidden-instr1.json`): the pet canvas still renders at **16 fps**, and the effects canvas at 4.4 fps with its full 2940x1912 backing and a live RAF loop (8.7 RAF/s).
+   - Fix: in `applyPet`, `petVisible = snap.visible && <rect on screen>`. Skip the wall clamp while shy, or don't teleport at all and rely on `visible`. Then apply fix 5 (hide the window), so shy costs what paused does (0.4 %).
 7. **The main process ticks at 4 Hz in every awake or asleep state** (`pet-controller.ts:621`, `SLOW_TICK_MS = 250`).
    - Each tick samples the cursor (every 500 ms), steps the state machine and `JSON.stringify`s the snapshot.
    - That is 0.4 % asleep and ~1 % idle: small, but it is the whole asleep budget.
@@ -366,5 +370,5 @@ Unit-testable rules that need no app launch:
 Fill these with `scripts/perf/run.sh states instr whatif input startup soak`, which resumes and skips runs it already has:
 - 3 runs per state.
 - `instr` for every state: RAF and timer rates, per-canvas fps, frame-time p95 during effects, long tasks and GL object counts.
-- `whatif`: asleep with the zzz animation off or stepped, to split offender 5b from offender 1.
+- `whatif`: rerun asleep with the zzz animation off. The one run was inconclusive because the pet woke.
 - `startup`, `input` and the 30 min `soak`.
