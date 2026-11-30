@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (cat + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-hamster.json.",
+  "a": "cat",
+  "b": "hamster",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-hamster-01",
+      "context": "special",
+      "special": "hamsterCheekStash",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Where did my fish go?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Okay. Okay okay. It's in cheek storage. For later.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Later is now. Please return the fish.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "EEP. A big cat. Very professional freeze happening.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "I'm a medium cat. I'm only here for the warm spot.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Can I nap near you? You're like a warm fence.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "I'm a fence now. A cosy one. Stay.",
+          "action": "sleep",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-04",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Stash report: eleven seeds, one button, zero worries. Some worries.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Your stash is safe. I only judge it.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-05",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You run on that wheel for hours. Where do you go?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Nowhere. Running is the job. Business is booming.",
+          "action": "zoomies",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-06",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I'll trade one seed for half a sunbeam.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Deal. I'll keep the seed safe by ignoring it.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

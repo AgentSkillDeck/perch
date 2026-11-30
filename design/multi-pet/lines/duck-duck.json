@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (duck + duck), design/multi-pet/SPEC.md §4. 'by' is 'a' (duck) or 'b' (duck). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/duck-duck.json.",
+  "a": "duck",
+  "b": "duck",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "duck-duck-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Listen.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "No, you listen.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "We both said listen. Respectfully, this is a standoff.",
+          "action": "think",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-02",
+      "context": "special",
+      "special": "duckWaddleLine",
+      "turns": [
+        {
+          "by": "b",
+          "say": "I'm leading.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I'm also leading. From behind. Ninja style.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-03",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Was that a goose?",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "We don't talk about geese.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Correct. Moving on.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-04",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "One bread. Two ducks. A legal matter.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Split it. I'll take the crust. Tactical.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-05",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I'll sleep on my left foot.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "b",
+          "say": "Then I'll take the right foot. Balance.",
+          "action": "sleep",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You blinked.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "That was a slow-motion ninja move. You missed it.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (duck + frog), design/multi-pet/SPEC.md §4. 'by' is 'a' (duck) or 'b' (frog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/duck-frog.json.",
+  "a": "duck",
+  "b": "frog",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "duck-frog-01",
+      "context": "special",
+      "special": "pondMeeting",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Why are you so still?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Practice. Stillness is a long project.",
+          "action": "breathe",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "You blinked and I startled. That was training.",
+          "action": "shake",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hello. You like puddles. That's a good log quality.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Listen. Puddles are home. Logs are acceptable.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I'll rest here. Near the wet.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "The wet is nice. Sit. Do nothing with me.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-04",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "A fly. Over there.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Where? I'm ready. I'm a ninja.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Gone. Eaten. You were very ready.",
+          "action": "happy",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Respectfully, how do you not blink?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I blink inside. It's private.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-06",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Follow me. Stealth walk.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I'll follow. Slowly. One jump an hour.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

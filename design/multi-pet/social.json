@@ -1,0 +1,709 @@
+{
+  "$comment": "Multi-pet social data (design/multi-pet/SPEC.md). Generated into src/shared/species/social-generated.ts by scripts/gen-species.ts. Distances are multiples of the pet's own box width unless the key ends in Px. Times are ms. Curves use BEHAVIOUR_SPEC §5.2 curveFactor. Anims must be in vocab ANIMS or in newAnims.",
+  "version": 1,
+
+  "limits": {
+    "maxPetsDefault": 3,
+    "maxPetsPhase1": 2,
+    "maxPetsAdvanced": 5,
+    "socialShareTarget": 0.2,
+    "socialGainRange": [0.5, 2],
+    "socialGainStep": { "everyPicks": 10, "up": 1.1, "down": 0.9 },
+    "householdJointGapMs": 60000,
+    "samePairPlayCooldownMs": 180000,
+    "maxJointsPerPairPer30Min": 3,
+    "maxContestsPerPairPerHour": 2,
+    "afterPlayStreak": { "count": 2, "nextMustBe": ["rest", "contact"] },
+    "afterContest": "positive",
+    "runHardStopMul": 1.5,
+    "availableAfterMs": 3000,
+    "proximityCheckEverySlowTicks": 8,
+    "reunionGreetAfterMs": 1200000,
+    "keepApartGap": 0.6,
+    "mergeAtPx": 24,
+    "maxCandidates": 6,
+    "inclusionBoost": 1.3,
+    "proximity": { "fullBelow": 3, "fadeTo": 0.4, "fadeAt": 8 },
+    "throwHitCooldownMs": 120000
+  },
+
+  "relationship": {
+    "familiarity": { "init": 0, "perCoPresentHour": 0.03, "maxPerDayFromPresence": 0.12, "perJoint": 0.02, "decreases": false, "cap": 1 },
+    "fondness": { "init": "0.2 + 0.2 * mean(sociable)", "perContactJoint": 0.03, "perOtherJoint": 0.01, "perGroupHug": 0.03, "decreases": false, "cap": 1 },
+    "playfulness": { "baseline": "0.6 * mean(energetic, silly)", "perPlayJoint": 0.06, "whileBothPlayfulPerMin": 0.004, "halfLifeToBaselineMs": 7200000, "floor": 0.1, "cap": 1 },
+    "rivalry": { "init": 0, "perContestOutcome": 0.08, "halfLifeMs": 2700000, "cap": 0.5, "lowersPositive": false },
+    "stages": [
+      { "id": "new friends", "when": "familiarity < 0.15" },
+      { "id": "pals", "when": "familiarity >= 0.15" },
+      { "id": "good pals", "when": "familiarity >= 0.4 && fondness >= 0.4" },
+      { "id": "best pals", "when": "familiarity >= 0.7 && fondness >= 0.6" }
+    ],
+    "offlineDriftCapMs": 1800000
+  },
+
+  "budgetKinds": {
+    "jointAmbient": { "setPiece": 0, "sound": "1 if any vocal cue", "travelGate": true },
+    "jointSetPiece": { "setPiece": 1, "sound": "1 if any vocal cue", "travelGate": true },
+    "banter": { "bubble": 1, "perExchange": true },
+    "user": { "setPiece": 0, "bubble": 0, "sound": 0, "note": "reactions to the user; own cooldowns" }
+  },
+
+  "newAnims": [
+    { "id": "coverEyes", "fallback": "think", "recipe": "Sit; both front paws (or wings/flippers) up over the eyes; head tilts down 10 deg; ears stay up and swivel. Slime: flows a fold over its own eyes." }
+  ],
+
+  "tiers": {
+    "rest": { "moving": null, "still": "asleep tier (2-3 fps)" },
+    "ambient": { "moving": 12, "still": 6, "stareStill": 5 },
+    "motion": { "moving": "travel tier (24/30)", "still": 12 }
+  },
+
+  "greetStyles": {
+    "cat": { "anim": "sniff", "then": "reach", "recipe": "Nose touch, then a slow cheek-rub toward the other pet's side (headbutt). Tail up with a hooked tip." },
+    "dog": { "anim": "bow", "then": "happy", "recipe": "Play-bow, rear wiggle, one hop back, sniff." },
+    "dragon": { "anim": "flap", "then": "bow", "recipe": "Formal half wing-spread, chin up, then a small bow. A tiny puff from the nostrils at the end." },
+    "duck": { "anim": "peck", "then": "stare", "recipe": "One single nod (a peck at the air), then a long assessing look, one foot raised." },
+    "penguin": { "anim": "bow", "then": "idle", "recipe": "Formal bow from the waist, flippers back. Holds it 0.6 s." },
+    "frog": { "anim": "stare", "then": "breathe", "recipe": "Slow blink, throat pulse, no other movement. Greeting complete." },
+    "slime": { "anim": "reach", "then": "happy", "recipe": "Stretches a nub toward the other pet's nose and boops it; the nub sticks 0.2 s and snaps back." },
+    "bunny": { "anim": "sniff", "then": "loaf", "recipe": "Fast nose twitch, nose-to-nose touch, then loafs beside the other pet." },
+    "hamster": { "anim": "shiver", "then": "sniff", "recipe": "Freezes 0.5 s (invisible, obviously), then a careful sniff with whiskers going." }
+  },
+
+  "defaultNames": {
+    "cat": ["Mochi", "Miso", "Pudding"],
+    "dog": ["Biscuit", "Waffles", "Pickle"],
+    "dragon": ["Pip", "Ember", "Toasty"],
+    "duck": ["Gerald", "Doris", "Nigel"],
+    "penguin": ["Pascal", "Winston", "Mabel"],
+    "frog": ["Pond", "Lily", "Moss"],
+    "slime": ["Blub", "Gloop", "Wobble"],
+    "bunny": ["Clover", "Juniper", "Button"],
+    "hamster": ["Barnaby", "Peanut", "Hazel"]
+  },
+
+  "behaviours": [
+    {
+      "id": "greet",
+      "phase": 1,
+      "kind": "jointAmbient",
+      "category": "greet",
+      "pets": [2, 2],
+      "roles": [{ "id": "approacher", "front": true }, { "id": "greeted", "front": false }],
+      "base": 1.0,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 }, "boredom": { "kind": "up", "strength": 0.3 } },
+      "traits": { "sociable": 1.0, "curious": 0.5 },
+      "rel": { "familiarity": { "kind": "down", "strength": 0.5 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 8, "bothAwake": true },
+      "triggers": ["introduction (once per pair, no token)", "a pet wakes and a pal is within 8 widths", "two pets within 3 widths after reunionGreetAfterMs apart"],
+      "gates": ["social"],
+      "cooldownMs": 900000,
+      "durationMs": [3000, 6000],
+      "window": "separate",
+      "tier": "ambient",
+      "banter": "greet",
+      "effects": { "curiosity": -0.15, "boredom": -0.05, "affection": -0.05 },
+      "beats": [
+        "approacher: goTo partner.x - side * (0.5*w_a + 0.5*w_b + 10px), walk; greeted: face approacher, anim stare",
+        "both: anim sniff 0.8-1.5 s, lookAt partner nose",
+        "each pet plays its greetStyles[species] (penguin special: penguinBow)",
+        "both: anim happy 0.5 s; banter (greet) at this pause if a bubble token is free",
+        "introduction variant: sniff 2.5 s, both greet styles in turn, then a 1 s sit side by side"
+      ],
+      "reducedMotion": "No approach. Both turn and lookAt each other, greet style anims only.",
+      "variants": ["penguinBow"]
+    },
+    {
+      "id": "tag",
+      "phase": 1,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [2, 2],
+      "roles": [{ "id": "it", "front": true }, { "id": "runner", "front": false }],
+      "base": 0.8,
+      "needs": { "boredom": { "kind": "up", "strength": 1.0 }, "tiredness": { "kind": "down", "strength": 0.8 } },
+      "traits": { "energetic": 1.2, "silly": 0.6 },
+      "rel": { "playfulness": { "kind": "up", "strength": 1.0 }, "familiarity": { "kind": "up", "strength": 0.3 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 8, "bothAwake": true, "familiarity": 0.05 },
+      "gates": ["social", "roughPlay", "travel", "setPiece", "notReducedMotion"],
+      "cooldownMs": 1200000,
+      "durationMs": [10000, 20000],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": { "boredom": -0.35, "tiredness": 0.06, "affection": -0.05 },
+      "beats": [
+        "it: anim bow 0.6 s toward runner (play-bow invitation); runner: glance, anim happy",
+        "runner: goTo away (run) 150-300 px; it: goTo runner.x (run), chasing",
+        "on contact (gap < 6 px): boop (anim reach 200 ms, squash impulse on runner), roles swap, 0.4 s pause",
+        "repeat up to 3 swaps or until durationMs",
+        "end: both anim tumble in place then sit side by side (mutual flop); banter (play)",
+        "role alternation: the pet that ended as 'it' starts as 'runner' next time (stored per pair)"
+      ],
+      "reducedMotion": "No travel: both alternate anim happy in place, 3 rounds.",
+      "variants": ["catDogChase"]
+    },
+    {
+      "id": "followLeader",
+      "phase": 1,
+      "kind": "jointAmbient",
+      "category": "play",
+      "pets": [2, 3],
+      "roles": [{ "id": "leader", "front": true }, { "id": "follower", "front": false, "repeat": true }],
+      "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 }, "curiosity": { "kind": "up", "strength": 0.4 } },
+      "traits": { "sociable": 0.8, "silly": 0.4 },
+      "rel": { "fondness": { "kind": "up", "strength": 0.4 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 6, "bothAwake": true },
+      "gates": ["social", "travel"],
+      "cooldownMs": 1200000,
+      "durationMs": [8000, 16000],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": { "boredom": -0.2, "curiosity": -0.1 },
+      "beats": [
+        "leader: body patrol (<= 600 px), walk speed; followers: goTo leader.x - facing * 0.9*w * rank, same speed, lookAt leader tail",
+        "leader stops suddenly; followers stop 250 ms late: bump (squash impulse 0.2 along the chain)",
+        "leader: glanceAtUser; 1-2 more legs, then all sit"
+      ],
+      "reducedMotion": "No travel: followers turn to face the leader's direction one after another.",
+      "variants": ["duckWaddleLine", "penguinSlideTrain"]
+    },
+    {
+      "id": "stareContest",
+      "phase": 1,
+      "kind": "jointAmbient",
+      "category": "contest",
+      "pets": [2, 2],
+      "roles": [{ "id": "a", "front": false }, { "id": "b", "front": false }],
+      "base": 0.6,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 }, "tiredness": { "kind": "down", "strength": 0.4 } },
+      "traits": { "bold": 0.8, "silly": 0.5 },
+      "rel": { "rivalry": { "kind": "up", "strength": 0.6 }, "familiarity": { "kind": "up", "strength": 0.3 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 4, "bothAwake": true, "familiarity": 0.05 },
+      "gates": ["social"],
+      "cooldownMs": 1800000,
+      "durationMs": [6000, 12000],
+      "window": "separate",
+      "tier": "ambient",
+      "banter": "contest",
+      "effects": { "boredom": -0.15 },
+      "beats": [
+        "both: goTo 2 widths apart, face each other, anim stare, snapshot.suppress = ['blink', 'glance']",
+        "loser picked at start, P(loser = x) proportional to (1.2 - bold_x); hold 4-10 s",
+        "loser: one big blink (suppress lifted), anim shrug; winner: anim happy 0.4 s",
+        "make-up beat: both sniff (rivalry +0.08, then the next joint for this pair must be positive)"
+      ],
+      "reducedMotion": "Same; it has no motion.",
+      "variants": ["catJudgeOff", "pondMeeting"]
+    },
+    {
+      "id": "copycat",
+      "phase": 1,
+      "kind": "jointAmbient",
+      "category": "mimic",
+      "pets": [2, 2],
+      "roles": [{ "id": "performer", "front": true }, { "id": "mimic", "front": false }],
+      "base": 0.6,
+      "needs": { "boredom": { "kind": "up", "strength": 0.7 } },
+      "traits": { "silly": 1.0, "curious": 0.4 },
+      "rel": { "playfulness": { "kind": "up", "strength": 0.5 }, "familiarity": { "kind": "up", "strength": 0.3 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 5, "bothAwake": true },
+      "gates": ["social"],
+      "cooldownMs": 1500000,
+      "durationMs": [4000, 8000],
+      "window": "separate",
+      "tier": "ambient",
+      "banter": "mimic",
+      "effects": { "boredom": -0.15 },
+      "moves": ["stretch", "spin", "wave", "backflip", "dance", "loaf", "tailchase", "flap", "hop"],
+      "beats": [
+        "performer: one move from moves that its species has (as an anim, or as an action); mimic: lookAt performer",
+        "mimic: same move 300 ms after it ends, 70% amplitude (pose.tempo 0.85); if the mimic's species lacks it: anim shrug then wave (slime: spin)",
+        "performer: glanceAtUser 400 ms; banter (mimic)"
+      ],
+      "echoGuard": "copycat never follows copycat; a mimic's move never triggers anything",
+      "reducedMotion": "Only pose moves (loaf, stretch, sit); no spin, backflip or tailchase.",
+      "variants": []
+    },
+    {
+      "id": "napNear",
+      "phase": 1,
+      "kind": "jointAmbient",
+      "category": "rest",
+      "pets": [2, 3],
+      "roles": [{ "id": "settler", "front": false }, { "id": "napper", "front": false, "repeat": true }],
+      "base": 1.0,
+      "needs": { "tiredness": { "kind": "up", "strength": 1.0 } },
+      "traits": { "lazy": 0.8, "sociable": 0.5 },
+      "rel": { "fondness": { "kind": "up", "strength": 0.6 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 6, "partnerMayBeAsleep": true },
+      "gates": ["social"],
+      "cooldownMs": 2400000,
+      "durationMs": [120000, 360000],
+      "window": "separate",
+      "tier": "rest",
+      "banter": "rest",
+      "effects": { "tiredness": -0.5 },
+      "beats": [
+        "settler: goTo partner.x +/- (0.5*w_a + 0.5*w_b + 0.5*w_min), walk; sniff once if partner awake",
+        "both: anim sleep (loaf first for cat/bunny), sync = { kind: 'breath', periodMs: 5000, t0: now }",
+        "banter (rest) only at settle, never once both are asleep",
+        "each pet wakes on its own durationMs; a pet already asleep is never woken by the director"
+      ],
+      "reducedMotion": "Same.",
+      "variants": ["dogGuardsNap", "dragonWarmsPenguin"]
+    },
+    {
+      "id": "wrestleBoop",
+      "phase": 2,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [2, 2],
+      "roles": [{ "id": "a", "front": true }, { "id": "b", "front": false }],
+      "base": 0.6,
+      "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.7 } },
+      "traits": { "energetic": 0.8, "bold": 0.6, "silly": 0.5 },
+      "rel": { "playfulness": { "kind": "up", "strength": 1.0 }, "familiarity": { "kind": "up", "strength": 0.6 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 5, "bothAwake": true, "familiarity": 0.3 },
+      "gates": ["social", "roughPlay", "setPiece", "notReducedMotion"],
+      "cooldownMs": 1800000,
+      "durationMs": [6000, 10000],
+      "window": "merge",
+      "tier": "motion",
+      "banter": "play",
+      "effects": { "boredom": -0.3, "tiredness": 0.05 },
+      "beats": [
+        "both: anim bow (play-bow), approach to contact",
+        "alternate boops (anim reach, squash impulse on the booped), 3-5 each",
+        "both: anim tumble in place together (merged stage, interleaved)",
+        "both: action shake (shake off), sit side by side; banter (play)"
+      ],
+      "reducedMotion": "Boops only, no tumble.",
+      "variants": ["stickyBoop"]
+    },
+    {
+      "id": "groomEachOther",
+      "phase": 2,
+      "kind": "jointAmbient",
+      "category": "contact",
+      "pets": [2, 2],
+      "roles": [{ "id": "groomer", "front": true }, { "id": "groomed", "front": false }],
+      "base": 0.6,
+      "needs": { "affection": { "kind": "up", "strength": 0.8 }, "tiredness": { "kind": "peak", "strength": 0.4 } },
+      "traits": { "sociable": 1.0, "lazy": 0.3 },
+      "rel": { "fondness": { "kind": "up", "strength": 1.0 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 4, "bothAwake": true, "familiarity": 0.4, "fondness": 0.4 },
+      "gates": ["social"],
+      "cooldownMs": 2400000,
+      "durationMs": [8000, 16000],
+      "window": "merge",
+      "tier": "ambient",
+      "banter": "rest",
+      "effects": { "affection": -0.25, "boredom": -0.1 },
+      "beats": [
+        "approach to contact; groomed: anim loaf, eyes closed",
+        "groomer: anim groom aimed at the partner's head (dog: tongue; slime: polish = reach + jiggle; penguin: preen = peck; hamster: face-wash of the other)",
+        "swap roles at half time",
+        "both: anim loaf side by side 2 s"
+      ],
+      "reducedMotion": "Same, smaller amplitude.",
+      "variants": []
+    },
+    {
+      "id": "napPile",
+      "phase": 2,
+      "kind": "jointAmbient",
+      "category": "rest",
+      "pets": [2, 3],
+      "roles": [{ "id": "base", "front": false }, { "id": "piler", "front": true, "repeat": true }],
+      "base": 0.9,
+      "needs": { "tiredness": { "kind": "up", "strength": 1.0 }, "affection": { "kind": "up", "strength": 0.4 } },
+      "traits": { "lazy": 0.8, "sociable": 0.8 },
+      "rel": { "fondness": { "kind": "up", "strength": 1.0 }, "familiarity": { "kind": "up", "strength": 0.6 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 6, "partnerMayBeAsleep": true, "familiarity": 0.4, "fondness": 0.4 },
+      "gates": ["social"],
+      "cooldownMs": 3600000,
+      "durationMs": [180000, 480000],
+      "window": "merge",
+      "tier": "rest",
+      "banter": "rest",
+      "poses": [
+        { "id": "lean", "when": "default", "recipe": "Side by side, heads touching, bodies angled 10 deg toward each other." },
+        { "id": "curl", "when": "base is cat, dragon or dog and piler is smaller", "recipe": "Base curls around the piler; tail drapes over it." },
+        { "id": "stack", "when": "size ratio base/piler >= 1.4", "recipe": "Piler sleeps on the base's back (hamster on dog, frog on slime)." }
+      ],
+      "effects": { "tiredness": -0.55, "affection": -0.2 },
+      "beats": [
+        "piler: goTo base, sniff, circle once (spin at 0.5 tempo)",
+        "merge; both: anim sleep with pose; sync = { kind: 'breath', periodMs: 5000 }",
+        "a third pet may join as a second piler (lean on the other side)"
+      ],
+      "reducedMotion": "Lean only, no circling.",
+      "variants": []
+    },
+    {
+      "id": "treatDispute",
+      "phase": 2,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [2, 2],
+      "roles": [{ "id": "owner", "front": false }, { "id": "other", "front": true }],
+      "base": 1.0,
+      "trigger": "a dropped treat both pets like (fav or ok) with the other pet within 4 widths and stage >= pals",
+      "needs": {},
+      "traits": { "bold": 0.5 },
+      "rel": { "familiarity": { "kind": "up", "strength": 0.3 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 4, "bothAwake": true, "familiarity": 0.15 },
+      "gates": ["social"],
+      "outcomes": [
+        { "id": "share", "p": "0.25 + 0.5 * fondness", "beats": "owner eats half (chomp), nudges the rest over with its nose; other eats it; both happy" },
+        { "id": "heist", "p": "rest, needs roughPlay", "beats": "other grabs it, runs 120 px, trips (tumble); the treat pops up and splits in two; both eat a half; make-up sniff" }
+      ],
+      "cooldownMs": 600000,
+      "durationMs": [4000, 8000],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "treat",
+      "effects": { "boredom": -0.1 },
+      "beats": ["see outcomes; nobody ends up without food"],
+      "reducedMotion": "Share only.",
+      "variants": ["hamsterCheekStash", "dragonToast"]
+    },
+    {
+      "id": "duetDance",
+      "phase": 2,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [2, 3],
+      "roles": [{ "id": "dancer", "front": false, "repeat": true }],
+      "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.8 }, "tiredness": { "kind": "down", "strength": 0.6 } },
+      "traits": { "silly": 1.2, "energetic": 0.6 },
+      "rel": { "playfulness": { "kind": "up", "strength": 0.8 }, "fondness": { "kind": "up", "strength": 0.4 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 5, "bothAwake": true, "familiarity": 0.15 },
+      "gates": ["social", "setPiece", "notReducedMotion"],
+      "cooldownMs": 3600000,
+      "durationMs": [6000, 10000],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": { "boredom": -0.3, "tiredness": 0.04 },
+      "beats": [
+        "both: goTo 1.2 widths apart, face the user",
+        "both: anim dance with sync = { kind: 'dance', periodMs: 600 }; a cat watches (anim stare) and does one spin exactly on the last beat",
+        "finale: one small confetti from the midpoint via the fx host; banter (play)"
+      ],
+      "reducedMotion": "Head bobs in sync, no confetti.",
+      "variants": ["bunnySyncBinky"]
+    },
+    {
+      "id": "hideSeek",
+      "phase": 2,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [2, 2],
+      "roles": [{ "id": "seeker", "front": false }, { "id": "hider", "front": true }],
+      "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.8 }, "curiosity": { "kind": "up", "strength": 0.5 } },
+      "traits": { "curious": 0.8, "silly": 0.6 },
+      "rel": { "playfulness": { "kind": "up", "strength": 0.8 }, "familiarity": { "kind": "up", "strength": 0.5 } },
+      "requires": { "sameDisplay": true, "maxStartDistance": 8, "bothAwake": true, "familiarity": 0.3 },
+      "gates": ["social", "roughPlay", "travel", "setPiece", "notReducedMotion"],
+      "cooldownMs": 3600000,
+      "durationMs": [12000, 20000],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": { "boredom": -0.3, "curiosity": -0.2 },
+      "beats": [
+        "seeker: anim coverEyes (NEW; fallback think) 3 s",
+        "hider: goTo nearest edge of the SAME display until 40% of its box is visible (window clipped), anim stare (peek)",
+        "seeker: walk to the wrong edge, look (anim sniff), turn, walk to the right edge",
+        "hider: pops out (anim happy, hop), both happy; banter (play)"
+      ],
+      "reducedMotion": "Hider sits behind the seeker's back; seeker turns around; both happy.",
+      "variants": []
+    }
+  ],
+
+  "specials": [
+    {
+      "id": "catDogChase",
+      "phase": 1,
+      "species": ["cat", "dog"],
+      "base": "tag",
+      "chance": 0.7,
+      "roles": { "dog": "it", "cat": "runner" },
+      "beats": [
+        "dog: anim bow, rear wiggle; cat: stare, then runs (cat runSpeedMul 1.2 beats the dog)",
+        "mid-chase the cat stops dead and turns; dog skids (squash), roles flip: the cat chases the dog one short leg",
+        "end: the cat ALWAYS ends as winner, sits, immediately anim groom (paw), looks away: it was never playing",
+        "dog: anim tumble then happy (flopped, delighted); banter (special: catDogChase)"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "duckWaddleLine",
+      "phase": 1,
+      "species": ["duck", "*"],
+      "base": "followLeader",
+      "chance": 0.8,
+      "roles": { "duck": "leader" },
+      "beats": [
+        "duck leads; every follower adds a +/-8 deg waddle body roll to its walk (pose.tempo unchanged)",
+        "duck stops dead; followers bump in a squash chain; duck looks back as if this was the plan",
+        "with 3 pets: a full waddle line"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "catJudgeOff",
+      "phase": 1,
+      "species": ["cat", "cat"],
+      "base": "stareContest",
+      "chance": 0.8,
+      "beats": [
+        "both: judgeStare at the same screen point (lookAt) 2 s",
+        "both turn and stare at each other; mutual slow blink at the same moment: a tie (no rivalry change)",
+        "both: anim groom at the same moment, facing away"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "penguinBow",
+      "phase": 1,
+      "species": ["penguin", "*"],
+      "base": "greet",
+      "chance": 1.0,
+      "beats": [
+        "penguin: formal bow 0.6 s",
+        "partner attempts a bow: duck nods, slime folds in half (squish), dog play-bows, cat does a slow blink instead, frog does nothing (counts as a bow), dragon wing-bows, bunny loafs, hamster freezes"
+      ],
+      "banter": "greet"
+    },
+    {
+      "id": "dragonWarmsPenguin",
+      "phase": 2,
+      "species": ["dragon", "penguin"],
+      "base": "napNear",
+      "chance": 0.6,
+      "beats": [
+        "penguin: anim shiver 1.5 s",
+        "dragon: anim puff toward the penguin; pet-local warm shimmer (no fire particles)",
+        "penguin relaxes (breathe), then fans itself with a flipper: too warm; dragon steps back half a width",
+        "penguin: formal bow; both sit"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "hamsterCheekStash",
+      "phase": 2,
+      "species": ["hamster", "*"],
+      "base": "treatDispute",
+      "chance": 0.6,
+      "requires": "hamster cheeks < CHEEK_MAX",
+      "beats": [
+        "the treat lands for the other pet; hamster scurries in, stuffs it into a cheek (cheeks +1)",
+        "other pet: stare, glanceAtUser",
+        "hamster: think 1 s, scurries to the stash, returns with a seed and sets it in front of the other pet (a refund); other eats it"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "frogCatchesFly",
+      "phase": 2,
+      "species": ["frog", "cat|dog|duck"],
+      "base": null,
+      "kind": "jointAmbient",
+      "category": "play",
+      "chance": 1.0,
+      "cooldownMs": 3600000,
+      "beats": [
+        "a fly sticker drifts in near the stalker (pet-local effect in the stalker's window)",
+        "stalker: anim stare, crouch, rear wiggle 1.5 s",
+        "frog (up to 300 px away): anim tongue, the fly vanishes, anim gulp",
+        "stalker: glanceAtUser 400 ms, then anim groom"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "bunnySyncBinky",
+      "phase": 2,
+      "species": ["bunny", "bunny|frog|slime"],
+      "base": "duetDance",
+      "chance": 0.8,
+      "beats": [
+        "both: binky (hop with a mid-air twist) on a shared phase, sync = { kind: 'binky', periodMs: 900 }",
+        "a non-bunny partner hops one beat late and lands with a squash"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "slimeAbsorbsBall",
+      "phase": 2,
+      "species": ["slime", "dog"],
+      "base": "user fetch",
+      "chance": 0.5,
+      "beats": [
+        "user throws the ball; dog: anim bow (ready); slime bounces over first and absorbs it (ball shown inside, 0.6 scale)",
+        "dog: stare",
+        "slime: pops it back out at the dog's feet; dog fetches it proudly to the cursor"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "dogGuardsNap",
+      "phase": 2,
+      "species": ["dog", "*"],
+      "base": "napNear",
+      "chance": 0.5,
+      "requires": "the other pet is already asleep",
+      "beats": [
+        "dog: sits beside the sleeper facing outward, ears up (on guard), lookAt screen centre",
+        "after 20-40 s the dog slowly lies down and sleeps too, synced breathing"
+      ],
+      "banter": null
+    },
+    {
+      "id": "penguinSlideTrain",
+      "phase": 2,
+      "species": ["penguin", "duck|slime"],
+      "base": "followLeader",
+      "chance": 0.6,
+      "beats": [
+        "penguin: belly slide (for transport purposes only)",
+        "partner slides behind it (slime: melt-slide; duck: slide); both stand, penguin adjusts its bow tie"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "dragonToast",
+      "phase": 2,
+      "species": ["dragon", "*"],
+      "base": "treatDispute",
+      "chance": 0.5,
+      "beats": [
+        "the treat lands for the other pet; dragon puffs on it (warm shimmer, no fire)",
+        "dragon presents it with a formal nod; other pet eats; both happy"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "freezeBuddies",
+      "phase": 2,
+      "species": ["hamster", "bunny"],
+      "base": null,
+      "kind": "jointAmbient",
+      "category": "greet",
+      "trigger": "cursor jump > 600 px in 200 ms with both within 4 widths",
+      "chance": 1.0,
+      "cooldownMs": 1800000,
+      "beats": ["both freeze (anim shiver, then still) in sync 1 s", "relieved sniff at each other"],
+      "banter": "special"
+    },
+    {
+      "id": "pondMeeting",
+      "phase": 2,
+      "species": ["frog", "duck"],
+      "base": "stareContest",
+      "chance": 0.6,
+      "beats": ["both stand perfectly still (duck on one foot)", "frog blinks; duck startles (action shake) and calls it training", "both sit"],
+      "banter": "special"
+    },
+    {
+      "id": "stickyBoop",
+      "phase": 2,
+      "species": ["slime", "*"],
+      "base": "wrestleBoop",
+      "chance": 0.6,
+      "beats": ["partner boops the slime; its nose sticks, the slime stretches with it (squash spring)", "pop: both spring back, both happy"],
+      "banter": "special"
+    }
+  ],
+
+  "userTriggered": {
+    "playTogether": {
+      "phase": 1,
+      "from": ["popover Play button (>= 2 pets)", "tray", "intent: play together"],
+      "picks": "best play-category joint for the pair/trio with the highest playfulness; ignores socialGain and the household gap; respects cooldowns and anti-loop",
+      "sleeping": "the awake pet boops the sleeper awake (wake reaction); during quiet hours: one gentle line instead",
+      "budget": "none",
+      "cooldownMs": 30000
+    },
+    "groupHug": {
+      "phase": 2,
+      "detect": "RubDetector reversals land in both pets' rects within 1500 ms, or a rub over two touching pets",
+      "beats": ["both get pose.pet", "shuffle together to a 0.6-width gap (P2: merged, leaning in)", "one hearts burst from the midpoint", "one purr loop (voice lane loop owner)"],
+      "fondness": 0.03,
+      "budget": "none",
+      "cooldownMs": 300000
+    },
+    "jealousy": {
+      "phase": 1,
+      "setting": "social.jealousy",
+      "detect": "user pets A >= 4000 ms; B awake, available, same display, within 7 widths",
+      "chance": 0.6,
+      "beats": ["B trots over, wiggles in on the cursor side, anim reach (lean)", "A shuffles 24 px, small shrug", "the rub now pets both"],
+      "never": ["B pushes A", "ruffle", "sulking", "a line about being left out"],
+      "line": { "chance": 0.33, "banter": "jealous", "budget": "none (direct interaction)" },
+      "cooldownMsPerPet": 600000,
+      "maxPerHour": 3,
+      "reducedMotion": "B looks over and does anim reach in place"
+    }
+  },
+
+  "feeding": {
+    "feedAll": { "phase": 1, "rule": "each awake, visible pet gets its own favourite, dropped in front of it", "staggerMs": 250 },
+    "feedOne": { "phase": 1, "rule": "the targeted pet eats; other pets within 4 widths who like it (fav|ok) glance; P2: treatDispute may follow if stage >= pals" },
+    "dislikeTrade": {
+      "phase": 1,
+      "rule": "if the target refuses (refusePush|bury|none) and another pet within 4 widths likes the food, the refuser pushes it to that pet, who eats it",
+      "showcase": "cat refuses dog kibble; the dog eats it",
+      "banter": "treat"
+    },
+    "ownership": "per drop; only treatDispute moves a treat",
+    "foodComa": "per pet",
+    "stats": "per pet"
+  },
+
+  "agentRoles": {
+    "phase": 1,
+    "watcherScore": "needs.curiosity + 0.5 * personality.curious - needs.tiredness",
+    "assign": "watcher i takes session i (by start time) up to the pet count; extra sessions go to the last watcher; sleeping pets are never assigned",
+    "watchPose": { "anim": "listen", "lookAt": "screen centre" },
+    "agentQuiet": "watcher looks at the user (existing); others unchanged",
+    "agentsDone": "watcher celebrates (existing), one effect from the watcher; others: glance + silent happy; line from the watcher only",
+    "agentLong": { "rule": "shift change if another pet is awake and available: watcher yawns, relief pet walks over and boops it, roles swap; the relieved pet may nap", "banter": "agent" },
+    "lines": "one agent line per 10 min household-wide, shared bubble budget"
+  },
+
+  "shy": {
+    "phase": 1,
+    "exit": "the pet nearest a display edge leads; others follow at run speed, 120 ms stagger; each window visible=false once the pet box passes the edge; no teleport",
+    "reducedMotion": "all fade out together in 400 ms",
+    "return": "reverse order, 400 ms apart; the leader peeks first (40% visible, 1 s)",
+    "jointRun": "cancelled without the graceful-exit beat",
+    "perPet": false
+  },
+
+  "banterContexts": {
+    "greet": "you two just met up and sniffed hello",
+    "play": "you just finished a game of tag together",
+    "rest": "you are settling down to nap side by side",
+    "contest": "you just had a staring contest",
+    "mimic": "one of you just tried to copy the other's trick",
+    "treat": "there is one treat between you",
+    "agent": "one of you has been watching a coding agent work for a long time",
+    "jealous": "the human is petting one of you and the other just wiggled in",
+    "idle": "you are sitting near each other with nothing happening",
+    "special": "the species-pair special named in the exchange"
+  },
+
+  "seedPairs": [
+    "bunny-cat", "cat-cat", "cat-dog", "cat-dragon", "cat-duck", "cat-frog", "cat-hamster", "cat-penguin", "cat-slime",
+    "bunny-dog", "dog-dog", "dog-dragon", "dog-duck", "dog-frog", "dog-hamster", "dog-penguin", "dog-slime",
+    "dragon-penguin", "duck-penguin", "duck-frog", "duck-duck", "bunny-bunny", "bunny-hamster", "dragon-hamster", "frog-slime", "penguin-slime", "dragon-slime"
+  ]
+}

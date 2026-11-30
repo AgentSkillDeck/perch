@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (cat + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-slime.json.",
+  "a": "cat",
+  "b": "slime",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-slime-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hi. You're furry. Can I be furry next?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "No. Furry is taken.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-02",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "That's my loaf.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I'm a loaf now! A wobbly one. Again?",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You're warm. I'm a puddle next to you.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Stay a puddle. Puddles are quiet.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I stuck to you a little. Now you're a bit slime. That's friendship.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "I'll groom it off. Slowly. Over a few days.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You don't have eyelids.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I can't blink. Do I win forever?",
+          "action": "spin",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "I'll allow it once.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "What's that box?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "A window. Every window is a box. Get in.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I'm a box shape now!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    }
+  ]
+}

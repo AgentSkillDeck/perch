@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (dog + penguin), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (penguin). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-penguin.json.",
+  "a": "dog",
+  "b": "penguin",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-penguin-01",
+      "context": "greet",
+      "special": "penguinBow",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Good afternoon. The staff bows.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I bowed back. It was a play-bow. Same thing?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Close enough. Protocol accepts it.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-02",
+      "context": "special",
+      "special": "penguinSlideTrain",
+      "turns": [
+        {
+          "by": "a",
+          "say": "You slid! On your belly! Again?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "For transport purposes only. Perhaps once more.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Want to nap? I'm warm.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Warmth is a concern. Please be slightly less warm.",
+          "action": "sit",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-04",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Fish, served with dignity.",
+          "action": "wave",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I don't need fish. You have it. Top gift.",
+          "action": "happy",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You never blink.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "The staff blinks on its own schedule. Privately.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Quick question about flying.",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "The staff does not take questions on that topic.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Okay. Question about sliding?",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    }
+  ]
+}

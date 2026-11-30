@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (dog + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-hamster.json.",
+  "a": "dog",
+  "b": "hamster",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-hamster-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "EEP. Big dog. Freezing now. Invisible.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "I can still see you. That's okay. Hello.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-02",
+      "context": "special",
+      "special": "hamsterCheekStash",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Where did my cookie go?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Okay. Okay okay. Cheek storage. Here's a seed instead. Refund policy.",
+          "action": "happy",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "A seed. From you. Ranking it: top one seed.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Sleep. I'm on guard.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Thank you. Guard the stash too. It's the business.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I ran on the wheel for an hour. I went nowhere. Great job.",
+          "action": "zoomies",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Ran in circles myself. Also nowhere. We're the same.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-05",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Stash report: fourteen seeds. Growth is up.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Can I invest a sock?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Socks are a big risk. Yes.",
+          "action": "think",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-06",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You've watched that agent forever.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "It types. I worry. We're a team.",
+          "action": "listen",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

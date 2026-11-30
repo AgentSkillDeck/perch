@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (dog + duck), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (duck). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-duck.json.",
+  "a": "dog",
+  "b": "duck",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-duck-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hello. Want to be friends? I already decided yes.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Listen. I'll allow it. Under review.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-02",
+      "context": "special",
+      "special": "duckWaddleLine",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Follow me. Stealth formation.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I'm following. Very loudly. Sorry.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Loud stealth. Advanced technique.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Respectfully, is that bread?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "It's a cookie. Half is yours. I counted.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I'll guard you while you sleep.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Ninjas don't sleep. We rest one eye.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I lost the staring contest.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Losing to a ninja is basically winning.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Was that a goose?",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "That was a cloud icon.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I won't elaborate on geese.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

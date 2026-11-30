@@ -1,0 +1,140 @@
+{
+  "$comment": "Pair banter seed lines (cat + dragon), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (dragon). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-dragon.json.",
+  "a": "cat",
+  "b": "dragon",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-dragon-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Greetings, small beast. You may enter my realm.",
+          "action": "wave",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I live here. Your realm is my napping spot.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-02",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You're warm. I'm napping here. That's not a question.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "b",
+          "say": "The dragon permits it. The dragon was also cold.",
+          "action": "sleep",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-03",
+      "context": "special",
+      "special": "dragonToast",
+      "turns": [
+        {
+          "by": "b",
+          "say": "I warmed your fish with one tiny puff. Behold. Warm fish.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Warm fish. Acceptable. You may guard my bowl.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You blinked first.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Dragons do not blink. We adjust our eyelids grandly.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Grandly noted.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-05",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "My chase crossed the entire kingdom.",
+          "action": "backflip",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "You chased me across the taskbar. Twice.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "The taskbar is my kingdom. Twice is an epic.",
+          "action": "happy",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "What's in the hoard today?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Three shiny icons and a crumb of toast. Tell no one.",
+          "action": "listen",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Your secret's safe. I'm taking the crumb.",
+          "action": "none",
+          "mood": "silly"
+        }
+      ]
+    }
+  ]
+}

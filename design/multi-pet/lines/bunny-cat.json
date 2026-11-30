@@ -1,0 +1,122 @@
+{
+  "$comment": "Pair banter seed lines (bunny + cat), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (cat). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-cat.json.",
+  "a": "bunny",
+  "b": "cat",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "bunny-cat-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Nose rub. That's hello in bunny. You should know that.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Knew that. I was letting you explain.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-02",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I'm flopping beside you. It looks dramatic. It means happy.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Same. I call it a loaf.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-03",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You blinked.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "That was a nose twitch. Very different. I'm still winning.",
+          "action": "none",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I did a binky! Did you see? Joy was too big.",
+          "action": "backflip",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Saw it. I'll pretend I didn't, for my reputation.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-05",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Thump. Official complaint: I also have a head for petting.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "...fine. Half the hand is yours.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Something's under the taskbar.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "I know! I've been digging for days. It's very important.",
+          "action": "listen",
+          "mood": "dramatic"
+        }
+      ]
+    }
+  ]
+}

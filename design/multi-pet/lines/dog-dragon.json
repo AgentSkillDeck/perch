@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (dog + dragon), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (dragon). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-dragon.json.",
+  "a": "dog",
+  "b": "dragon",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-dragon-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Kneel before {name}, ruler of the taskbar.",
+          "action": "wave",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Hello. I'm sitting. Is sitting close enough?",
+          "action": "sit",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Sitting is acceptable. The kingdom is relaxed today.",
+          "action": "happy",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-02",
+      "context": "special",
+      "special": "dragonToast",
+      "turns": [
+        {
+          "by": "b",
+          "say": "I warmed your bone. One small puff. Behold.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Warm bone. This goes straight to number one.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-03",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Can I chase you? You fly a little.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "I glide. Majestically. About one paw high.",
+          "action": "backflip",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You're warm. I'll lie right here.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "The dragon allows it. Guard my hoard while you snore.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You stared at my hoard for a long time.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "It's shiny. I'm guarding it from me.",
+          "action": "sit",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Is that smoke?",
+          "action": "listen",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "A sneeze. An accident. Nothing burned. Except a little toast.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    }
+  ]
+}

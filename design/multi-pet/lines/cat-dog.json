@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (cat + dog), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (dog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-dog.json.",
+  "a": "cat",
+  "b": "dog",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-dog-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hello. You smell like the couch. That's a top three smell today.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "The couch smells like me. Common mistake.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-02",
+      "context": "special",
+      "special": "catDogChase",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Best chase of my life. You won, I think.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "I wasn't playing. I was leaving quickly, near you.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Rematch later. I'll wait right here until later happens.",
+          "action": "sit",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Can I nap next to you? I'll guard. Mostly I'll sleep.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "Fine. Stay on your half of the sunbeam.",
+          "action": "sleep",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-04",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "This is dog kibble. It's for you. Take it away, kindly.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Kibble. For me. From you. Logged as the nicest thing ever.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Staring contest report: I lost. My eyes are very dry.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Cats rest their eyes on purpose. That wasn't a blink.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Noted. Second place is still a place.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Is petting happening? I'm also a pet. Proof: me.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "...fine. Your head is in my petting. Share.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

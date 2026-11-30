@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (bunny + dog), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (dog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-dog.json.",
+  "a": "bunny",
+  "b": "dog",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "bunny-dog-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hello. You have big ears. Top three ears I've met.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Thank you. They're up, which means I like you.",
+          "action": "happy",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Great chase. You go sideways in the air?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "That's a binky. It's joy leaking out.",
+          "action": "spin",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Could you nap a bit quieter? Your tail thumps.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "My tail is happy. I'll tell it. It won't listen.",
+          "action": "sleep",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-04",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "A carrot. Not my top one. Is it yours?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "My top one! Thank you. That's a very big gift.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You blinked!",
+          "action": "happy",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "I was counting your whiskers. Twelve. Then I blinked.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "A noise! Did you hear it?",
+          "action": "listen",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "I'll guard. What am I guarding?",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Me. And the edge of the screen.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "$comment": "Pair banter seed lines (dog + frog), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (frog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-frog.json.",
+  "a": "dog",
+  "b": "frog",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-frog-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hello! Want to play? Fetch? Run? Anything?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "I'm sitting. You can sit too. It's a big game.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-02",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You run a lot. Try sitting. I've done it since lunch.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Sitting. Okay. Day one of sitting. Going great.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-03",
+      "context": "special",
+      "special": "frogCatchesFly",
+      "turns": [
+        {
+          "by": "a",
+          "say": "I was about to catch that fly!",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Thanks for warming it up. It was a good fly.",
+          "action": "happy",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You blinked eleven times.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Twelve, by my count. I'm very good at counting.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-05",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Is it raining? You look happy.",
+          "action": "think",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "It's the screen glow. Close enough to rain.",
+          "action": "breathe",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-06",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Chased you. You didn't move. Is that allowed?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Moved on the inside. A big jump, emotionally.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

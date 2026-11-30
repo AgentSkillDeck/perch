@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (cat + frog), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (frog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-frog.json.",
+  "a": "cat",
+  "b": "frog",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-frog-01",
+      "context": "special",
+      "special": "frogCatchesFly",
+      "turns": [
+        {
+          "by": "a",
+          "say": "I was stalking that fly for six minutes.",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Yes. It was a beautiful stalk. Excellent fly.",
+          "action": "happy",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "...fine. I meant to share it.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hello. You're a good log.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "I'm a cat.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "A warm log, then. Even better.",
+          "action": "happy",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You've been still for an hour. Impressive.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Two hours. It's going really well.",
+          "action": "breathe",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Four-fly afternoon. That's how long I can stare.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "I can stare until you move first. Which is never. Hm.",
+          "action": "think",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-05",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Do you ever get bored?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Boredom is just stillness that hasn't relaxed yet.",
+          "action": "breathe",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "That's my sit. You copied my sit.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I've sat like this since the rain started. Before you.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

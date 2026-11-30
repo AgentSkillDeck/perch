@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (dragon + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (dragon) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dragon-hamster.json.",
+  "a": "dragon",
+  "b": "hamster",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dragon-hamster-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Who approaches the hoard?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "A business owner. I also have a stash. We should talk.",
+          "action": "wave",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-02",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Can I store your gem in my cheek?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "That is a hoard item. You may hold it briefly.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-03",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "My hoard is three icons and a crumb.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "My stash is twelve seeds. We should merge.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "A merger. Grand. Small, but grand.",
+          "action": "happy",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You're warm. Can I nap on your tail?",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "The tail is a royal pillow. Permitted.",
+          "action": "sleep",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You stared at my stash.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "I stared with respect. Dragon to dragon.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I'm a hamster.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-06",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I will chase you. Gently. Slowly. With dignity.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Okay okay. Running anyway. It's the job.",
+          "action": "zoomies",
+          "mood": "silly"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (dragon + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (dragon) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dragon-slime.json.",
+  "a": "dragon",
+  "b": "slime",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dragon-slime-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Tremble before the dragon.",
+          "action": "wave",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I'm wobbling! Is that trembling?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Close enough. Welcome to the realm.",
+          "action": "happy",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-02",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You're warm! I'm melting a little.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Apologies. I'll be less magnificent.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I warmed a gem for you. Gently.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Absorbed! Now I'm shiny inside!",
+          "action": "spin",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-04",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Can I be in the hoard?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "You're very shiny when the light hits. Permitted.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-05",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Prepare for a chase. Great fury. Gentle fury.",
+          "action": "zoomies",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "I'm bouncing! Chase me again?",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You blinked!",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "I let you win. Dragons are generous. Secretly.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

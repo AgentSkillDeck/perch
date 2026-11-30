@@ -1,0 +1,140 @@
+{
+  "$comment": "Pair banter seed lines (cat + cat), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (cat). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-cat.json.",
+  "a": "cat",
+  "b": "cat",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-cat-01",
+      "context": "special",
+      "special": "catJudgeOff",
+      "turns": [
+        {
+          "by": "a",
+          "say": "That icon. Have you seen it?",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I've been judging it since lunch.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Same verdict, then. We groom on three.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You're in my sunbeam.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "It's a shared sunbeam. I read the rules.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "...fine. Rules are rules.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Nap in a box? This window is a box.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "Agreed. You take a corner. I'll take the middle.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "That was a tie. I allowed it to be a tie.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "So did I. Generous of us both.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-05",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You copied my stretch.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I stretched with more feeling. It's a new move now.",
+          "action": "sit",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Should we knock something off the taskbar?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Later. I'm busy being in the exact middle.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Then I'll sit beside the middle. Close enough.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

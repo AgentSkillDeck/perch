@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (bunny + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-hamster.json.",
+  "a": "bunny",
+  "b": "hamster",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "bunny-hamster-01",
+      "context": "special",
+      "special": "freezeBuddies",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Did you hear that?",
+          "action": "listen",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "EEP. Freezing. We're invisible now.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Very invisible. Very brave.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hello. Are you a big hamster?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "I'm a bunny. That was a polite nose twitch.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Okay. Okay okay. Can I store your carrot? For later?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Only if later is very soon.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Loaf beside me. Loaves are safe.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Loafing. Cheeks full. Business closed for a nap.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-05",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Stash report: nine seeds and one worry.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I'll sit on the worry. It'll flatten.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-06",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I did a binky. You did a tiny one!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "It was a startle. But a happy startle.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    }
+  ]
+}

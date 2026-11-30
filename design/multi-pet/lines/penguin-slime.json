@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (penguin + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (penguin) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/penguin-slime.json.",
+  "a": "penguin",
+  "b": "slime",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "penguin-slime-01",
+      "context": "special",
+      "special": "penguinSlideTrain",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Transport departing. Belly slide.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Slid too! I'm a long noodle now!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-02",
+      "context": "greet",
+      "special": "penguinBow",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Good afternoon. The staff bows.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Folded in half! Is that a bow?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "It is now. Protocol updated.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-03",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You're cold! Can I be cold?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Ice is a lifestyle. Start slowly.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "The staff will stand guard.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I'll be a puddle next to the staff.",
+          "action": "sleep",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-05",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I absorbed your shrimp. Oops. It's in here.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "The staff will file a complaint. Then let it go.",
+          "action": "breathe",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You don't blink at all.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I don't know where my eyes go. Again?",
+          "action": "spin",
+          "mood": "silly"
+        }
+      ]
+    }
+  ]
+}

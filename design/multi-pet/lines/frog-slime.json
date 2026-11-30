@@ -1,0 +1,146 @@
+{
+  "$comment": "Pair banter seed lines (frog + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (frog) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/frog-slime.json.",
+  "a": "frog",
+  "b": "slime",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "frog-slime-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hi! You're wet too! We're the same!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Mostly. You're more of a puddle. I'm more of a log.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-02",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Sit still with me.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I'm so still I'm a pancake.",
+          "action": "sleep",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Excellent pancake. Very still.",
+          "action": "breathe",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-03",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Can I be a lily pad?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Try it. I'll sit on you.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I'm a lily pad! You're on me! Again?",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "A fly. Watch.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "You caught it! Can I hold a fly too?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Last week you absorbed one. It's still in there.",
+          "action": "think",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You have no eyelids.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Is that winning?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "That's winning. Forever. Congratulations.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I bounced. You jumped. Who was higher?",
+          "action": "spin",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Higher is a feeling. We both felt it.",
+          "action": "breathe",
+          "mood": "calm"
+        }
+      ]
+    }
+  ]
+}

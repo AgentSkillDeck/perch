@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (dog + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-slime.json.",
+  "a": "dog",
+  "b": "slime",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-slime-01",
+      "context": "special",
+      "special": "slimeAbsorbsBall",
+      "turns": [
+        {
+          "by": "a",
+          "say": "You absorbed my ball.",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Keeping it safe inside. Here! Pop. Again?",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You're a dog! Can I be a dog shape?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Yes. You need a tail. And a job.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-03",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I booped you and my nose stuck.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Your nose is a bit slime now. We're related.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I'm a pillow now. Lie on me?",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Best pillow. Top one pillow.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-05",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Half my cookie. For you.",
+          "action": "happy",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "I absorbed it! It's still in here. I can see it.",
+          "action": "spin",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Guarding. You guard too.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "What are we guarding?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Unknown. Very important.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

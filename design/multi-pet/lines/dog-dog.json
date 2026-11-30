@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (dog + dog), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (dog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-dog.json.",
+  "a": "dog",
+  "b": "dog",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-dog-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hello. You smell amazing.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "You too. This is the best day.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Top one day. Possibly ever.",
+          "action": "zoomies",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Who was it? Was I it?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "We were both it. Nobody won. Everyone won.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "One bone. Two dogs.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "We bury it together and both forget where.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Guard shift. You sleep, I watch.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Then I watch, you sleep. Then we both sleep.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-05",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "A sock is on the screen edge.",
+          "action": "listen",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Treasure. We split it. You get the left sock.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-06",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "The agent has been typing for an hour.",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Good job, agent. I'll guard it. You rest.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    }
+  ]
+}

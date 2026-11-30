@@ -1,0 +1,140 @@
+{
+  "$comment": "Pair banter seed lines (cat + duck), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (duck). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-duck.json.",
+  "a": "cat",
+  "b": "duck",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-duck-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Listen. I saw you coming. Ninja training.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "You jumped when I sat down.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "That was a technique.",
+          "action": "shake",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-02",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You lost the staring contest.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Respectfully, I was blinking in a stealthy way.",
+          "action": "none",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I'll nap on one foot. Fewer feet, more stealth.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "I'll nap on all four. I've earned all four.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Why are we walking in a line?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "It's a formation. Formations are classified.",
+          "action": "none",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Then you stopped and I walked into you.",
+          "action": "sit",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-05",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Is that bread? Asking legally.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Fish. You may smell it from there.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "There's a puddle on the desktop.",
+          "action": "none",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Where. Show me. I'm going home.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "That's the blue folder icon. Sorry.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    }
+  ]
+}

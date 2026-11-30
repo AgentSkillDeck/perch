@@ -1,0 +1,128 @@
+{
+  "$comment": "Pair banter seed lines (dragon + penguin), design/multi-pet/SPEC.md §4. 'by' is 'a' (dragon) or 'b' (penguin). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dragon-penguin.json.",
+  "a": "dragon",
+  "b": "penguin",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dragon-penguin-01",
+      "context": "special",
+      "special": "dragonWarmsPenguin",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Staff report: slightly cold.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Allow me. One tiny puff. Gently.",
+          "action": "breathe",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Now too warm. Formal thanks, from a distance.",
+          "action": "wave",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dragon-penguin-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Bow before the dragon.",
+          "action": "wave",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "The staff bows to everyone. It's protocol, not fear.",
+          "action": "none",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dragon-penguin-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I toasted your fish. Behold, warm fish.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Warm fish is a formal complaint. Delicious, though.",
+          "action": "none",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dragon-penguin-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "I'll nap near you. Not too near.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "The realm respects your personal ice.",
+          "action": "sleep",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dragon-penguin-05",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Shall we slide across the realm?",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Dragons don't slide. We glide downward.",
+          "action": "backflip",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dragon-penguin-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Rain is coming. The dragon objects.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Same objection from the staff. Formally.",
+          "action": "none",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

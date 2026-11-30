@@ -1,0 +1,134 @@
+{
+  "$comment": "Pair banter seed lines (bunny + bunny), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (bunny). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-bunny.json.",
+  "a": "bunny",
+  "b": "bunny",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "bunny-bunny-01",
+      "context": "special",
+      "special": "bunnySyncBinky",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Binky together? On three.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "One, two... I went on two. Sorry. Joy was early.",
+          "action": "spin",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Nose rub. That means hello, and also I like your ears.",
+          "action": "happy",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Nose rub back. That means same.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I'm flopping. Don't panic. It's happy.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "I know. I'm flopping too. We're both very happy and sideways.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-04",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Something's under the taskbar.",
+          "action": "listen",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "I've been digging all day. Help?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Digging together. This is the best news.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-05",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "One carrot. Two bunnies.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "You have the top. I'll have the leafy bit.",
+          "action": "happy",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Perfect. Nobody's sad. Big triumph.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Thump. Small complaint. I'd like petting too.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Come in. Ears down. There's room.",
+          "action": "breathe",
+          "mood": "gentle"
+        }
+      ]
+    }
+  ]
+}
