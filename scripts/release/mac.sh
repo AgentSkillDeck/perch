@@ -126,6 +126,7 @@ done
 # Generated from the final (stapled) zips: one latest-mac.yml listing every zip, plus a .blockmap per zip.
 note "latest-mac.yml"
 node "$ROOT/scripts/release/update-info.mjs" mac --version "$VERSION" --out "$OUT" "${ZIPS[@]}"
+[ -f "$OUT/latest-mac.yml" ] || die "latest-mac.yml was not written"
 ASSETS+=(latest-mac.yml)
 for z in "${ZIPS[@]}"; do ASSETS+=("$(basename "$z").blockmap"); done
 

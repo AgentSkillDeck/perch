@@ -10,7 +10,7 @@
 // merge: the win-x64 and win-arm64 jobs each write a latest.yml; NsisUpdater picks the file whose name contains
 // process.arch, so the merged files[] keeps both and the top-level (legacy) path/sha512 is the x64 one.
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -83,7 +83,9 @@ function merge({ out, files }) {
   console.log(`wrote ${out} (${seen.size} files)`);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// realpath on both sides: /tmp is a symlink to /private/tmp on macOS, and a mismatch here silently skipped the feed
+const realOrSelf = (p) => { try { return realpathSync(p); } catch { return path.resolve(p); } };
+const isMain = !!process.argv[1] && realOrSelf(process.argv[1]) === realOrSelf(fileURLToPath(import.meta.url));
 if (isMain) {
   const [cmd, ...rest] = process.argv.slice(2);
   const args = parseArgs(rest);
