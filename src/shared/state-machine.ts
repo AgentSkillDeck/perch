@@ -10,7 +10,23 @@
  * so a controller can hold several pets.
  */
 
+import type { BehaviourPick } from './behaviour/chooser.js';
+import { logUniform } from './behaviour/chooser.js';
+
 export type PetMode = 'idle' | 'walk' | 'run' | 'sit' | 'sleep' | 'drag' | 'fall' | 'trick';
+
+/** What the utility chooser committed to (BEHAVIOUR_SPEC §2). null = legacy decide(). */
+export interface ActiveBehaviour {
+  /** species behaviour id */
+  id: string;
+  /** index into behaviour.variants (0 if none) */
+  variant: number;
+  /** rig anim to show while mode is idle/sit/trick-hold */
+  anim: string;
+  /** ms epoch */
+  startedAt: number;
+  durationMs: number;
+}
 
 export interface Rect {
   x: number;
@@ -59,6 +75,8 @@ export interface PetState {
   /** When running after the cursor. */
   chasing: boolean;
   trick: TrickState | null;
+  /** what the chooser committed to; null = legacy */
+  behaviour: ActiveBehaviour | null;
 }
 
 export interface PetEnv {
@@ -74,6 +92,14 @@ export interface PetEnv {
   chaseCursor: boolean;
   cursor: { x: number; y: number } | null;
   paused: boolean;
+  /** Utility chooser (§5). When present it replaces the private decide(). */
+  choose?: (s: PetState, nowMs: number) => BehaviourPick | null;
+  /** From powerMonitor (§8). When defined, hard sleep also needs systemIdleMs ≥ idleToSleepMs. */
+  systemIdleMs?: number;
+  /** false under DND, reduced motion, user active (§7.3). Never walk/run when false. */
+  travelAllowed?: boolean;
+  /** ms epoch of this step; feeds ActiveBehaviour.startedAt and the chooser. */
+  nowMs?: number;
 }
 
 export type PetEvent =
@@ -99,7 +125,14 @@ export type PetAction =
   | { type: 'squish'; amount: number }
   | { type: 'squishEnd' }
   | { type: 'fetchTarget'; x: number }
-  | { type: 'cancelTrick' };
+  | { type: 'cancelTrick' }
+  /** start a chosen behaviour (body → mode mapping, §2) */
+  | { type: 'behave'; pick: BehaviourPick }
+  /** a reaction: startTrick motion 'hold' with anim; id → trick id */
+  | { type: 'react'; id: string; anim: string; holdMs: number };
+
+/** Longest patrol leg (§2). */
+export const PATROL_MAX_PX = 600;
 
 export const GRAVITY = 2400; // DIP/s²
 export const BOUNCE_MIN_SPEED = 420; // vertical speed above which landing bounces
@@ -181,11 +214,14 @@ export function createPet(displays: DisplayInfo[], opts?: { x?: number; y?: numb
     walkTargetX: null,
     chasing: false,
     trick: null,
+    behaviour: null,
   };
 }
 
-/** Which sprite animation to show for a state. */
+/** Which sprite animation to show for a state: trick.anim → behaviour.anim (idle/sit) → the mode. */
 export function animationFor(s: PetState): string {
+  if (s.mode === 'trick' && s.trick?.anim) return s.trick.anim;
+  if (s.behaviour && (s.mode === 'idle' || s.mode === 'sit')) return s.behaviour.anim;
   switch (s.mode) {
     case 'trick': {
       const t = s.trick;
@@ -207,8 +243,111 @@ export function isActive(s: PetState): boolean {
 
 // ---------- actions ----------
 
+/** Every mode change ends the committed behaviour; startPick() re-attaches it after. */
 function setMode(s: PetState, mode: PetMode, durationMs = 0): PetState {
-  return { ...s, mode, modeMs: 0, modeDurationMs: durationMs, walkTargetX: null, chasing: false };
+  return { ...s, mode, modeMs: 0, modeDurationMs: durationMs, walkTargetX: null, chasing: false, behaviour: null };
+}
+
+function travelAllowed(env: PetEnv): boolean {
+  return env.travelAllowed !== false;
+}
+
+function makeZoomiesTrick(s: PetState, env: PetEnv, id: string): TrickState {
+  const trick: TrickState = { id, motion: 'zoomies', holdMs: 0, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0 };
+  const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
+  const walls = wallsFor(env.displays, d, env.width / 2);
+  const left = walls.left ?? d.workArea.x + env.width / 2;
+  const right = walls.right ?? d.workArea.x + d.workArea.width - env.width / 2;
+  // Run to the farther wall first so the zoom is long.
+  trick.targetX = right - s.x > s.x - left ? right : left;
+  return trick;
+}
+
+/**
+ * BehaviourPick → mode (BEHAVIOUR_SPEC §2 table). Sets `s.behaviour`.
+ * With `travelAllowed === false`, wander/patrol/approachCursor/zoomies become `stay`.
+ */
+function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, events: PetEvent[]): PetState {
+  const now = env.nowMs ?? 0;
+  const def = pick.def;
+  const durationMs = Math.max(0, pick.durationMs);
+  const behaviour: ActiveBehaviour = { id: def.id, variant: pick.variant, anim: def.anim, startedAt: now, durationMs };
+  const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
+  const walls = wallsFor(env.displays, d, env.width / 2);
+  /** `idle` for durationMs. A travel body downgraded to stay shows `idle`, not its walk/run anim. */
+  const stay = (anim = 'idle'): PetState => ({ ...setMode({ ...s, vx: 0, vy: 0, trick: null }, 'idle', durationMs), behaviour: { ...behaviour, anim } });
+  const canTravel = travelAllowed(env);
+
+  switch (def.body) {
+    case 'stay':
+      return stay(def.anim);
+    case 'sit':
+      return { ...setMode({ ...s, vx: 0, vy: 0, trick: null }, 'sit', durationMs), behaviour };
+    case 'wander': {
+      if (!canTravel) return stay();
+      const dir: 1 | -1 = rng() < 0.5 ? -1 : 1;
+      const dist = logUniform(80, 360, rng);
+      const left = walls.left ?? d.bounds.x - env.width;
+      const right = walls.right ?? d.bounds.x + d.bounds.width + env.width;
+      let target = clamp(s.x + dir * dist, left, right);
+      if (Math.abs(target - s.x) < 16) target = clamp(s.x - dir * dist, left, right);
+      if (Math.abs(target - s.x) < 16) return stay();
+      const facing: 1 | -1 = target >= s.x ? 1 : -1;
+      return { ...setMode({ ...s, trick: null }, 'walk', durationMs), walkTargetX: target, facing, behaviour };
+    }
+    case 'patrol': {
+      if (!canTravel) return stay();
+      const left = walls.left ?? d.workArea.x + env.width / 2;
+      const right = walls.right ?? d.workArea.x + d.workArea.width - env.width / 2;
+      const centre = d.workArea.x + d.workArea.width / 2;
+      const far = s.x < centre ? right : left;
+      const target = clamp(far, s.x - PATROL_MAX_PX, s.x + PATROL_MAX_PX);
+      if (Math.abs(target - s.x) < 16) return stay();
+      const facing: 1 | -1 = target >= s.x ? 1 : -1;
+      return { ...setMode({ ...s, trick: null }, 'walk', durationMs), walkTargetX: target, facing, behaviour };
+    }
+    case 'approachCursor': {
+      const c = env.cursor;
+      if (!canTravel || !c || !rectContains(d.bounds, c.x, c.y) || Math.abs(c.x - s.x) <= CHASE_STOP_DISTANCE) return stay();
+      events.push({ type: 'chase-start' });
+      const facing: 1 | -1 = c.x > s.x ? 1 : -1;
+      return { ...setMode({ ...s, trick: null }, 'run', Math.min(CHASE_MAX_MS, durationMs || CHASE_MAX_MS)), chasing: true, facing, behaviour };
+    }
+    case 'zoomies': {
+      if (!canTravel) return stay();
+      const trick = makeZoomiesTrick(s, env, def.id);
+      return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), behaviour };
+    }
+    case 'sleep': {
+      events.push({ type: 'slept' });
+      return { ...setMode({ ...s, vx: 0, vy: 0, trick: null }, 'sleep', durationMs), behaviour };
+    }
+    case 'hold': {
+      const trick: TrickState = { id: def.id, motion: 'hold', holdMs: durationMs, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: def.anim };
+      return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), behaviour };
+    }
+    default:
+      return stay();
+  }
+}
+
+/** Ask the chooser (when present) for the next behaviour; null when it declines or is absent. */
+function tryChoose(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetState | null {
+  if (!env.choose) return null;
+  const pick = env.choose(s, env.nowMs ?? 0);
+  if (!pick) return null;
+  return startPick(s, pick, env, rng, events);
+}
+
+/**
+ * §8.3 hard sleep. With `systemIdleMs` undefined the legacy rule applies;
+ * when defined, the system must also have been idle for `idleToSleepMs`.
+ */
+function hardSleepDue(s: PetState, env: PetEnv): boolean {
+  if (!env.sleepWhenIdle) return false;
+  if (s.sinceInteractionMs < env.idleToSleepMs) return false;
+  if (env.systemIdleMs !== undefined && env.systemIdleMs < env.idleToSleepMs) return false;
+  return true;
 }
 
 export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng = Math.random): { state: PetState; events: PetEvent[] } {
@@ -305,10 +444,31 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
     case 'squishEnd':
       if (s.mode === 'trick' && s.trick?.id === 'squish') s = setMode({ ...s, trick: null }, 'idle', 1200);
       break;
+    case 'behave': {
+      if (s.mode === 'drag' || s.mode === 'fall') break;
+      s = startPick(s, action.pick, env, rng, events);
+      break;
+    }
+    case 'react': {
+      if (s.mode === 'drag') break;
+      const trick: TrickState = {
+        id: action.id,
+        motion: 'hold',
+        holdMs: action.holdMs,
+        phase: 0,
+        targetX: null,
+        homeX: s.x,
+        elapsedMs: 0,
+        anim: action.anim,
+      };
+      s = setMode({ ...s, vx: 0, vy: 0, trick }, 'trick');
+      break;
+    }
   }
+  // Interrupts end the committed behaviour so the chooser runs again afterwards.
+  if (action.type === 'tap' || action.type === 'dragStart' || action.type === 'startTrick' || action.type === 'longPress') s.behaviour = null;
 
   if (wasAsleep && s.mode !== 'sleep') events.push({ type: 'woke' });
-  void rng;
   return { state: s, events };
 }
 
@@ -326,6 +486,12 @@ function pickIdleDuration(rng: Rng): number {
 function decide(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetState {
   const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
   const walls = wallsFor(env.displays, d, env.width / 2);
+
+  if (!travelAllowed(env)) {
+    // No locomotion at all: only sit or idle.
+    if (rng() < 0.5) return setMode(s, 'sit', 2500 + rng() * 5000);
+    return setMode(s, 'idle', pickIdleDuration(rng));
+  }
 
   // Chase the cursor sometimes.
   if (env.chaseCursor && env.cursor && rng() < 0.18) {
@@ -478,35 +644,45 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
         Object.assign(s, setMode(s, 'fall'));
         break;
       }
-      if (env.sleepWhenIdle && s.sinceInteractionMs >= env.idleToSleepMs) {
+      if (hardSleepDue(s, env)) {
         Object.assign(s, setMode(s, 'sleep'));
         events.push({ type: 'slept' });
         break;
       }
       if (s.modeMs >= s.modeDurationMs) {
-        Object.assign(s, decide(s, env, rng, events));
+        if (env.choose) {
+          const next = tryChoose(s, env, rng, events);
+          Object.assign(s, next ?? setMode(s, 'idle', pickIdleDuration(rng)));
+        } else {
+          Object.assign(s, decide(s, env, rng, events));
+        }
       }
       break;
     }
 
     case 'sit': {
-      if (env.sleepWhenIdle && s.sinceInteractionMs >= env.idleToSleepMs) {
+      if (hardSleepDue(s, env)) {
         Object.assign(s, setMode(s, 'sleep'));
         events.push({ type: 'slept' });
         break;
       }
       if (s.modeMs >= s.modeDurationMs) {
-        Object.assign(s, setMode(s, 'idle', pickIdleDuration(rng)));
+        const next = tryChoose(s, env, rng, events);
+        Object.assign(s, next ?? setMode(s, 'idle', pickIdleDuration(rng)));
       }
       break;
     }
 
     case 'sleep':
-      // Wait for an action. (The renderer slows its own frame loop.)
+      // Hard sleep waits for an action. A nap (behaviour with a duration) wakes itself.
+      if (s.behaviour && s.modeDurationMs > 0 && s.modeMs >= s.modeDurationMs) {
+        Object.assign(s, setMode(s, 'idle', 1500));
+        events.push({ type: 'woke' });
+      }
       break;
 
     case 'walk': {
-      if (!env.walkAround && !s.chasing) {
+      if (!travelAllowed(env) || (!env.walkAround && !s.chasing && !s.behaviour)) {
         Object.assign(s, setMode(s, 'idle', pickIdleDuration(rng)));
         break;
       }
@@ -517,15 +693,22 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
       const hitWall = clampToWalls(s, env, d, 0);
       s.y = floorY(d);
       if (arrived || hitWall || s.modeMs > 20000) {
-        Object.assign(s, setMode(s, 'idle', pickIdleDuration(rng)));
+        const next = tryChoose(s, env, rng, events);
+        Object.assign(s, next ?? setMode(s, 'idle', pickIdleDuration(rng)));
       }
       break;
     }
 
     case 'run': {
-      // Only used for chasing the cursor.
+      // Only used for chasing the cursor (legacy chase or an approachCursor behaviour).
       const c = env.cursor;
-      const giveUp = !s.chasing || !env.chaseCursor || !c || s.modeMs >= s.modeDurationMs || !rectContains(d.bounds, c.x, c.y);
+      const giveUp =
+        !s.chasing ||
+        !travelAllowed(env) ||
+        (!env.chaseCursor && !s.behaviour) ||
+        !c ||
+        s.modeMs >= s.modeDurationMs ||
+        !rectContains(d.bounds, c.x, c.y);
       if (giveUp) {
         events.push({ type: 'chase-end' });
         Object.assign(s, setMode(s, 'idle', 800));

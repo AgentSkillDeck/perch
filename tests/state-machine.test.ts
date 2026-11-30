@@ -302,3 +302,273 @@ describe('tricks', () => {
     expect(animationFor(r.state)).toBe('sit');
   });
 });
+
+// ---------- behaviour chooser integration (BEHAVIOUR_SPEC §2, §8.3) ----------
+
+import { IDLE_BEHAVIOUR, type BehaviourPick } from '../src/shared/behaviour/chooser.js';
+import type { BehaviourBody } from '../src/shared/species/types.js';
+
+function pick(body: BehaviourBody, anim = 'idle', durationMs = 5000, id = `b-${body}`): BehaviourPick {
+  return { def: { ...IDLE_BEHAVIOUR, id, body, anim: anim as (typeof IDLE_BEHAVIOUR)['anim'] }, variant: 0, durationMs, score: 1 };
+}
+
+function chooserEnv(p: BehaviourPick | null, over: Partial<PetEnv> = {}): PetEnv {
+  return env({ choose: () => p, nowMs: 1_000_000, ...over });
+}
+
+function groundedIdle(x = 500): PetState {
+  return { ...createPet([D1], { x }), mode: 'idle', modeDurationMs: 0 };
+}
+
+describe('behaviour mapping (env.choose)', () => {
+  it('stay → idle for durationMs with the behaviour anim', () => {
+    const { state } = run(groundedIdle(), 33, chooserEnv(pick('stay', 'stare', 4000)));
+    expect(state.mode).toBe('idle');
+    expect(state.modeDurationMs).toBe(4000);
+    expect(state.behaviour).toEqual({ id: 'b-stay', variant: 0, anim: 'stare', startedAt: 1_000_000, durationMs: 4000 });
+    expect(animationFor(state)).toBe('stare');
+    // commits until the duration ends, then re-chooses
+    let calls = 0;
+    const e = env({ nowMs: 5, choose: () => (calls++, pick('stay', 'stare', 4000)) });
+    const later = run(groundedIdle(), 4100, e);
+    expect(calls).toBe(2);
+    expect(later.state.mode).toBe('idle');
+  });
+
+  it('sit → sit with the behaviour anim (loaf)', () => {
+    const { state } = run(groundedIdle(), 33, chooserEnv(pick('sit', 'loaf', 30_000)));
+    expect(state.mode).toBe('sit');
+    expect(state.modeDurationMs).toBe(30_000);
+    expect(animationFor(state)).toBe('loaf');
+    expect(state.behaviour?.id).toBe('b-sit');
+  });
+
+  it('wander → walk to x ± [80, 360]', () => {
+    const { state } = run(groundedIdle(), 33, chooserEnv(pick('wander', 'walk')));
+    expect(state.mode).toBe('walk');
+    const dist = Math.abs((state.walkTargetX ?? 500) - 500);
+    expect(dist).toBeGreaterThanOrEqual(80 - 50 * 0.033 - 1);
+    expect(dist).toBeLessThanOrEqual(360);
+    expect(animationFor(state)).toBe('walk');
+    expect(state.behaviour?.id).toBe('b-wander');
+    // arrives and asks the chooser again
+    let calls = 0;
+    const e = env({ nowMs: 1, choose: () => (calls++, pick('wander', 'walk')) });
+    run(groundedIdle(), 30_000, e);
+    expect(calls).toBeGreaterThan(1);
+  });
+
+  it('patrol → walk toward the far side of the display, at most 600 px', () => {
+    const left = run(groundedIdle(100), 33, chooserEnv(pick('patrol', 'walk'))).state;
+    expect(left.mode).toBe('walk');
+    expect(left.walkTargetX).toBe(700); // far wall is 968, capped at +600
+    expect(left.facing).toBe(1);
+    const right = run(groundedIdle(900), 33, chooserEnv(pick('patrol', 'walk'))).state;
+    expect(right.walkTargetX).toBe(300);
+    expect(right.facing).toBe(-1);
+    const near = run(groundedIdle(700), 33, chooserEnv(pick('patrol', 'walk'))).state;
+    expect(near.walkTargetX).toBe(32 + 68); // left wall 32 is 668 px away → clamped to 700-600 = 100
+  });
+
+  it('approachCursor → run chasing when the cursor is on this display, else stay', () => {
+    const on = run(groundedIdle(100), 33, chooserEnv(pick('approachCursor', 'happy', 6000), { cursor: { x: 700, y: 400 } }));
+    expect(on.state.mode).toBe('run');
+    expect(on.state.chasing).toBe(true);
+    expect(on.events.some((e) => e.type === 'chase-start')).toBe(true);
+    // keeps running even with chaseCursor off, because a behaviour drives it
+    const arrived = run(on.state, 6000, chooserEnv(null, { cursor: { x: 700, y: 400 } }));
+    expect(Math.abs(arrived.state.x - 700)).toBeLessThanOrEqual(49);
+    const off = run(groundedIdle(100), 33, chooserEnv(pick('approachCursor', 'happy', 6000), { cursor: { x: 1500, y: 400 } }));
+    expect(off.state.mode).toBe('idle');
+    expect(off.state.behaviour?.id).toBe('b-approachCursor');
+    const none = run(groundedIdle(100), 33, chooserEnv(pick('approachCursor', 'happy', 6000), { cursor: null }));
+    expect(none.state.mode).toBe('idle');
+  });
+
+  it('zoomies → trick motion zoomies', () => {
+    const { state } = run(groundedIdle(), 33, chooserEnv(pick('zoomies', 'run', 5000)));
+    expect(state.mode).toBe('trick');
+    expect(state.trick?.motion).toBe('zoomies');
+    expect(state.trick?.id).toBe('b-zoomies');
+    expect(animationFor(state)).toBe('run');
+    expect(state.behaviour?.id).toBe('b-zoomies');
+  });
+
+  it('sleep → a nap that wakes itself after durationMs', () => {
+    const r = run(groundedIdle(), 33, chooserEnv(pick('sleep', 'sleep', 3000)));
+    expect(r.state.mode).toBe('sleep');
+    expect(r.events.some((e) => e.type === 'slept')).toBe(true);
+    expect(animationFor(r.state)).toBe('sleep');
+    const mid = run(r.state, 2000, chooserEnv(null));
+    expect(mid.state.mode).toBe('sleep');
+    const woke = run(mid.state, 1100, chooserEnv(null));
+    expect(woke.state.mode).toBe('idle');
+    expect(woke.events.some((e) => e.type === 'woke')).toBe(true);
+    expect(woke.state.behaviour).toBeNull();
+  });
+
+  it('hold → trick motion hold with the behaviour anim', () => {
+    const r = run(groundedIdle(), 33, chooserEnv(pick('hold', 'stretch', 2000)));
+    expect(r.state.mode).toBe('trick');
+    expect(r.state.trick?.motion).toBe('hold');
+    expect(r.state.trick?.holdMs).toBe(2000);
+    expect(animationFor(r.state)).toBe('stretch');
+    const done = run(r.state, 2100, chooserEnv(null));
+    expect(done.events).toContainEqual({ type: 'trick-done', id: 'b-hold' });
+    expect(done.state.mode).toBe('idle');
+    expect(done.state.behaviour).toBeNull();
+  });
+
+  it('choose returning null falls back to a short idle, not legacy decide', () => {
+    const { state } = run(groundedIdle(), 30_000, chooserEnv(null), seeded(7));
+    expect(state.x).toBe(500);
+    expect(state.mode).toBe('idle');
+  });
+});
+
+describe('travelAllowed: false', () => {
+  const modesSeen = (s0: PetState, ms: number, e: PetEnv, rng = seeded(7)) => {
+    const seen = new Set<string>();
+    let s = s0;
+    let t = 0;
+    while (t < ms) {
+      s = step(s, 33, e, rng).state;
+      seen.add(s.mode);
+      seen.add(animationFor(s));
+      t += 33;
+    }
+    return { seen, state: s };
+  };
+
+  it('chooser picks that travel become stay', () => {
+    for (const body of ['wander', 'patrol', 'approachCursor', 'zoomies'] as BehaviourBody[]) {
+      const e = chooserEnv(pick(body, 'walk', 3000), { travelAllowed: false, cursor: { x: 700, y: 400 }, chaseCursor: true });
+      const { seen, state } = modesSeen(groundedIdle(), 10_000, e);
+      expect(seen.has('walk'), body).toBe(false);
+      expect(seen.has('run'), body).toBe(false);
+      expect(state.x).toBe(500);
+    }
+  });
+
+  it('legacy decide never walks or chases', () => {
+    const e = env({ travelAllowed: false, chaseCursor: true, cursor: { x: 900, y: 400 } });
+    const { seen, state } = modesSeen(groundedIdle(), 60_000, e, () => 0.1);
+    expect(seen.has('walk')).toBe(false);
+    expect(seen.has('run')).toBe(false);
+    expect(state.x).toBe(500);
+    const r2 = modesSeen(groundedIdle(), 60_000, env({ travelAllowed: false }), seeded(3));
+    expect(r2.seen.has('walk')).toBe(false);
+    expect(r2.state.x).toBe(500);
+  });
+
+  it('an ongoing walk or chase stops when travel is withdrawn', () => {
+    const walking: PetState = { ...groundedIdle(), mode: 'walk', walkTargetX: 900 };
+    const w = step(walking, 33, env({ travelAllowed: false })).state;
+    expect(w.mode).toBe('idle');
+    expect(w.x).toBe(500);
+    const running: PetState = { ...groundedIdle(), mode: 'run', chasing: true, modeDurationMs: 8000 };
+    const r = step(running, 33, env({ travelAllowed: false, chaseCursor: true, cursor: { x: 900, y: 400 } })).state;
+    expect(r.mode).toBe('idle');
+    expect(r.x).toBe(500);
+  });
+});
+
+describe('legacy decide when choose is absent', () => {
+  it('still walks around and chases exactly as before', () => {
+    const on = run(groundedIdle(), 30_000, env(), seeded(7));
+    expect(on.state.x).not.toBe(500);
+    expect(on.state.behaviour).toBeNull();
+    const chase = run(groundedIdle(100), 6000, env({ chaseCursor: true, cursor: { x: 700, y: 400 } }), () => 0.1);
+    expect(chase.events.some((x) => x.type === 'chase-start')).toBe(true);
+  });
+});
+
+describe('behave and react actions', () => {
+  it('behave starts the pick immediately; ignored while dragging or falling', () => {
+    const r = apply(groundedIdle(), { type: 'behave', pick: pick('sit', 'groom', 9000) }, env({ nowMs: 42 }));
+    expect(r.state.mode).toBe('sit');
+    expect(r.state.behaviour).toEqual({ id: 'b-sit', variant: 0, anim: 'groom', startedAt: 42, durationMs: 9000 });
+    expect(animationFor(r.state)).toBe('groom');
+    const dragging = apply(groundedIdle(), { type: 'dragStart' }, env()).state;
+    expect(apply(dragging, { type: 'behave', pick: pick('sit') }, env()).state.mode).toBe('drag');
+    const falling = createPet([D1], { x: 500, y: 100 });
+    expect(apply(falling, { type: 'behave', pick: pick('sit') }, env()).state.mode).toBe('fall');
+    // behave wakes a sleeping pet into the new behaviour
+    const asleep = { ...groundedIdle(), mode: 'sleep' as const };
+    const w = apply(asleep, { type: 'behave', pick: pick('stay', 'stretch', 2000) }, env());
+    expect(w.state.mode).toBe('idle');
+    expect(w.events).toContainEqual({ type: 'woke' });
+  });
+
+  it('react = hold trick with anim; it clears the behaviour and returns to idle', () => {
+    const sitting = apply(groundedIdle(), { type: 'behave', pick: pick('sit', 'loaf', 60_000) }, env()).state;
+    const r = apply(sitting, { type: 'react', id: 'bonk2', anim: 'offended', holdMs: 900 }, env());
+    expect(r.state.mode).toBe('trick');
+    expect(r.state.trick).toMatchObject({ id: 'bonk2', motion: 'hold', holdMs: 900, anim: 'offended' });
+    expect(r.state.behaviour).toBeNull();
+    expect(animationFor(r.state)).toBe('offended');
+    expect(r.state.sinceInteractionMs).toBe(0);
+    const done = run(r.state, 1000, env());
+    expect(done.events).toContainEqual({ type: 'trick-done', id: 'bonk2' });
+    expect(done.state.mode).toBe('idle');
+    const dragging = apply(groundedIdle(), { type: 'dragStart' }, env()).state;
+    expect(apply(dragging, { type: 'react', id: 'tap', anim: 'happy', holdMs: 600 }, env()).state.mode).toBe('drag');
+  });
+
+  it('tap, dragStart, startTrick and longPress clear the committed behaviour', () => {
+    const sitting = apply(groundedIdle(), { type: 'behave', pick: pick('sit', 'loaf', 60_000) }, env()).state;
+    expect(sitting.behaviour).not.toBeNull();
+    expect(apply(sitting, { type: 'tap' }, env()).state.behaviour).toBeNull();
+    expect(apply(sitting, { type: 'dragStart' }, env()).state.behaviour).toBeNull();
+    expect(apply(sitting, { type: 'startTrick', id: 'hearts', motion: 'hold', holdMs: 500 }, env()).state.behaviour).toBeNull();
+    expect(apply(sitting, { type: 'longPress' }, env()).state.behaviour).toBeNull();
+    expect(apply(sitting, { type: 'nap' }, env()).state.behaviour).toBeNull();
+    expect(apply(sitting, { type: 'cancelTrick' }, env()).state.behaviour).not.toBeNull(); // not a trick: no change
+  });
+});
+
+describe('animationFor precedence', () => {
+  it('trick.anim beats behaviour.anim, which beats the mode (idle/sit only)', () => {
+    const base = groundedIdle();
+    const b = { id: 'x', variant: 0, anim: 'stare', startedAt: 0, durationMs: 1000 };
+    expect(animationFor({ ...base, mode: 'idle', behaviour: b })).toBe('stare');
+    expect(animationFor({ ...base, mode: 'sit', behaviour: b })).toBe('stare');
+    expect(animationFor({ ...base, mode: 'walk', behaviour: b })).toBe('walk');
+    expect(animationFor({ ...base, mode: 'sleep', behaviour: b })).toBe('sleep');
+    const trick = { id: 't', motion: 'hold' as const, holdMs: 1, phase: 0, targetX: null, homeX: 0, elapsedMs: 0, anim: 'offended' };
+    expect(animationFor({ ...base, mode: 'trick', trick, behaviour: b })).toBe('offended');
+    expect(animationFor({ ...base, mode: 'trick', trick: { ...trick, anim: undefined }, behaviour: b })).toBe('happy');
+    expect(animationFor({ ...base, mode: 'trick', trick: { ...trick, motion: 'zoomies', anim: undefined }, behaviour: b })).toBe('run');
+    // a stale trick object outside trick mode is ignored
+    expect(animationFor({ ...base, mode: 'idle', trick, behaviour: null })).toBe('idle');
+  });
+});
+
+describe('hard sleep with systemIdleMs (§8.3, test 32)', () => {
+  const sleepy = (): PetState => ({ ...createPet([D1]), mode: 'idle', modeDurationMs: 1e9 });
+
+  it('systemIdleMs undefined: the old rule holds', () => {
+    const { state } = run(sleepy(), 61_000, env({ idleToSleepMs: 60_000 }));
+    expect(state.mode).toBe('sleep');
+  });
+
+  it('systemIdleMs 0: the pet never hard-sleeps', () => {
+    const { state, events } = run(sleepy(), 10 * 60_000, env({ idleToSleepMs: 60_000, systemIdleMs: 0 }));
+    expect(state.mode).not.toBe('sleep');
+    expect(events.some((e) => e.type === 'slept')).toBe(false);
+    const sitting: PetState = { ...sleepy(), mode: 'sit' };
+    expect(run(sitting, 2 * 60_000, env({ idleToSleepMs: 60_000, systemIdleMs: 0 })).state.mode).not.toBe('sleep');
+  });
+
+  it('sleeps only when both the pet and the system have been idle long enough', () => {
+    const both = run(sleepy(), 61_000, env({ idleToSleepMs: 60_000, systemIdleMs: 60_000 }));
+    expect(both.state.mode).toBe('sleep');
+    const systemBusy = run(sleepy(), 61_000, env({ idleToSleepMs: 60_000, systemIdleMs: 59_999 }));
+    expect(systemBusy.state.mode).not.toBe('sleep');
+    const petBusy: PetState = { ...sleepy(), sinceInteractionMs: 0 };
+    expect(step(petBusy, 33, env({ idleToSleepMs: 60_000, systemIdleMs: 3_600_000 })).state.mode).toBe('idle');
+    // a nap from the chooser still happens while the user works
+    const nap = run(groundedIdle(), 33, chooserEnv(pick('sleep', 'sleep', 3000), { systemIdleMs: 0 }));
+    expect(nap.state.mode).toBe('sleep');
+  });
+});
