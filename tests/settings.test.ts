@@ -32,7 +32,7 @@ describe('settings migration', () => {
 
   it('migrates a v2 file: 3D, brain and voice fields get safe defaults (all off)', () => {
     const s = migrate({ version: 2, petId: 'slime', size: 1.5, petColor: 'blue' });
-    expect(s.version).toBe(3);
+    expect(s.version).toBe(SETTINGS_VERSION);
     expect(s.petColors).toEqual({ slime: 'blue' });
     expect(s.quality).toBe('high');
     expect(s.sounds).toBe(false);
@@ -41,6 +41,50 @@ describe('settings migration', () => {
     expect(s.voiceMode).toBe('off');
     expect(s.brainProvider).toBe('auto');
     expect('petColor' in s).toBe(false);
+  });
+
+  it('migrates a v3 file: every v3 value preserved, brainTapRatio gone, behaviour fields default', () => {
+    const v3 = {
+      version: 3, petId: 'penguin', tapDoes: 'hearts', disabledTricks: ['shake'], size: 1.5, speed: 'zoomy',
+      walkAround: false, sleepWhenIdle: false, chaseCursor: false, speechBubbles: false, idleToSleepMinutes: 12,
+      quips: ['yo'], paused: true, launchAtLogin: true, showOverFullscreen: false,
+      petPosition: { x: 1, y: 2, displayId: 3 }, petColors: { penguin: 'blue' }, quality: 'low', sounds: true,
+      stretchReminders: true, stretchIntervalMinutes: 30, smartReplies: true, brainProvider: 'codex',
+      brainModels: { codex: 'gpt-6-luna' }, brainMaxPerHour: 12, brainTapRatio: 5, brainConsentShown: true,
+      voiceMode: 'speak', micEnabled: true, micShortcut: 'Control+Alt+M', whisperModel: 'onnx-community/whisper-base.en',
+    };
+    const s = migrate(v3);
+    expect(s.version).toBe(4);
+    expect('brainTapRatio' in s).toBe(false);
+    const { version: _v, brainTapRatio: _r, ...rest } = v3;
+    for (const [k, v] of Object.entries(rest)) expect((s as unknown as Record<string, unknown>)[k], k).toEqual(v);
+    expect(s.dndUntil).toBeNull();
+    expect(s.quietHours).toEqual({ enabled: true, start: '22:00', end: '08:00' });
+    expect(s.reducedMotion).toBe('system');
+    expect(s.gentleMode).toBe(false);
+    expect(s.mischief).toBe(false);
+    expect(s.kidMode).toBe(true);
+    expect(s.petNames).toEqual({});
+  });
+
+  it('v4 fields: garbage falls back to defaults and 25:00 is rejected', () => {
+    const s = sanitizeSettings({
+      dndUntil: 'soon', quietHours: { enabled: 'yes', start: '25:00', end: '7:00' }, reducedMotion: 'maybe',
+      gentleMode: 1, mischief: 'true', kidMode: null, petNames: { cat: 'Sir <b>Fluff</b>', 'Bad Key': 'x', dog: '' },
+    });
+    expect(s.dndUntil).toBeNull();
+    expect(s.quietHours).toEqual({ enabled: true, start: '22:00', end: '08:00' });
+    expect(s.reducedMotion).toBe('system');
+    expect(s.gentleMode).toBe(false);
+    expect(s.mischief).toBe(false);
+    expect(s.kidMode).toBe(true);
+    expect(s.petNames).toEqual({ cat: 'Sir bFluffb' });
+    const ok = sanitizeSettings({ dndUntil: 1700000000000, quietHours: { enabled: false, start: '23:30', end: '06:15' }, reducedMotion: 'on', kidMode: false, petNames: { duck: "Gerald O'Quack" } });
+    expect(ok.dndUntil).toBe(1700000000000);
+    expect(ok.quietHours).toEqual({ enabled: false, start: '23:30', end: '06:15' });
+    expect(ok.reducedMotion).toBe('on');
+    expect(ok.kidMode).toBe(false);
+    expect(ok.petNames.duck).toBe("Gerald O'Quack");
   });
 
   it('keeps a current file intact', () => {

@@ -304,7 +304,7 @@ export class PetController {
         const trick = pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
         if (trick) this.startTrick(trick.id);
         // A line now and then: smart (cached) or a local quip.
-        if (settings.smartReplies && this.tapCount % settings.brainTapRatio === 0) this.sayLine('tap');
+        if (this.tapCount % 3 === 0) this.sayLine('tap');
         break;
       }
       case 'longPress':

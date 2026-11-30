@@ -2,7 +2,7 @@
  * Settings schema, defaults and versioned migration. Pure TS.
  */
 
-export const SETTINGS_VERSION = 3;
+export const SETTINGS_VERSION = 4;
 
 export const SIZES = [0.75, 1, 1.5, 2] as const;
 export type PetSize = (typeof SIZES)[number];
@@ -20,6 +20,21 @@ export const WHISPER_MODELS = ['onnx-community/whisper-tiny.en', 'onnx-community
 
 export const QUALITIES = ['low', 'high'] as const;
 export type Quality = (typeof QUALITIES)[number];
+
+export const REDUCED_MOTION = ['system', 'on', 'off'] as const;
+export type ReducedMotion = (typeof REDUCED_MOTION)[number];
+
+export interface QuietHours {
+  enabled: boolean;
+  /** 'HH:MM' 24 h local time; the window may cross midnight. */
+  start: string;
+  end: string;
+}
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+export function isHHMM(v: unknown): v is string {
+  return typeof v === 'string' && HHMM.test(v);
+}
 
 export interface Settings {
   version: typeof SETTINGS_VERSION;
@@ -55,14 +70,24 @@ export interface Settings {
   /** per provider model override, e.g. { claude: 'haiku', ollama: 'llama3.2' } */
   brainModels: Record<string, string>;
   brainMaxPerHour: number;
-  /** 1 in N taps asks the brain; the rest use local quips */
-  brainTapRatio: number;
   brainConsentShown: boolean;
   voiceMode: VoiceMode;
   /** push-to-talk mic (local Whisper). Off by default. */
   micEnabled: boolean;
   micShortcut: string;
   whisperModel: string;
+  /** Manual "Quiet" (DND) until this ms epoch, or null. */
+  dndUntil: number | null;
+  quietHours: QuietHours;
+  reducedMotion: ReducedMotion;
+  /** Caps the bonk ladder at level 2; no dizzy or faint. */
+  gentleMode: boolean;
+  /** Unlocks behaviours gated `mischief` (knock-off, growls). */
+  mischief: boolean;
+  /** Kid-safe replies and copy. Default on. */
+  kidMode: boolean;
+  /** User-given pet names per species id. */
+  petNames: Record<string, string>;
 }
 
 export function defaultSettings(): Settings {
@@ -92,13 +117,25 @@ export function defaultSettings(): Settings {
     brainProvider: 'auto',
     brainModels: {},
     brainMaxPerHour: 30,
-    brainTapRatio: 3,
     brainConsentShown: false,
     voiceMode: 'off',
     micEnabled: false,
     micShortcut: 'Control+Alt+Space',
     whisperModel: WHISPER_MODELS[0],
+    dndUntil: null,
+    quietHours: { enabled: true, start: '22:00', end: '08:00' },
+    reducedMotion: 'system',
+    gentleMode: false,
+    mischief: false,
+    kidMode: true,
+    petNames: {},
   };
+}
+
+/** Pet names are limited to letters, digits, space, apostrophe and hyphen, 1..24 chars (prompt-safe). */
+export function sanitizePetName(v: string): string {
+  const cleaned = v.normalize('NFKC').replace(/[^\p{L}\p{N} '-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim();
+  return cleaned;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -183,14 +220,37 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (typeof r.brainMaxPerHour === 'number' && Number.isFinite(r.brainMaxPerHour)) {
     out.brainMaxPerHour = Math.min(600, Math.max(1, Math.round(r.brainMaxPerHour)));
   }
-  if (typeof r.brainTapRatio === 'number' && Number.isFinite(r.brainTapRatio)) {
-    out.brainTapRatio = Math.min(20, Math.max(1, Math.round(r.brainTapRatio)));
-  }
   out.brainConsentShown = bool(r.brainConsentShown, out.brainConsentShown);
   if (typeof r.voiceMode === 'string' && (VOICE_MODES as readonly string[]).includes(r.voiceMode)) out.voiceMode = r.voiceMode as VoiceMode;
   out.micEnabled = bool(r.micEnabled, out.micEnabled);
   if (typeof r.micShortcut === 'string' && /^[A-Za-z0-9+]{1,64}$/.test(r.micShortcut)) out.micShortcut = r.micShortcut;
   if (typeof r.whisperModel === 'string' && (WHISPER_MODELS as readonly string[]).includes(r.whisperModel)) out.whisperModel = r.whisperModel;
+  if (r.dndUntil === null) out.dndUntil = null;
+  else if (typeof r.dndUntil === 'number' && Number.isFinite(r.dndUntil) && r.dndUntil > 0) out.dndUntil = Math.round(r.dndUntil);
+  if (isRecord(r.quietHours)) {
+    const q = r.quietHours;
+    out.quietHours = {
+      enabled: bool(q.enabled, out.quietHours.enabled),
+      start: isHHMM(q.start) ? q.start : out.quietHours.start,
+      end: isHHMM(q.end) ? q.end : out.quietHours.end,
+    };
+  }
+  if (typeof r.reducedMotion === 'string' && (REDUCED_MOTION as readonly string[]).includes(r.reducedMotion)) {
+    out.reducedMotion = r.reducedMotion as ReducedMotion;
+  }
+  out.gentleMode = bool(r.gentleMode, out.gentleMode);
+  out.mischief = bool(r.mischief, out.mischief);
+  out.kidMode = bool(r.kidMode, out.kidMode);
+  if (isRecord(r.petNames)) {
+    const names: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.petNames)) {
+      if (/^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) && typeof v === 'string') {
+        const n = sanitizePetName(v);
+        if (n) names[k] = n;
+      }
+    }
+    out.petNames = names;
+  }
   return out;
 }
 
@@ -200,7 +260,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - no version / version 0: the pre-release shape (`pet`, `tricks: {id: bool}`, `size: 'small'|...`).
  * - version 1: `enabledTricks: string[]` (allow-list) instead of `disabledTricks`; no `showOverFullscreen`.
  * - version 2: no 3D fields (petColors, quality, sounds, stretch reminders).
- * - version 3: current.
+ * - version 3: no behaviour fields (quiet hours, DND, reduced motion, gentle, mischief, kid mode, pet names); has brainTapRatio.
+ * - version 4: current.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -211,6 +272,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 0) data = migrateV0toV1(data);
   if (version <= 1) data = migrateV1toV2(data);
   if (version <= 2) data = migrateV2toV3(data);
+  if (version <= 3) data = migrateV3toV4(data);
 
   return sanitizeSettings(data);
 }
@@ -252,6 +314,14 @@ function migrateV2toV3(d: Record<string, unknown>): Record<string, unknown> {
     out.petColors = { [d.petId]: d.petColor };
   }
   delete out.petColor;
+  return out;
+}
+
+function migrateV3toV4(d: Record<string, unknown>): Record<string, unknown> {
+  // Taps never call a model any more (BRAIN_CALLS §5.1): brainTapRatio is dropped.
+  // The new behaviour fields take their defaults via sanitizeSettings.
+  const out: Record<string, unknown> = { ...d, version: 4 };
+  delete out.brainTapRatio;
   return out;
 }
 
