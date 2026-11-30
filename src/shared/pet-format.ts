@@ -15,18 +15,56 @@ export interface AnimationDef {
   loop?: boolean;
 }
 
+export const PET_TYPES = ['sprite', 'gltf', 'procedural'] as const;
+export type PetType = (typeof PET_TYPES)[number];
+
+/** Rig ids the app can build procedurally (no files). */
+export const PROCEDURAL_MODELS = ['cat', 'slime', 'dog', 'dragon', 'duck', 'penguin', 'frog'] as const;
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface PetManifest {
   format: 1;
   id: string;
   name: string;
   author?: string;
-  sheet: string;
-  frameWidth: number;
-  frameHeight: number;
+  /** default "sprite" */
+  type: PetType;
+  /** display scale multiplier, default 1 */
   scale: number;
-  animations: Record<string, AnimationDef>;
   quips: string[];
+
+  // ---- type: sprite ----
+  sheet?: string;
+  frameWidth?: number;
+  frameHeight?: number;
+  animations?: Record<string, AnimationDef>;
+
+  // ---- type: gltf / procedural ----
+  /** gltf: model file name (.glb/.gltf). procedural: rig id. */
+  model?: string;
+  /** gltf: Perch state → animation clip name */
+  clips?: Record<string, string>;
+  /** on-screen box in DIP for 3D pets (default 96×96) */
+  width?: number;
+  height?: number;
+  offset?: Vec3;
+  /** degrees */
+  rotation?: Vec3;
 }
+
+/** On-screen size of a pet before the user Size setting. */
+export function petBox(m: PetManifest): { width: number; height: number } {
+  if (m.type === 'sprite') return { width: (m.frameWidth ?? 64) * m.scale, height: (m.frameHeight ?? 64) * m.scale };
+  return { width: (m.width ?? 96) * m.scale, height: (m.height ?? 96) * m.scale };
+}
+
+export const MODEL_EXTENSIONS = ['.glb', '.gltf'];
+export const DEFAULT_3D_SIZE = 96;
 
 export type ValidationResult = { ok: true; manifest: PetManifest } | { ok: false; errors: string[] };
 
@@ -69,22 +107,12 @@ export function validateManifest(input: unknown): ValidationResult {
     errors.push('"author" must be a string if present');
   }
 
-  if (typeof input.sheet !== 'string') {
-    errors.push('"sheet" must be a file name like "sheet.png"');
-  } else {
-    const sheet = input.sheet;
-    const lower = sheet.toLowerCase();
-    if (sheet.includes('/') || sheet.includes('\\') || sheet.includes('..') || sheet.startsWith('.')) {
-      errors.push('"sheet" must be a plain file name inside the pack folder (no paths)');
-    } else if (!SHEET_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
-      errors.push(`"sheet" must end in ${SHEET_EXTENSIONS.join(' or ')}`);
-    }
-  }
-
-  for (const key of ['frameWidth', 'frameHeight'] as const) {
-    const v = input[key];
-    if (!isInt(v) || v < MIN_FRAME_SIZE || v > MAX_FRAME_SIZE) {
-      errors.push(`"${key}" must be an integer between ${MIN_FRAME_SIZE} and ${MAX_FRAME_SIZE}`);
+  let type: PetType = 'sprite';
+  if (input.type !== undefined) {
+    if (typeof input.type !== 'string' || !(PET_TYPES as readonly string[]).includes(input.type)) {
+      errors.push(`"type" must be one of ${PET_TYPES.join(', ')}`);
+    } else {
+      type = input.type as PetType;
     }
   }
 
@@ -98,35 +126,120 @@ export function validateManifest(input: unknown): ValidationResult {
   }
 
   const animations: Record<string, AnimationDef> = {};
-  if (!isRecord(input.animations)) {
-    errors.push('"animations" must be an object with at least "idle" and "walk"');
-  } else {
-    for (const [name, def] of Object.entries(input.animations)) {
-      if (!/^[a-z][a-z0-9_-]{0,31}$/.test(name)) {
-        errors.push(`animation name "${name}" must be lowercase letters/digits/-/_`);
-        continue;
+  let model: string | undefined;
+  let clips: Record<string, string> | undefined;
+  let width: number | undefined;
+  let height: number | undefined;
+  let offset: Vec3 | undefined;
+  let rotation: Vec3 | undefined;
+
+  if (type === 'sprite') {
+    if (typeof input.sheet !== 'string') {
+      errors.push('"sheet" must be a file name like "sheet.png"');
+    } else {
+      const sheet = input.sheet;
+      const lower = sheet.toLowerCase();
+      if (sheet.includes('/') || sheet.includes('\\') || sheet.includes('..') || sheet.startsWith('.')) {
+        errors.push('"sheet" must be a plain file name inside the pack folder (no paths)');
+      } else if (!SHEET_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+        errors.push(`"sheet" must end in ${SHEET_EXTENSIONS.join(' or ')}`);
       }
-      if (!isRecord(def)) {
-        errors.push(`animations.${name} must be an object { row, frames, fps }`);
-        continue;
-      }
-      const problems: string[] = [];
-      if (!isInt(def.row) || def.row < 0 || def.row > 255) problems.push('row must be an integer >= 0');
-      if (!isInt(def.frames) || def.frames < 1 || def.frames > 256) problems.push('frames must be an integer >= 1');
-      if (typeof def.fps !== 'number' || !Number.isFinite(def.fps) || def.fps < 0.5 || def.fps > 60) {
-        problems.push('fps must be a number between 0.5 and 60');
-      }
-      if (def.loop !== undefined && typeof def.loop !== 'boolean') problems.push('loop must be true or false');
-      if (problems.length) {
-        errors.push(`animations.${name}: ${problems.join('; ')}`);
-        continue;
-      }
-      const a: AnimationDef = { row: def.row as number, frames: def.frames as number, fps: def.fps as number };
-      if (def.loop !== undefined) a.loop = def.loop as boolean;
-      animations[name] = a;
     }
-    if (!animations.idle) errors.push('animations.idle is required');
-    if (!animations.walk) errors.push('animations.walk is required');
+
+    for (const key of ['frameWidth', 'frameHeight'] as const) {
+      const v = input[key];
+      if (!isInt(v) || v < MIN_FRAME_SIZE || v > MAX_FRAME_SIZE) {
+        errors.push(`"${key}" must be an integer between ${MIN_FRAME_SIZE} and ${MAX_FRAME_SIZE}`);
+      }
+    }
+
+    if (!isRecord(input.animations)) {
+      errors.push('"animations" must be an object with at least "idle" and "walk"');
+    } else {
+      for (const [name, def] of Object.entries(input.animations)) {
+        if (!/^[a-z][a-z0-9_-]{0,31}$/.test(name)) {
+          errors.push(`animation name "${name}" must be lowercase letters/digits/-/_`);
+          continue;
+        }
+        if (!isRecord(def)) {
+          errors.push(`animations.${name} must be an object { row, frames, fps }`);
+          continue;
+        }
+        const problems: string[] = [];
+        if (!isInt(def.row) || def.row < 0 || def.row > 255) problems.push('row must be an integer >= 0');
+        if (!isInt(def.frames) || def.frames < 1 || def.frames > 256) problems.push('frames must be an integer >= 1');
+        if (typeof def.fps !== 'number' || !Number.isFinite(def.fps) || def.fps < 0.5 || def.fps > 60) {
+          problems.push('fps must be a number between 0.5 and 60');
+        }
+        if (def.loop !== undefined && typeof def.loop !== 'boolean') problems.push('loop must be true or false');
+        if (problems.length) {
+          errors.push(`animations.${name}: ${problems.join('; ')}`);
+          continue;
+        }
+        const a: AnimationDef = { row: def.row as number, frames: def.frames as number, fps: def.fps as number };
+        if (def.loop !== undefined) a.loop = def.loop as boolean;
+        animations[name] = a;
+      }
+      if (!animations.idle) errors.push('animations.idle is required');
+      if (!animations.walk) errors.push('animations.walk is required');
+    }
+  } else {
+    // gltf / procedural
+    if (typeof input.model !== 'string' || input.model.length === 0) {
+      errors.push(type === 'gltf' ? '"model" must be a file name like "pet.glb"' : `"model" must be one of ${PROCEDURAL_MODELS.join(', ')}`);
+    } else if (type === 'gltf') {
+      const m = input.model;
+      const lower = m.toLowerCase();
+      if (m.includes('/') || m.includes('\\') || m.includes('..') || m.startsWith('.')) {
+        errors.push('"model" must be a plain file name inside the pack folder (no paths)');
+      } else if (!MODEL_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+        errors.push(`"model" must end in ${MODEL_EXTENSIONS.join(' or ')}`);
+      } else {
+        model = m;
+      }
+    } else if (!(PROCEDURAL_MODELS as readonly string[]).includes(input.model)) {
+      errors.push(`"model" must be one of ${PROCEDURAL_MODELS.join(', ')}`);
+    } else {
+      model = input.model;
+    }
+
+    if (type === 'gltf') {
+      if (!isRecord(input.clips)) {
+        errors.push('"clips" must map Perch states to animation clip names, e.g. { "idle": "Idle", "walk": "Walk" }');
+      } else {
+        clips = {};
+        for (const [state, clip] of Object.entries(input.clips)) {
+          if (!/^[a-z][a-z0-9_-]{0,31}$/.test(state)) {
+            errors.push(`clips: state name "${state}" must be lowercase letters/digits/-/_`);
+            continue;
+          }
+          if (typeof clip !== 'string' || clip.length === 0 || clip.length > 128) {
+            errors.push(`clips.${state} must be a clip name (string)`);
+            continue;
+          }
+          clips[state] = clip;
+        }
+        if (!clips.idle) errors.push('clips.idle is required');
+        if (!clips.walk) errors.push('clips.walk is required');
+      }
+    }
+
+    for (const key of ['width', 'height'] as const) {
+      const v = input[key];
+      if (v === undefined) continue;
+      if (typeof v !== 'number' || !Number.isFinite(v) || v < 16 || v > 1024) {
+        errors.push(`"${key}" must be a number between 16 and 1024 (DIP)`);
+      } else if (key === 'width') width = v;
+      else height = v;
+    }
+    for (const key of ['offset', 'rotation'] as const) {
+      const v = input[key];
+      if (v === undefined) continue;
+      if (!isRecord(v) || !['x', 'y', 'z'].every((k) => typeof v[k] === 'number' && Number.isFinite(v[k] as number))) {
+        errors.push(`"${key}" must be { x, y, z } numbers`);
+      } else if (key === 'offset') offset = { x: v.x as number, y: v.y as number, z: v.z as number };
+      else rotation = { x: v.x as number, y: v.y as number, z: v.z as number };
+    }
   }
 
   let quips: string[] = [];
@@ -151,12 +264,12 @@ export function validateManifest(input: unknown): ValidationResult {
       id: input.id as string,
       name: (input.name as string).trim(),
       author: typeof input.author === 'string' ? input.author : undefined,
-      sheet: input.sheet as string,
-      frameWidth: input.frameWidth as number,
-      frameHeight: input.frameHeight as number,
+      type,
       scale,
-      animations,
       quips,
+      ...(type === 'sprite'
+        ? { sheet: input.sheet as string, frameWidth: input.frameWidth as number, frameHeight: input.frameHeight as number, animations }
+        : { model, clips, width, height, offset, rotation }),
     },
   };
 }
@@ -164,15 +277,16 @@ export function validateManifest(input: unknown): ValidationResult {
 /** Check that every animation row fits on a sheet of the given pixel size. */
 export function checkSheetFits(manifest: PetManifest, sheetWidth: number, sheetHeight: number): string[] {
   const errors: string[] = [];
-  const cols = Math.floor(sheetWidth / manifest.frameWidth);
-  const rows = Math.floor(sheetHeight / manifest.frameHeight);
+  if (manifest.type !== 'sprite') return errors;
+  const fw = manifest.frameWidth ?? 64;
+  const fh = manifest.frameHeight ?? 64;
+  const cols = Math.floor(sheetWidth / fw);
+  const rows = Math.floor(sheetHeight / fh);
   if (cols < 1 || rows < 1) {
-    errors.push(
-      `sheet is ${sheetWidth}x${sheetHeight} but a single frame is ${manifest.frameWidth}x${manifest.frameHeight}`,
-    );
+    errors.push(`sheet is ${sheetWidth}x${sheetHeight} but a single frame is ${fw}x${fh}`);
     return errors;
   }
-  for (const [name, a] of Object.entries(manifest.animations)) {
+  for (const [name, a] of Object.entries(manifest.animations ?? {})) {
     if (a.row >= rows) errors.push(`animations.${name}: row ${a.row} is past the last row (${rows - 1}) of the sheet`);
     if (a.frames > cols) errors.push(`animations.${name}: ${a.frames} frames do not fit in ${cols} columns`);
   }
@@ -183,10 +297,20 @@ export function checkSheetFits(manifest: PetManifest, sheetWidth: number, sheetH
  * Animation fallback: run → walk → idle; everything else → idle.
  * Returns the name actually available in the pack.
  */
-export function resolveAnimation(manifest: Pick<PetManifest, 'animations'>, name: string): string {
-  if (manifest.animations[name]) return name;
-  if (name === 'run' && manifest.animations.walk) return 'walk';
+export function resolveAnimation(manifest: { animations?: Record<string, unknown> }, name: string): string {
+  const a = manifest.animations ?? {};
+  if (a[name]) return name;
+  if (name === 'run' && a.walk) return 'walk';
+  if ((name === 'dizzy' || name === 'faint' || name === 'squish' || name === 'breathe') && a.happy) return 'happy';
   return 'idle';
+}
+
+/** Same fallback rule for glTF clip maps. Returns the clip name. */
+export function resolveClip(clips: Record<string, string>, state: string): string {
+  if (clips[state]) return clips[state];
+  if (state === 'run' && clips.walk) return clips.walk;
+  if ((state === 'dizzy' || state === 'faint' || state === 'squish' || state === 'breathe') && clips.happy) return clips.happy;
+  return clips.idle;
 }
 
 /** Width and height of a PNG from its IHDR chunk, or null if the buffer is not a PNG. */
@@ -201,4 +325,4 @@ export function readPngSize(bytes: Uint8Array): { width: number; height: number 
 }
 
 /** Allowed file extensions inside a pack folder. Anything else is ignored on import. */
-export const PACK_FILE_EXTENSIONS = ['.json', '.png', '.webp'];
+export const PACK_FILE_EXTENSIONS = ['.json', '.png', '.webp', '.jpg', '.jpeg', '.glb', '.gltf', '.bin'];

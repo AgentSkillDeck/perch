@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "perch://design/species.schema.json",
+  "title": "PerchSpecies",
+  "description": "One pet species as data. Adding a pet = one of these files + a rig. Enums mirror src/shared/behaviour/vocab.ts (BEHAVIOUR_SPEC.md §0); keep them in sync with a test.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "name", "defaultName", "rig", "tagline", "personality", "needRateMul", "locomotion", "fallbackBehaviour", "behaviours", "micro", "reactions", "actions", "actionFallback", "doubleTapTrick", "voice", "colors", "defaultColor"],
+  "$defs": {
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "need": { "enum": ["tiredness", "boredom", "affection", "curiosity"] },
+    "trait": { "enum": ["energetic", "sociable", "curious", "lazy", "silly", "bold"] },
+    "anim": {
+      "enum": ["idle", "walk", "run", "sit", "sleep", "drag", "fall", "happy", "dizzy", "faint", "squish", "breathe", "listen", "think", "dance", "wave", "spin", "tailchase",
+               "loaf", "groom", "stretch", "yawn", "stare", "sniff", "bow", "flap", "peck", "puff", "shiver", "hop", "slide", "tumble", "offended", "shrug", "knead", "tongue", "gulp", "split", "melt", "reach"]
+    },
+    "action": { "enum": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"] },
+    "sound": { "enum": ["call", "chirp", "purr", "squeak", "boop", "yawn", "sigh", "pop"] },
+    "trigger": { "enum": ["tap", "doubleTap", "squish", "pet", "bonk", "throw", "fetch", "idle", "morning", "welcomeBack", "fallback"] },
+    "curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "strength"],
+      "properties": { "kind": { "enum": ["up", "down", "peak"] }, "strength": { "$ref": "#/$defs/unit" } }
+    },
+    "needDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tiredness": { "type": "number", "minimum": -1, "maximum": 1 },
+        "boredom": { "type": "number", "minimum": -1, "maximum": 1 },
+        "affection": { "type": "number", "minimum": -1, "maximum": 1 },
+        "curiosity": { "type": "number", "minimum": -1, "maximum": 1 }
+      }
+    },
+    "soundCue": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "at"],
+          "properties": { "id": { "$ref": "#/$defs/sound" }, "at": { "$ref": "#/$defs/unit" } }
+        }
+      ]
+    },
+    "behaviour": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "base", "needs", "traits", "effects", "cooldownMs", "durationMs", "body", "anim", "gates", "variants", "sound", "line", "recipe"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{1,31}$" },
+        "kind": { "enum": ["ambient", "locomotion", "social", "setPiece", "rare", "nap"] },
+        "base": { "type": "number", "minimum": 0.05, "maximum": 3 },
+        "needs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tiredness": { "$ref": "#/$defs/curve" },
+            "boredom": { "$ref": "#/$defs/curve" },
+            "affection": { "$ref": "#/$defs/curve" },
+            "curiosity": { "$ref": "#/$defs/curve" }
+          }
+        },
+        "traits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "energetic": { "type": "number", "minimum": -2, "maximum": 2 },
+            "sociable": { "type": "number", "minimum": -2, "maximum": 2 },
+            "curious": { "type": "number", "minimum": -2, "maximum": 2 },
+            "lazy": { "type": "number", "minimum": -2, "maximum": 2 },
+            "silly": { "type": "number", "minimum": -2, "maximum": 2 },
+            "bold": { "type": "number", "minimum": -2, "maximum": 2 }
+          }
+        },
+        "effects": { "$ref": "#/$defs/needDelta" },
+        "cooldownMs": { "type": "integer", "minimum": 0, "maximum": 86400000 },
+        "durationMs": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "minimum": 300 }, { "type": "integer", "minimum": 300 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "body": { "enum": ["stay", "sit", "wander", "patrol", "approachCursor", "zoomies", "sleep", "hold"] },
+        "anim": { "$ref": "#/$defs/anim" },
+        "gates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["travel", "setPiece", "sound", "mischief", "cursorOnDisplay", "awakeLong", "notReducedMotion"] }
+        },
+        "variants": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string", "minLength": 3, "maxLength": 200 } },
+        "sound": { "$ref": "#/$defs/soundCue" },
+        "line": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/trigger" }] },
+        "recipe": { "type": "string", "minLength": 10, "maxLength": 600 }
+      }
+    },
+    "reaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anim", "holdMs", "sound", "recipe"],
+      "properties": {
+        "anim": { "$ref": "#/$defs/anim" },
+        "holdMs": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "sound": { "$ref": "#/$defs/soundCue" },
+        "recipe": { "type": "string", "minLength": 5, "maxLength": 600 }
+      }
+    },
+    "micro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "meanMs", "sleepOk", "recipe"],
+      "properties": {
+        "id": { "enum": ["blink", "glance", "earFlick", "tailTwitch", "sniff", "shiver", "throatPulse", "jiggle", "smokePuff", "feather"] },
+        "meanMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+        "sleepOk": { "type": "boolean" },
+        "recipe": { "type": "string", "minLength": 5, "maxLength": 300 }
+      }
+    },
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "defaultName": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "rig": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$", "description": "RigDefinition.id in src/renderer/overlay/pets/" },
+    "tagline": { "type": "string", "maxLength": 120, "description": "RigDefinition.personality one-liner for the settings UI" },
+    "personality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["energetic", "sociable", "curious", "lazy", "silly", "bold"],
+      "properties": {
+        "energetic": { "$ref": "#/$defs/unit" },
+        "sociable": { "$ref": "#/$defs/unit" },
+        "curious": { "$ref": "#/$defs/unit" },
+        "lazy": { "$ref": "#/$defs/unit" },
+        "silly": { "$ref": "#/$defs/unit" },
+        "bold": { "$ref": "#/$defs/unit" }
+      }
+    },
+    "needRateMul": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiredness", "boredom", "affection", "curiosity"],
+      "properties": {
+        "tiredness": { "type": "number", "minimum": 0.2, "maximum": 3 },
+        "boredom": { "type": "number", "minimum": 0.2, "maximum": 3 },
+        "affection": { "type": "number", "minimum": 0.2, "maximum": 3 },
+        "curiosity": { "type": "number", "minimum": 0.2, "maximum": 3 }
+      }
+    },
+    "locomotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gait", "walkSpeedMul", "runSpeedMul", "recipe"],
+      "properties": {
+        "gait": { "enum": ["trot", "waddle", "hop", "bounce", "flutter"] },
+        "walkSpeedMul": { "type": "number", "minimum": 0.3, "maximum": 2 },
+        "runSpeedMul": { "type": "number", "minimum": 0.3, "maximum": 2 },
+        "recipe": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "fallbackBehaviour": { "type": "string" },
+    "behaviours": { "type": "array", "minItems": 6, "maxItems": 24, "items": { "$ref": "#/$defs/behaviour" } },
+    "micro": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/micro" } },
+    "reactions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tap", "doubleTap", "squish", "squishRelease", "petting", "petLong", "bonk1", "bonk2", "bonk3", "bonk4", "bonk5", "recover", "throwAir", "throwLand", "dizzy", "fetch", "listen", "think", "wake", "greet", "gentle"],
+      "properties": {
+        "tap": { "$ref": "#/$defs/reaction" },
+        "doubleTap": { "$ref": "#/$defs/reaction" },
+        "squish": { "$ref": "#/$defs/reaction" },
+        "squishRelease": { "$ref": "#/$defs/reaction" },
+        "petting": { "$ref": "#/$defs/reaction" },
+        "petLong": { "$ref": "#/$defs/reaction" },
+        "bonk1": { "$ref": "#/$defs/reaction" },
+        "bonk2": { "$ref": "#/$defs/reaction" },
+        "bonk3": { "$ref": "#/$defs/reaction" },
+        "bonk4": { "$ref": "#/$defs/reaction" },
+        "bonk5": { "$ref": "#/$defs/reaction" },
+        "recover": { "$ref": "#/$defs/reaction" },
+        "throwAir": { "$ref": "#/$defs/reaction" },
+        "throwLand": { "$ref": "#/$defs/reaction" },
+        "dizzy": { "$ref": "#/$defs/reaction" },
+        "fetch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["style", "recipe"],
+          "properties": {
+            "style": { "enum": ["retrieve", "bat", "ignore", "slide", "tongue", "absorb", "hoard"] },
+            "recipe": { "type": "string", "maxLength": 600 }
+          }
+        },
+        "listen": { "$ref": "#/$defs/reaction" },
+        "think": { "$ref": "#/$defs/reaction" },
+        "wake": { "$ref": "#/$defs/reaction" },
+        "greet": { "$ref": "#/$defs/reaction" },
+        "gentle": { "$ref": "#/$defs/reaction" }
+      }
+    },
+    "actions": { "type": "array", "minItems": 6, "uniqueItems": true, "items": { "$ref": "#/$defs/action" }, "description": "Subset of ACTIONS this species can do. Prompt lists only these; validator maps others to actionFallback." },
+    "actionFallback": { "$ref": "#/$defs/action" },
+    "doubleTapTrick": { "type": "string", "description": "Trick id from src/shared/tricks run after the doubleTap reaction." },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gibberish", "tts"],
+      "properties": {
+        "gibberish": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["basePitchHz", "pitchJitter", "syllablesPerSec", "contour", "wave", "formantHz", "syllables", "maxSyllables"],
+          "properties": {
+            "basePitchHz": { "type": "number", "minimum": 80, "maximum": 1600 },
+            "pitchJitter": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "± fraction per syllable" },
+            "syllablesPerSec": { "type": "number", "minimum": 2, "maximum": 16 },
+            "contour": { "enum": ["rise", "fall", "flat", "bounce", "question"], "description": "default pitch shape across a line; '?' lines force 'question'" },
+            "wave": { "enum": ["sine", "triangle", "square", "sawtooth"] },
+            "formantHz": { "type": "number", "minimum": 200, "maximum": 4000, "description": "band-pass centre for a vowel-ish colour" },
+            "syllables": { "type": "array", "minItems": 3, "maxItems": 12, "items": { "type": "string", "maxLength": 6 } },
+            "maxSyllables": { "type": "integer", "minimum": 2, "maximum": 24 }
+          }
+        },
+        "tts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pitch", "rate", "voiceHints"],
+          "properties": {
+            "pitch": { "type": "number", "minimum": 0, "maximum": 2, "description": "SpeechSynthesisUtterance.pitch" },
+            "rate": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "SpeechSynthesisUtterance.rate" },
+            "voiceHints": { "type": "array", "items": { "type": "string" }, "description": "substrings tried in order against speechSynthesis.getVoices() names" }
+          }
+        }
+      }
+    },
+    "colors": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "body", "accent", "belly"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,23}$" },
+          "name": { "type": "string", "maxLength": 32 },
+          "body": { "$ref": "#/$defs/hex" },
+          "accent": { "$ref": "#/$defs/hex" },
+          "belly": { "$ref": "#/$defs/hex" },
+          "extra": { "$ref": "#/$defs/hex" }
+        }
+      }
+    },
+    "defaultColor": { "type": "string" }
+  }
+}

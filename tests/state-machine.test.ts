@@ -269,6 +269,33 @@ describe('tricks', () => {
     expect(apply(t, { type: 'cancelTrick' }, env()).state.mode).toBe('idle');
   });
 
+  it('squish holds the pet in the squish pose until released, then idles', () => {
+    const r = apply(grounded(), { type: 'squish', amount: 1 }, env());
+    expect(r.state.mode).toBe('trick');
+    expect(animationFor(r.state)).toBe('squish');
+    const held = run(r.state, 5000, env());
+    expect(held.state.mode).toBe('trick');
+    expect(held.state.x).toBe(500);
+    const out = apply(held.state, { type: 'squishEnd' }, env());
+    expect(out.state.mode).toBe('idle');
+    expect(out.state.trick).toBeNull();
+  });
+
+  it('squish is ignored while dragging or falling', () => {
+    const dragging = apply(grounded(), { type: 'dragStart' }, env()).state;
+    expect(apply(dragging, { type: 'squish', amount: 1 }, env()).state.mode).toBe('drag');
+  });
+
+  it('reaction tricks (dizzy, faint) hold with their own animation', () => {
+    const d = apply(grounded(), { type: 'startTrick', id: 'dizzy', motion: 'hold', holdMs: 2600, anim: 'dizzy' }, env());
+    expect(animationFor(d.state)).toBe('dizzy');
+    const f = apply(grounded(), { type: 'startTrick', id: 'faint', motion: 'hold', holdMs: 3600, anim: 'faint' }, env());
+    expect(animationFor(f.state)).toBe('faint');
+    const after = run(f.state, 4000, env());
+    expect(after.state.mode).toBe('idle');
+    expect(after.events).toContainEqual({ type: 'trick-done', id: 'faint' });
+  });
+
   it('longPress sits the pet', () => {
     const r = apply(grounded(), { type: 'longPress' }, env());
     expect(r.state.mode).toBe('sit');

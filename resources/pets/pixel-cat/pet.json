@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "pixel-cat",
+  "name": "Pixel Cat (2D)",
+  "author": "Perch",
+  "sheet": "sheet.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "scale": 1,
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 6
+    },
+    "walk": {
+      "row": 1,
+      "frames": 6,
+      "fps": 10
+    },
+    "run": {
+      "row": 2,
+      "frames": 6,
+      "fps": 16
+    },
+    "sit": {
+      "row": 3,
+      "frames": 2,
+      "fps": 3
+    },
+    "sleep": {
+      "row": 4,
+      "frames": 2,
+      "fps": 2
+    },
+    "drag": {
+      "row": 5,
+      "frames": 2,
+      "fps": 8
+    },
+    "fall": {
+      "row": 6,
+      "frames": 2,
+      "fps": 8
+    },
+    "happy": {
+      "row": 7,
+      "frames": 4,
+      "fps": 10
+    }
+  },
+  "quips": [
+    "mrrp?",
+    "feed me",
+    "I knocked nothing over. yet.",
+    "this spot is mine now",
+    "did you hear that?",
+    "pspsps works on you too",
+    "nap time. again.",
+    "I require chin scratches",
+    "a bird. A BIRD.",
+    "purrrr",
+    "the box is the best toy"
+  ],
+  "type": "sprite"
+}

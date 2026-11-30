@@ -1,65 +1,24 @@
 {
   "format": 1,
   "id": "cat",
-  "name": "Pixel Cat",
+  "name": "Mochi the cat",
   "author": "Perch",
-  "sheet": "sheet.png",
-  "frameWidth": 64,
-  "frameHeight": 64,
+  "type": "procedural",
+  "model": "cat",
   "scale": 1,
-  "animations": {
-    "idle": {
-      "row": 0,
-      "frames": 4,
-      "fps": 6
-    },
-    "walk": {
-      "row": 1,
-      "frames": 6,
-      "fps": 10
-    },
-    "run": {
-      "row": 2,
-      "frames": 6,
-      "fps": 16
-    },
-    "sit": {
-      "row": 3,
-      "frames": 2,
-      "fps": 3
-    },
-    "sleep": {
-      "row": 4,
-      "frames": 2,
-      "fps": 2
-    },
-    "drag": {
-      "row": 5,
-      "frames": 2,
-      "fps": 8
-    },
-    "fall": {
-      "row": 6,
-      "frames": 2,
-      "fps": 8
-    },
-    "happy": {
-      "row": 7,
-      "frames": 4,
-      "fps": 10
-    }
-  },
+  "width": 110,
+  "height": 110,
   "quips": [
     "mrrp?",
-    "feed me",
     "I knocked nothing over. yet.",
-    "this spot is mine now",
-    "did you hear that?",
+    "have you drunk water today?",
+    "I believe in you. also I ate a sock.",
+    "your cursor is my enemy and my friend",
     "pspsps works on you too",
-    "nap time. again.",
-    "I require chin scratches",
-    "a bird. A BIRD.",
-    "purrrr",
-    "the box is the best toy"
+    "I sat on the keyboard for luck",
+    "the box is mine now",
+    "you are doing great. feed me.",
+    "I purr at 25 Hz, scientifically",
+    "blink slowly at me. trust."
   ]
 }

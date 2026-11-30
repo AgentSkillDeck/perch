@@ -1,0 +1,167 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "cat",
+  "name": "Cat",
+  "defaultName": "Mochi",
+  "rig": "cat",
+  "tagline": "aloof but secretly affectionate, judges your tabs, loves boxes",
+  "personality": { "energetic": 0.45, "sociable": 0.4, "curious": 0.8, "lazy": 0.7, "silly": 0.6, "bold": 0.6 },
+  "needRateMul": { "tiredness": 1.2, "boredom": 0.9, "affection": 0.8, "curiosity": 1.1 },
+  "locomotion": { "gait": "trot", "walkSpeedMul": 0.9, "runSpeedMul": 1.2, "recipe": "Diagonal-pair leg cycle, tail held high with a hooked tip, slight head bob at half the leg frequency." },
+  "fallbackBehaviour": "loaf",
+  "behaviours": [
+    {
+      "id": "loaf", "kind": "ambient", "base": 1.6,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.5 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.03, "boredom": 0.02 },
+      "cooldownMs": 60000, "durationMs": [40000, 120000], "body": "sit", "anim": "loaf", "gates": [],
+      "variants": ["paws fully tucked, tail wrapped left", "one paw sticking out, refuses to fix it", "loaf facing away from the user"],
+      "sound": null, "line": null,
+      "recipe": "Sit pose, legs folded under body (leg scale y 0.2), body lowered 0.08, tail wraps around front. Breathing only. Eyes half-lidded 60%."
+    },
+    {
+      "id": "groom", "kind": "ambient", "base": 1.2,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.3 },
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 180000, "durationMs": [6000, 15000], "body": "sit", "anim": "groom", "gates": [],
+      "variants": ["lick paw, wipe face x3", "lick shoulder, head turned back", "leg up in the air, freezes mid-lick and stares at the user for 1.2 s"],
+      "sound": null, "line": null,
+      "recipe": "Raise front paw to mouth (0.4 s), head dips in 0.5 s licks, then paw arcs over ear. Freeze variant: hold the pose, glanceAtUser 1.2 s, then resume as if nothing happened."
+    },
+    {
+      "id": "slowBlink", "kind": "social", "base": 0.9,
+      "needs": { "affection": { "kind": "up", "strength": 0.6 } }, "traits": { "sociable": 0.5 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 240000, "durationMs": [3000, 5000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["single slow blink toward the cursor", "slow blink then one small heart"],
+      "sound": null, "line": null,
+      "recipe": "lookAt cursor, lids close over 0.6 s, hold 0.3 s, open over 0.6 s. Optional 1 heart particle at the end."
+    },
+    {
+      "id": "judgeStare", "kind": "social", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "silly": 0.5 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 600000, "durationMs": [3000, 6000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["unblinking stare, one ear rotates back", "stare, then deliberately looks away"],
+      "sound": null, "line": null,
+      "recipe": "Face camera, pupils slightly narrowed, no blink for the whole duration. One ear rotates 40 deg back at 60%. Look away fast (150 ms) at the end."
+    },
+    {
+      "id": "wander", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.6, "lazy": -0.5 },
+      "effects": { "boredom": -0.1, "curiosity": -0.05 },
+      "cooldownMs": 45000, "durationMs": [4000, 12000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["slow stroll", "stroll, stop halfway, sit 1 s, continue"],
+      "sound": null, "line": null,
+      "recipe": "Locomotion trot. Tail upright. On arrival a small overshoot settle and a look back over the shoulder."
+    },
+    {
+      "id": "headbutt", "kind": "social", "base": 0.7,
+      "needs": { "affection": { "kind": "up", "strength": 0.9 } }, "traits": { "sociable": 1 },
+      "effects": { "affection": -0.25 },
+      "cooldownMs": 1200000, "durationMs": [4000, 6000], "body": "approachCursor", "anim": "happy", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["walk to cursor, cheek rub", "walk to cursor, full head bonk then rub"],
+      "sound": { "id": "purr", "at": 0.6 }, "line": null,
+      "recipe": "Trot to cursor x, rise on hind legs slightly, rotate head 30 deg and rub cheek in 2 strokes, eyes happy. Tail quiver."
+    },
+    {
+      "id": "knead", "kind": "ambient", "base": 0.6,
+      "needs": { "affection": { "kind": "up", "strength": 0.4 }, "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.5 },
+      "effects": { "affection": -0.08, "tiredness": 0.03 },
+      "cooldownMs": 900000, "durationMs": [8000, 20000], "body": "sit", "anim": "knead", "gates": [],
+      "variants": ["alternate paws, eyes half closed", "kneading speeds up then stops abruptly"],
+      "sound": { "id": "purr", "at": 0.2 }, "line": null,
+      "recipe": "Front paws alternate press 0.7 s period, body bobs 2% per press, eyes 70% closed."
+    },
+    {
+      "id": "chatter", "kind": "ambient", "base": 0.5,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.7 } }, "traits": { "curious": 1 },
+      "effects": { "curiosity": -0.2 },
+      "cooldownMs": 900000, "durationMs": [3000, 6000], "body": "stay", "anim": "stare", "gates": [],
+      "variants": ["stare at a drifting dust particle, jaw chatter", "tail tip twitches fast, butt wiggle, no pounce"],
+      "sound": { "id": "chirp", "at": 0.5 }, "line": null,
+      "recipe": "Spawn 1 tiny drifting particle above. Head tracks it, jaw opens/closes at 12 Hz for 0.8 s, tail tip twitch. Ends with a disappointed sit."
+    },
+    {
+      "id": "stretch", "kind": "ambient", "base": 0.6,
+      "needs": { "tiredness": { "kind": "peak", "strength": 0.4 } }, "traits": {},
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 480000, "durationMs": [2000, 4000], "body": "stay", "anim": "stretch", "gates": [],
+      "variants": ["front stretch, butt up", "back leg stretch, then yawn"],
+      "sound": { "id": "yawn", "at": 0.65 }, "line": null,
+      "recipe": "Front legs forward, chest down, rear up (pitch -20 deg) for 1.2 s, then yawn with mouth scale y 2.2 and eyes squeezed."
+    },
+    {
+      "id": "zoomies", "kind": "setPiece", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.8 } }, "traits": { "energetic": 1, "silly": 0.5 },
+      "effects": { "boredom": -0.35, "tiredness": 0.08 },
+      "cooldownMs": 1800000, "durationMs": [3000, 6000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["wall-to-wall sprint, skid stop", "sprint, sideways crab-hop halfway, sprint home"],
+      "sound": null, "line": null,
+      "recipe": "Anticipation: butt wiggle 0.5 s (silent). Ears flat, tail puffed (scale 1.4). Skid on direction change with dust puff. Ends with a sit and a slow groom as if nothing happened."
+    },
+    {
+      "id": "knockOff", "kind": "rare", "base": 0.4,
+      "needs": { "boredom": { "kind": "up", "strength": 0.7 } }, "traits": { "silly": 1 },
+      "effects": { "boredom": -0.4 },
+      "cooldownMs": 7200000, "durationMs": [6000, 9000], "body": "hold", "anim": "stare", "gates": ["setPiece", "mischief", "awakeLong"],
+      "variants": ["a tiny cup appears; stare, glance at user, push", "pushes, cup does not fall, pushes again harder"],
+      "sound": { "id": "pop", "at": 0.85 }, "line": null,
+      "recipe": "Spawn a small cup sticker beside the pet. Stare 0.8 s, glanceAtUser 0.4 s, one paw taps it twice, then pushes. Cup falls with gravity and bounces off-screen. Pet looks innocent (eyes wide, sit)."
+    },
+    {
+      "id": "catnap", "kind": "nap", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["circle twice, curl", "loaf-flop sideways"],
+      "sound": null, "line": null,
+      "recipe": "Yawn, turn in a circle (yaw 360 deg over 1.5 s) twice, curl with tail over nose. Breathing 5 s period. Ear twitch micro allowed."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 4500, "sleepOk": false, "recipe": "Lid scale y to 0.1 over 60 ms, back over 60 ms." },
+    { "id": "glance", "meanMs": 9000, "sleepOk": false, "recipe": "Eyes then head toward cursor for 0.4 s." },
+    { "id": "earFlick", "meanMs": 7000, "sleepOk": true, "recipe": "One ear rotates 25 deg back and returns, 180 ms." },
+    { "id": "tailTwitch", "meanMs": 6000, "sleepOk": true, "recipe": "Tail tip flicks once, 250 ms." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Ear perk, lookAt tap point, small squash impulse 0.15. 'mrrp'." },
+    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "chirp", "at": 0.3 }, "recipe": "Pounce: crouch 0.15 s, leap forward 40 px with stretch, land with squash." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": null, "recipe": "Squash with pose.squish, ears flatten sideways, eyes squeeze to happy arcs." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": { "id": "purr", "at": 0.1 }, "recipe": "Spring back with 3 overshoots, then a dignified shake as if it never happened." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": { "id": "purr", "at": 0 }, "recipe": "Eyes closed, leans toward cursor x by 6 deg, tail upright quiver." },
+    "petLong": { "anim": "knead", "holdMs": 6000, "sound": { "id": "purr", "at": 0 }, "recipe": "Melts into loaf, kneads, slow blink at the cursor." },
+    "bonk1": { "anim": "fall", "holdMs": 500, "sound": { "id": "squeak", "at": 0 }, "recipe": "Hit-stop 60 ms, eyes pop wide, tiny hop." },
+    "bonk2": { "anim": "offended", "holdMs": 700, "sound": null, "recipe": "Ears flat, tail lashes once, short huff puff from nose." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Turns its back (yaw 180), tail flick, glanceAtUser over the shoulder." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, head circles, 3 stars orbit." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Flops belly-up, tongue out, legs up. Descending slide-whistle." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "purr", "at": 0.7 }, "recipe": "Rolls upright, shakes head, walks 1 step toward cursor and headbutts the air. 1 heart." },
+    "throwAir": { "anim": "fall", "holdMs": 0, "sound": null, "recipe": "Legs splayed, tail spirals, spin proportional to speed. Always ends feet-down before landing." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands on all fours, squash, pause 500 ms, then sits and licks one paw." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Wobbles in a small circle, stars." },
+    "fetch": { "style": "bat", "recipe": "Walks to ball, stares 0.8 s, glanceAtUser 0.4 s, bats it off-screen, sits. Never returns it." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Ears forward, head tilt 15 deg, eyes on the chat box." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Looks up and left, tail tip taps." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": { "id": "yawn", "at": 0.5 }, "recipe": "One eye opens, then stretch and yawn." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Tail up straight, trills, one paw lifts." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits close to the bubble, slow breathing, soft half-closed eyes. No particles." }
+  },
+  "actions": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "sit",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": { "basePitchHz": 520, "pitchJitter": 0.12, "syllablesPerSec": 7, "contour": "fall", "wave": "triangle", "formantHz": 1200, "syllables": ["mr", "rp", "mew", "mrr", "nya", "eh"], "maxSyllables": 8 },
+    "tts": { "pitch": 1.3, "rate": 0.95, "voiceHints": ["Samantha", "Microsoft Zira", "Google UK English Female"] }
+  },
+  "colors": [
+    { "id": "orange", "name": "Orange tabby", "body": "#f0953c", "accent": "#c56a1f", "belly": "#fbe2bd", "extra": "#f7b6a3" },
+    { "id": "grey", "name": "Grey", "body": "#9aa1ad", "accent": "#6e7580", "belly": "#e8ebef", "extra": "#f2b4b4" },
+    { "id": "black", "name": "Black", "body": "#3a3740", "accent": "#2a2730", "belly": "#6c6878", "extra": "#d79aa0" },
+    { "id": "cream", "name": "Cream", "body": "#f5e2c3", "accent": "#d9bb8d", "belly": "#fff8ea", "extra": "#f7b6a3" },
+    { "id": "calico", "name": "Calico", "body": "#f4efe6", "accent": "#e38a3c", "belly": "#ffffff", "extra": "#f7b6a3" }
+  ],
+  "defaultColor": "orange"
+}

@@ -1,0 +1,138 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "frog",
+  "name": "Frog",
+  "defaultName": "Pond",
+  "rig": "frog",
+  "tagline": "calm, zen, occasionally existential, snaps at flies",
+  "personality": { "energetic": 0.3, "sociable": 0.4, "curious": 0.5, "lazy": 0.8, "silly": 0.6, "bold": 0.5 },
+  "needRateMul": { "tiredness": 1.1, "boredom": 0.7, "affection": 0.8, "curiosity": 0.9 },
+  "locomotion": { "gait": "hop", "walkSpeedMul": 0.8, "runSpeedMul": 1.0, "recipe": "Hop, pause, hop. Crouch 0.3 s, spring with stretch along the arc, land with squash. The pause between hops is the character: 0.4-1.2 s." },
+  "fallbackBehaviour": "sitAndWait",
+  "behaviours": [
+    {
+      "id": "sitAndWait", "kind": "ambient", "base": 2.0,
+      "needs": {}, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.03 },
+      "cooldownMs": 30000, "durationMs": [40000, 120000], "body": "sit", "anim": "sit", "gates": [],
+      "variants": ["motionless, throat pulse only", "motionless, eyes half closed"],
+      "sound": null, "line": null,
+      "recipe": "Completely still except the throatPulse micro and slow blinks. Deeply calm. This is the frog's main state."
+    },
+    {
+      "id": "tongueSnap", "kind": "ambient", "base": 0.9,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 } }, "traits": { "curious": 0.6 },
+      "effects": { "curiosity": -0.15, "boredom": -0.1 },
+      "cooldownMs": 600000, "durationMs": [1500, 2500], "body": "stay", "anim": "tongue", "gates": [],
+      "variants": ["a fly drifts by: catch, eyes squeeze while swallowing", "misses, 600 ms '...'", "catches, tiny burp bubble"],
+      "sound": { "id": "pop", "at": 0.4 }, "line": null,
+      "recipe": "Spawn a fly particle on a wobbly path. Eyes track it independently. Head tilt, 0.4 s anticipation (silent), tongue out 100 ms (line from mouth anchor), retract. Eyes retract into the head while swallowing (real frog behaviour)."
+    },
+    {
+      "id": "croakPuff", "kind": "ambient", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "sociable": 0.4 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 900000, "durationMs": [2000, 3000], "body": "stay", "anim": "puff", "gates": [],
+      "variants": ["croak, croak, long croak", "throat inflates, holds, deflates silently"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Throat sac scales to 2.2x in 0.3 s and back. Rule of three: two short, one long. If the sound budget is empty, do it silently."
+    },
+    {
+      "id": "flyWatch", "kind": "ambient", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "silly": 0.5 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 600000, "durationMs": [3000, 5000], "body": "stay", "anim": "stare", "gates": [],
+      "variants": ["eyes follow a fly in opposite directions, cross-eyed", "watches, gives up, closes eyes"],
+      "sound": null, "line": null,
+      "recipe": "Fly particle loops around the head. Each eye tracks independently; when the fly passes the nose, both eyes cross for 0.5 s."
+    },
+    {
+      "id": "freezeHide", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": { "bold": -1 },
+      "effects": { "curiosity": -0.05 },
+      "cooldownMs": 900000, "durationMs": [3000, 6000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["cursor moves fast: freezes completely, eyes only", "freezes, slowly lowers into the floor 3 px"],
+      "sound": null, "line": null,
+      "recipe": "Stop breathing animation entirely. Only pupils track the cursor. 'If I don't move you can't see me.'"
+    },
+    {
+      "id": "hopAbout", "kind": "locomotion", "base": 0.8,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "energetic": 0.8, "lazy": -0.4 },
+      "effects": { "boredom": -0.1, "tiredness": 0.02 },
+      "cooldownMs": 90000, "durationMs": [3000, 8000], "body": "wander", "anim": "hop", "gates": ["travel"],
+      "variants": ["2 hops and a long think", "3 hops, the last one smaller"],
+      "sound": null, "line": null,
+      "recipe": "Hop gait with long pauses. Land squash 25%."
+    },
+    {
+      "id": "bigLeap", "kind": "setPiece", "base": 0.4,
+      "needs": { "boredom": { "kind": "up", "strength": 0.8 } }, "traits": { "energetic": 1 },
+      "effects": { "boredom": -0.3, "tiredness": 0.06 },
+      "cooldownMs": 2400000, "durationMs": [2500, 4000], "body": "zoomies", "anim": "hop", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["three huge leaps across the screen", "one enormous leap, lands, sits instantly as if nothing happened"],
+      "sound": null, "line": null,
+      "recipe": "Long crouch (0.6 s, silent), huge parabolic leaps with full stretch, legs trailing. Lands and returns to sitAndWait pose within 200 ms."
+    },
+    {
+      "id": "rainSong", "kind": "rare", "base": 0.4,
+      "needs": { "affection": { "kind": "up", "strength": 0.3 } }, "traits": { "sociable": 0.6 },
+      "effects": { "boredom": -0.3, "affection": -0.1 },
+      "cooldownMs": 7200000, "durationMs": [6000, 9000], "body": "hold", "anim": "puff", "gates": ["setPiece", "awakeLong"],
+      "variants": ["a tiny personal rain cloud appears; frog sings", "cloud appears, frog tilts face up, eyes closed, blissful"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Small cloud sprite above the frog with 6-10 drop particles. Throat puffs in a slow rhythm, body sways. Cloud drifts away."
+    },
+    {
+      "id": "bubbleNap", "kind": "nap", "base": 0.8,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["nose bubble grows and shrinks", "nose bubble pops, frog half wakes, sleeps again"],
+      "sound": null, "line": null,
+      "recipe": "Flattens 10%, eyes closed. A nose-bubble sprite scales with breathing (5 s cycle). Pop variant: pop sound only if sound budget allows."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 7000, "sleepOk": false, "recipe": "Slow blink with eyes sinking slightly." },
+    { "id": "throatPulse", "meanMs": 2500, "sleepOk": true, "recipe": "Throat scales 1.08 and back, 400 ms." },
+    { "id": "glance", "meanMs": 12000, "sleepOk": false, "recipe": "One eye only rotates toward the cursor." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Tiny vertical hop, throat puff, back to stillness." },
+    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "boop", "at": 0.3 }, "recipe": "One big hop straight up, legs splayed, lands perfectly still." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": null, "recipe": "Flattens, eyes bulge upward, throat inflates." },
+    "squishRelease": { "anim": "puff", "holdMs": 800, "sound": { "id": "pop", "at": 0.1 }, "recipe": "Reinflates with 3 wobbles, a slow blink of acceptance." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": null, "recipe": "Eyes close to slits, throat pulses slow, mouth curves up." },
+    "petLong": { "anim": "breathe", "holdMs": 6000, "sound": null, "recipe": "Melts flatter, eyes closed, deep slow throat pulses." },
+    "bonk1": { "anim": "fall", "holdMs": 500, "sound": { "id": "squeak", "at": 0 }, "recipe": "Hit-stop, eyes retract into head." },
+    "bonk2": { "anim": "puff", "holdMs": 900, "sound": null, "recipe": "Puffs up into a ball (defence), glares." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Stays puffed, turns its back, slowly deflates with a squeak." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Eyes rotate in opposite directions, flies circle the head." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Flips onto its back, legs straight up, tongue out." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "call", "at": 0.6 }, "recipe": "Flips upright, one long blink, a single peaceful croak." },
+    "throwAir": { "anim": "fall", "holdMs": 0, "sound": null, "recipe": "Legs spread wide like a skydiver, calm face." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands in a perfect sit, squash, does not acknowledge it happened." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Eyes swirl, sways." },
+    "fetch": { "style": "tongue", "recipe": "Ball within 300 px: tongue snaps it, gulp, eyes squeeze, spits it back out. Further: hop, hop, then tongue." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Eyes rotate toward the chat box, throat still." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Eyes close, slow throat pulse." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": null, "recipe": "Nose bubble pops, one eye opens, long back-leg stretch." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Slow front-foot wave, single croak." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits very close, throat pulses slowly in a breathing rhythm." }
+  },
+  "actions": ["none", "hearts", "confetti", "backflip", "fireworks", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "sit",
+  "doubleTapTrick": "hearts",
+  "voice": {
+    "gibberish": { "basePitchHz": 180, "pitchJitter": 0.1, "syllablesPerSec": 4, "contour": "flat", "wave": "sine", "formantHz": 400, "syllables": ["rib", "bit", "gl", "rrp", "oo"], "maxSyllables": 6 },
+    "tts": { "pitch": 0.6, "rate": 0.8, "voiceHints": ["Fred", "Microsoft David", "Google US English"] }
+  },
+  "colors": [
+    { "id": "leaf", "name": "Leaf", "body": "#6cc24a", "accent": "#4a9a34", "belly": "#f1f7c8", "extra": "#fff0b8" },
+    { "id": "tree", "name": "Tree frog", "body": "#f0a63a", "accent": "#cf7d1f", "belly": "#fff1cc", "extra": "#ffe6a8" },
+    { "id": "poison", "name": "Poison dart", "body": "#3d8de6", "accent": "#1f3f8a", "belly": "#d8ecff", "extra": "#e6f3ff" },
+    { "id": "moss", "name": "Moss", "body": "#7f9a4a", "accent": "#5a6f2e", "belly": "#e9ecc9", "extra": "#f3efc9" }
+  ],
+  "defaultColor": "leaf"
+}

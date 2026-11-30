@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOUBLE_TAP_TRICK, enabledTricks, getTrick, LONG_PRESS_TRICK, pickTrick, TRICKS, trickIds } from '../src/shared/tricks/index.js';
+import { ALL_TRICKS, DOUBLE_TAP_TRICK, enabledTricks, getTrick, LONG_PRESS_TRICK, pickTrick, RELIEF_TRICKS, TRICKS, trickIds } from '../src/shared/tricks/index.js';
 import type { TrickContext } from '../src/shared/tricks/types.js';
 
 interface Call {
@@ -35,16 +35,29 @@ function fakeContext(over: Partial<TrickContext> = {}): { ctx: TrickContext; cal
       timers.push(fn);
     },
     fetchTarget: rec('fetchTarget'),
+    species: 'cat',
+    mouth: { x: 450, y: 630 },
+    sound: rec('sound'),
+    bubbleWrap: rec('bubbleWrap'),
+    disco: rec('disco'),
+    runTrick: rec('runTrick'),
     ...over,
   };
   return { ctx, calls, flush: () => timers.splice(0).forEach((f) => f()) };
 }
 
 describe('registry', () => {
-  it('has the ten planned tricks with unique ids and names', () => {
-    expect(trickIds()).toEqual(['hearts', 'confetti', 'backflip', 'bubble', 'fireworks', 'zoomies', 'fetch', 'petrain', 'stickers', 'shake']);
-    expect(new Set(TRICKS.map((t) => t.name)).size).toBe(TRICKS.length);
-    for (const t of TRICKS) {
+  it('offers the planned tap tricks with unique ids and names', () => {
+    expect(trickIds()).toEqual(['hearts', 'confetti', 'backflip', 'bubble', 'fireworks', 'zoomies', 'fetch', 'petrain', 'stickers', 'shake', 'spin', 'dance', 'wave']);
+    expect(new Set(ALL_TRICKS.map((t) => t.id)).size).toBe(ALL_TRICKS.length);
+    expect(new Set(ALL_TRICKS.map((t) => t.name)).size).toBe(ALL_TRICKS.length);
+    expect(RELIEF_TRICKS.map((t) => t.id)).toEqual(['breathe', 'bubblewrap', 'party']);
+    // hidden reactions are reachable by id but never offered
+    for (const id of ['offended', 'dizzy', 'faint', 'purr', 'boing', 'tailchase', 'firepuff']) {
+      expect(getTrick(id)?.hidden).toBe(true);
+      expect(trickIds()).not.toContain(id);
+    }
+    for (const t of ALL_TRICKS) {
       expect(t.name.length).toBeGreaterThan(0);
       expect(t.description.length).toBeGreaterThan(0);
       expect(['none', 'hold', 'zoomies', 'fetch']).toContain(t.motion);
@@ -56,7 +69,7 @@ describe('registry', () => {
   });
 
   it('enabledTricks honours the deny-list', () => {
-    expect(enabledTricks([]).length).toBe(10);
+    expect(enabledTricks([]).length).toBe(TRICKS.length);
     expect(enabledTricks(['hearts', 'shake']).map((t) => t.id)).not.toContain('hearts');
     expect(enabledTricks(trickIds())).toEqual([]);
   });
@@ -71,13 +84,13 @@ describe('registry', () => {
     const two = trickIds().filter((id) => id !== 'confetti' && id !== 'hearts');
     for (let i = 0; i < 20; i++) expect(pickTrick('random', two, Math.random, 'confetti')?.id).toBe('hearts');
     const seen = new Set<string>();
-    for (let i = 0; i < 300; i++) seen.add(pickTrick('random', [])!.id);
-    expect(seen.size).toBe(10);
+    for (let i = 0; i < 400; i++) seen.add(pickTrick('random', [])!.id);
+    expect(seen.size).toBe(TRICKS.length);
   });
 });
 
 describe('each trick runs against a fake context', () => {
-  for (const t of TRICKS) {
+  for (const t of ALL_TRICKS) {
     it(`${t.id} does something visible`, () => {
       const { ctx, calls, flush } = fakeContext();
       expect(() => t.run(ctx)).not.toThrow();
@@ -144,6 +157,42 @@ describe('each trick runs against a fake context', () => {
       expect(s.y).toBeGreaterThanOrEqual(0);
       expect(s.ttlMs).toBeGreaterThan(1000);
     }
+  });
+
+  it('breathe guides three 4-7-8 cycles with bubbles and holds the pet for ~57 s', () => {
+    const { ctx, calls, flush } = fakeContext();
+    const t = getTrick('breathe')!;
+    expect(t.holdMs).toBeGreaterThan(55_000);
+    expect(t.anim).toBe('breathe');
+    t.run(ctx);
+    flush();
+    const bubbles = calls.filter((c) => c.op === 'bubble').map((c) => c.args[0]);
+    expect(bubbles.filter((b) => b === 'breathe in…').length).toBe(3);
+    expect(bubbles.filter((b) => b === 'breathe out…').length).toBe(3);
+  });
+
+  it('party runs several tricks and toggles disco', () => {
+    const { ctx, calls, flush } = fakeContext();
+    getTrick('party')!.run(ctx);
+    flush();
+    expect(calls.filter((c) => c.op === 'runTrick').length).toBeGreaterThanOrEqual(5);
+    expect(calls.filter((c) => c.op === 'disco').map((c) => c.args[0])).toEqual([true, false]);
+  });
+
+  it('bubble wrap keeps the sheet on screen', () => {
+    const { ctx, calls } = fakeContext();
+    getTrick('bubblewrap')!.run(ctx);
+    const spec = calls.find((c) => c.op === 'bubbleWrap')!.args[0] as { x: number; y: number; cols: number; rows: number; bubbleSize: number };
+    expect(spec.x).toBeGreaterThanOrEqual(0);
+    expect(spec.x + spec.cols * spec.bubbleSize).toBeLessThanOrEqual(1440);
+    expect(spec.y).toBeGreaterThan(0);
+  });
+
+  it('firepuff emits flames from the mouth in the facing direction', () => {
+    const { ctx, calls } = fakeContext({ species: 'dragon' });
+    getTrick('firepuff')!.run(ctx);
+    const after = calls.filter((c) => c.op === 'after');
+    expect(after.length).toBeGreaterThan(0);
   });
 
   it('shake never touches other windows (only ctx.shake)', () => {

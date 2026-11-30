@@ -1,4 +1,4 @@
-import { app, dialog, powerMonitor } from 'electron';
+import { app, dialog, globalShortcut, powerMonitor, systemPreferences } from 'electron';
 
 // Linux / Wayland: force XWayland before anything else touches the display.
 // Native Wayland has no always-on-top and no click-through forwarding.
@@ -15,8 +15,12 @@ import { PetController } from './pet-controller.js';
 import { SettingsStore } from './settings-store.js';
 import { openSettingsWindow } from './settings-window.js';
 import { PerchTray } from './tray.js';
+import { Brain } from './brain/index.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
+const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
+
+const PROVIDER_NAMES: Record<string, string> = { claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
 
 // Menu-bar / tray app: one instance only. A second launch opens Settings,
 // which also rescues users whose desktop shows no tray icon.
@@ -42,17 +46,17 @@ function main(): void {
   let overlays: OverlayManager | null = null;
   let pet: PetController | null = null;
   let store: SettingsStore | null = null;
+  let brain: Brain | null = null;
 
   app.on('second-instance', () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml));
-
-  // Keep running with no windows (tray app).
   app.on('window-all-closed', () => {
-    /* no-op */
+    /* tray app: keep running */
   });
-
+  app.on('will-quit', () => globalShortcut.unregisterAll());
   app.on('before-quit', () => {
     pet?.stop();
     store?.flushSync();
+    void brain?.flushCache();
     overlays?.destroy();
     tray?.destroy();
   });
@@ -63,6 +67,7 @@ function main(): void {
       if (process.platform === 'darwin') app.dock?.hide();
 
       store = new SettingsStore(path.join(app.getPath('userData'), 'settings.json'));
+      const s = store;
       const packs = new PackManager();
       packs.registerProtocol();
       await packs.scan();
@@ -72,7 +77,15 @@ function main(): void {
         return;
       }
 
-      const s = store;
+      brain = new Brain({
+        getSettings: () => s.get(),
+        fake: FAKE_BRAIN || (DEMO && process.env.PERCH_FAKE_BRAIN !== '0'),
+        cacheFile: path.join(app.getPath('userData'), 'brain-lines.json'),
+      });
+      const theBrain = brain;
+      await theBrain.loadCache().catch(() => undefined);
+      void theBrain.rescan().then(() => tray?.rebuild());
+
       let controller: PetController | null = null;
       overlays = new OverlayManager({
         preloadPath: paths.overlayPreload,
@@ -83,12 +96,119 @@ function main(): void {
         getPetGlobalRect: () => controller?.petGlobalRect() ?? null,
         onDisplaysChanged: () => controller?.onDisplaysChanged(),
       });
-      controller = new PetController(s, packs, overlays, DEMO);
+      controller = new PetController(s, packs, overlays, theBrain, DEMO);
       pet = controller;
-      overlays.sync();
+      const ov = overlays;
+      ov.sync();
       controller.start();
 
-      const deps = { store: s, packs, overlays, pet: controller };
+      // ---- consent + permission flows ----
+      const enableSmartReplies = async (on: boolean): Promise<void> => {
+        if (!on) {
+          s.update({ smartReplies: false });
+          return;
+        }
+        const statuses = theBrain.statuses();
+        const choice = s.get().brainProvider;
+        const order = ['claude', 'codex', 'gemini', 'ollama'];
+        const chosen = choice === 'auto' ? order.find((id) => statuses.find((x) => x.id === id)?.available) ?? 'local' : choice;
+        if (!s.get().brainConsentShown) {
+          const name = PROVIDER_NAMES[chosen] ?? chosen;
+          const r = await dialog.showMessageBox({
+            type: 'question',
+            title: 'Smart replies',
+            message: `Use ${name} for smart replies?`,
+            detail: [
+              chosen === 'ollama'
+                ? 'Ollama runs locally; nothing leaves this machine.'
+                : chosen === 'local'
+                  ? 'No AI CLI was found, so only the built-in lines will be used.'
+                  : `Perch will call your ${name} login with a short prompt. That uses your ${name} subscription or usage, with the model and hourly cap set in Settings.`,
+              '',
+              'What is sent: the pet name and species, the time of day, the event (tap, squish, bonk, message…), and the text you type or say. Never the screen, files, window titles or clipboard.',
+              '',
+              chosen === 'codex'
+                ? 'Codex cannot turn tools off entirely; Perch runs it in a read-only sandbox inside an empty temporary folder.'
+                : chosen === 'gemini'
+                  ? 'Gemini CLI runs with approval mode "plan" (no actions) inside an empty temporary folder.'
+                  : chosen === 'claude'
+                    ? 'Claude Code runs with all tools disabled, inside an empty temporary folder.'
+                    : '',
+              '',
+              'Taps use pre-generated lines (refilled in the background); live calls happen only for typed or spoken chat.',
+            ]
+              .filter((l) => l !== undefined)
+              .join('\n'),
+            buttons: ['Turn on', 'Cancel'],
+            defaultId: 0,
+            cancelId: 1,
+          });
+          if (r.response !== 0) {
+            s.update({ smartReplies: false });
+            return;
+          }
+          s.update({ brainConsentShown: true });
+        }
+        s.update({ smartReplies: true });
+      };
+
+      const enableMic = async (on: boolean): Promise<void> => {
+        if (!on) {
+          s.update({ micEnabled: false });
+          registerMicShortcut(false);
+          return;
+        }
+        if (process.platform === 'darwin') {
+          const ok = await systemPreferences.askForMediaAccess('microphone').catch(() => false);
+          if (!ok) {
+            dialog.showErrorBox('Microphone', 'Perch was not allowed to use the microphone. You can change that in System Settings › Privacy & Security › Microphone.');
+            s.update({ micEnabled: false });
+            return;
+          }
+        }
+        const r = await dialog.showMessageBox({
+          type: 'info',
+          title: 'Voice commands',
+          message: 'Push-to-talk voice commands',
+          detail: [
+            `Press ${s.get().micShortcut.replace('Control', 'Ctrl')} (or hold Alt/Option and click the pet) to listen; press again or stop talking for 1.5 s to finish. Perch never listens on its own.`,
+            '',
+            `Speech is recognised locally with Whisper (${s.get().whisperModel.split('/').pop()}, about 40–80 MB), downloaded once on first use and cached. The microphone is released after every utterance.`,
+            '',
+            'Simple commands ("dance", "go to sleep", "switch to dragon") run locally. Anything else is sent to the brain only if Smart replies is on.',
+          ].join('\n'),
+          buttons: ['Turn on', 'Cancel'],
+          defaultId: 0,
+          cancelId: 1,
+        });
+        if (r.response !== 0) {
+          s.update({ micEnabled: false });
+          return;
+        }
+        s.update({ micEnabled: true });
+        registerMicShortcut(true);
+      };
+
+      let listeningToggle = false;
+      const listen = () => {
+        if (!s.get().micEnabled || !controller) return;
+        listeningToggle = !listeningToggle;
+        ov.sendToPetDisplay(controller.snapshot().displayId, 'overlay:listen', { op: listeningToggle ? 'start' : 'stop' });
+        if (listeningToggle) setTimeout(() => (listeningToggle = false), 15_000);
+      };
+      const registerMicShortcut = (on: boolean) => {
+        globalShortcut.unregisterAll();
+        if (!on) return;
+        try {
+          const ok = globalShortcut.register(s.get().micShortcut, listen);
+          if (!ok) console.warn('[perch] could not register the mic shortcut', s.get().micShortcut);
+        } catch (err) {
+          console.warn('[perch] bad mic shortcut:', (err as Error).message);
+        }
+      };
+      if (s.get().micEnabled) registerMicShortcut(true);
+
+      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
 
@@ -101,6 +221,15 @@ function main(): void {
         importPet: async () => {
           await importPetInteractive(deps);
         },
+        brainStatuses: () => theBrain.statuses(),
+        rescanBrains: async () => {
+          await theBrain.rescan();
+          tray?.rebuild();
+          pushSettingsChanged(deps);
+        },
+        enableSmartReplies,
+        enableMic,
+        listen,
       });
 
       powerMonitor.on('suspend', () => controller?.setSuspended(true));
@@ -108,7 +237,7 @@ function main(): void {
       powerMonitor.on('resume', () => controller?.setSuspended(false));
       powerMonitor.on('unlock-screen', () => controller?.setSuspended(false));
 
-      if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s');
+      if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s' + (theBrain ? ' (fake brain)' : ''));
     })
     .catch((err) => {
       console.error('[perch] failed to start:', err);

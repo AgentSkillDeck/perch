@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "pixel-slime",
+  "name": "Pixel Slime (2D)",
+  "author": "Perch",
+  "sheet": "sheet.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "scale": 1,
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 6
+    },
+    "walk": {
+      "row": 1,
+      "frames": 6,
+      "fps": 10
+    },
+    "run": {
+      "row": 2,
+      "frames": 6,
+      "fps": 16
+    },
+    "sit": {
+      "row": 3,
+      "frames": 2,
+      "fps": 3
+    },
+    "sleep": {
+      "row": 4,
+      "frames": 2,
+      "fps": 2
+    },
+    "drag": {
+      "row": 5,
+      "frames": 2,
+      "fps": 8
+    },
+    "fall": {
+      "row": 6,
+      "frames": 2,
+      "fps": 8
+    },
+    "happy": {
+      "row": 7,
+      "frames": 4,
+      "fps": 10
+    }
+  },
+  "quips": [
+    "blub",
+    "squish",
+    "I am 90% water",
+    "wobble wobble",
+    "do not lick me",
+    "I left a tiny puddle. sorry",
+    "bloop?",
+    "I contain no bones",
+    "squelch",
+    "hug? I am very huggable"
+  ],
+  "type": "sprite"
+}

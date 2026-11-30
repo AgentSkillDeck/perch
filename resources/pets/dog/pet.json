@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "dog",
+  "name": "Biscuit the corgi",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "dog",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "WHO IS IT. oh. hi.",
+    "I would die for a sock",
+    "every noise is a visitor",
+    "walk? walk. walk!",
+    "you came back! you ALWAYS come back!",
+    "I love you I love you I love you",
+    "there is a squirrel in the code",
+    "my butt wiggles on its own",
+    "ball? BALL.",
+    "the mail is a threat. I handled it.",
+    "good human. best human."
+  ]
+}

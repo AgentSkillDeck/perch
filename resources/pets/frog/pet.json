@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "frog",
+  "name": "Pond the frog",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "frog",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "ribbit.",
+    "a fly. a fly! \u2026gone.",
+    "be like water. or a puddle.",
+    "the lily pad is a state of mind",
+    "I think, therefore I hop",
+    "breathe in. breathe out. ribbit.",
+    "everything is temporary, even bugs",
+    "nice pond you have here",
+    "I am 60% legs and 40% calm",
+    "today I will jump once. maybe twice."
+  ]
+}

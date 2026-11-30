@@ -8,12 +8,16 @@ import { PackError, type PackManager } from './packs.js';
 import type { PetController } from './pet-controller.js';
 import type { SettingsStore } from './settings-store.js';
 import { settingsWindow } from './settings-window.js';
+import type { Brain } from './brain/index.js';
 
 export interface IpcDeps {
   store: SettingsStore;
   packs: PackManager;
   overlays: OverlayManager;
   pet: PetController;
+  brain: Brain;
+  enableSmartReplies(on: boolean): Promise<void>;
+  enableMic(on: boolean): Promise<void>;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -40,6 +44,7 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
     version: app.getVersion(),
     userPetsDir: deps.packs.userDir,
     launchAtLoginSupported: launchAtLoginSupported() && (app.isPackaged || process.platform === 'linux'),
+    brains: deps.brain.statuses(),
   };
 }
 
@@ -100,13 +105,30 @@ export function registerIpc(deps: IpcDeps): void {
 
   ipcMain.on('overlay:gesture', (e, g: unknown) => {
     if (displayOf(e) === null || !isRecord(g)) return;
-    const kinds = ['tap', 'doubleTap', 'longPress', 'dragStart', 'dragMove', 'dragEnd'];
+    const kinds = ['tap', 'doubleTap', 'longPress', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'pet', 'chatOpen'];
     if (typeof g.type !== 'string' || !kinds.includes(g.type)) return;
     if (typeof g.x !== 'number' || typeof g.y !== 'number' || !Number.isFinite(g.x) || !Number.isFinite(g.y)) return;
     const msg: GestureMessage = { type: g.type as GestureMessage['type'], x: g.x, y: g.y };
     if (typeof g.vx === 'number' && Number.isFinite(g.vx)) msg.vx = g.vx;
     if (typeof g.vy === 'number' && Number.isFinite(g.vy)) msg.vy = g.vy;
+    if (typeof g.value === 'number' && Number.isFinite(g.value)) msg.value = g.value;
     pet.handleGesture(msg);
+  });
+
+  ipcMain.on('overlay:chat', (e, text: unknown) => {
+    if (displayOf(e) !== null && typeof text === 'string') void pet.chat(text, 'message');
+  });
+
+  ipcMain.on('overlay:voice-text', (e, text: unknown) => {
+    if (displayOf(e) !== null && typeof text === 'string') void pet.chat(text, 'voice');
+  });
+
+  ipcMain.on('overlay:stt-progress', (e, p: unknown) => {
+    if (displayOf(e) === null || !isRecord(p)) return;
+    if (typeof p.status === 'string' && (p.status === 'progress' || p.status === 'download' || p.status === 'done')) {
+      const pct = typeof p.progress === 'number' ? ` ${Math.round(p.progress)}%` : '';
+      console.log(`[perch stt] ${p.status}${pct} ${typeof p.file === 'string' ? p.file : ''}`);
+    }
   });
 
   ipcMain.on('overlay:fetch-target', (e, x: unknown) => {
@@ -127,6 +149,14 @@ export function registerIpc(deps: IpcDeps): void {
   ipcMain.handle('settings:set', async (_e, partial: unknown) => {
     if (isRecord(partial)) {
       const p = partial as Partial<Settings>;
+      if (typeof p.smartReplies === 'boolean' && p.smartReplies !== store.get().smartReplies) {
+        await deps.enableSmartReplies(p.smartReplies);
+        delete p.smartReplies;
+      }
+      if (typeof p.micEnabled === 'boolean' && p.micEnabled !== store.get().micEnabled) {
+        await deps.enableMic(p.micEnabled);
+        delete p.micEnabled;
+      }
       if (typeof p.launchAtLogin === 'boolean' && p.launchAtLogin !== store.get().launchAtLogin) {
         try {
           await setLaunchAtLogin(p.launchAtLogin);

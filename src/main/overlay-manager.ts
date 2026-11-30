@@ -207,6 +207,12 @@ export class OverlayManager {
     if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:trick', msg);
   }
 
+  /** Send any message to the overlay that owns the pet's display. */
+  sendToPetDisplay(displayId: number, channel: string, ...args: unknown[]): void {
+    const o = this.overlays.get(displayId);
+    if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send(channel, ...args);
+  }
+
   clearEffects(): void {
     for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:clear-effects');
   }

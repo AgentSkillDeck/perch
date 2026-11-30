@@ -22,7 +22,12 @@ export interface LoadedPack {
 const MIME: Record<string, string> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.json': 'application/json',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
 };
 
 export class PackError extends Error {}
@@ -121,7 +126,11 @@ export class PackManager {
   info(pack: LoadedPack): PackInfo {
     return {
       manifest: pack.manifest,
-      sheetUrl: `${PET_SCHEME}://${pack.manifest.id}/${encodeURIComponent(pack.manifest.sheet)}`,
+      sheetUrl: pack.manifest.sheet ? `${PET_SCHEME}://${pack.manifest.id}/${encodeURIComponent(pack.manifest.sheet)}` : '',
+      modelUrl:
+        pack.manifest.type === 'gltf' && pack.manifest.model
+          ? `${PET_SCHEME}://${pack.manifest.id}/${encodeURIComponent(pack.manifest.model)}`
+          : '',
       builtIn: pack.builtIn,
     };
   }
@@ -132,14 +141,20 @@ export class PackManager {
     if (!stat) throw new PackError(`"${sourcePath}" does not exist.`);
     const files = stat.isDirectory() ? await readFolderPack(sourcePath) : await readZipPack(sourcePath);
     const manifest = parseAndValidate(files);
-    const sheetBytes = files.get(manifest.sheet);
-    if (!sheetBytes) throw new PackError(`pet.json names sheet "${manifest.sheet}" but that file is not in the pack.`);
-    if (sheetBytes.length > MAX_SHEET_BYTES) throw new PackError(`The sprite sheet is too large (max ${MAX_SHEET_BYTES / 1024 / 1024} MB).`);
-    if (manifest.sheet.toLowerCase().endsWith('.png')) {
-      const size = readPngSize(sheetBytes);
-      if (!size) throw new PackError(`"${manifest.sheet}" is not a valid PNG file.`);
-      const fit = checkSheetFits(manifest, size.width, size.height);
-      if (fit.length) throw new PackError(`The sprite sheet does not match pet.json:\n• ${fit.join('\n• ')}`);
+    if (manifest.type === 'sprite') {
+      const sheet = manifest.sheet ?? '';
+      const sheetBytes = files.get(sheet);
+      if (!sheetBytes) throw new PackError(`pet.json names sheet "${sheet}" but that file is not in the pack.`);
+      if (sheetBytes.length > MAX_SHEET_BYTES) throw new PackError(`The sprite sheet is too large (max ${MAX_SHEET_BYTES / 1024 / 1024} MB).`);
+      if (sheet.toLowerCase().endsWith('.png')) {
+        const size = readPngSize(sheetBytes);
+        if (!size) throw new PackError(`"${sheet}" is not a valid PNG file.`);
+        const fit = checkSheetFits(manifest, size.width, size.height);
+        if (fit.length) throw new PackError(`The sprite sheet does not match pet.json:\n• ${fit.join('\n• ')}`);
+      }
+    } else if (manifest.type === 'gltf') {
+      const model = manifest.model ?? '';
+      if (!files.has(model)) throw new PackError(`pet.json names model "${model}" but that file is not in the pack.`);
     }
     const existing = this.packs.get(manifest.id);
     if (existing?.builtIn) {
@@ -150,7 +165,11 @@ export class PackManager {
     await fs.rm(tmp, { recursive: true, force: true });
     await fs.mkdir(tmp, { recursive: true });
     await fs.writeFile(path.join(tmp, 'pet.json'), JSON.stringify(manifest, null, 2), 'utf8');
-    await fs.writeFile(path.join(tmp, manifest.sheet), sheetBytes);
+    // Copy every allowed file (sheet, model, textures, .bin buffers).
+    for (const [name, bytes] of files) {
+      if (name === 'pet.json') continue;
+      await fs.writeFile(path.join(tmp, name), bytes);
+    }
     await fs.rm(dest, { recursive: true, force: true });
     await fs.rename(tmp, dest);
     const loaded: LoadedPack = { manifest, dir: dest, builtIn: false };
@@ -198,7 +217,8 @@ async function readManifest(packDir: string): Promise<PetManifest> {
   }
   const v = validateManifest(json);
   if (!v.ok) throw new PackError(v.errors.join('; '));
-  await fs.access(path.join(packDir, v.manifest.sheet));
+  const needed = v.manifest.type === 'sprite' ? v.manifest.sheet : v.manifest.type === 'gltf' ? v.manifest.model : undefined;
+  if (needed) await fs.access(path.join(packDir, needed));
   return v.manifest;
 }
 

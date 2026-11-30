@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "perch://prompts/batch.schema.json",
+  "title": "PerchLineBatch",
+  "description": "Reply contract for background tap-line pre-generation. Strict-mode compatible. Count (24) is requested in the prompt and checked locally, not with minItems/maxItems.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lines"],
+  "properties": {
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["say", "action", "mood"],
+        "properties": {
+          "say": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"]
+          },
+          "mood": {
+            "type": "string",
+            "enum": ["happy", "silly", "sleepy", "proud", "dramatic", "calm", "gentle", "concerned"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,236 @@
+/**
+ * Pet voices: real speech via Web Speech, or Animal-Crossing-style gibberish
+ * blips synthesised with WebAudio. Browser-only.
+ */
+
+export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog';
+
+export interface VoiceProfile {
+  /** speechSynthesis pitch 0..2 */
+  pitch: number;
+  /** speechSynthesis rate 0.1..10 */
+  rate: number;
+  /** Base oscillator frequency for gibberish blips. */
+  blipHz: number;
+  blipPattern?: BlipPattern;
+}
+
+export const VOICE_PROFILES: Record<string, VoiceProfile> = {
+  cat: { pitch: 1.3, rate: 1.0, blipHz: 520, blipPattern: 'cat' },
+  duck: { pitch: 1.7, rate: 1.25, blipHz: 760, blipPattern: 'duck' },
+  dragon: { pitch: 0.5, rate: 0.85, blipHz: 150, blipPattern: 'dragon' },
+  dog: { pitch: 1.1, rate: 1.15, blipHz: 380, blipPattern: 'dog' },
+  slime: { pitch: 0.9, rate: 0.95, blipHz: 300, blipPattern: 'slime' },
+  penguin: { pitch: 1.2, rate: 1.05, blipHz: 600, blipPattern: 'penguin' },
+  frog: { pitch: 0.6, rate: 0.9, blipHz: 180, blipPattern: 'frog' },
+};
+
+const DEFAULT_PROFILE: VoiceProfile = { pitch: 1, rate: 1, blipHz: 440 };
+
+export function profileFor(species: string): VoiceProfile {
+  return VOICE_PROFILES[species] ?? DEFAULT_PROFILE;
+}
+
+// ---------------------------------------------------------------------------
+// Web Speech
+// ---------------------------------------------------------------------------
+
+function synth(): SpeechSynthesis | null {
+  if (typeof window === 'undefined') return null;
+  return window.speechSynthesis ?? null;
+}
+
+let cachedVoice: SpeechSynthesisVoice | null | undefined;
+
+function pickVoice(s: SpeechSynthesis): SpeechSynthesisVoice | null {
+  if (cachedVoice !== undefined) return cachedVoice;
+  const voices = s.getVoices();
+  if (!voices.length) return null; // not cached: voices may arrive later
+  const lang = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+  const base = lang.split('-')[0].toLowerCase();
+  const score = (v: SpeechSynthesisVoice): number => {
+    let n = 0;
+    if (v.localService) n += 4;
+    const vl = v.lang.toLowerCase();
+    if (vl === lang.toLowerCase()) n += 3;
+    else if (vl.startsWith(base)) n += 2;
+    if (v.default) n += 1;
+    return n;
+  };
+  const best = [...voices].sort((a, b) => score(b) - score(a))[0] ?? null;
+  cachedVoice = best;
+  return best;
+}
+
+if (typeof window !== 'undefined' && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
+  window.speechSynthesis.addEventListener('voiceschanged', () => {
+    cachedVoice = undefined;
+  });
+}
+
+/** Speak with Web Speech. Does nothing when no voices are installed. */
+export function speak(text: string, species: string): void {
+  const s = synth();
+  if (!s) return;
+  const clean = text.trim();
+  if (!clean) return;
+  const voice = pickVoice(s);
+  if (!voice) return; // no voices → stay silent per spec
+  const p = profileFor(species);
+  const u = new SpeechSynthesisUtterance(clean);
+  u.voice = voice;
+  u.lang = voice.lang;
+  u.pitch = Math.max(0, Math.min(2, p.pitch));
+  u.rate = Math.max(0.1, Math.min(10, p.rate));
+  u.volume = 1;
+  s.cancel();
+  s.speak(u);
+}
+
+// ---------------------------------------------------------------------------
+// Gibberish blips
+// ---------------------------------------------------------------------------
+
+const MAX_TOTAL_MS = 2500;
+let activeGibberish: { stop(): void } | null = null;
+
+/** Split text into syllable-ish chunks (one per vowel group). */
+export function syllables(text: string): string[] {
+  const out: string[] = [];
+  for (const word of text.toLowerCase().split(/\s+/)) {
+    const w = word.replace(/[^a-z']/g, '');
+    if (!w) continue;
+    const groups = w.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]+(?![aeiouy]))?/g);
+    if (groups && groups.length) out.push(...groups);
+    else out.push(w);
+  }
+  return out;
+}
+
+/** Deterministic per-chunk jitter so the same word always sounds the same. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967295;
+}
+
+interface PatternSpec {
+  type: OscillatorType;
+  /** semitone spread for per-chunk jitter */
+  jitter: number;
+  /** pitch glide within a blip, in semitones (+ up, - down) */
+  glide: number;
+  /** vibrato depth in Hz (0 = none) */
+  wobble: number;
+  wobbleHz: number;
+  durMs: [number, number];
+  gapMs: [number, number];
+}
+
+const PATTERNS: Record<BlipPattern | 'default', PatternSpec> = {
+  default: { type: 'sine', jitter: 4, glide: 1, wobble: 0, wobbleHz: 0, durMs: [50, 65], gapMs: [65, 85] },
+  cat: { type: 'sine', jitter: 6, glide: 3, wobble: 0, wobbleHz: 0, durMs: [45, 60], gapMs: [65, 85] },
+  duck: { type: 'triangle', jitter: 5, glide: -2, wobble: 0, wobbleHz: 0, durMs: [40, 50], gapMs: [60, 70] },
+  dragon: { type: 'triangle', jitter: 3, glide: -1, wobble: 4, wobbleHz: 18, durMs: [60, 70], gapMs: [80, 90] },
+  dog: { type: 'triangle', jitter: 5, glide: 2, wobble: 0, wobbleHz: 0, durMs: [45, 60], gapMs: [60, 75] },
+  slime: { type: 'sine', jitter: 4, glide: 0, wobble: 12, wobbleHz: 7, durMs: [60, 70], gapMs: [70, 90] },
+  penguin: { type: 'sine', jitter: 5, glide: 2, wobble: 0, wobbleHz: 0, durMs: [40, 55], gapMs: [60, 80] },
+  frog: { type: 'triangle', jitter: 2, glide: -3, wobble: 6, wobbleHz: 30, durMs: [55, 70], gapMs: [75, 90] },
+};
+
+/** Animal-Crossing style babble: one short blip per syllable-ish chunk. */
+export function gibberish(text: string, species: string, audioCtx: AudioContext): void {
+  const chunks = syllables(text);
+  if (!chunks.length) return;
+  cancelGibberish();
+  if (audioCtx.state === 'suspended') void audioCtx.resume().catch(() => undefined);
+
+  const profile = profileFor(species);
+  const spec = PATTERNS[profile.blipPattern ?? 'default'];
+  const master = audioCtx.createGain();
+  master.gain.value = 0.35;
+  master.connect(audioCtx.destination);
+
+  const nodes: AudioScheduledSourceNode[] = [];
+  const t0 = audioCtx.currentTime + 0.02;
+  let t = t0;
+  const lerp = (r: [number, number], k: number) => r[0] + (r[1] - r[0]) * k;
+
+  for (let i = 0; i < chunks.length; i++) {
+    const c = chunks[i];
+    const j = hash(c);
+    const j2 = hash(c + i);
+    const dur = lerp(spec.durMs, j2) / 1000;
+    const gap = lerp(spec.gapMs, j) / 1000;
+    if ((t - t0 + dur) * 1000 > MAX_TOTAL_MS) break;
+
+    const semis = (j - 0.5) * 2 * spec.jitter;
+    const f0 = profile.blipHz * Math.pow(2, semis / 12);
+    const f1 = f0 * Math.pow(2, spec.glide / 12);
+
+    const osc = audioCtx.createOscillator();
+    osc.type = spec.type;
+    osc.frequency.setValueAtTime(f0, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+
+    if (spec.wobble > 0) {
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = spec.wobbleHz;
+      lfoGain.gain.value = spec.wobble;
+      lfo.connect(lfoGain).connect(osc.frequency);
+      lfo.start(t);
+      lfo.stop(t + dur + 0.01);
+      nodes.push(lfo);
+    }
+
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(1, t + 0.008);
+    g.gain.setValueAtTime(1, t + dur * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.01);
+    nodes.push(osc);
+
+    // Sentence-ish prosody: slightly longer pause after a chunk ending a word with punctuation.
+    t += dur + gap;
+  }
+
+  const handle = {
+    stop() {
+      for (const n of nodes) {
+        try {
+          n.stop();
+        } catch {
+          /* already stopped */
+        }
+      }
+      try {
+        master.disconnect();
+      } catch {
+        /* ignore */
+      }
+      if (activeGibberish === handle) activeGibberish = null;
+    },
+  };
+  activeGibberish = handle;
+  const totalMs = (t - audioCtx.currentTime) * 1000 + 50;
+  setTimeout(() => {
+    if (activeGibberish === handle) handle.stop();
+  }, Math.min(MAX_TOTAL_MS + 200, totalMs));
+}
+
+function cancelGibberish(): void {
+  activeGibberish?.stop();
+  activeGibberish = null;
+}
+
+export function cancelSpeech(): void {
+  synth()?.cancel();
+  cancelGibberish();
+}

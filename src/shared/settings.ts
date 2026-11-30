@@ -2,7 +2,7 @@
  * Settings schema, defaults and versioned migration. Pure TS.
  */
 
-export const SETTINGS_VERSION = 2;
+export const SETTINGS_VERSION = 3;
 
 export const SIZES = [0.75, 1, 1.5, 2] as const;
 export type PetSize = (typeof SIZES)[number];
@@ -11,6 +11,15 @@ export const SIZE_LABELS: Record<PetSize, string> = { 0.75: 'Small', 1: 'Normal'
 export const SPEEDS = ['lazy', 'normal', 'zoomy'] as const;
 export type Speed = (typeof SPEEDS)[number];
 export const SPEED_LABELS: Record<Speed, string> = { lazy: 'Lazy', normal: 'Normal', zoomy: 'Zoomy' };
+
+export const BRAIN_PROVIDERS = ['auto', 'claude', 'codex', 'gemini', 'ollama', 'local'] as const;
+export type BrainProviderChoice = (typeof BRAIN_PROVIDERS)[number];
+export const VOICE_MODES = ['off', 'gibberish', 'speak'] as const;
+export type VoiceMode = (typeof VOICE_MODES)[number];
+export const WHISPER_MODELS = ['onnx-community/whisper-tiny.en', 'onnx-community/whisper-base.en'] as const;
+
+export const QUALITIES = ['low', 'high'] as const;
+export type Quality = (typeof QUALITIES)[number];
 
 export interface Settings {
   version: typeof SETTINGS_VERSION;
@@ -33,6 +42,27 @@ export interface Settings {
   showOverFullscreen: boolean;
   /** Last known pet position (global DIP, feet point) so it comes back where it was. */
   petPosition: { x: number; y: number; displayId: number } | null;
+  /** colour preset per pet id (3D pets) */
+  petColors: Record<string, string>;
+  /** Low: no antialias, no shadow, 24 fps cap. */
+  quality: Quality;
+  sounds: boolean;
+  stretchReminders: boolean;
+  stretchIntervalMinutes: number;
+  /** Smart replies via an AI "brain". Off by default. */
+  smartReplies: boolean;
+  brainProvider: BrainProviderChoice;
+  /** per provider model override, e.g. { claude: 'haiku', ollama: 'llama3.2' } */
+  brainModels: Record<string, string>;
+  brainMaxPerHour: number;
+  /** 1 in N taps asks the brain; the rest use local quips */
+  brainTapRatio: number;
+  brainConsentShown: boolean;
+  voiceMode: VoiceMode;
+  /** push-to-talk mic (local Whisper). Off by default. */
+  micEnabled: boolean;
+  micShortcut: string;
+  whisperModel: string;
 }
 
 export function defaultSettings(): Settings {
@@ -53,6 +83,21 @@ export function defaultSettings(): Settings {
     launchAtLogin: false,
     showOverFullscreen: true,
     petPosition: null,
+    petColors: {},
+    quality: 'high',
+    sounds: false,
+    stretchReminders: false,
+    stretchIntervalMinutes: 45,
+    smartReplies: false,
+    brainProvider: 'auto',
+    brainModels: {},
+    brainMaxPerHour: 30,
+    brainTapRatio: 3,
+    brainConsentShown: false,
+    voiceMode: 'off',
+    micEnabled: false,
+    micShortcut: 'Control+Alt+Space',
+    whisperModel: WHISPER_MODELS[0],
   };
 }
 
@@ -111,6 +156,41 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
       out.petPosition = { x: p.x, y: p.y, displayId: p.displayId };
     }
   }
+  if (isRecord(r.petColors)) {
+    const colors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.petColors)) {
+      if (/^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) && typeof v === 'string' && /^[a-z0-9_-]{1,32}$/.test(v)) colors[k] = v;
+    }
+    out.petColors = colors;
+  }
+  if (typeof r.quality === 'string' && (QUALITIES as readonly string[]).includes(r.quality)) out.quality = r.quality as Quality;
+  out.sounds = bool(r.sounds, out.sounds);
+  out.stretchReminders = bool(r.stretchReminders, out.stretchReminders);
+  if (typeof r.stretchIntervalMinutes === 'number' && Number.isFinite(r.stretchIntervalMinutes)) {
+    out.stretchIntervalMinutes = Math.min(480, Math.max(5, Math.round(r.stretchIntervalMinutes)));
+  }
+  out.smartReplies = bool(r.smartReplies, out.smartReplies);
+  if (typeof r.brainProvider === 'string' && (BRAIN_PROVIDERS as readonly string[]).includes(r.brainProvider)) {
+    out.brainProvider = r.brainProvider as BrainProviderChoice;
+  }
+  if (isRecord(r.brainModels)) {
+    const models: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.brainModels)) {
+      if (/^[a-z]{1,16}$/.test(k) && typeof v === 'string' && /^[A-Za-z0-9._:/-]{1,80}$/.test(v)) models[k] = v;
+    }
+    out.brainModels = models;
+  }
+  if (typeof r.brainMaxPerHour === 'number' && Number.isFinite(r.brainMaxPerHour)) {
+    out.brainMaxPerHour = Math.min(600, Math.max(1, Math.round(r.brainMaxPerHour)));
+  }
+  if (typeof r.brainTapRatio === 'number' && Number.isFinite(r.brainTapRatio)) {
+    out.brainTapRatio = Math.min(20, Math.max(1, Math.round(r.brainTapRatio)));
+  }
+  out.brainConsentShown = bool(r.brainConsentShown, out.brainConsentShown);
+  if (typeof r.voiceMode === 'string' && (VOICE_MODES as readonly string[]).includes(r.voiceMode)) out.voiceMode = r.voiceMode as VoiceMode;
+  out.micEnabled = bool(r.micEnabled, out.micEnabled);
+  if (typeof r.micShortcut === 'string' && /^[A-Za-z0-9+]{1,64}$/.test(r.micShortcut)) out.micShortcut = r.micShortcut;
+  if (typeof r.whisperModel === 'string' && (WHISPER_MODELS as readonly string[]).includes(r.whisperModel)) out.whisperModel = r.whisperModel;
   return out;
 }
 
@@ -119,7 +199,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  *
  * - no version / version 0: the pre-release shape (`pet`, `tricks: {id: bool}`, `size: 'small'|...`).
  * - version 1: `enabledTricks: string[]` (allow-list) instead of `disabledTricks`; no `showOverFullscreen`.
- * - version 2: current.
+ * - version 2: no 3D fields (petColors, quality, sounds, stretch reminders).
+ * - version 3: current.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -129,6 +210,7 @@ export function migrate(raw: unknown): Settings {
 
   if (version <= 0) data = migrateV0toV1(data);
   if (version <= 1) data = migrateV1toV2(data);
+  if (version <= 2) data = migrateV2toV3(data);
 
   return sanitizeSettings(data);
 }
@@ -160,6 +242,16 @@ function migrateV1toV2(d: Record<string, unknown>): Record<string, unknown> {
   }
   delete out.enabledTricks;
   if (out.showOverFullscreen === undefined) out.showOverFullscreen = true;
+  return out;
+}
+
+function migrateV2toV3(d: Record<string, unknown>): Record<string, unknown> {
+  // New fields take their defaults via sanitizeSettings; an old "petColor" string (never shipped) is folded in.
+  const out: Record<string, unknown> = { ...d, version: 3 };
+  if (typeof d.petColor === 'string' && typeof d.petId === 'string' && out.petColors === undefined) {
+    out.petColors = { [d.petId]: d.petColor };
+  }
+  delete out.petColor;
   return out;
 }
 

@@ -15,7 +15,7 @@ export interface PetRectInfo {
   facing: 1 | -1;
 }
 
-export type ParticleKind = 'heart' | 'confetti' | 'spark' | 'emoji' | 'sprite' | 'puff' | 'star';
+export type ParticleKind = 'heart' | 'confetti' | 'spark' | 'emoji' | 'sprite' | 'puff' | 'star' | 'note' | 'flame';
 
 export interface ParticleSpec {
   kind: ParticleKind;
@@ -68,10 +68,20 @@ export interface BallSpec {
 export interface PetTransform {
   dx?: number;
   dy?: number;
-  /** degrees */
+  /** degrees, flip about the horizontal axis */
   rotate?: number;
+  /** degrees, turntable about the vertical axis */
+  spin?: number;
   scaleX?: number;
   scaleY?: number;
+}
+
+export interface BubbleWrapSpec {
+  x: number;
+  y: number;
+  cols: number;
+  rows: number;
+  bubbleSize: number;
 }
 
 /**
@@ -98,6 +108,18 @@ export interface TrickContext {
   after(ms: number, fn: () => void): void;
   /** Tell the state machine where the ball landed (fetch). */
   fetchTarget(x: number): void;
+  /** Species id of the current pet ('cat', 'dog', …) for flavour. */
+  species: string;
+  /** Point where fire / tongue / quacks come from, overlay px. */
+  mouth: { x: number; y: number };
+  /** Play a synthesized sound (no-op when sounds are off). */
+  sound(id: string): void;
+  /** Drop a sheet of bubble wrap the user can pop. */
+  bubbleWrap(spec: BubbleWrapSpec): void;
+  /** Disco light colour cycling on the pet, on/off. */
+  disco(on: boolean): void;
+  /** Run another trick's effect (party mode). */
+  runTrick(id: string): void;
 }
 
 export interface Trick {
@@ -108,6 +130,12 @@ export interface Trick {
   motion: TrickMotion;
   /** For `hold`: how long the pet stands still. For `fetch`: how long to wait for the ball. */
   holdMs: number;
+  /** Rig animation to play while holding (default 'happy'). */
+  anim?: string;
+  /** Hidden tricks are reactions (dizzy, faint…) not offered in menus or Random. */
+  hidden?: boolean;
+  /** Shown under "Stress relief" instead of "Tricks". */
+  relief?: boolean;
   run(ctx: TrickContext): void;
 }
 

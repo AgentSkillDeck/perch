@@ -21,9 +21,19 @@ let previewFrame = 0;
 let previewTimer: number | null = null;
 
 function loadPreview(pack: PackInfo): void {
-  if (previewPack?.sheetUrl === pack.sheetUrl) return;
+  if (previewPack?.manifest.id === pack.manifest.id) return;
   previewPack = pack;
   previewImg = null;
+  if (pack.manifest.type !== 'sprite') {
+    if (previewTimer !== null) clearTimeout(previewTimer);
+    previewCanvas.width = 64;
+    previewCanvas.height = 64;
+    previewCtx.clearRect(0, 0, 64, 64);
+    previewCtx.font = '28px sans-serif';
+    previewCtx.textAlign = 'center';
+    previewCtx.fillText('3D', 32, 42);
+    return;
+  }
   const img = new Image();
   img.onload = () => {
     if (previewPack !== pack) return;
@@ -40,12 +50,15 @@ function drawPreview(): void {
   const img = previewImg;
   if (!pack || !img) return;
   const m = pack.manifest;
-  const a = m.animations.idle;
-  previewCanvas.width = m.frameWidth;
-  previewCanvas.height = m.frameHeight;
+  const a = m.animations?.idle;
+  if (!a) return;
+  const fw = m.frameWidth ?? 64;
+  const fh = m.frameHeight ?? 64;
+  previewCanvas.width = fw;
+  previewCanvas.height = fh;
   previewCtx.imageSmoothingEnabled = false;
-  previewCtx.clearRect(0, 0, m.frameWidth, m.frameHeight);
-  previewCtx.drawImage(img, (previewFrame % a.frames) * m.frameWidth, a.row * m.frameHeight, m.frameWidth, m.frameHeight, 0, 0, m.frameWidth, m.frameHeight);
+  previewCtx.clearRect(0, 0, fw, fh);
+  previewCtx.drawImage(img, (previewFrame % a.frames) * fw, a.row * fh, fw, fh, 0, 0, fw, fh);
   previewFrame++;
   previewTimer = window.setTimeout(drawPreview, 1000 / a.fps);
 }

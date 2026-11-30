@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "perch://prompts/schema.json",
+  "title": "PerchReply",
+  "description": "Reply contract for every live brain call. Codex/OpenAI strict-mode compatible: every property is required, optional ones are nullable, additionalProperties is false, no length keywords (lengths are enforced locally by validateReply). The action enum here is the GLOBAL list; per-species subsets are injected at runtime by replySchema(species) and the validator maps unsupported actions to the species fallback.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["say", "action", "mood", "sound", "crisis"],
+  "properties": {
+    "say": {
+      "type": "string",
+      "description": "What the pet says. 20 words max, usually 4 to 12. Plain text. No emoji, markdown, links or hashtags."
+    },
+    "action": {
+      "type": "string",
+      "enum": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+      "description": "One body action from the whitelist. Use none when unsure."
+    },
+    "mood": {
+      "type": "string",
+      "enum": ["happy", "silly", "sleepy", "proud", "dramatic", "calm", "gentle", "concerned"]
+    },
+    "sound": {
+      "type": ["string", "null"],
+      "enum": ["call", "chirp", "purr", "squeak", "boop", "yawn", "sigh", "pop", null],
+      "description": "A sound id from the app's fixed library, or null for silence."
+    },
+    "crisis": {
+      "type": "boolean",
+      "description": "true only if the user may be in serious distress or danger. The app then replaces the reply with fixed help text."
+    }
+  }
+}

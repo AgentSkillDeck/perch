@@ -4,13 +4,16 @@
 import type { PetManifest } from './pet-format.js';
 import type { Settings } from './settings.js';
 import type { PetMode, Rect } from './state-machine.js';
+import type { ProviderStatus } from './brain-types.js';
 
 export type { Rect };
 
 export interface PackInfo {
   manifest: PetManifest;
-  /** perch-pet://<id>/<sheet> */
+  /** perch-pet://<id>/<sheet> ('' for 3D pets) */
   sheetUrl: string;
+  /** perch-pet://<id>/<model> ('' unless type is gltf) */
+  modelUrl: string;
   builtIn: boolean;
 }
 
@@ -54,7 +57,7 @@ export interface PetSnapshot {
   paused: boolean;
 }
 
-export type GestureKind = 'tap' | 'doubleTap' | 'longPress' | 'dragStart' | 'dragMove' | 'dragEnd';
+export type GestureKind = 'tap' | 'doubleTap' | 'longPress' | 'dragStart' | 'dragMove' | 'dragEnd' | 'squishStart' | 'squishEnd' | 'pet' | 'chatOpen';
 
 export interface GestureMessage {
   type: GestureKind;
@@ -63,6 +66,8 @@ export interface GestureMessage {
   y: number;
   vx?: number;
   vy?: number;
+  /** squishEnd: seconds held; pet: intensity 0..1 */
+  value?: number;
 }
 
 export interface TrickMessage {
@@ -71,6 +76,27 @@ export interface TrickMessage {
 }
 
 export type ShapeMessage = { full: true } | { full: false; rects: Rect[] };
+
+/** main → overlay: the pet says something (from the brain or a local line) and acts. */
+export interface SayMessage {
+  text: string;
+  action?: string;
+  mood?: string;
+  sound?: string;
+  /** show the "thinking…" state instead (text ignored) */
+  thinking?: boolean;
+}
+
+export interface ListenMessage {
+  /** start | stop | cancel */
+  op: 'start' | 'stop' | 'cancel';
+}
+
+export interface SttProgress {
+  status: string;
+  file?: string;
+  progress?: number;
+}
 
 /** Preload API exposed to the overlay renderer as window.perch */
 export interface OverlayApi {
@@ -86,6 +112,15 @@ export interface OverlayApi {
   effectsActive(active: boolean): void;
   trickDone(id: string): void;
   log(message: string): void;
+  /** typed chat text from the in-overlay input */
+  chat(text: string): void;
+  /** recognised speech (after local STT) */
+  voiceText(text: string): void;
+  sttProgress(p: SttProgress): void;
+  onSay(cb: (msg: SayMessage) => void): void;
+  onChatOpen(cb: () => void): void;
+  onListen(cb: (msg: ListenMessage) => void): void;
+  onSfx(cb: (id: string) => void): void;
 }
 
 export interface SettingsSnapshot {
@@ -96,6 +131,7 @@ export interface SettingsSnapshot {
   version: string;
   userPetsDir: string;
   launchAtLoginSupported: boolean;
+  brains: ProviderStatus[];
 }
 
 export type ImportResult = { ok: true; id: string; name: string } | { ok: false; error: string } | { ok: false; cancelled: true };
@@ -123,6 +159,13 @@ export const CH = {
   overlayEffectsActive: 'overlay:effects-active',
   overlayTrickDone: 'overlay:trick-done',
   overlayLog: 'overlay:log',
+  overlayChat: 'overlay:chat',
+  overlayVoiceText: 'overlay:voice-text',
+  overlaySttProgress: 'overlay:stt-progress',
+  overlaySay: 'overlay:say',
+  overlayChatOpen: 'overlay:chat-open',
+  overlayListen: 'overlay:listen',
+  overlaySfx: 'overlay:sfx',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

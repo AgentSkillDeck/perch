@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "dragon",
+  "name": "Pip the dragon",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "dragon",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "I am ENORMOUS",
+    "*tiny sneeze* \u2026it was a volcano.",
+    "fear me (gently)",
+    "I toasted your cursor. you're welcome.",
+    "my hoard is three paperclips",
+    "knights hate this one trick",
+    "I could burn that bug for you",
+    "wings are for show. and for showing off.",
+    "I am basically a lizard with ambition",
+    "rawr means I love you in dragon"
+  ]
+}

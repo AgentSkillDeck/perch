@@ -1,0 +1,148 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "duck",
+  "name": "Duck",
+  "defaultName": "Gerald",
+  "rig": "duck",
+  "tagline": "easily startled, very loud about it, convinced it is a ninja",
+  "personality": { "energetic": 0.6, "sociable": 0.6, "curious": 0.6, "lazy": 0.4, "silly": 0.9, "bold": 0.4 },
+  "needRateMul": { "tiredness": 1.0, "boredom": 1.2, "affection": 1.0, "curiosity": 1.0 },
+  "locomotion": { "gait": "waddle", "walkSpeedMul": 0.8, "runSpeedMul": 1.1, "recipe": "Body rolls ±8 deg in sync with each foot slap, tail wags on every other step, head stays level (stabilised)." },
+  "fallbackBehaviour": "stand",
+  "behaviours": [
+    {
+      "id": "stand", "kind": "ambient", "base": 1.4,
+      "needs": {}, "traits": { "lazy": 0.5 },
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 60000, "durationMs": [25000, 80000], "body": "stay", "anim": "idle", "gates": [],
+      "variants": ["stands, chest out", "stands on one foot", "stands facing the wall, for reasons"],
+      "sound": null, "line": null,
+      "recipe": "Idle with occasional weight shift. One-foot variant: tuck a foot, tiny balance wobble every 6 s."
+    },
+    {
+      "id": "preen", "kind": "ambient", "base": 1.1,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 240000, "durationMs": [4000, 7000], "body": "stay", "anim": "groom", "gates": [],
+      "variants": ["nibbles wing, shakes tail", "nibbles chest, one feather floats off"],
+      "sound": null, "line": null,
+      "recipe": "Head turns 120 deg into wing, bill nibbles at 6 Hz. Ends with a tail wiggle (3 fast oscillations). Feather variant: 1 feather particle drifts down."
+    },
+    {
+      "id": "dabble", "kind": "ambient", "base": 0.9,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "silly": 0.6 },
+      "effects": { "curiosity": -0.1, "boredom": -0.08 },
+      "cooldownMs": 300000, "durationMs": [3000, 5000], "body": "stay", "anim": "peck", "gates": [],
+      "variants": ["head down, tail up, feet paddle", "head down, comes up with nothing, tries again"],
+      "sound": null, "line": null,
+      "recipe": "Pitch forward 70 deg so the tail points up, feet paddle in the air at 5 Hz, tail wiggles. Pop back up with an overshoot."
+    },
+    {
+      "id": "ninjaFreeze", "kind": "ambient", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": -0.8, "silly": 0.6 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 900000, "durationMs": [3000, 6000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["freezes mid-step, eyes only follow cursor", "crouches low, sneaks two steps, freezes again"],
+      "sound": null, "line": null,
+      "recipe": "Hard stop mid-pose, no breathing animation, only pupils track the cursor. Sneak variant: crouch 20%, exaggerated tiptoe steps."
+    },
+    {
+      "id": "waddle", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.5 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 45000, "durationMs": [4000, 10000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["purposeful waddle", "waddle, stop, look both ways, continue"],
+      "sound": null, "line": null,
+      "recipe": "Waddle gait. The stop variant looks left, right, left before continuing."
+    },
+    {
+      "id": "flapHop", "kind": "setPiece", "base": 0.6,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "energetic": 0.6 },
+      "effects": { "boredom": -0.2, "tiredness": 0.04 },
+      "cooldownMs": 1800000, "durationMs": [2000, 3000], "body": "hold", "anim": "flap", "gates": ["setPiece", "notReducedMotion"],
+      "variants": ["tries to fly, hops, lands, 'meant to do that'", "flaps so hard it turns 90 deg"],
+      "sound": null, "line": null,
+      "recipe": "Wings beat 10 Hz, hops 15 px, lands with squash, wing-tuck, glanceAtUser with chest out."
+    },
+    {
+      "id": "panicRun", "kind": "setPiece", "base": 0.4,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "bold": -1, "silly": 0.8 },
+      "effects": { "boredom": -0.25, "tiredness": 0.06 },
+      "cooldownMs": 2700000, "durationMs": [3000, 5000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["startled by own shadow, runs in a circle, bolts", "startled by a feather, runs, stops, composure shake"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "Jump 10 px with wings up, eyes huge, rapid waddle at run speed with wings flailing. Ends with a full-body 'composure reset' shake and a slow look around."
+    },
+    {
+      "id": "breadQuest", "kind": "rare", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "silly": 1 },
+      "effects": { "boredom": -0.4, "affection": -0.1 },
+      "cooldownMs": 7200000, "durationMs": [8000, 12000], "body": "hold", "anim": "peck", "gates": ["setPiece", "awakeLong"],
+      "variants": ["finds a crumb, beelines, eats too fast, hiccups", "finds a crumb, guards it, pecks it once a second"],
+      "sound": { "id": "chirp", "at": 0.3 }, "line": null,
+      "recipe": "A bread crumb sprite appears 80 px away. Eyes double in size, shake with excitement 0.5 s, waddle-sprint over, rapid pecks, gulp, 2 hiccup hops. Crumb fades."
+    },
+    {
+      "id": "rubberDuck", "kind": "social", "base": 0.7,
+      "needs": { "affection": { "kind": "up", "strength": 0.5 } }, "traits": { "sociable": 0.7 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 1200000, "durationMs": [10000, 25000], "body": "sit", "anim": "listen", "gates": [],
+      "variants": ["sits, tilts head as if listening to your code", "listens, nods slowly twice"],
+      "sound": null, "line": null,
+      "recipe": "Sit facing the camera, head tilted 15 deg, slow nod every 4 s. Rubber-duck-debugging pose. Silent."
+    },
+    {
+      "id": "tuckNap", "kind": "nap", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 200000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["head tucked into back", "head tucked, one eye pops open when cursor moves"],
+      "sound": null, "line": null,
+      "recipe": "Head rotates 180 and tucks into the back feathers. Sits low. One-eye variant: an eye opens, tracks the cursor 1 s, closes."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 5000, "sleepOk": false, "recipe": "Quick blink." },
+    { "id": "glance", "meanMs": 7000, "sleepOk": false, "recipe": "Sharp head snap toward cursor (ninja), 0.3 s." },
+    { "id": "tailTwitch", "meanMs": 6000, "sleepOk": true, "recipe": "Tail waggle, 3 oscillations." },
+    { "id": "feather", "meanMs": 30000, "sleepOk": false, "recipe": "Fluffs up 5% for 0.4 s, settles." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Startle hop with wings out, then pretends it was a ninja stance." },
+    "doubleTap": { "anim": "flap", "holdMs": 900, "sound": { "id": "call", "at": 0.1 }, "recipe": "Double-flap jump, lands in a karate pose (one wing up)." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": { "id": "squeak", "at": 0.6 }, "recipe": "Rubber-duck squeeze: squash with a squeak at max depth." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": { "id": "squeak", "at": 0 }, "recipe": "Pops back with 3 overshoots, a second squeak as it reinflates." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": null, "recipe": "Eyes close, feathers fluff out 8%, soft head bob." },
+    "petLong": { "anim": "loaf", "holdMs": 6000, "sound": null, "recipe": "Sits down, fluffs into a ball, head starts to tuck." },
+    "bonk1": { "anim": "fall", "holdMs": 500, "sound": { "id": "squeak", "at": 0 }, "recipe": "Hit-stop, every feather stands up for 0.2 s." },
+    "bonk2": { "anim": "offended", "holdMs": 700, "sound": null, "recipe": "Wings on hips, leans forward, bill open in protest." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Turns its back, tail wags pointedly at the user." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Tiny ducklings-shaped stars circle its head." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "squeak", "at": 0.2 }, "recipe": "Tips over stiff like a toy, feet up, one long deflating squeak." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "call", "at": 0.6 }, "recipe": "Rights itself with a wobble, composure shake, waddles one step closer." },
+    "throwAir": { "anim": "flap", "holdMs": 0, "sound": { "id": "call", "at": 0 }, "recipe": "Flaps furiously, legs running in the air." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands, squash, pause, composure shake, ninja pose." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Waddles in a small circle." },
+    "fetch": { "style": "ignore", "recipe": "Watches the ball land, looks at the user, pecks the ground for bread, sits. 1 in 3: waddles over and sits on the ball like an egg." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Rubber-duck pose, head tilt, very serious." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Slow nod, eyes narrowed." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": null, "recipe": "Head untucks, wing stretch one side then the other." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Wing wave, little hop." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits close, fluffed up and still, slow blinks." }
+  },
+  "actions": ["none", "hearts", "confetti", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "happy",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": { "basePitchHz": 440, "pitchJitter": 0.25, "syllablesPerSec": 10, "contour": "flat", "wave": "square", "formantHz": 1100, "syllables": ["wak", "kw", "ak", "hnk", "wek"], "maxSyllables": 9 },
+    "tts": { "pitch": 1.2, "rate": 1.2, "voiceHints": ["Ralph", "Microsoft Mark", "Google US English"] }
+  },
+  "colors": [
+    { "id": "yellow", "name": "Rubber yellow", "body": "#ffd23f", "accent": "#f5c021", "belly": "#ffd23f", "extra": "#ff8a2a" },
+    { "id": "white", "name": "Farm white", "body": "#fbf7ee", "accent": "#e9e2d2", "belly": "#fbf7ee", "extra": "#ffa040" },
+    { "id": "mallard", "name": "Mallard", "body": "#8c6a4a", "accent": "#6d5038", "belly": "#2f8f5b", "extra": "#f2c43d" },
+    { "id": "pink", "name": "Bubblegum", "body": "#ffa8c8", "accent": "#f58fb6", "belly": "#ffa8c8", "extra": "#ff8a2a" }
+  ],
+  "defaultColor": "yellow"
+}

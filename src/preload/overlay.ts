@@ -1,7 +1,7 @@
 // Preload for the overlay window. Runs sandboxed: only `electron` may be required,
 // so keep this file self-contained (type-only imports are erased).
 import { contextBridge, ipcRenderer } from 'electron';
-import type { GestureMessage, OverlayApi, OverlayInit, PetSnapshot, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
+import type { GestureMessage, ListenMessage, OverlayApi, OverlayInit, PetSnapshot, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, TrickMessage } from '../shared/ipc.js';
 
 const api: OverlayApi = {
   onInit(cb) {
@@ -39,6 +39,27 @@ const api: OverlayApi = {
   },
   log(message: string) {
     ipcRenderer.send('overlay:log', String(message).slice(0, 2000));
+  },
+  chat(text: string) {
+    ipcRenderer.send('overlay:chat', String(text).slice(0, 500));
+  },
+  voiceText(text: string) {
+    ipcRenderer.send('overlay:voice-text', String(text).slice(0, 500));
+  },
+  sttProgress(p: SttProgress) {
+    ipcRenderer.send('overlay:stt-progress', { status: String(p.status), file: p.file ? String(p.file) : undefined, progress: typeof p.progress === 'number' ? p.progress : undefined });
+  },
+  onSay(cb) {
+    ipcRenderer.on('overlay:say', (_e, msg: SayMessage) => cb(msg));
+  },
+  onChatOpen(cb) {
+    ipcRenderer.on('overlay:chat-open', () => cb());
+  },
+  onListen(cb) {
+    ipcRenderer.on('overlay:listen', (_e, msg: ListenMessage) => cb(msg));
+  },
+  onSfx(cb) {
+    ipcRenderer.on('overlay:sfx', (_e, id: string) => cb(id));
   },
 };
 

@@ -1,64 +1,23 @@
 {
   "format": 1,
   "id": "duck",
-  "name": "Rubber Duck",
+  "name": "Quackers the duck",
   "author": "Perch",
-  "sheet": "sheet.png",
-  "frameWidth": 64,
-  "frameHeight": 64,
+  "type": "procedural",
+  "model": "duck",
   "scale": 1,
-  "animations": {
-    "idle": {
-      "row": 0,
-      "frames": 4,
-      "fps": 6
-    },
-    "walk": {
-      "row": 1,
-      "frames": 6,
-      "fps": 10
-    },
-    "run": {
-      "row": 2,
-      "frames": 6,
-      "fps": 16
-    },
-    "sit": {
-      "row": 3,
-      "frames": 2,
-      "fps": 3
-    },
-    "sleep": {
-      "row": 4,
-      "frames": 2,
-      "fps": 2
-    },
-    "drag": {
-      "row": 5,
-      "frames": 2,
-      "fps": 8
-    },
-    "fall": {
-      "row": 6,
-      "frames": 2,
-      "fps": 8
-    },
-    "happy": {
-      "row": 7,
-      "frames": 4,
-      "fps": 10
-    }
-  },
+  "width": 110,
+  "height": 110,
   "quips": [
-    "quack",
-    "explain your bug to me",
-    "bread?",
-    "waddle waddle",
-    "I float. do you float?",
-    "QUACK.",
-    "have you tried turning it off",
-    "puddle spotted",
-    "not a chicken",
-    "duck duck... goose?"
+    "QUACK",
+    "I am a ninja. nobody suspects the duck.",
+    "bread is a lie, give me peas",
+    "WHAT WAS THAT. oh. a pixel.",
+    "I float. that is my whole thing.",
+    "panic is a lifestyle",
+    "my feet are orange on purpose",
+    "quack quack quack (that was a poem)",
+    "I saw a cloud shaped like me",
+    "fluff me."
   ]
 }

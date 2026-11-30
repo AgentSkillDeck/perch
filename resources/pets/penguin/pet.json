@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "penguin",
+  "name": "Admiral the penguin",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "penguin",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "good day. I am Admiral.",
+    "I do not waddle. I march.",
+    "it is too warm. it is always too warm.",
+    "sliding is dignified if done correctly",
+    "formal wear is not optional",
+    "I have reviewed your tabs. unacceptable.",
+    "fish?",
+    "the south pole sends regards",
+    "my flippers are for applause only",
+    "carry on."
+  ]
+}

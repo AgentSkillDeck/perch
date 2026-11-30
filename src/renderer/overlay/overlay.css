@@ -141,3 +141,124 @@ body {
   border-bottom: 2px solid #2b2b2b;
   transform: translateX(-50%) rotate(45deg);
 }
+
+/* ---- 3D pet ---- */
+#pet3d {
+  display: block;
+  background: transparent;
+}
+#pet3d[hidden],
+#pet[hidden] {
+  display: none;
+}
+
+#stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sticker {
+  position: absolute;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.sticker.show {
+  opacity: 1;
+}
+
+/* ---- bubble wrap ---- */
+#bubblewrap {
+  position: absolute;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(190, 215, 240, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+#bubblewrap[hidden] {
+  display: none;
+}
+#bubblewrap .b {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(160, 200, 240, 0.75) 60%, rgba(120, 170, 220, 0.9));
+  box-shadow:
+    inset -2px -3px 4px rgba(0, 0, 0, 0.15),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 60ms;
+}
+#bubblewrap .b:hover {
+  transform: scale(1.08);
+}
+#bubblewrap .b.popped {
+  background: rgba(200, 220, 240, 0.35);
+  box-shadow: inset 1px 2px 3px rgba(0, 0, 0, 0.25);
+  cursor: default;
+  transform: scale(0.92);
+}
+
+/* ---- caption (what the mic heard) ---- */
+#caption {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(30, 30, 30, 0.8);
+  color: #fff;
+  font: 500 12px/1.3 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#caption[hidden] {
+  display: none;
+}
+
+/* ---- chat input ---- */
+#chat {
+  position: absolute;
+  width: 260px;
+  transform: translate(-50%, 0);
+  display: grid;
+  gap: 4px;
+}
+#chat[hidden] {
+  display: none;
+}
+#chat-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid #2b2b2b;
+  background: #fffdf7;
+  color: #2b2b2b;
+  font: 500 13px/1.3 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
+  outline: none;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+#chat-meter {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+#chat-meter[hidden] {
+  display: none;
+}
+#chat-meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ff6b6b;
+  transition: width 60ms linear;
+}
+#bubble.thinking::before {
+  content: '';
+}

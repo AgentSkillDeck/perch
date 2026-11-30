@@ -1,6 +1,8 @@
 import { screen } from 'electron';
-import type { GestureMessage, PetSnapshot, Rect, RuntimeConfig } from '../shared/ipc.js';
+import type { GestureMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
+import { petBox } from '../shared/pet-format.js';
+import { SIZES, type PetSize } from '../shared/settings.js';
 import {
   animationFor,
   apply,
@@ -12,7 +14,11 @@ import {
   type PetEnv,
   type PetState,
 } from '../shared/state-machine.js';
-import { DOUBLE_TAP_TRICK, getTrick, LONG_PRESS_TRICK, pickTrick, TRICKS } from '../shared/tricks/index.js';
+import { ALL_TRICKS, DOUBLE_TAP_TRICK, getTrick, pickTrick, TRICKS } from '../shared/tricks/index.js';
+import { parseIntent, describeIntent, type Intent } from '../shared/intents.js';
+import { SPECIES_PERSONALITY } from '../shared/pet-colors.js';
+import type { BrainContext, BrainEvent, BrainTurn } from '../shared/brain-types.js';
+import type { Brain } from './brain/index.js';
 import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { SettingsStore } from './settings-store.js';
@@ -20,12 +26,13 @@ import type { SettingsStore } from './settings-store.js';
 const FAST_TICK_MS = 33;
 const SLOW_TICK_MS = 250;
 const DEMO_INTERVAL_MS = 3000;
+const SOUND_IDS = ['boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire'];
+const BRAIN_EXTRA_ACTIONS = ['sleep', 'none'];
 
 /**
  * Owns the pet's global state: runs the state machine on a timer, turns
- * gestures and tray actions into state-machine actions, and broadcasts
- * snapshots to the overlays. Multi-instance ready (one PetState per pet),
- * v1 runs exactly one.
+ * gestures and tray actions into state-machine actions, talks to the brain,
+ * and broadcasts snapshots to the overlays. One PetState for v1.
  */
 export class PetController {
   private state: PetState;
@@ -40,11 +47,18 @@ export class PetController {
   private demoTimer: NodeJS.Timeout | null = null;
   private demoIndex = 0;
   private positionSavedAt = 0;
+  private tapCount = 0;
+  private history: BrainTurn[] = [];
+  private idleTalkAt = 0;
+  private stretchAt = Date.now();
+  private lastIdleFlavourAt = Date.now();
+  private chatBusy = false;
 
   constructor(
     private readonly store: SettingsStore,
     private readonly packs: PackManager,
     private readonly overlays: OverlayManager,
+    private readonly brain: Brain,
     private readonly demo: boolean,
   ) {
     const s = store.get();
@@ -65,7 +79,14 @@ export class PetController {
     if (this.demo) {
       this.demoTimer = setInterval(() => this.demoStep(), DEMO_INTERVAL_MS);
       setTimeout(() => this.demoStep(), 900);
+    } else {
+      // Morning hello (local line or cached smart line), once at launch.
+      setTimeout(() => {
+        const h = new Date().getHours();
+        if (h >= 5 && h < 12) this.sayLine('morning', 'good morning. you got this.');
+      }, 4000);
     }
+    this.idleTalkAt = Date.now() + 120_000;
   }
 
   stop(): void {
@@ -81,6 +102,15 @@ export class PetController {
     return this.pack;
   }
 
+  species(): string {
+    const m = this.pack.manifest;
+    return m.type === 'procedural' ? (m.model ?? 'cat') : m.id;
+  }
+
+  petName(): string {
+    return SPECIES_PERSONALITY[this.species()]?.name ?? this.pack.manifest.name;
+  }
+
   config(): RuntimeConfig {
     const settings = this.store.get();
     return {
@@ -92,9 +122,8 @@ export class PetController {
 
   private dims(): { width: number; height: number; scale: number } {
     const s = this.store.get();
-    const m = this.pack.manifest;
-    const scale = m.scale * s.size;
-    return { width: m.frameWidth * scale, height: m.frameHeight * scale, scale };
+    const box = petBox(this.pack.manifest);
+    return { width: box.width * s.size, height: box.height * s.size, scale: this.pack.manifest.scale * s.size };
   }
 
   snapshot(): PetSnapshot {
@@ -147,7 +176,6 @@ export class PetController {
       this.cursor = null;
       return;
     }
-    // Slow sample while idle (decisions are rare), fast while chasing.
     const interval = this.state.chasing ? FAST_TICK_MS : 500;
     if (now - this.cursorSampledAt < interval) return;
     this.cursorSampledAt = now;
@@ -175,8 +203,10 @@ export class PetController {
     const { state, events } = step(this.state, dt, env);
     this.state = state;
     for (const ev of events) {
-      if (ev.type === 'landed' && ev.impact > 900) {
-        // A hard landing gets a little puff of stars (visual only).
+      if (ev.type === 'landed' && ev.impact > 1200) {
+        // Hard landing after a throw: dizzy.
+        this.startTrick('dizzy');
+      } else if (ev.type === 'landed' && ev.impact > 700) {
         this.overlays.sendTrick(this.state.displayId, { id: 'shake', seed: Math.random() });
       }
     }
@@ -185,8 +215,34 @@ export class PetController {
       this.positionSavedAt = now;
       this.store.update({ petPosition: { x: this.state.x, y: this.state.y, displayId: this.state.displayId } });
     }
-    const paused = env.paused;
-    this.schedule(paused ? SLOW_TICK_MS * 2 : isActive(this.state) ? FAST_TICK_MS : SLOW_TICK_MS);
+    this.ambient(now, env.paused);
+    this.schedule(env.paused ? SLOW_TICK_MS * 2 : isActive(this.state) ? FAST_TICK_MS : SLOW_TICK_MS);
+  }
+
+  /** Species flavour when idle, stretch reminders, "still here" lines. */
+  private ambient(now: number, paused: boolean): void {
+    if (paused || this.demo) return;
+    const s = this.store.get();
+    const idle = this.state.mode === 'idle' || this.state.mode === 'sit';
+    if (idle && now - this.lastIdleFlavourAt > 50_000 + Math.random() * 70_000) {
+      this.lastIdleFlavourAt = now;
+      const sp = this.species();
+      const r = Math.random();
+      if ((sp === 'dog' || sp === 'cat') && r < 0.5) this.startTrick('tailchase');
+      else if (sp === 'dragon' && r < 0.5) this.startTrick('firepuff');
+      else if (sp === 'frog' && r < 0.4) this.startTrick('wave');
+      else if (sp === 'duck' && r < 0.3) this.startTrick('wave');
+      else if (sp === 'penguin' && r < 0.3) this.startTrick('spin');
+    }
+    if (s.stretchReminders && now - this.stretchAt > s.stretchIntervalMinutes * 60_000) {
+      this.stretchAt = now;
+      this.say({ text: 'stretch break? shoulders down, jaw loose, look far away for 20 s.', action: 'wave' });
+      this.startTrick('wave');
+    }
+    if (idle && this.state.sinceInteractionMs > 40 * 60_000 && now > this.idleTalkAt) {
+      this.idleTalkAt = now + 45 * 60_000;
+      this.sayLine('idle', 'still here. no pressure.');
+    }
   }
 
   private publish(force = false): void {
@@ -208,7 +264,8 @@ export class PetController {
 
   handleGesture(g: GestureMessage): void {
     const settings = this.store.get();
-    if (settings.paused && g.type !== 'dragStart' && g.type !== 'dragMove' && g.type !== 'dragEnd') return;
+    const drag = g.type === 'dragStart' || g.type === 'dragMove' || g.type === 'dragEnd';
+    if (settings.paused && !drag) return;
     switch (g.type) {
       case 'dragStart':
         this.act({ type: 'dragStart' });
@@ -219,23 +276,62 @@ export class PetController {
       case 'dragEnd':
         this.act({ type: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 });
         break;
-      case 'tap': {
+      case 'tap':
+      case 'doubleTap': {
+        const streak = g.value ?? 1;
         const wasAsleep = this.state.mode === 'sleep';
         this.act({ type: 'tap' });
         if (wasAsleep || this.state.mode === 'drag' || this.state.mode === 'fall') return;
-        const trick = pickTrick(settings.tapDoes, settings.disabledTricks, Math.random, this.lastTrickId);
+        // Bonk streak: offended → dizzy → faint → gets back up.
+        if (streak >= 7) {
+          this.startTrick('faint');
+          this.sayLine('bonk');
+          return;
+        }
+        if (streak >= 5) {
+          this.startTrick('dizzy');
+          return;
+        }
+        if (streak >= 3) {
+          this.startTrick('offended');
+          return;
+        }
+        if (g.type === 'doubleTap') {
+          this.startTrick(DOUBLE_TAP_TRICK);
+          return;
+        }
+        this.tapCount++;
+        const trick = pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
         if (trick) this.startTrick(trick.id);
+        // A line now and then: smart (cached) or a local quip.
+        if (settings.smartReplies && this.tapCount % settings.brainTapRatio === 0) this.sayLine('tap');
         break;
       }
-      case 'doubleTap':
-        this.startTrick(DOUBLE_TAP_TRICK);
-        break;
       case 'longPress':
         this.act({ type: 'longPress' });
-        // Purring: hearts as a visual only; the pet keeps sitting.
-        this.overlays.sendTrick(this.state.displayId, { id: LONG_PRESS_TRICK, seed: Math.random() });
+        this.overlays.sendTrick(this.state.displayId, { id: 'purr', seed: Math.random() });
+        break;
+      case 'squishStart':
+        this.act({ type: 'squish', amount: 1 });
+        break;
+      case 'squishEnd': {
+        this.act({ type: 'squishEnd' });
+        this.startTrick('boing');
+        if ((g.value ?? 0) > 2.5) this.sayLine('squish');
+        break;
+      }
+      case 'pet':
+        this.act({ type: 'tap' });
+        break;
+      case 'chatOpen':
+        this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:chat-open');
         break;
     }
+  }
+
+  private disabledForRandom(): string[] {
+    const s = this.store.get();
+    return s.speechBubbles ? s.disabledTricks : [...s.disabledTricks, 'bubble'];
   }
 
   /** Run a trick by id: state machine first, then the overlay effect. */
@@ -243,8 +339,10 @@ export class PetController {
     const trick = getTrick(id);
     if (!trick) return false;
     if (this.state.mode === 'drag' || this.state.mode === 'fall') return false;
-    this.lastTrickId = id;
-    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs });
+    if (this.state.mode === 'trick' && this.state.trick?.id === 'squish' && id !== 'boing') return false;
+    if (!trick.hidden) this.lastTrickId = id;
+    if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
+    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.anim });
     this.overlays.sendTrick(this.state.displayId, { id, seed: Math.random() });
     return true;
   }
@@ -259,7 +357,6 @@ export class PetController {
     }
   }
 
-  /** Tray: "Bring pet here" — drop the pet on the display under the cursor. */
   bringHere(): void {
     const p = screen.getCursorScreenPoint();
     const d = screen.getDisplayNearestPoint(p);
@@ -277,7 +374,6 @@ export class PetController {
     this.act({ type: 'wake' });
   }
 
-  /** powerMonitor suspend / lock-screen */
   setSuspended(v: boolean): void {
     this.suspended = v;
     this.publish(true);
@@ -291,7 +387,6 @@ export class PetController {
     const displays = this.overlays.displays();
     const d = displays.find((x) => x.id === this.state.displayId);
     if (!d) {
-      // The pet's display went away: drop it on the primary one.
       const primary = displays.find((x) => x.id === screen.getPrimaryDisplay().id) ?? displays[0];
       if (primary) this.act({ type: 'teleport', x: primary.workArea.x + primary.workArea.width / 2, y: primary.workArea.y + 100 });
     }
@@ -303,6 +398,7 @@ export class PetController {
       const next = this.packs.resolve(settings.petId);
       if (next !== this.pack) {
         this.pack = next;
+        this.history = [];
         this.overlays.clearEffects();
       }
     }
@@ -314,23 +410,203 @@ export class PetController {
       this.overlays.broadcastConfig(this.config());
       this.publish(true);
     }
+    if (keys.includes('smartReplies') && settings.smartReplies) void this.refillLines();
   }
 
-  /** The current pack was removed or re-imported: re-resolve. */
   refreshPack(): void {
     this.pack = this.packs.resolve(this.store.get().petId);
     this.overlays.broadcastConfig(this.config());
     this.publish(true);
   }
 
+  // ---------- talking ----------
+
+  say(msg: SayMessage): void {
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:say', msg);
+  }
+
+  /** The pet says a line and performs its action: trick id, 'sleep', or none. */
+  private perform(text: string, action?: string, sound?: string): void {
+    this.say({ text, action, sound });
+    if (!action || action === 'none') return;
+    if (action === 'sleep') this.nap();
+    else if (action === 'wake') this.wake();
+    else this.startTrick(action);
+  }
+
+  private allowedActions(): string[] {
+    return [...TRICKS.map((t) => t.id), 'breathe', ...BRAIN_EXTRA_ACTIONS];
+  }
+
+  private brainContext(event: BrainEvent, message?: string): BrainContext {
+    const sp = this.species();
+    const who = SPECIES_PERSONALITY[sp] ?? { name: this.pack.manifest.name, personality: 'friendly desktop pet' };
+    const h = new Date().getHours();
+    const timeOfDay = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 22 ? 'evening' : 'night';
+    return {
+      petName: this.pack.manifest.name.split(' ')[0] || who.name,
+      species: sp,
+      personality: who.personality,
+      allowedActions: this.allowedActions(),
+      allowedSounds: SOUND_IDS,
+      event,
+      message,
+      timeOfDay,
+      history: this.history.slice(-6),
+    };
+  }
+
+  /** Quick line for an event: cached smart line if enabled, else a local quip. */
+  private sayLine(event: BrainEvent, fallback?: string): void {
+    const s = this.store.get();
+    if (!s.speechBubbles) return;
+    if (s.smartReplies) {
+      const line = this.brain.quickLine(this.species(), event);
+      if (line) {
+        this.perform(line.say, line.action, line.sound);
+        if (this.brain.needsRefill(this.species(), event)) void this.refillLines(event);
+        return;
+      }
+    }
+    const quips = this.config().quips;
+    const text = fallback ?? quips[Math.floor(Math.random() * quips.length)];
+    if (text) this.say({ text });
+  }
+
+  private async refillLines(event: BrainEvent = 'tap'): Promise<void> {
+    const s = this.store.get();
+    if (!s.smartReplies) return;
+    try {
+      await this.brain.refill(this.brainContext(event), this.species());
+    } catch (err) {
+      console.warn('[perch] refill failed:', (err as Error).message);
+    }
+  }
+
+  /** Typed or spoken chat: live brain call, with local fallback. */
+  async chat(text: string, source: 'message' | 'voice' = 'message'): Promise<void> {
+    const t = text.trim().slice(0, 500);
+    if (!t) return;
+    if (source === 'voice') {
+      const intent = parseIntent(t);
+      if (intent.kind !== 'chat') {
+        this.runIntent(intent);
+        return;
+      }
+    }
+    if (this.chatBusy) {
+      this.say({ text: 'one sec…' });
+      return;
+    }
+    const s = this.store.get();
+    this.history.push({ role: 'user', text: t });
+    if (!s.smartReplies) {
+      this.localReply();
+      return;
+    }
+    this.chatBusy = true;
+    this.say({ text: '', thinking: true });
+    try {
+      const reply = await this.brain.ask(this.brainContext(source, t));
+      if (reply) {
+        this.history.push({ role: 'pet', text: reply.say });
+        this.perform(reply.say, reply.action, reply.sound);
+      } else {
+        this.localReply();
+      }
+    } finally {
+      this.chatBusy = false;
+    }
+  }
+
+  private localReply(): void {
+    const quips = this.config().quips;
+    const text = quips[Math.floor(Math.random() * quips.length)] ?? 'hi!';
+    this.history.push({ role: 'pet', text });
+    const trick = pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId);
+    this.perform(text, trick?.id);
+  }
+
+  /** Voice commands recognised locally (no brain). */
+  runIntent(intent: Intent): void {
+    const s = this.store.get();
+    const caption = describeIntent(intent);
+    switch (intent.kind) {
+      case 'trick':
+        this.say({ text: caption });
+        this.startTrick(intent.id);
+        break;
+      case 'sit':
+        this.act({ type: 'longPress' });
+        break;
+      case 'sleep':
+        this.nap();
+        break;
+      case 'wake':
+        this.wake();
+        this.say({ text: "I'm up, I'm up." });
+        break;
+      case 'come':
+        this.bringHere();
+        break;
+      case 'go': {
+        const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
+        if (d) {
+          const x = intent.dir === 'left' ? Math.max(d.workArea.x + 60, this.state.x - 300) : Math.min(d.workArea.x + d.workArea.width - 60, this.state.x + 300);
+          this.act({ type: 'teleport', x, y: this.state.y });
+        }
+        break;
+      }
+      case 'switchPet': {
+        const pack = this.packs.list().find((p) => p.manifest.id === intent.pet || p.manifest.model === intent.pet);
+        if (pack) this.store.update({ petId: pack.manifest.id });
+        else this.say({ text: `no ${intent.pet} here, sorry` });
+        break;
+      }
+      case 'mute':
+        this.store.update({ sounds: false, voiceMode: 'off' });
+        this.say({ text: '🤫' });
+        break;
+      case 'unmute':
+        this.store.update({ sounds: true, voiceMode: s.voiceMode === 'off' ? 'gibberish' : s.voiceMode });
+        this.say({ text: 'talking again!' });
+        break;
+      case 'pause':
+        this.store.update({ paused: true });
+        break;
+      case 'resume':
+        this.store.update({ paused: false });
+        break;
+      case 'size': {
+        const i = SIZES.indexOf(s.size as PetSize);
+        const next = SIZES[Math.min(SIZES.length - 1, Math.max(0, i + intent.delta))];
+        this.store.update({ size: next });
+        break;
+      }
+      case 'chat':
+        void this.chat(intent.text, 'message');
+        break;
+    }
+  }
+
   // ---------- demo ----------
 
   private demoStep(): void {
     if (this.state.mode === 'drag') return;
-    const trick = TRICKS[this.demoIndex % TRICKS.length];
+    const visible = ALL_TRICKS.filter((t) => !t.hidden && t.id !== 'breathe' && t.id !== 'party');
+    const trick = visible[this.demoIndex % visible.length];
+    // Cycle pets every 3 tricks so a screenshot shows several species.
+    if (this.demoIndex % 3 === 0) {
+      const packs = this.packs.list().filter((p) => p.manifest.type === 'procedural');
+      if (packs.length) {
+        const next = packs[Math.floor(this.demoIndex / 3) % packs.length];
+        if (next.manifest.id !== this.pack.manifest.id) this.store.update({ petId: next.manifest.id });
+      }
+    }
     this.demoIndex += 1;
     if (this.state.mode === 'trick') this.act({ type: 'cancelTrick' });
     this.startTrick(trick.id);
-    console.log(`[perch demo] trick: ${trick.id}`);
+    if (this.demoIndex % 2 === 0) this.sayLine('tap');
+    console.log(`[perch demo] pet: ${this.pack.manifest.id} trick: ${trick.id}`);
   }
 }

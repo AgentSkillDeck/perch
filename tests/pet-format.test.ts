@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkSheetFits, readPngSize, resolveAnimation, validateManifest } from '../src/shared/pet-format.js';
+import { checkSheetFits, petBox, readPngSize, resolveAnimation, resolveClip, validateManifest } from '../src/shared/pet-format.js';
 
 const good = () => ({
   format: 1,
@@ -129,15 +129,56 @@ describe('resolveAnimation', () => {
   });
 });
 
+describe('3D pack types', () => {
+  it('accepts a procedural pack and reports its box', () => {
+    const r = validateManifest({ format: 1, id: 'cat', name: 'Mochi', type: 'procedural', model: 'cat', width: 110, height: 110 });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.manifest.type).toBe('procedural');
+      expect(petBox(r.manifest)).toEqual({ width: 110, height: 110 });
+      expect(checkSheetFits(r.manifest, 1, 1)).toEqual([]);
+    }
+  });
+  it('rejects unknown procedural models and types', () => {
+    expect(validateManifest({ format: 1, id: 'x', name: 'x', type: 'procedural', model: 'unicorn' }).ok).toBe(false);
+    expect(validateManifest({ format: 1, id: 'x', name: 'x', type: 'hologram', model: 'cat' }).ok).toBe(false);
+  });
+  it('accepts a glTF pack with idle and walk clips, defaults the box to 96', () => {
+    const r = validateManifest({ format: 1, id: 'robo', name: 'Robo', type: 'gltf', model: 'robo.glb', clips: { idle: 'Idle', walk: 'Walk', run: 'Run' }, rotation: { x: 0, y: 90, z: 0 } });
+    expect(r.ok, JSON.stringify(r)).toBe(true);
+    if (r.ok) {
+      expect(petBox(r.manifest)).toEqual({ width: 96, height: 96 });
+      expect(resolveClip(r.manifest.clips!, 'run')).toBe('Run');
+      expect(resolveClip(r.manifest.clips!, 'sleep')).toBe('Idle');
+      expect(resolveClip({ idle: 'I', walk: 'W' }, 'run')).toBe('W');
+    }
+  });
+  it('rejects glTF packs with bad model names or missing clips', () => {
+    expect(validateManifest({ format: 1, id: 'x', name: 'x', type: 'gltf', model: '../x.glb', clips: { idle: 'a', walk: 'b' } }).ok).toBe(false);
+    expect(validateManifest({ format: 1, id: 'x', name: 'x', type: 'gltf', model: 'x.obj', clips: { idle: 'a', walk: 'b' } }).ok).toBe(false);
+    const r = validateManifest({ format: 1, id: 'x', name: 'x', type: 'gltf', model: 'x.glb', clips: { idle: 'a' } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toContain('clips.walk is required');
+  });
+});
+
 describe('built-in packs and example', () => {
   const root = path.resolve(__dirname, '..');
-  for (const dir of ['resources/pets/cat', 'resources/pets/slime', 'resources/pets/duck', 'examples/my-first-pet']) {
+  for (const dir of ['resources/pets/cat', 'resources/pets/slime', 'resources/pets/dog', 'resources/pets/dragon', 'resources/pets/duck', 'resources/pets/penguin', 'resources/pets/frog']) {
+    it(`${dir} is a valid procedural 3D pack`, () => {
+      const json = JSON.parse(readFileSync(path.join(root, dir, 'pet.json'), 'utf8'));
+      const r = validateManifest(json);
+      expect(r.ok, JSON.stringify(r)).toBe(true);
+      if (r.ok) expect(r.manifest.type).toBe('procedural');
+    });
+  }
+  for (const dir of ['resources/pets/pixel-cat', 'resources/pets/pixel-slime', 'resources/pets/pixel-duck', 'examples/my-first-pet']) {
     it(`${dir} validates and its sheet fits`, () => {
       const json = JSON.parse(readFileSync(path.join(root, dir, 'pet.json'), 'utf8'));
       const r = validateManifest(json);
       expect(r.ok, JSON.stringify(r)).toBe(true);
       if (!r.ok) return;
-      const png = new Uint8Array(readFileSync(path.join(root, dir, r.manifest.sheet)));
+      const png = new Uint8Array(readFileSync(path.join(root, dir, r.manifest.sheet!)));
       const size = readPngSize(png);
       expect(size).not.toBeNull();
       expect(checkSheetFits(r.manifest, size!.width, size!.height)).toEqual([]);

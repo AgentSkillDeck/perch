@@ -12,12 +12,28 @@ import { fetch } from './fetch.js';
 import { petrain } from './petrain.js';
 import { stickers } from './stickers.js';
 import { shake } from './shake.js';
+import { spin } from './spin.js';
+import { dance } from './dance.js';
+import { wave } from './wave.js';
+import { breathe } from './breathe.js';
+import { bubblewrap } from './bubblewrap.js';
+import { party } from './party.js';
+import { boing, dizzy, faint, firepuff, offended, purr, tailchase } from './reactions.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, PetTransform, PetRectInfo } from './types.js';
 
-export const TRICKS: readonly Trick[] = [hearts, confetti, backflip, bubble, fireworks, zoomies, fetch, petrain, stickers, shake];
+/** Every trick, including hidden reactions. */
+export const ALL_TRICKS: readonly Trick[] = [
+  hearts, confetti, backflip, bubble, fireworks, zoomies, fetch, petrain, stickers, shake, spin, dance, wave,
+  breathe, bubblewrap, party,
+  offended, dizzy, faint, purr, boing, tailchase, firepuff,
+];
+/** Tap tricks offered in menus and to Random (no hidden reactions, no stress-relief items). */
+export const TRICKS: readonly Trick[] = ALL_TRICKS.filter((t) => !t.hidden && !t.relief);
+/** Stress-relief items (tray "Stress relief" submenu). */
+export const RELIEF_TRICKS: readonly Trick[] = ALL_TRICKS.filter((t) => t.relief);
 
-const byId = new Map(TRICKS.map((t) => [t.id, t]));
+const byId = new Map(ALL_TRICKS.map((t) => [t.id, t]));
 
 export function getTrick(id: string): Trick | undefined {
   return byId.get(id);

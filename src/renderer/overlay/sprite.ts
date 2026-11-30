@@ -52,8 +52,8 @@ export class Sprite {
 
   load(manifest: PetManifest, url: string): void {
     this.manifest = manifest;
-    this.canvas.width = manifest.frameWidth;
-    this.canvas.height = manifest.frameHeight;
+    this.canvas.width = manifest.frameWidth ?? 64;
+    this.canvas.height = manifest.frameHeight ?? 64;
     this.ctx.imageSmoothingEnabled = false;
     if (url === this.url && this.image) {
       this.restart();
@@ -101,7 +101,7 @@ export class Sprite {
   }
 
   private scheduleNext(): void {
-    const a = this.manifest?.animations[this.animName];
+    const a = this.manifest?.animations?.[this.animName];
     if (!a || a.frames <= 1) return;
     const loop = a.loop !== false;
     if (!loop && this.frame >= a.frames - 1) return;
@@ -118,9 +118,13 @@ export class Sprite {
     const img = this.image;
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     if (!m || !img) return;
-    const a = m.animations[this.animName] ?? m.animations.idle;
+    const anims = m.animations ?? {};
+    const a = anims[this.animName] ?? anims.idle;
+    if (!a) return;
+    const fw = m.frameWidth ?? 64;
+    const fh = m.frameHeight ?? 64;
     const col = Math.min(this.frame, a.frames - 1);
-    this.ctx.drawImage(img, col * m.frameWidth, a.row * m.frameHeight, m.frameWidth, m.frameHeight, 0, 0, m.frameWidth, m.frameHeight);
+    this.ctx.drawImage(img, col * fw, a.row * fh, fw, fh, 0, 0, fw, fh);
     this.onFrameDrawn?.();
   }
 
@@ -129,9 +133,12 @@ export class Sprite {
     const m = this.manifest;
     const img = this.image;
     if (!m || !img) return;
-    const a = m.animations[resolveAnimation(m, anim)];
+    const a = (m.animations ?? {})[resolveAnimation(m, anim)];
+    if (!a) return;
+    const fw = m.frameWidth ?? 64;
+    const fh = m.frameHeight ?? 64;
     const col = frame % a.frames;
-    ctx.drawImage(img, col * m.frameWidth, a.row * m.frameHeight, m.frameWidth, m.frameHeight, x, y, w, h);
+    ctx.drawImage(img, col * fw, a.row * fh, fw, fh, x, y, w, h);
   }
 
   /**

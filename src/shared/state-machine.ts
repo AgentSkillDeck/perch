@@ -37,6 +37,8 @@ export interface TrickState {
   targetX: number | null;
   homeX: number;
   elapsedMs: number;
+  /** rig animation while holding (default happy) */
+  anim?: string;
 }
 
 export interface PetState {
@@ -93,7 +95,9 @@ export type PetAction =
   | { type: 'wake' }
   | { type: 'nap' }
   | { type: 'teleport'; x: number; y: number }
-  | { type: 'startTrick'; id: string; motion: TrickMotion; holdMs: number }
+  | { type: 'startTrick'; id: string; motion: TrickMotion; holdMs: number; anim?: string }
+  | { type: 'squish'; amount: number }
+  | { type: 'squishEnd' }
   | { type: 'fetchTarget'; x: number }
   | { type: 'cancelTrick' };
 
@@ -186,7 +190,7 @@ export function animationFor(s: PetState): string {
     case 'trick': {
       const t = s.trick;
       if (!t) return 'idle';
-      if (t.motion === 'hold') return 'happy';
+      if (t.motion === 'hold') return t.anim ?? 'happy';
       if (t.motion === 'zoomies') return 'run';
       if (t.motion === 'fetch') return t.phase === 0 ? 'idle' : 'run';
       return 'idle';
@@ -268,6 +272,7 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
         targetX: null,
         homeX: s.x,
         elapsedMs: 0,
+        anim: action.anim,
       };
       if (action.motion === 'zoomies') {
         const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
@@ -289,6 +294,16 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
     }
     case 'cancelTrick':
       if (s.mode === 'trick') s = setMode({ ...s, trick: null }, 'idle', 1000);
+      break;
+    case 'squish': {
+      if (s.mode === 'drag' || s.mode === 'fall') break;
+      // Press-and-hold: the pet stands still in a squish pose until released.
+      const trick: TrickState = { id: 'squish', motion: 'hold', holdMs: 60_000, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: 'squish' };
+      if (s.mode !== 'trick' || s.trick?.id !== 'squish') s = setMode({ ...s, vx: 0, vy: 0, trick }, 'trick');
+      break;
+    }
+    case 'squishEnd':
+      if (s.mode === 'trick' && s.trick?.id === 'squish') s = setMode({ ...s, trick: null }, 'idle', 1200);
       break;
   }
 

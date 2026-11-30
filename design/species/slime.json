@@ -1,0 +1,148 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "slime",
+  "name": "Slime",
+  "defaultName": "Blub",
+  "rig": "slime",
+  "tagline": "cheerful, slightly sticky, 90% water, easily impressed",
+  "personality": { "energetic": 0.5, "sociable": 0.7, "curious": 0.7, "lazy": 0.5, "silly": 0.9, "bold": 0.7 },
+  "needRateMul": { "tiredness": 1.0, "boredom": 1.0, "affection": 1.1, "curiosity": 1.2 },
+  "locomotion": { "gait": "bounce", "walkSpeedMul": 0.9, "runSpeedMul": 1.1, "recipe": "Squash, stretch, arc, land squash. Contact squash 30%, airborne stretch 20%. Leaves a faint drip trail that fades in 2 s." },
+  "fallbackBehaviour": "jiggle",
+  "behaviours": [
+    {
+      "id": "jiggle", "kind": "ambient", "base": 1.6,
+      "needs": {}, "traits": { "lazy": 0.5 },
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 30000, "durationMs": [30000, 90000], "body": "stay", "anim": "idle", "gates": [],
+      "variants": ["gentle wobble", "wobble with a slow colour breathing"],
+      "sound": null, "line": null,
+      "recipe": "squashSpring driven by low noise, amplitude 3%. Idle is itself a behaviour for the slime."
+    },
+    {
+      "id": "stretchReach", "kind": "social", "base": 0.9,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 }, "affection": { "kind": "up", "strength": 0.3 } }, "traits": { "curious": 0.6 },
+      "effects": { "curiosity": -0.15, "affection": -0.05 },
+      "cooldownMs": 400000, "durationMs": [2500, 4000], "body": "stay", "anim": "reach", "gates": ["cursorOnDisplay"],
+      "variants": ["tendril reaches toward cursor, touches, recoils", "reaches, misses, retracts slowly"],
+      "sound": null, "line": null,
+      "recipe": "Body stretches toward the cursor on one side (non-uniform scale toward target, max 1.6x), touches, snaps back with 3 wobbles."
+    },
+    {
+      "id": "bubbleBurp", "kind": "ambient", "base": 0.8,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 0.6 },
+      "effects": { "boredom": -0.06 },
+      "cooldownMs": 400000, "durationMs": [2000, 3000], "body": "stay", "anim": "puff", "gates": [],
+      "variants": ["bubble rises inside and pops on top", "two bubbles, the second one bigger"],
+      "sound": { "id": "pop", "at": 0.8 }, "line": null,
+      "recipe": "A translucent sphere rises through the body over 1.5 s, the top bulges, the bubble pops into 4 droplets."
+    },
+    {
+      "id": "colourShift", "kind": "ambient", "base": 0.6,
+      "needs": { "affection": { "kind": "peak", "strength": 0.4 } }, "traits": {},
+      "effects": { "boredom": -0.04 },
+      "cooldownMs": 600000, "durationMs": [4000, 8000], "body": "stay", "anim": "idle", "gates": [],
+      "variants": ["hue drifts warm", "hue drifts cool, sleepy"],
+      "sound": null, "line": null,
+      "recipe": "Lerp body hue ±15 deg toward warm (affectionate) or cool (sleepy) per BodyMood and back."
+    },
+    {
+      "id": "bounceAbout", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.6 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 45000, "durationMs": [4000, 10000], "body": "wander", "anim": "hop", "gates": ["travel"],
+      "variants": ["even bounces", "bounces that get smaller, last one is a slide"],
+      "sound": null, "line": null,
+      "recipe": "Bounce gait with drip trail."
+    },
+    {
+      "id": "absorb", "kind": "ambient", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 }, "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "curious": 0.8 },
+      "effects": { "curiosity": -0.2, "boredom": -0.1 },
+      "cooldownMs": 1200000, "durationMs": [5000, 9000], "body": "hold", "anim": "melt", "gates": [],
+      "variants": ["a crumb appears, slime glides over it, it floats inside and shrinks", "absorbs a tiny gem, glows briefly"],
+      "sound": { "id": "pop", "at": 0.3 }, "line": null,
+      "recipe": "A small object sprite appears 40 px away. The slime flows over it (stretch toward, then the body moves). The object renders inside at 0.6 scale, slowly shrinks to 0 over 4 s while the body tints. Never eats real UI."
+    },
+    {
+      "id": "puddleHide", "kind": "ambient", "base": 0.4,
+      "needs": {}, "traits": { "bold": -1, "silly": 0.5 },
+      "effects": { "curiosity": -0.05 },
+      "cooldownMs": 900000, "durationMs": [3000, 6000], "body": "stay", "anim": "melt", "gates": ["cursorOnDisplay"],
+      "variants": ["flattens into a puddle when the cursor comes close, eyes on top", "puddles, then pops back up when the cursor leaves"],
+      "sound": null, "line": null,
+      "recipe": "Scale y to 0.25, x/z to 1.6 over 0.4 s. Eyes stay on top, peeking."
+    },
+    {
+      "id": "split", "kind": "rare", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "silly": 1 },
+      "effects": { "boredom": -0.45 },
+      "cooldownMs": 5400000, "durationMs": [6000, 8000], "body": "hold", "anim": "split", "gates": ["setPiece", "awakeLong"],
+      "variants": ["splits in two, both look at each other, merge", "splits, one half wanders 30 px and comes back"],
+      "sound": { "id": "pop", "at": 0.25 }, "line": null,
+      "recipe": "Body pinches in the middle over 1 s and pops into two half-size slimes that wobble apart 20 px, look at each other (eyes), then slide together and merge with a jiggle. Reduced motion: halves stay in place."
+    },
+    {
+      "id": "megaBounce", "kind": "setPiece", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.8 }, "tiredness": { "kind": "down", "strength": 0.6 } }, "traits": { "energetic": 1 },
+      "effects": { "boredom": -0.35, "tiredness": 0.06 },
+      "cooldownMs": 1800000, "durationMs": [3000, 5000], "body": "zoomies", "anim": "hop", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["big bounces across the screen", "bounces, flattens on a wall, slides down"],
+      "sound": null, "line": null,
+      "recipe": "Bounces with 2x height, squash 45% on contact. Wall variant: splats on the wall (flat disc), slides down 0.8 s, pops back to round."
+    },
+    {
+      "id": "puddleSleep", "kind": "nap", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["melts into a puddle, rises slightly per breath", "half puddle, one eye drifts open"],
+      "sound": null, "line": null,
+      "recipe": "Melt to scale y 0.4 over 3 s. Breathing raises it 4% per breath. Colour shifts cool."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 4000, "sleepOk": false, "recipe": "Eyes squash flat then round." },
+    { "id": "jiggle", "meanMs": 3000, "sleepOk": true, "recipe": "Small scale impulse 0.04." },
+    { "id": "glance", "meanMs": 8000, "sleepOk": false, "recipe": "Eyes slide across the body surface toward the cursor." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Jiggle impulse 0.25, ripple from the tap point, eyes happy." },
+    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "boop", "at": 0.3 }, "recipe": "Big bounce straight up, flattens on landing, reforms." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": null, "recipe": "Deepest squash of all pets (max 1.0), bulges out around the press point." },
+    "squishRelease": { "anim": "happy", "holdMs": 1000, "sound": { "id": "pop", "at": 0.05 }, "recipe": "Boing with 3 big visible overshoots (zeta 0.3), squelch at max squash." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": null, "recipe": "Surface ripples follow the cursor, eyes close, colour warms." },
+    "petLong": { "anim": "melt", "holdMs": 6000, "sound": null, "recipe": "Slowly melts into a happy puddle, ripples continue." },
+    "bonk1": { "anim": "squish", "holdMs": 500, "sound": { "id": "squeak", "at": 0 }, "recipe": "Hit-stop, dents in at the top, pops back." },
+    "bonk2": { "anim": "offended", "holdMs": 700, "sound": null, "recipe": "Dents again, eyes narrow, wobbles in protest." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Eyes slide around to the back of the body (it turned its back)." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Eyes orbit around the body surface, wobbly." },
+    "bonk5": { "anim": "melt", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Collapses into a flat puddle with X eyes." },
+    "recover": { "anim": "happy", "holdMs": 1400, "sound": { "id": "pop", "at": 0.6 }, "recipe": "Reforms from the puddle, big jiggle, leans toward the cursor." },
+    "throwAir": { "anim": "fall", "holdMs": 0, "sound": null, "recipe": "Stretches along the velocity vector, wobbles." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": { "id": "pop", "at": 0 }, "recipe": "Splats flat, pause, reforms with 3 wobbles, eyes reappear last." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Eyes orbit." },
+    "fetch": { "style": "absorb", "recipe": "Bounces to the ball, absorbs it (ball visible inside at 0.6), bounces home, pops it back out." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Leans toward the chat box, eyes wide." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Tiny bubbles rise inside." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": null, "recipe": "Reforms from the sleep puddle, stretches tall." },
+    "greet": { "anim": "happy", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Three happy bounces in place." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits close, slow even pulsing in a breathing rhythm, warm colour." }
+  },
+  "actions": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "happy",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": { "basePitchHz": 600, "pitchJitter": 0.3, "syllablesPerSec": 11, "contour": "bounce", "wave": "sine", "formantHz": 700, "syllables": ["bl", "ub", "pl", "oop", "wib", "mm"], "maxSyllables": 10 },
+    "tts": { "pitch": 1.8, "rate": 1.1, "voiceHints": ["Junior", "Microsoft Zira", "Google US English"] }
+  },
+  "colors": [
+    { "id": "green", "name": "Mint green", "body": "#5fd3a0", "accent": "#2f9a6c", "belly": "#5fd3a0" },
+    { "id": "blue", "name": "Blueberry", "body": "#5fa8f0", "accent": "#2f62b8", "belly": "#5fa8f0" },
+    { "id": "pink", "name": "Strawberry", "body": "#f58ac2", "accent": "#c04f8f", "belly": "#f58ac2" },
+    { "id": "purple", "name": "Grape", "body": "#a98cf0", "accent": "#6c4fc0", "belly": "#a98cf0" },
+    { "id": "lava", "name": "Lava", "body": "#f0783c", "accent": "#b83a1f", "belly": "#f0783c" }
+  ],
+  "defaultColor": "green"
+}

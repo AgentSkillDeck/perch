@@ -1,0 +1,357 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { PackInfo } from '../../shared/ipc.js';
+import { resolveClip } from '../../shared/pet-format.js';
+import type { PetTransform } from '../../shared/tricks/types.js';
+import type { Quality } from '../../shared/settings.js';
+import { getRig, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
+import { approach } from './pets/rig-utils.js';
+
+export type EyeLook = { x: number; y: number } | null;
+
+/** A loaded glTF model adapted to the PetRig contract (clips + crossfade). */
+class GltfRig implements PetRig {
+  root = new THREE.Group();
+  height = 1;
+  colors: readonly ColorPreset[] = [{ id: 'default', name: 'Model colours' }];
+  private mixer: THREE.AnimationMixer | null = null;
+  private actions = new Map<string, THREE.AnimationAction>();
+  private current: THREE.AnimationAction | null = null;
+  private currentName = '';
+  private yaw = 0;
+  private faint = 0;
+
+  constructor(
+    scene: THREE.Object3D,
+    clips: THREE.AnimationClip[],
+    private readonly clipMap: Record<string, string>,
+    opts: { offset?: { x: number; y: number; z: number }; rotation?: { x: number; y: number; z: number } },
+  ) {
+    // Normalise: feet at y=0, centred, 1 unit tall.
+    const box = new THREE.Box3().setFromObject(scene);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const h = size.y || 1;
+    const k = 1 / h;
+    const centre = new THREE.Vector3();
+    box.getCenter(centre);
+    const inner = new THREE.Group();
+    inner.add(scene);
+    scene.position.set(-centre.x, -box.min.y, -centre.z);
+    inner.scale.setScalar(k);
+    if (opts.rotation) inner.rotation.set(THREE.MathUtils.degToRad(opts.rotation.x), THREE.MathUtils.degToRad(opts.rotation.y), THREE.MathUtils.degToRad(opts.rotation.z));
+    if (opts.offset) inner.position.set(opts.offset.x, opts.offset.y, opts.offset.z);
+    this.root.add(inner);
+    this.height = 1;
+    if (clips.length) {
+      this.mixer = new THREE.AnimationMixer(scene);
+      for (const c of clips) this.actions.set(c.name, this.mixer.clipAction(c));
+    }
+  }
+
+  setColor(): void {
+    /* glTF models keep their own materials */
+  }
+
+  update(p: PetPose, dt: number): void {
+    const clipName = resolveClip(this.clipMap, p.anim);
+    if (this.mixer && clipName !== this.currentName) {
+      const next = this.actions.get(clipName) ?? this.actions.values().next().value ?? null;
+      if (next && next !== this.current) {
+        next.reset().setEffectiveWeight(1).play();
+        if (this.current) this.current.crossFadeTo(next, 0.25, false);
+        this.current = next;
+      }
+      this.currentName = clipName;
+    }
+    if (this.mixer) this.mixer.update(p.anim === 'sleep' ? dt * 0.5 : dt);
+    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
+    if (p.anim !== 'walk' && p.anim !== 'run') yawTarget *= 0.45;
+    if (p.anim === 'spin' || p.anim === 'tailchase') yawTarget = this.yaw + dt * (p.anim === 'spin' ? 11 : 6);
+    this.yaw = p.anim === 'spin' || p.anim === 'tailchase' ? yawTarget : approach(this.yaw, yawTarget, 7, dt);
+    this.root.rotation.y = this.yaw;
+    const faintTarget = p.anim === 'faint' && p.t > 0.5 ? Math.PI / 2 : 0;
+    this.faint = approach(this.faint, faintTarget, 6, dt);
+    this.root.rotation.z = this.faint + (p.anim === 'dizzy' ? Math.sin(p.time * 5) * 0.12 : 0);
+    this.root.position.y = this.faint > 0.3 ? 0.3 * (this.faint / (Math.PI / 2)) : p.anim === 'happy' ? Math.abs(Math.sin(p.t * 9)) * 0.15 : 0;
+    const sq = p.squish;
+    const breathe = p.anim === 'breathe' ? 1 + 0.12 * p.breath : 1;
+    this.root.scale.set((1 + 0.45 * sq) * breathe, (1 - 0.5 * sq) * breathe, (1 + 0.45 * sq) * breathe);
+  }
+
+  dispose(): void {
+    this.mixer?.stopAllAction();
+  }
+}
+
+function makeShadowTexture(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d')!;
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(0,0,0,0.45)');
+  g.addColorStop(0.6, 'rgba(0,0,0,0.18)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Renders the pet into a small transparent WebGL canvas. The canvas is sized
+ * to the pet's box and positioned by CSS like the sprite was.
+ */
+export class Pet3D {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60);
+  private rig: PetRig | null = null;
+  private rigId = '';
+  private shadow: THREE.Mesh;
+  private key: THREE.DirectionalLight;
+  private rim: THREE.DirectionalLight;
+  private hemi: THREE.HemisphereLight;
+  private width = 96;
+  private height = 96;
+  private quality: Quality = 'high';
+  private transform: PetTransform | null = null;
+  private pose: PetPose = {
+    anim: 'idle',
+    facing: 1,
+    t: 0,
+    time: 0,
+    speed: 0,
+    glance: null,
+    squish: 0,
+    squishPoint: null,
+    pet: 0,
+    breath: 0,
+    dizzy: 0,
+  };
+  private animStart = 0;
+  private gltfSource: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; map: Record<string, string> } | null = null;
+  private loadToken = 0;
+  private disco = 0;
+  private flipGroup = new THREE.Group();
+
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    quality: Quality,
+  ) {
+    this.quality = quality;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: quality === 'high',
+      premultipliedAlpha: true,
+      powerPreference: 'low-power',
+      preserveDrawingBuffer: true,
+    });
+    this.renderer.setClearColor(0x000000, 0);
+    this.renderer.setClearAlpha(0);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x7f8a99, 0.85);
+    this.key = new THREE.DirectionalLight(0xfff1dc, 1.5);
+    this.key.position.set(1.6, 3.2, 2.6);
+    this.rim = new THREE.DirectionalLight(0x9ec5ff, 0.9);
+    this.rim.position.set(-2.2, 2, -2.4);
+    this.scene.add(this.hemi, this.key, this.rim);
+
+    this.shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, depthWrite: false }),
+    );
+    this.shadow.rotation.x = -Math.PI / 2;
+    this.shadow.position.y = 0.005;
+    this.shadow.scale.set(1.25, 0.8, 1);
+    this.shadow.visible = quality === 'high';
+    this.scene.add(this.shadow, this.flipGroup);
+    this.setSize(96, 96);
+  }
+
+  get currentRig(): PetRig | null {
+    return this.rig;
+  }
+
+  setQuality(q: Quality): void {
+    this.quality = q;
+    this.shadow.visible = q === 'high' && !!this.rig;
+    // antialias cannot change after context creation; the caller recreates Pet3D on quality change.
+  }
+
+  colors(): readonly ColorPreset[] {
+    return this.rig?.colors ?? [];
+  }
+
+  setColor(id: string): void {
+    this.rig?.setColor(id);
+  }
+
+  /** Load the pack's model. Resolves when the rig is in the scene. */
+  async load(pack: PackInfo, colorId: string | undefined): Promise<void> {
+    const token = ++this.loadToken;
+    const m = pack.manifest;
+    this.clearRig();
+    if (m.type === 'procedural') {
+      const def = getRig(m.model ?? 'cat') ?? getRig('cat')!;
+      const rig = def.create();
+      rig.setColor(colorId ?? def.defaultColor);
+      this.attach(rig, def.id);
+      return;
+    }
+    if (m.type === 'gltf' && pack.modelUrl) {
+      const loader = new GLTFLoader();
+      try {
+        const gltf = await loader.loadAsync(pack.modelUrl);
+        if (token !== this.loadToken) return;
+        this.gltfSource = { scene: gltf.scene, clips: gltf.animations, map: m.clips ?? { idle: 'idle', walk: 'walk' } };
+        const rig = new GltfRig(gltf.scene, gltf.animations, this.gltfSource.map, { offset: m.offset, rotation: m.rotation });
+        this.attach(rig, 'gltf:' + m.id);
+      } catch (err) {
+        window.perch.log(`glTF load failed for ${m.id}: ${(err as Error).message}; falling back to the cat`);
+        const def = getRig('cat')!;
+        const rig = def.create();
+        rig.setColor(def.defaultColor);
+        this.attach(rig, 'cat');
+      }
+    }
+  }
+
+  private attach(rig: PetRig, id: string): void {
+    this.rig = rig;
+    this.rigId = id;
+    this.flipGroup.add(rig.root);
+    this.shadow.visible = this.quality === 'high';
+    this.fitCamera();
+  }
+
+  private clearRig(): void {
+    if (this.rig) {
+      this.flipGroup.remove(this.rig.root);
+      this.rig.dispose();
+      this.rig = null;
+    }
+    this.gltfSource = null;
+    this.shadow.visible = false;
+  }
+
+  /** A fresh copy of the current pet for mini effects (pet rain). */
+  makeCopy(): PetRig | null {
+    if (!this.rig) return null;
+    if (this.gltfSource) {
+      const scene = skeletonClone(this.gltfSource.scene);
+      return new GltfRig(scene, this.gltfSource.clips, this.gltfSource.map, {});
+    }
+    const def = getRig(this.rigId);
+    if (!def) return null;
+    const rig = def.create();
+    const colors = this.rig.colors;
+    rig.setColor(colors[0]?.id ?? def.defaultColor);
+    return rig;
+  }
+
+  setSize(width: number, height: number): void {
+    this.width = Math.max(16, width);
+    this.height = Math.max(16, height);
+    this.renderer.setSize(this.width, this.height, true);
+    this.camera.aspect = this.width / this.height;
+    this.fitCamera();
+  }
+
+  private fitCamera(): void {
+    const h = this.rig?.height ?? 1;
+    // Leave headroom for hops/flips: the model fills ~62% of the canvas height.
+    const visible = h / 0.62;
+    const d = visible / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    this.camera.position.set(0, h * 0.62, d);
+    this.camera.lookAt(0, h * 0.4, 0);
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Update the animated pose. `anim` changes reset the per-anim clock. */
+  setPose(p: Partial<Omit<PetPose, 't' | 'time'>>): void {
+    if (p.anim !== undefined && p.anim !== this.pose.anim) this.animStart = performance.now();
+    Object.assign(this.pose, p);
+  }
+
+  setTransform(t: PetTransform | null): void {
+    this.transform = t;
+  }
+
+  /** 0 = off; otherwise hue cycles for party mode */
+  setDisco(on: boolean): void {
+    this.disco = on ? 1 : 0;
+    if (!on) {
+      this.key.color.setHex(0xfff1dc);
+      this.hemi.color.setHex(0xffffff);
+    }
+  }
+
+  /** Advance and draw one frame. */
+  frame(dt: number): void {
+    const rig = this.rig;
+    if (!rig) return;
+    const now = performance.now();
+    this.pose.time = now / 1000;
+    this.pose.t = (now - this.animStart) / 1000;
+    rig.update(this.pose, dt);
+
+    // procedural trick transform (backflip = X flip, spin = Y turntable, dy in px → units)
+    const t = this.transform;
+    const unitsPerPx = (rig.height / 0.62) / this.height;
+    if (t) {
+      this.flipGroup.position.set((t.dx ?? 0) * unitsPerPx, -(t.dy ?? 0) * unitsPerPx, 0);
+      this.flipGroup.rotation.set(THREE.MathUtils.degToRad(-(t.rotate ?? 0)), THREE.MathUtils.degToRad(t.spin ?? 0), 0);
+      this.flipGroup.scale.set(t.scaleX ?? 1, t.scaleY ?? 1, t.scaleX ?? 1);
+      // flips rotate around the body centre, not the feet
+      const c = rig.height * 0.45;
+      this.flipGroup.position.y += c - c * Math.cos(THREE.MathUtils.degToRad(t.rotate ?? 0));
+    } else if (this.flipGroup.rotation.x !== 0 || this.flipGroup.position.y !== 0 || this.flipGroup.scale.x !== 1) {
+      this.flipGroup.position.set(0, 0, 0);
+      this.flipGroup.rotation.set(0, 0, 0);
+      this.flipGroup.scale.set(1, 1, 1);
+    }
+
+    // contact shadow: shrink and fade with height above the floor
+    const lift = rig.root.position.y + this.flipGroup.position.y;
+    const k = Math.max(0.35, 1 - lift * 0.8);
+    this.shadow.scale.set(1.25 * k * rig.root.scale.x, 0.8 * k * rig.root.scale.x, 1);
+    (this.shadow.material as THREE.MeshBasicMaterial).opacity = Math.max(0.25, 1 - lift * 0.7);
+
+    if (this.disco) {
+      const hue = (this.pose.time * 0.5) % 1;
+      this.key.color.setHSL(hue, 0.9, 0.6);
+      this.hemi.color.setHSL((hue + 0.5) % 1, 0.8, 0.7);
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Pixel-ish hit test: reads the alpha of the rendered pixel (CSS px coords within the canvas). */
+  hitPixel(x: number, y: number): boolean {
+    const gl = this.renderer.getContext();
+    const dpr = this.renderer.getPixelRatio();
+    const px = Math.floor(x * dpr);
+    const py = Math.floor((this.height - y) * dpr);
+    if (px < 0 || py < 0 || px >= this.width * dpr || py >= this.height * dpr) return false;
+    const buf = new Uint8Array(4 * 9);
+    try {
+      gl.readPixels(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    } catch {
+      return true;
+    }
+    for (let i = 3; i < buf.length; i += 4) if (buf[i] > 30) return true;
+    return false;
+  }
+
+  dispose(): void {
+    this.clearRig();
+    this.renderer.dispose();
+  }
+}

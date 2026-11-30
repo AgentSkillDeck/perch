@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data:; font-src 'self'"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data: blob:; font-src 'self'; connect-src 'self' perch-pet: data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; media-src 'self' blob: mediastream:"
     />
     <title>Perch overlay</title>
     <link rel="stylesheet" href="./overlay.css" />
@@ -12,15 +12,23 @@
   <body>
     <div id="stage">
       <canvas id="fx"></canvas>
+      <div id="stickers"></div>
+      <div id="bubblewrap" hidden></div>
       <div id="pet-wrap" hidden>
         <div id="pet-anim">
           <div id="pet-flip">
             <canvas id="pet" width="64" height="64"></canvas>
+            <canvas id="pet3d" width="96" height="96"></canvas>
           </div>
         </div>
         <div id="zzz" hidden><span>z</span><span>z</span><span>z</span></div>
+        <div id="caption" hidden></div>
       </div>
       <div id="bubble" hidden></div>
+      <div id="chat" hidden>
+        <input id="chat-input" type="text" maxlength="300" placeholder="say something… (Esc to close)" autocomplete="off" spellcheck="false" />
+        <div id="chat-meter" hidden><i></i></div>
+      </div>
     </div>
     <script type="module" src="./main.ts"></script>
   </body>

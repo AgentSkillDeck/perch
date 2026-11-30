@@ -1,0 +1,147 @@
+import { range, type Trick, type TrickContext } from './types.js';
+
+/** Hidden reaction "tricks": bonk streaks, squish release, petting, hard landings. */
+
+function stars(ctx: TrickContext, n: number, orbitMs: number) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    ctx.spawn({
+      kind: 'star',
+      x: ctx.pet.cx + Math.cos(a) * ctx.pet.width * 0.5,
+      y: ctx.pet.y - 6,
+      vx: -Math.sin(a) * 60,
+      vy: Math.cos(a) * 20,
+      ttlMs: orbitMs,
+      size: 7 * ctx.scale,
+      color: '#ffd166',
+      spin: 6,
+      wobble: ctx.pet.width * 0.5,
+      fade: true,
+    });
+  }
+}
+
+export const offended: Trick = {
+  id: 'offended',
+  name: 'Offended',
+  description: 'Hey. Rude.',
+  motion: 'hold',
+  holdMs: 1400,
+  anim: 'think',
+  hidden: true,
+  run(ctx) {
+    ctx.bubble(['hey.', 'rude.', 'excuse me?', 'I felt that.'][Math.floor(ctx.rng() * 4)], 1300);
+    ctx.sound('bonk');
+  },
+};
+
+export const dizzy: Trick = {
+  id: 'dizzy',
+  name: 'Dizzy',
+  description: 'Stars spin around its head.',
+  motion: 'hold',
+  holdMs: 2600,
+  anim: 'dizzy',
+  hidden: true,
+  run(ctx) {
+    ctx.sound('dizzy');
+    stars(ctx, 5, 2400);
+  },
+};
+
+export const faint: Trick = {
+  id: 'faint',
+  name: 'Dramatic faint',
+  description: 'Falls over dramatically, then gets back up.',
+  motion: 'hold',
+  holdMs: 3600,
+  anim: 'faint',
+  hidden: true,
+  run(ctx) {
+    ctx.sound('thud');
+    ctx.after(500, () => {
+      ctx.shake(300, 4 * ctx.scale);
+      for (let i = 0; i < 6; i++) ctx.spawn({ kind: 'puff', x: ctx.pet.cx + range(ctx, -20, 20), y: ctx.pet.feetY, vx: range(ctx, -50, 50), vy: -20, ttlMs: 600, size: 7 * ctx.scale, color: 'rgba(255,255,255,0.8)' });
+    });
+    ctx.after(900, () => ctx.bubble('…tell my story.', 1800));
+    ctx.after(3000, () => ctx.bubble("ok I'm fine.", 1200));
+  },
+};
+
+export const purr: Trick = {
+  id: 'purr',
+  name: 'Purr',
+  description: 'Being petted.',
+  motion: 'hold',
+  holdMs: 1800,
+  anim: 'happy',
+  hidden: true,
+  run(ctx) {
+    ctx.sound(ctx.species === 'cat' ? 'purr' : ctx.species === 'dog' ? 'woof' : ctx.species === 'duck' ? 'quack' : 'squeak');
+    for (let i = 0; i < 5; i++) {
+      ctx.spawn({ kind: 'heart', x: ctx.pet.cx + range(ctx, -20, 20), y: ctx.pet.y, vx: range(ctx, -10, 10), vy: -70, ttlMs: 1500, size: 11 * ctx.scale, color: '#ff7eb3', wobble: 6, delayMs: i * 120 });
+    }
+  },
+};
+
+export const boing: Trick = {
+  id: 'boing',
+  name: 'Boing',
+  description: 'Released after a squish.',
+  motion: 'hold',
+  holdMs: 900,
+  anim: 'happy',
+  hidden: true,
+  run(ctx) {
+    ctx.sound('boing');
+    ctx.petTransform(700, (t) => {
+      const k = Math.exp(-t * 4) * Math.sin(t * Math.PI * 6);
+      return { scaleX: 1 - k * 0.25, scaleY: 1 + k * 0.35 };
+    });
+  },
+};
+
+export const tailchase: Trick = {
+  id: 'tailchase',
+  name: 'Chase tail',
+  description: 'Chases its own tail.',
+  motion: 'hold',
+  holdMs: 2600,
+  anim: 'tailchase',
+  hidden: true,
+  run(ctx) {
+    for (let i = 0; i < 10; i++) ctx.spawn({ kind: 'puff', x: ctx.pet.cx + range(ctx, -30, 30), y: ctx.pet.feetY, vx: range(ctx, -40, 40), vy: -15, ttlMs: 500, size: 6 * ctx.scale, color: 'rgba(255,255,255,0.75)', delayMs: i * 220 });
+    ctx.after(2300, () => ctx.bubble(ctx.species === 'dog' ? 'almost had it' : 'what was I doing', 1400));
+  },
+};
+
+export const firepuff: Trick = {
+  id: 'firepuff',
+  name: 'Fire puff',
+  description: 'A tiny sneeze of fire (harmless).',
+  motion: 'hold',
+  holdMs: 1200,
+  anim: 'happy',
+  hidden: true,
+  run(ctx) {
+    ctx.sound('sneeze');
+    ctx.after(250, () => {
+      ctx.sound('fire');
+      for (let i = 0; i < 26; i++) {
+        ctx.spawn({
+          kind: 'flame',
+          x: ctx.mouth.x,
+          y: ctx.mouth.y,
+          vx: ctx.pet.facing * range(ctx, 120, 260) + range(ctx, -30, 30),
+          vy: range(ctx, -60, 20),
+          gravity: -120,
+          drag: 2,
+          ttlMs: range(ctx, 350, 700),
+          size: range(ctx, 4, 9) * ctx.scale,
+          color: ['#ff4d1c', '#ff9a1f', '#ffd93d', '#fff3b0'][i % 4],
+          delayMs: i * 12,
+        });
+      }
+    });
+  },
+};

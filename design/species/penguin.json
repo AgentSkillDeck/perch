@@ -1,0 +1,139 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "penguin",
+  "name": "Penguin",
+  "defaultName": "Pascal",
+  "rig": "penguin",
+  "tagline": "dignified, formal, secretly loves sliding, hates the heat",
+  "personality": { "energetic": 0.5, "sociable": 0.8, "curious": 0.5, "lazy": 0.4, "silly": 0.9, "bold": 0.5 },
+  "needRateMul": { "tiredness": 1.0, "boredom": 1.0, "affection": 1.2, "curiosity": 0.9 },
+  "locomotion": { "gait": "waddle", "walkSpeedMul": 0.7, "runSpeedMul": 0.9, "recipe": "Very upright, fast short steps, body sways ±10 deg, flippers held out 20 deg for balance." },
+  "fallbackBehaviour": "standGuard",
+  "behaviours": [
+    {
+      "id": "standGuard", "kind": "ambient", "base": 1.5,
+      "needs": {}, "traits": { "lazy": 0.4 },
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 60000, "durationMs": [30000, 90000], "body": "stay", "anim": "idle", "gates": [],
+      "variants": ["stands at attention, flippers at sides", "stands, adjusts posture every 10 s"],
+      "sound": null, "line": null,
+      "recipe": "Perfectly upright idle. Every ~10 s a tiny posture correction (chest out 3%)."
+    },
+    {
+      "id": "preen", "kind": "ambient", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 240000, "durationMs": [4000, 7000], "body": "stay", "anim": "groom", "gates": [],
+      "variants": ["beak preens chest", "preens, then a full-body shake"],
+      "sound": null, "line": null,
+      "recipe": "Beak dips into chest feathers in 4 nibbles, then a quick shiver-shake from head to tail."
+    },
+    {
+      "id": "flipperFlap", "kind": "ambient", "base": 0.9,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "silly": 0.6 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 300000, "durationMs": [1500, 2500], "body": "stay", "anim": "flap", "gates": [],
+      "variants": ["excited flaps on tip-toes", "flaps, then remembers itself and stops"],
+      "sound": null, "line": null,
+      "recipe": "Rises on toes 5%, flippers flap at 8 Hz without lift. Stop variant: abrupt freeze, smooths chest feathers."
+    },
+    {
+      "id": "shiverHuddle", "kind": "ambient", "base": 0.6,
+      "needs": { "affection": { "kind": "up", "strength": 0.5 } }, "traits": { "sociable": 0.4 },
+      "effects": { "affection": -0.08 },
+      "cooldownMs": 900000, "durationMs": [8000, 15000], "body": "sit", "anim": "shiver", "gates": [],
+      "variants": ["puffs up, hugs itself", "hugs a tiny ice cube"],
+      "sound": null, "line": null,
+      "recipe": "Feathers puff 10%, flippers wrap front, tiny 12 Hz shiver at 1% amplitude. Ice cube variant: a cube sprite held to chest."
+    },
+    {
+      "id": "slowTurnStare", "kind": "social", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "silly": 0.5 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 600000, "durationMs": [3000, 5000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["head swivels slowly to camera, one blink", "swivels, beak tilts in judgement"],
+      "sound": null, "line": null,
+      "recipe": "Body still, head yaw rotates over 1.5 s to face the camera, holds, one slow blink, rotates back."
+    },
+    {
+      "id": "waddle", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.5 },
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 45000, "durationMs": [5000, 12000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["brisk waddle", "waddle with a tumble 1 in 4: trips, rolls, pops up"],
+      "sound": null, "line": null,
+      "recipe": "Waddle gait. Tumble variant: pitch forward, roll once (tumble anim), bounce up, smooth feathers, glanceAtUser."
+    },
+    {
+      "id": "bellySlide", "kind": "setPiece", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.8 } }, "traits": { "silly": 1, "energetic": 0.4 },
+      "effects": { "boredom": -0.35, "tiredness": 0.05 },
+      "cooldownMs": 1800000, "durationMs": [3000, 5000], "body": "zoomies", "anim": "slide", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["3 mini steps, dive, slide across", "slide, gentle spin at the end"],
+      "sound": { "id": "chirp", "at": 0.2 }, "line": null,
+      "recipe": "Anticipation: lean back, 3 mini steps (silent). Dive onto belly, flippers back, slide at 1.5x run speed with a faint ice-sparkle trail. Stands up, straightens, as if nothing happened."
+    },
+    {
+      "id": "fishGift", "kind": "rare", "base": 0.5,
+      "needs": { "affection": { "kind": "up", "strength": 0.6 } }, "traits": { "sociable": 1 },
+      "effects": { "affection": -0.3, "boredom": -0.2 },
+      "cooldownMs": 5400000, "durationMs": [5000, 8000], "body": "approachCursor", "anim": "happy", "gates": ["travel", "cursorOnDisplay", "awakeLong"],
+      "variants": ["brings a fish, drops it near the cursor, bows", "brings a pebble (courtship), very proud"],
+      "sound": { "id": "chirp", "at": 0.8 }, "line": null,
+      "recipe": "Waddles to cursor x holding a fish/pebble sprite in beak, places it on the floor, small bow (pitch 20 deg). Sprite stays 20 s or until clicked."
+    },
+    {
+      "id": "standingNap", "kind": "nap", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 200000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["head under flipper, lists and corrects x2, third time topples", "lies on belly"],
+      "sound": null, "line": null,
+      "recipe": "Standing sleep, head under flipper. Rule of three: lists 15 deg and snaps upright twice, third time topples gently onto its belly and stays."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 5000, "sleepOk": false, "recipe": "Slow formal blink." },
+    { "id": "glance", "meanMs": 9000, "sleepOk": false, "recipe": "Head swivel toward cursor, 0.4 s." },
+    { "id": "shiver", "meanMs": 15000, "sleepOk": true, "recipe": "Tiny 0.3 s shiver." },
+    { "id": "feather", "meanMs": 20000, "sleepOk": false, "recipe": "Smooths chest with a flipper." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Startled flipper flare, then smooths feathers formally." },
+    "doubleTap": { "anim": "flap", "holdMs": 900, "sound": { "id": "chirp", "at": 0.2 }, "recipe": "Hop with both flippers up, lands with a bow." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": null, "recipe": "Squashes into a round ball shape, flippers stick out." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": { "id": "boop", "at": 0.1 }, "recipe": "Bounces back, overshoots, straightens an invisible bow tie." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": null, "recipe": "Eyes close, flippers twitch, leans in while pretending not to." },
+    "petLong": { "anim": "breathe", "holdMs": 6000, "sound": null, "recipe": "Sits on belly, contented slow breathing." },
+    "bonk1": { "anim": "fall", "holdMs": 500, "sound": { "id": "squeak", "at": 0 }, "recipe": "Hit-stop, monocle-pop expression (eyes wide)." },
+    "bonk2": { "anim": "offended", "holdMs": 700, "sound": null, "recipe": "Flipper raised in objection." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Turns its back with great formality." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Sways like a bowling pin, snowflake stars." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Topples forward stiffly onto its belly, slides 20 px." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "chirp", "at": 0.6 }, "recipe": "Stands, brushes off, small bow toward the cursor." },
+    "throwAir": { "anim": "tumble", "holdMs": 0, "sound": null, "recipe": "Tumbles end over end, flippers out." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands on belly, slides 30 px, stands, adjusts posture." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Wobbles like a bowling pin." },
+    "fetch": { "style": "slide", "recipe": "Belly-slides to the ball, stands, adjusts bow tie, pushes the ball home with a flipper (ball rolls)." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Upright, head tilt, flipper at chin." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Looks up, taps beak with flipper." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": null, "recipe": "Head out from under flipper, full flipper stretch." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Formal bow, then a flipper wave." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits close on its belly, flippers relaxed, slow breathing." }
+  },
+  "actions": ["none", "hearts", "confetti", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "wave",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": { "basePitchHz": 390, "pitchJitter": 0.08, "syllablesPerSec": 6, "contour": "fall", "wave": "triangle", "formantHz": 800, "syllables": ["mm", "hm", "ah", "prr", "eh"], "maxSyllables": 8 },
+    "tts": { "pitch": 0.9, "rate": 0.9, "voiceHints": ["Daniel", "Microsoft George", "Google UK English Male"] }
+  },
+  "colors": [
+    { "id": "classic", "name": "Classic", "body": "#23252e", "accent": "#ff9a2e", "belly": "#fbfbf7" },
+    { "id": "emperor", "name": "Emperor", "body": "#1f2230", "accent": "#f0a040", "belly": "#fbf7ea", "extra": "#ffc63a" },
+    { "id": "blue", "name": "Little blue", "body": "#4e6a8f", "accent": "#4a4f5a", "belly": "#f4f7fb" },
+    { "id": "chick", "name": "Fluffy chick", "body": "#b7bcc6", "accent": "#3a3d47", "belly": "#d6dae2", "extra": "#f6f6f2" }
+  ],
+  "defaultColor": "classic"
+}

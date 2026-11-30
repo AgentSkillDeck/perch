@@ -1,7 +1,9 @@
 import { app, dialog, Menu, nativeImage, shell, Tray, type MenuItemConstructorOptions } from 'electron';
 import path from 'node:path';
-import { SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, type Settings } from '../shared/settings.js';
-import { TRICKS } from '../shared/tricks/index.js';
+import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, type Settings } from '../shared/settings.js';
+import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
+import { PET_COLORS } from '../shared/pet-colors.js';
+import type { ProviderStatus } from '../shared/brain-types.js';
 import type { PackManager } from './packs.js';
 import type { SettingsStore } from './settings-store.js';
 import type { PetController } from './pet-controller.js';
@@ -14,7 +16,15 @@ export interface TrayDeps {
   iconsDir: string;
   openSettings(): void;
   importPet(): Promise<void>;
+  brainStatuses(): ProviderStatus[];
+  rescanBrains(): Promise<void>;
+  enableSmartReplies(on: boolean): Promise<void>;
+  enableMic(on: boolean): Promise<void>;
+  listen(): void;
 }
+
+const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
+const VOICE_LABELS: Record<string, string> = { off: 'Off', gibberish: 'Gibberish (blips)', speak: 'Read aloud' };
 
 /**
  * The menu-bar / tray icon. Every action lives in the context menu (Linux has
@@ -45,23 +55,34 @@ export class PerchTray {
   rebuild(): void {
     const s = this.deps.store.get();
     const set = (partial: Partial<Settings>) => this.deps.store.update(partial);
+    const pack = this.deps.pet.currentPack;
+    const species = this.deps.pet.species();
+    const petName = this.deps.pet.petName();
 
     const petItems: MenuItemConstructorOptions[] = this.deps.packs.list().map((p) => ({
-      label: p.manifest.name + (p.builtIn ? '' : '  (imported)'),
+      label: p.manifest.name + (p.builtIn ? '' : '  (imported)') + (p.manifest.type === 'sprite' ? '  · 2D' : ''),
       type: 'radio',
-      checked: p.manifest.id === this.deps.pet.currentPack.manifest.id,
+      checked: p.manifest.id === pack.manifest.id,
       click: () => set({ petId: p.manifest.id }),
     }));
+    const colours = PET_COLORS[species];
+    if (pack.manifest.type === 'procedural' && colours) {
+      petItems.push({ type: 'separator' });
+      petItems.push({
+        label: 'Colour',
+        submenu: colours.map((c) => ({
+          label: c.name,
+          type: 'radio',
+          checked: (s.petColors[pack.manifest.id] ?? colours[0].id) === c.id,
+          click: () => set({ petColors: { ...s.petColors, [pack.manifest.id]: c.id } }),
+        })),
+      });
+    }
 
     const tapItems: MenuItemConstructorOptions[] = [
       { label: 'Random trick', type: 'radio', checked: s.tapDoes === 'random', click: () => set({ tapDoes: 'random' }) },
       { type: 'separator' },
-      ...TRICKS.map<MenuItemConstructorOptions>((t) => ({
-        label: t.name,
-        type: 'radio',
-        checked: s.tapDoes === t.id,
-        click: () => set({ tapDoes: t.id }),
-      })),
+      ...TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, type: 'radio', checked: s.tapDoes === t.id, click: () => set({ tapDoes: t.id }) })),
     ];
 
     const trickItems: MenuItemConstructorOptions[] = TRICKS.map((t) => ({
@@ -76,18 +97,53 @@ export class PerchTray {
       },
     }));
 
-    const sizeItems: MenuItemConstructorOptions[] = SIZES.map((v) => ({
-      label: `${SIZE_LABELS[v]}  ${v}x`,
-      type: 'radio',
-      checked: s.size === v,
-      click: () => set({ size: v }),
-    }));
+    const reliefItems: MenuItemConstructorOptions[] = [
+      ...RELIEF_TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => this.deps.pet.startTrick(t.id) })),
+      { type: 'separator' },
+      { label: `Stretch reminders (every ${s.stretchIntervalMinutes} min)`, type: 'checkbox', checked: s.stretchReminders, click: (i) => set({ stretchReminders: i.checked }) },
+      { label: 'Sounds', type: 'checkbox', checked: s.sounds, click: (i) => set({ sounds: i.checked }) },
+    ];
 
-    const speedItems: MenuItemConstructorOptions[] = SPEEDS.map((v) => ({
-      label: SPEED_LABELS[v],
+    const statuses = this.deps.brainStatuses();
+    const statusOf = (id: string) => statuses.find((x) => x.id === id);
+    const brainItems: MenuItemConstructorOptions[] = [
+      {
+        label: 'Smart replies (uses your AI CLI login)',
+        type: 'checkbox',
+        checked: s.smartReplies,
+        click: (i) => void this.deps.enableSmartReplies(i.checked),
+      },
+      { type: 'separator' },
+      ...BRAIN_PROVIDERS.map<MenuItemConstructorOptions>((id) => {
+        const st = id === 'auto' ? undefined : statusOf(id);
+        const missing = id !== 'auto' && id !== 'local' && !st?.available;
+        return {
+          label: PROVIDER_LABELS[id] + (missing ? `  (${st?.detail || 'not found'})` : ''),
+          type: 'radio',
+          checked: s.brainProvider === id,
+          enabled: !missing,
+          click: () => set({ brainProvider: id }),
+        };
+      }),
+      { type: 'separator' },
+      { label: 'Rescan brains', click: () => void this.deps.rescanBrains() },
+      { label: this.brainStatusLabel(s, statuses), enabled: false },
+    ];
+
+    const voiceItems: MenuItemConstructorOptions[] = [
+      ...VOICE_MODES.map<MenuItemConstructorOptions>((m) => ({ label: VOICE_LABELS[m], type: 'radio', checked: s.voiceMode === m, click: () => set({ voiceMode: m }) })),
+      { type: 'separator' },
+      { label: 'Voice commands (mic, push to talk)', type: 'checkbox', checked: s.micEnabled, click: (i) => void this.deps.enableMic(i.checked) },
+      { label: `Listen…  (${s.micShortcut.replace('Control', 'Ctrl')})`, enabled: s.micEnabled, click: () => this.deps.listen() },
+    ];
+
+    const sizeItems: MenuItemConstructorOptions[] = SIZES.map((v) => ({ label: `${SIZE_LABELS[v]}  ${v}x`, type: 'radio', checked: s.size === v, click: () => set({ size: v }) }));
+    const speedItems: MenuItemConstructorOptions[] = SPEEDS.map((v) => ({ label: SPEED_LABELS[v], type: 'radio', checked: s.speed === v, click: () => set({ speed: v }) }));
+    const qualityItems: MenuItemConstructorOptions[] = QUALITIES.map((q) => ({
+      label: q === 'high' ? 'High (antialias, shadow, 30 fps)' : 'Low (no antialias or shadow, 24 fps)',
       type: 'radio',
-      checked: s.speed === v,
-      click: () => set({ speed: v }),
+      checked: s.quality === q,
+      click: () => set({ quality: q }),
     }));
 
     const behaviourItems: MenuItemConstructorOptions[] = [
@@ -97,14 +153,7 @@ export class PerchTray {
       { label: 'Speech bubbles', type: 'checkbox', checked: s.speechBubbles, click: (i) => set({ speechBubbles: i.checked }) },
       { type: 'separator' },
       ...(process.platform === 'darwin'
-        ? [
-            {
-              label: 'Show over full-screen apps',
-              type: 'checkbox' as const,
-              checked: s.showOverFullscreen,
-              click: (i: Electron.MenuItem) => set({ showOverFullscreen: i.checked }),
-            },
-          ]
+        ? [{ label: 'Show over full-screen apps', type: 'checkbox' as const, checked: s.showOverFullscreen, click: (i: Electron.MenuItem) => set({ showOverFullscreen: i.checked }) }]
         : []),
       { label: 'Take a nap now', click: () => this.deps.pet.nap() },
     ];
@@ -115,10 +164,15 @@ export class PerchTray {
       { label: 'Pet', submenu: petItems },
       { label: 'Tap does', submenu: tapItems },
       { label: 'Tricks', submenu: trickItems },
+      { label: 'Stress relief', submenu: reliefItems },
       { label: 'Size', submenu: sizeItems },
       { label: 'Speed', submenu: speedItems },
+      { label: 'Quality', submenu: qualityItems },
       { label: 'Behaviour', submenu: behaviourItems },
+      { label: 'Brain', submenu: brainItems },
+      { label: 'Voice', submenu: voiceItems },
       { type: 'separator' },
+      { label: `Talk to ${petName}…`, click: () => this.deps.pet.handleGesture({ type: 'chatOpen', x: 0, y: 0 }) },
       { label: s.paused ? 'Resume' : 'Pause', click: () => set({ paused: !s.paused }) },
       { label: 'Bring pet here', click: () => this.deps.pet.bringHere() },
       { label: 'Add another pet', enabled: false, sublabel: 'later' },
@@ -139,6 +193,15 @@ export class PerchTray {
     ];
 
     this.tray.setContextMenu(Menu.buildFromTemplate(template));
+  }
+
+  private brainStatusLabel(s: Settings, statuses: ProviderStatus[]): string {
+    if (!s.smartReplies) return 'Smart replies: off';
+    const order = ['claude', 'codex', 'gemini', 'ollama'];
+    const chosen = s.brainProvider === 'auto' ? order.find((id) => statuses.find((x) => x.id === id)?.available) : s.brainProvider;
+    if (!chosen || chosen === 'local') return 'Smart replies: local lines only';
+    const st = statuses.find((x) => x.id === chosen);
+    return st?.available ? `Smart replies: on (${PROVIDER_LABELS[chosen]})` : `Smart replies: unavailable: ${st?.detail ?? 'not found'}`;
   }
 
   private async openPetsFolder() {
@@ -162,7 +225,7 @@ export class PerchTray {
       title: 'About Perch',
       message: `Perch ${app.getVersion()}`,
       detail: [
-        'A small animated pet that lives on top of your desktop.',
+        'A small 3D pet that lives on top of your desktop.',
         '',
         `Electron ${process.versions.electron} · Chromium ${process.versions.chrome} · Node ${process.versions.node}`,
         `Settings: ${path.join(app.getPath('userData'), 'settings.json')}`,

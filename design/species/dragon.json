@@ -1,0 +1,148 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "dragon",
+  "name": "Baby dragon",
+  "defaultName": "Pip",
+  "rig": "dragon",
+  "tagline": "tiny, proud, sneezes sparks, believes it is enormous",
+  "personality": { "energetic": 0.6, "sociable": 0.6, "curious": 0.9, "lazy": 0.4, "silly": 0.8, "bold": 0.3 },
+  "needRateMul": { "tiredness": 1.0, "boredom": 1.1, "affection": 1.0, "curiosity": 1.3 },
+  "locomotion": { "gait": "flutter", "walkSpeedMul": 0.9, "runSpeedMul": 1.1, "recipe": "Waddle-walk with wings half open for balance; every 3rd step a tiny wing-assisted skip (6 px)." },
+  "fallbackBehaviour": "perch",
+  "behaviours": [
+    {
+      "id": "perch", "kind": "ambient", "base": 1.5,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.6 },
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 60000, "durationMs": [30000, 100000], "body": "sit", "anim": "sit", "gates": [],
+      "variants": ["sits regally, chin up", "sits, wings folded like a cape"],
+      "sound": null, "line": null,
+      "recipe": "Upright sit, chest puffed (scale z 1.05), chin raised 10 deg. Tail curls around feet."
+    },
+    {
+      "id": "flightAttempt", "kind": "setPiece", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "bold": -0.5, "silly": 0.8 },
+      "effects": { "boredom": -0.25, "tiredness": 0.05 },
+      "cooldownMs": 1500000, "durationMs": [3000, 5000], "body": "hold", "anim": "flap", "gates": ["setPiece", "notReducedMotion"],
+      "variants": ["hovers 10 px, strains, drops with a bump", "hovers, drifts sideways, lands on purpose (it says)", "actually flies 30 px, is shocked"],
+      "sound": null, "line": null,
+      "recipe": "Wings flap at 9 Hz, body rises 10-30 px with wobble, face strained (eyes squeezed). Drop with squash, glanceAtUser, dust off. Success variant weight rises through the day: variant 3 only after 14:00."
+    },
+    {
+      "id": "sneezeFire", "kind": "setPiece", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "silly": 1 },
+      "effects": { "boredom": -0.2 },
+      "cooldownMs": 2400000, "durationMs": [2500, 3500], "body": "hold", "anim": "puff", "gates": ["setPiece"],
+      "variants": ["ah... ah... (pause)... tiny flame", "ah... ah... nothing, then sneezes 2 s later when relaxed"],
+      "sound": { "id": "pop", "at": 0.7 }, "line": null,
+      "recipe": "Nose wrinkles, head back in 2 beats, hold 0.6 s silent, snap forward: small flame sprite from mouth anchor + soot puff on its own face. Startled hop backwards. Reduced motion: smoke puff only."
+    },
+    {
+      "id": "hoardInspect", "kind": "ambient", "base": 0.9,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "curious": 0.5 },
+      "effects": { "boredom": -0.1, "curiosity": -0.05 },
+      "cooldownMs": 300000, "durationMs": [5000, 10000], "body": "sit", "anim": "think", "gates": [],
+      "variants": ["holds up a tiny gem, eyes sparkle", "bites a coin to test it, clink"],
+      "sound": { "id": "chirp", "at": 0.6 }, "line": null,
+      "recipe": "A small gem sprite appears in front paws. Raises it to eye level, sparkle particles, bites it gently. Puts it behind its back when the cursor comes near."
+    },
+    {
+      "id": "smokeRing", "kind": "ambient", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 0.4 },
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 600000, "durationMs": [3000, 5000], "body": "stay", "anim": "puff", "gates": [],
+      "variants": ["perfect ring, pokes it with a claw", "lopsided ring, pretends it meant that"],
+      "sound": null, "line": null,
+      "recipe": "Cheeks puff, a torus particle drifts up 60 px and expands. Pet pokes it, ring breaks into 3 wisps."
+    },
+    {
+      "id": "squeakRoar", "kind": "setPiece", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": 1, "silly": 0.6 },
+      "effects": { "boredom": -0.2 },
+      "cooldownMs": 2400000, "durationMs": [2500, 3500], "body": "hold", "anim": "puff", "gates": ["setPiece"],
+      "variants": ["huge wind-up, tiny squeak, looks around", "wind-up, squeak, tries again, smaller squeak"],
+      "sound": { "id": "squeak", "at": 0.7 }, "line": null,
+      "recipe": "Rears up, wings spread wide, chest inflates (scale 1.2) for 0.9 s, mouth opens wide, hold 0.4 s silent, then the smallest squeak. Wings fold, looks left, right, sits."
+    },
+    {
+      "id": "wander", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 }, "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": { "curious": 0.5 },
+      "effects": { "boredom": -0.1, "curiosity": -0.1 },
+      "cooldownMs": 45000, "durationMs": [4000, 10000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["patrols the realm", "walks, stops to sniff a pixel, continues"],
+      "sound": null, "line": null,
+      "recipe": "Flutter gait. Head high. On arrival, surveys the realm with a slow 2-way look."
+    },
+    {
+      "id": "hiccups", "kind": "rare", "base": 0.4,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 1 },
+      "effects": { "boredom": -0.3 },
+      "cooldownMs": 7200000, "durationMs": [5000, 7000], "body": "hold", "anim": "puff", "gates": ["setPiece", "awakeLong"],
+      "variants": ["hic (spark), hic (spark), HIC (small flame)", "hic, hic, holds breath, cheeks huge, tiny smoke"],
+      "sound": { "id": "squeak", "at": 0.3 }, "line": null,
+      "recipe": "Three hiccup jolts 1.2 s apart (hop 6 px each), first two emit 2 spark particles, third a small flame. Pet looks embarrassed (eyes to side)."
+    },
+    {
+      "id": "warmBelly", "kind": "social", "base": 0.6,
+      "needs": { "affection": { "kind": "up", "strength": 0.7 } }, "traits": { "sociable": 0.7 },
+      "effects": { "affection": -0.15 },
+      "cooldownMs": 900000, "durationMs": [4000, 7000], "body": "stay", "anim": "breathe", "gates": [],
+      "variants": ["belly glows softly in slow pulses", "glows, then offers the warmth toward the cursor"],
+      "sound": null, "line": null,
+      "recipe": "Belly emissive pulses 0 to 0.5 on a 4 s cycle, eyes half closed, wings wrap forward."
+    },
+    {
+      "id": "coilNap", "kind": "nap", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["coils, wing as a blanket", "coils around a gem"],
+      "sound": null, "line": null,
+      "recipe": "Curls tail-to-nose, one wing draped over. Every 4th breath, one tiny smoke puff from the nostrils (smokePuff micro)."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 4000, "sleepOk": false, "recipe": "Blink, sometimes double." },
+    { "id": "glance", "meanMs": 8000, "sleepOk": false, "recipe": "Look at cursor with suspicion, 0.4 s." },
+    { "id": "tailTwitch", "meanMs": 7000, "sleepOk": true, "recipe": "Tail spade flicks." },
+    { "id": "smokePuff", "meanMs": 12000, "sleepOk": true, "recipe": "Tiny grey puff from one nostril." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Startled flap, then pretends it was a power pose." },
+    "doubleTap": { "anim": "flap", "holdMs": 1000, "sound": { "id": "squeak", "at": 0.3 }, "recipe": "Leaps up with wings, hovers 0.3 s, lands in a heroic pose." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": null, "recipe": "Squash, wings pop out sideways, cheeks puff with smoke." },
+    "squishRelease": { "anim": "puff", "holdMs": 800, "sound": { "id": "pop", "at": 0.1 }, "recipe": "Springs back, tiny smoke ring escapes, adjusts its dignity." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": { "id": "purr", "at": 0 }, "recipe": "Eyes closed, belly glows faintly, rumble purr." },
+    "petLong": { "anim": "breathe", "holdMs": 6000, "sound": null, "recipe": "Melts into a coil, belly glow pulses with the rubbing." },
+    "bonk1": { "anim": "fall", "holdMs": 500, "sound": { "id": "squeak", "at": 0 }, "recipe": "Hit-stop, spark pops from the head." },
+    "bonk2": { "anim": "offended", "holdMs": 700, "sound": null, "recipe": "Huffs a smoke puff, arms crossed (wings folded)." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Turns its back, wing raised like a cape, glances back." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, smoke rings circle its head." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Topples dramatically, tongue out, single smoke wisp rises." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "chirp", "at": 0.6 }, "recipe": "Pops up, fluffs wings, offers the cursor a tiny gem as a truce." },
+    "throwAir": { "anim": "flap", "holdMs": 0, "sound": null, "recipe": "Flaps frantically, which does not help." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands, squash, pause, then a heroic pose as if the landing was the plan." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Wobbles, little smoke loops." },
+    "fetch": { "style": "hoard", "recipe": "Flutters to the ball, carries it home in front paws, curls around it 2 s, soft growl if cursor within 80 px. Ball fades after 6 s." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Head tilt, frills/ears raise." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Taps claw on chin, small smoke puff." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": { "id": "yawn", "at": 0.5 }, "recipe": "Yawns a little flame by accident, stretches wings." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Spreads wings wide in a royal welcome." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits close, belly glows slowly with the breathing pace. No fire, no smoke." }
+  },
+  "actions": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "happy",
+  "doubleTapTrick": "fireworks",
+  "voice": {
+    "gibberish": { "basePitchHz": 680, "pitchJitter": 0.2, "syllablesPerSec": 8, "contour": "rise", "wave": "sawtooth", "formantHz": 1400, "syllables": ["rr", "gra", "hff", "krr", "eek", "fss"], "maxSyllables": 9 },
+    "tts": { "pitch": 1.6, "rate": 1.05, "voiceHints": ["Karen", "Microsoft Zira", "Google UK English Female"] }
+  },
+  "colors": [
+    { "id": "ember", "name": "Ember", "body": "#e0523a", "accent": "#b53a2c", "belly": "#ffd58a", "extra": "#ffb347" },
+    { "id": "jade", "name": "Jade", "body": "#4fb37a", "accent": "#2f8a5b", "belly": "#eaf7c2", "extra": "#bfe06b" },
+    { "id": "frost", "name": "Frost", "body": "#7cc6ec", "accent": "#4d9fd1", "belly": "#f0fbff", "extra": "#cfefff" },
+    { "id": "violet", "name": "Violet", "body": "#9b6fd6", "accent": "#6f48ad", "belly": "#f4dcff", "extra": "#d9b8ff" }
+  ],
+  "defaultColor": "ember"
+}
