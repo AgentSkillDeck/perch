@@ -51,7 +51,7 @@ export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = { duck: { p
 
 /** Recorded clips (resources/sounds/manifest.json, credits in CREDITS.md) per species and sfx id. */
 export const CLIP_FOR: Record<string, Record<string, string[]>> = {
-  cat: { meow: ['cat/meow1', 'cat/meow2', 'cat/meow3'], purr: ['cat/purr'], chime: ['cat/chirp'], hiss: ['cat/hiss'] },
+  cat: { meow: ['cat/meow2', 'cat/meow3'], purr: ['cat/purr'], chime: ['cat/chirp'], hiss: ['cat/hiss'] },
   dog: { woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'], whine: ['dog/whine'] },
   duck: { quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'], panic: ['duck/panic_series'] },
   penguin: { squeak: ['penguin/squawk1', 'penguin/squawk2'], chime: ['penguin/chirp'] },

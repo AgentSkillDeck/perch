@@ -41,7 +41,6 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 
 | File | Licence | Sources | Processing note |
 |---|---|---|---|
-| cat/meow1 | CC0 1.0 | Meow of a Siamese cat - freemaster2.wav (Wikimedia Commons, from Freesound) | Siamese meow |
 | cat/meow2 | CC0 1.0 | Maullido de gata hembra joven.ogg (Wikimedia Commons) | Young female cat meow |
 | cat/meow3 | CC0 1.0 | Cat Purr & Meow (OpenGameArt) | Soft meow, recorded at home; light denoise |
 | cat/purr | CC0 1.0 | Cat Purr & Meow (OpenGameArt) | Sleepy purr, 3.4 s loop built from whole-cycle crossfade |

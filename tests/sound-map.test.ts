@@ -58,8 +58,8 @@ describe('what a tap sounds like', () => {
   });
 
   it('the cat meows on tap (one of three, at random) and never purrs', () => {
-    expect(tapClips('cat').sort()).toEqual(['cat/meow1', 'cat/meow2', 'cat/meow3']);
-    expect(clipFor('cat', 'meow', () => 0)).toBe('cat/meow1');
+    expect(tapClips('cat').sort()).toEqual(['cat/meow2', 'cat/meow3']);
+    expect(clipFor('cat', 'meow', () => 0)).toBe('cat/meow2');
     expect(clipFor('cat', 'meow', () => 0.99)).toBe('cat/meow3');
     expect(sfxIdFor('cat', 'call')).toBe('meow');
   });

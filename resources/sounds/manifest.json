@@ -1,18 +1,5 @@
 {
   "cat": {
-    "meow1": {
-      "files": [
-        "cat/meow1.ogg",
-        "cat/meow1.m4a"
-      ],
-      "durationMs": 1109,
-      "loop": false,
-      "source": "Meow of a Siamese cat - freemaster2.wav (Wikimedia Commons, from Freesound)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav",
-      "author": "freemaster2",
-      "licence": "CC0 1.0",
-      "note": "Siamese meow"
-    },
     "meow2": {
       "files": [
         "cat/meow2.ogg",
