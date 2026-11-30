@@ -6,15 +6,15 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data: blob:; font-src 'self'; connect-src 'self' perch-pet: blob: data:; worker-src 'none'"
     />
-    <title>Perch Settings</title>
+    <title>Perch</title>
     <link rel="stylesheet" href="./settings.css" />
   </head>
   <body>
-    <aside id="sidebar" aria-label="Settings sections">
+    <aside id="sidebar" aria-label="Den sections">
       <div class="drag-strip"></div>
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <input id="search" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off" spellcheck="false" />
+        <input id="search" type="search" placeholder="Search" aria-label="Search the Den" autocomplete="off" spellcheck="false" />
       </div>
       <nav id="nav" role="listbox" aria-label="Sections"></nav>
       <div class="side-foot">
@@ -24,6 +24,26 @@
     </aside>
 
     <main id="panes">
+      <!-- ============ Home ============ -->
+      <section class="pane" data-pane="home">
+        <header class="pane-head"><h1 id="homeTitle">Home</h1><p class="blurb" id="homeCaption"></p></header>
+        <div class="home-top row-plain" data-k="home pet preview mood needs energy affection curiosity quick actions talk feed trick breathe party bring here">
+          <div class="home-stage">
+            <canvas id="home3d" width="260" height="260"></canvas>
+            <img id="homePortrait" alt="" hidden />
+            <span class="home-chip" id="homeChip"></span>
+          </div>
+          <div class="home-side">
+            <div class="group needs" id="needs" aria-label="How your pet is doing"></div>
+            <div class="quick" id="quick" role="group" aria-label="Quick actions"></div>
+          </div>
+        </div>
+        <h2>Today</h2>
+        <div class="stats row-plain" id="stats" data-k="today stats taps treats tricks breaths agents watched"></div>
+        <h2>Lately</h2>
+        <div class="group row-plain" id="recent" data-k="recent lines said lately"></div>
+      </section>
+
       <!-- ============ Pet ============ -->
       <section class="pane" data-pane="pet">
         <header class="pane-head"><h1>Pet</h1><p class="blurb"></p></header>
@@ -118,8 +138,8 @@
       <section class="pane" data-pane="feeding" hidden>
         <header class="pane-head"><h1>Feeding</h1><p class="blurb"></p></header>
         <div class="group">
-          <div class="row" data-k="feed treat favourite tray">
-            <div class="text"><span class="label">From the tray</span><span class="help">Tray → Feed lists the treats. The favourite is first.</span></div>
+          <div class="row" data-k="feed treat favourite tray popover menu bar">
+            <div class="text"><span class="label">From the menu bar</span><span class="help">Feed in the popover drops the favourite; hold it, or right-click the menu-bar icon → Feed, for the other treats.</span></div>
           </div>
           <div class="row" data-k="feed shortcut keyboard ctrl alt t">
             <div class="text"><span class="label">Shortcut</span><span class="help">Drops the favourite treat in front of the pet.</span></div>
@@ -345,6 +365,13 @@
         </div>
       </section>
 
+      <!-- ============ Menu bar ============ -->
+      <section class="pane" data-pane="menubar" hidden>
+        <header class="pane-head"><h1>Menu bar</h1><p class="blurb"></p></header>
+        <div class="group" id="menuSections" data-k="menu bar popover sections play pet sound quiet replies agents privacy"></div>
+        <p class="hint" id="menuHint">Click the pet in the menu bar to open the popover. Right-click it for the full menu.</p>
+      </section>
+
       <!-- ============ About ============ -->
       <section class="pane" data-pane="about" hidden>
         <header class="pane-head"><h1>About</h1><p class="blurb"></p></header>
@@ -352,6 +379,11 @@
           <div class="row" data-k="version about perch">
             <div class="text"><span class="label">Perch</span><span class="help">A small 3D pet that lives on top of your desktop.</span></div>
             <span class="value" id="aboutVersion"></span>
+          </div>
+          <!-- Filled by the auto-update feature (docs/integration/menu-den.md): keep the ids stable. -->
+          <div class="row" id="updates-row" data-k="updates update check version new release">
+            <div class="text"><span class="label">Updates</span><span class="help" id="updates-status">Version <span id="updates-version"></span>. Update checks arrive with the next release.</span></div>
+            <button id="updates-check" class="secondary small" disabled>Check for updates</button>
           </div>
           <label class="row" data-k="launch at login startup autostart">
             <div class="text"><span class="label">Launch at login</span><span class="help" id="loginNote"></span></div>

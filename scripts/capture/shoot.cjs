@@ -227,13 +227,27 @@ groups.agents = async () => {
   require('node:child_process').execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f3, '-vf', 'crop=560:560:290:130', f3 + '.tmp.png']); fs.renameSync(f3 + '.tmp.png', f3); note(f3, fs.statSync(f3).size);
   await s.close();
 };
-// ---- settings window: the real settings renderer, fed by a stand-in for src/main/ipc.ts snapshotFor() ----
+// A stand-in Home state (src/main/menu/state.ts buildHomeState) for the Den's Home pane: a mid-afternoon day.
+const homeState = () => ({
+  menu: {
+    platform: 'darwin', name: 'Mochi', species: 'cat', portraitUrl: 'perch-pet://portrait/cat.png',
+    status: { title: 'Mochi is watching Claude Code 👀', caption: 'In ~/Project/perch', chip: '🔊 60%', tone: 'busy' }, ring: 0.72,
+    sections: ['play', 'pet', 'sound', 'agents'], paused: false,
+    play: { favourite: { id: 'fish', emoji: '🐟', name: 'Fish' }, foods: [], tricks: [] }, pets: [], colors: [],
+    sound: { on: true, volume: 0.6, shy: true, shyAvailable: true, quietUntil: null, quietLabel: 'Not quiet' },
+    replies: { on: false, provider: 'Auto · built-in lines' }, agents: { enabled: true, rows: [], more: 0 }, privacy: { alerts: true, mic: false, camera: false, note: '' },
+  },
+  needs: { energy: 0.72, affection: 0.55, curiosity: 0.38 },
+  stats: { day: '2026-12-01', taps: 23, treats: 3, tricks: 7, breaths: 2, agentMs: 47 * 60_000 },
+  recent: ['Claude went quiet. It\'s waiting for you. I was waiting first.', 'Fish. My favourite. You remembered.', 'I could nap. I could also not nap. Napping.'],
+});
+// ---- the Den (formerly the Settings window): the real renderer, fed by a stand-in for src/main/ipc.ts snapshotFor() ----
 groups.settings = async (filter) => {
   // The real settings renderer (sidebar + panes), fed by a stand-in for src/main/ipc.ts snapshotFor(). Every pane in
   // light and dark at the default window size goes to docs/screenshots/app; the minimum size (720x480) set goes to
   // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
-  const PANES = ['pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'about'];
+  const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'about'];
   const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
@@ -245,8 +259,9 @@ groups.settings = async (filter) => {
     platform: 'darwin', version: '0.1.0', userPetsDir: '~/Library/Application Support/Perch/pets', launchAtLoginSupported: true,
     // no AI CLIs are probed here: the screenshot shows the built-in lines only
     brains: [{ id: 'local', name: 'Built-in lines', available: true, detail: 'bundled' }],
-    pane: 'pet',
+    pane: 'home',
   });
+  ipcMain.handle('den:home', homeState);
   ipcMain.handle('settings:get', snapshot);
   ipcMain.handle('settings:set', snapshot);
   const sizes = filter === 'min' ? [[720, 480]] : [[860, 600], [720, 480]];
@@ -263,9 +278,9 @@ groups.settings = async (filter) => {
       nativeTheme.themeSource = t; // this app only, same as PERCH_THEME; never the OS
       for (const p of panes) {
         await win.webContents.executeJavaScript(`window.__perchShowPane(${JSON.stringify(p)}); true`);
-        await sleep(p === 'pet' ? 1400 : 500);
+        await sleep(p === 'pet' || p === 'home' ? 1600 : 500);
         const dir = W === 860 ? path.join(OUT, 'app') : path.join(TMP, 'settings-min');
-        const f = path.join(dir, `settings-${p}-${t}${W === 860 ? '' : `-${W}x${H}`}.png`);
+        const f = path.join(dir, `den-${p}-${t}${W === 860 ? '' : `-${W}x${H}`}.png`);
         fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
       }
     }

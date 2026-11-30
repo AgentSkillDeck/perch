@@ -1,4 +1,4 @@
-// Preload for the settings window. Sandboxed; self-contained.
+// Preload for the Den (the window that replaced Settings). Sandboxed; self-contained.
 import { contextBridge, ipcRenderer } from 'electron';
 import type { SettingsApi, SettingsSnapshot } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
@@ -18,6 +18,8 @@ const api: SettingsApi = {
   },
   setPane: (pane: string) => ipcRenderer.send('settings:pane', String(pane).slice(0, 32)),
   openDocs: (doc) => ipcRenderer.send('settings:open-docs', String(doc).slice(0, 32)),
+  home: () => ipcRenderer.invoke('den:home'),
+  act: (a) => ipcRenderer.send('den:act', a),
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);

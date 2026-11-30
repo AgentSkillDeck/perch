@@ -674,3 +674,128 @@ input[type='range'] {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Home (the Den's first pane) ---------- */
+.home-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.home-stage {
+  position: relative;
+  width: clamp(200px, 30vw, 300px);
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card) 70%);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.home-stage canvas,
+.home-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.home-chip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11.5px;
+  font-weight: 550;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.needs .row.need {
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+  transition: width 0.5s ease;
+}
+.bar[data-k='affection'] span {
+  background: linear-gradient(90deg, #e86a83, #ff8fa6);
+}
+.bar[data-k='curiosity'] span {
+  background: linear-gradient(90deg, #6d5fc7, #9d8ff0);
+}
+.quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.quick .qa {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: flex-start;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.quick .qa .em {
+  font-size: 15px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.stat .em {
+  font-size: 14px;
+}
+.stat .v {
+  font-size: 19px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat .c {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row.line .quote {
+  font-style: italic;
+}
+@media (max-width: 800px) {
+  .quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

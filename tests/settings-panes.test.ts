@@ -40,3 +40,45 @@ describe('settings window bounds', () => {
     expect(usableBounds(undefined, [display])).toBeNull();
   });
 });
+
+describe('the Den: panes and deep links', () => {
+  it('Home is first and the default; Menu bar exists; About carries the stable #updates-row', async () => {
+    const { paneForDeepLink, DEEP_LINK_ALIASES } = await import('../src/shared/settings-panes.js');
+    expect(SETTINGS_PANES[0].id).toBe('home');
+    expect(DEFAULT_PANE).toBe('home');
+    expect(isSettingsPane('menubar')).toBe(true);
+    const html = readFileSync(join(ROOT, 'src/renderer/settings/index.html'), 'utf8');
+    expect(html).toContain('<title>Perch</title>');
+    for (const id of ['updates-row', 'updates-status', 'updates-check', 'updates-version', 'home3d', 'needs', 'stats', 'recent', 'quick', 'menuSections']) expect(html, id).toContain(`id="${id}"`);
+    for (const v of Object.values(DEEP_LINK_ALIASES)) expect(isSettingsPane(v), v).toBe(true);
+    expect(paneForDeepLink(undefined)).toBeNull();
+    expect(paneForDeepLink('nope')).toBeNull();
+    expect(paneForDeepLink('sounds')).toBe('sounds');
+    expect(paneForDeepLink('Watch')).toBe('privacy');
+    expect(paneForDeepLink('voice')).toBe('chat');
+    expect(paneForDeepLink('updates')).toBe('about');
+    expect(paneForDeepLink('settings')).toBe('home');
+    expect(paneForDeepLink('menu')).toBe('menubar');
+  });
+  it('every pane id is its own deep link', async () => {
+    const { paneForDeepLink } = await import('../src/shared/settings-panes.js');
+    for (const p of SETTINGS_PANES) expect(paneForDeepLink(p.id)).toBe(p.id);
+  });
+  it('the Den preload adds only den:home and den:act, both sender-checked in main', () => {
+    const preload = readFileSync(join(ROOT, 'src/preload/settings.ts'), 'utf8');
+    const used = [...preload.matchAll(/ipcRenderer\.(?:on|send|invoke)\('([^']+)'/g)].map((m) => m[1]);
+    expect(used.filter((c) => c.startsWith('den:')).sort()).toEqual(['den:act', 'den:home']);
+    const main = readFileSync(join(ROOT, 'src/main/menu/index.ts'), 'utf8');
+    expect(main).toMatch(/ipcMain\.on\(DEN_CH\.act, \(e, raw: unknown\) => \{\s*if \(!fromDen\(e\)\) return;\s*const a = parseMenuAction\(raw, HOME_ACTION_TYPES\)/);
+    expect(main).toMatch(/ipcMain\.handle\(DEN_CH\.home, \(e\) => \(fromDen\(e\)/);
+  });
+  it('the Den window is titled Perch and shows in the Dock only while open', () => {
+    const src = readFileSync(join(ROOT, 'src/main/settings-window.ts'), 'utf8');
+    expect(src).toContain("title: 'Perch',");
+    expect(src).toMatch(/app\.dock\.show\(\)/);
+    expect(src).toMatch(/on\('closed'[\s\S]{0,80}hideFromDock\(\)/);
+    const index = readFileSync(join(ROOT, 'src/main/index.ts'), 'utf8');
+    expect(index).toContain("app.on('second-instance', openDen)");
+    expect(index).toContain("app.on('activate', openDen)");
+  });
+});

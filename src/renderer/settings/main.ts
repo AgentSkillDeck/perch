@@ -1,5 +1,5 @@
 /**
- * Settings window: a System Settings style shell. The sidebar lists the panes (src/shared/settings-panes.ts),
+ * The Den (formerly the Settings window): a System Settings style shell. Home comes first. The sidebar lists the panes (src/shared/settings-panes.ts),
  * one pane shows at a time, only the pane scrolls. Every control applies on change (no Save). The search
  * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
  */
@@ -32,6 +32,8 @@ import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watc
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName } from '../../shared/species/index.js';
 import { Pet3D } from '../overlay/pet3d.js';
+import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
+import { initHome } from './home.js';
 
 const api = window.perchSettings;
 
@@ -54,6 +56,8 @@ function speciesOf(pack: PackInfo): string {
 // ============================================================================
 
 const ICONS: Record<string, { bg: string; svg: string }> = {
+  home: { bg: '#e2672b', svg: '<path d="M2 7L7 2.5 12 7v5H8.5V9h-3v3H2z" fill="currentColor"/>' },
+  menubar: { bg: '#4b5563', svg: '<rect x="1.5" y="2" width="11" height="2.2" rx=".6" fill="currentColor"/><rect x="5" y="5.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' },
   pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
   tricks: { bg: '#ffb224', svg: '<path d="M7 1l1.6 3.6L12.5 5l-2.8 2.6.8 3.9L7 9.6l-3.5 1.9.8-3.9L1.5 5l3.9-.4z" fill="currentColor"/>' },
   relief: { bg: '#ff8296', svg: '<path d="M7 12.5S1.5 9 1.5 5.2A2.8 2.8 0 0 1 7 4a2.8 2.8 0 0 1 5.5 1.2C12.5 9 7 12.5 7 12.5z" fill="currentColor"/>' },
@@ -108,6 +112,7 @@ function showPane(id: string, remember = false): void {
   for (const b of nav.querySelectorAll<HTMLButtonElement>('.nav-item')) b.setAttribute('aria-selected', String(b.dataset.pane === id));
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
+  home?.sync();
 }
 
 /** Rows (and card grid / hints) carry data-k keywords; label and help text count too. */
@@ -495,9 +500,12 @@ function render(next: SettingsSnapshot): void {
   document.body.dataset.platform = next.platform;
   $('version').textContent = `v${next.version}`;
   $('aboutVersion').textContent = `Version ${next.version}`;
+  $('updates-version').textContent = next.version;
   if (first) showPane(next.pane);
 
   renderPets(next);
+  home.onSnapshot(next);
+  renderMenuSections(s);
 
   // tricks & tap
   const tap = $<HTMLSelectElement>('tapDoes');
@@ -699,6 +707,39 @@ function render(next: SettingsSnapshot): void {
   resumePreview();
 }
 
+/** Menu bar pane: one switch per popover section, Keepwatch-style (fixed order, empty allowed). */
+function renderMenuSections(s: Settings): void {
+  const chosen = menuSelection(s.menuSections);
+  $('menuSections').replaceChildren(
+    ...MENU_SECTIONS.map((d) => {
+      const l = document.createElement('label');
+      l.className = 'row';
+      l.dataset.k = `menu bar popover ${d.id} ${d.label}`;
+      const text = document.createElement('div');
+      text.className = 'text';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = d.label;
+      const help = document.createElement('span');
+      help.className = 'help';
+      help.textContent = d.info;
+      text.append(label, help);
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'switch';
+      cb.role = 'switch';
+      cb.id = `menu-${d.id}`;
+      cb.checked = chosen.includes(d.id);
+      cb.addEventListener('change', () => set({ menuSections: toggleMenuSection(d.id, menuSelection(snap?.settings.menuSections)) }));
+      l.append(text, cb);
+      return l;
+    }),
+  );
+  $('menuHint').textContent = chosen.length
+    ? `${snap?.platform === 'linux' ? 'The tray menu has everything; the popover opens where the desktop supports a click.' : 'Click the pet in the menu bar to open the popover. Right-click it for the full menu.'}`
+    : 'Nothing chosen: the popover shows the status and the footer only.';
+}
+
 const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'stretchReminders'] as const;
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
@@ -846,6 +887,7 @@ window.setInterval(() => {
   if (snap && !document.hidden) render(snap);
 }, 60_000);
 
+const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));

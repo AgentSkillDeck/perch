@@ -1,4 +1,7 @@
-/** The Settings window's sidebar (System Settings style): one pane at a time. Shared by the renderer, the tray's deep links and main. */
+/**
+ * The Den's sidebar (System Settings style): one pane at a time. The Den replaced the Settings window; the pane ids
+ * stayed the same so old deep links keep working. Shared by the renderer, the tray's deep links and main.
+ */
 export interface SettingsPane {
   id: string;
   label: string;
@@ -7,6 +10,7 @@ export interface SettingsPane {
 }
 
 export const SETTINGS_PANES: readonly SettingsPane[] = [
+  { id: 'home', label: 'Home', blurb: 'How your pet is doing today.' },
   { id: 'pet', label: 'Pet', blurb: 'Who sits on your desktop, in which colour, and what it is called.' },
   { id: 'tricks', label: 'Tricks & Tap', blurb: 'What a tap does, and which tricks the random pick can choose.' },
   { id: 'relief', label: 'Stress relief', blurb: 'How rough the play gets, reminders to stretch, and motion.' },
@@ -17,11 +21,44 @@ export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'privacy', label: 'Privacy & btw', blurb: 'Mic and camera alerts, shy mode in meetings, and the odd useful aside.' },
   { id: 'sounds', label: 'Sounds', blurb: 'Recorded animal clips and synthesised effects.' },
   { id: 'behaviour', label: 'Behaviour & Quiet hours', blurb: 'Walking, sleeping, size and speed, and when to stay quiet.' },
-  { id: 'about', label: 'About', blurb: 'Version, launch at login and where things live on disk.' },
+  { id: 'menubar', label: 'Menu bar', blurb: 'What the menu-bar popover shows. The order stays the same.' },
+  { id: 'about', label: 'About', blurb: 'Version, updates, launch at login and where things live on disk.' },
 ];
 
-export const DEFAULT_PANE = 'pet';
+export const DEFAULT_PANE = 'home';
 
 export function isSettingsPane(id: unknown): id is string {
   return typeof id === 'string' && SETTINGS_PANES.some((p) => p.id === id);
+}
+
+/**
+ * Old and alternative names used by deep links (tray submenus, the overlay's mic note, docs, other agents) for a Den
+ * pane. Pane ids map to themselves.
+ */
+export const DEEP_LINK_ALIASES: Readonly<Record<string, string>> = {
+  settings: 'home',
+  den: 'home',
+  general: 'home',
+  size: 'behaviour',
+  speed: 'behaviour',
+  quality: 'behaviour',
+  quiet: 'behaviour',
+  tap: 'tricks',
+  feed: 'feeding',
+  voice: 'chat',
+  mic: 'chat',
+  watch: 'privacy',
+  btw: 'privacy',
+  menu: 'menubar',
+  popover: 'menubar',
+  updates: 'about',
+  login: 'about',
+};
+
+/** The pane a deep link opens: a pane id, a known alias, or null for no / unknown link (the last used pane). */
+export function paneForDeepLink(link: unknown): string | null {
+  if (typeof link !== 'string') return null;
+  const id = link.trim().toLowerCase();
+  if (isSettingsPane(id)) return id;
+  return DEEP_LINK_ALIASES[id] ?? null;
 }

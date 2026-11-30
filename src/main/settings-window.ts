@@ -1,7 +1,7 @@
 import { app, BrowserWindow, screen } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_PANE, isSettingsPane } from '../shared/settings-panes.js';
+import { DEFAULT_PANE, isSettingsPane, paneForDeepLink } from '../shared/settings-panes.js';
 
 export const SETTINGS_DEFAULT_SIZE = { width: 860, height: 600 } as const;
 export const SETTINGS_MIN_SIZE = { width: 720, height: 480 } as const;
@@ -78,12 +78,37 @@ export function rememberPane(pane: string): void {
   saveState();
 }
 
+/**
+ * macOS: Perch is a menu-bar app (no Dock icon). While the Den is open it shows in the Dock and the app switcher,
+ * as Keepwatch's dashboard does; closing the Den hides the Dock icon again.
+ */
+async function showInDock(): Promise<void> {
+  if (process.platform !== 'darwin' || !app.dock) return;
+  try {
+    await app.dock.show();
+  } catch {
+    /* best effort */
+  }
+}
+
+function hideFromDock(): void {
+  if (process.platform === 'darwin') app.dock?.hide();
+}
+
+/**
+ * Open the Den (the window that replaced Settings), on a pane: a deep link (src/shared/settings-panes.ts
+ * paneForDeepLink), else the last used pane.
+ */
 export function openSettingsWindow(preloadPath: string, htmlPath: string, pane?: string): BrowserWindow {
-  const target = pane && isSettingsPane(pane) ? pane : lastPane();
+  const target = paneForDeepLink(pane) ?? lastPane();
   if (win && !win.isDestroyed()) {
-    win.show();
-    win.focus();
-    if (process.platform === 'darwin') app.focus({ steal: true });
+    const w = win;
+    void showInDock().then(() => {
+      if (w.isDestroyed()) return;
+      w.show();
+      w.focus();
+      if (process.platform === 'darwin') app.focus({ steal: true });
+    });
     win.webContents.send('settings:show-pane', target);
     rememberPane(target);
     return win;
@@ -93,7 +118,7 @@ export function openSettingsWindow(preloadPath: string, htmlPath: string, pane?:
     ...(saved ?? SETTINGS_DEFAULT_SIZE),
     minWidth: SETTINGS_MIN_SIZE.width,
     minHeight: SETTINGS_MIN_SIZE.height,
-    title: 'Perch Settings',
+    title: 'Perch',
     show: false,
     autoHideMenuBar: true,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
@@ -117,16 +142,23 @@ export function openSettingsWindow(preloadPath: string, htmlPath: string, pane?:
   w.on('resize', remember);
   w.on('move', remember);
   w.once('ready-to-show', () => {
-    w.show();
-    if (process.platform === 'darwin') app.focus({ steal: true });
+    void showInDock().then(() => {
+      if (w.isDestroyed()) return;
+      w.show();
+      if (process.platform === 'darwin') app.focus({ steal: true });
+    });
   });
   w.on('closed', () => {
     win = null;
+    hideFromDock();
   });
   rememberPane(target);
   void w.loadFile(htmlPath);
   return w;
 }
+
+/** The Den is the Settings window under a new name; new code may use these. */
+export const openDenWindow = openSettingsWindow;
 
 export function settingsWindow(): BrowserWindow | null {
   return win && !win.isDestroyed() ? win : null;
