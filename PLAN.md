@@ -2,7 +2,7 @@
 
 A small 3D pet that lives on top of your desktop. Tap it and it does something fun on screen; squish it, throw it, talk to it. Everything is set from a menu-bar / system-tray icon, in the style of Keepwatch. Runs on macOS, Windows and Linux.
 
-> Revision history: the first cut used 2D sprite sheets. v1 as built renders the pet in 3D (Three.js) with procedural built-in rigs, adds stress-relief interactions, optional AI "brains" for smart replies, and local push-to-talk voice commands. The 2D sprite format is kept as a secondary pack type. The sections below describe the design as built.
+> Revision history: the first cut used 2D sprite sheets. v1 as built renders the pet in 3D (Three.js) with procedural built-in rigs, adds stress-relief interactions, optional AI "brains" for smart replies, and local push-to-talk voice commands. The 2D sprite format is kept as a secondary pack type. v1.1 integrates the Opus design pack (`design/`): a needs/mood/utility-chooser behaviour core, the interaction router (bonk ladder, hover-rub petting, throws), interruption budgets, quiet hours and DND, reduced motion, gentle and kid modes, strict-schema prompts with a local distress check, distance-driven gaits, emoji, feeding, chat-style bubbles, and reactions to the user's AI coding agents. The sections below describe the design as built; `design/BEHAVIOUR_SPEC.md`, `design/BRAIN_CALLS.md` and `design/HANDOFF.md` are the detailed references.
 
 Background and sources: [research/RESEARCH.md](research/RESEARCH.md).
 
@@ -141,6 +141,13 @@ Folder with `pet.json` + one sprite sheet (PNG or WebP):
 
 - Push-to-talk only (global shortcut, tray item, Alt-click). Local Whisper via `@huggingface/transformers` in the overlay renderer (WebGPU, else WASM), model downloaded on first use after the mic is enabled. Mic stream released after each utterance. macOS: `askForMediaAccess`, usage description, audio-input entitlement.
 - `shared/intents.ts`: a fast local intent parser for common commands (unit-tested); everything else goes to the brain as chat.
+
+## Behaviour core (v1.1, `src/shared/behaviour/`, pure)
+
+- `vocab.ts` is the single vocabulary (needs, traits, body moods, reply moods, actions, sounds, triggers, anims); `scripts/gen-species.ts` embeds `design/species/*.json`, seed lines and bibles into `species/generated.ts` (a test fails when it is stale).
+- `needs.ts` drift + interaction effects (30-minute offline cap); `mood.ts` ruffle decay, body mood, tempo; `chooser.ts` the utility score (curves, traits, gates, cooldown, recency, variety, fatigue, day flavour, mood bias, jitter) with a tempered softmax; `budget.ts` token buckets + quiet hours; `activity.ts` powerMonitor idle classes and the return greeting; `interactions.ts` the gesture router (bonk ladder, faints cap, throws, petting timers, line policy); `rub.ts` the hover-rub detector; `micro.ts` Poisson micro-idles; `lines.ts` least-recently-used line picking with mood preference and slots; `gait.ts` distance ÷ stride leg phase.
+- The state machine gained `behaviour`, `behave`/`react` actions, `choose`/`systemIdleMs`/`travelAllowed` env fields and the body→mode mapping; legacy `decide()` still runs when `choose` is absent.
+- Main (`pet-controller.ts`) owns the clock and all state, persists to `userData/behaviour-state.json`, polls `powerMonitor.getSystemIdleTime()` every 5 s, subscribes to lock/unlock/resume/user-did-become-active, and routes every unprompted thing through the budget, DND and quiet hours.
 
 ## Settings window
 

@@ -88,6 +88,8 @@ export interface Settings {
   kidMode: boolean;
   /** User-given pet names per species id. */
   petNames: Record<string, string>;
+  /** After a voice reply, re-open the mic for a short follow-up window. Default on. */
+  conversationMode: boolean;
 }
 
 export function defaultSettings(): Settings {
@@ -129,6 +131,7 @@ export function defaultSettings(): Settings {
     mischief: false,
     kidMode: true,
     petNames: {},
+    conversationMode: true,
   };
 }
 
@@ -251,6 +254,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
     }
     out.petNames = names;
   }
+  out.conversationMode = bool(r.conversationMode, out.conversationMode);
   return out;
 }
 

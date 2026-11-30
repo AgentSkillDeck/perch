@@ -1,124 +1,132 @@
-# Perch
+<p align="center"><img src="assets/brand/logo.svg#gh-light-mode-only" alt="Perch" height="72"><img src="assets/brand/logo-dark.svg#gh-dark-mode-only" alt="Perch" height="72"></p>
 
-A small 3D pet that lives on top of your desktop. Tap it, squish it, throw it, talk to it. Everything is set from a menu-bar / system-tray icon.
+A small 3D pet that lives on top of your desktop. Tap it, squish it, throw it, feed it, talk to it. It has needs and moods, it watches your AI coding agents work, and it tells you when they're done. Everything is set from a menu-bar / system-tray icon.
 
 Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands.
 
-> Status: v1, developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
+> Status: developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
 
 ## What it does
 
-**A 3D pet on your desktop**
-- Seven built-in pets, each procedurally built from Three.js geometry (no model files) with its own personality, motion and quips: **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi (butt wiggle, tail helicopter, chases its tail), **Pip** the baby dragon (wing flaps, hop-walk, fire sneezes), **Gerald** the duck (waddle, panics), **Pascal** the penguin (belly slide), **Pond** the frog (big hops, throat pulse). Colour presets per pet.
-- Walks along the bottom of the screen (on top of the Dock or taskbar), turns towards where it is going, glances at your cursor, blinks, breathes, sits, sleeps.
-- Drag it anywhere and throw it; it tumbles, bounces with gravity and gets up dizzy after a hard landing.
-- Walks across to another display when the screens touch at floor height. One click-through overlay per display.
-- Three 2D pixel-art pets are kept as the `sprite` format example (Pixel Cat, Pixel Slime, Pixel Duck).
+**A 3D pet with a personality**
+- Seven procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin and **Pond** the frog. Each has colour presets, its own gait (trot, waddle, hop, bounce, flutter), voice and lines. Rename yours in Settings.
+- Every pet's behaviour comes from a data file (`design/species/<id>.json`): needs (tiredness, boredom, affection, curiosity) drift in real time, a body mood is derived from them, and a utility chooser picks what to do next (loaf, groom, stretch, slow-blink, wander, patrol, chatter, zoomies, naps, a rare knock-something-off if you allow mischief). Nothing is ever a crisis: there is no hunger, no sickness, no guilt.
+- It walks along the bottom of the screen with legs that step in time with the distance it travels (no foot sliding), turns into the walk, glances at your cursor, blinks, twitches an ear, breathes.
+- Drag it anywhere and throw it; it tumbles, bounces and dusts itself off. A third throw in a minute makes it dizzy first.
 
-**Tap tricks** (pick which ones Random may use, or pin one)
-- Hearts, Confetti (3D particles), Backflip (a real flip), Speech bubble, Fireworks, Zoomies, Fetch (3D ball; click it to kick), Pet rain (mini 3D copies), Stickers, Screen shake (overlay only), Spin (turntable), Dance (music notes, species flavour), Wave.
-- Double tap → Confetti. Press and hold → **squish**. Drag → pick up and throw.
+**Touch**
+- Tap → "Tap does" trick. Double tap → the species' own trick (confetti, fireworks, hearts). Press and hold → **squish** (jelly spring with three overshoots on release, hearts if you held long). Hover and rub back and forth → **petting** (eyes close, purr, 45 s gets kneading, 90 s and it naps). Drag → pick up and throw.
+- **Bonks**: from the third quick tap it stops doing tricks and escalates: surprised, annoyed, offended (turns its back), dizzy, faint, then it gets up and forgives you with a heart. At most three faints an hour; Gentle mode stops at "annoyed".
 
-**Stress relief** (tray › Stress relief)
-- **Squish**: press and hold to squash the pet like a stress ball; it boings back with a jelly wobble when you let go.
-- **Bonk**: rapid taps escalate: offended ("hey."), then dizzy with orbiting stars, then a dramatic faint, then it gets back up.
-- **Pet it**: rub back and forth over it for hearts and a happy face (purr, wag or wiggle by species).
-- **Breathe with me**: a minute of 4-7-8 breathing; the pet inflates and deflates with "breathe in… / hold… / breathe out…" bubbles.
-- **Bubble wrap**: a sheet drops next to the pet; pop bubbles with clicks, the pet cheers, confetti when you finish.
-- **Party mode**: everything at once, briefly, with disco lights on the pet.
-- **Stretch reminders** (off by default) at an interval you set. Quips are kind and a bit silly ("I believe in you. also I ate a sock.").
-- **Sounds** (off by default): boing, pop, quack, purr, sneeze and friends, synthesized with WebAudio. No audio files.
+**Tricks and stress relief** (tray › Tap does, Tricks, Stress relief)
+- Hearts, Confetti, Backflip, Speech bubble, Fireworks, Zoomies, Fetch (species style: the dog retrieves, the cat bats it off-screen, the duck ignores it), Pet rain, Stickers, Screen shake, Spin, Dance, Wave.
+- Breathe with me (4-7-8 for a minute), Bubble wrap, Party mode, stretch reminders (off by default), synthesized sounds (off by default).
+
+**Feeding** (tray › Feed, `Ctrl+Alt+T` drops the favourite at the cursor, or say "give him a fish")
+- Each species has a favourite, an okay snack and something it dislikes (the cat pushes dog kibble off the ledge, the dog buries broccoli, the dragon sneezes fire after chilli, the duck adores bread, the slime absorbs anything and takes its colour). Everyone likes cookies.
+- Treats fall from above, bounce once, the pet runs over and chomps with crumbs. Treats nudge affection up a little. There is **no hunger**. The fourth treat in half an hour is a food coma ("I regret nothing 😵‍💫", a 60 s nap on its back) and then it politely declines for ten minutes.
+
+**It watches your coding agents** (tray › Agents; on by default)
+- Perch reads the local process list every 5 s and recognises Claude Code, Codex, Gemini CLI, Aider, OpenCode, Goose, Amp, Cursor Agent, Qwen Code and Crush (the same list as [Keepwatch](https://github.com/AgentSkillDeck/keepwatch)). It uses process names, CPU and, where readable, the working folder. Nothing is sent anywhere. Claude Code's idle helpers (`--bg-spare`, `claude daemon`) and Perch's own brain calls are ignored.
+- While an agent works the pet supervises: sits facing the terminal, does a 👀 micro, or naps. When an agent goes quiet after working (probably finished or waiting for you) the pet hops up: "Claude Code's waiting for you 👀", once per session. Long runs get a "still cooking" now and then; when every agent has exited it stretches. An optional system notification is off by default.
+
+**Quiet, kid-safe, accessible**
+- **Quiet** (tray, or `Ctrl+Alt+Q`): 30 min, 1 h or until tomorrow. No set pieces, sounds, bubbles or approaches; taps still react, silently. **Quiet hours** (22:00–08:00 by default) hard-sleep the pet; a tap opens one eye.
+- An interruption budget caps unprompted things (one set piece per 15 min, one bubble per 30 min, two sounds an hour), and nothing unprompted happens while you are actively typing (`powerMonitor` idle time).
+- **Reduced motion** follows the system setting (or force it): no travel beyond a slow wander, no spins or flashes, particles capped at 3.
+- **Kid-safe replies** (on by default): simpler, never sarcastic, extra output filter, no questions about the child, 4-turn chat memory only, and turning on smart replies asks a grown-up to confirm.
+
+**Chat**
+- Tray "Talk to <pet>…" or double-tap-and-hold opens a compose field under the pet. Your message shows as a sent bubble, the pet types three dots, then answers in a received bubble with its name on top, iMessage style, in the system light or dark theme. The bubble stays inside the screen and its tail points at the pet's head.
+- Pets use a few emoji, sparingly, from a short per-species allowlist (🐟😼💤🧶 for the cat, 🦴🎾🐾💛 for the dog…). Anything else a model sends is dropped.
 
 **Menu-bar / tray menu**
-- Pet (with Colour), Tap does, Tricks, Stress relief, Size, Speed, Quality (Low turns off antialiasing and the shadow and caps at 24 fps), Behaviour, Brain, Voice.
-- Talk to <pet>…, Pause / Resume, Bring pet here, Import pet…, Open pets folder, Settings…, Launch at login, About, Quit.
+- Pet (with Colour), Tap does, Tricks, Stress relief, Feed, Size, Speed, Quality, Behaviour (incl. Gentle mode, Mischief, Kid-safe replies, Reduced motion), Quiet, Agents, Brain, Voice, Talk to <pet>…, Pause, Bring pet here, Import pet…, Open pets folder, Settings…, Launch at login, About, Quit.
 - Everything is in the context menu, rebuilt after every change, so it works on Linux desktops that never send tray click events.
 
 **Custom pets**
-- Primary format: a folder with `pet.json` and a rigged **glTF/GLB** model; `pet.json` maps Perch states to the model's clip names and Perch crossfades between them. The 2D sprite-sheet format still works (`"type": "sprite"`).
-- `Import pet…` validates the pack and tells you exactly which key is wrong. Packs are copied into the pets folder and served over a private `perch-pet://` scheme (path-traversal checked, allow-listed file types).
-- [docs/PET_FORMAT.md](docs/PET_FORMAT.md) has the format, where to get free rigged models, and Blender/Mixamo export steps. [examples/gltf-pet](examples/gltf-pet) and [examples/my-first-pet](examples/my-first-pet) are starters.
+- A folder with `pet.json` and a rigged **glTF/GLB** model (`"type": "gltf"`), or the 2D sprite-sheet format (`"type": "sprite"`). `Import pet…` validates the pack and names the key that is wrong. Served over a private `perch-pet://` scheme. See [docs/PET_FORMAT.md](docs/PET_FORMAT.md), [examples/gltf-pet](examples/gltf-pet) and [examples/my-first-pet](examples/my-first-pet).
 
 **Light on the CPU**
-- The pet renders into a small WebGL canvas sized to its box: 30 fps while moving (24 on Low), about 10 fps idle, 2 fps asleep, nothing while paused or when the window is hidden.
-- The full-screen effects layer runs `requestAnimationFrame` only while an effect is alive, then stops and clears.
-- Main ticks the state machine at 30 Hz only while the pet is moving, 4 Hz otherwise. Pauses on lock screen and system sleep.
+- The pet renders into a small WebGL canvas: 30 fps while it moves or you touch it, 20 fps for a stationary animation (grooming, kneading), 15 fps for a blink or an ear flick, 6 fps at rest, 3 fps asleep, nothing when paused or hidden. No `preserveDrawingBuffer`; the hit test re-renders once before reading a pixel.
+- Measured with `sh scripts/measure-cpu.sh 60` (`ps -o %cpu`, every 5 s) on an M-series Mac at rest (loafing cat, nobody touching it): renderer 1–3 %, GPU process 2–4 %, main under 1 %. A stationary animation such as grooming costs 6–10 % for its few seconds; walking 10–15 %.
+- Main ticks the state machine at 30 Hz only while the pet is moving, 4 Hz otherwise, and pauses on lock screen and sleep.
 
 ## Smart replies (AI brains)
 
-Off by default. When on, the pet's lines come from an AI you already have, using your existing login, and the pet performs the action the AI picks (wave, backflip, hearts, sleep…). Everything is validated against a whitelist; the model can never run anything.
+Off by default. When on, chat replies come from an AI you already have, using your existing login, and the pet performs the action the model picks. Everything is validated against a strict JSON schema and a whitelist; the model can never run anything.
 
-- **Providers**: Claude Code (`claude -p`, all tools disabled), Codex CLI (`codex exec` in a read-only sandbox), Gemini CLI (`gemini -p` in approval mode "plan"), Ollama (local HTTP, nothing leaves the machine), and Local only (the built-in lines). Tray › Brain lists them; missing ones are greyed out with the reason, and "Rescan brains" looks again. Auto picks the first available in that order.
-- **Cost and speed**: a live call costs one short request on your subscription or usage. Measured on this machine: Claude haiku about 3–4 s, Codex about 7–8 s per reply, so taps never wait for the AI. Taps use a per-species cache of pre-generated lines (refilled in the background, ten at a time, rate limited) plus offline seed lines; live calls only happen when you type or speak to the pet. Caps: one request at a time, at least 5 s apart, at most N per hour (default 30, in Settings).
-- **Privacy**: what is sent is the pet name and species, the time of day, the event (tap, squish, bonk, message, idle, morning, voice) and the text you typed or said, plus the last six turns of the chat (kept in memory only). Never the screen, files, window titles or clipboard. A one-time dialog explains this when you turn it on.
-- **Guard rails, honestly**: Claude Code runs with `--tools ""` and a JSON schema. Codex cannot fully turn tools off; Perch runs it with `--sandbox read-only --ephemeral --ignore-user-config` inside an empty temporary folder, which is the guard. Gemini CLI has no schema flag, so its output is parsed tolerantly. All CLIs are spawned with argument arrays, never shell strings, with a 20 s timeout and a 64 KB output cap.
-- **Text chat**: tray "Talk to <pet>…" or double-tap-and-hold opens an input next to the pet; Esc closes it. The pet shows a thinking face, then answers in its bubble.
-- **Voice output**: tray › Voice: Off, Gibberish (Animal Crossing style WebAudio blips, per species) or Read aloud (Web Speech `speechSynthesis` with a local voice; if the system has no voices, text only).
-- `PERCH_FAKE_BRAIN=1` returns canned replies without spawning anything (used by tests and demo mode).
+- **Taps never call a model.** Every tap, squish, bonk, throw, greeting and agent reaction is served instantly from a per-species pool: 280 hand-written seed lines (`design/prompts/seed-lines/`) plus lines pre-generated in the background. The background refill has its own lane: only when smart replies are on, the app has run 5 min, you are away or idle, not on battery, at most one every 10 min, 4 an hour and **20 a day**. Live calls happen only when you type or speak to the pet: one in flight, 3 s apart, at most N per hour (default 30).
+- **Providers**: Claude Code (`claude -p --output-format json --json-schema … --system-prompt … --tools "" --setting-sources "" --disable-slash-commands --strict-mcp-config --no-session-persistence`, never `--bare`), Codex CLI (`codex exec --output-schema … -s read-only --ephemeral --ignore-user-config --ignore-rules`, reasoning effort chosen per model from `~/.codex/models_cache.json`, `minimal` only when the model supports it, with a one-time retry at `low`), Gemini CLI (`-p … -o json --approval-mode plan`), Ollama (local HTTP, schema as `format`, `think: false`), Local only. All CLIs run in an empty temporary folder with stdin closed, argument arrays only, 12–25 s timeouts, 64 KB output cap.
+- **Prompts** are the design pack's: a byte-stable system prompt per pet (character bible, three few-shot examples plus one with emoji, banned lines, guardrails, kid or adult tone) so the provider's prompt cache hits, and a per-call user part with the time, mood, tap count, recent lines to avoid, a random "angle", a length hint and the last four turns. User text is sanitised (240 chars, `<`/`>` replaced, backticks removed) and always fenced as data.
+- **Safety, honestly**: before any model call a local, offline distress check runs on the raw text (typed or transcribed). On a hit, or when the model sets `crisis: true`, the pet goes gentle, everything unprompted is silenced for ten minutes, and a fixed message with a Resources panel appears (US: 988 call/text; everywhere: findahelpline.com; "your local emergency number"). Nothing is stored or logged. The model's output is filtered too (AI talk, links, phone-number-like digits, guilt or dependence lines, insults, each pet's banned list, kid-mode words).
+  **Needs human review:** the crisis copy (`src/shared/safety.ts`) and `resources/helplines.json` have not been reviewed by a clinician or a crisis-line organisation. `npm run build` prints a warning until `reviewedBy` is set. Only 988 and findahelpline.com are shipped; other numbers stay in an `unverified_do_not_ship` block.
+- **Privacy**: what is sent is the pet name and species, the time of day, the body mood, the tap count, the last lines it said, your message and the last four turns (kept in memory only; four turns max in kid mode, digits and handles scrubbed). Never the screen, files, window titles, clipboard or the agent process list. A one-time dialog explains this when you turn it on.
+- **Voice output**: Off, Gibberish (per-species WebAudio blips tuned from `species.voice`) or Read aloud (Web Speech).
+- `PERCH_FAKE_BRAIN=1` returns canned replies without spawning anything (tests and demo mode).
 
 ## Voice commands
 
-Off by default. Push-to-talk only: the mic is opened when you press **Ctrl+Alt+Space** (a global shortcut, no Accessibility permission), choose tray › Listen…, or hold Alt/Option while clicking the pet; it stops when you press again or after 1.5 s of silence, and the stream is released immediately so the OS mic indicator turns off.
+Off by default. Push-to-talk only: the mic opens when you press **Ctrl+Alt+Space**, choose tray › Listen…, or hold Alt/Option while clicking the pet; it stops when you press again or after 1.5 s of silence, and the stream is released immediately.
 
-- Speech is recognised **locally** with Whisper via `@huggingface/transformers` (`whisper-tiny.en` by default, about 41 MB; `whisper-base.en`, about 77 MB, in Settings), on WebGPU when available, else WASM. The model is downloaded from Hugging Face once, only after you enable the mic, and cached in Electron's storage. The ONNX runtime (about 27 MB, 7 MB compressed) comes from jsDelivr on first use.
-- Common commands run instantly without any AI: dance, backflip, spin, sit, go to sleep, wake up, come here, go left/right, party, breathe with me, bubble wrap, switch to dragon/dog/…, be quiet / unmute, hide / pause / resume, bigger / smaller. Loose phrasing works ("can you dance for me"). Anything else goes to the brain as a chat message, if Smart replies is on.
-- What it heard is shown briefly under the pet.
-- macOS asks for microphone permission when you enable it (`NSMicrophoneUsageDescription` and the audio-input entitlement are set). On Windows and Linux a denied mic shows a short error and nothing else happens.
+- Speech is recognised **locally** with Whisper via `@huggingface/transformers` (`whisper-tiny.en` by default, about 41 MB, downloaded once after you enable the mic). WebGPU when available, else WASM.
+- The distress check runs on the transcript first, then common commands run instantly with no AI (dance, backflip, sit, sleep, come here, feed, treat, switch to dragon, be quiet, bigger…), and anything else goes to the brain if Smart replies is on. What it heard shows as your sent bubble.
+- **Conversation mode** (on when the mic is enabled): after the pet answers a spoken message the mic re-opens for a 6 s follow-up with a soft glow, so you can keep talking hands-free. It closes on silence, Esc or a click elsewhere and never stays open longer.
+- macOS asks for microphone permission when you enable it.
 
 ## How click-through works
 
 The overlay windows are transparent, frameless, non-focusable and always on top (`screen-saver` level; `panel` type on macOS so they float over full-screen Spaces).
 
-- **macOS / Windows:** the window starts with `setIgnoreMouseEvents(true, { forward: true })`. The renderer gets forwarded `mousemove` events, hit-tests the pet (reads the rendered alpha for 3D, the sprite's pixels for 2D) plus the ball, stickers, bubble wrap and chat box, and asks main to flip `setIgnoreMouseEvents(false)` only while the cursor is over something clickable.
-- **Linux (X11 / XWayland):** `forward` is not supported, so the renderer sends the rects to keep (pet, bubble, bubble wrap, chat, interactive objects) and main applies `win.setShape()`. While an effect is alive the shape covers the whole window, the window ignores mouse events, and main polls the cursor at 30 Hz to re-enable them over the pet. Untested on real hardware.
-- `-webkit-app-region` is never used on the overlay.
-- WebGL in a transparent window: both canvases use `alpha: true`, `premultipliedAlpha: true` and `setClearColor(0x000000, 0)`; the window itself is `transparent: true`. Verified by screenshot on macOS.
+- **macOS / Windows:** the window starts with `setIgnoreMouseEvents(true, { forward: true })`. The renderer gets forwarded `mousemove` events, hit-tests the pet (rendered alpha for 3D, sprite pixels for 2D), the bubble, the treat or ball, stickers, bubble wrap and the chat box, and asks main to flip `setIgnoreMouseEvents(false)` only while the cursor is over something clickable. The hover rub for petting comes from those forwarded moves.
+- **Linux (X11 / XWayland):** `forward` is not supported, so the renderer sends the rects to keep and main applies `win.setShape()`. While an effect is alive the shape covers the whole window and main polls the cursor to re-enable clicks over the pet. Untested on real hardware.
+- `-webkit-app-region` is never used on the overlay. WebGL uses `alpha: true`, `premultipliedAlpha: true`, clear alpha 0.
 
 ## Linux notes
 
-- Perch forces XWayland: `app.commandLine.appendSwitch('ozone-platform', 'x11')` at the top of main, and the packaged desktop entry passes `--ozone-platform=x11`. If you launch the binary some other way, set `ELECTRON_OZONE_PLATFORM_HINT=x11`. Native Wayland has no always-on-top and no click-through forwarding, so it is not supported.
-- GNOME shows no tray icon without the AppIndicator extension (Ubuntu ships it on; stock GNOME does not). Launch Perch a second time to open Settings.
-- Launch at login writes `~/.config/autostart/perch.desktop`; for AppImage it points at `$APPIMAGE`.
-- No compositor means no transparency. AppImage needs FUSE (`libfuse2` on Ubuntu 24.04).
+- Perch forces XWayland: `app.commandLine.appendSwitch('ozone-platform', 'x11')` at the top of main, and the packaged desktop entry passes `--ozone-platform=x11`. Native Wayland is unsupported.
+- GNOME shows no tray icon without the AppIndicator extension. Launch Perch a second time to open Settings.
+- Launch at login writes `~/.config/autostart/perch.desktop`; for AppImage it points at `$APPIMAGE`. AppImage needs FUSE (`libfuse2`).
 
 ## Build
 
 ```sh
 npm install
 npm run typecheck        # tsc for main/preload/shared/scripts/tests and for the renderer
-npm test                 # vitest: pack validation, settings migration, state machine, tricks, zip, brain, intents, STT gate
-npm run build            # tsc → out/main, out/preload; vite → out/renderer
+npm test                 # vitest
+npm run build            # helplines review warning; tsc → out/main, out/preload; vite → out/renderer
 npm run dev              # build and run
-npm run demo             # build and run with --demo: cycles pets and tricks every 3 s, fake brain
+npm run demo             # build and run with --demo: cycles pets, tricks and reactions every 3 s, fake brain
 npm run dist             # dmg / nsis / AppImage + deb into dist/
-npx vite --config vite.preview.config.ts   # rig preview page: http://localhost:5179/?rig=dog&anim=walk or ?grid=1
-npx tsx src/main/brain/smoke.ts claude     # one real brain call, prints the parsed JSON and latency
+npm run gen:species      # regenerate src/shared/species/generated.ts from design/ (species, seed lines, bibles)
+npx vite --config vite.preview.config.ts   # rig preview: http://localhost:5179/?rig=dog&anim=walk or ?grid=1
+npx tsx src/main/brain/smoke.ts claude     # one real brain call through the full prompt pipeline
+npx tsx scripts/stt-check.ts               # Whisper end-to-end check with macOS `say`
+sh scripts/measure-cpu.sh 60               # idle CPU of a running Perch, every 5 s
 ```
 
-Unsigned local package check: `CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --dir`. Nothing is signed or notarized; on macOS an unsigned build needs "Open Anyway" in System Settings › Privacy & Security, and on Windows SmartScreen will warn.
+Unsigned local package check: `CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --dir`. Nothing is signed or notarized.
 
 ## Layout
 
-- `src/main`: app lifecycle, single instance, global shortcut, consent dialogs (`index.ts`); tray; overlay windows per display; pet controller (ticks the state machine, routes gestures, tricks, chat and voice intents, demo mode); pack manager + `perch-pet://`; settings store; login item; settings window; IPC with input validation; `brain/` (providers, detection via the login shell, rate limiter, line cache, CLI runner).
-- `src/shared`: pure modules used by both processes and the tests: `state-machine.ts`, `tricks/` (one file per trick, hidden reactions in `reactions.ts`, the registry in `index.ts`), `pet-format.ts`, `settings.ts` (v3, `migrate()`), `breathing.ts`, `intents.ts`, `brain-types.ts` (prompt builder, reply parser/validator), `pet-colors.ts`, `zip.ts`, `ipc.ts`.
-- `src/renderer/overlay`: `pet3d.ts` (Three.js pet renderer, glTF adapter), `pets/` (seven procedural rigs + `rig-utils.ts`), `effects3d.ts` (instanced particles, mini pets, ball), `sprite.ts` (2D path), `gestures.ts`, `main.ts`. `src/renderer/voice`: `stt.ts` (Whisper), `tts.ts` (speech + gibberish), `sfx.ts`. `src/renderer/settings`: the settings page. `src/renderer/preview`: dev rig preview.
-- `scripts`: zero-dependency PNG/ICO encoder and the 2D pixel-art generators. `resources/pets`, `resources/icons`, `build/icon.png`: committed.
-- `tests`: vitest suites (310 tests). `docs/PET_FORMAT.md`, `examples/`.
+- `design/`: the behaviour spec, species JSON + schema, prompt templates, character bibles, seed lines, safety rules and the handoff. Source of truth; code consumes it through `scripts/gen-species.ts`.
+- `src/shared`: pure modules used by both processes and the tests: `behaviour/` (vocab, needs, mood, chooser, budget, activity, interactions, rub, micro), `species/` (generated data + extra lines), `lines.ts`, `gait.ts`, `food.ts`, `agents.ts`, `brain-prompt.ts`, `brain-schema.ts`, `safety.ts` + `safety-patterns.ts` + `blocklist.ts`, `emoji.ts`, `batch.ts`, `state-machine.ts`, `tricks/`, `settings.ts` (v4), `intents.ts`, `pet-format.ts`, `ipc.ts`.
+- `src/main`: app lifecycle and consent dialogs (`index.ts`); tray; overlay windows; the pet controller (needs, chooser, interaction router, activity, budgets, quiet hours, crisis path, batch scheduling, persistence to `userData/behaviour-state.json`); `agents/` (process poller); `brain/` (providers, detection, lanes, line cache, helplines); packs + `perch-pet://`; settings store and window.
+- `src/renderer/overlay`: Three.js pet (`pet3d.ts`, `pets/` rigs, `effects3d.ts`), gestures, chat bubbles, micro-idles, voice (`../voice`). `src/renderer/settings`: the settings page with a live 3D preview.
+- `assets/brand`: logo, mark and icons (source). `resources/`: pets, icons, helplines. `scripts/`: generators and checks. `tests/`: vitest suites.
 
-Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` on every window; every IPC payload is type-checked in main; settings are sanitized field by field; AI output is whitelisted before anything acts on it.
+Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` on every window; every IPC payload is type-checked in main; settings are sanitized field by field; model output is schema-validated, whitelisted and filtered before anything acts on it; helpline links open only from the bundled data file.
 
 ## What is untested
 
 Honest list. Everything below compiles and is covered by unit tests where the logic is pure, but has not been exercised on the real platform.
 
-- **Windows:** nothing has been run on Windows. `setIgnoreMouseEvents(forward)`, the `.ico` tray icon, NSIS packaging, `setLoginItemSettings`, `where claude` detection and the mic flow are per docs only.
-- **Linux:** nothing has been run on Linux. The `setShape` click-through path, the effects-alive cursor polling, AppIndicator tray, XDG autostart, AppImage/deb packaging and the ozone switch are untested. Native Wayland is unsupported by design. WebGL transparency on Linux depends on the compositor.
-- **Multi-monitor:** hand-off logic is unit-tested with synthetic displays; only run on a single-display Mac. Mixed-DPI seams on Windows are a known risk.
-- **macOS full-screen Spaces:** `type: 'panel'` + `visibleOnFullScreen` is set, but not checked against another app's native full-screen Space.
-- **Mouse interaction on macOS:** rendering, tricks and pet cycling were verified via `--demo` and screenshots; taps, squish, drag, petting, bubble wrap and the chat box were not driven by a real mouse in this session.
-- **Voice:** the mic capture, Whisper download and transcription, and the RMS silence thresholds have not been run end to end; the intent parser and the "never load STT while the mic is off" rule are unit-tested. Gibberish and sound-effect tone has not been listened to.
-- **Brains:** Claude Code and Codex were smoke-tested live on this machine (see latencies above). Gemini CLI and Ollama were not installed here, so their flag sets and parsing are from documentation and mocked tests.
-- **glTF packs:** the loader, clip mapping and crossfade are implemented but no real `.glb` was imported in this session.
-- **Idle CPU** has not been measured.
-- **Launch at login on macOS/Windows:** only enabled in the packaged app; not clicked through end to end.
-- Not in v1: perching on other apps' windows, more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update.
+- **Windows:** nothing has been run on Windows: click-through forwarding, `.ico` tray icons, NSIS, login items, the PowerShell process poller (`Get-CimInstance`/`Get-Process` argument building is unit-tested only), the mic flow.
+- **Linux:** nothing has been run on Linux: `setShape` click-through, AppIndicator tray, XDG autostart, packaging, `/proc` cwd reading, the ozone switch. Native Wayland is unsupported by design.
+- **Multi-monitor:** hand-off is unit-tested with synthetic displays; only run on a single-display Mac.
+- **Long sessions:** the 30-minute silent run, the 31-minute lock/unlock greeting and the 24-hour batch cap were not waited out in this session; the pure parts (chooser rhythm, budgets, activity, batch preconditions) are unit-tested with simulated clocks.
+- **Mouse interaction:** tricks, reactions, gait and bubbles were verified via `--demo`, a debug wander and screenshots; taps, squish, drag, hover-rub petting, bubble wrap, treats and the chat box were not driven by a real mouse in this session.
+- **Brains:** Claude Code and Codex were smoke-tested live. Gemini CLI and Ollama were not installed here; their flag sets come from documentation and mocked tests.
+- **Crisis copy and helplines:** not reviewed by a human with crisis-support background (see the warning above).
+- **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
+- Not in v1: perching on other apps' windows, more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.

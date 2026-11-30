@@ -391,6 +391,30 @@ export class Pet3D {
     this.renderer.render(this.scene, this.camera);
   }
 
+  /**
+   * Where the head is on the canvas, in CSS px. Uses a `head` anchor if the rig exposes one,
+   * else a point at 80% of the rig height on the body axis; both pass through the current
+   * flip/transform so the bubble tail follows hops and flips.
+   */
+  headAnchor(): { x: number; y: number } {
+    const rig = this.rig;
+    if (!rig) return { x: this.width / 2, y: this.height * 0.2 };
+    const head = (rig as PetRig & { head?: THREE.Object3D }).head;
+    const v = new THREE.Vector3();
+    if (head) {
+      head.updateWorldMatrix(true, false);
+      v.setFromMatrixPosition(head.matrixWorld);
+    } else {
+      rig.root.updateWorldMatrix(true, false);
+      v.set(0, rig.height * 0.8, 0).applyMatrix4(rig.root.matrixWorld);
+    }
+    v.project(this.camera);
+    const x = ((v.x + 1) / 2) * this.width;
+    const y = ((1 - v.y) / 2) * this.height;
+    const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : (lo + hi) / 2);
+    return { x: clamp(x, 0, this.width), y: clamp(y, 0, this.height) };
+  }
+
   /** Pixel-ish hit test: reads the alpha of the rendered pixel (CSS px coords within the canvas). */
   hitPixel(x: number, y: number): boolean {
     const gl = this.renderer.getContext();

@@ -34,7 +34,7 @@ export const SOUNDS = ['call', 'chirp', 'purr', 'squeak', 'boop', 'yawn', 'sigh'
 export type Sound = (typeof SOUNDS)[number];
 
 /** Line-cache triggers. Superset of BrainEvent minus the live-only 'message' and 'voice'. */
-export const TRIGGERS = ['tap', 'doubleTap', 'squish', 'pet', 'bonk', 'throw', 'fetch', 'idle', 'morning', 'welcomeBack', 'fallback'] as const;
+export const TRIGGERS = ['tap', 'doubleTap', 'squish', 'pet', 'bonk', 'throw', 'fetch', 'idle', 'morning', 'welcomeBack', 'agentWorking', 'agentQuiet', 'agentLong', 'agentsDone', 'fallback'] as const;
 export type Trigger = (typeof TRIGGERS)[number];
 
 /** Rig anims a behaviour may request. Existing ones plus NEW shared procedural primitives. */

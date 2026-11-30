@@ -40,6 +40,8 @@ export interface RuntimeConfig {
   quips: string[];
   /** effective reduced-motion flag resolved by main (settings + OS); the renderer ORs it with prefers-reduced-motion */
   reducedMotion?: boolean;
+  /** OS appearance (nativeTheme.shouldUseDarkColors) so the chat bubble follows the system theme */
+  darkTheme?: boolean;
 }
 
 export interface PetSnapshot {

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, screen, type Display } from 'electron';
+import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
 
@@ -59,6 +59,15 @@ export class OverlayManager {
     screen.on('display-added', schedule);
     screen.on('display-removed', schedule);
     screen.on('display-metrics-changed', schedule);
+    // the bubble follows the OS appearance: push a fresh config when it flips
+    nativeTheme.on('updated', () => {
+      if (!this.destroyed) this.broadcastConfig(this.deps.getConfig());
+    });
+  }
+
+  /** The controller's config plus main-only runtime flags (system theme). */
+  private config(base = this.deps.getConfig()): RuntimeConfig {
+    return { ...base, darkTheme: nativeTheme.shouldUseDarkColors };
   }
 
   displays(): DisplayInfo[] {
@@ -87,7 +96,7 @@ export class OverlayManager {
           o.win.setBounds(b);
         }
         o.display = d;
-        if (o.ready) o.win.webContents.send('overlay:init', this.initFor(d), this.deps.getConfig(), this.deps.getSnapshot());
+        if (o.ready) o.win.webContents.send('overlay:init', this.initFor(d), this.config(), this.deps.getSnapshot());
       }
     }
   }
@@ -166,7 +175,7 @@ export class OverlayManager {
 
     win.webContents.on('did-finish-load', () => {
       overlay.ready = true;
-      win.webContents.send('overlay:init', this.initFor(overlay.display), this.deps.getConfig(), this.deps.getSnapshot());
+      win.webContents.send('overlay:init', this.initFor(overlay.display), this.config(), this.deps.getSnapshot());
       win.showInactive();
     });
     win.webContents.on('render-process-gone', (_e, details) => {
@@ -189,7 +198,8 @@ export class OverlayManager {
     for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:pet', pet);
   }
 
-  broadcastConfig(config: RuntimeConfig): void {
+  broadcastConfig(base: RuntimeConfig): void {
+    const config = this.config(base);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
       o.win.webContents.send('overlay:config', config);

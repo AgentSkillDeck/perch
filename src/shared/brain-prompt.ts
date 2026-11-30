@@ -336,6 +336,10 @@ export const TRIGGER_DESC: Record<BatchTrigger, string> = {
   idle: 'nobody has touched you for a while; you are speaking to no one in particular',
   morning: 'the user just arrived for the day',
   welcomeBack: 'the user came back after being away a while',
+  agentWorking: "your person's AI coding agent ({agent}) is working away in a terminal and you are supervising",
+  agentQuiet: 'the AI coding agent ({agent}) just went quiet, it is probably finished or waiting for your person',
+  agentLong: 'the agent has been working for over half an hour',
+  agentsDone: 'every coding agent has exited, the terminals are quiet',
 };
 
 export const BONK_LEVEL_HINT =
