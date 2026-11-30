@@ -1,6 +1,6 @@
 appId: dev.jkl404.perch
 productName: Perch
-copyright: Copyright © 2026 JKL404
+copyright: Copyright © 2026 agentskilldeck contributors
 directories:
   buildResources: build
   output: dist

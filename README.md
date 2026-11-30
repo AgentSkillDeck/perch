@@ -195,3 +195,7 @@ Honest list. Everything below compiles and is covered by unit tests where the lo
 - **Mic UI:** the voice-first compose field was driven by screenshots; real capture and the OS permission prompt were not exercised in this session.
 - **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
 - Not in v1: perching on other apps' windows, more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.
+
+## License
+
+Apache-2.0. Sound credits in resources/sounds/CREDITS.md.
