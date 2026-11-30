@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Perch app icon. Original artwork. A toy-like pet perched on a ledge at dusk. -->
+  <defs>
+    <linearGradient id="tilei" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#4B3A8F"/>
+      <stop offset="0.55" stop-color="#2A1F61"/>
+      <stop offset="1" stop-color="#150F37"/>
+    </linearGradient>
+    <radialGradient id="glowi" cx="0.45" cy="0.47" r="0.5">
+      <stop offset="0" stop-color="#FFB224" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#FF7A45" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FF7A45" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="furi" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFE2BF"/>
+      <stop offset="0.3" stop-color="#FFAE68"/>
+      <stop offset="0.72" stop-color="#FF9446"/>
+      <stop offset="1" stop-color="#E2672B"/>
+    </radialGradient>
+    <linearGradient id="bouncei" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#FFF1DE" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF1DE" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="eari" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF9DB0"/>
+      <stop offset="1" stop-color="#FF7F95"/>
+    </linearGradient>
+    <linearGradient id="tailgi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F98A44"/>
+      <stop offset="1" stop-color="#D95E26"/>
+    </linearGradient>
+    <linearGradient id="topi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8EE"/>
+      <stop offset="1" stop-color="#F7DDBA"/>
+    </linearGradient>
+    <linearGradient id="fronti" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8B47E"/>
+      <stop offset="1" stop-color="#C47D46"/>
+    </linearGradient>
+    <clipPath id="tileClipi"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <clipPath id="bodyClipi"><path d="M16 44.6 C15.7 35.6 18 29 22 25.2 L20.6 12.4 Q20.5 10.2 22.3 11.4 L29.2 16.8 Q32 16.1 34.8 16.8 L41.7 11.4 Q43.5 10.2 43.4 12.4 L42 25.2 C46 29 48.3 35.6 48 44.6 C47.9 46.6 46.6 47.4 44.2 47.4 L19.8 47.4 C17.4 47.4 16.1 46.6 16 44.6 Z"/></clipPath>
+    <radialGradient id="sparkGlowi"><stop offset="0" stop-color="#FFB224" stop-opacity="0.35"/><stop offset="1" stop-color="#FFB224" stop-opacity="0"/></radialGradient>
+    <filter id="blur18i" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="blur10i" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="softi" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.9"/></filter>
+    <filter id="soft2i" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.35"/></filter>
+  </defs>
+
+  <!-- drop shadow under the tile -->
+  <rect x="112" y="124" width="800" height="800" rx="180" fill="#000" opacity="0.32" filter="url(#blur18i)"/>
+
+  <!-- tile -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tilei)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glowi)"/>
+
+  <!-- sparks (the AgentSkillDeck spark, twice) -->
+  <path d="M780 232 L789 263 L820 272 L789 281 L780 312 L771 281 L740 272 L771 263 Z" fill="#FFD27A"/>
+  <circle cx="780" cy="272" r="64" fill="url(#sparkGlowi)"/>
+  <path d="M706 186 L710.5 200.5 L725 205 L710.5 209.5 L706 224 L701.5 209.5 L687 205 L701.5 200.5 Z" fill="#FFE3A8" opacity="0.85"/>
+
+  <g clip-path="url(#tileClipi)">
+    <!-- ledge: shadow, front face, top face -->
+    <rect x="40" y="700" width="660" height="70" rx="30" fill="#05030F" opacity="0.55" filter="url(#blur18i)"/>
+    <rect x="40" y="650" width="634" height="86" rx="28" fill="url(#fronti)"/>
+    <rect x="40" y="640" width="634" height="48" rx="24" fill="url(#topi)"/>
+    <rect x="40" y="684" width="634" height="4" fill="#FFFFFF" opacity="0.35"/>
+  </g>
+
+  <!-- contact shadow -->
+  <ellipse cx="468" cy="676" rx="178" ry="14" fill="#6B3A1C" opacity="0.55" filter="url(#blur10i)"/>
+
+  <g transform="translate(116 156) scale(11)">
+    <!-- tail, behind the body -->
+    <path d="M46.4 40 C52.6 39.6 55 43.5 55 48.5 C55 53 56.4 55.6 59.4 55.2" fill="none" stroke="url(#tailgi)" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- body -->
+    <path d="M16 44.6 C15.7 35.6 18 29 22 25.2 L20.6 12.4 Q20.5 10.2 22.3 11.4 L29.2 16.8 Q32 16.1 34.8 16.8 L41.7 11.4 Q43.5 10.2 43.4 12.4 L42 25.2 C46 29 48.3 35.6 48 44.6 C47.9 46.6 46.6 47.4 44.2 47.4 L19.8 47.4 C17.4 47.4 16.1 46.6 16 44.6 Z" fill="url(#furi)"/>
+    <path d="M16 44.6 C15.7 35.6 18 29 22 25.2 L20.6 12.4 Q20.5 10.2 22.3 11.4 L29.2 16.8 Q32 16.1 34.8 16.8 L41.7 11.4 Q43.5 10.2 43.4 12.4 L42 25.2 C46 29 48.3 35.6 48 44.6 C47.9 46.6 46.6 47.4 44.2 47.4 L19.8 47.4 C17.4 47.4 16.1 46.6 16 44.6 Z" fill="url(#bouncei)"/>
+    <g clip-path="url(#bodyClipi)">
+      <!-- inner ears -->
+      <path d="M22.3 14.6 L27.6 18.1 L23.2 22.8 Z" fill="url(#eari)" stroke="url(#eari)" stroke-width="0.8" stroke-linejoin="round"/>
+      <path d="M41.7 14.6 L36.4 18.1 L40.8 22.8 Z" fill="url(#eari)" stroke="url(#eari)" stroke-width="0.8" stroke-linejoin="round"/>
+      <!-- belly -->
+      <ellipse cx="32" cy="44" rx="9.5" ry="6.5" fill="#FFE6C8" opacity="0.75" filter="url(#softi)"/>
+      <!-- rim shade on the right flank -->
+      <path d="M44 26 C49 32 50 40 49 47 L45 47 C46 39 45 32 42 27 Z" fill="#C4511C" opacity="0.28" filter="url(#softi)"/>
+      <!-- specular highlight -->
+      <ellipse cx="25" cy="24.5" rx="4.4" ry="2.4" transform="rotate(-28 25 24.5)" fill="#FFFFFF" opacity="0.55" filter="url(#softi)"/>
+    </g>
+    <!-- face -->
+    <ellipse cx="21.8" cy="37.2" rx="2.6" ry="1.5" fill="#FF8296" opacity="0.6" filter="url(#soft2i)"/>
+    <ellipse cx="42.2" cy="37.2" rx="2.6" ry="1.5" fill="#FF8296" opacity="0.6" filter="url(#soft2i)"/>
+    <path d="M24 33 a2 3 0 1 0 4 0 a2 3 0 1 0 -4 0 Z M36 33 a2 3 0 1 0 4 0 a2 3 0 1 0 -4 0 Z" fill="#24140C"/>
+    <circle cx="26.7" cy="31.6" r="0.85" fill="#FFFFFF"/>
+    <circle cx="38.7" cy="31.6" r="0.85" fill="#FFFFFF"/>
+    <circle cx="25.4" cy="34.6" r="0.35" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="37.4" cy="34.6" r="0.35" fill="#FFFFFF" opacity="0.7"/>
+    <path d="M30.4 36.4 q0.8 1.1 1.6 0 q0.8 1.1 1.6 0" fill="none" stroke="#24140C" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- tile edge -->
+  <rect x="101.5" y="101.5" width="821" height="821" rx="184.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="3"/>
+</svg>
