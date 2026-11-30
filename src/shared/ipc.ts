@@ -5,6 +5,7 @@ import type { PetManifest } from './pet-format.js';
 import type { Settings } from './settings.js';
 import type { PetMode, Rect } from './state-machine.js';
 import type { ProviderStatus } from './brain-types.js';
+import type { PowerProfile } from './power.js';
 
 export type { Rect };
 
@@ -46,6 +47,12 @@ export interface RuntimeConfig {
   reducedMotion?: boolean;
   /** OS appearance (nativeTheme.shouldUseDarkColors) so the chat bubble follows the system theme */
   darkTheme?: boolean;
+  /**
+   * Power profile resolved by main (perf fix 7): 'battery' caps the overlay at 20 fps and renders as Low quality,
+   * 'low' (Low Power Mode, serious thermal) at 12 fps and Low quality. Undefined = 'normal'. See
+   * src/shared/power.ts (POWER_LIMITS, capFps, effectiveQuality) and docs/integration/perf-main.md.
+   */
+  powerProfile?: PowerProfile;
 }
 
 export interface PetSnapshot {

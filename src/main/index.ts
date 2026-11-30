@@ -24,6 +24,8 @@ import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { installWebContentsGuards } from './web-security.js';
 import { pickWatchLine } from '../shared/watch/lines.js';
+import { PowerWatcher } from './power.js';
+import { POWER_LIMITS } from '../shared/power.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -471,6 +473,29 @@ function main(): void {
       });
       if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
 
+      // Power awareness (perf fix 7): battery / thermal / speed limit from powerMonitor, macOS Low Power Mode from
+      // the shared `keepwatch status` (no extra spawn while the privacy poll keeps it fresh; a 60 s refresh otherwise).
+      const applyPower = (p: keyof typeof POWER_LIMITS) => {
+        const m = POWER_LIMITS[p].pollMultiplier;
+        poller.setIntervalMultiplier(m);
+        watch.setIntervalMultiplier(m);
+        controller?.setPowerProfile(p);
+      };
+      const power = new PowerWatcher(powerMonitor, (p, why) => {
+        console.log(`[perch power] ${p} (battery ${why.onBattery}, low power ${why.lowPowerMode}, thermal ${why.thermal}, speed limit ${why.speedLimit ?? '-'})`);
+        applyPower(p);
+      });
+      applyPower(power.profile);
+      watch.onKeepwatchStatus((st) => {
+        if (st) power.setLowPowerMode(st.lowPowerMode);
+      });
+      if (process.platform === 'darwin') {
+        const lpm = setInterval(() => void watch.refreshKeepwatchStatus(60_000), 60_000);
+        lpm.unref();
+        void watch.refreshKeepwatchStatus(60_000);
+        app.on('before-quit', () => clearInterval(lpm));
+      }
+      powerMonitor.on('resume', () => power.refresh());
 
       if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s' + (theBrain ? ' (fake brain)' : ''));
       markStarted();
