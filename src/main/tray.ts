@@ -1,17 +1,16 @@
-import { app, dialog, Menu, nativeImage, nativeTheme, shell, Tray, type MenuItemConstructorOptions } from 'electron';
+import { app, dialog, Menu, nativeImage, nativeTheme, Tray, type MenuItemConstructorOptions, type NativeImage } from 'electron';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, VOLUME_STEPS, type Settings } from '../shared/settings.js';
-import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
+import { RELIEF_TRICKS, TRICKS, pickTrick } from '../shared/tricks/index.js';
 import { foodsFor } from '../shared/food.js';
-import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS } from '../shared/watch/settings.js';
-import { BTW_FREQUENCIES, BTW_KINDS } from '../shared/watch/types.js';
-import { isAllowedExternalUrl, KEEPWATCH_URL, privacySettingsUrl } from '../shared/watch/settings-urls.js';
 import type { WatchSnapshot } from './watch/index.js';
 import { PET_COLORS } from '../shared/pet-colors.js';
+import { defaultPetName } from '../shared/species/index.js';
 import type { ProviderStatus } from '../shared/brain-types.js';
 import type { PackManager } from './packs.js';
 import type { SettingsStore } from './settings-store.js';
 import type { PetController } from './pet-controller.js';
+import type { Settings } from '../shared/settings.js';
 import { isLaunchAtLoginEnabled, launchAtLoginSupported, setLaunchAtLogin } from './login-item.js';
 
 export interface TrayDeps {
@@ -38,16 +37,20 @@ export interface TrayDeps {
   onClick?(bounds: Electron.Rectangle): void;
   /** Windows / Linux double-click: open the Den */
   onDoubleClick?(): void;
+  /** "Check for updates…" near Quit; the item shows only when this is set (the auto-update feature sets it) */
+  checkForUpdates?(): void;
 }
 
 
-const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
-const VOICE_LABELS: Record<string, string> = { off: 'Off', gibberish: 'Gibberish (blips)', speak: 'Read aloud' };
-
 /**
- * The menu-bar / tray icon. Every action lives in the context menu (Linux has
- * no reliable tray click events) and the menu is rebuilt with setContextMenu
- * after every change (required on Linux, harmless elsewhere).
+ * The menu-bar / tray icon. Left-click opens the popover on macOS and Windows; right-click (and every click on
+ * Linux, where AppIndicator has no click events) opens this short native menu. Everything else lives in the Den.
+ *
+ *   Open Den (⌘,)
+ *   Talk · Feed ▸ · Trick ▸
+ *   Pet ▸ · Sounds ✓ · Quiet ▸
+ *   Agents ▸ (only while one runs)
+ *   Pause · [Launch at login, packaged only] · [Check for updates…] · Quit
  */
 export class PerchTray {
   private tray: Tray;
@@ -88,28 +91,79 @@ export class PerchTray {
     return nativeImage.createFromPath(path.join(dir, dark ? 'tray-linux.png' : 'tray-linux-dark.png'));
   }
 
+  /** A menu icon from resources/icons/menu (scripts/gen-menu-icons.ts); undefined if it is missing. */
+  private menuIcon(name: string): NativeImage | undefined {
+    const dir = path.join(this.deps.iconsDir, 'menu');
+    const file =
+      process.platform === 'darwin'
+        ? path.join(dir, `${name}Template.png`)
+        : path.join(dir, `${name}-${nativeTheme.shouldUseDarkColors ? 'light' : 'dark'}.png`);
+    if (!existsSync(file)) return undefined;
+    const img = nativeImage.createFromPath(file); // the @2x file next to it is picked up automatically
+    if (img.isEmpty()) return undefined;
+    if (process.platform === 'darwin') img.setTemplateImage(true);
+    return img;
+  }
+
+  /** The round portrait thumbnail of a species, 16 px (32 px @2x). */
+  private portraitIcon(species: string): NativeImage | undefined {
+    const file = path.join(this.deps.iconsDir, 'menu', `portrait-${species}.png`);
+    if (!existsSync(file)) return undefined;
+    const img = nativeImage.createFromPath(file);
+    return img.isEmpty() ? undefined : img;
+  }
+
   rebuild(): void {
     if (this.tray.isDestroyed()) return; // a late poller/rescan callback after before-quit (review L4)
     const s = this.deps.store.get();
     const set = (partial: Partial<Settings>) => this.deps.store.update(partial);
-    // every submenu ends with a deep link into the matching Settings pane
-    const withLink = (items: MenuItemConstructorOptions[], pane: string): MenuItemConstructorOptions[] => [
-      ...items,
-      { type: 'separator' },
-      { label: 'Settings…', click: () => this.deps.openSettings(pane) },
-    ];
-    const pack = this.deps.pet.currentPack;
-    const species = this.deps.pet.species();
-    const petName = this.deps.pet.petName();
+    const icon = (name: string) => this.menuIcon(name);
+    const pet = this.deps.pet;
+    const pack = pet.currentPack;
+    const species = pet.species();
+    const petName = pet.petName();
+    const inDen = (pane: string): MenuItemConstructorOptions[] => [{ type: 'separator' }, { label: 'Open in Den…', click: () => this.deps.openSettings(pane) }];
 
-    const petItems: MenuItemConstructorOptions[] = this.deps.packs.list().map((p) => ({
-      label: p.manifest.name + (p.builtIn ? '' : '  (imported)') + (p.manifest.type === 'sprite' ? '  · 2D' : ''),
-      type: 'radio',
-      checked: p.manifest.id === pack.manifest.id,
-      click: () => set({ petId: p.manifest.id }),
-    }));
+    // Feed ▸: the species' foods, favourite first
+    const feedItems: MenuItemConstructorOptions[] = [
+      ...foodsFor(species).map((f) => ({
+        label: `${f.emoji}  ${f.name}${f.kind === 'fav' ? '  (favourite)' : f.kind === 'dislike' ? '  (not a fan)' : ''}`,
+        click: () => pet.feed(f.id),
+      })),
+      { type: 'separator' },
+      { label: 'Treat anywhere with Ctrl+Alt+T', enabled: false },
+    ];
+
+    // Trick ▸: random, every tap trick, then the stress-relief ones
+    const trickItems: MenuItemConstructorOptions[] = [
+      {
+        label: 'Random trick',
+        click: () => {
+          const t = pickTrick('random', s.disabledTricks);
+          if (t) pet.startTrick(t.id);
+        },
+      },
+      { type: 'separator' },
+      ...TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => pet.startTrick(t.id) })),
+      { type: 'separator' },
+      ...RELIEF_TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => pet.startTrick(t.id) })),
+      { label: 'Bring pet here', click: () => pet.bringHere() },
+      ...inDen('tricks'),
+    ];
+
+    // Pet ▸: round portraits, radio, then the colour presets
+    const petItems: MenuItemConstructorOptions[] = this.deps.packs.list().map((p) => {
+      const sp = p.manifest.type === 'procedural' ? (p.manifest.model ?? p.manifest.id) : p.manifest.id;
+      return {
+        label: (s.petNames[p.manifest.id] ?? (p.builtIn ? defaultPetName(sp) : p.manifest.name)) + (p.builtIn ? '' : '  (imported)') + (p.manifest.type === 'sprite' ? '  · 2D' : ''),
+        type: 'radio',
+        checked: p.manifest.id === pack.manifest.id,
+        icon: this.portraitIcon(sp),
+        click: () => set({ petId: p.manifest.id }),
+      };
+    });
     const colours = PET_COLORS[species];
-    if (pack.manifest.type === 'procedural' && colours) {
+    if (pack.manifest.type === 'procedural' && colours && colours.length > 1) {
       petItems.push({ type: 'separator' });
       petItems.push({
         label: 'Colour',
@@ -121,112 +175,9 @@ export class PerchTray {
         })),
       });
     }
+    petItems.push(...inDen('pet'));
 
-    const tapItems: MenuItemConstructorOptions[] = [
-      { label: 'Random trick', type: 'radio', checked: s.tapDoes === 'random', click: () => set({ tapDoes: 'random' }) },
-      { type: 'separator' },
-      ...TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, type: 'radio', checked: s.tapDoes === t.id, click: () => set({ tapDoes: t.id }) })),
-    ];
-
-    const trickItems: MenuItemConstructorOptions[] = TRICKS.map((t) => ({
-      label: t.name,
-      type: 'checkbox',
-      checked: !s.disabledTricks.includes(t.id),
-      click: (item) => {
-        const off = new Set(s.disabledTricks);
-        if (item.checked) off.delete(t.id);
-        else off.add(t.id);
-        set({ disabledTricks: [...off] });
-      },
-    }));
-
-    const reliefItems: MenuItemConstructorOptions[] = [
-      ...RELIEF_TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => this.deps.pet.startTrick(t.id) })),
-      { type: 'separator' },
-      { label: `Stretch reminders (every ${s.stretchIntervalMinutes} min)`, type: 'checkbox', checked: s.stretchReminders, click: (i) => set({ stretchReminders: i.checked }) },
-    ];
-    // Sounds ▸ On / Volume. The nearest step is ticked when the slider sits between two.
-    const nearest = VOLUME_STEPS.reduce((a, b) => (Math.abs(b - s.soundVolume) < Math.abs(a - s.soundVolume) ? b : a));
-    const soundItems: MenuItemConstructorOptions[] = [
-      { label: 'Sounds on', type: 'checkbox', checked: s.sounds, click: (i) => set({ sounds: i.checked }) },
-      {
-        label: 'Volume',
-        submenu: VOLUME_STEPS.map<MenuItemConstructorOptions>((v) => ({
-          label: `${Math.round(v * 100)}%`,
-          type: 'radio',
-          checked: v === nearest,
-          click: () => set({ soundVolume: v }),
-        })),
-      },
-    ];
-
-    const statuses = this.deps.brainStatuses();
-    const statusOf = (id: string) => statuses.find((x) => x.id === id);
-    const brainItems: MenuItemConstructorOptions[] = [
-      {
-        label: 'Smart replies (uses your AI CLI login)',
-        type: 'checkbox',
-        checked: s.smartReplies,
-        click: (i) => void this.deps.enableSmartReplies(i.checked),
-      },
-      { type: 'separator' },
-      ...BRAIN_PROVIDERS.map<MenuItemConstructorOptions>((id) => {
-        const st = id === 'auto' ? undefined : statusOf(id);
-        const missing = id !== 'auto' && id !== 'local' && !st?.available;
-        return {
-          label: PROVIDER_LABELS[id] + (missing ? `  (${st?.detail || 'not found'})` : ''),
-          type: 'radio',
-          checked: s.brainProvider === id,
-          enabled: !missing,
-          click: () => set({ brainProvider: id }),
-        };
-      }),
-      { type: 'separator' },
-      { label: 'Rescan brains', click: () => void this.deps.rescanBrains() },
-      { label: this.brainStatusLabel(s, statuses), enabled: false },
-      ...(s.smartReplies ? [{ label: this.laneLabel(), enabled: false }] : []),
-    ];
-
-    const voiceItems: MenuItemConstructorOptions[] = [
-      ...VOICE_MODES.map<MenuItemConstructorOptions>((m) => ({ label: VOICE_LABELS[m], type: 'radio', checked: s.voiceMode === m, click: () => set({ voiceMode: m }) })),
-      { type: 'separator' },
-      { label: 'Voice commands (mic, push to talk)', type: 'checkbox', checked: s.micEnabled, click: (i) => void this.deps.enableMic(i.checked) },
-      { label: `Listen…  (${s.micShortcut.replace('Control', 'Ctrl')})`, enabled: s.micEnabled, click: () => this.deps.listen() },
-    ];
-
-    const sizeItems: MenuItemConstructorOptions[] = SIZES.map((v) => ({ label: `${SIZE_LABELS[v]}  ${v}x`, type: 'radio', checked: s.size === v, click: () => set({ size: v }) }));
-    const speedItems: MenuItemConstructorOptions[] = SPEEDS.map((v) => ({ label: SPEED_LABELS[v], type: 'radio', checked: s.speed === v, click: () => set({ speed: v }) }));
-    const qualityItems: MenuItemConstructorOptions[] = QUALITIES.map((q) => ({
-      label: q === 'high' ? 'High (antialias, shadow, 30 fps)' : 'Low (no antialias or shadow, 24 fps)',
-      type: 'radio',
-      checked: s.quality === q,
-      click: () => set({ quality: q }),
-    }));
-
-    const behaviourItems: MenuItemConstructorOptions[] = [
-      { label: 'Walk around', type: 'checkbox', checked: s.walkAround, click: (i) => set({ walkAround: i.checked }) },
-      { label: 'Sleep when idle', type: 'checkbox', checked: s.sleepWhenIdle, click: (i) => set({ sleepWhenIdle: i.checked }) },
-      { label: 'Chase cursor sometimes', type: 'checkbox', checked: s.chaseCursor, click: (i) => set({ chaseCursor: i.checked }) },
-      { label: 'Speech bubbles', type: 'checkbox', checked: s.speechBubbles, click: (i) => set({ speechBubbles: i.checked }) },
-      { type: 'separator' },
-      ...(process.platform === 'darwin'
-        ? [{ label: 'Show over full-screen apps', type: 'checkbox' as const, checked: s.showOverFullscreen, click: (i: Electron.MenuItem) => set({ showOverFullscreen: i.checked }) }]
-        : []),
-      { label: 'Take a nap now', click: () => this.deps.pet.nap() },
-      { type: 'separator' },
-      { label: 'Gentle mode (no dizzy or faint)', type: 'checkbox', checked: s.gentleMode, click: (i) => set({ gentleMode: i.checked }) },
-      { label: 'Mischief (knock things off)', type: 'checkbox', checked: s.mischief, click: (i) => set({ mischief: i.checked }) },
-      { label: 'Kid-safe replies', type: 'checkbox', checked: s.kidMode, click: (i) => void this.deps.setKidMode(i.checked) },
-      {
-        label: 'Reduced motion',
-        submenu: [
-          { label: 'Follow system', type: 'radio', checked: s.reducedMotion === 'system', click: () => set({ reducedMotion: 'system' }) },
-          { label: 'On', type: 'radio', checked: s.reducedMotion === 'on', click: () => set({ reducedMotion: 'on' }) },
-          { label: 'Off', type: 'radio', checked: s.reducedMotion === 'off', click: () => set({ reducedMotion: 'off' }) },
-        ],
-      },
-    ];
-
+    // Quiet ▸
     const now = Date.now();
     const quietOn = s.dndUntil !== null && s.dndUntil > now;
     const untilTomorrow = (() => {
@@ -238,144 +189,60 @@ export class PerchTray {
     const quietItems: MenuItemConstructorOptions[] = [
       { label: quietOn ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Not quiet', enabled: false },
       { type: 'separator' },
-      { label: 'Quiet for 30 min', click: () => this.deps.setQuiet(Date.now() + 30 * 60_000) },
-      { label: 'Quiet for 1 hour', click: () => this.deps.setQuiet(Date.now() + 60 * 60_000) },
-      { label: 'Quiet until tomorrow', click: () => this.deps.setQuiet(untilTomorrow) },
+      { label: 'For 30 minutes', click: () => this.deps.setQuiet(Date.now() + 30 * 60_000) },
+      { label: 'For 1 hour', click: () => this.deps.setQuiet(Date.now() + 60 * 60_000) },
+      { label: 'Until tomorrow', click: () => this.deps.setQuiet(untilTomorrow) },
       { label: 'Off', enabled: quietOn, click: () => this.deps.setQuiet(null) },
       { type: 'separator' },
-      { label: 'Toggle with Ctrl+Alt+Q', enabled: false },
       {
         label: `Quiet hours ${s.quietHours.enabled ? `(${s.quietHours.start}–${s.quietHours.end})` : '(off)'}`,
         type: 'checkbox',
         checked: s.quietHours.enabled,
         click: (i) => set({ quietHours: { ...s.quietHours, enabled: i.checked } }),
       },
+      { label: 'Toggle anywhere with Ctrl+Alt+Q', enabled: false },
+      ...inDen('behaviour'),
     ];
 
-    // Feed ▸: the species' foods (favourite first); Ctrl+Alt+T drops the favourite.
-    const foodItems: MenuItemConstructorOptions[] = [
-      ...foodsFor(species).map((f) => ({
-        label: `${f.emoji}  ${f.name}${f.kind === 'fav' ? '  (favourite)' : f.kind === 'dislike' ? '  (not a fan)' : ''}`,
-        click: () => this.deps.pet.feed(f.id),
-      })),
-      { type: 'separator' as const },
-      { label: 'Treat with Ctrl+Alt+T', enabled: false },
-    ];
-
-    // Agents ▸: react to coding agents (read-only process poll), live list, celebrate / notify toggles.
-    const agentLines = this.deps.pet.agentSummary();
+    // Agents ▸: only while a coding agent runs
+    const agentLines = s.agentsEnabled ? pet.agentSummary() : [];
     const agentItems: MenuItemConstructorOptions[] = [
-      { label: 'React to coding agents', type: 'checkbox', checked: s.agentsEnabled, click: (i) => set({ agentsEnabled: i.checked }) },
+      ...agentLines.slice(0, 8).map((l) => ({ label: l, enabled: false })),
+      ...(agentLines.length > 8 ? [{ label: `and ${agentLines.length - 8} more`, enabled: false }] : []),
       { type: 'separator' },
-      ...(agentLines.length ? agentLines.map((l) => ({ label: l, enabled: false })) : [{ label: s.agentsEnabled ? 'No agents running' : 'Off', enabled: false }]),
-      { type: 'separator' },
-      { label: 'Celebrate when done', type: 'checkbox', checked: s.agentsCelebrate, enabled: s.agentsEnabled, click: (i) => set({ agentsCelebrate: i.checked }) },
-      { label: 'Notify when waiting on me', type: 'checkbox', checked: s.agentsNotify, enabled: s.agentsEnabled, click: (i) => set({ agentsNotify: i.checked }) },
-      { label: 'Reads process names and arguments only (see README)', enabled: false },
+      { label: 'Celebrate when done', type: 'checkbox', checked: s.agentsCelebrate, click: (i) => set({ agentsCelebrate: i.checked }) },
+      { label: 'Notify when waiting on me', type: 'checkbox', checked: s.agentsNotify, click: (i) => set({ agentsNotify: i.checked }) },
+      ...inDen('agents'),
     ];
 
-    // Watch ▸: privacy alerts, shy mode, recording light, btw infos (design/watch/WIRING.md).
-    const w = s.watch;
-    const setWatch = (patch: Partial<typeof w>) => set({ watch: { ...w, ...patch } });
-    const ws = this.deps.watch?.status();
-    const avail = ws?.availability;
-    const platform = process.platform === 'win32' ? 'win32' : process.platform === 'linux' ? 'linux' : 'darwin';
-    const openUrl = (url: string) => {
-      if (isAllowedExternalUrl(url)) void shell.openExternal(url);
-    };
-    const watchItems: MenuItemConstructorOptions[] = [
-      { label: 'Mic & camera alerts', type: 'checkbox', checked: w.privacy, click: (i) => setWatch({ privacy: i.checked }) },
-      { label: 'Shy in meetings (hide while on camera)', type: 'checkbox', checked: w.shyInMeetings, enabled: w.privacy, click: (i) => setWatch({ shyInMeetings: i.checked }) },
-      { label: 'Recording light', type: 'checkbox', checked: w.recordingLight, enabled: w.privacy, click: (i) => setWatch({ recordingLight: i.checked }) },
-      { label: 'Also notify the system', type: 'checkbox', checked: w.systemNotifications, enabled: w.privacy, click: (i) => setWatch({ systemNotifications: i.checked }) },
-      { type: 'separator' },
-      { label: 'btw infos', enabled: false },
-      ...BTW_FREQUENCIES.map((f) => ({ label: BTW_FREQUENCY_LABELS[f], type: 'radio' as const, checked: w.btwFrequency === f, click: () => setWatch({ btwFrequency: f }) })),
-      { type: 'separator' },
-      ...BTW_KINDS.map((k) => {
-        const usingStretch = k === 'longSession' && s.stretchReminders;
-        const macOnly = k === 'security' && platform !== 'darwin';
-        return {
-          label: `${BTW_KIND_LABELS[k]}${usingStretch ? ' (using Stretch reminders)' : ''}`,
-          type: 'checkbox' as const,
-          checked: w.btw[k],
-          enabled: w.btwFrequency !== 'off' && !usingStretch && !macOnly,
-          click: (i: Electron.MenuItem) => setWatch({ btw: { ...w.btw, [k]: i.checked } }),
-        };
-      }),
-      { type: 'separator' },
-      {
-        label: !w.privacy ? 'Privacy: off' : !avail ? 'Privacy: starting…' : avail.kind === 'ok' ? 'Privacy: watching (local only)' : `Privacy: unavailable — ${avail.reason}`,
-        enabled: false,
-      },
-      ...(platform === 'darwin' && avail && avail.kind !== 'ok'
-        ? [{ label: 'Install Keepwatch…', click: () => (openUrl(KEEPWATCH_URL), this.deps.watch?.rescan()) }]
-        : []),
-      { label: 'Open mic privacy settings', click: () => openUrl(privacySettingsUrl(platform, 'microphone')) },
-      { label: 'Open camera privacy settings', click: () => openUrl(privacySettingsUrl(platform, 'camera')) },
-    ];
-
+    const showLogin = app.isPackaged && launchAtLoginSupported();
     const template: MenuItemConstructorOptions[] = [
-      { label: 'Perch', enabled: false },
+      // the accelerator is shown only; ⌘, is not registered globally
+      { label: 'Open Den', icon: icon('den'), accelerator: 'CmdOrCtrl+,', registerAccelerator: false, click: () => this.deps.openSettings() },
       { type: 'separator' },
-      { label: 'Pet', submenu: withLink(petItems, 'pet') },
-      { label: 'Tap does', submenu: withLink(tapItems, 'tricks') },
-      { label: 'Tricks', submenu: withLink(trickItems, 'tricks') },
-      { label: 'Stress relief', submenu: withLink(reliefItems, 'relief') },
-      { label: 'Sounds', submenu: withLink(soundItems, 'sounds') },
-      { label: 'Size', submenu: withLink(sizeItems, 'behaviour') },
-      { label: 'Speed', submenu: withLink(speedItems, 'behaviour') },
-      { label: 'Quality', submenu: withLink(qualityItems, 'behaviour') },
-      { label: 'Behaviour', submenu: withLink(behaviourItems, 'behaviour') },
-      { label: quietOn ? 'Quiet  ●' : 'Quiet', submenu: withLink(quietItems, 'behaviour') },
-      { label: 'Feed', submenu: withLink(foodItems, 'feeding') },
-      { label: agentLines.length ? `Agents  (${agentLines.length})` : 'Agents', submenu: withLink(agentItems, 'agents') },
-      { label: 'Watch', submenu: withLink(watchItems, 'privacy') },
-      { label: 'Brain', submenu: withLink(brainItems, 'brain') },
-      { label: 'Voice', submenu: withLink(voiceItems, 'chat') },
+      { label: `Talk to ${petName}…`, icon: icon('talk'), click: () => pet.handleGesture({ type: 'chatOpen', x: 0, y: 0 }) },
+      { label: 'Feed', icon: icon('feed'), submenu: feedItems },
+      { label: 'Trick', icon: icon('trick'), submenu: trickItems },
       { type: 'separator' },
-      { label: `Talk to ${petName}…`, click: () => this.deps.pet.handleGesture({ type: 'chatOpen', x: 0, y: 0 }) },
-      { label: s.paused ? 'Resume' : 'Pause', click: () => set({ paused: !s.paused }) },
-      { label: 'Bring pet here', click: () => this.deps.pet.bringHere() },
-      { label: 'Add another pet', enabled: false, sublabel: 'later' },
+      { label: 'Pet', icon: icon('pet'), submenu: petItems },
+      { label: 'Sounds', icon: icon('sounds'), type: 'checkbox', checked: s.sounds, click: (i) => set({ sounds: i.checked }) },
+      { label: quietOn ? 'Quiet  ●' : 'Quiet', icon: icon('quiet'), submenu: quietItems },
+      ...(agentLines.length
+        ? [{ type: 'separator' as const }, { label: `Agents  (${agentLines.length})`, icon: icon('agents'), submenu: agentItems }]
+        : []),
       { type: 'separator' },
-      { label: 'Import pet…', click: () => void this.deps.importPet() },
-      { label: 'Open pets folder', click: () => void this.openPetsFolder() },
-      { label: 'Settings…', click: () => this.deps.openSettings() },
-      {
-        label: 'Launch at login',
-        type: 'checkbox',
-        checked: s.launchAtLogin,
-        enabled: launchAtLoginSupported() && (app.isPackaged || process.platform === 'linux'),
-        click: (i) => void this.toggleLaunchAtLogin(i.checked),
-      },
-      { label: 'About Perch', click: () => this.about() },
-      { type: 'separator' },
-      { label: 'Quit Perch', click: () => app.quit() },
+      { label: s.paused ? 'Resume' : 'Pause', icon: icon(s.paused ? 'resume' : 'pause'), click: () => set({ paused: !s.paused }) },
+      ...(showLogin
+        ? [{ label: 'Launch at login', icon: icon('login'), type: 'checkbox' as const, checked: s.launchAtLogin, click: (i: Electron.MenuItem) => void this.toggleLaunchAtLogin(i.checked) }]
+        : []),
+      ...(this.deps.checkForUpdates ? [{ label: 'Check for updates…', icon: icon('update'), click: () => this.deps.checkForUpdates?.() }] : []),
+      { label: 'Quit Perch', icon: icon('quit'), accelerator: 'CmdOrCtrl+Q', registerAccelerator: false, click: () => app.quit() },
     ];
+    // checkbox and radio items show their tick instead of an icon on macOS; keep the icon off them there
+    if (process.platform === 'darwin') for (const t of template) if (t.type === 'checkbox') delete t.icon;
 
     this.menu = Menu.buildFromTemplate(template);
     if (!this.popoverClicks) this.tray.setContextMenu(this.menu);
-  }
-
-  private brainStatusLabel(s: Settings, statuses: ProviderStatus[]): string {
-    if (!s.smartReplies) return 'Smart replies: off';
-    const order = ['claude', 'codex', 'gemini', 'ollama'];
-    const chosen = s.brainProvider === 'auto' ? order.find((id) => statuses.find((x) => x.id === id)?.available) : s.brainProvider;
-    if (!chosen || chosen === 'local') return 'Smart replies: local lines only';
-    const st = statuses.find((x) => x.id === chosen);
-    return st?.available ? `Smart replies: on (${PROVIDER_LABELS[chosen]})` : `Smart replies: unavailable: ${st?.detail ?? 'not found'}`;
-  }
-
-  private laneLabel(): string {
-    const st = this.deps.brainStatusLine();
-    const base = st.state === 'thinking' ? 'Thinking…' : st.state === 'refilling' ? 'Refilling tap lines…' : `Tap-line refills today: ${st.batchesToday}/20`;
-    return st.paused ? `${base} (paused until rescan)` : st.lastError ? `${base} · last error: ${st.lastError.slice(0, 40)}` : base;
-  }
-
-  private async openPetsFolder() {
-    await this.deps.packs.ensureUserDir();
-    await shell.openPath(this.deps.packs.userDir);
   }
 
   private async toggleLaunchAtLogin(enabled: boolean) {
@@ -386,23 +253,6 @@ export class PerchTray {
       dialog.showErrorBox('Launch at login', String((err as Error).message ?? err));
       this.rebuild();
     }
-  }
-
-  private about() {
-    void dialog.showMessageBox({
-      type: 'info',
-      icon: nativeImage.createFromPath(path.join(this.deps.iconsDir, 'icon.png')),
-      title: 'About Perch',
-      message: `Perch ${app.getVersion()}`,
-      detail: [
-        'A small 3D pet that lives on top of your desktop.',
-        '',
-        `Electron ${process.versions.electron} · Chromium ${process.versions.chrome} · Node ${process.versions.node}`,
-        `Settings: ${path.join(app.getPath('userData'), 'settings.json')}`,
-        `Pets: ${this.deps.packs.userDir}`,
-      ].join('\n'),
-      buttons: ['OK'],
-    });
   }
 
   destroy(): void {

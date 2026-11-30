@@ -15,14 +15,15 @@
     "demo": "npm run build && electron . --demo",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
-    "build": "tsx scripts/check-helplines.ts && tsx scripts/copy-portraits.ts && npm run build:main && npm run build:renderer",
+    "build": "tsx scripts/check-helplines.ts && tsx scripts/copy-portraits.ts && tsx scripts/gen-menu-icons.ts && npm run build:main && npm run build:renderer",
     "build:main": "tsc -p tsconfig.build.json",
     "build:renderer": "vite build",
     "dist": "npm run build && electron-builder",
     "dist:dir": "npm run build && electron-builder --dir",
     "gen:pets": "tsx scripts/gen-pets.ts",
     "gen": "npm run gen:species && npm run gen:pets",
-    "gen:species": "tsx scripts/gen-species.ts"
+    "gen:species": "tsx scripts/gen-species.ts",
+    "gen:menu-icons": "tsx scripts/gen-menu-icons.ts"
   },
   "devDependencies": {
     "@huggingface/transformers": "^4.3.2",
