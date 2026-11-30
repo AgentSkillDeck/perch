@@ -23,6 +23,8 @@ Two new files now sit in `design/species/`, so `tests/behaviour/species.test.ts`
 | 37 | `expect(speciesFiles().length).toBe(7)` | Change it to 9, or better, to `SPECIES_IDS.length`. |
 | generated.ts is not stale | The generator now sees 2 more species. | Run `npm run gen:species` once §6b is in. |
 | 39 colour ids | `PET_COLORS.bunny` and `PET_COLORS.hamster` are undefined. | Add the entries in §3.3. |
+| `tests/emoji.test.ts`: "species allowlists only contain…" | `SPECIES_EMOJI[id]` is undefined, so spreading it throws. | Add the §6a entries. The "about 40%" test then passes, at 16/40 for each species. |
+| `tests/safety.test.ts`, `tests/behaviour/gait.test.ts` and `tests/behaviour/lines.test.ts` | none expected | These loop over `SPECIES_IDS`. I replayed the safety test's exact call (no species, Mochi slots, clamped text must equal the input, at most 140 chars) and it passes. The gait test covers `hopAbout` and `scurry` (wander), `zoomies` (zoomies) and `hoard` (patrol, walk), which are the same body and anim pairs that pass for dog and cat. |
 | rig ids (runtime, not this test) | `getRig('bunny')` and `getRig('hamster')` are undefined. | Add the rigs in §1 and §2 to `pets/index.ts` `RIGS`. |
 
 ---
@@ -71,6 +73,8 @@ Two new files now sit in `design/species/`, so `tests/behaviour/species.test.ts`
 | `walk` / `run` | hop gait (§ locomotion); `run` = long, low hops with the ears pinned flat. |
 | `idle` | idle. The `earDown` behaviour drives the ear asymmetry on top of it. |
 
+Rare behaviour (`kind: rare`, every 2 h or more, `awakeLong`): `digEdge`. Something is always under the taskbar. Set pieces: `binky` and `zoomies`.
+
 **Micro ids it handles.** `sniff` (the nose twitch, every 1.8 s, which is the bunny's "alive" signal), `earFlick`, `blink` (rare, every 15 s) and `glance`.
 
 ## 2. Hamster rig (`src/renderer/overlay/pets/hamster.ts`, id `hamster`, about 0.75 units tall, scaled to fit)
@@ -113,6 +117,8 @@ Two new files now sit in `design/species/`, so `tests/behaviour/species.test.ts`
 | `yawn` | tiny yawn, mouth scale y 3. |
 | `loaf` | tucked ball. |
 | `sleep` | **burrow nap** inside the bedding prop (§4.4). |
+
+Rare behaviour: `ballRoll` (every 2 h or more, `awakeLong`). Set pieces: `wheel` and `hoard`. Signature ambient: `cheekStuff`.
 
 **Micro ids it handles.** `sniff` (whiskers), `blink`, `glance` (a nervous snap) and `jiggle` (a fluff ripple; full cheeks wobble longer).
 
