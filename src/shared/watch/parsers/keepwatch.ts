@@ -23,6 +23,10 @@ export interface KeepwatchStatus {
   privacy: PrivacyState | null;
   battery: BatteryInfo | null;
   agents: string[];
+  /** false when the JSON has no `agents` array (an older Keepwatch): "no agents" is then unknown, not empty */
+  agentsKnown: boolean;
+  /** macOS Low Power Mode (`power.lowPowerMode`), null when not reported */
+  lowPowerMode: boolean | null;
   appRunning: boolean | null;
   version: string | null;
 }
@@ -67,6 +71,8 @@ export function parseKeepwatchStatus(text: string, now: number): KeepwatchStatus
     privacy: parseKeepwatchPrivacy(d.privacy, now),
     battery: parseKeepwatchPower(d.power),
     agents: strings(d.agents),
+    agentsKnown: Array.isArray(d.agents),
+    lowPowerMode: isRecord(d.power) && typeof d.power.lowPowerMode === 'boolean' ? d.power.lowPowerMode : null,
     appRunning: typeof d.appRunning === 'boolean' ? d.appRunning : null,
     version: typeof d.version === 'string' ? d.version : null,
   };

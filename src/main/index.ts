@@ -342,8 +342,16 @@ function main(): void {
         console.warn('[perch] bad feed shortcut:', (err as Error).message);
       }
 
-      // Coding agents: a read-only process poll every 5 s (src/main/agents). Perch's own brain CLI calls are excluded.
-      const poller = new AgentPoller({ warn: (m) => console.warn('[perch agents]', m) });
+      // Coding agents: a read-only process poll, 5 s while one works, else 30 s (src/main/agents). Perch's own brain
+      // CLI calls are excluded. On macOS a fresh shared `keepwatch status` saying "no agents" lets an idle tick skip ps.
+      let watchRef: Watch | null = null;
+      const poller = new AgentPoller({
+        warn: (m) => console.warn('[perch agents]', m),
+        agentsHint: (maxAgeMs) => {
+          const st = watchRef?.peekKeepwatchStatus(maxAgeMs);
+          return st && st.agentsKnown ? st.agents : null;
+        },
+      });
       cliSpawnHooks.onSpawn = (pid) => poller.excludePid(pid);
       cliSpawnHooks.onExit = (pid) => poller.unexcludePid(pid);
       poller.on('event', (ev) => {
@@ -381,6 +389,7 @@ function main(): void {
           note.show();
         },
       });
+      watchRef = watch;
       watch.on('micOn', (e) => pet0.watchAlert('mic', e.message));
       watch.on('cameraOn', (e) => pet0.watchAlert('camera', e.message));
       watch.on('recordingLight', (e) => pet0.setRecordingLight(e.on));
@@ -461,6 +470,7 @@ function main(): void {
         controller?.onSystemEvent('unlock');
       });
       if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
+
 
       if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s' + (theBrain ? ' (fake brain)' : ''));
       markStarted();

@@ -8,12 +8,16 @@ import { homedir } from 'node:os';
 import { parseKeepwatchAgents, parseKeepwatchPrivacy, parseKeepwatchSecurity, parseKeepwatchStatus, type KeepwatchStatus } from '../../shared/watch/parsers/keepwatch.js';
 import type { AgentSession, Exec, PrivacyState, SecurityCheck } from '../../shared/watch/types.js';
 import { DEFAULT_TIMEOUT_MS } from './exec.js';
+import { KEEPWATCH_STATUS_TTL_MS, TtlCache } from './status-cache.js';
 
 export interface KeepwatchCliOptions {
   exec: Exec;
   env?: Record<string, string | undefined>;
   home?: string;
   exists?: (path: string) => Promise<boolean>;
+  now?: () => number;
+  /** TTL of the shared `status --json` result (default KEEPWATCH_STATUS_TTL_MS) */
+  statusTtlMs?: number;
 }
 
 export const KEEPWATCH_DIRS = (home: string) => ['/opt/homebrew/bin', '/usr/local/bin', `${home}/.local/bin`, `${home}/bin`];
@@ -33,16 +37,25 @@ export class KeepwatchCli {
   private readonly env: Record<string, string | undefined>;
   private readonly home: string;
   private readonly exists: (p: string) => Promise<boolean>;
+  private readonly now: () => number;
+  /**
+   * ONE `keepwatch status --json` result shared by every reader (privacy poll, battery, the agents poller's
+   * hint, the power profile): perf REPORT fix 2. Readers that must not spawn use `statusCache.peek()`.
+   */
+  readonly statusCache: TtlCache<KeepwatchStatus>;
 
   constructor(opts: KeepwatchCliOptions) {
     this.exec = opts.exec;
     this.env = opts.env ?? process.env;
     this.home = opts.home ?? homedir();
     this.exists = opts.exists ?? fsExists;
+    this.now = opts.now ?? Date.now;
+    this.statusCache = new TtlCache(() => this.fetchStatus(), { ttlMs: opts.statusTtlMs ?? KEEPWATCH_STATUS_TTL_MS, now: this.now });
   }
 
   rescan(): void {
     this.located = null;
+    this.statusCache.invalidate();
   }
 
   /** Absolute path or null. Cached until rescan(). */
@@ -79,9 +92,14 @@ export class KeepwatchCli {
     return r.stdout;
   }
 
-  async status(now: number): Promise<KeepwatchStatus | null> {
+  /** `keepwatch status --json` through the shared cache: a result younger than `maxAgeMs` (default: the TTL) is reused. */
+  status(_now?: number, maxAgeMs?: number): Promise<KeepwatchStatus | null> {
+    return this.statusCache.get(maxAgeMs);
+  }
+
+  private async fetchStatus(): Promise<KeepwatchStatus | null> {
     const out = await this.run(['status', '--json']);
-    return out ? parseKeepwatchStatus(out, now) : null;
+    return out ? parseKeepwatchStatus(out, this.now()) : null;
   }
 
   async privacy(now: number): Promise<PrivacyState | null> {

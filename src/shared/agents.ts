@@ -151,6 +151,59 @@ export function parsePsOutput(text: string): ProcSample[] {
 }
 
 /**
+ * Parse `ps -axo pid=,ppid=,pcpu=,comm=` (no args column, perf REPORT fix 2). With comm as the last column macOS
+ * prints it in full (it is argv[0], spaces included), so the whole rest of the line is the comm. `args` is left
+ * empty: the poller fills it only for agent candidates (`isAgentCandidate`) with a second, narrow `ps -p` call.
+ */
+export function parsePsCommOutput(text: string): ProcSample[] {
+  const out: ProcSample[] = [];
+  for (const raw of String(text ?? '').split(/\r?\n/)) {
+    const m = /^\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(.*)$/.exec(raw);
+    if (!m) continue;
+    const comm = m[4].trim();
+    if (!comm) continue;
+    out.push({ pid: Number(m[1]), ppid: Number(m[2]), cpu: Number(m[3]) || 0, comm, args: [] });
+  }
+  return out;
+}
+
+/**
+ * Could this process be an agent session once its arguments are known? True when the basename is an agent name and
+ * the path is not a desktop app bundle. Only these pids need their `args` (helper markers, `daemon`, the ambiguous
+ * names' argv checks all live in `matchAgent`).
+ */
+export function isAgentCandidate(comm: string, platform: 'posix' | 'win32' = 'posix'): boolean {
+  const base = exeBasename(comm);
+  const key = platform === 'win32' ? base.toLowerCase() : base;
+  return AGENT_NAMES[key] !== undefined && !isDesktopApp(comm, []);
+}
+
+/** Parse `ps -o pid=,args= -p <pids>` to pid -> full command line. */
+export function parsePsArgsOutput(text: string): Map<number, string> {
+  const out = new Map<number, string>();
+  for (const raw of String(text ?? '').split(/\r?\n/)) {
+    const m = /^\s*(\d+)\s+(.*)$/.exec(raw);
+    if (!m) continue;
+    out.set(Number(m[1]), m[2].trim());
+  }
+  return out;
+}
+
+/**
+ * argv[1...] from a full command line whose argv[0] is `comm` (as macOS reports it). The known comm prefix is
+ * stripped, so an executable path with spaces stays whole; otherwise the first token is argv[0].
+ */
+export function argvFromCommandLine(full: string, comm: string): string[] {
+  const line = String(full ?? '').trim();
+  const c = String(comm ?? '').trim();
+  let rest: string;
+  if (c && line.startsWith(c) && (line.length === c.length || /\s/.test(line[c.length]))) rest = line.slice(c.length);
+  else rest = line.replace(/^\S+/, '');
+  const t = rest.trim();
+  return t ? t.split(/\s+/) : [];
+}
+
+/**
  * One PowerShell call per tick (review M18): Win32_Process already carries UserModeTime/KernelModeTime (100-ns
  * units), so Get-Process is not needed. UTF-8 output so non-ASCII paths parse (review M19).
  */

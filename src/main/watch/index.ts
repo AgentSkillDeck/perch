@@ -27,6 +27,7 @@ import { defaultShy, isShy, stepShy, type ShyState } from '../../shared/watch/sh
 import type { AgentSession, BatteryInfo, Exec, NotifyPayload, PrivacyAvailability, PrivacyState, WatchEvent, WatchEventType, WatchPlatform, WatchTrigger } from '../../shared/watch/types.js';
 import { defaultExec } from './exec.js';
 import { KeepwatchCli } from './keepwatch-cli.js';
+import type { KeepwatchStatus } from '../../shared/watch/parsers/keepwatch.js';
 import { buildNotifyPayload, electronNotify } from './notifications.js';
 import { LinuxPrivacyProvider } from './providers/linux.js';
 import { MacPrivacyProvider } from './providers/mac.js';
@@ -70,7 +71,35 @@ export interface WatchDeps {
   manualTicks?: boolean;
 }
 
+/** Privacy poll while the mic or camera is in use, an edge is pending, or one fired in the last 2 min. */
 export const PRIVACY_POLL_MS = 4000;
+/** Nothing in use and nothing changed for PRIVACY_RECENT_EDGE_MS (perf REPORT fix 2). */
+export const PRIVACY_POLL_QUIET_MS = 12_000;
+/** The user is away (system idle >= AWAY_IDLE_S) and nothing is in use. */
+export const PRIVACY_POLL_AWAY_MS = 30_000;
+/** The quiet interval never exceeds this, whatever the power multiplier, so a meeting start is seen within 30 s. */
+export const PRIVACY_POLL_QUIET_MAX_MS = 30_000;
+export const PRIVACY_RECENT_EDGE_MS = 120_000;
+export const AWAY_IDLE_S = 300;
+
+export interface PrivacyIntervalInput {
+  /** mic or camera committed on, or a raw change waiting out the debounce */
+  active: boolean;
+  lastEdgeAt: number | null;
+  now: number;
+  idleSeconds: number;
+  /** power profile multiplier (1 normal, 2 battery, 3 low); never applied while active */
+  multiplier?: number;
+}
+
+/** Delay before the next privacy probe (pure). Active or recently changed: 4 s; quiet: 12 s; away: 30 s. */
+export function privacyPollInterval(i: PrivacyIntervalInput): number {
+  if (i.active) return PRIVACY_POLL_MS;
+  if (i.lastEdgeAt !== null && i.now - i.lastEdgeAt < PRIVACY_RECENT_EDGE_MS) return PRIVACY_POLL_MS;
+  const m = Number.isFinite(i.multiplier) && (i.multiplier as number) > 1 ? (i.multiplier as number) : 1;
+  if (i.idleSeconds >= AWAY_IDLE_S) return PRIVACY_POLL_AWAY_MS * m;
+  return Math.min(PRIVACY_POLL_QUIET_MS * m, PRIVACY_POLL_QUIET_MAX_MS);
+}
 export const BTW_TICK_MS = 30_000;
 export const AGENTS_POLL_MS = 60_000;
 export const SECURITY_CHECK_MS = 6 * 3_600_000;
@@ -124,6 +153,10 @@ export class Watch {
   private listeners = new Map<string, Set<(e: WatchEvent) => void>>();
   private anyListeners = new Set<(e: WatchEvent) => void>();
   private privacyTimer: NodeJS.Timeout | null = null;
+  /** bumped by start/stop so a probe in flight across a restart cannot keep a second loop alive */
+  private privacyGen = 0;
+  private lastEdgeAt: number | null = null;
+  private intervalMultiplier = 1;
   private btwTimer: NodeJS.Timeout | null = null;
   private running = false;
   private polling = false;
@@ -162,7 +195,7 @@ export class Watch {
     const p = deps.platform ?? process.platform;
     this.platform = p === 'darwin' || p === 'win32' ? p : 'linux';
     this.rng = deps.rng ?? Math.random;
-    this.cli = this.platform === 'darwin' ? new KeepwatchCli({ exec: this.exec, env: deps.env, home: deps.home ?? homedir(), exists: deps.exists }) : null;
+    this.cli = this.platform === 'darwin' ? new KeepwatchCli({ exec: this.exec, env: deps.env, home: deps.home ?? homedir(), exists: deps.exists, now: this.now }) : null;
     this.provider = deps.provider ?? this.makeProvider();
     this.recapStore = deps.userDataDir ? new RecapStore(path.join(deps.userDataDir, 'watch-agents.json')) : null;
     const t = this.now();
@@ -184,15 +217,60 @@ export class Watch {
     if (this.running) return;
     this.running = true;
     if (this.deps.manualTicks) return;
-    this.privacyTimer = setInterval(() => void this.pollPrivacy(), PRIVACY_POLL_MS);
     this.btwTimer = setInterval(() => void this.tick(), BTW_TICK_MS);
-    void this.pollPrivacy();
+    this.schedulePrivacy(0);
     void this.tick();
+  }
+
+  /** Adaptive privacy loop (setTimeout chain): the delay is chosen after each probe by `privacyPollInterval`. */
+  private schedulePrivacy(delayMs: number): void {
+    const gen = this.privacyGen;
+    this.privacyTimer = setTimeout(() => {
+      void (async () => {
+        if (gen !== this.privacyGen || !this.running) return;
+        await this.pollPrivacy();
+        if (gen !== this.privacyGen || !this.running) return;
+        this.schedulePrivacy(this.nextPrivacyDelay());
+      })();
+    }, delayMs);
+  }
+
+  /** The delay the privacy loop will use next (exposed for tests and the perf notes). */
+  nextPrivacyDelay(): number {
+    const e = this.edges;
+    return privacyPollInterval({
+      active: e.mic || e.camera || e.micPendingSince !== null || e.cameraPendingSince !== null,
+      lastEdgeAt: this.lastEdgeAt,
+      now: this.now(),
+      idleSeconds: this.deps.idleSeconds ? this.deps.idleSeconds() : 0,
+      multiplier: this.intervalMultiplier,
+    });
+  }
+
+  /** Power profile multiplier for the quiet / away privacy intervals (1 normal, 2 battery, 3 low). */
+  setIntervalMultiplier(m: number): void {
+    this.intervalMultiplier = Number.isFinite(m) && m >= 1 ? m : 1;
+  }
+
+  /** The shared `keepwatch status --json` result if younger than `maxAgeMs` (never spawns); undefined otherwise or off macOS. */
+  peekKeepwatchStatus(maxAgeMs: number): KeepwatchStatus | null | undefined {
+    return this.cli?.statusCache.peek(maxAgeMs);
+  }
+
+  /** The shared status, fetched only when the cached one is older than `maxAgeMs`. Null off macOS. */
+  async refreshKeepwatchStatus(maxAgeMs: number): Promise<KeepwatchStatus | null> {
+    return this.cli ? this.cli.status(this.now(), maxAgeMs) : null;
+  }
+
+  /** Called after every `keepwatch status` fetch, whoever asked for it. */
+  onKeepwatchStatus(cb: (s: KeepwatchStatus | null) => void): () => void {
+    return this.cli ? this.cli.statusCache.onUpdate(cb) : () => undefined;
   }
 
   stop(): void {
     this.running = false;
-    if (this.privacyTimer) clearInterval(this.privacyTimer);
+    this.privacyGen++;
+    if (this.privacyTimer) clearTimeout(this.privacyTimer);
     if (this.btwTimer) clearInterval(this.btwTimer);
     this.privacyTimer = this.btwTimer = null;
     if (this.recapStore) this.recapStore.save(this.recap.stats);
@@ -278,7 +356,7 @@ export class Watch {
     return msg;
   }
 
-  // ---- privacy poll (every 4 s) --------------------------------------------
+  // ---- privacy poll (adaptive: 4 s active, 12 s quiet, 30 s away) ------------
 
   async pollPrivacy(): Promise<void> {
     if (!this.running || this.polling || !this.provider) return;
@@ -335,6 +413,7 @@ export class Watch {
 
     const { state, edges } = diffPrivacy(this.edges, sample.state, now);
     this.edges = state;
+    if (edges.length) this.lastEdgeAt = now;
     const kid = this.host().kidMode;
     for (const e of edges) {
       switch (e.kind) {
@@ -460,7 +539,7 @@ export class Watch {
     }
     if (this.platform === 'darwin' && this.cli) {
       if (this.lastStatusBattery && now - this.lastStatusBattery.at < AGENTS_POLL_MS) return this.lastStatusBattery.battery;
-      const st = await this.cli.status(now);
+      const st = await this.cli.status(now, AGENTS_POLL_MS);
       this.lastStatusBattery = { at: now, battery: st?.battery ?? null };
       return st?.battery ?? null;
     }
