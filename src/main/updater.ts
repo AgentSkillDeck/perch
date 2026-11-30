@@ -107,6 +107,15 @@ export async function powerContext(onBatteryPower: boolean): Promise<Pick<SkipCo
   return { onBattery: true, batteryPercent: null, lowPowerMode: false };
 }
 
+let current: Updater | null = null;
+
+/** The tray's "Check for updates…": opens the Den's About pane and starts a user check. No-op before startup. */
+export function checkForUpdatesFromMenu(): void {
+  if (!current) return;
+  current.openAboutPane();
+  void current.checkNow();
+}
+
 export class Updater {
   private updater: AppUpdater | null = null;
   private mode: UpdateMode = 'disabled';
@@ -119,6 +128,7 @@ export class Updater {
   private state: UpdateState;
 
   constructor(private readonly deps: UpdaterDeps) {
+    current = this;
     const s = deps.store.get();
     this.state = {
       status: 'disabled',
@@ -189,8 +199,10 @@ export class Updater {
     u.on('update-downloaded', (info: UpdateInfo) => this.onDownloaded(info));
     u.on('error', (err: Error) => {
       console.warn('[perch updates] error:', String(err?.message ?? err).split('\n')[0].slice(0, 200));
-      // a failed background check after a ready download keeps "ready"
-      if (this.state.status === 'ready') return;
+      // A failed re-check while an update is already downloaded keeps "ready". Any other error after "ready" comes
+      // from the install side (Squirrel.Mac rejecting the zip, for example): then "Restart now" could never work, so
+      // the UI must show the error instead of a dead "ready".
+      if (this.state.status === 'ready' && this.checking !== null) return;
       this.set({ status: 'error', error: friendlyUpdateError(err), progress: null, lastCheckedAt: Date.now() });
     });
     this.set({ status: 'idle', mode, disabledReason: null });
@@ -230,6 +242,10 @@ export class Updater {
       this.userAsked = false;
     }
     return this.snapshot();
+  }
+
+  openAboutPane(): void {
+    this.deps.openAbout();
   }
 
   /** "Restart now". */
@@ -293,6 +309,7 @@ export class Updater {
           await u.downloadUpdate();
         }
       } catch (err) {
+        // a failed re-check never hides an update that is ready to install
         if (this.state.status !== 'ready') this.set({ status: 'error', error: friendlyUpdateError(err), progress: null, lastCheckedAt: Date.now() });
       } finally {
         this.checking = null;

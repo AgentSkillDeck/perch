@@ -14,7 +14,7 @@ the licence bits and `electronLanguages: [en]`. It builds no UI: the popover ban
 | `src/preload/settings.ts` | Exposes `window.perchUpdates` (inlined channel names; a test keeps them in step). |
 | `src/renderer/global.d.ts` | `perchUpdates: UpdatesApi`. |
 | `src/shared/settings.ts` | Settings **v8**: `updateChannel`, `autoCheckUpdates`, `autoDownloadUpdates`, `updateNotify`, `updateBubbleShownFor` (read-only over IPC). v7 is a reserved no-op (see conflicts). |
-| `electron-builder.yml` | `publish: github` (draft), `electronLanguages: [en]`, copyright, and `files` no longer excludes `node_modules` (production deps = electron-updater only). |
+| `electron-builder.yml` | `publish: github` (draft), `electronLanguages: [en]`, copyright (licence commit), and `files` no longer excludes `node_modules` (production deps = electron-updater only). |
 | `scripts/release/update-info.mjs` | `mac`: `latest-mac.yml` + zip blockmaps from the final zips. `merge`: one `latest.yml` from the per-arch Windows ymls. |
 | `scripts/release/mac.sh` | **Split arm64 + x64 by default** (`--universal` opts in, `--split` is accepted as a no-op). Builds with a zip target so `app-update.yml` is in the app (asserted). Generates the feed after stapling, uploads it and the blockmaps, and adds them to SHA256SUMS. |
 | `scripts/release/lib.sh`, `publish.sh` | `required_assets` / `optional_assets` lists. publish.sh also checks that every `latest*.yml` is for the version and names only attached files. |
@@ -152,21 +152,20 @@ Show it when `status === 'ready'` (or `mode === 'notify' && status === 'availabl
 
 ## Tray: "Check for updates…" (diff for the integrator; tray.ts was not edited here)
 
+One item line plus an import. `checkForUpdatesFromMenu()` (src/main/updater.ts) opens the Den's About pane, where
+the status shows, and starts a user check (no skip rules). Before startup it does nothing. In dev or unsigned builds
+it only opens the pane, which shows the "disabled" reason.
+
 ```diff
 --- a/src/main/tray.ts
 +++ b/src/main/tray.ts
-@@ export interface TrayDeps {
-+  /** Opens the Den's About pane and starts a check (src/main/updater.ts). */
-+  checkForUpdates?(): void;
+@@
++import { checkForUpdatesFromMenu } from './updater.js';
 @@ const template: MenuItemConstructorOptions[] = [
        { label: 'About Perch', click: () => this.about() },
        { type: 'separator' },
-+      { label: 'Check for updates…', click: () => this.deps.checkForUpdates?.() },
++      { label: 'Check for updates…', click: checkForUpdatesFromMenu },
        { label: 'Quit Perch', click: () => app.quit() },
---- a/src/main/index.ts
-+++ b/src/main/index.ts
-@@       tray = new PerchTray({
-+        checkForUpdates: () => { openSettings('about'); void updater?.checkNow(); },
 ```
 
 The handoff's new native menu order is `Pause · Check for updates… · Quit`. Put the item there if feat/menu-den
@@ -285,7 +284,7 @@ Not exercised: the Squirrel.Mac install itself (needs a signed build and a real 
   - the updater block just before `registerIpc(deps)`.
 
   If the Den replaces `openSettingsWindow`, keep the `updater?.addWindow(w)` call in whatever opens it. Also add
-  `updater?.addWindow(popover)` and the tray `checkForUpdates` dep.
+  `updater?.addWindow(popover)`.
 - **`src/preload/settings.ts`**: an appended `perchUpdates` block. If the Den has a new preload, move it there.
 - **`src/renderer/global.d.ts`**: one import and one field.
 - **`electron-builder.yml`** (this branch owns it). `files` dropped `"!node_modules/**"` and added `!**/*.d.ts` and
@@ -297,5 +296,5 @@ Not exercised: the Squirrel.Mac install itself (needs a signed build and a real 
   conflicts in the lock. Regenerate with `npm install` after the merge rather than hand-merging.
 - **`docs/RELEASING.md`, `scripts/release/*`, `.github/workflows/release.yml`**: release-prep may edit these too.
   mac.sh's default changed to split (coordinator's request), and publish.sh now requires feeds and blockmaps.
-- **`README.md`**: new "What Perch connects to" section before "Build". The Den rename
+- **`README.md`**: new "What Perch connects to" section before "Build", and "License" at the end. The Den rename
   ("Settings" → "Den") may touch nearby lines.

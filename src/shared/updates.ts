@@ -236,9 +236,12 @@ export function parsePmsetBatt(text: string): { onBattery: boolean; percent: num
   return { onBattery, percent };
 }
 
-/** `pmset -g` → Low Power Mode on? (the "lowpowermode 1" line; older macOS prints nothing). */
+/**
+ * `pmset -g` → Low Power Mode on? Most Macs print "lowpowermode 1"; some Apple-silicon laptops print "powermode 1"
+ * (0 automatic, 1 low power, 2 high power). Older macOS prints neither.
+ */
 export function parsePmsetLowPower(text: string): boolean {
-  return /^\s*lowpowermode\s+1\s*$/m.test(text);
+  return /^\s*(?:lowpowermode|powermode)\s+1\s*$/m.test(text);
 }
 
 export interface ModeInput {

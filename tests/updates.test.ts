@@ -196,6 +196,9 @@ describe('parsers', () => {
     expect(parsePmsetLowPower('System-wide power settings:\n lowpowermode         1\n sleep 1')).toBe(true);
     expect(parsePmsetLowPower(' lowpowermode         0\n')).toBe(false);
     expect(parsePmsetLowPower(' sleep 1\n')).toBe(false);
+    expect(parsePmsetLowPower(' powermode            1\n')).toBe(true);
+    expect(parsePmsetLowPower(' powermode            2\n')).toBe(false);
+    expect(parsePmsetLowPower(' highpowermode        1\n')).toBe(false);
   });
 });
 
