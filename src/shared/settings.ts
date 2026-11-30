@@ -3,8 +3,9 @@
  */
 
 import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from './watch/settings.js';
+import { DEFAULT_MENU_SECTIONS, menuSelection, type MenuSectionId } from './menu-sections.js';
 
-export const SETTINGS_VERSION = 6;
+export const SETTINGS_VERSION = 7;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
 export const DEFAULT_SOUND_VOLUME = 0.6;
 export const VOLUME_STEPS = [0.25, 0.5, 0.75, 1] as const;
@@ -119,6 +120,8 @@ export interface Settings {
   agentsNotify: boolean;
   /** Privacy watch (mic/camera alerts, shy in meetings, recording light) and btw infos. src/shared/watch/settings.ts */
   watch: WatchSettings;
+  /** Popover sections the user chose (src/shared/menu-sections.ts): canonical order, may be empty. */
+  menuSections: MenuSectionId[];
 }
 
 /**
@@ -188,6 +191,7 @@ export function defaultSettings(): Settings {
     agentsNotify: false,
     watch: defaultWatchSettings(),
     chatOpensWith: 'keyboard',
+    menuSections: [...DEFAULT_MENU_SECTIONS],
   };
 }
 
@@ -320,6 +324,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.watch = sanitizeWatchSettings(r.watch, base.watch);
   if (typeof r.chatOpensWith === 'string' && (CHAT_OPENS_WITH as readonly string[]).includes(r.chatOpensWith)) out.chatOpensWith = r.chatOpensWith as ChatOpensWith;
   else if (r.chatOpensWith === undefined) out.chatOpensWith = out.micEnabled ? 'voice' : 'keyboard';
+  if (Array.isArray(r.menuSections)) out.menuSections = menuSelection(r.menuSections);
   return out;
 }
 
@@ -332,7 +337,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 3: no behaviour fields (quiet hours, DND, reduced motion, gentle, mischief, kid mode, pet names); has brainTapRatio.
  * - version 4: agents / watch sections added.
  * - version 5: sounds off by default, no volume.
- * - version 6: current. Sounds on by default at soundVolume 0.6.
+ * - version 6: sounds on by default at soundVolume 0.6.
+ * - version 7: current. `menuSections` (the popover's sections; missing means the defaults).
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -346,6 +352,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 3) data = migrateV3toV4(data);
   if (version <= 4) data = migrateV4toV5(data);
   if (version <= 5) data = migrateV5toV6(data);
+  if (version <= 6) data = migrateV6toV7(data);
 
   return sanitizeSettings(data);
 }
@@ -411,6 +418,13 @@ function migrateV4toV5(d: Record<string, unknown>): Record<string, unknown> {
 function migrateV5toV6(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 6 };
   if (d.soundsTouched !== true) out.sounds = true;
+  return out;
+}
+
+/** Version 7 adds the popover's section choice. Older files never chose one, so they get the defaults. */
+function migrateV6toV7(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, version: 7 };
+  if (!Array.isArray(d.menuSections)) out.menuSections = [...DEFAULT_MENU_SECTIONS];
   return out;
 }
 

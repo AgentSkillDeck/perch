@@ -34,6 +34,10 @@ export interface TrayDeps {
   brainStatusLine(): { state: string; lastError: string | null; batchesToday: number; paused: boolean };
   /** privacy watch status for the Watch submenu */
   watch?: { status(): WatchSnapshot; rescan(): void };
+  /** macOS / Windows left-click: open the popover under (or above) the icon. Unset: the menu opens on any click. */
+  onClick?(bounds: Electron.Rectangle): void;
+  /** Windows / Linux double-click: open the Den */
+  onDoubleClick?(): void;
 }
 
 
@@ -47,10 +51,22 @@ const VOICE_LABELS: Record<string, string> = { off: 'Off', gibberish: 'Gibberish
  */
 export class PerchTray {
   private tray: Tray;
+  private menu: Menu | null = null;
+  /** Linux has no reliable click events (AppIndicator): the native menu is always the context menu there. */
+  private readonly popoverClicks: boolean;
 
   constructor(private readonly deps: TrayDeps) {
     this.tray = new Tray(this.icon());
     this.tray.setToolTip('Perch');
+    this.popoverClicks = !!deps.onClick && process.platform !== 'linux';
+    if (this.popoverClicks) {
+      // no setContextMenu on macOS / Windows: it would take over the left click
+      this.tray.on('click', (_e, bounds) => deps.onClick?.(bounds));
+      this.tray.on('right-click', () => {
+        if (this.menu && !this.tray.isDestroyed()) this.tray.popUpContextMenu(this.menu);
+      });
+    }
+    if (deps.onDoubleClick && process.platform !== 'darwin') this.tray.on('double-click', () => deps.onDoubleClick?.());
     this.rebuild();
     deps.store.onChange(() => this.rebuild());
     // Windows/Linux tray icons are not template images: swap the variant with the theme.
@@ -338,7 +354,8 @@ export class PerchTray {
       { label: 'Quit Perch', click: () => app.quit() },
     ];
 
-    this.tray.setContextMenu(Menu.buildFromTemplate(template));
+    this.menu = Menu.buildFromTemplate(template);
+    if (!this.popoverClicks) this.tray.setContextMenu(this.menu);
   }
 
   private brainStatusLabel(s: Settings, statuses: ProviderStatus[]): string {

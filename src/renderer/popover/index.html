@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data:; font-src 'self'; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Perch</title>
+    <link rel="stylesheet" href="./popover.css" />
+  </head>
+  <body>
+    <div id="root">
+      <header class="status" id="status">
+        <div class="orb" id="orb" aria-hidden="true">
+          <svg viewBox="0 0 50 50" class="ring"><circle class="track" cx="25" cy="25" r="22.5" /><circle class="fill" id="ring" cx="25" cy="25" r="22.5" /></svg>
+          <img id="portrait" alt="" />
+        </div>
+        <div class="status-text">
+          <div class="title" id="title"></div>
+          <div class="caption" id="caption"></div>
+        </div>
+        <span class="chip-status" id="chip"></span>
+      </header>
+      <!-- the auto-update banner goes here (docs/integration/menu-den.md) -->
+      <div id="update-banner" hidden></div>
+      <div id="sections"></div>
+      <footer class="foot">
+        <button type="button" class="foot-btn" id="den" title="Open the Den (⌘,)"><span class="em">🏠</span> Den <kbd id="den-key">⌘,</kbd></button>
+        <span class="spacer"></span>
+        <button type="button" class="foot-btn icon" id="pause" title="Pause"></button>
+        <button type="button" class="foot-btn icon" id="web" title="Perch website" aria-label="Perch website"><span class="em">🌐</span></button>
+        <button type="button" class="foot-btn" id="quit" title="Quit Perch"><span class="em">⏻</span> Quit</button>
+      </footer>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,232 @@
+/**
+ * Menu UI wiring: the popover, the Den's Home data and quick actions, and today's stats. One entry point so
+ * src/main/index.ts changes by a few lines (docs/integration/menu-den.md).
+ *
+ * IPC (all sender-checked, payloads validated by src/shared/popover.ts parseMenuAction):
+ *   popover:act     popover → main   a MenuAction (full allow-list)
+ *   popover:height  popover → main   the measured content height
+ *   popover:state   main → popover   MenuState (pushed before show and on changes while visible)
+ *   den:act         Den → main       a MenuAction (play subset only: HOME_ACTION_TYPES)
+ *   den:home        Den → main       invoke → HomeState
+ */
+import { app, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { addAgentTime, bumpStat, emptyStats, localDayKey, parseStats, rollStats, type StatKind } from '../../shared/day-stats.js';
+import { HOME_ACTION_TYPES, POPOVER_CH, WEBSITE_URL, parseMenuAction, quietUntilFor, type Box, type DayStats, type MenuAction } from '../../shared/popover.js';
+import { pickTrick } from '../../shared/tricks/index.js';
+import type { ProviderStatus } from '../../shared/brain-types.js';
+import type { PackManager } from '../packs.js';
+import type { PetController } from '../pet-controller.js';
+import type { SettingsStore } from '../settings-store.js';
+import { settingsWindow } from '../settings-window.js';
+import { Popover } from './popover-window.js';
+import { buildHomeState, buildMenuState, type StateDeps } from './state.js';
+
+export const DEN_CH = { act: 'den:act', home: 'den:home' } as const;
+
+export interface MenuDeps {
+  store: SettingsStore;
+  packs: PackManager;
+  pet: PetController;
+  popoverPreload: string;
+  popoverHtml: string;
+  /** opens the Den (the settings window), optionally on a pane */
+  openDen(pane?: string): void;
+  brainStatuses(): ProviderStatus[];
+  privacy(): { mic: boolean; camera: boolean; note: string };
+  enableSmartReplies(on: boolean): Promise<void>;
+  setQuiet(untilMs: number | null): void;
+  /** where today's numbers are kept between launches (undefined: memory only, e.g. demo mode) */
+  statsFile?: string;
+}
+
+export interface MenuHandle {
+  popover: Popover;
+  /** tray left-click (mac/win) */
+  onTrayClick(bounds: Box | null): void;
+  /** something the popover shows changed (agents, watch, brains): push if it is open */
+  refresh(): void;
+  /** the coding-agent sessions changed: account watched time */
+  onAgents(workingCount: number): void;
+  hidePopover(): void;
+  runAction(a: MenuAction): void;
+  destroy(): void;
+}
+
+function topFrame(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
+  return !!e.senderFrame && e.senderFrame === e.sender.mainFrame && !e.sender.isDestroyed();
+}
+
+export function installMenu(d: MenuDeps): MenuHandle {
+  // ---- today's stats ----
+  let stats: DayStats = emptyStats(localDayKey(Date.now()));
+  if (d.statsFile && existsSync(d.statsFile)) {
+    try {
+      stats = parseStats(JSON.parse(readFileSync(d.statsFile, 'utf8')), Date.now());
+    } catch {
+      /* a bad file starts a fresh day */
+    }
+  }
+  let saveTimer: NodeJS.Timeout | null = null;
+  const saveStats = () => {
+    if (!d.statsFile || saveTimer) return;
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      try {
+        mkdirSync(path.dirname(d.statsFile!), { recursive: true });
+        const tmp = `${d.statsFile}.${process.pid}.tmp`;
+        writeFileSync(tmp, JSON.stringify(stats), 'utf8');
+        renameSync(tmp, d.statsFile!);
+      } catch {
+        /* best effort */
+      }
+    }, 2000);
+  };
+  let agentSince: number | null = null;
+  const currentStats = (): DayStats => {
+    const now = Date.now();
+    const s = rollStats(stats, now);
+    return agentSince !== null ? addAgentTime(s, now - agentSince, now) : s;
+  };
+  d.pet.onStat = (kind: StatKind) => {
+    stats = bumpStat(stats, kind, Date.now());
+    saveStats();
+  };
+
+  // ---- popover ----
+  const stateDeps: StateDeps = {
+    settings: () => d.store.get(),
+    packs: d.packs,
+    pet: d.pet,
+    brainStatuses: d.brainStatuses,
+    privacy: d.privacy,
+    stats: currentStats,
+  };
+  // PERCH_SHOW_POPOVER=1: open (and keep open) at the top-right of the primary work area, for screenshots and probes
+  // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)
+  const pinned = process.env.PERCH_SHOW_POPOVER === '1';
+  const showAtStart = pinned || process.env.PERCH_SHOW_POPOVER === 'once';
+  const popover = new Popover({ preloadPath: d.popoverPreload, htmlPath: d.popoverHtml, getState: () => buildMenuState(stateDeps), pinned });
+  popover.create();
+  if (showAtStart) setTimeout(() => popover.show(null), 1500);
+  const offStore = d.store.onChange(() => popover.push());
+
+  const runAction = (a: MenuAction): void => {
+    const pet = d.pet;
+    const s = d.store.get();
+    switch (a.type) {
+      case 'talk':
+        popover.hide();
+        pet.handleGesture({ type: 'chatOpen', x: 0, y: 0 });
+        break;
+      case 'feed':
+        pet.feed(a.food);
+        break;
+      case 'trick': {
+        const id = a.id ?? pickTrick('random', s.disabledTricks)?.id;
+        if (id) pet.startTrick(id);
+        break;
+      }
+      case 'breathe':
+        pet.startTrick('breathe');
+        break;
+      case 'party':
+        pet.startTrick('party');
+        break;
+      case 'bringHere':
+        pet.bringHere();
+        break;
+      case 'pet':
+        if (d.packs.list().some((p) => p.manifest.id === a.id)) d.store.update({ petId: a.id });
+        break;
+      case 'color':
+        d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: a.id } });
+        break;
+      case 'sounds':
+        d.store.update({ sounds: a.on });
+        break;
+      case 'volume':
+        d.store.update({ soundVolume: a.value });
+        break;
+      case 'shy':
+        d.store.update({ watch: { ...s.watch, shyInMeetings: a.on } });
+        break;
+      case 'alerts':
+        d.store.update({ watch: { ...s.watch, privacy: a.on } });
+        break;
+      case 'pause':
+        d.store.update({ paused: a.on });
+        break;
+      case 'quiet':
+        d.setQuiet(quietUntilFor(a.choice, Date.now()));
+        break;
+      case 'replies':
+        popover.hide(); // the consent dialogs take focus anyway
+        void d.enableSmartReplies(a.on);
+        break;
+      case 'openDen':
+        popover.hide();
+        d.openDen(a.pane);
+        break;
+      case 'website':
+        popover.hide();
+        void shell.openExternal(WEBSITE_URL);
+        break;
+      case 'quit':
+        app.quit();
+        break;
+      case 'close':
+        popover.hide();
+        break;
+    }
+    popover.push();
+  };
+
+  const fromPopover = (e: IpcMainEvent) => topFrame(e) && popover.webContents === e.sender;
+  const fromDen = (e: IpcMainEvent | IpcMainInvokeEvent) => topFrame(e) && settingsWindow()?.webContents === e.sender;
+  ipcMain.on(POPOVER_CH.act, (e, raw: unknown) => {
+    if (!fromPopover(e)) return;
+    const a = parseMenuAction(raw);
+    if (a) runAction(a);
+  });
+  ipcMain.on(POPOVER_CH.height, (e, h: unknown) => {
+    if (fromPopover(e)) popover.setHeight(h);
+  });
+  ipcMain.on(DEN_CH.act, (e, raw: unknown) => {
+    if (!fromDen(e)) return;
+    const a = parseMenuAction(raw, HOME_ACTION_TYPES);
+    if (a) runAction(a);
+  });
+  ipcMain.handle(DEN_CH.home, (e) => (fromDen(e) ? buildHomeState(stateDeps) : null));
+
+  return {
+    popover,
+    onTrayClick: (bounds) => popover.toggle(bounds),
+    refresh: () => popover.push(),
+    onAgents(workingCount) {
+      const now = Date.now();
+      if (workingCount > 0 && agentSince === null) agentSince = now;
+      else if (workingCount === 0 && agentSince !== null) {
+        stats = addAgentTime(stats, now - agentSince, now);
+        agentSince = null;
+        saveStats();
+      }
+      popover.push();
+    },
+    hidePopover: () => popover.hide(),
+    runAction,
+    destroy() {
+      offStore();
+      if (agentSince !== null) stats = addAgentTime(stats, Date.now() - agentSince, Date.now());
+      if (d.statsFile) {
+        try {
+          writeFileSync(d.statsFile, JSON.stringify(stats), 'utf8');
+        } catch {
+          /* best effort */
+        }
+      }
+      popover.destroy();
+    },
+  };
+}
