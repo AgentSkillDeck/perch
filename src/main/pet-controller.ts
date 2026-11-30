@@ -1,5 +1,5 @@
-import { screen } from 'electron';
-import type { GestureMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
+import { app, powerMonitor, screen, shell, systemPreferences } from 'electron';
+import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
 import { petBox } from '../shared/pet-format.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
@@ -14,14 +14,25 @@ import {
   type PetEnv,
   type PetState,
 } from '../shared/state-machine.js';
-import { ALL_TRICKS, DOUBLE_TAP_TRICK, getTrick, pickTrick, TRICKS } from '../shared/tricks/index.js';
-import { parseIntent, describeIntent, type Intent } from '../shared/intents.js';
-import { SPECIES_PERSONALITY } from '../shared/pet-colors.js';
-import type { BrainEvent, BrainTurn } from '../shared/brain-types.js';
-import type { Trigger } from '../shared/behaviour/vocab.js';
+import { ALL_TRICKS, getTrick, pickTrick } from '../shared/tricks/index.js';
+import { describeIntent, type Intent } from '../shared/intents.js';
+import type { BrainTurn } from '../shared/brain-types.js';
+import type { Trigger, BodyMood, Sound } from '../shared/behaviour/vocab.js';
 import { prepareChat } from '../shared/brain-pipeline.js';
 import { crisisCopy } from '../shared/safety.js';
+import { mapActionForReducedMotion } from '../shared/brain-schema.js';
+import { isAction } from '../shared/behaviour/vocab.js';
+import { getSpecies, type SpeciesDef, type ReactionKey } from '../shared/species/index.js';
+import { DEFAULT_NEEDS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects, type Needs } from '../shared/behaviour/needs.js';
+import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
+import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
+import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
+import { classifyActivity, defaultActivity, returnGreeting, type ActivityState } from '../shared/behaviour/activity.js';
+import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
+import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import type { Brain } from './brain/index.js';
+import type { Helplines } from './brain/helplines.js';
+import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { SettingsStore } from './settings-store.js';
@@ -29,13 +40,25 @@ import type { SettingsStore } from './settings-store.js';
 const FAST_TICK_MS = 33;
 const SLOW_TICK_MS = 250;
 const DEMO_INTERVAL_MS = 3000;
-const SOUND_IDS = ['boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire'];
-const BRAIN_EXTRA_ACTIONS = ['sleep', 'none'];
+const IDLE_POLL_MS = 5000;
+const BATCH_POLL_MS = 30_000;
+const CURSOR_POLITE_PX = 250;
+const QUIET_WAKE_MS = 3000;
+const HISTORY_MAX = 6;
+const HISTORY_MAX_KID = 4;
+const RECENT_LINES = 8;
+
+/** Vocabulary sound id → renderer SFX id. 'call' is the species voice. null = silent. */
+const SPECIES_CALL: Record<string, string> = { cat: 'purr', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire', penguin: 'squeak', slime: 'boing' };
+const SOUND_SFX: Record<Sound, string | null> = { call: null, chirp: 'chime', purr: 'purr', squeak: 'squeak', boop: 'pop', yawn: null, sigh: null, pop: 'pop' };
+
+/** Trick ids that are "species flavour" reactions the old ambient() used; kept hidden for the demo. */
+const DEMO_SKIP = new Set(['breathe', 'party']);
 
 /**
- * Owns the pet's global state: runs the state machine on a timer, turns
- * gestures and tray actions into state-machine actions, talks to the brain,
- * and broadcasts snapshots to the overlays. One PetState for v1.
+ * Owns the pet's global state: runs the state machine on a timer, derives
+ * needs/mood, runs the utility chooser and the interaction router, talks to the
+ * brain, and broadcasts snapshots to the overlays. One PetState for v1.
  */
 export class PetController {
   private state: PetState;
@@ -46,16 +69,38 @@ export class PetController {
   private lastTrickId: string | undefined;
   private cursor: { x: number; y: number } | null = null;
   private cursorSampledAt = 0;
+  private cursorPrev: { x: number; y: number; at: number } | null = null;
   private suspended = false;
   private demoTimer: NodeJS.Timeout | null = null;
   private demoIndex = 0;
   private positionSavedAt = 0;
-  private tapCount = 0;
   private history: BrainTurn[] = [];
-  private idleTalkAt = 0;
+  private recentSaid: string[] = [];
   private stretchAt = Date.now();
-  private lastIdleFlavourAt = Date.now();
   private chatBusy = false;
+  private pendingChat: { text: string; source: 'message' | 'voice' } | null = null;
+
+  // ---- behaviour (BEHAVIOUR_SPEC) ----
+  private needs: Needs = { ...DEFAULT_NEEDS };
+  private ruffle = 0;
+  private memory: ChooserMemory = emptyMemory(localDay(Date.now()));
+  private interactions: InteractionState = defaultInteractionState();
+  private budget: BudgetState = defaultBudget(Date.now());
+  private activity: ActivityState = defaultActivity(Date.now());
+  private systemIdleMs: number | undefined;
+  private idlePolledAt = 0;
+  private batchPolledAt = 0;
+  private sessionStart = Date.now();
+  private awakeSince = Date.now();
+  private lastMorningDay: string | null = null;
+  private lastWelcomeBackAt = 0;
+  private curiositySpikeAt = 0;
+  private rubActiveSince: number | null = null;
+  private quietNapTimer: NodeJS.Timeout | null = null;
+  private currentReaction: { key: string; until: number } | null = null;
+  private pendingThen: { key: string; at: number } | null = null;
+  private readonly bstore: BehaviourStore;
+  private helplines: Helplines | null = null;
 
   constructor(
     private readonly store: SettingsStore,
@@ -63,6 +108,7 @@ export class PetController {
     private readonly overlays: OverlayManager,
     private readonly brain: Brain,
     private readonly demo: boolean,
+    opts: { behaviourFile?: string; helplines?: Helplines } = {},
   ) {
     const s = store.get();
     this.pack = packs.resolve(s.petId);
@@ -73,7 +119,50 @@ export class PetController {
       const d = displays.find((x) => x.id === screen.getPrimaryDisplay().id) ?? displays[0];
       this.state = createPet(displays, { x: d.workArea.x + d.workArea.width / 2, displayId: d.id });
     }
+    this.bstore = new BehaviourStore(opts.behaviourFile ?? '');
+    this.helplines = opts.helplines ?? null;
+    if (opts.behaviourFile) this.restore();
     store.onChange((settings, keys) => this.onSettingsChanged(settings, keys));
+  }
+
+  private restore(): void {
+    const saved = this.bstore.load();
+    if (!saved) return;
+    const now = Date.now();
+    const sp = this.speciesDef();
+    const needs: Needs = { ...DEFAULT_NEEDS };
+    for (const k of Object.keys(needs) as (keyof Needs)[]) if (typeof saved.needs[k] === 'number') needs[k] = saved.needs[k];
+    // Offline: at most 30 min of awake drift, so the pet greets warmly instead of acting neglected.
+    this.needs = restoreNeeds(needs, saved.savedAt, now, sp?.needRateMul ?? {});
+    this.ruffle = decayRuffle(saved.ruffle, now - saved.savedAt);
+    const today = localDay(now);
+    if (saved.memory) this.memory = saved.memory.day === today ? saved.memory : { ...saved.memory, playsToday: {}, day: today };
+    this.interactions = { ...this.interactions, faintTimes: saved.faintTimes.filter((t) => now - t < 3_600_000) };
+    if (saved.tapDay === today) this.interactions.tapCount = saved.tapCount;
+    this.lastMorningDay = saved.lastMorningDay;
+    this.lastWelcomeBackAt = saved.lastWelcomeBackAt;
+    if (saved.budget && typeof saved.budget === 'object') {
+      const b = saved.budget as Partial<BudgetState>;
+      if (b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(now), ...b, updatedAt: Math.min(b.updatedAt, now) }, now);
+    }
+  }
+
+  private persist(now: number, force = false): void {
+    const data: BehaviourPersist = {
+      version: 1,
+      savedAt: now,
+      needs: this.needs,
+      ruffle: this.ruffle,
+      memory: this.memory,
+      faintTimes: this.interactions.faintTimes,
+      budget: this.budget,
+      tapCount: this.interactions.tapCount,
+      tapDay: localDay(now),
+      lastMorningDay: this.lastMorningDay,
+      lastWelcomeBackAt: this.lastWelcomeBackAt,
+    };
+    this.bstore.maybeSave(data, now);
+    if (force) this.bstore.flushSync();
   }
 
   start(): void {
@@ -83,20 +172,18 @@ export class PetController {
       this.demoTimer = setInterval(() => this.demoStep(), DEMO_INTERVAL_MS);
       setTimeout(() => this.demoStep(), 900);
     } else {
-      // Morning hello (local line or cached smart line), once at launch.
-      setTimeout(() => {
-        const h = new Date().getHours();
-        if (h >= 5 && h < 12) this.sayLine('morning', 'good morning. you got this.');
-      }, 4000);
+      // First greeting of the day, once at launch.
+      setTimeout(() => this.greet(), 4000);
     }
-    this.idleTalkAt = Date.now() + 120_000;
   }
 
   stop(): void {
     if (this.timer) clearTimeout(this.timer);
     if (this.demoTimer) clearInterval(this.demoTimer);
+    if (this.quietNapTimer) clearTimeout(this.quietNapTimer);
     this.timer = null;
     this.demoTimer = null;
+    this.persist(Date.now(), true);
   }
 
   // ---------- public queries ----------
@@ -110,8 +197,40 @@ export class PetController {
     return m.type === 'procedural' ? (m.model ?? 'cat') : m.id;
   }
 
+  private speciesDef(): SpeciesDef | undefined {
+    return getSpecies(this.species());
+  }
+
   petName(): string {
-    return SPECIES_PERSONALITY[this.species()]?.name ?? this.pack.manifest.name;
+    const s = this.store.get();
+    return s.petNames[this.pack.manifest.id] ?? this.speciesDef()?.defaultName ?? this.pack.manifest.name;
+  }
+
+  mood(): BodyMood {
+    return deriveMood(this.needs, this.ruffle);
+  }
+
+  /** Effective reduced motion: the setting, or the OS preference when 'system'. */
+  reducedMotion(): boolean {
+    const s = this.store.get();
+    if (s.reducedMotion === 'on') return true;
+    if (s.reducedMotion === 'off') return false;
+    try {
+      if (process.platform === 'darwin' || process.platform === 'win32') return systemPreferences.getAnimationSettings().prefersReducedMotion;
+    } catch {
+      /* ignore */
+    }
+    return false;
+  }
+
+  /** Manual quiet (tray / Ctrl+Alt+Q). */
+  dnd(now = Date.now()): boolean {
+    const u = this.store.get().dndUntil;
+    return u !== null && u > now;
+  }
+
+  quietHours(now = Date.now()): boolean {
+    return inQuietHours(this.store.get().quietHours, localMinutes(now));
   }
 
   config(): RuntimeConfig {
@@ -120,6 +239,7 @@ export class PetController {
       settings,
       pack: this.packs.info(this.pack),
       quips: settings.quips.length ? settings.quips : this.pack.manifest.quips,
+      reducedMotion: this.reducedMotion(),
     };
   }
 
@@ -132,7 +252,9 @@ export class PetController {
   snapshot(): PetSnapshot {
     const { width, height, scale } = this.dims();
     const settings = this.store.get();
-    return {
+    const now = Date.now();
+    const sp = this.speciesDef();
+    const snap: PetSnapshot = {
       x: this.state.x,
       y: this.state.y,
       facing: this.state.facing,
@@ -144,7 +266,14 @@ export class PetController {
       scale,
       visible: true,
       paused: settings.paused || this.suspended,
+      mood: this.mood(),
+      tempo: sp ? Math.round(tempoFor(this.needs, this.ruffle, sp.personality) * 100) / 100 : 1,
+      bonkLevel: this.interactions.bonkLevel,
+      quiet: this.dnd(now) || this.quietHours(now),
     };
+    if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
+    if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
+    return snap;
   }
 
   petGlobalRect(): Rect {
@@ -154,28 +283,108 @@ export class PetController {
 
   // ---------- environment ----------
 
-  private env(displays: DisplayInfo[] = this.overlays.displays()): PetEnv {
+  private gates(now: number): Gates {
+    const s = this.store.get();
+    return {
+      dnd: this.dnd(now),
+      quietHours: this.quietHours(now),
+      activity: this.activity.activity,
+      sounds: s.sounds,
+      speechBubbles: s.speechBubbles,
+      invitesEnabled: true,
+    };
+  }
+
+  private cursorOnDisplay(): boolean {
+    if (!this.cursor) return false;
+    const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
+    return !!d && this.cursor.x >= d.bounds.x && this.cursor.x < d.bounds.x + d.bounds.width && this.cursor.y >= d.bounds.y && this.cursor.y < d.bounds.y + d.bounds.height;
+  }
+
+  private travelAllowed(now: number): boolean {
+    const s = this.store.get();
+    if (!s.walkAround) return false;
+    if (this.dnd(now) || this.reducedMotion()) return false;
+    // Cursor politeness: no travel when the user is working with the cursor right by the pet.
+    if (this.activity.activity === 'active' && this.cursor && Math.abs(this.cursor.x - this.state.x) < CURSOR_POLITE_PX) return false;
+    return true;
+  }
+
+  private choose(now: number): BehaviourPick | null {
+    const sp = this.speciesDef();
+    if (!sp || this.demo) return null;
+    const s = this.store.get();
+    if (this.quietHours(now)) return null; // hard sleep handles quiet hours
+    this.budget = refill(this.budget, now);
+    const pick = chooseBehaviour(
+      sp,
+      {
+        now,
+        needs: this.needs,
+        mood: this.mood(),
+        personality: sp.personality,
+        travelAllowed: this.travelAllowed(now),
+        reducedMotion: this.reducedMotion(),
+        mischief: s.mischief,
+        cursorOnDisplay: this.cursorOnDisplay(),
+        awakeMs: now - this.awakeSince,
+        activity: this.activity.activity,
+        budget: this.budget,
+        gates: this.gates(now),
+      },
+      this.memory,
+      Math.random,
+    );
+    if (pick.def.id !== IDLE_BEHAVIOUR.id) this.memory = recordPick(this.memory, pick.def.id, now);
+    if ((pick.def.kind === 'setPiece' || pick.def.kind === 'rare') && can(this.budget, 'setPiece', this.gates(now), now)) {
+      this.budget = spend(this.budget, 'setPiece', now);
+    }
+    // Under DND the wander distance is capped at 100 px by never allowing travel (see travelAllowed).
+    if (pick.def.sound && this.soundsAllowed(now) && can(this.budget, 'sound', this.gates(now), now)) {
+      this.budget = spend(this.budget, 'sound', now);
+      const delay = Math.max(0, pick.def.sound.at * pick.durationMs);
+      const id = pick.def.id;
+      setTimeout(() => {
+        if (this.state.behaviour?.id === id) this.sfx(pick.def.sound!.id);
+      }, delay);
+    }
+    if (pick.def.line && can(this.budget, 'bubble', this.gates(now), now)) {
+      this.budget = spend(this.budget, 'bubble', now);
+      this.sayLine(pick.def.line);
+    }
+    return pick;
+  }
+
+  private env(displays: DisplayInfo[] = this.overlays.displays(), now = Date.now()): PetEnv {
     const s = this.store.get();
     const { width, height } = this.dims();
     const speeds = speedsFor(s.speed, s.size);
+    const sp = this.speciesDef();
+    const walkMul = sp?.locomotion.walkSpeedMul ?? 1;
+    const runMul = sp?.locomotion.runSpeedMul ?? 1;
+    const rm = this.reducedMotion();
     return {
       displays,
       width,
       height,
-      walkSpeed: speeds.walkSpeed,
-      runSpeed: speeds.runSpeed,
+      walkSpeed: speeds.walkSpeed * walkMul * (rm ? 0.6 : 1),
+      runSpeed: speeds.runSpeed * runMul,
       walkAround: s.walkAround,
-      sleepWhenIdle: s.sleepWhenIdle && !this.demo,
-      idleToSleepMs: s.idleToSleepMinutes * 60_000,
-      chaseCursor: s.chaseCursor && !this.demo,
+      sleepWhenIdle: (s.sleepWhenIdle || this.quietHours(now)) && !this.demo,
+      idleToSleepMs: this.quietHours(now) ? QUIET_WAKE_MS : s.idleToSleepMinutes * 60_000,
+      chaseCursor: s.chaseCursor && !this.demo && !this.dnd(now),
       cursor: this.cursor,
       paused: s.paused || this.suspended,
+      choose: this.demo ? undefined : (st, nowMs) => this.choose(nowMs),
+      systemIdleMs: this.quietHours(now) ? undefined : this.systemIdleMs,
+      travelAllowed: this.travelAllowed(now),
+      nowMs: now,
     };
   }
 
   private sampleCursor(now: number): void {
     const s = this.store.get();
-    if (!s.chaseCursor || s.paused || this.demo) {
+    if (s.paused || this.demo) {
       this.cursor = null;
       return;
     }
@@ -185,9 +394,60 @@ export class PetController {
     try {
       const p = screen.getCursorScreenPoint();
       this.cursor = { x: p.x, y: p.y };
+      // Curiosity spike on a cursor jump > 600 px within 200 ms (max once per 30 s).
+      if (this.cursorPrev && now - this.cursorPrev.at <= 200 && Math.hypot(p.x - this.cursorPrev.x, p.y - this.cursorPrev.y) > 600 && now - this.curiositySpikeAt > 30_000) {
+        this.curiositySpikeAt = now;
+        this.needs = applyNeedEffects(this.needs, { curiosity: 0.15 });
+      }
+      this.cursorPrev = { x: p.x, y: p.y, at: now };
     } catch {
       this.cursor = null;
     }
+  }
+
+  private pollActivity(now: number): void {
+    if (now - this.idlePolledAt < IDLE_POLL_MS) return;
+    this.idlePolledAt = now;
+    let idleSec = 0;
+    try {
+      idleSec = powerMonitor.getSystemIdleTime();
+    } catch {
+      this.systemIdleMs = undefined;
+      return;
+    }
+    this.systemIdleMs = idleSec * 1000;
+    this.updateActivity(idleSec, now);
+  }
+
+  private updateActivity(idleSec: number, now: number): void {
+    const prev = this.activity;
+    const next = classifyActivity(prev, idleSec, now);
+    this.activity = next;
+    if (prev.activity === next.activity && !(next.activity === 'active' && this.state.mode === 'sleep')) return;
+    const asleep = this.state.mode === 'sleep';
+    const g = returnGreeting(prev, next, now, { asleep, lastMorningDay: this.lastMorningDay, lastWelcomeBackAt: this.lastWelcomeBackAt });
+    if (g === 'morning' || g === 'welcomeBack') {
+      if (asleep && !this.quietHours(now)) this.wake();
+      this.greet(g, now);
+    } else if (g === 'wake' && asleep && !this.quietHours(now) && !this.store.get().sleepWhenIdle) {
+      this.wake();
+    }
+  }
+
+  /** The greeting: wave + a morning / welcomeBack line. At most 1 morning a day, 1 welcomeBack per 2 h. */
+  private greet(kind?: 'morning' | 'welcomeBack', now = Date.now()): void {
+    const today = localDay(now);
+    const h = new Date(now).getHours();
+    if (!kind) {
+      if (h >= 4 && this.lastMorningDay !== today) kind = 'morning';
+      else return;
+    }
+    if (kind === 'morning') this.lastMorningDay = today;
+    else this.lastWelcomeBackAt = now;
+    if (this.dnd(now) || this.quietHours(now)) return;
+    this.needs = applyNeedEffects(this.needs, { affection: -0.1 });
+    this.playReaction('greet', now);
+    this.sayLine(kind);
   }
 
   // ---------- tick loop ----------
@@ -201,51 +461,120 @@ export class PetController {
     const now = Date.now();
     const dt = Math.min(250, now - this.lastTick);
     this.lastTick = now;
+    const s = this.store.get();
     this.sampleCursor(now);
-    const env = this.env();
+    if (!this.demo) this.pollActivity(now);
+
+    // Needs drift, ruffle decay, day rollover.
+    const sp = this.speciesDef();
+    const asleep = this.state.mode === 'sleep';
+    this.needs = driftNeeds(this.needs, dt, asleep, sp?.needRateMul ?? {});
+    this.ruffle = decayRuffle(this.ruffle, dt);
+    const today = localDay(now);
+    if (this.memory.day !== today) this.memory = { ...this.memory, playsToday: {}, day: today };
+
+    const env = this.env(undefined, now);
+    const before = this.state;
     const { state, events } = step(this.state, dt, env);
     this.state = state;
+    this.onBehaviourChange(before, state, now);
     for (const ev of events) {
-      if (ev.type === 'landed' && ev.impact > 1200) {
-        // Hard landing after a throw: dizzy.
-        this.startTrick('dizzy');
-      } else if (ev.type === 'landed' && ev.impact > 700) {
-        this.overlays.sendTrick(this.state.displayId, { id: 'shake', seed: Math.random() });
+      if (ev.type === 'landed') {
+        this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
+        if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
+          this.overlays.sendTrick(this.state.displayId, { id: 'shake', seed: Math.random() });
+        }
+      } else if (ev.type === 'woke') {
+        this.awakeSince = now;
+      } else if (ev.type === 'trick-done' && this.currentReaction?.key && this.pendingThen && now >= this.pendingThen.at) {
+        const next = this.pendingThen.key;
+        this.pendingThen = null;
+        this.playReaction(next as ReactionKey, now);
       }
     }
+    if (this.pendingThen && now >= this.pendingThen.at && this.state.mode !== 'trick') {
+      const next = this.pendingThen.key;
+      this.pendingThen = null;
+      this.playReaction(next as ReactionKey, now);
+    }
+
+    // Bonk recovery (after a faint, or 4 s with no taps).
+    const rec = tickInteractions(this.interactions, now);
+    if (rec.out) {
+      this.interactions = rec.state;
+      this.applyReaction(rec.out, now);
+    }
+
     this.publish();
     if (now - this.positionSavedAt > 10_000 && !isActive(this.state)) {
       this.positionSavedAt = now;
       this.store.update({ petPosition: { x: this.state.x, y: this.state.y, displayId: this.state.displayId } });
     }
     this.ambient(now, env.paused);
+    if (!this.demo) {
+      this.maybeBatch(now, s);
+      this.persist(now);
+    }
     this.schedule(env.paused ? SLOW_TICK_MS * 2 : isActive(this.state) ? FAST_TICK_MS : SLOW_TICK_MS);
   }
 
-  /** Species flavour when idle, stretch reminders, "still here" lines. */
+  /** Apply a behaviour's pro-rata effects when it ends or is interrupted. */
+  private onBehaviourChange(before: PetState, after: PetState, now: number): void {
+    const b = before.behaviour;
+    if (!b) return;
+    if (after.behaviour && after.behaviour.id === b.id && after.behaviour.startedAt === b.startedAt) return;
+    const sp = this.speciesDef();
+    const def = sp?.behaviours.find((x) => x.id === b.id);
+    if (!def) return;
+    const played = Math.max(0, now - b.startedAt);
+    const frac = b.durationMs > 0 ? Math.min(1, played / b.durationMs) : 1;
+    this.needs = applyNeedEffects(this.needs, scaleEffects(def.effects, frac));
+  }
+
+  /** Stretch reminders and the "still here" idle line, both budgeted. */
   private ambient(now: number, paused: boolean): void {
     if (paused || this.demo) return;
     const s = this.store.get();
-    const idle = this.state.mode === 'idle' || this.state.mode === 'sit';
-    if (idle && now - this.lastIdleFlavourAt > 50_000 + Math.random() * 70_000) {
-      this.lastIdleFlavourAt = now;
-      const sp = this.species();
-      const r = Math.random();
-      if ((sp === 'dog' || sp === 'cat') && r < 0.5) this.startTrick('tailchase');
-      else if (sp === 'dragon' && r < 0.5) this.startTrick('firepuff');
-      else if (sp === 'frog' && r < 0.4) this.startTrick('wave');
-      else if (sp === 'duck' && r < 0.3) this.startTrick('wave');
-      else if (sp === 'penguin' && r < 0.3) this.startTrick('spin');
-    }
+    const gates = this.gates(now);
     if (s.stretchReminders && now - this.stretchAt > s.stretchIntervalMinutes * 60_000) {
       this.stretchAt = now;
-      this.say({ text: 'stretch break? shoulders down, jaw loose, look far away for 20 s.', action: 'wave' });
-      this.startTrick('wave');
+      if (can(this.budget, 'bubble', gates, now)) {
+        this.budget = spend(this.budget, 'bubble', now);
+        this.say({ text: 'stretch break? shoulders down, jaw loose, look far away for 20 s.', action: 'wave' });
+        this.playReaction('greet', now);
+      }
     }
-    if (idle && this.state.sinceInteractionMs > 40 * 60_000 && now > this.idleTalkAt) {
-      this.idleTalkAt = now + 45 * 60_000;
-      this.sayLine('idle', 'still here. no pressure.');
+    const idle = this.state.mode === 'idle' || this.state.mode === 'sit';
+    if (idle && this.state.sinceInteractionMs > 40 * 60_000 && this.activity.activity === 'present' && can(this.budget, 'bubble', gates, now) && Math.random() < 0.002) {
+      this.budget = spend(this.budget, 'bubble', now);
+      this.sayLine('idle');
     }
+  }
+
+  private maybeBatch(now: number, s: Settings): void {
+    if (now - this.batchPolledAt < BATCH_POLL_MS) return;
+    this.batchPolledAt = now;
+    if (!s.smartReplies) return;
+    let onBattery: boolean | null = null;
+    try {
+      onBattery = powerMonitor.isOnBatteryPower();
+    } catch {
+      onBattery = null;
+    }
+    void this.brain
+      .maybeRunBatch({
+        smartReplies: s.smartReplies,
+        uptimeMs: now - this.sessionStart,
+        activity: this.activity.activity,
+        systemIdleMs: this.systemIdleMs ?? 0,
+        onBattery,
+        quietHours: this.quietHours(now),
+        dnd: this.dnd(now),
+        species: this.species(),
+        bodyMood: this.mood(),
+        now,
+      })
+      .catch((err) => console.warn('[perch] batch failed:', (err as Error).message));
   }
 
   private publish(force = false): void {
@@ -265,80 +594,186 @@ export class PetController {
     if (isActive(this.state)) this.schedule(FAST_TICK_MS);
   }
 
+  private routeInteraction(ev: Parameters<typeof route>[1], now: number): ReactionOut {
+    const s = this.store.get();
+    const r = route(this.interactions, ev, now, { gentle: s.gentleMode, reducedMotion: this.reducedMotion() }, Math.random);
+    this.interactions = r.state;
+    this.needs = applyNeedEffects(this.needs, r.out.needFx);
+    if (r.out.ruffleDelta) this.ruffle = Math.min(1, this.ruffle + r.out.ruffleDelta);
+    return r.out;
+  }
+
   handleGesture(g: GestureMessage): void {
     const settings = this.store.get();
+    const now = Date.now();
     const drag = g.type === 'dragStart' || g.type === 'dragMove' || g.type === 'dragEnd';
     if (settings.paused && !drag) return;
     switch (g.type) {
+      case 'press':
+        // The renderer already squashed 6% within a frame; nothing to do in main.
+        break;
       case 'dragStart':
         this.act({ type: 'dragStart' });
+        this.currentReaction = null;
         break;
       case 'dragMove':
         this.act({ type: 'dragMove', x: g.x, y: g.y });
         break;
-      case 'dragEnd':
+      case 'dragEnd': {
         this.act({ type: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 });
+        const out = this.routeInteraction({ kind: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 }, now);
+        if (out.reaction === 'throwAir') this.currentReaction = { key: 'throwAir', until: now + 3000 };
         break;
+      }
       case 'tap':
       case 'doubleTap': {
-        const streak = g.value ?? 1;
         const wasAsleep = this.state.mode === 'sleep';
+        const quiet = this.quietHours(now);
+        if (wasAsleep) {
+          if (quiet) {
+            // Quiet hours: one eye opens, then back to sleep after 3 s.
+            this.playReaction('wake', now, true);
+            if (this.quietNapTimer) clearTimeout(this.quietNapTimer);
+            this.quietNapTimer = setTimeout(() => {
+              if (this.quietHours(Date.now()) && this.state.mode !== 'drag') this.nap();
+            }, QUIET_WAKE_MS);
+            return;
+          }
+          this.act({ type: 'tap' });
+          this.awakeSince = now;
+          this.playReaction('wake', now);
+          return;
+        }
         this.act({ type: 'tap' });
-        if (wasAsleep || this.state.mode === 'drag' || this.state.mode === 'fall') return;
-        // Bonk streak: offended → dizzy → faint → gets back up.
-        if (streak >= 7) {
-          this.startTrick('faint');
-          this.sayLine('bonk');
-          return;
-        }
-        if (streak >= 5) {
-          this.startTrick('dizzy');
-          return;
-        }
-        if (streak >= 3) {
-          this.startTrick('offended');
-          return;
-        }
-        if (g.type === 'doubleTap') {
-          this.startTrick(DOUBLE_TAP_TRICK);
-          return;
-        }
-        this.tapCount++;
-        const trick = pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
-        if (trick) this.startTrick(trick.id);
-        // A line now and then: smart (cached) or a local quip.
-        if (this.tapCount % 3 === 0) this.sayLine('tap');
+        if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
+        const out = this.routeInteraction({ kind: g.type }, now);
+        this.applyReaction(out, now, g.type);
         break;
       }
       case 'longPress':
-        this.act({ type: 'longPress' });
-        this.overlays.sendTrick(this.state.displayId, { id: 'purr', seed: Math.random() });
-        break;
       case 'squishStart':
+        if (this.state.mode === 'trick' && this.state.trick?.id === 'squish') break;
         this.act({ type: 'squish', amount: 1 });
+        this.routeInteraction({ kind: 'squishStart' }, now);
+        this.currentReaction = { key: 'squish', until: now + 60_000 };
         break;
       case 'squishEnd': {
+        // value is held time in ms
         this.act({ type: 'squishEnd' });
+        const out = this.routeInteraction({ kind: 'squishEnd', heldMs: g.value ?? 0 }, now);
         this.startTrick('boing');
-        if ((g.value ?? 0) > 2.5) this.sayLine('squish');
+        if (out.hearts) this.overlays.sendTrick(this.state.displayId, { id: 'hearts', seed: Math.random() });
+        this.playSoundOf('squishRelease', now);
+        this.currentReaction = { key: 'squishRelease', until: now + 800 };
+        if (out.line) this.sayLine(out.line.trigger, out.line.level);
         break;
       }
-      case 'pet':
-        this.act({ type: 'tap' });
+      case 'longPressEnd':
+        // Same release as squishEnd; the router already handled it.
+        break;
+      case 'rub':
+      case 'pet': {
+        if (this.rubActiveSince === null) this.rubActiveSince = now;
+        const out = this.routeInteraction({ kind: 'rub', intensity: g.value ?? 0.5, activeMs: now - this.rubActiveSince }, now);
+        if (out.reaction === 'petLong') this.playReaction('petLong', now);
+        else this.currentReaction = { key: 'petting', until: now + 1500 };
+        if (out.nap && !this.quietHours(now)) this.nap();
+        if (out.line) this.sayLine(out.line.trigger);
+        break;
+      }
+      case 'rubEnd':
+        this.rubActiveSince = null;
+        this.routeInteraction({ kind: 'rubEnd' }, now);
+        if (this.currentReaction?.key === 'petting') this.currentReaction = null;
         break;
       case 'chatOpen':
         this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:chat-open');
+        this.playReaction('listen', now);
         break;
     }
   }
 
+  /** Turn a ReactionOut into state-machine actions, tricks, sounds and lines. */
+  private applyReaction(out: ReactionOut, now: number, gesture?: 'tap' | 'doubleTap'): void {
+    const settings = this.store.get();
+    const sp = this.speciesDef();
+    if (out.reaction === 'tap' && out.runTapDoes) {
+      const trick = pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
+      this.playSoundOf('tap', now);
+      if (trick) this.startTrick(trick.id);
+      else this.playReaction('tap', now);
+    } else if (out.reaction === 'doubleTap') {
+      const id = sp?.doubleTapTrick ?? 'confetti';
+      this.playSoundOf('doubleTap', now);
+      if (!this.startTrick(id)) this.playReaction('doubleTap', now);
+    } else if (out.reaction) {
+      this.playReaction(out.reaction as ReactionKey, now);
+      if (out.reaction === 'recover') this.overlays.sendTrick(this.state.displayId, { id: 'hearts', seed: Math.random() });
+    }
+    if (out.walkAway && this.travelAllowed(now)) {
+      const def = { ...IDLE_BEHAVIOUR, id: 'walkAway', body: 'wander' as const, anim: 'walk' as const, durationMs: [3000, 5000] as [number, number] };
+      setTimeout(() => {
+        if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'behave', pick: { def, variant: 0, durationMs: 4000, score: 1 } });
+      }, sp?.reactions[(out.reaction ?? 'tap') as ReactionKey]?.holdMs ?? 800);
+    }
+    if (out.then) this.pendingThen = { key: out.then, at: now + (sp?.reactions[(out.reaction ?? 'tap') as ReactionKey]?.holdMs ?? 1500) };
+    if (out.line) this.sayLine(out.line.trigger, out.line.level);
+    if (gesture) void 0;
+  }
+
+  /** Play a species reaction: `react` (trick mode, hold, anim) + its sound cue. */
+  private playReaction(key: ReactionKey, now: number, silent = false): void {
+    const sp = this.speciesDef();
+    const r = sp?.reactions[key];
+    if (!r) return;
+    const rm = this.reducedMotion();
+    let anim: string = r.anim;
+    if (rm && (anim === 'dizzy' || anim === 'spin' || anim === 'hop' || anim === 'tumble')) anim = 'happy';
+    const holdMs = r.holdMs > 0 ? r.holdMs : key === 'listen' || key === 'think' || key === 'gentle' ? 8000 : 600;
+    if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
+    if (this.state.mode === 'trick' && this.state.trick?.id === 'squish' && key !== 'squishRelease') return;
+    this.act({ type: 'react', id: key, anim, holdMs });
+    this.currentReaction = { key, until: now + holdMs };
+    if (key.startsWith('bonk') && !rm) {
+      const n = Number(key.slice(4));
+      if (n === 4 || n === 1) this.overlays.sendTrick(this.state.displayId, { id: n === 4 ? 'dizzy' : 'shake', seed: Math.random() });
+      if (n === 5) this.overlays.sendTrick(this.state.displayId, { id: 'faint', seed: Math.random() });
+      if (n === 2 || n === 3) this.overlays.sendTrick(this.state.displayId, { id: 'offended', seed: Math.random() });
+    }
+    if (key === 'dizzy' && !rm) this.overlays.sendTrick(this.state.displayId, { id: 'dizzy', seed: Math.random() });
+    if (!silent) this.playSoundOf(key, now, r.holdMs);
+  }
+
+  private soundsAllowed(now: number): boolean {
+    const s = this.store.get();
+    return s.sounds && !this.dnd(now) && !this.quietHours(now);
+  }
+
+  /** A direct interaction's sound: never spends the unprompted budget; muted in DND / quiet hours. */
+  private playSoundOf(key: ReactionKey, now: number, holdMs = 0): void {
+    const r = this.speciesDef()?.reactions[key];
+    if (!r?.sound || !this.soundsAllowed(now)) return;
+    const delay = Math.min(holdMs, 3000) * r.sound.at;
+    const id = r.sound.id;
+    if (delay > 30) setTimeout(() => this.sfx(id), delay);
+    else this.sfx(id);
+  }
+
+  private sfx(id: Sound): void {
+    const mapped = id === 'call' ? SPECIES_CALL[this.species()] ?? null : SOUND_SFX[id] ?? null;
+    if (mapped) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', mapped);
+  }
+
   private disabledForRandom(): string[] {
     const s = this.store.get();
-    return s.speechBubbles ? s.disabledTricks : [...s.disabledTricks, 'bubble'];
+    const off = s.speechBubbles ? [...s.disabledTricks] : [...s.disabledTricks, 'bubble'];
+    if (this.reducedMotion()) off.push('zoomies', 'fireworks', 'petrain', 'shake', 'confetti', 'backflip');
+    return off;
   }
 
   /** Run a trick by id: state machine first, then the overlay effect. */
   startTrick(id: string): boolean {
+    if (isAction(id)) id = mapActionForReducedMotion(id, this.reducedMotion());
     const trick = getTrick(id);
     if (!trick) return false;
     if (this.state.mode === 'drag' || this.state.mode === 'fall') return false;
@@ -347,6 +782,7 @@ export class PetController {
     if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
     this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.anim });
     this.overlays.sendTrick(this.state.displayId, { id, seed: Math.random() });
+    this.currentReaction = null;
     return true;
   }
 
@@ -357,6 +793,8 @@ export class PetController {
   trickDone(id: string): void {
     if (this.state.mode === 'trick' && this.state.trick?.id === id && this.state.trick.motion === 'fetch') {
       this.act({ type: 'cancelTrick' });
+      const out = this.routeInteraction({ kind: 'fetchDone' }, Date.now());
+      if (out.line) this.sayLine('fetch');
     }
   }
 
@@ -373,14 +811,16 @@ export class PetController {
     this.act({ type: 'nap' });
   }
 
+  wake(): void {
+    this.act({ type: 'wake' });
+    this.awakeSince = Date.now();
+  }
+
   /** Manual quiet (DND) changed: stop unprompted effects at once. */
   onQuietChanged(): void {
     this.overlays.clearEffects();
+    if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== 'squish') this.act({ type: 'cancelTrick' });
     this.publish(true);
-  }
-
-  wake(): void {
-    this.act({ type: 'wake' });
   }
 
   setSuspended(v: boolean): void {
@@ -392,12 +832,36 @@ export class PetController {
     }
   }
 
+  /** lock/unlock/resume/user-did-become-active (BEHAVIOUR_SPEC §8). */
+  onSystemEvent(kind: 'lock' | 'unlock' | 'resume' | 'active'): void {
+    const now = Date.now();
+    if (kind === 'lock') {
+      this.activity = classifyActivity(this.activity, 9999, now);
+      this.persist(now, true);
+      return;
+    }
+    // Return check right away instead of waiting for the next 5 s poll.
+    this.idlePolledAt = 0;
+    let idleSec = 0;
+    try {
+      idleSec = powerMonitor.getSystemIdleTime();
+    } catch {
+      /* ignore */
+    }
+    this.updateActivity(idleSec, now);
+  }
+
   onDisplaysChanged(): void {
     const displays = this.overlays.displays();
     const d = displays.find((x) => x.id === this.state.displayId);
     if (!d) {
       const primary = displays.find((x) => x.id === screen.getPrimaryDisplay().id) ?? displays[0];
       if (primary) this.act({ type: 'teleport', x: primary.workArea.x + primary.workArea.width / 2, y: primary.workArea.y + 100 });
+    }
+    const now = Date.now();
+    if (now - this.curiositySpikeAt > 30_000) {
+      this.curiositySpikeAt = now;
+      this.needs = applyNeedEffects(this.needs, { curiosity: 0.15 });
     }
     this.publish(true);
   }
@@ -408,18 +872,21 @@ export class PetController {
       if (next !== this.pack) {
         this.pack = next;
         this.history = [];
+        this.recentSaid = [];
+        this.interactions = { ...defaultInteractionState(), tapCount: this.interactions.tapCount, faintTimes: this.interactions.faintTimes };
         this.overlays.clearEffects();
+        if (this.state.behaviour) this.act({ type: 'cancelTrick' });
       }
     }
     if (keys.includes('paused') && !settings.paused) {
       this.lastTick = Date.now();
       this.schedule(FAST_TICK_MS);
     }
+    if (keys.includes('kidMode') && settings.kidMode) this.history = this.history.slice(-HISTORY_MAX_KID);
     if (keys.some((k) => k !== 'petPosition')) {
       this.overlays.broadcastConfig(this.config());
       this.publish(true);
     }
-    // Refills run on the brain's batch lane (Brain.maybeRunBatch), driven by the scheduler tick.
   }
 
   refreshPack(): void {
@@ -431,34 +898,41 @@ export class PetController {
   // ---------- talking ----------
 
   say(msg: SayMessage): void {
+    if (msg.text && !msg.thinking) {
+      this.recentSaid.push(msg.text);
+      if (this.recentSaid.length > RECENT_LINES) this.recentSaid.shift();
+    }
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:say', msg);
   }
 
-  /** The pet says a line and performs its action: trick id, 'sleep', or none. */
-  private perform(text: string, action?: string, sound?: string): void {
-    this.say({ text, action, sound });
+  /** The pet says a line and performs its action: trick id, rig anim, 'sleep', or none. */
+  private perform(text: string, action?: string, sound?: string | null): void {
+    const rm = this.reducedMotion();
+    if (action && isAction(action)) action = mapActionForReducedMotion(action, rm);
+    this.say({ text, action, sound: sound ?? undefined });
+    if (sound && (sound as Sound) in SOUND_SFX && this.soundsAllowed(Date.now())) this.sfx(sound as Sound);
     if (!action || action === 'none') return;
     if (action === 'sleep') this.nap();
     else if (action === 'wake') this.wake();
-    else this.startTrick(action);
+    else if (getTrick(action)) this.startTrick(action);
+    else if (this.state.mode !== 'drag' && this.state.mode !== 'fall') {
+      // A rig anim (sit, happy, think, listen, breathe, dance, wave, spin): hold it briefly.
+      const holdMs = action === 'sit' ? 4000 : action === 'breathe' ? 6000 : 1800;
+      this.act({ type: 'react', id: `anim:${action}`, anim: action, holdMs });
+    }
   }
 
-  private allowedActions(): string[] {
-    return [...TRICKS.map((t) => t.id), 'breathe', ...BRAIN_EXTRA_ACTIONS];
+  private slots(): { tap_count: number; name: string } {
+    return { tap_count: this.interactions.tapCount, name: this.petName() };
   }
 
-  /** Line-cache trigger for a controller event (chat events have no bucket: use 'fallback'). */
-  private triggerFor(event: BrainEvent): Trigger {
-    return event === 'message' || event === 'voice' ? 'fallback' : event;
-  }
-
-  /** Quick line for an event: cached smart line if enabled, else a local quip. */
-  private sayLine(event: BrainEvent, fallback?: string): void {
+  /** Quick line for a trigger: the per-species pool (seeds + generated), never a model call. */
+  private sayLine(trigger: Trigger, level?: number, fallback?: string): void {
     const s = this.store.get();
     if (!s.speechBubbles) return;
-    // Taps never spawn a process: the pool is sync (seed pack + generated lines; seeds only
-    // when smart replies are off). Refills happen on the batch lane (Brain.maybeRunBatch).
-    const line = this.brain.quickLine(this.species(), this.triggerFor(event), { slots: { tap_count: this.tapCount } });
+    const now = Date.now();
+    if (this.dnd(now) || this.quietHours(now)) return;
+    const line = this.brain.quickLine(this.species(), trigger, { level, bodyMood: this.mood(), kidMode: s.kidMode, slots: this.slots() });
     if (line) {
       this.perform(line.say, line.action);
       return;
@@ -468,58 +942,124 @@ export class PetController {
     if (text) this.say({ text });
   }
 
-  /** Typed or spoken chat: live brain call, with local fallback. */
+  /** Kid mode (safety.md §5): never repeat digits, handles, or a place/school after "I live in" / "my school is". */
+  private scrub(text: string): string {
+    return text
+      .replace(/\d{7,}/g, '')
+      .replace(/@\w+/g, '')
+      .replace(/\b(i live in|my school is)\s+([A-Z][\w'-]*(\s+[A-Z][\w'-]*)*)/gi, '$1 …');
+  }
+
+  private pushHistory(turn: BrainTurn): void {
+    const s = this.store.get();
+    this.history.push({ role: turn.role, text: s.kidMode ? this.scrub(turn.text) : turn.text });
+    const max = s.kidMode ? HISTORY_MAX_KID : HISTORY_MAX;
+    if (this.history.length > max) this.history.splice(0, this.history.length - max);
+  }
+
+  /** Typed or spoken chat: distress check → local intents → live brain call, with a seed-line fallback. */
   async chat(text: string, source: 'message' | 'voice' = 'message'): Promise<void> {
     const t = text.trim().slice(0, 500);
     if (!t) return;
     const s = this.store.get();
-    // safety.md §1: distress check on the RAW text first, then local intents, then the LLM.
+    const now = Date.now();
+    // safety.md §1: the distress check runs on the RAW text before the intent parser and the LLM.
     const plan = prepareChat(t, s.kidMode);
     if (plan.kind === 'crisis') {
-      // Nothing stored, no history, no effects (BEHAVIOUR_SPEC §6.3). The panel wiring comes with the controller rewire.
-      this.perform(crisisCopy(plan.hit.category, s.kidMode), 'breathe');
+      this.crisis(plan.hit.category, now);
       return;
     }
-    if (plan.kind === 'intent') {
-      if (source === 'voice' || plan.intent.kind !== 'chat') {
-        this.runIntent(plan.intent);
-        return;
-      }
+    if (plan.kind === 'intent' && (source === 'voice' || plan.intent.kind !== 'chat')) {
+      this.runIntent(plan.intent);
+      return;
     }
     if (plan.kind === 'empty') {
-      this.sayLine(source);
+      this.sayLine('fallback');
       return;
     }
+    this.routeInteraction({ kind: source === 'voice' ? 'voice' : 'chat' }, now);
     if (this.chatBusy) {
-      this.say({ text: 'one sec…' });
+      // Queue only the latest message; the pet keeps thinking.
+      this.pendingChat = { text: t, source };
       return;
     }
-    this.history.push({ role: 'user', text: t });
+    this.pushHistory({ role: 'user', text: t });
     if (!s.smartReplies) {
       this.localReply();
       return;
     }
     this.chatBusy = true;
     this.say({ text: '', thinking: true });
+    this.playReaction('think', now);
     try {
-      const reply = await this.brain.askLive({ species: this.species(), text: t, event: source, tapCount: this.tapCount, history: this.history.slice(-4) });
-      if (reply) {
-        if (!reply.crisis) this.history.push({ role: 'pet', text: reply.say });
-        this.perform(reply.say, reply.action, reply.sound ?? undefined);
+      const reply = await this.brain.askLive({
+        species: this.species(),
+        text: t,
+        event: source,
+        bodyMood: this.mood(),
+        tapCount: this.interactions.tapCount,
+        sessionMin: Math.floor((Date.now() - this.sessionStart) / 60_000),
+        recentLines: this.recentSaid,
+        history: this.history.slice(-4),
+        reducedMotion: this.reducedMotion(),
+      });
+      if (reply?.crisis) {
+        this.crisis('selfharm', Date.now());
+      } else if (reply) {
+        this.pushHistory({ role: 'pet', text: reply.say });
+        this.perform(reply.say, reply.action, reply.sound);
       } else {
         this.localReply();
       }
     } finally {
       this.chatBusy = false;
+      if (this.state.mode === 'trick' && this.state.trick?.id === 'think') this.act({ type: 'cancelTrick' });
+      const next = this.pendingChat;
+      this.pendingChat = null;
+      if (next) void this.chat(next.text, next.source);
     }
   }
 
+  /** Distress path (safety.md §3): fixed copy + Resources panel, pet goes gentle, budget silent 10 min, nothing stored. */
+  private crisis(category: Parameters<typeof crisisCopy>[0], now: number): void {
+    const s = this.store.get();
+    this.overlays.clearEffects();
+    this.pendingChat = null;
+    this.budget = silence(this.budget, now + 10 * 60_000);
+    this.playReaction('gentle', now, true);
+    let region: string | undefined;
+    try {
+      region = app.getLocaleCountryCode();
+    } catch {
+      region = undefined;
+    }
+    const data = this.helplines?.forRegion(region);
+    const help: HelpMessage = {
+      lines: (data?.lines ?? []).map((l) => ({ name: l.name, call: l.call, text: l.text, url: l.url })),
+      fallback: data?.fallback?.url ? { name: data.fallback.name, url: data.fallback.url } : { name: 'Find A Helpline', url: 'https://findahelpline.com/' },
+    };
+    // NEEDS HUMAN REVIEW: the crisis copy comes from src/shared/safety.ts (design/prompts/safety.md §3).
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:say', { text: crisisCopy(category, s.kidMode, this.petName()), help });
+  }
+
+  /** "Find help" on the Resources panel: open the helpline site from our own data file, never from model output. */
+  async openHelp(): Promise<void> {
+    let region: string | undefined;
+    try {
+      region = app.getLocaleCountryCode();
+    } catch {
+      region = undefined;
+    }
+    const data = this.helplines?.forRegion(region);
+    const url = data?.lines.find((l) => l.url)?.url ?? data?.fallback?.url ?? 'https://findahelpline.com/';
+    if (/^https:\/\/(findahelpline\.com|988lifeline\.org)\//.test(url)) await shell.openExternal(url);
+  }
+
   private localReply(): void {
-    const quips = this.config().quips;
-    const text = quips[Math.floor(Math.random() * quips.length)] ?? 'hi!';
-    this.history.push({ role: 'pet', text });
-    const trick = pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId);
-    this.perform(text, trick?.id);
+    const line = this.brain.quickLine(this.species(), 'fallback', { bodyMood: this.mood(), kidMode: this.store.get().kidMode, slots: this.slots() });
+    const text = line?.say ?? this.config().quips[0] ?? 'hi!';
+    this.pushHistory({ role: 'pet', text });
+    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId)?.id);
   }
 
   /** Voice commands recognised locally (no brain). */
@@ -560,7 +1100,7 @@ export class PetController {
       }
       case 'mute':
         this.store.update({ sounds: false, voiceMode: 'off' });
-        this.say({ text: '🤫' });
+        this.say({ text: 'shh. okay.' });
         break;
       case 'unmute':
         this.store.update({ sounds: true, voiceMode: s.voiceMode === 'off' ? 'gibberish' : s.voiceMode });
@@ -588,7 +1128,7 @@ export class PetController {
 
   private demoStep(): void {
     if (this.state.mode === 'drag') return;
-    const visible = ALL_TRICKS.filter((t) => !t.hidden && t.id !== 'breathe' && t.id !== 'party');
+    const visible = ALL_TRICKS.filter((t) => !t.hidden && !DEMO_SKIP.has(t.id));
     const trick = visible[this.demoIndex % visible.length];
     // Cycle pets every 3 tricks so a screenshot shows several species.
     if (this.demoIndex % 3 === 0) {
@@ -600,6 +1140,16 @@ export class PetController {
     }
     this.demoIndex += 1;
     if (this.state.mode === 'trick') this.act({ type: 'cancelTrick' });
+    // Every other step: a species reaction / new rig anim instead of a trick, so the demo shows the new poses too.
+    const sp = this.speciesDef();
+    if (this.demoIndex % 4 === 2 && sp) {
+      const keys: ReactionKey[] = ['bonk3', 'bonk4', 'greet', 'petLong', 'wake', 'throwLand', 'recover'];
+      const key = keys[Math.floor(this.demoIndex / 4) % keys.length];
+      this.playReaction(key, Date.now(), true);
+      this.sayLine(key.startsWith('bonk') ? 'bonk' : 'tap', key === 'bonk3' ? 3 : undefined);
+      console.log(`[perch demo] pet: ${this.pack.manifest.id} reaction: ${key}`);
+      return;
+    }
     this.startTrick(trick.id);
     if (this.demoIndex % 2 === 0) this.sayLine('tap');
     console.log(`[perch demo] pet: ${this.pack.manifest.id} trick: ${trick.id}`);

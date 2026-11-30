@@ -432,9 +432,63 @@ function showCaption(text: string, ms = 2500): void {
   scheduleShape();
 }
 
+// ---------- distress resources panel (safety.md §3) ----------
+// Plain text only (textContent), fixed copy from main, links opened by main from its own data.
+const helpEl = $('help');
+const helpText = $('help-text');
+const helpLines = $('help-lines');
+
+function showHelp(msg: SayMessage): void {
+  hideBubble();
+  helpText.textContent = msg.text;
+  helpLines.textContent = '';
+  const h = msg.help!;
+  for (const l of h.lines) {
+    const li = document.createElement('li');
+    const parts = [l.name, l.call ? `call ${l.call}` : '', l.text ? `text ${l.text}` : ''].filter(Boolean);
+    li.textContent = parts.join(' · ');
+    helpLines.appendChild(li);
+  }
+  if (h.fallback) {
+    const li = document.createElement('li');
+    li.textContent = `${h.fallback.name}: ${h.fallback.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+    helpLines.appendChild(li);
+  }
+  const li = document.createElement('li');
+  li.textContent = 'In danger right now: your local emergency number.';
+  helpLines.appendChild(li);
+  helpEl.hidden = false;
+  const cx = petRect.x + petRect.width / 2;
+  const x = Math.min(window.innerWidth - 140, Math.max(140, cx));
+  helpEl.style.left = `${x}px`;
+  helpEl.style.top = `${Math.max(helpEl.offsetHeight + 12, petRect.y - 10)}px`;
+  setInteractive(true);
+  scheduleShape();
+}
+
+function hideHelp(): void {
+  if (helpEl.hidden) return;
+  helpEl.hidden = true;
+  setInteractive(false);
+  scheduleShape();
+}
+
+$('help-ok').addEventListener('click', hideHelp);
+$('help-find').addEventListener('click', () => {
+  perch.openHelp();
+  hideHelp();
+});
+
 /** The pet says something: bubble + optional voice + action. */
 function say(msg: SayMessage): void {
   thinking = !!msg.thinking;
+  if (msg.help) {
+    thinking = false;
+    bubbleEl.classList.remove('thinking');
+    showHelp(msg);
+    scheduleRender();
+    return;
+  }
   if (msg.thinking) {
     showBubble('…', 8000, true);
     bubbleEl.classList.add('thinking');
@@ -594,6 +648,10 @@ function overPet(x: number, y: number): boolean {
 }
 
 function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
+  if (!helpEl.hidden) {
+    const r = helpEl.getBoundingClientRect();
+    if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
+  }
   if (chatOpen) {
     const r = chatEl.getBoundingClientRect();
     if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
@@ -680,7 +738,7 @@ function scheduleShape(): void {
       const pad = 8;
       rects.push({ x: petRect.x - pad, y: petRect.y - pad - 48, width: petRect.width + pad * 2, height: petRect.height + pad * 2 + 72 });
     }
-    for (const el of [bubbleEl, wrapEl, chatEl, captionEl]) {
+    for (const el of [bubbleEl, wrapEl, chatEl, captionEl, helpEl]) {
       if (el.hidden) continue;
       const r = el.getBoundingClientRect();
       rects.push({ x: r.left - 4, y: r.top - 4, width: r.width + 8, height: r.height + 16 });

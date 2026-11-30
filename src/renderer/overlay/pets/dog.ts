@@ -495,7 +495,7 @@ export function createDog(): PetRig {
     root.rotation.z = roll + faintRoll;
     root.rotation.x = pitch;
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
-    if (faintRoll > 0.3) root.position.y = 0.3 * (faintRoll / (Math.PI / 2));
+    if (faintRoll > 0.3) root.position.y = 0.17 * (faintRoll / (Math.PI / 2));
 
     // squish (volume preserving)
     const sq = p.squish;

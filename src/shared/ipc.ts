@@ -57,6 +57,17 @@ export interface PetSnapshot {
   scale: number;
   visible: boolean;
   paused: boolean;
+  /** body mood (BEHAVIOUR_SPEC §4) */
+  mood?: string;
+  /** animation-speed multiplier 0.6..1.4 */
+  tempo?: number;
+  /** committed behaviour id, if any */
+  behaviourId?: string;
+  /** reaction key currently playing (species.reactions), if any */
+  reaction?: string;
+  bonkLevel?: number;
+  /** manual quiet / quiet hours: the renderer shows a small badge */
+  quiet?: boolean;
 }
 
 /**
@@ -116,6 +127,15 @@ export interface SayMessage {
   sound?: string;
   /** show the "thinking…" state instead (text ignored) */
   thinking?: boolean;
+  /** distress path: fixed copy plus the Resources panel (stays until dismissed) */
+  help?: HelpMessage;
+}
+
+/** Resources shown on the distress path. Only verified entries from resources/helplines.json. */
+export interface HelpMessage {
+  lines: { name: string; call?: string; text?: string; url?: string }[];
+  /** e.g. findahelpline.com */
+  fallback: { name: string; url: string } | null;
 }
 
 export interface ListenMessage {
@@ -152,6 +172,8 @@ export interface OverlayApi {
   onChatOpen(cb: () => void): void;
   onListen(cb: (msg: ListenMessage) => void): void;
   onSfx(cb: (id: string) => void): void;
+  /** distress path "Find help": main opens the helpline site from its own data (never a renderer URL) */
+  openHelp(): void;
 }
 
 export interface SettingsSnapshot {
@@ -199,6 +221,7 @@ export const CH = {
   overlayChatOpen: 'overlay:chat-open',
   overlayListen: 'overlay:listen',
   overlaySfx: 'overlay:sfx',
+  overlayOpenHelp: 'overlay:open-help',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

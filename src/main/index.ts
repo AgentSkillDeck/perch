@@ -15,7 +15,7 @@ import { PetController } from './pet-controller.js';
 import { SettingsStore } from './settings-store.js';
 import { openSettingsWindow } from './settings-window.js';
 import { PerchTray } from './tray.js';
-import { Brain } from './brain/index.js';
+import { Brain, helplinesFromApp } from './brain/index.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -97,7 +97,13 @@ function main(): void {
         getPetGlobalRect: () => controller?.petGlobalRect() ?? null,
         onDisplaysChanged: () => controller?.onDisplaysChanged(),
       });
-      controller = new PetController(s, packs, overlays, theBrain, DEMO);
+      const helplines = helplinesFromApp(app);
+      await helplines.load();
+      if (!helplines.reviewed) console.warn('[perch] resources/helplines.json has not been human-reviewed (reviewedBy is null)');
+      controller = new PetController(s, packs, overlays, theBrain, DEMO, {
+        behaviourFile: DEMO ? undefined : path.join(app.getPath('userData'), 'behaviour-state.json'),
+        helplines,
+      });
       pet = controller;
       const ov = overlays;
       ov.sync();
@@ -250,7 +256,7 @@ function main(): void {
         console.warn('[perch] bad quiet shortcut:', (err as Error).message);
       }
 
-      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic };
+      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, onBrainsChanged: () => tray?.rebuild() };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
 
@@ -269,16 +275,30 @@ function main(): void {
           tray?.rebuild();
           pushSettingsChanged(deps);
         },
+        brainStatusLine: () => theBrain.status(),
         enableSmartReplies,
         enableMic,
         listen,
         setQuiet,
       });
 
-      powerMonitor.on('suspend', () => controller?.setSuspended(true));
-      powerMonitor.on('lock-screen', () => controller?.setSuspended(true));
-      powerMonitor.on('resume', () => controller?.setSuspended(false));
-      powerMonitor.on('unlock-screen', () => controller?.setSuspended(false));
+      powerMonitor.on('suspend', () => {
+        controller?.onSystemEvent('lock');
+        controller?.setSuspended(true);
+      });
+      powerMonitor.on('lock-screen', () => {
+        controller?.onSystemEvent('lock');
+        controller?.setSuspended(true);
+      });
+      powerMonitor.on('resume', () => {
+        controller?.setSuspended(false);
+        controller?.onSystemEvent('resume');
+      });
+      powerMonitor.on('unlock-screen', () => {
+        controller?.setSuspended(false);
+        controller?.onSystemEvent('unlock');
+      });
+      if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
 
       if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s' + (theBrain ? ' (fake brain)' : ''));
     })

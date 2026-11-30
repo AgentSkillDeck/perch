@@ -23,6 +23,7 @@ export interface TrayDeps {
   listen(): void;
   /** Manual "Quiet" (DND): ms epoch to be quiet until, or null to end it. */
   setQuiet(untilMs: number | null): void;
+  brainStatusLine(): { state: string; lastError: string | null; batchesToday: number; paused: boolean };
 }
 
 const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
@@ -130,6 +131,7 @@ export class PerchTray {
       { type: 'separator' },
       { label: 'Rescan brains', click: () => void this.deps.rescanBrains() },
       { label: this.brainStatusLabel(s, statuses), enabled: false },
+      ...(s.smartReplies ? [{ label: this.laneLabel(), enabled: false }] : []),
     ];
 
     const voiceItems: MenuItemConstructorOptions[] = [
@@ -242,6 +244,12 @@ export class PerchTray {
     if (!chosen || chosen === 'local') return 'Smart replies: local lines only';
     const st = statuses.find((x) => x.id === chosen);
     return st?.available ? `Smart replies: on (${PROVIDER_LABELS[chosen]})` : `Smart replies: unavailable: ${st?.detail ?? 'not found'}`;
+  }
+
+  private laneLabel(): string {
+    const st = this.deps.brainStatusLine();
+    const base = st.state === 'thinking' ? 'Thinking…' : st.state === 'refilling' ? 'Refilling tap lines…' : `Tap-line refills today: ${st.batchesToday}/20`;
+    return st.paused ? `${base} (paused until rescan)` : st.lastError ? `${base} · last error: ${st.lastError.slice(0, 40)}` : base;
   }
 
   private async openPetsFolder() {

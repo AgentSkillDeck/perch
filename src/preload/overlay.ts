@@ -61,6 +61,9 @@ const api: OverlayApi = {
   onSfx(cb) {
     ipcRenderer.on('overlay:sfx', (_e, id: string) => cb(id));
   },
+  openHelp() {
+    ipcRenderer.send('overlay:open-help');
+  },
 };
 
 contextBridge.exposeInMainWorld('perch', api);

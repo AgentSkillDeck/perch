@@ -18,6 +18,8 @@ export interface IpcDeps {
   brain: Brain;
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
+  /** e.g. rebuild the tray after a rescan */
+  onBrainsChanged?: () => void;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -138,6 +140,11 @@ export function registerIpc(deps: IpcDeps): void {
     if (displayOf(e) !== null && typeof id === 'string') pet.trickDone(id);
   });
 
+  ipcMain.on('overlay:open-help', (e) => {
+    if (displayOf(e) === null) return;
+    void pet.openHelp();
+  });
+
   ipcMain.on('overlay:log', (_e, message: unknown) => {
     if (typeof message === 'string') console.log('[overlay]', message);
   });
@@ -174,6 +181,7 @@ export function registerIpc(deps: IpcDeps): void {
 
   ipcMain.handle('settings:rescan-brains', async () => {
     await deps.brain.rescan();
+    deps.onBrainsChanged?.();
     const snap = snapshotFor(deps);
     pushSettingsChanged(deps);
     return snap;
