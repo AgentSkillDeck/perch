@@ -21,7 +21,7 @@ mac:
   target:
     - target: dmg
       arch: [arm64, x64]
-  icon: build/icon.png
+  icon: assets/brand/icon.icns
   hardenedRuntime: false
   gatekeeperAssess: false
   extendInfo:
@@ -37,7 +37,7 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  icon: build/icon.png
+  icon: assets/brand/icon.ico
 
 nsis:
   oneClick: true
@@ -49,7 +49,7 @@ linux:
     - AppImage
     - deb
   category: Game
-  icon: build/icon.png
+  icon: assets/brand/linux
   synopsis: A small animated pet that lives on top of your desktop.
   # Force XWayland. Native Wayland has no always-on-top and no click-through forwarding.
   executableArgs:

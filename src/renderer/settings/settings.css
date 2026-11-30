@@ -300,3 +300,6 @@ section > label .desc {
   color: var(--muted);
   font-size: 12px;
 }
+
+.brand-mark { vertical-align: -6px; margin-right: 6px; }
+h1 { display: flex; align-items: center; gap: 2px; }

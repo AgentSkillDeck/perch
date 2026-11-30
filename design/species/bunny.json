@@ -1,0 +1,168 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "bunny",
+  "name": "Bunny",
+  "defaultName": "Clover",
+  "rig": "bunny",
+  "tagline": "dramatic but sweet, binkies when happy, thumps when wronged, forgives by lunch",
+  "personality": { "energetic": 0.55, "sociable": 0.65, "curious": 0.7, "lazy": 0.6, "silly": 0.6, "bold": 0.3 },
+  "needRateMul": { "tiredness": 1.1, "boredom": 1.0, "affection": 1.2, "curiosity": 1.1 },
+  "locomotion": { "gait": "hop", "walkSpeedMul": 0.9, "runSpeedMul": 1.5, "recipe": "Hop gait: both hind feet push together, front paws land first then hinds swing past them. Body stretches 15% at take-off, squashes 12% on landing. Ears lag one hop behind (follow chain). Pom tail bobs. Pause 0.2 s every 3 to 5 hops to sniff." },
+  "fallbackBehaviour": "loaf",
+  "behaviours": [
+    {
+      "id": "loaf", "kind": "ambient", "base": 1.6,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.4 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.03, "boredom": 0.02 },
+      "cooldownMs": 60000, "durationMs": [40000, 120000], "body": "sit", "anim": "loaf", "gates": [],
+      "variants": ["perfect loaf, ears back along the spine", "loaf with one ear down and one ear up", "loaf facing a busy window, for support"],
+      "sound": null, "line": null,
+      "recipe": "All four feet tucked (leg scale y 0.15), body lowered 0.06 and widened 8% into a rounded loaf, ears laid back 50 deg. Breathing plus constant nose twitch only. Eyes half-lidded 50%."
+    },
+    {
+      "id": "groomFace", "kind": "ambient", "base": 1.1,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.3 },
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 180000, "durationMs": [5000, 12000], "body": "sit", "anim": "groom", "gates": [],
+      "variants": ["lick both paws, wash face from ears down to nose x3", "pull one ear down with both paws and wash it", "washes, stops with paws up, stares at the user 1 s, resumes"],
+      "sound": null, "line": null,
+      "recipe": "Sit up slightly (pitch -10 deg). Both front paws rise to mouth together, 4 quick licks, then sweep down over the face from ears to nose in 0.5 s strokes. Ear-wash variant: one ear bends forward 120 deg and is held between the paws. Ends with a small full-body shake."
+    },
+    {
+      "id": "periscope", "kind": "ambient", "base": 0.8,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 } }, "traits": { "curious": 1, "bold": -0.3 },
+      "effects": { "curiosity": -0.15 },
+      "cooldownMs": 300000, "durationMs": [2500, 5000], "body": "stay", "anim": "reach",
+      "gates": [],
+      "variants": ["stands tall, scans left then right", "stands tall toward the cursor, ears swivel separately", "stands, wobbles, drops down with a dignified squash"],
+      "sound": null, "line": null,
+      "recipe": "Anticipate 0.2 s down, then rise onto hind feet: body pitch to vertical over 0.35 s with a 10% overshoot, front paws tucked to chest, ears fully up. Ears rotate independently (left 30 deg, then right). Nose twitch at 2x rate. Head scans. Drops to all fours with squash 0.15."
+    },
+    {
+      "id": "hopAbout", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.6, "lazy": -0.4 },
+      "effects": { "boredom": -0.1, "curiosity": -0.05 },
+      "cooldownMs": 45000, "durationMs": [4000, 10000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["unhurried hops", "hops, stops, periscopes for 1 s, continues"],
+      "sound": null, "line": null,
+      "recipe": "Hop gait. On arrival a small sniff of the ground, then flop of the ears to one side."
+    },
+    {
+      "id": "binky", "kind": "setPiece", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 }, "tiredness": { "kind": "down", "strength": 0.7 } }, "traits": { "energetic": 1, "silly": 0.8 },
+      "effects": { "boredom": -0.3, "tiredness": 0.05, "affection": -0.05 },
+      "cooldownMs": 1200000, "durationMs": [1500, 3000], "body": "hold", "anim": "hop", "gates": ["setPiece", "notReducedMotion"],
+      "variants": ["one big twist-jump", "big binky then a smaller one", "binky, lands, half-binky head flick on the ground"],
+      "sound": null, "line": null,
+      "recipe": "SIGNATURE. Silent anticipation crouch 0.2 s. Leap 0.45 units. Mid-air, head yaws +35 deg while hips yaw -35 deg (the twist), hind legs kick out sideways, ears flick outward. Hang 80 ms at apex. Land with squash 0.25 and a 2-settle overshoot. Half-binky: grounded, head and ears flick sideways in 150 ms. glanceAtUser after the last one."
+    },
+    {
+      "id": "flop", "kind": "ambient", "base": 0.6,
+      "needs": { "tiredness": { "kind": "peak", "strength": 0.4 }, "boredom": { "kind": "down", "strength": 0.5 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.08, "affection": -0.05 },
+      "cooldownMs": 900000, "durationMs": [15000, 45000], "body": "sit", "anim": "melt",
+      "gates": [],
+      "variants": ["dramatic side flop, legs out", "flop, then one hind foot slowly stretches", "half-flop, catches itself on one elbow, completes the flop"],
+      "sound": null, "line": null,
+      "recipe": "Rig plays 'melt' as the bunny flop: weight shifts, then the body rolls 90 deg onto its side over 0.35 s with a 12% overshoot bounce. Legs stick out straight, ears fan on the ground, eyes 70% closed, slow 5 s breathing. Looks like fainting; it means bliss. Not the same pose as bonk5 faint (belly-up)."
+    },
+    {
+      "id": "chinMark", "kind": "ambient", "base": 0.7,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "curious": 0.5, "bold": 0.3 },
+      "effects": { "curiosity": -0.1, "boredom": -0.05 },
+      "cooldownMs": 600000, "durationMs": [3000, 6000], "body": "stay", "anim": "sniff", "gates": [],
+      "variants": ["chin-rubs the taskbar edge twice", "chin-rubs the nearest window corner, looks back, satisfied", "chin-rubs the air where the cursor was"],
+      "sound": null, "line": null,
+      "recipe": "Rig plays 'sniff' as chin-marking: lean forward, head dips, chin juts and drags downward 2 to 3 strokes (0.4 s each), body follows the head. One tiny sparkle particle at the contact point. Ends with a small proud sit-up."
+    },
+    {
+      "id": "digEdge", "kind": "ambient", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 }, "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 0.6, "energetic": 0.4 },
+      "effects": { "boredom": -0.15, "curiosity": -0.1 },
+      "cooldownMs": 1200000, "durationMs": [4000, 8000], "body": "hold", "anim": "knead", "gates": [],
+      "variants": ["digs at the screen edge, inspects the hole, nothing there", "digs, stops, digs harder", "digs, sneezes at the dust, shakes"],
+      "sound": null, "line": null,
+      "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."
+    },
+    {
+      "id": "zoomies", "kind": "setPiece", "base": 0.4,
+      "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.8 } }, "traits": { "energetic": 1, "silly": 0.5 },
+      "effects": { "boredom": -0.35, "tiredness": 0.08 },
+      "cooldownMs": 2700000, "durationMs": [3000, 6000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["sprints wall to wall, binky at each turn", "sprints, sharp zigzag, ends in a flop"],
+      "sound": null, "line": null,
+      "recipe": "Ears pinned flat back, long low stretched hops at run speed. Each direction change is a binky-twist turn. Ends with a full flop (see flop) on the spot, as if nothing happened."
+    },
+    {
+      "id": "earDown", "kind": "ambient", "base": 0.7,
+      "needs": {}, "traits": { "lazy": 0.3, "silly": 0.4 },
+      "effects": { "boredom": -0.03 },
+      "cooldownMs": 400000, "durationMs": [8000, 20000], "body": "stay", "anim": "idle", "gates": [],
+      "variants": ["one ear drops down and stays there", "both ears drop, then one pops back up", "ear flops into its own eye, ignored"],
+      "sound": null, "line": null,
+      "recipe": "Idle with ear asymmetry: one ear rotates 70 deg outward and down over 0.5 s and stays; the other stays up and swivels to sounds every 3 s. Upright-eared colours only; on the lop colour, one lop ear lifts 30 deg instead."
+    },
+    {
+      "id": "thump", "kind": "ambient", "base": 0.3,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": -1 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 1800000, "durationMs": [2000, 4000], "body": "stay", "anim": "offended", "gates": [],
+      "variants": ["hears something, freezes, one thump", "thumps, periscopes, decides it was nothing"],
+      "sound": { "id": "boop", "at": 0.35 }, "line": null,
+      "recipe": "Freeze 0.5 s, ears swivel toward a sound only it heard. Rump lifts, one hind foot rises and stamps: hitStop 60 ms on contact, small dust ring at the foot, whole rig jolts 2%. Then periscope 0.8 s and settle. Sound 'boop' is the placeholder for the new 'thump' sfx."
+    },
+    {
+      "id": "eyesOpenNap", "kind": "nap", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 200000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["loaf nap with eyes still half open", "stretched-out pancake nap, eyes closed", "loaf nap, one ear keeps swivelling"],
+      "sound": null, "line": null,
+      "recipe": "Loaf pose; eyes stay 30% open (lidOverride 0.3). The tell is the nose: twitch slows to a stop. Ears fold slowly back. Pancake variant: body flattens and lengthens 20%, hind legs out behind, eyes closed. Breathing 4 s period."
+    }
+  ],
+  "micro": [
+    { "id": "sniff", "meanMs": 1800, "sleepOk": true, "recipe": "Nose twitch: nose and whisker pads bob 3 times in 300 ms. Stops entirely in deep sleep (the eyes-open-nap tell)." },
+    { "id": "earFlick", "meanMs": 7000, "sleepOk": true, "recipe": "One ear rotates 30 deg toward a sound and back, 220 ms." },
+    { "id": "blink", "meanMs": 15000, "sleepOk": false, "recipe": "Rare slow blink (bunnies hardly blink): lids close over 90 ms, open over 120 ms." },
+    { "id": "glance", "meanMs": 9000, "sleepOk": false, "recipe": "Eyes then head toward cursor for 0.4 s; ears follow 80 ms later." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.1 }, "recipe": "Ears shoot up, startle hop 6 px, nose twitch burst. Soft snuffle." },
+    "doubleTap": { "anim": "hop", "holdMs": 1000, "sound": null, "recipe": "Instant binky: crouch 0.12 s, twist-jump (head and hips yaw opposite), land with squash, half-binky head flick." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": null, "recipe": "Squash with pose.squish, ears flatten out sideways like a pancake, eyes squeeze." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": { "id": "call", "at": 0.2 }, "recipe": "Springs back with 3 overshoots, ears pop up last, a quick face-wash to restore dignity." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": { "id": "purr", "at": 0 }, "recipe": "Eyes close, head lowers to be petted between the ears, nose twitch stops. Tooth-purr (bruxing): 'purr' is the placeholder for the new 'brux' sfx." },
+    "petLong": { "anim": "melt", "holdMs": 6000, "sound": { "id": "purr", "at": 0.1 }, "recipe": "Melts into the bunny flop (see flop behaviour), legs out, ears fanned. Bruxing continues." },
+    "bonk1": { "anim": "fall", "holdMs": 500, "sound": null, "recipe": "Hit-stop 60 ms, eyes wide, ears straight up, frozen." },
+    "bonk2": { "anim": "offended", "holdMs": 900, "sound": { "id": "boop", "at": 0.3 }, "recipe": "Warning THUMP: rump lifts, hind foot stamps (hitStop 60 ms, dust ring), ears back. 'boop' is the placeholder for 'thump'." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": { "id": "boop", "at": 0.5 }, "recipe": "Turns its back (yaw 180), a second thump, pom tail flicks, glanceAtUser over the shoulder." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, ears spin like helicopter blades at 1 Hz, 3 tiny carrot-shaped stars orbit." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Theatrical belly-up faint, paws curled, ears splayed. Distinct from the content side-flop." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "call", "at": 0.6 }, "recipe": "Rolls upright, face-wash, hops one step toward the cursor and nose-nudges the air. 1 heart." },
+    "throwAir": { "anim": "fall", "holdMs": 0, "sound": null, "recipe": "Ears stream behind, legs tucked, slow tumble. Rotates feet-down before landing." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": { "id": "boop", "at": 0.4 }, "recipe": "Lands, squash, freeze 400 ms, one indignant thump, then a face-wash as if planned." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Wobbles in a small circle, ears droop to opposite sides." },
+    "fetch": { "style": "bat", "recipe": "Hops to the ball, sniffs it 0.8 s, chin-marks it once, glanceAtUser 0.4 s, then flicks it away with the nose (rabbits toss toys). Sits. Never brings it back." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Both ears swivel forward toward the chat box, head tilt 12 deg, nose twitch slows." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "One ear down, eyes up and left, nose twitches in bursts." },
+    "wake": { "anim": "stretch", "holdMs": 900, "sound": { "id": "yawn", "at": 0.5 }, "recipe": "Long front stretch (rump up), tiny yawn showing two front teeth, ear shake." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Periscopes up, one front paw lifts, half-binky head flick." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Loafs close to the bubble, ears down and soft, slow breathing, nose twitch slowed. No particles." }
+  },
+  "actions": ["none", "hearts", "confetti", "backflip", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "sit",
+  "doubleTapTrick": "hearts",
+  "voice": {
+    "gibberish": { "basePitchHz": 640, "pitchJitter": 0.1, "syllablesPerSec": 6, "contour": "bounce", "wave": "sine", "formantHz": 1500, "syllables": ["hm", "pf", "nn", "mip", "hnf", "fff"], "maxSyllables": 7 },
+    "tts": { "pitch": 1.5, "rate": 0.95, "voiceHints": ["Karen", "Microsoft Hazel", "Google UK English Female"] }
+  },
+  "colors": [
+    { "id": "white", "name": "Cloud white", "body": "#f8f5f0", "accent": "#e6ddd2", "belly": "#ffffff", "extra": "#f6b3be" },
+    { "id": "lop-grey", "name": "Grey lop", "body": "#a7a9b0", "accent": "#7f828b", "belly": "#e6e6ea", "extra": "#e7aab2" },
+    { "id": "brown", "name": "Wild brown", "body": "#a87a52", "accent": "#7f5638", "belly": "#efe0cc", "extra": "#e9a9a4" },
+    { "id": "dutch", "name": "Dutch", "body": "#2f2c33", "accent": "#f7f4ef", "belly": "#ffffff", "extra": "#e3a3ab" }
+  ],
+  "defaultColor": "brown"
+}

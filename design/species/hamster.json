@@ -1,0 +1,166 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "hamster",
+  "name": "Hamster",
+  "defaultName": "Barnaby",
+  "rig": "hamster",
+  "tagline": "a tiny anxious entrepreneur, stuffs his cheeks, runs the wheel, guards the stash",
+  "personality": { "energetic": 0.85, "sociable": 0.45, "curious": 0.85, "lazy": 0.35, "silly": 0.6, "bold": 0.2 },
+  "needRateMul": { "tiredness": 0.9, "boredom": 1.3, "affection": 0.8, "curiosity": 1.3 },
+  "locomotion": { "gait": "trot", "walkSpeedMul": 1.1, "runSpeedMul": 1.4, "recipe": "Scurry: tiny legs at 2x the cat's leg frequency, mostly hidden under the fluff, body low and level. Stop-start: every 1 to 2 s a hard stop, 0.3 s sniff, then off again. Cheeks wobble with each step when full." },
+  "fallbackBehaviour": "tuckSit",
+  "behaviours": [
+    {
+      "id": "tuckSit", "kind": "ambient", "base": 1.5,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.6 },
+      "effects": { "tiredness": -0.03 },
+      "cooldownMs": 60000, "durationMs": [25000, 80000], "body": "sit", "anim": "loaf", "gates": [],
+      "variants": ["round ball, paws tucked", "sits up, paws together as if doing sums", "ball facing the stash corner, guarding"],
+      "sound": null, "line": null,
+      "recipe": "Legs hidden (scale y 0.1), body a near-perfect sphere, whiskers twitch. Sums variant: sits upright, front paws pressed together at chest, tiny nod every 3 s."
+    },
+    {
+      "id": "washFace", "kind": "ambient", "base": 1.2,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 150000, "durationMs": [4000, 9000], "body": "sit", "anim": "groom", "gates": [],
+      "variants": ["rapid face wash, both paws", "face, then ears, then belly", "washes so hard it tips over backward"],
+      "sound": null, "line": null,
+      "recipe": "Sit up on haunches. Both paws to mouth (2 licks), then rapid circular strokes from ears to whiskers at 6 Hz. Belly variant: bends forward into a ball to wash the belly. Tip-over variant: rolls back 40 deg, freezes, glanceAtUser, rights itself. Ends with a full-body fluff shake."
+    },
+    {
+      "id": "standSniff", "kind": "ambient", "base": 0.9,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 } }, "traits": { "curious": 1 },
+      "effects": { "curiosity": -0.15 },
+      "cooldownMs": 240000, "durationMs": [2000, 5000], "body": "stay", "anim": "sniff", "gates": [],
+      "variants": ["stands up, nose high, sniffs", "stands toward the cursor, whiskers vibrating", "stands, sniffs, drops, stands again"],
+      "sound": null, "line": null,
+      "recipe": "Rises onto hind feet over 0.25 s (body pitch to vertical), front paws dangle at the chest, nose up 20 deg, whiskers vibrate at 12 Hz, head scans in short jerks. Drops with a tiny squash."
+    },
+    {
+      "id": "freeze", "kind": "ambient", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "bold": -1, "silly": 0.3 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 600000, "durationMs": [2000, 5000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["freezes mid-step, one paw up", "freezes, then one tiny cautious step, freezes again"],
+      "sound": null, "line": null,
+      "recipe": "Hard stop mid-pose: no breathing, no whiskers, eyes wide, ears fully up. Only the pupils follow the cursor. After 1.5 s, one tiny step, then resumes as if nothing happened."
+    },
+    {
+      "id": "scurry", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.7, "lazy": -0.5 },
+      "effects": { "boredom": -0.1, "curiosity": -0.05 },
+      "cooldownMs": 40000, "durationMs": [3000, 8000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["busy scurry with stop-start sniffs", "scurries, forgets why, scurries back"],
+      "sound": null, "line": null,
+      "recipe": "Scurry gait (see locomotion). The forget variant: stops dead, looks both ways, turns 180 and scurries back."
+    },
+    {
+      "id": "cheekStuff", "kind": "ambient", "base": 0.8,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.3 }, "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 0.5 },
+      "effects": { "boredom": -0.12, "curiosity": -0.05 },
+      "cooldownMs": 300000, "durationMs": [4000, 7000], "body": "sit", "anim": "gulp", "gates": [],
+      "variants": ["finds a seed in the bedding, stuffs it in the left cheek", "stuffs a seed, checks the cheek with a paw, stuffs another", "tries to stuff a seed into an already-full cheek, it pops back out"],
+      "sound": null, "line": null,
+      "recipe": "SIGNATURE. Rig plays 'gulp' as cheek stuffing: a seed sprite appears at the front paws; hamster turns it twice, pushes it into the mouth; the cheek morph steps up one level (cheekFill 0..3: cheek scale 1.0, 1.35, 1.7, 2.0) with a 12% overshoot. glanceAtUser with full cheeks. cheekFill persists until hoard or sleep."
+    },
+    {
+      "id": "hoard", "kind": "setPiece", "base": 0.6,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "energetic": 0.5 },
+      "effects": { "boredom": -0.25, "curiosity": -0.1 },
+      "cooldownMs": 1200000, "durationMs": [5000, 9000], "body": "patrol", "anim": "walk", "gates": ["setPiece", "travel"],
+      "variants": ["scurries to the stash corner and unloads both cheeks", "unloads, counts the pile with a paw, adds one more", "unloads, guards the pile, scurries back"],
+      "sound": { "id": "pop", "at": 0.75 }, "line": null,
+      "recipe": "Only when cheekFill >= 2 (code gate). Scurries to the stash corner at the far end of the taskbar. On arrival: front paws push along the cheeks back to front, seeds pop out one by one onto the stash pile prop, cheeks deflate in steps to 1.0. Pats the pile twice, glanceAtUser, scurries back. Pile grows one size step (0..4)."
+    },
+    {
+      "id": "wheel", "kind": "setPiece", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.8 } }, "traits": { "energetic": 1.2 },
+      "effects": { "boredom": -0.35, "tiredness": 0.1 },
+      "cooldownMs": 1800000, "durationMs": [6000, 15000], "body": "hold", "anim": "run", "gates": ["setPiece", "notReducedMotion"],
+      "variants": ["steady wheel run", "runs so fast it loops once round inside the wheel, tumbles out, gets back in", "runs, stops abruptly, wheel keeps spinning, hamster rides it round"],
+      "sound": { "id": "chirp", "at": 0.15 }, "line": null,
+      "recipe": "Zoomies variant, stationary. Wheel prop pops in behind (scale 0 to 1 with overshoot). Hamster hops in, runs in place at 3x leg frequency; wheel spins at the matching rate. A wheel squeak every revolution ('chirp' is the placeholder for the 'wheel' sfx). Loop variant: hamster carried up and round once, tumbles out, glanceAtUser. Ends: hops out, wheel shrinks away."
+    },
+    {
+      "id": "burrowNap", "kind": "nap", "base": 0.8,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["digs into the bedding until only the rump shows", "digs in, turns twice, only the ears show", "head pops out mid-nap, checks the stash, goes back in"],
+      "sound": null, "line": null,
+      "recipe": "Bedding pile prop (soft paper shreds) appears beside the pet. Hamster digs in with front paws, turns twice, disappears into it until only rump or ears show. The pile rises and falls with breathing (4 s). On wake: head pops out with a shred on top."
+    },
+    {
+      "id": "tinyYawn", "kind": "ambient", "base": 0.6,
+      "needs": { "tiredness": { "kind": "peak", "strength": 0.5 } }, "traits": {},
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 400000, "durationMs": [1500, 3000], "body": "stay", "anim": "yawn", "gates": [],
+      "variants": ["enormous yawn for the head size", "yawn plus a front-paw stretch up"],
+      "sound": { "id": "yawn", "at": 0.5 }, "line": null,
+      "recipe": "Mouth opens huge relative to the head (mouth scale y 3), two tiny teeth show, eyes squeeze, front paws stretch up. Ends with a shiver-shake."
+    },
+    {
+      "id": "ballRoll", "kind": "ambient", "base": 0.4,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "silly": 1 },
+      "effects": { "boredom": -0.15 },
+      "cooldownMs": 1200000, "durationMs": [2500, 4000], "body": "hold", "anim": "tumble", "gates": ["notReducedMotion"],
+      "variants": ["curls into a ball, rolls forward once", "rolls, overshoots, rolls back half a turn"],
+      "sound": null, "line": null,
+      "recipe": "Curls into a perfect sphere (legs and ears hidden), rolls one full revolution forward (about 0.6 units), uncurls looking surprised, glanceAtUser."
+    },
+    {
+      "id": "popcorn", "kind": "ambient", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 }, "affection": { "kind": "down", "strength": 0.3 } }, "traits": { "energetic": 0.8, "silly": 0.6 },
+      "effects": { "boredom": -0.15, "tiredness": 0.03 },
+      "cooldownMs": 900000, "durationMs": [1500, 3000], "body": "hold", "anim": "hop", "gates": ["notReducedMotion"],
+      "variants": ["two sudden straight-up jumps", "three jumps, turns round in mid-air on the last"],
+      "sound": { "id": "squeak", "at": 0.2 }, "line": null,
+      "recipe": "No anticipation (that is the joke). 2 to 4 sudden vertical jumps of 0.2 units with all four feet leaving at once, legs splay mid-air, small squash on each landing. Last jump may flip facing."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 4000, "sleepOk": false, "recipe": "Quick blink, 120 ms." },
+    { "id": "sniff", "meanMs": 2500, "sleepOk": true, "recipe": "Whisker and nose quiver, 4 tiny bobs in 300 ms." },
+    { "id": "glance", "meanMs": 5000, "sleepOk": false, "recipe": "Nervous snap glance toward cursor, 0.25 s, then back." },
+    { "id": "jiggle", "meanMs": 12000, "sleepOk": false, "recipe": "Fluff ripples 4% for 0.3 s; full cheeks wobble a little longer." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.05 }, "recipe": "Startle: tiny jump, freeze 0.2 s with eyes wide, then a relieved wave. Short squeak." },
+    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "squeak", "at": 0.2 }, "recipe": "Popcorn: two straight-up jumps with no anticipation, splay legs, land with squash." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": { "id": "squeak", "at": 0.6 }, "recipe": "Squash like a dumpling, cheeks bulge sideways extra 15%, eyes squeeze. Squeak at max depth." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": null, "recipe": "Springs back with 3 overshoots, frantic face-wash, then checks both cheeks with paws (stash still there)." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": null, "recipe": "Flattens slightly, eyes half closed, whiskers stop. Very still: this is trust." },
+    "petLong": { "anim": "loaf", "holdMs": 6000, "sound": null, "recipe": "Settles into a ball, eyes close, one slow paw-twitch dream." },
+    "bonk1": { "anim": "stare", "holdMs": 600, "sound": { "id": "squeak", "at": 0 }, "recipe": "EEP: hit-stop 60 ms, then a total freeze, eyes huge, one paw up." },
+    "bonk2": { "anim": "offended", "holdMs": 800, "sound": { "id": "squeak", "at": 0.2 }, "recipe": "Stands up tall, front paws out, mouth open in protest, two short squeaks." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": null, "recipe": "Turns to face the stash corner (yaw 160), cheeks puffed, glanceAtUser over the shoulder." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, wobbles, 3 tiny sunflower-seed stars orbit." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Rolls onto its back, paws up, cheeks deflate with a little puff of air." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "call", "at": 0.6 }, "recipe": "Rolls upright, fluff shake, quick face-wash, scurries one step toward the cursor. 1 heart." },
+    "throwAir": { "anim": "tumble", "holdMs": 0, "sound": { "id": "squeak", "at": 0 }, "recipe": "Curls into a ball mid-air and spins. Uncurls feet-down just before landing." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands as a ball, rolls once, uncurls, freezes 400 ms, then checks both cheeks." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Scurries in a tiny circle, cheeks wobbling." },
+    "fetch": { "style": "absorb", "recipe": "Scurries to the ball, stuffs it into a cheek (ball shown inside the cheek, shrunk 0.6; cheek morph goes to 2.0), scurries to the stash corner, pops it out onto the pile. Does not return it." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Stands up, ears forward, paws together, very attentive tiny nods." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Sits up, one paw on chin, whiskers twitch in bursts, glances at the stash corner." },
+    "wake": { "anim": "yawn", "holdMs": 900, "sound": { "id": "yawn", "at": 0.4 }, "recipe": "Pops out of the bedding, enormous tiny yawn, shakes off a shred." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Stands up tall, both paws wave, a tiny popcorn hop." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Curls into a ball close to the bubble, slow breathing, whiskers still. No particles, no wheel." }
+  },
+  "actions": ["none", "hearts", "confetti", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "sit",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": { "basePitchHz": 980, "pitchJitter": 0.2, "syllablesPerSec": 12, "contour": "rise", "wave": "triangle", "formantHz": 2200, "syllables": ["ee", "pip", "wee", "tik", "squi", "ik"], "maxSyllables": 12 },
+    "tts": { "pitch": 1.9, "rate": 1.35, "voiceHints": ["Junior", "Microsoft Mark", "Google US English"] }
+  },
+  "colors": [
+    { "id": "golden", "name": "Golden", "body": "#e9a55a", "accent": "#c97d38", "belly": "#fbf0de", "extra": "#f4aab0" },
+    { "id": "winter-white", "name": "Winter white", "body": "#eef0f2", "accent": "#9aa3ad", "belly": "#ffffff", "extra": "#f3b2bb" },
+    { "id": "panda", "name": "Panda", "body": "#fbf8f2", "accent": "#2e2a2c", "belly": "#ffffff", "extra": "#f1aab2" },
+    { "id": "grey", "name": "Grey", "body": "#8f8b88", "accent": "#5f5b59", "belly": "#d9d5cf", "extra": "#e8a9ae" }
+  ],
+  "defaultColor": "golden"
+}

@@ -1,4 +1,4 @@
-import { app, dialog, Menu, nativeImage, shell, Tray, type MenuItemConstructorOptions } from 'electron';
+import { app, dialog, Menu, nativeImage, nativeTheme, shell, Tray, type MenuItemConstructorOptions } from 'electron';
 import path from 'node:path';
 import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, type Settings } from '../shared/settings.js';
 import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
@@ -42,6 +42,10 @@ export class PerchTray {
     this.tray.setToolTip('Perch');
     this.rebuild();
     deps.store.onChange(() => this.rebuild());
+    // Windows/Linux tray icons are not template images: swap the variant with the theme.
+    nativeTheme.on('updated', () => {
+      if (process.platform !== 'darwin') this.tray.setImage(this.icon());
+    });
   }
 
   private icon() {
@@ -51,8 +55,10 @@ export class PerchTray {
       img.setTemplateImage(true);
       return img;
     }
-    if (process.platform === 'win32') return nativeImage.createFromPath(path.join(dir, 'tray.ico'));
-    return nativeImage.createFromPath(path.join(dir, 'tray.png'));
+    // assets/brand/tray: white icons for dark taskbars/panels, dark icons for light ones.
+    const dark = nativeTheme.shouldUseDarkColors;
+    if (process.platform === 'win32') return nativeImage.createFromPath(path.join(dir, dark ? 'tray-win.ico' : 'tray-win-dark.ico'));
+    return nativeImage.createFromPath(path.join(dir, dark ? 'tray-linux.png' : 'tray-linux-dark.png'));
   }
 
   rebuild(): void {
@@ -270,6 +276,7 @@ export class PerchTray {
   private about() {
     void dialog.showMessageBox({
       type: 'info',
+      icon: nativeImage.createFromPath(path.join(this.deps.iconsDir, 'icon.png')),
       title: 'About Perch',
       message: `Perch ${app.getVersion()}`,
       detail: [
