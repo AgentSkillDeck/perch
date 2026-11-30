@@ -1,6 +1,7 @@
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
+import { overlayFrame, type Extents } from './overlay-frame.js';
 
 interface Overlay {
   win: BrowserWindow;
@@ -10,8 +11,13 @@ interface Overlay {
   interactive: boolean;
   /** linux: last shape sent by the renderer */
   shape: ShapeMessage;
-  /** linux: effects alive → shape covers the whole window */
+  /** effects / bubble wrap / help alive → the window covers the whole display (linux: and the shape too) */
   effectsActive: boolean;
+  /** how far the renderer's visible UI (bubble, chat) reaches past the pet box; null = none */
+  extents: Extents | null;
+  /** current window rect, display-local; null while hidden */
+  frame: Rect | null;
+  shown: boolean;
 }
 
 export interface OverlayManagerDeps {
@@ -106,13 +112,10 @@ export class OverlayManager {
       if (!o) {
         this.create(d);
       } else {
-        const b = d.bounds;
-        const cur = o.win.getBounds();
-        if (cur.x !== b.x || cur.y !== b.y || cur.width !== b.width || cur.height !== b.height) {
-          o.win.setBounds(b);
-        }
         o.display = d;
-        if (o.ready) o.win.webContents.send('overlay:init', this.initFor(d), this.config(), this.deps.getSnapshot());
+        o.frame = null; // display geometry changed: re-place from scratch
+        const frame = this.place(o);
+        if (o.ready) o.win.webContents.send('overlay:init', { ...this.initFor(d), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
       }
     }
   }
@@ -182,6 +185,9 @@ export class OverlayManager {
       interactive: false,
       shape: { full: false, rects: [] },
       effectsActive: false,
+      extents: null,
+      frame: null,
+      shown: false,
     };
     this.overlays.set(d.id, overlay);
 
@@ -193,8 +199,11 @@ export class OverlayManager {
 
     win.webContents.on('did-finish-load', () => {
       overlay.ready = true;
-      win.webContents.send('overlay:init', this.initFor(overlay.display), this.config(), this.deps.getSnapshot());
-      win.showInactive();
+      overlay.frame = null;
+      overlay.shown = false;
+      // a reload after a crash starts with a hidden window; place() shows it at the pet once there is something to show
+      const frame = this.place(overlay);
+      win.webContents.send('overlay:init', { ...this.initFor(overlay.display), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
     });
     win.webContents.on('render-process-gone', (_e, details) => {
       console.error('[perch] overlay renderer gone:', details.reason);
@@ -223,7 +232,69 @@ export class OverlayManager {
   }
 
   broadcastPet(pet: PetSnapshot): void {
-    for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:pet', pet);
+    this.lastPet = pet;
+    for (const o of this.overlays.values()) {
+      if (!o.ready || o.win.isDestroyed()) continue;
+      // move the window first, then send the pet with the frame it now has: the renderer lays out for both at once
+      const frame = this.place(o);
+      o.win.webContents.send('overlay:pet', pet, frame);
+    }
+  }
+
+  private lastPet: PetSnapshot | null = null;
+
+  /**
+   * Move, resize, show or hide one overlay for the current pet (src/main/overlay-frame.ts): pet-sized and following
+   * the pet, the whole display while effects run, hidden when there is nothing to draw on this display (shy, paused,
+   * the pet is on another screen). Returns the window rect, display-local (null = hidden).
+   */
+  private place(o: Overlay): Rect | null {
+    if (o.win.isDestroyed()) return null;
+    const pet = this.lastPet ?? this.deps.getSnapshot();
+    const b = o.display.bounds;
+    const f = overlayFrame({
+      pet: { x: pet.x, y: pet.y, width: pet.width, height: pet.height, visible: pet.visible, paused: pet.paused },
+      display: b,
+      full: o.effectsActive,
+      extents: o.extents,
+    });
+    if (!f || !o.ready) {
+      if (o.shown) {
+        o.win.hide(); // not composited at all; the renderer's document.hidden stops its loop
+        o.shown = false;
+      }
+      o.frame = null;
+      return null;
+    }
+    const cur = o.frame;
+    if (!cur || cur.x !== f.x || cur.y !== f.y || cur.width !== f.width || cur.height !== f.height) {
+      o.win.setBounds({ x: b.x + f.x, y: b.y + f.y, width: f.width, height: f.height });
+      const got = o.win.getBounds(); // the window manager may adjust it; lay out for what it really is
+      o.frame = { x: got.x - b.x, y: got.y - b.y, width: got.width, height: got.height };
+      if (process.platform === 'linux') this.applyLinuxShape(o);
+    }
+    if (!o.shown) {
+      o.win.showInactive();
+      o.shown = true;
+    }
+    return o.frame;
+  }
+
+  /** The renderer's UI (bubble, chat field) reaches this far past the pet box: grow the window to fit it. */
+  setExtents(displayId: number, ext: Extents | null): void {
+    const o = this.overlays.get(displayId);
+    if (!o || o.win.isDestroyed()) return;
+    const same = (a: Extents | null, b: Extents | null) => a === b || (!!a && !!b && a.left === b.left && a.top === b.top && a.right === b.right && a.bottom === b.bottom);
+    if (same(o.extents, ext)) return;
+    o.extents = ext;
+    this.sendFrame(o);
+  }
+
+  private sendFrame(o: Overlay): void {
+    const before = o.frame;
+    const frame = this.place(o);
+    if (before === frame) return;
+    if (o.ready) o.win.webContents.send('overlay:frame', frame);
   }
 
   broadcastConfig(base: RuntimeConfig): void {
@@ -275,15 +346,17 @@ export class OverlayManager {
 
   setEffectsActive(displayId: number, active: boolean): void {
     const o = this.overlays.get(displayId);
-    if (!o || o.win.isDestroyed() || process.platform !== 'linux') return;
+    if (!o || o.win.isDestroyed()) return;
     if (o.effectsActive === active) return;
     o.effectsActive = active;
+    this.sendFrame(o);
+    if (process.platform !== 'linux') return;
     this.applyLinuxShape(o);
     this.updateLinuxPolling();
   }
 
   private applyLinuxShape(o: Overlay): void {
-    const b = o.display.bounds;
+    const b = o.frame ?? { width: o.display.bounds.width, height: o.display.bounds.height };
     if (o.effectsActive || o.shape.full) {
       o.win.setShape([{ x: 0, y: 0, width: b.width, height: b.height }]);
       // Whole window is drawable; make it click-through and let the cursor poll re-enable clicks over the pet.

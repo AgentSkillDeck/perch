@@ -1,7 +1,7 @@
 // Preload for the overlay window. Runs sandboxed: only `electron` may be required,
 // so keep this file self-contained (type-only imports are erased).
 import { contextBridge, ipcRenderer } from 'electron';
-import type { GestureMessage, ListenMessage, OverlayApi, OverlayInit, PetSnapshot, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, TrickMessage } from '../shared/ipc.js';
+import type { GestureMessage, ListenMessage, OverlayApi, OverlayExtents, OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, TrickMessage } from '../shared/ipc.js';
 
 const api: OverlayApi = {
   onInit(cb) {
@@ -11,7 +11,13 @@ const api: OverlayApi = {
     ipcRenderer.on('overlay:config', (_e, config: RuntimeConfig) => cb(config));
   },
   onPet(cb) {
-    ipcRenderer.on('overlay:pet', (_e, pet: PetSnapshot) => cb(pet));
+    ipcRenderer.on('overlay:pet', (_e, pet: PetSnapshot, frame?: Rect | null) => cb(pet, frame));
+  },
+  onFrame(cb) {
+    ipcRenderer.on('overlay:frame', (_e, frame: Rect | null) => cb(frame));
+  },
+  setExtents(ext: OverlayExtents | null) {
+    ipcRenderer.send('overlay:extents', ext ? { left: Number(ext.left), top: Number(ext.top), right: Number(ext.right), bottom: Number(ext.bottom) } : null);
   },
   onTrick(cb) {
     ipcRenderer.on('overlay:trick', (_e, msg: TrickMessage) => cb(msg));

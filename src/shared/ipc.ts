@@ -34,6 +34,16 @@ export interface OverlayInit {
   demo: boolean;
   /** PERCH_DEBUG=1: the overlay exposes window.__perchDebug (snapshot and frame logs) for CDP probes */
   debug?: boolean;
+  /** the window's rect, display-local (the window follows the pet; null/absent = hidden) */
+  frame?: Rect;
+}
+
+/** How far the overlay's visible UI (bubble, chat field) reaches past the pet box, CSS px (src/main/overlay-frame.ts). */
+export interface OverlayExtents {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
 }
 
 /** Everything the overlay needs besides the live pet position. */
@@ -171,7 +181,12 @@ export interface SttProgress {
 export interface OverlayApi {
   onInit(cb: (init: OverlayInit, config: RuntimeConfig, pet: PetSnapshot) => void): void;
   onConfig(cb: (config: RuntimeConfig) => void): void;
-  onPet(cb: (pet: PetSnapshot) => void): void;
+  /** `frame`: the window's rect (display-local) after main moved it for this snapshot; null = hidden */
+  onPet(cb: (pet: PetSnapshot, frame?: Rect | null) => void): void;
+  /** the window moved or resized without a new snapshot (effects started or ended, UI grew) */
+  onFrame(cb: (frame: Rect | null) => void): void;
+  /** the visible UI reaches this far past the pet box (null = no UI): main grows the window to fit */
+  setExtents(ext: OverlayExtents | null): void;
   onTrick(cb: (msg: TrickMessage) => void): void;
   onClearEffects(cb: () => void): void;
   setInteractive(interactive: boolean): void;
@@ -256,6 +271,8 @@ export const CH = {
   overlayTint: 'overlay:tint',
   overlayOpenHelp: 'overlay:open-help',
   overlayOpenSettings: 'overlay:open-settings',
+  overlayFrame: 'overlay:frame',
+  overlayExtents: 'overlay:extents',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

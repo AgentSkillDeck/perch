@@ -170,6 +170,8 @@ export class Effects3D {
   onFrame: ((petTransform: PetTransform | null, shake: { x: number; y: number } | null) => void) | null = null;
   onSfx: ((id: string) => void) | null = null;
   petCenter = { x: 0, y: 0, feetY: 0, facing: 1 as 1 | -1, width: 64, height: 64, mode: 'idle' };
+  /** the layer's size in CSS px: the display, not the (pet-sized) window */
+  viewSize: () => { width: number; height: number } = () => ({ width: window.innerWidth, height: window.innerHeight });
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -221,8 +223,9 @@ export class Effects3D {
   }
 
   resize(): void {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    const v = this.viewSize();
+    this.width = v.width;
+    this.height = v.height;
     this.renderer?.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); // display scale can change (review L18)
     this.camera.left = 0;
     this.camera.right = this.width;
@@ -466,11 +469,29 @@ export class Effects3D {
   // ---------- loop ----------
 
   private wake(): void {
+    this.syncLayer();
     if (this.raf !== null) return;
-    this.ensureRenderer();
+    // no GL context yet: a trick that only moves the pet (backflip, spin) never needs the full-screen canvas
     this.lastFrame = performance.now();
     this.setAlive(true);
     this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
+  /**
+   * Something is on the full-screen layer (particles, stickers, the ball, a screen shake): the overlay window must
+   * cover the whole display. A pet transform alone (backflip, spin) does not need it: the pet-sized window follows.
+   */
+  get needsLayer(): boolean {
+    return this.particles.length > 0 || this.stickers.length > 0 || this.ball !== null || performance.now() < this.shakeUntil;
+  }
+
+  onLayerChange: ((on: boolean) => void) | null = null;
+  private layer = false;
+  private syncLayer(): void {
+    const v = this.needsLayer;
+    if (v === this.layer) return;
+    this.layer = v;
+    this.onLayerChange?.(v);
   }
 
   private setAlive(v: boolean): void {
@@ -534,6 +555,7 @@ export class Effects3D {
       shake = { x: (Math.random() * 2 - 1) * this.shakeAmp * k, y: (Math.random() * 2 - 1) * this.shakeAmp * k };
     }
     this.onFrame?.(pt, shake);
+    this.syncLayer();
 
     if (this.needsDraw(now) && now - this.lastDrawAt >= Effects3D.DRAW_MIN_GAP_MS) {
       this.draw();
@@ -546,6 +568,7 @@ export class Effects3D {
     } else {
       this.renderer?.clear();
       this.onFrame?.(null, null);
+      this.syncLayer();
       this.setAlive(false);
     }
   }
@@ -802,6 +825,7 @@ export class Effects3D {
   // ---------- drawing ----------
 
   private draw(): void {
+    if (!this.renderer && !this.particles.length && !this.ball) return; // nothing on the GL layer yet
     const r = this.ensureRenderer();
     const counts = new Map<InstKind, number>();
     for (const m of this.inst.values()) m.count = 0;

@@ -13,9 +13,13 @@ body {
 
 /* Never use -webkit-app-region on the overlay: it would make it draggable / steal clicks. */
 
+/* display-sized (set from overlay:init) and shifted by the window's origin: the window is pet-sized and follows the pet */
 #stage {
   position: fixed;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   will-change: transform;
 }
 
@@ -32,10 +36,6 @@ body {
   left: 0;
   top: 0;
   will-change: transform;
-  transition: transform 40ms linear;
-}
-#pet-wrap.no-transition {
-  transition: none;
 }
 #pet-wrap[hidden] {
   display: none;

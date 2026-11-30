@@ -5,6 +5,7 @@ import { TRICKS } from '../shared/tricks/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { launchAtLoginSupported, isLaunchAtLoginEnabled, setLaunchAtLogin } from './login-item.js';
 import type { OverlayManager } from './overlay-manager.js';
+import { sanitizeExtents } from './overlay-frame.js';
 import { PackError, type PackManager } from './packs.js';
 import type { PetController } from './pet-controller.js';
 import type { SettingsStore } from './settings-store.js';
@@ -133,6 +134,11 @@ export function registerIpc(deps: IpcDeps): void {
     else if (Array.isArray(shape.rects)) msg = { full: false, rects: shape.rects.filter(isRect).slice(0, 64) };
     else return;
     overlays.setShape(id, msg);
+  });
+
+  ipcMain.on('overlay:extents', (e, ext: unknown) => {
+    const id = displayOf(e);
+    if (id !== null) overlays.setExtents(id, sanitizeExtents(ext));
   });
 
   ipcMain.on('overlay:effects-active', (e, active: unknown) => {

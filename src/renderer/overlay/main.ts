@@ -100,6 +100,7 @@ function reducedMotion(): boolean {
 
 // pet rain copies: a fresh rig for 3D pets, a textured plane of the idle frame for 2D ones (gallery issue 3)
 const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), true);
+effects.viewSize = () => ({ width: viewW(), height: viewH() });
 
 // ---------- helpers ----------
 
@@ -111,6 +112,50 @@ function toGlobal(lx: number, ly: number): { x: number; y: number } {
   const b = init?.bounds ?? { x: 0, y: 0, width: 0, height: 0 };
   return { x: lx + b.x, y: ly + b.y };
 }
+// ---------- window frame ----------
+//
+// The overlay window is pet-sized and follows the pet (src/main/overlay-frame.ts); it covers the whole display only
+// while effects run. Layout stays in display-local CSS px: #stage is display-sized and shifted by the window's
+// origin, so nothing else needs to know where the window is.
+
+/** the window's rect, display-local (main sends it with every snapshot that moved the window) */
+let frame: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+let shakeOffset: { x: number; y: number } | null = null;
+
+function viewW(): number {
+  return init?.bounds.width ?? window.innerWidth;
+}
+function viewH(): number {
+  return init?.bounds.height ?? window.innerHeight;
+}
+function applyStage(): void {
+  const x = -frame.x + (shakeOffset?.x ?? 0);
+  const y = -frame.y + (shakeOffset?.y ?? 0);
+  stage.style.transform = x || y ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` : '';
+}
+/** Main moved or resized the window (null/undefined: hidden or unchanged, keep the last layout). */
+function applyFrame(f: Rect | null | undefined): void {
+  if (!f) return;
+  if (f.x === frame.x && f.y === frame.y && f.width === frame.width && f.height === frame.height) return;
+  frame = { x: f.x, y: f.y, width: f.width, height: f.height };
+  applyStage();
+  // the window moved under a still pointer: no mousemove comes, so re-test what is under it now
+  if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);
+}
+/** A pointer event's position, display-local. mac/win: from the screen position, which stays right while the window
+ * is moving under a drag; Linux (Wayland has no global coordinates): window position + the frame. */
+function ptX(e: MouseEvent): number {
+  return init && init.platform !== 'linux' ? e.screenX - init.bounds.x : e.clientX + frame.x;
+}
+function ptY(e: MouseEvent): number {
+  return init && init.platform !== 'linux' ? e.screenY - init.bounds.y : e.clientY + frame.y;
+}
+/** An element's box, display-local. */
+function rectOf(el: Element): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
+  const r = el.getBoundingClientRect();
+  return { left: r.left + frame.x, top: r.top + frame.y, right: r.right + frame.x, bottom: r.bottom + frame.y, width: r.width, height: r.height };
+}
+
 function seededRng(seed: number): () => number {
   let s = Math.floor(seed * 2 ** 31) || 1;
   return () => {
@@ -197,9 +242,10 @@ function applyPet(snap: PetSnapshot): void {
   const local = toLocal(snap.x, snap.y);
   petRect = { x: local.x - snap.width / 2, y: local.y - snap.height, width: snap.width, height: snap.height };
 
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  petVisible = petRect.x + petRect.width > -4 && petRect.x < w + 4 && petRect.y + petRect.height > -4 && petRect.y < h + 4;
+  const w = viewW();
+  const h = viewH();
+  // shy hides the pet for real (snap.visible), not just by moving it off-screen (perf/REPORT.md offender 6)
+  petVisible = snap.visible && petRect.x + petRect.width > -4 && petRect.x < w + 4 && petRect.y + petRect.height > -4 && petRect.y < h + 4;
   const rec = document.getElementById('rec-dot');
   if (rec) {
     rec.hidden = !snap.recording || !petVisible;
@@ -224,7 +270,6 @@ function applyPet(snap: PetSnapshot): void {
   }
   if (dbg) dbg.snaps.push({ t: Math.round(nowMs), mode: snap.mode, anim: snap.anim, x: Math.round(snap.x * 10) / 10, dx: prev ? Math.round((snap.x - prev.x) * 10) / 10 : 0, gait: Math.round(gait * 100) / 100 });
   lastSnapAt = nowMs;
-  petWrap.classList.toggle('no-transition', jump);
   petWrap.style.transform = `translate3d(${petRect.x.toFixed(2)}px, ${petRect.y.toFixed(2)}px, 0)`;
 
   if (is3d) {
@@ -589,8 +634,8 @@ function headAnchor(): { x: number; y: number } {
 
 /** Work-area box in window coordinates (the window covers the whole display, incl. the menu bar). */
 function workBox(): { left: number; top: number; right: number; bottom: number } {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
+  const W = viewW();
+  const H = viewH();
   if (!init) return { left: 0, top: 0, right: W, bottom: H };
   const ox = init.workArea.x - init.bounds.x;
   const oy = init.workArea.y - init.bounds.y;
@@ -625,7 +670,7 @@ function positionThread(): void {
   const head = headAnchor();
   const { w, h } = threadSize;
   // the bubble grows away from the nearer screen edge; the tail is on the corner nearest the pet
-  const toLeft = head.x > window.innerWidth / 2;
+  const toLeft = head.x > viewW() / 2;
   let left = toLeft ? head.x + TAIL_TIP - w : head.x - TAIL_TIP;
   let top = head.y - HEAD_GAP - h;
   let tail: Tail = toLeft ? 'br' : 'bl';
@@ -767,7 +812,7 @@ function showBubble(text: string, ms: number, force = false): void {
 
 function threadHit(x: number, y: number): boolean {
   if (threadEl.hidden || threadEl.classList.contains('leave')) return false;
-  const r = threadEl.getBoundingClientRect();
+  const r = rectOf(threadEl);
   return x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4;
 }
 
@@ -919,7 +964,7 @@ function showWrap(spec: BubbleWrapSpec): void {
       if (b.classList.contains('popped')) return;
       b.classList.add('popped');
       playSound('pop');
-      const r = b.getBoundingClientRect();
+      const r = rectOf(b);
       for (let k = 0; k < 5; k++) {
         effects.spawn({ kind: 'puff', x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 60, ttlMs: 400, size: 5, color: 'rgba(255,255,255,0.9)' });
       }
@@ -945,7 +990,7 @@ function hideWrap(): void {
 
 function wrapHit(x: number, y: number): boolean {
   if (wrapEl.hidden) return false;
-  const r = wrapEl.getBoundingClientRect();
+  const r = rectOf(wrapEl);
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
 
@@ -958,7 +1003,7 @@ function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?:
     dropX: extra.dropX,
     consume: (mode) => effects.consumeBall(mode),
     pet: info,
-    view: { width: window.innerWidth, height: window.innerHeight },
+    view: { width: viewW(), height: viewH() },
     scale: pet?.scale ?? 1,
     quips: config?.quips ?? [],
     rng: seededRng(seed),
@@ -1005,10 +1050,24 @@ effects.onFrame = (t, shake) => {
   } else if (petAnim.style.transform) {
     petAnim.style.transform = '';
   }
-  stage.style.transform = shake ? `translate(${shake.x.toFixed(1)}px, ${shake.y.toFixed(1)}px)` : '';
+  shakeOffset = shake;
+  applyStage();
 };
-effects.onAliveChange = (alive) => {
-  if (init?.platform === 'linux') perch.effectsActive(alive);
+/**
+ * The window covers the whole display only while the full-screen layer has something on it (particles, stickers,
+ * the ball, a shake); pet-sized otherwise, including during a backflip. Linux keeps the old rule (any live effect),
+ * because its click-through shape is the whole window while that is true.
+ */
+let fullRequested = false;
+function syncFull(): void {
+  const want = init?.platform === 'linux' ? effects.isAlive : effects.needsLayer;
+  if (want === fullRequested) return;
+  fullRequested = want;
+  perch.effectsActive(want);
+}
+effects.onLayerChange = () => syncFull();
+effects.onAliveChange = () => {
+  syncFull();
   scheduleShape();
   scheduleRender();
 };
@@ -1046,11 +1105,11 @@ function overPet(x: number, y: number): boolean {
 function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
   if (threadHit(x, y)) return 'ui';
   if (!helpEl.hidden) {
-    const r = helpEl.getBoundingClientRect();
+    const r = rectOf(helpEl);
     if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
   }
   if (chatOpen) {
-    const r = chatEl.getBoundingClientRect();
+    const r = rectOf(chatEl);
     if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
   }
   if (wrapHit(x, y)) return 'ui';
@@ -1125,11 +1184,17 @@ function endRub(x: number, y: number): void {
   syncRub(was, x, y);
 }
 
-/** Linux: report drawable/clickable rects (throttled). */
+/**
+ * Report what the window must hold besides the pet (throttled): how far the bubble, chat field, help panel and bubble
+ * wrap reach past the pet box, so main grows the pet-sized window to fit them (src/main/overlay-frame.ts); on Linux
+ * also the drawable/clickable rects (window-local).
+ */
 function scheduleShape(): void {
-  if (init?.platform !== 'linux' || shapeTimer !== null) return;
+  if (shapeTimer !== null) return;
   shapeTimer = window.setTimeout(() => {
     shapeTimer = null;
+    syncExtents();
+    if (init?.platform !== 'linux') return;
     const rects: Rect[] = [];
     if (petVisible) {
       const pad = 8;
@@ -1138,16 +1203,44 @@ function scheduleShape(): void {
     }
     for (const el of [threadEl, wrapEl, chatEl, captionEl, helpEl]) {
       if (el.hidden) continue;
-      const r = el.getBoundingClientRect();
+      const r = rectOf(el);
       rects.push({ x: r.left - 4, y: r.top - 4, width: r.width + 8, height: r.height + 16 });
     }
     rects.push(...effects.interactiveRects());
+    for (const r of rects) {
+      r.x -= frame.x; // setShape is window-local
+      r.y -= frame.y;
+    }
     const json = JSON.stringify(rects);
     if (json !== lastShapeJson) {
       lastShapeJson = json;
       perch.setShape({ full: false, rects });
     }
   }, 50);
+}
+
+/** Extents are rounded up to this step so a bubble that moves a little does not resize the window every frame. */
+const EXTENT_STEP = 32;
+let lastExtentsJson = 'null';
+function syncExtents(): void {
+  let ext: { left: number; top: number; right: number; bottom: number } | null = null;
+  for (const el of [threadEl, chatEl, helpEl, wrapEl]) {
+    if (el.hidden) continue;
+    const r = rectOf(el);
+    const q = (v: number) => Math.ceil(Math.max(0, v + 12) / EXTENT_STEP) * EXTENT_STEP;
+    // the entrance spring scales the bubble from its tail; its laid-out size is what must fit
+    const w = Math.max(r.width, (el as HTMLElement).offsetWidth);
+    const h = Math.max(r.height, (el as HTMLElement).offsetHeight);
+    ext ??= { left: 0, top: 0, right: 0, bottom: 0 };
+    ext.left = Math.max(ext.left, q(petRect.x - r.left));
+    ext.top = Math.max(ext.top, q(petRect.y - r.top));
+    ext.right = Math.max(ext.right, q(r.left + w - (petRect.x + petRect.width)));
+    ext.bottom = Math.max(ext.bottom, q(r.top + h - (petRect.y + petRect.height)));
+  }
+  const json = JSON.stringify(ext);
+  if (json === lastExtentsJson) return;
+  lastExtentsJson = json;
+  perch.setExtents(ext);
 }
 
 // ---------- gestures ----------
@@ -1235,8 +1328,8 @@ const gestures = new GestureTracker({
 
 window.addEventListener('mousemove', (e) => {
   const now = performance.now();
-  const x = e.clientX;
-  const y = e.clientY;
+  const x = ptX(e);
+  const y = ptY(e);
   lastPointer.x = x;
   lastPointer.y = y;
   if (gestures.isDown) return;
@@ -1253,8 +1346,8 @@ window.addEventListener('mousemove', (e) => {
 
 window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
-  const x = e.clientX;
-  const y = e.clientY;
+  const x = ptX(e);
+  const y = ptY(e);
   if (threadHit(x, y)) {
     // the bubble is a message: tap to dismiss and answer
     e.preventDefault();
@@ -1290,14 +1383,14 @@ window.addEventListener('pointermove', (e) => {
   if (!gestures.isDown) return;
   if (gestures.isLongPressed) {
     // while squishing, moving the pointer moves the squish point (never a drag)
-    if (squishHeld) squishPoint = { x: ((e.clientX - petRect.x) / petRect.width) * 2 - 1, y: 1 - ((e.clientY - petRect.y) / petRect.height) * 2 };
+    if (squishHeld) squishPoint = { x: ((ptX(e) - petRect.x) / petRect.width) * 2 - 1, y: 1 - ((ptY(e) - petRect.y) / petRect.height) * 2 };
     return;
   }
-  gestures.pointerMove(e.clientX, e.clientY);
+  gestures.pointerMove(ptX(e), ptY(e));
 });
 
 window.addEventListener('pointerup', (e) => {
-  if (gestures.isDown) gestures.pointerUp(e.clientX, e.clientY);
+  if (gestures.isDown) gestures.pointerUp(ptX(e), ptY(e));
 });
 
 window.addEventListener('pointercancel', () => gestures.cancel());
@@ -1656,6 +1749,12 @@ function cancelListening(): void {
 
 perch.onInit((i, cfg, snap) => {
   init = i;
+  stage.style.width = `${i.bounds.width}px`;
+  stage.style.height = `${i.bounds.height}px`;
+  if (i.frame) {
+    frame = { x: -1, y: -1, width: 0, height: 0 }; // force a re-apply
+    applyFrame(i.frame);
+  }
   if (i.debug) (window as unknown as { __perchDebug: typeof dbg }).__perchDebug = dbg = { snaps: [], frames: [] };
   effects.resize();
   pet3d?.setPixelRatio(window.devicePixelRatio || 1);
@@ -1664,7 +1763,15 @@ perch.onInit((i, cfg, snap) => {
   if (i.demo) perch.log(`overlay ready on display ${i.displayId} (${i.bounds.width}x${i.bounds.height})`);
 });
 perch.onConfig((cfg) => void applyConfig(cfg));
-perch.onPet((snap) => applyPet(snap));
+// the frame first, in the same task: the window and the pet move in the same paint
+perch.onPet((snap, f) => {
+  applyFrame(f);
+  applyPet(snap);
+});
+perch.onFrame((f) => {
+  applyFrame(f);
+  scheduleShape();
+});
 perch.onTrick((msg) => {
   // 'consume' is not a trick: the pet reached the treat, remove the puck the way main decided
   if (msg.id === 'consume') {
