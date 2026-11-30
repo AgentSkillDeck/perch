@@ -126,8 +126,8 @@
   "actionFallback": "wave",
   "doubleTapTrick": "confetti",
   "voice": {
-    "gibberish": { "basePitchHz": 390, "pitchJitter": 0.08, "syllablesPerSec": 6, "contour": "fall", "wave": "triangle", "formantHz": 800, "syllables": ["mm", "hm", "ah", "prr", "eh"], "maxSyllables": 8 },
-    "tts": { "pitch": 0.9, "rate": 0.9, "voiceHints": ["Daniel", "Microsoft George", "Google UK English Male"] }
+    "gibberish": { "basePitchHz": 600, "pitchJitter": 0.08, "syllablesPerSec": 6, "contour": "fall", "wave": "sine", "formantHz": 800, "syllables": ["mm", "hm", "ah", "prr", "eh"], "maxSyllables": 8 },
+    "tts": { "pitch": 1.2, "rate": 1.05, "voiceHints": ["Daniel", "Microsoft George", "Google UK English Male"] }
   },
   "colors": [
     { "id": "classic", "name": "Classic", "body": "#23252e", "accent": "#ff9a2e", "belly": "#fbfbf7" },

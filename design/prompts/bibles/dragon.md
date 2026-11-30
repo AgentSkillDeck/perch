@@ -46,6 +46,6 @@ hot stuff
 dragon my feet
 Rawr
 I'm on fire
-burn (aimed at the user)
+sick burn
 scaly good
 ```

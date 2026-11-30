@@ -153,8 +153,8 @@
   "actionFallback": "sit",
   "doubleTapTrick": "confetti",
   "voice": {
-    "gibberish": { "basePitchHz": 520, "pitchJitter": 0.12, "syllablesPerSec": 7, "contour": "fall", "wave": "triangle", "formantHz": 1200, "syllables": ["mr", "rp", "mew", "mrr", "nya", "eh"], "maxSyllables": 8 },
-    "tts": { "pitch": 1.3, "rate": 0.95, "voiceHints": ["Samantha", "Microsoft Zira", "Google UK English Female"] }
+    "gibberish": { "basePitchHz": 520, "pitchJitter": 0.12, "syllablesPerSec": 7, "contour": "fall", "wave": "sine", "formantHz": 1200, "syllables": ["mr", "rp", "mew", "mrr", "nya", "eh"], "maxSyllables": 8 },
+    "tts": { "pitch": 1.3, "rate": 1.0, "voiceHints": ["Samantha", "Microsoft Zira", "Google UK English Female"] }
   },
   "colors": [
     { "id": "orange", "name": "Orange tabby", "body": "#f0953c", "accent": "#c56a1f", "belly": "#fbe2bd", "extra": "#f7b6a3" },

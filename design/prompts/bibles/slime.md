@@ -41,7 +41,6 @@ i miss my grandma
 
 ```text
 slime time
-goo-d
 ooze (as a pun)
 slime-tastic
 you're so jelly

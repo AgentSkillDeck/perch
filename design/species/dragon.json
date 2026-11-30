@@ -135,8 +135,8 @@
   "actionFallback": "happy",
   "doubleTapTrick": "fireworks",
   "voice": {
-    "gibberish": { "basePitchHz": 680, "pitchJitter": 0.2, "syllablesPerSec": 8, "contour": "rise", "wave": "sawtooth", "formantHz": 1400, "syllables": ["rr", "gra", "hff", "krr", "eek", "fss"], "maxSyllables": 9 },
-    "tts": { "pitch": 1.6, "rate": 1.05, "voiceHints": ["Karen", "Microsoft Zira", "Google UK English Female"] }
+    "gibberish": { "basePitchHz": 150, "pitchJitter": 0.2, "syllablesPerSec": 8, "contour": "rise", "wave": "triangle", "formantHz": 1400, "syllables": ["rr", "gra", "hff", "krr", "eek", "fss"], "maxSyllables": 9 },
+    "tts": { "pitch": 0.5, "rate": 0.85, "voiceHints": ["Karen", "Microsoft Zira", "Google UK English Female"] }
   },
   "colors": [
     { "id": "ember", "name": "Ember", "body": "#e0523a", "accent": "#b53a2c", "belly": "#ffd58a", "extra": "#ffb347" },

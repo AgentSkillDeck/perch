@@ -269,11 +269,11 @@ score(b) = base
 - **`gate`** returns 0 if:
   - `travel` is set and `!ctx.travelAllowed`;
   - `setPiece` is set and `!budget.can('setPiece')` or `activity === 'active'`;
-  - `sound` is set, the behaviour cannot run silently and the sound budget is empty (in that case, run it silently instead: gates only veto when `sound` is mandatory, which is never in v1, so in practice the sound is dropped);
   - `mischief` is set and `!settings.mischief`;
   - `cursorOnDisplay` is set and there is no cursor on this display;
   - `awakeLong` is set and the pet has been awake for less than 10 min;
   - `notReducedMotion` is set and reduced motion is on.
+- **The `sound` gate never vetoes.** If the sound budget is empty, or `settings.sounds` is off, the behaviour plays silently.
 - **`cooldown`** is 0 if `now − lastPlayed[b.id] < b.cooldownMs`.
 - **`recency`** looks at the last 6 picks:
   - the same as the last pick gives **0** (hard rule: never twice in a row);
@@ -313,6 +313,7 @@ export interface ChooserCtx {
   awakeMs: number;
   activity: Activity;            // §8
   budget: BudgetState;           // §7
+  flavour?: Record<string, number>; // override for tests; default dayFlavour(species, today)
 }
 export interface ChooserMemory {
   history: string[];             // last 6 ids, newest last
@@ -357,10 +358,10 @@ export function rubStep(s: RubState, x: number, y: number, t: number): RubState;
 
 | Input | Detection | Reaction | Needs / ruffle | Line (trigger) |
 |---|---|---|---|---|
-| **tap** | `onTap` (after the 260 ms wait) | Look at the cursor, ear or antenna perk, species `call` sound (direct interaction, so allowed even when unprompted sounds are off; muted in DND and quiet hours), 600 ms `react`. Then run the **Tap does** trick (existing setting, unchanged). | tap row (§3) | `tap`: on every 3rd tap, at most one per 8 s |
+| **tap** | `onTap` (after the 260 ms wait) | Look at the cursor, ear or antenna perk, species `call` sound (if `settings.sounds` is on; a direct interaction does not spend the unprompted `sound` budget; muted in DND and quiet hours), 600 ms `react`. Then run the **Tap does** trick (existing setting, unchanged). | tap row (§3) | `tap`: on every 3rd tap, at most one per 8 s |
 | **double tap** | `onDoubleTap` | The species `doubleTap` reaction (pounce or hop), then that species' `doubleTapTrick` (default `confetti`; replaces the global `DOUBLE_TAP_TRICK`). | double tap row | `doubleTap`: 1 in 2 |
 | **long-press squish** | `onLongPress` to `onLongPressEnd` | While held, `pose.squish = clamp((held − 500) / 1500, 0, 1)` with 0.85 max depth (slime 1.0). On release, the scale spring gets an impulse with 3 visible overshoots (ζ = 0.35) and the sound lands on max squash. If `heldMs > 1500`, add hearts (purr). This replaces today's sit + hearts. | squish row on release | `squish` on release |
-| **bonk streak** | Tap streak. A tap or double tap (a double tap counts as 2) within **1500 ms** of the previous one adds to `streak`; otherwise `streak` resets to 1. **From streak 3, taps are bonks:** they skip **Tap does** and escalate. | Levels by bonk count: **1** (streak 3) surprised (hit-stop 60 ms, eyes pop, `squeak`); **2** (4) annoyed (`offended` anim, short huff); **3** (5) offended (turns its back, tail flick, 1.5 s); **4** (6 to 7) dizzy (`dizzy`, stars, 2 s); **5** (8+) faint (`faint`, 2.5 s, descending slide-whistle). **Recovery** after faint, or 4 s with no taps: wobble up, shake off, a forgiving nuzzle toward the cursor with 1 heart. `streak` and `level` reset. | +0.25 ruffle per bonk | `bonk` with `level`, at levels 2, 3 and 5 only |
+| **bonk streak** | Tap streak. A tap or double tap (a double tap counts as 2) within **1500 ms** of the previous one adds to `streak`; otherwise `streak` resets to 1. **From streak 3, taps are bonks:** they skip **Tap does** and escalate. | Levels by bonk count: **1** (streak 3) surprised (hit-stop 60 ms, eyes pop, `squeak`); **2** (4) annoyed (`offended` anim, short huff); **3** (5) offended (turns its back, tail flick, 1.5 s); **4** (6 to 7) dizzy (`dizzy`, stars, 2 s); **5** (8+) faint (`faint`, 2.5 s, descending slide-whistle). **Recovery** after faint, or 4 s with no taps: wobble up, shake off, a forgiving nuzzle toward the cursor with 1 heart. `streak` and `level` reset. | +0.25 ruffle per bonk | `bonk` with `level`: levels 2 and 3 when they play; the level-5 (forgiving) line plays on **recover**, not at the faint |
 | **bonk caps** | | At most **3 faints per rolling hour**. After that, level 5 plays as level 3 and the pet walks 150 px away (if travel is allowed). **Gentle mode:** cap at level 2, then walk away; no dizzy or faint. | | |
 | **throw** | `dragEnd` with `hypot(vx, vy) ≥ 900` px/s | In the air: tumble (`fall` anim with spin ∝ speed; no spin with reduced motion). On `landed`: landing squash, 500 ms pause, then `shrug` (dusting off). On the third throw within 60 s, `dizzy` for 1.5 s plays before the shrug. | throw row, +0.10 ruffle | `throw` on landing, 1 in 2 |
 | **drop** | `dragEnd` slower than 900 | Plain land, small squash. No line. | none | none |
@@ -438,6 +439,7 @@ The pet may always *react* to the user. Anything **unprompted** must spend from 
 export type BudgetKind = 'setPiece' | 'sound' | 'bubble' | 'invite' | 'approach';
 export interface BudgetState { tokens: Record<BudgetKind, number>; updatedAt: number; silentUntil: number; declines: number; invitePausedUntil: number }
 export function refill(b: BudgetState, now: number): BudgetState;
+export interface Gates { dnd: boolean; quietHours: boolean; activity: Activity; sounds: boolean; speechBubbles: boolean; invitesEnabled: boolean }
 export function can(b: BudgetState, kind: BudgetKind, gates: Gates, now: number): boolean;
 export function spend(b: BudgetState, kind: BudgetKind, now: number): BudgetState; // throws on underflow: tests catch misuse
 ```
@@ -615,6 +617,9 @@ Put them in `tests/behaviour/*.test.ts`. All are pure, with no Electron.
 9. `tempoFor` stays within [0.6, 1.4] across a 0..1 grid.
 
 **chooser.test.ts**
+
+Tests 13 and 14 make **independent** draws: fixed `ChooserMemory` (empty history, no cooldowns) and `flavour: {}`. Test 10 records every pick with `recordPick` and advances `now` by 30 s per pick.
+
 10. Over 10,000 picks with fixed needs and the cat data, the same id **never** appears twice in a row.
 11. A behaviour in cooldown is never picked. A 20-min zoomies cooldown is respected across a simulated 2 h at 30 s per pick.
 12. A `travel` behaviour is never picked when `travelAllowed` is false, and a `notReducedMotion` one never when reduced motion is on.

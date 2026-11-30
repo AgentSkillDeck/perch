@@ -144,7 +144,7 @@
   "actionFallback": "happy",
   "doubleTapTrick": "confetti",
   "voice": {
-    "gibberish": { "basePitchHz": 330, "pitchJitter": 0.18, "syllablesPerSec": 9, "contour": "bounce", "wave": "square", "formantHz": 900, "syllables": ["wuf", "bu", "ruf", "hah", "boof", "arf"], "maxSyllables": 10 },
+    "gibberish": { "basePitchHz": 380, "pitchJitter": 0.18, "syllablesPerSec": 9, "contour": "bounce", "wave": "triangle", "formantHz": 900, "syllables": ["wuf", "bu", "ruf", "hah", "boof", "arf"], "maxSyllables": 10 },
     "tts": { "pitch": 1.1, "rate": 1.15, "voiceHints": ["Fred", "Microsoft David", "Google US English"] }
   },
   "colors": [

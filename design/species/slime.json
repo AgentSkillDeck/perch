@@ -134,8 +134,8 @@
   "actionFallback": "happy",
   "doubleTapTrick": "confetti",
   "voice": {
-    "gibberish": { "basePitchHz": 600, "pitchJitter": 0.3, "syllablesPerSec": 11, "contour": "bounce", "wave": "sine", "formantHz": 700, "syllables": ["bl", "ub", "pl", "oop", "wib", "mm"], "maxSyllables": 10 },
-    "tts": { "pitch": 1.8, "rate": 1.1, "voiceHints": ["Junior", "Microsoft Zira", "Google US English"] }
+    "gibberish": { "basePitchHz": 300, "pitchJitter": 0.3, "syllablesPerSec": 11, "contour": "bounce", "wave": "sine", "formantHz": 700, "syllables": ["bl", "ub", "pl", "oop", "wib", "mm"], "maxSyllables": 10 },
+    "tts": { "pitch": 0.9, "rate": 0.95, "voiceHints": ["Junior", "Microsoft Zira", "Google US English"] }
   },
   "colors": [
     { "id": "green", "name": "Mint green", "body": "#5fd3a0", "accent": "#2f9a6c", "belly": "#5fd3a0" },

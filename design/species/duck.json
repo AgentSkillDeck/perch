@@ -135,8 +135,8 @@
   "actionFallback": "happy",
   "doubleTapTrick": "confetti",
   "voice": {
-    "gibberish": { "basePitchHz": 440, "pitchJitter": 0.25, "syllablesPerSec": 10, "contour": "flat", "wave": "square", "formantHz": 1100, "syllables": ["wak", "kw", "ak", "hnk", "wek"], "maxSyllables": 9 },
-    "tts": { "pitch": 1.2, "rate": 1.2, "voiceHints": ["Ralph", "Microsoft Mark", "Google US English"] }
+    "gibberish": { "basePitchHz": 760, "pitchJitter": 0.25, "syllablesPerSec": 10, "contour": "flat", "wave": "triangle", "formantHz": 1100, "syllables": ["wak", "kw", "ak", "hnk", "wek"], "maxSyllables": 9 },
+    "tts": { "pitch": 1.7, "rate": 1.25, "voiceHints": ["Ralph", "Microsoft Mark", "Google US English"] }
   },
   "colors": [
     { "id": "yellow", "name": "Rubber yellow", "body": "#ffd23f", "accent": "#f5c021", "belly": "#ffd23f", "extra": "#ff8a2a" },
