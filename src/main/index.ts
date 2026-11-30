@@ -7,6 +7,15 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('ozone-platform', 'x11');
 }
 
+// Memory (perf fix 8, measured on macOS): run the network and audio services inside the main process instead of
+// two ~47 MB utility processes. Perch only loads its own custom protocols and the odd download, and plays short
+// clips; closing the AudioContext alone does not end the audio process (Chromium keeps it alive). Opt out with
+// PERCH_SPLIT_SERVICES=1.
+if (process.platform === 'darwin' && process.env.PERCH_SPLIT_SERVICES !== '1') {
+  app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2');
+  app.commandLine.appendSwitch('disable-features', 'AudioServiceOutOfProcess');
+}
+
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { OverlayManager } from './overlay-manager.js';

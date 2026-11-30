@@ -2,8 +2,11 @@
  * Real recorded clips (resources/sounds/manifest.json) played through the shared AudioContext. Browser-only.
  * Keys are `<species>/<id>`; the synthesised Sfx stays the fallback for anything not in the manifest.
  * Loops (purr, pant, wheel, tooth purr) run until `stop(key)` or `stopAll()`.
+ * Decoded AudioBuffers are not tied to a context, so they survive the shared context being closed when idle
+ * (sfx.ts AUDIO_IDLE_CLOSE_MS); every source is tracked so the context is never closed under a playing clip.
  */
 import { SOUND_SCHEME } from '../../shared/ipc.js';
+import { trackSource } from './sfx.js';
 
 interface ClipMeta {
   files: string[];
@@ -109,6 +112,7 @@ export class ClipPlayer {
       gain.gain.setValueAtTime(0.0001, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(g, ctx.currentTime + 0.02);
       src.connect(gain).connect(ctx.destination);
+      trackSource(src);
       src.start();
       console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)}`);
       if (loop) this.loops.set(key, { src, gain });

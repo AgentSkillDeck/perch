@@ -20,6 +20,33 @@ interface Env {
 
 const E = 0.0001; // exponential-ramp floor
 
+/**
+ * The shared AudioContext is closed this long after the last sound (perf REPORT fix 8): an open context keeps
+ * Chromium's audio utility process (~46 MB) and its audio thread alive. The next sound creates a fresh one.
+ */
+export const AUDIO_IDLE_CLOSE_MS = 30_000;
+
+/** Long sources (clip loops, long clips) playing right now: the context is never closed under them. */
+let activeSources = 0;
+let onSourceEnded: (() => void) | null = null;
+
+/** Count a source as playing until it ends (or is stopped); clips.ts calls this for every clip it starts. */
+export function trackSource(src: AudioScheduledSourceNode): void {
+  activeSources++;
+  let done = false;
+  src.addEventListener('ended', () => {
+    if (done) return;
+    done = true;
+    activeSources = Math.max(0, activeSources - 1);
+    onSourceEnded?.();
+  });
+}
+
+/** For tests and the perf notes. */
+export function activeAudioSources(): number {
+  return activeSources;
+}
+
 export class Sfx {
   private ctx: AudioContext | null = null;
   private noiseBuf: AudioBuffer | null = null;
@@ -27,13 +54,24 @@ export class Sfx {
   private detune = 0;
   /** master volume multiplier (Settings ▸ Sounds ▸ Volume); 1 = the default loudness */
   volume = 1;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(private readonly idleCloseMs = AUDIO_IDLE_CLOSE_MS) {
+    onSourceEnded = () => this.touch();
+  }
 
   get ids(): SfxId[] {
     return [...SFX_IDS];
   }
 
-  /** Shared AudioContext (created lazily on first play; resumed if suspended). */
+  /**
+   * The shared AudioContext for every player (synth, clips, gibberish). Created lazily on first use; reading it
+   * counts as use, so it is closed only `idleCloseMs` after the last access with no source still playing.
+   */
   get context(): AudioContext | null {
+    if (typeof AudioContext === 'undefined') return this.ctx;
+    if (!this.ctx) this.ctx = new AudioContext();
+    this.touch();
     return this.ctx;
   }
 
@@ -60,6 +98,8 @@ export class Sfx {
   }
 
   dispose(): void {
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = null;
     void this.ctx?.close().catch(() => undefined);
     this.ctx = null;
     this.noiseBuf = null;
@@ -71,7 +111,29 @@ export class Sfx {
     if (typeof AudioContext === 'undefined') return null;
     if (!this.ctx) this.ctx = new AudioContext();
     if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    this.touch();
     return this.ctx;
+  }
+
+  /** (Re)arm the idle close. */
+  private touch(): void {
+    if (!this.ctx) return;
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => this.closeIfIdle(), this.idleCloseMs);
+  }
+
+  private closeIfIdle(): void {
+    this.idleTimer = null;
+    if (!this.ctx) return;
+    if (activeSources > 0) {
+      this.touch(); // a loop is still playing: look again later
+      return;
+    }
+    const ctx = this.ctx;
+    this.ctx = null;
+    this.noiseBuf = null; // tied to the old context's sample rate; rebuilt on demand
+    void ctx.close().catch(() => undefined);
+    console.info(`[perch sound] audio context closed after ${Math.round(this.idleCloseMs / 1000)} s idle`);
   }
 
   private noise(ctx: AudioContext): AudioBufferSourceNode {
