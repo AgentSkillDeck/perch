@@ -67,6 +67,8 @@ export class Popover {
     win.on('closed', () => {
       this.win = null;
     });
+    // a push that raced the page load is lost: send the state again once the page is there (only if open)
+    win.webContents.on('did-finish-load', () => this.push());
     void win.loadFile(this.opts.htmlPath);
     this.win = win;
   }

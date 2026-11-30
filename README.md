@@ -34,16 +34,16 @@ Nine pets, each with its own moves, colours and quirks. Full gallery with every 
 |---|---|
 | ![](docs/screenshots/chat/reply-light.png) | ![](docs/screenshots/chat/reply-dark.png) |
 
-**Settings** follows the system theme.
+**The menu bar** opens a small popover (left-click on macOS and Windows): status, play, pet, sound and quiet, coding agents. **The Den** is the main window: a live 3D pet, how it is doing today, and every setting. Both follow the system theme.
 
-| Light | Dark |
+| Popover | Den |
 |---|---|
-| ![](docs/screenshots/app/settings-light.png) | ![](docs/screenshots/app/settings-dark.png) |
+| ![](docs/screenshots/app/popover-defaults-light.png) | ![](docs/screenshots/app/den-home-dark.png) |
 
 ## What it does
 
 **A 3D pet with a personality**
-- Nine procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny and **Barnaby** the hamster. Each has colour presets, its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in Settings.
+- Nine procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny and **Barnaby** the hamster. Each has colour presets, its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
 - The bunny binkies when happy (rump and head twist mid-air), flops on its side, periscopes, thumps a hind foot when wronged (dust ring, a real thump clip), chin-marks things, digs at the taskbar and naps with its eyes open. The grey one is a lop. The hamster stuffs its cheeks (a 0–3 cheek morph that persists across restarts), runs a wheel in place, hoards into a stash once the cheeks are at least half full, popcorns, freezes mid-whisker, burrows into a bedding pile to sleep and wakes with a shred on its head.
 - Every pet's behaviour comes from a data file (`design/species/<id>.json`): needs (tiredness, boredom, affection, curiosity) drift in real time, a body mood is derived from them, and a utility chooser picks what to do next (loaf, groom, stretch, slow-blink, wander, patrol, chatter, zoomies, naps, a rare knock-something-off if you allow mischief). Nothing is ever a crisis: there is no hunger, no sickness, no guilt.
 - It walks along the bottom of the screen with legs that step in time with the distance it travels (no foot sliding), turns into the walk, glances at your cursor, blinks, twitches an ear, breathes.
@@ -80,13 +80,14 @@ Nine pets, each with its own moves, colours and quirks. Full gallery with every 
 - **Kid-safe replies** (on by default): simpler, never sarcastic, extra output filter, no questions about the child, 4-turn chat memory only, and turning on smart replies asks a grown-up to confirm.
 
 **Chat**
-- Tray "Talk to <pet>…" or double-tap-and-hold opens a compose field under the pet. Your message shows as a sent bubble, the pet types three dots, then answers in a received bubble with its name on top, iMessage style, in the system light or dark theme (`PERCH_THEME=light|dark` pins it inside Perch for screenshots; Perch never changes the OS appearance). The bubble stays inside the screen and its tail points at the pet's head.
+- Talk in the popover (or the right-click menu), or double-tap-and-hold, opens a compose field under the pet. Your message shows as a sent bubble, the pet types three dots, then answers in a received bubble with its name on top, iMessage style, in the system light or dark theme (`PERCH_THEME=light|dark` pins it inside Perch for screenshots; Perch never changes the OS appearance). The bubble stays inside the screen and its tail points at the pet's head.
 - **Voice first**: with the mic enabled the field's button is a 🎤 when empty and a send arrow once you type. Tap the mic to listen (live level strip, stops on 1.5 s of silence or a second tap), hold it for push-to-talk and slide left to cancel. "Open chat with: Voice / Keyboard" decides whether the field starts listening; when the mic is off or denied the button explains and offers Enable.
 - Pets use a few emoji, sparingly, from a short per-species allowlist (🐟😼💤🧶 for the cat, 🦴🎾🐾💛 for the dog…). Anything else a model sends is dropped.
 
-**Menu-bar / tray menu**
-- Pet (with Colour), Tap does, Tricks, Stress relief, Size, Speed, Quality, Behaviour (incl. Gentle mode, Mischief, Kid-safe replies, Reduced motion), Quiet, Feed, Agents, Watch, Brain, Voice, Talk to <pet>…, Pause, Bring pet here, Import pet…, Open pets folder, Settings…, Launch at login, About, Quit.
-- Everything is in the context menu, rebuilt after every change, so it works on Linux desktops that never send tray click events.
+**Menu bar: the popover, the menu and the Den**
+- **Popover** (left-click on macOS and Windows): the pet's portrait in a ring that shows its energy, what it is up to ("Mochi is napping 💤", "Mochi is watching Claude Code 👀"), the sound level or quiet time, then the sections you pick in the Den's Menu bar pane: Play (Talk, Feed, Trick, Breathe, Party, Bring here), Pet and colour, Sound & quiet (Sounds with volume, Shy in meetings, Quiet 30m / 1h / tomorrow / off), Smart replies, Coding agents, Privacy. Footer: Den (⌘,), the website, Pause and Quit. It does no work while closed.
+- **Right-click menu** (and every click on Linux, where AppIndicator has no click events): Open Den, Talk, Feed ▸, Trick ▸, Pet ▸ (with portraits), Sounds, Quiet ▸, Agents ▸ (while one runs), Pause, Quit.
+- **The Den** (the main window, formerly Settings): Home (a large live pet, energy / affection / curiosity, today's taps, treats, tricks, breaths and time spent watching agents, recent lines, quick actions), then Pet, Tricks & Tap, Stress relief, Feeding, Chat & Voice, AI brain, Coding agents, Privacy & btw, Sounds, Behaviour & Quiet hours, Menu bar and About. Launching Perch again, clicking its Dock icon or double-clicking the tray icon (Windows, Linux) opens it; on macOS Perch shows in the Dock only while the Den is open.
 
 **Custom pets**
 - A folder with `pet.json` and a rigged **glTF/GLB** model (`"type": "gltf"`), or the 2D sprite-sheet format (`"type": "sprite"`). `Import pet…` validates the pack and names the key that is wrong. Served over a private `perch-pet://` scheme. See [docs/PET_FORMAT.md](docs/PET_FORMAT.md), [examples/gltf-pet](examples/gltf-pet) and [examples/my-first-pet](examples/my-first-pet).
@@ -129,7 +130,7 @@ The overlay windows are transparent, frameless, non-focusable and always on top 
 ## Linux notes
 
 - Perch forces XWayland: `app.commandLine.appendSwitch('ozone-platform', 'x11')` at the top of main, and the packaged desktop entry passes `--ozone-platform=x11`. Native Wayland is unsupported.
-- GNOME shows no tray icon without the AppIndicator extension. Launch Perch a second time to open Settings.
+- GNOME shows no tray icon without the AppIndicator extension. Launch Perch a second time to open the Den.
 - Launch at login writes `~/.config/autostart/perch.desktop`; for AppImage it points at `$APPIMAGE`. AppImage needs FUSE (`libfuse2`).
 
 ## Build
@@ -154,9 +155,9 @@ Unsigned local package check: `CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-bu
 ## Layout
 
 - `design/`: the behaviour spec, species JSON + schema, prompt templates, character bibles, seed lines, safety rules and the handoff. Source of truth; code consumes it through `scripts/gen-species.ts`.
-- `src/shared`: pure modules used by both processes and the tests: `watch/` (privacy parsers, shy state, btw scheduler, lines and facts), `behaviour/` (vocab, needs, mood, chooser, budget, activity, interactions, rub, micro), `species/` (generated data + extra lines), `lines.ts`, `gait.ts`, `food.ts`, `agents.ts`, `brain-prompt.ts`, `brain-schema.ts`, `safety.ts` + `safety-patterns.ts` + `blocklist.ts`, `emoji.ts`, `batch.ts`, `state-machine.ts`, `tricks/`, `settings.ts` (v5), `intents.ts`, `pet-format.ts`, `ipc.ts`.
-- `src/main`: app lifecycle and consent dialogs (`index.ts`); tray; overlay windows; the pet controller (needs, chooser, interaction router, activity, budgets, quiet hours, crisis path, batch scheduling, persistence to `userData/behaviour-state.json`); `agents/` (process poller); `watch/` (privacy providers per platform, the Watch); `sounds.ts` (`perch-sound://`); `brain/` (providers, detection, lanes, line cache, helplines); packs + `perch-pet://`; settings store and window.
-- `src/renderer/overlay`: Three.js pet (`pet3d.ts`, `pets/` rigs, `effects3d.ts`), gestures, chat bubbles, micro-idles, voice (`../voice`). `src/renderer/settings`: the settings page with a live 3D preview.
+- `src/shared`: pure modules used by both processes and the tests: `watch/` (privacy parsers, shy state, btw scheduler, lines and facts), `behaviour/` (vocab, needs, mood, chooser, budget, activity, interactions, rub, micro), `species/` (generated data + extra lines), `lines.ts`, `gait.ts`, `food.ts`, `agents.ts`, `brain-prompt.ts`, `brain-schema.ts`, `safety.ts` + `safety-patterns.ts` + `blocklist.ts`, `emoji.ts`, `batch.ts`, `state-machine.ts`, `tricks/`, `settings.ts` (v7), `menu-sections.ts`, `popover.ts`, `day-stats.ts`, `intents.ts`, `pet-format.ts`, `ipc.ts`.
+- `src/main`: app lifecycle and consent dialogs (`index.ts`); tray; overlay windows; the pet controller (needs, chooser, interaction router, activity, budgets, quiet hours, crisis path, batch scheduling, persistence to `userData/behaviour-state.json`); `agents/` (process poller); `watch/` (privacy providers per platform, the Watch); `sounds.ts` (`perch-sound://`); `brain/` (providers, detection, lanes, line cache, helplines); packs + `perch-pet://`; settings store; the Den window (`settings-window.ts`); `menu/` (popover window, its state and actions, today's stats).
+- `src/renderer/overlay`: Three.js pet (`pet3d.ts`, `pets/` rigs, `effects3d.ts`), gestures, chat bubbles, micro-idles, voice (`../voice`). `src/renderer/settings`: the Den (Home with a live 3D pet, every settings pane). `src/renderer/popover`: the menu-bar popover.
 - `assets/brand`: logo, mark and icons (source). `resources/`: pets, icons, helplines, sounds (+ CREDITS.md). `scripts/`: generators and checks. `tests/`: vitest suites.
 
 Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` on every window; every IPC payload is type-checked in main; settings are sanitized field by field; model output is schema-validated, whitelisted and filtered before anything acts on it; helpline links open only from the bundled data file.
