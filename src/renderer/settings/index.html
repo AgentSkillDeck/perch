@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data:; font-src 'self'"
+    />
+    <title>Perch Settings</title>
+    <link rel="stylesheet" href="./settings.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Perch</h1>
+      <p class="muted" id="version"></p>
+    </header>
+
+    <main>
+      <section>
+        <h2>Pet</h2>
+        <div class="row pets">
+          <div class="preview">
+            <canvas id="preview" width="64" height="64"></canvas>
+          </div>
+          <div class="grow">
+            <ul id="pets" class="list"></ul>
+            <div class="actions">
+              <button id="import">Import pet…</button>
+              <button id="open-folder" class="secondary">Open pets folder</button>
+            </div>
+            <p class="muted small">A pet is a folder (or .zip) with <code>pet.json</code> and one sprite sheet. See docs/PET_FORMAT.md.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tap does</h2>
+        <select id="tapDoes"></select>
+        <p class="muted small">Double tap: Confetti. Long press: sits and purrs. Drag: pick up and throw.</p>
+      </section>
+
+      <section>
+        <h2>Tricks</h2>
+        <p class="muted small">Which tricks “Random trick” can pick.</p>
+        <div id="tricks" class="grid"></div>
+      </section>
+
+      <section class="two">
+        <div>
+          <h2>Size</h2>
+          <div id="size" class="radios"></div>
+        </div>
+        <div>
+          <h2>Speed</h2>
+          <div id="speed" class="radios"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Behaviour</h2>
+        <div class="grid">
+          <label><input type="checkbox" id="walkAround" /> Walk around</label>
+          <label><input type="checkbox" id="sleepWhenIdle" /> Sleep when idle</label>
+          <label><input type="checkbox" id="chaseCursor" /> Chase cursor sometimes</label>
+          <label><input type="checkbox" id="speechBubbles" /> Speech bubbles</label>
+          <label id="fullscreen-row"><input type="checkbox" id="showOverFullscreen" /> Show over full-screen apps</label>
+          <label><input type="checkbox" id="paused" /> Paused</label>
+        </div>
+        <label class="inline">
+          Fall asleep after
+          <input type="number" id="idleToSleepMinutes" min="1" max="240" step="1" /> minutes without interaction
+        </label>
+      </section>
+
+      <section>
+        <h2>Quips</h2>
+        <p class="muted small">One per line. Leave empty to use the pet’s own quips.</p>
+        <textarea id="quips" rows="5" spellcheck="false"></textarea>
+      </section>
+
+      <section>
+        <h2>System</h2>
+        <label><input type="checkbox" id="launchAtLogin" /> Launch at login</label>
+        <p class="muted small" id="loginNote"></p>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

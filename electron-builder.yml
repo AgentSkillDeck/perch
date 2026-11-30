@@ -1,0 +1,70 @@
+appId: dev.jkl404.perch
+productName: Perch
+copyright: Copyright © 2026 JKL404
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+  - "!**/*.map"
+extraResources:
+  - from: resources/pets
+    to: pets
+  - from: resources/icons
+    to: icons
+asar: true
+npmRebuild: false
+
+mac:
+  category: public.app-category.entertainment
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  icon: build/icon.png
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extendInfo:
+    LSUIElement: true
+
+dmg:
+  sign: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Game
+  icon: build/icon.png
+  synopsis: A small animated pet that lives on top of your desktop.
+  # Force XWayland. Native Wayland has no always-on-top and no click-through forwarding.
+  executableArgs:
+    - --ozone-platform=x11
+  desktop:
+    entry:
+      StartupNotify: "false"
+      Keywords: pet;desktop;tray;
+
+deb:
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libayatana-appindicator3-1 | libappindicator3-1

@@ -1,0 +1,294 @@
+import { app, BrowserWindow, screen, type Display } from 'electron';
+import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
+import type { DisplayInfo } from '../shared/state-machine.js';
+
+interface Overlay {
+  win: BrowserWindow;
+  display: Display;
+  ready: boolean;
+  /** mac/win: are we currently receiving mouse events? */
+  interactive: boolean;
+  /** linux: last shape sent by the renderer */
+  shape: ShapeMessage;
+  /** linux: effects alive → shape covers the whole window */
+  effectsActive: boolean;
+}
+
+export interface OverlayManagerDeps {
+  preloadPath: string;
+  htmlPath: string;
+  demo: boolean;
+  getConfig(): RuntimeConfig;
+  getSnapshot(): PetSnapshot;
+  /** linux cursor polling needs the pet's global rect */
+  getPetGlobalRect(): Rect | null;
+  onDisplaysChanged(): void;
+}
+
+export function toDisplayInfo(d: Display): DisplayInfo {
+  return { id: d.id, bounds: { ...d.bounds }, workArea: { ...d.workArea } };
+}
+
+/**
+ * One transparent, click-through overlay window per display.
+ *
+ * Click-through:
+ * - macOS / Windows: setIgnoreMouseEvents(true, { forward: true }); the renderer
+ *   hit-tests on forwarded mousemove and asks for setIgnoreMouseEvents(false) only
+ *   while the cursor is over the pet or an interactive effect object.
+ * - Linux: `forward` is not supported, so the window's input/draw shape is
+ *   restricted to the pet rect (plus bubble/stickers/ball) with setShape(). While
+ *   effects are alive the shape is the whole window, the window ignores mouse
+ *   events, and main polls the cursor to re-enable them over the pet.
+ */
+export class OverlayManager {
+  private overlays = new Map<number, Overlay>();
+  private linuxPoll: NodeJS.Timeout | null = null;
+  private rebuildTimer: NodeJS.Timeout | null = null;
+  private destroyed = false;
+
+  constructor(private readonly deps: OverlayManagerDeps) {
+    const schedule = () => {
+      if (this.rebuildTimer) clearTimeout(this.rebuildTimer);
+      this.rebuildTimer = setTimeout(() => {
+        this.rebuildTimer = null;
+        this.sync();
+        this.deps.onDisplaysChanged();
+      }, 300);
+    };
+    screen.on('display-added', schedule);
+    screen.on('display-removed', schedule);
+    screen.on('display-metrics-changed', schedule);
+  }
+
+  displays(): DisplayInfo[] {
+    return screen.getAllDisplays().map(toDisplayInfo);
+  }
+
+  /** Create/destroy/resize windows so there is exactly one per display. */
+  sync(): void {
+    if (this.destroyed) return;
+    const current = screen.getAllDisplays();
+    const ids = new Set(current.map((d) => d.id));
+    for (const [id, o] of this.overlays) {
+      if (!ids.has(id)) {
+        o.win.destroy();
+        this.overlays.delete(id);
+      }
+    }
+    for (const d of current) {
+      const o = this.overlays.get(d.id);
+      if (!o) {
+        this.create(d);
+      } else {
+        const b = d.bounds;
+        const cur = o.win.getBounds();
+        if (cur.x !== b.x || cur.y !== b.y || cur.width !== b.width || cur.height !== b.height) {
+          o.win.setBounds(b);
+        }
+        o.display = d;
+        if (o.ready) o.win.webContents.send('overlay:init', this.initFor(d), this.deps.getConfig(), this.deps.getSnapshot());
+      }
+    }
+  }
+
+  private initFor(d: Display): OverlayInit {
+    return {
+      displayId: d.id,
+      bounds: { ...d.bounds },
+      workArea: { ...d.workArea },
+      scaleFactor: d.scaleFactor,
+      platform: process.platform,
+      demo: this.deps.demo,
+    };
+  }
+
+  private create(d: Display): void {
+    const isMac = process.platform === 'darwin';
+    const win = new BrowserWindow({
+      x: d.bounds.x,
+      y: d.bounds.y,
+      width: d.bounds.width,
+      height: d.bounds.height,
+      frame: false,
+      transparent: true,
+      hasShadow: false,
+      focusable: false,
+      skipTaskbar: true,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      alwaysOnTop: true,
+      show: false,
+      enableLargerThanScreen: true,
+      roundedCorners: false,
+      acceptFirstMouse: true,
+      title: 'Perch overlay',
+      ...(isMac ? { type: 'panel' as const } : {}),
+      webPreferences: {
+        preload: this.deps.preloadPath,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        spellcheck: false,
+        devTools: !app.isPackaged,
+      },
+    });
+    win.setMenu(null);
+    win.setAlwaysOnTop(true, 'screen-saver');
+    if (isMac) {
+      win.setVisibleOnAllWorkspaces(true, {
+        visibleOnFullScreen: this.deps.getConfig().settings.showOverFullscreen,
+        skipTransformProcessType: true,
+      });
+      win.setHiddenInMissionControl(true);
+    } else if (process.platform === 'linux') {
+      win.setVisibleOnAllWorkspaces(true);
+    }
+
+    const overlay: Overlay = {
+      win,
+      display: d,
+      ready: false,
+      interactive: false,
+      shape: { full: false, rects: [] },
+      effectsActive: false,
+    };
+    this.overlays.set(d.id, overlay);
+
+    if (process.platform === 'linux') {
+      win.setShape([{ x: 0, y: 0, width: 1, height: 1 }]);
+    } else {
+      win.setIgnoreMouseEvents(true, { forward: true });
+    }
+
+    win.webContents.on('did-finish-load', () => {
+      overlay.ready = true;
+      win.webContents.send('overlay:init', this.initFor(overlay.display), this.deps.getConfig(), this.deps.getSnapshot());
+      win.showInactive();
+    });
+    win.webContents.on('render-process-gone', (_e, details) => {
+      console.error('[perch] overlay renderer gone:', details.reason);
+      if (!this.destroyed && this.overlays.get(d.id) === overlay) win.webContents.reload();
+    });
+    win.on('closed', () => {
+      if (this.overlays.get(d.id) === overlay) this.overlays.delete(d.id);
+    });
+    void win.loadFile(this.deps.htmlPath);
+  }
+
+  /** Which overlay (by display id) owns a webContents id. */
+  displayIdFor(webContentsId: number): number | null {
+    for (const [id, o] of this.overlays) if (o.win.webContents.id === webContentsId) return id;
+    return null;
+  }
+
+  broadcastPet(pet: PetSnapshot): void {
+    for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:pet', pet);
+  }
+
+  broadcastConfig(config: RuntimeConfig): void {
+    for (const o of this.overlays.values()) {
+      if (!o.ready || o.win.isDestroyed()) continue;
+      o.win.webContents.send('overlay:config', config);
+      if (process.platform === 'darwin') {
+        o.win.setVisibleOnAllWorkspaces(true, {
+          visibleOnFullScreen: config.settings.showOverFullscreen,
+          skipTransformProcessType: true,
+        });
+      }
+    }
+  }
+
+  sendTrick(displayId: number, msg: TrickMessage): void {
+    const o = this.overlays.get(displayId);
+    if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:trick', msg);
+  }
+
+  clearEffects(): void {
+    for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:clear-effects');
+  }
+
+  /** mac/win: renderer reports whether the cursor is over something clickable. */
+  setInteractive(displayId: number, interactive: boolean): void {
+    const o = this.overlays.get(displayId);
+    if (!o || o.win.isDestroyed() || process.platform === 'linux') return;
+    if (o.interactive === interactive) return;
+    o.interactive = interactive;
+    if (interactive) o.win.setIgnoreMouseEvents(false);
+    else o.win.setIgnoreMouseEvents(true, { forward: true });
+  }
+
+  /** linux: renderer reports the rects that should be drawable + clickable. */
+  setShape(displayId: number, shape: ShapeMessage): void {
+    const o = this.overlays.get(displayId);
+    if (!o || o.win.isDestroyed() || process.platform !== 'linux') return;
+    o.shape = shape;
+    this.applyLinuxShape(o);
+  }
+
+  setEffectsActive(displayId: number, active: boolean): void {
+    const o = this.overlays.get(displayId);
+    if (!o || o.win.isDestroyed() || process.platform !== 'linux') return;
+    if (o.effectsActive === active) return;
+    o.effectsActive = active;
+    this.applyLinuxShape(o);
+    this.updateLinuxPolling();
+  }
+
+  private applyLinuxShape(o: Overlay): void {
+    const b = o.display.bounds;
+    if (o.effectsActive || o.shape.full) {
+      o.win.setShape([{ x: 0, y: 0, width: b.width, height: b.height }]);
+      // Whole window is drawable; make it click-through and let the cursor poll re-enable clicks over the pet.
+      o.win.setIgnoreMouseEvents(true);
+      o.interactive = false;
+    } else {
+      const rects = o.shape.rects
+        .map((r) => ({
+          x: Math.max(0, Math.floor(r.x)),
+          y: Math.max(0, Math.floor(r.y)),
+          width: Math.max(1, Math.ceil(r.width)),
+          height: Math.max(1, Math.ceil(r.height)),
+        }))
+        .filter((r) => r.width > 0 && r.height > 0);
+      o.win.setIgnoreMouseEvents(false);
+      o.win.setShape(rects.length ? rects : [{ x: 0, y: 0, width: 1, height: 1 }]);
+    }
+  }
+
+  private updateLinuxPolling(): void {
+    const need = [...this.overlays.values()].some((o) => o.effectsActive);
+    if (need && !this.linuxPoll) {
+      this.linuxPoll = setInterval(() => {
+        const rect = this.deps.getPetGlobalRect();
+        const c = screen.getCursorScreenPoint();
+        for (const o of this.overlays.values()) {
+          if (!o.effectsActive || o.win.isDestroyed()) continue;
+          const over = !!rect && c.x >= rect.x && c.x <= rect.x + rect.width && c.y >= rect.y && c.y <= rect.y + rect.height;
+          if (over !== o.interactive) {
+            o.interactive = over;
+            o.win.setIgnoreMouseEvents(!over);
+          }
+        }
+      }, 33);
+    } else if (!need && this.linuxPoll) {
+      clearInterval(this.linuxPoll);
+      this.linuxPoll = null;
+    }
+  }
+
+  /** Reload every overlay renderer (used after a pack change in dev). */
+  openDevTools(): void {
+    for (const o of this.overlays.values()) o.win.webContents.openDevTools({ mode: 'detach' });
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    if (this.linuxPoll) clearInterval(this.linuxPoll);
+    for (const o of this.overlays.values()) if (!o.win.isDestroyed()) o.win.destroy();
+    this.overlays.clear();
+  }
+}

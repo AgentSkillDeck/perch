@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data:; font-src 'self'"
+    />
+    <title>Perch overlay</title>
+    <link rel="stylesheet" href="./overlay.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="fx"></canvas>
+      <div id="pet-wrap" hidden>
+        <div id="pet-anim">
+          <div id="pet-flip">
+            <canvas id="pet" width="64" height="64"></canvas>
+          </div>
+        </div>
+        <div id="zzz" hidden><span>z</span><span>z</span><span>z</span></div>
+      </div>
+      <div id="bubble" hidden></div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

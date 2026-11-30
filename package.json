@@ -1,0 +1,36 @@
+{
+  "name": "perch",
+  "productName": "Perch",
+  "version": "0.1.0",
+  "description": "A small animated pet that lives on top of your desktop.",
+  "main": "out/main/index.js",
+  "private": true,
+  "author": "JKL404 <68042165+JKL404@users.noreply.github.com>",
+  "homepage": "https://github.com/JKL404/perch",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build && electron .",
+    "demo": "npm run build && electron . --demo",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "vitest run",
+    "build": "npm run build:main && npm run build:renderer",
+    "build:main": "tsc -p tsconfig.build.json",
+    "build:renderer": "vite build",
+    "dist": "npm run build && electron-builder",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "gen:pets": "tsx scripts/gen-pets.ts",
+    "gen:icons": "tsx scripts/gen-icons.ts",
+    "gen": "npm run gen:pets && npm run gen:icons"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "~4.0.18"
+  }
+}
