@@ -100,7 +100,8 @@ function reducedMotion(): boolean {
 }
 
 // pet rain copies: a fresh rig for 3D pets, a textured plane of the idle frame for 2D ones (gallery issue 3)
-const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), true);
+// no MSAA on the full-screen layer whatever the quality: small fast particles do not need it (perf/REPORT.md fix 4)
+const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), false);
 effects.viewSize = () => ({ width: viewW(), height: viewH() });
 
 // ---------- helpers ----------
@@ -1781,7 +1782,10 @@ perch.onInit((i, cfg, snap) => {
     frame = { x: -1, y: -1, width: 0, height: 0 }; // force a re-apply
     applyFrame(i.frame);
   }
-  if (i.debug) (window as unknown as { __perchDebug: typeof dbg }).__perchDebug = dbg = { snaps: [], frames: [] };
+  if (i.debug) {
+    (window as unknown as { __perchDebug: typeof dbg }).__perchDebug = dbg = { snaps: [], frames: [] };
+    (window as unknown as { __perchFx: () => unknown }).__perchFx = () => ({ renderer: effects.hasRenderer, alive: effects.isAlive, layer: effects.needsLayer, frame });
+  }
   effects.resize();
   pet3d?.setPixelRatio(window.devicePixelRatio || 1);
   void applyConfig(cfg).then(() => applyPet(snap));

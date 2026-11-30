@@ -27,6 +27,7 @@ describe('render tiers', () => {
   it('a twitch or a settling spring gets a middle tier', () => {
     expect(targetFps({ ...base, microBusy: true })).toBe(12);
     expect(targetFps({ ...base, settled: false })).toBe(12);
+    expect(targetFps({ ...base, mode: 'sleep', anim: 'sleep', microBusy: true })).toBe(6);
   });
 });
 

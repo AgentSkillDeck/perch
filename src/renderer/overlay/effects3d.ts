@@ -174,7 +174,7 @@ export class Effects3D {
   viewSize: () => { width: number; height: number } = () => ({ width: window.innerWidth, height: window.innerHeight });
 
   constructor(
-    private readonly canvas: HTMLCanvasElement,
+    private canvas: HTMLCanvasElement,
     private readonly stickerRoot: HTMLElement,
     private readonly makeMini: () => PetRig | null,
     private antialias: boolean,
@@ -188,6 +188,45 @@ export class Effects3D {
     this.scene.add(rim);
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    this.canvas.style.display = 'none'; // no layer for the compositor until an effect needs it
+  }
+
+  /** A full-screen particle layer reads fine at 1-1.25x; dpr 2 made it a 2940x1912 target (perf/REPORT.md fix 4). */
+  static readonly MAX_DPR = 1.25;
+  /** The GL context (and its full-screen buffers) is dropped this long after the last effect, recreated on demand. */
+  static readonly RELEASE_MS = 10_000;
+  private releaseTimer: number | null = null;
+
+  private static dpr(): number {
+    return Math.min(Effects3D.MAX_DPR, window.devicePixelRatio || 1);
+  }
+
+  get hasRenderer(): boolean {
+    return this.renderer !== null;
+  }
+
+  /**
+   * Free the GL context: dispose the instanced meshes and the renderer, lose the context and swap in a fresh <canvas>
+   * (a lost context cannot be recreated on the same element). ensureRenderer() builds everything again.
+   */
+  releaseRenderer(): void {
+    if (this.releaseTimer !== null) clearTimeout(this.releaseTimer);
+    this.releaseTimer = null;
+    if (!this.renderer || this.alive) return;
+    for (const m of this.inst.values()) {
+      this.scene.remove(m);
+      m.geometry.dispose();
+      (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose());
+      m.dispose();
+    }
+    this.inst.clear();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer = null;
+    const fresh = this.canvas.cloneNode(false) as HTMLCanvasElement;
+    fresh.style.display = 'none';
+    this.canvas.replaceWith(fresh);
+    this.canvas = fresh;
   }
 
   private ensureRenderer(): THREE.WebGLRenderer {
@@ -196,7 +235,7 @@ export class Effects3D {
     r.setClearColor(0x000000, 0);
     r.setClearAlpha(0);
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setPixelRatio(Effects3D.dpr());
     r.setSize(this.width, this.height, true);
     this.renderer = r;
     this.buildInstances();
@@ -226,7 +265,7 @@ export class Effects3D {
     const v = this.viewSize();
     this.width = v.width;
     this.height = v.height;
-    this.renderer?.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); // display scale can change (review L18)
+    this.renderer?.setPixelRatio(Effects3D.dpr()); // display scale can change (review L18)
     this.camera.left = 0;
     this.camera.right = this.width;
     this.camera.top = 0;
@@ -425,6 +464,7 @@ export class Effects3D {
     this.shakeUntil = 0;
     this.onFrame?.(null, null);
     if (this.renderer) this.renderer.clear();
+    this.syncLayer();
   }
 
   // ---------- interaction ----------
@@ -469,6 +509,8 @@ export class Effects3D {
   // ---------- loop ----------
 
   private wake(): void {
+    if (this.releaseTimer !== null) clearTimeout(this.releaseTimer);
+    this.releaseTimer = null;
     this.syncLayer();
     if (this.raf !== null) return;
     // no GL context yet: a trick that only moves the pet (backflip, spin) never needs the full-screen canvas
@@ -497,6 +539,12 @@ export class Effects3D {
   private setAlive(v: boolean): void {
     if (this.alive === v) return;
     this.alive = v;
+    // the display-sized canvas is only a compositor layer while something can be on it
+    this.canvas.style.display = v ? '' : 'none';
+    if (!v && this.renderer) {
+      if (this.releaseTimer !== null) clearTimeout(this.releaseTimer);
+      this.releaseTimer = window.setTimeout(() => this.releaseRenderer(), Effects3D.RELEASE_MS);
+    }
     this.onAliveChange?.(v);
   }
 

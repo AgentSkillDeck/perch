@@ -3,7 +3,7 @@
  *
  * - 30 fps (24 on Low quality) while the pet travels, does a trick, or is touched, squished, petted or chatted to
  * - 12 fps (8 on Low) for a stationary ambient anim (groom, knead, stare, stretch): they read fine at 12
- * - 12 fps for a micro twitch (blink ≈ 120 ms) or a settling spring on a resting body
+ * - 12 fps for a micro twitch (blink ≈ 120 ms) or a settling spring on a resting body (6 asleep)
  * - 5 fps at rest (breathing), 2 fps asleep
  * - 0 when hidden, off-screen or paused
  */
@@ -11,7 +11,7 @@ import { eligible, MICRO_STAGGER_MS, type MicroCtx, type MicroDef, type MicroSta
 
 export const REST_ANIMS: ReadonlySet<string> = new Set(['idle', 'sit', 'sleep', 'loaf']);
 
-export const FPS = { motion: 30, motionLow: 24, ambient: 12, ambientLow: 8, micro: 12, rest: 5, asleep: 2 } as const;
+export const FPS = { motion: 30, motionLow: 24, ambient: 12, ambientLow: 8, micro: 12, microAsleep: 6, rest: 5, asleep: 2 } as const;
 
 export interface TierInput {
   /** pet drawn on this display, 3D, document visible */
@@ -36,7 +36,8 @@ export function targetFps(i: TierInput): number {
   const restingBody = i.mode === 'idle' || i.mode === 'sit' || i.mode === 'sleep';
   if (!restingBody || i.moving || i.interacting) return i.low ? FPS.motionLow : FPS.motion;
   if (!REST_ANIMS.has(i.anim)) return i.low ? FPS.ambientLow : FPS.ambient;
-  if (i.microBusy || !i.settled) return FPS.micro;
+  // a sleeping twitch (ear flick, tail) reads at 6 fps; 12 fps bursts doubled the asleep frame rate
+  if (i.microBusy || !i.settled) return i.mode === 'sleep' ? FPS.microAsleep : FPS.micro;
   return i.mode === 'sleep' ? FPS.asleep : FPS.rest;
 }
 
