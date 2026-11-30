@@ -1,28 +1,31 @@
 #!/usr/bin/env bash
 # Build, sign, notarize, staple, verify and upload the macOS release of Perch. Run on the maintainer's Mac.
 #
-#   scripts/release/mac.sh <version|tag> [--profile NAME] [--split] [--no-upload] [--skip-tests] [--allow-untagged]
+#   scripts/release/mac.sh <version|tag> [--profile NAME] [--universal] [--no-upload] [--skip-tests] [--allow-untagged]
 #
-# Default is one universal (arm64 + x64) build: Perch-VERSION-mac-universal.dmg and .zip.
-# --split builds Perch-VERSION-mac-arm64.* and Perch-VERSION-mac-x64.* instead.
+# Default is two single-arch builds: Perch-VERSION-mac-arm64.{dmg,zip} and Perch-VERSION-mac-x64.{dmg,zip}
+# (about half the size of a universal build each). --universal builds one Perch-VERSION-mac-universal.* instead.
 #
 # Flow: electron-builder builds a signed (hardened runtime, existing entitlements) Perch.app. The app is
 # notarized and stapled FIRST, then the dmg and zip are made from the stapled app, so both ship with a ticket.
-# The dmg is then signed, notarized and stapled as well. The draft release must not be published from here.
+# The dmg is then signed, notarized and stapled as well. After every arch is done, latest-mac.yml (auto-update
+# feed, listing every zip) and the zip blockmaps are generated from the final zips, so their sha512 matches the
+# uploaded bytes. The draft release must not be published from here.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 IDENTITY="${PERCH_SIGN_IDENTITY:-Developer ID Application: Laxman Khatri (S99G3X6RPM)}"
 PROFILE="${NOTARY_PROFILE:-}"
-SPLIT=0; UPLOAD=1; TESTS=1; UNTAGGED=0; VER_ARG=""
+SPLIT=1; UPLOAD=1; TESTS=1; UNTAGGED=0; VER_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --profile) PROFILE="${2:?}"; shift ;;
-    --split) SPLIT=1 ;;
+    --split) SPLIT=1 ;;  # the default; kept so old command lines still work
+    --universal) SPLIT=0 ;;
     --no-upload) UPLOAD=0 ;;
     --skip-tests) TESTS=0 ;;
     --allow-untagged) UNTAGGED=1 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     -*) die "unknown option $1" ;;
     *) VER_ARG="$1" ;;
   esac; shift
@@ -62,15 +65,18 @@ npm run build
 # --- Build, notarize, package -----------------------------------------------------------------------------
 OUT="$ROOT/dist/release/$VERSION/mac"; rm -rf "$OUT"; mkdir -p "$OUT"
 if [ "$SPLIT" = 1 ]; then ARCHES=(arm64 x64); else ARCHES=(universal); fi
-ASSETS=()
+ASSETS=(); ZIPS=()
 
 for arch in "${ARCHES[@]}"; do
   dir="$OUT/build-$arch"
   note "building $arch app"
   # CSC_NAME is the identity without the "Developer ID Application:" prefix. Notarization is done below
   # (not by electron-builder) so the ticket can be stapled before the dmg and zip are made.
+  # Target zip, not dir: electron-builder writes Contents/Resources/app-update.yml (the updater's feed config) only
+  # for a dmg or zip target, before signing. Its own zip, blockmap and latest-mac.yml in $dir are unstapled and are
+  # never uploaded; ours are made below from the stapled app.
   CSC_NAME="${IDENTITY#Developer ID Application: }" CSC_IDENTITY_AUTO_DISCOVERY=false \
-  npx electron-builder --mac dir "--$arch" --publish never \
+  npx electron-builder --mac zip "--$arch" --publish never \
     -c.directories.output="$dir" \
     -c.extraMetadata.version="$VERSION" \
     -c.mac.identity="${IDENTITY#Developer ID Application: }" \
@@ -79,6 +85,8 @@ for arch in "${ARCHES[@]}"; do
     -c.mac.notarize=false
   APP="$(find "$dir" -maxdepth 2 -name Perch.app -type d | head -1)"
   [ -n "$APP" ] || die "Perch.app not found in $dir"
+  grep -q "^owner: AgentSkillDeck" "$APP/Contents/Resources/app-update.yml" 2>/dev/null \
+    || die "app-update.yml missing or wrong in $APP (auto-update would not work); check publish: in electron-builder.yml"
 
   note "verifying signature ($arch)"
   codesign --verify --deep --strict --verbose=2 "$APP"
@@ -111,7 +119,15 @@ for arch in "${ARCHES[@]}"; do
   chk="$(mktemp -d)"; ditto -x -k "$ZIP" "$chk"
   spctl -a -vv -t exec "$chk/Perch.app"; codesign --verify --deep --strict "$chk/Perch.app"; rm -rf "$chk"
   ASSETS+=("$(basename "$DMG")" "$(basename "$ZIP")")
+  ZIPS+=("$ZIP")
 done
+
+# --- Auto-update feed --------------------------------------------------------------------------------------
+# Generated from the final (stapled) zips: one latest-mac.yml listing every zip, plus a .blockmap per zip.
+note "latest-mac.yml"
+node "$ROOT/scripts/release/update-info.mjs" mac --version "$VERSION" --out "$OUT" "${ZIPS[@]}"
+ASSETS+=(latest-mac.yml)
+for z in "${ZIPS[@]}"; do ASSETS+=("$(basename "$z").blockmap"); done
 
 # --- Checksums and upload ----------------------------------------------------------------------------------
 note "checksums"

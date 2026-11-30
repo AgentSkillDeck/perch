@@ -6,11 +6,13 @@ directories:
   output: dist
 files:
   # Everything the runtime needs is compiled into out/ (tsc for main/preload, Vite for the renderer incl. the
-  # local ORT runtime). No node_modules ship at all (review M9); main has no runtime npm dependency.
+  # local ORT runtime). The only runtime npm dependency is electron-updater (main process, auto-update); electron-
+  # builder copies production `dependencies` only, so node_modules holds just its small tree (review M9).
   - out/**
   - package.json
   - "!**/*.map"
-  - "!node_modules/**"
+  - "!**/*.d.ts"
+  - "!**/*.md"
 extraResources:
   - from: resources/pets
     to: pets
@@ -27,6 +29,8 @@ extraResources:
       - "!preview.html"
 asar: true
 npmRebuild: false
+# English UI only: drop Chromium's other locale .pak / .lproj files (perf). "en" keeps en-US.pak and en.lproj.
+electronLanguages: [en]
 # Electron fuses (review L13): no ELECTRON_RUN_AS_NODE, no NODE_OPTIONS / --inspect from the environment, and the
 # app only loads from a validated asar. The brain never spawns process.execPath as node (see brain/detect.ts).
 electronFuses:
@@ -63,8 +67,13 @@ win:
 
 # One naming scheme for every platform; the release scripts and publish.sh expect it.
 artifactName: "Perch-${version}-${os}-${arch}.${ext}"
-# Releases are attached by scripts/release and the workflow, never by electron-builder.
-publish: null
+# Auto-update feed (electron-updater). This writes app-update.yml into the app and latest*.yml + blockmaps next to
+# the installers. Every build still runs with --publish never: scripts/release and the workflow upload the assets.
+publish:
+  provider: github
+  owner: AgentSkillDeck
+  repo: perch
+  releaseType: draft
 
 nsis:
   oneClick: true

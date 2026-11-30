@@ -1,4 +1,4 @@
-import { app, dialog, globalShortcut, Notification, powerMonitor, protocol, session, shell, systemPreferences } from 'electron';
+import { app, dialog, globalShortcut, ipcMain, Notification, powerMonitor, protocol, session, shell, systemPreferences } from 'electron';
 
 // Linux / Wayland: force XWayland before anything else touches the display.
 // Native Wayland has no always-on-top and no click-through forwarding.
@@ -24,6 +24,7 @@ import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { installWebContentsGuards } from './web-security.js';
 import { pickWatchLine } from '../shared/watch/lines.js';
+import { registerUpdatesIpc, Updater } from './updater.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -74,6 +75,13 @@ function main(): void {
   let pet: PetController | null = null;
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
+  let updater: Updater | null = null;
+  /** Every Settings/Den window may read and drive the updater (updates:* IPC, docs/integration/autoupdate.md). */
+  const openSettingsWin = (pane?: string) => {
+    const w = openSettingsWindow(paths.settingsPreload, paths.settingsHtml, pane);
+    updater?.addWindow(w);
+    return w;
+  };
 
   installWebContentsGuards();
   // Windows toasts need the AppUserModelId (the appId in electron-builder.yml) (review L23)
@@ -81,13 +89,14 @@ function main(): void {
   // a second launch during startup must not open Settings before the IPC handlers exist (review L26)
   let markStarted: () => void = () => undefined;
   const started = new Promise<void>((resolve) => (markStarted = resolve));
-  app.on('second-instance', () => void started.then(() => openSettingsWindow(paths.settingsPreload, paths.settingsHtml)));
+  app.on('second-instance', () => void started.then(() => openSettingsWin()));
   app.on('window-all-closed', () => {
     /* tray app: keep running */
   });
   app.on('will-quit', () => globalShortcut.unregisterAll());
   let quitting = false;
   app.on('before-quit', (e) => {
+    updater?.stop();
     pet?.stop();
     store?.flushSync();
     overlays?.destroy();
@@ -415,7 +424,22 @@ function main(): void {
         console.log('[perch] demo events:', demoEvents.join(', '));
       }
 
-      const openSettings = (pane?: string) => openSettingsWindow(paths.settingsPreload, paths.settingsHtml, pane);
+      const openSettings = (pane?: string) => void openSettingsWin(pane);
+
+      // Auto-update (src/main/updater.ts). Off in dev and unsigned mac builds, with one log line.
+      updater = new Updater({
+        store: s,
+        quiet: () => ({ dnd: pet0.dnd() && !pet0.isShy(), shy: pet0.isShy() }),
+        canBubble: () => {
+          const now = Date.now();
+          return !pet0.isShy() && !pet0.dnd(now) && !pet0.quietHours(now) && s.get().speechBubbles && !s.get().paused;
+        },
+        say: (text) => pet0.say({ text }),
+        openAbout: () => openSettings('about'),
+        retainNotification,
+      });
+      registerUpdatesIpc(updater, ipcMain);
+      void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
       const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));

@@ -67,10 +67,11 @@ describe('H4: no remote code for speech-to-text', () => {
 });
 
 describe('M9: app size', () => {
-  it('ships no node_modules and has no runtime npm dependency', () => {
+  it('ships no node_modules except the auto-updater (the only runtime npm dependency)', () => {
     const pkg = JSON.parse(read('package.json')) as { dependencies?: Record<string, string> };
-    expect(Object.keys(pkg.dependencies ?? {})).toEqual([]);
-    expect(read('electron-builder.yml')).toContain('"!node_modules/**"');
+    // electron-builder copies production `dependencies` only, so this list is exactly what ships in app.asar
+    expect(Object.keys(pkg.dependencies ?? {})).toEqual(['electron-updater']);
+    expect(read('electron-builder.yml')).toContain('electronLanguages: [en]');
   });
 });
 

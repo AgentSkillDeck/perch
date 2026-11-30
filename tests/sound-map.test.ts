@@ -101,7 +101,7 @@ describe('what a tap sounds like', () => {
 describe('sounds on by default (settings v6)', () => {
   it('fresh installs have sounds on at a gentle volume', () => {
     const s = defaultSettings();
-    expect(SETTINGS_VERSION).toBe(6);
+    expect(SETTINGS_VERSION).toBeGreaterThanOrEqual(6);
     expect(s.sounds).toBe(true);
     expect(s.soundVolume).toBe(0.6);
     expect(s.soundsTouched).toBe(false);
@@ -113,7 +113,7 @@ describe('sounds on by default (settings v6)', () => {
     expect(s.sounds).toBe(true);
     expect(s.soundVolume).toBe(0.6);
     expect(s.petId).toBe('dog');
-    expect(s.version).toBe(6);
+    expect(s.version).toBe(SETTINGS_VERSION);
   });
 
   it('an explicit choice recorded by soundsTouched survives migration, and v6 files are left alone', () => {

@@ -46,3 +46,27 @@ merge_sums() {
   echo "--- SHA256SUMS ---"; cat "$work/SHA256SUMS"
   rm -rf "$work"
 }
+
+# Release asset names (one place; publish.sh checks them, tests/release-assets.test.ts pins them).
+# Usage: required_assets VERSION split|universal    optional_assets VERSION
+# Installers, the auto-update feeds (latest*.yml) and the blockmaps electron-updater uses for differential downloads.
+# The AppImage embeds its blockmap, and the deb has none.
+required_assets() {
+  local v="$1" layout="${2:-split}"
+  if [ "$layout" = universal ]; then
+    echo "Perch-$v-mac-universal.dmg"; echo "Perch-$v-mac-universal.zip"; echo "Perch-$v-mac-universal.zip.blockmap"
+  else
+    local a; for a in arm64 x64; do
+      echo "Perch-$v-mac-$a.dmg"; echo "Perch-$v-mac-$a.zip"; echo "Perch-$v-mac-$a.zip.blockmap"
+    done
+  fi
+  echo "latest-mac.yml"
+  echo "Perch-$v-win-x64.exe"; echo "Perch-$v-win-x64.exe.blockmap"; echo "latest.yml"
+  echo "Perch-$v-linux-x86_64.AppImage"; echo "Perch-$v-linux-amd64.deb"; echo "latest-linux.yml"
+  echo "SHA256SUMS"
+}
+optional_assets() {
+  local v="$1"
+  echo "Perch-$v-win-arm64.exe"; echo "Perch-$v-win-arm64.exe.blockmap"
+  echo "Perch-$v-linux-arm64.AppImage"; echo "Perch-$v-linux-arm64.deb"; echo "latest-linux-arm64.yml"
+}

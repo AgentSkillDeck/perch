@@ -1,0 +1,389 @@
+/**
+ * Auto-update through electron-updater and GitHub Releases (AgentSkillDeck/perch). docs/integration/autoupdate.md
+ * describes the IPC surface; src/shared/updates.ts holds the pure policy and the typed state.
+ *
+ * - macOS: Squirrel.Mac via electron-updater, signed builds with Perch's Team ID only. Unsigned and dev builds log
+ *   one line and stay off.
+ * - Windows: NSIS, unsigned. Linux: the AppImage replaces itself; .deb and anything else only notify (the UI's
+ *   "Download" opens the release page).
+ * - Every request goes through the `electron-updater` session partition, where `webRequest` cancels anything not on
+ *   github.com / *.githubusercontent.com (loopback only for the dev fake-server test). electron-updater checks the
+ *   sha512 from latest*.yml before it hands a file to the installer.
+ * - Automatic checks: 30 s after launch, then ~6 h with jitter; skipped (and retried in 30 min) on battery under
+ *   20%, in Low Power Mode, in Quiet (DND) or while shy. "Check for updates" from the UI ignores those rules.
+ */
+import { app, Notification, powerMonitor, session, shell, type BrowserWindow, type IpcMainInvokeEvent, type IpcMainEvent, type WebContents } from 'electron';
+import { execFile } from 'node:child_process';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater';
+import type { SettingsStore } from './settings-store.js';
+import type { Settings } from '../shared/settings.js';
+import {
+  allowPrereleaseFor,
+  checkSkipReason,
+  FIRST_CHECK_DELAY_MS,
+  friendlyUpdateError,
+  isAllowedUpdateUrl,
+  nextCheckDelay,
+  parseCodesignTeam,
+  parsePmsetBatt,
+  parsePmsetLowPower,
+  releasePageUrl,
+  sanitizeReleaseNotes,
+  SKIPPED_RETRY_MS,
+  UPDATE_BUBBLE_TEXT,
+  updateMessage,
+  updateModeFor,
+  UPDATES_CH,
+  type SkipContext,
+  type UpdateMode,
+  type UpdateState,
+} from '../shared/updates.js';
+
+/** Dev-only fake-server test: path to a dev-app-update.yml (generic provider on 127.0.0.1). Ignored when packaged. */
+const TEST_FEED_ENV = 'PERCH_UPDATE_TEST_FEED';
+const UPDATER_PARTITION = 'electron-updater'; // electron-updater's NET_SESSION_NAME
+
+export interface UpdaterDeps {
+  store: SettingsStore;
+  /** Manual Quiet (DND) and shy state from the pet controller. */
+  quiet(): { dnd: boolean; shy: boolean };
+  /** May the pet show an unprompted bubble now (not shy, bubbles on, not in quiet hours)? */
+  canBubble(): boolean;
+  say(text: string): void;
+  /** Notification click target (the Den's About pane). */
+  openAbout(): void;
+  /** Keep a notification referenced until it closes. */
+  retainNotification(n: Notification): void;
+  /** Called on every state change (the tray label, for example). */
+  onState?(s: UpdateState): void;
+}
+
+function run(cmd: string, args: string[], timeoutMs = 4000): Promise<string> {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { timeout: timeoutMs, windowsHide: true, maxBuffer: 256 * 1024 }, (err, stdout, stderr) => {
+      resolve(err && !stdout && !stderr ? '' : `${stdout ?? ''}${stderr ?? ''}`);
+    });
+  });
+}
+
+/** The running .app bundle (…/Perch.app) on macOS. */
+function macAppBundle(): string | null {
+  const exe = app.getPath('exe');
+  const i = exe.indexOf('.app/Contents/MacOS/');
+  return i > 0 ? exe.slice(0, i + 4) : null;
+}
+
+async function macTeamId(): Promise<string | null> {
+  const bundle = macAppBundle();
+  if (!bundle) return null;
+  return parseCodesignTeam(await run('/usr/bin/codesign', ['-dv', '--verbose=2', bundle]));
+}
+
+/** Battery and Low Power Mode, read-only. Unknown values never block a check. */
+export async function powerContext(onBatteryPower: boolean): Promise<Pick<SkipContext, 'onBattery' | 'batteryPercent' | 'lowPowerMode'>> {
+  if (process.platform === 'darwin') {
+    const [batt, g] = await Promise.all([run('/usr/bin/pmset', ['-g', 'batt']), run('/usr/bin/pmset', ['-g'])]);
+    const b = parsePmsetBatt(batt);
+    return { onBattery: b.onBattery || onBatteryPower, batteryPercent: b.percent, lowPowerMode: parsePmsetLowPower(g) };
+  }
+  if (!onBatteryPower) return { onBattery: false, batteryPercent: null, lowPowerMode: false };
+  if (process.platform === 'linux') {
+    try {
+      const dir = '/sys/class/power_supply';
+      const bat = (await fs.readdir(dir)).find((n) => /^BAT/.test(n));
+      const pct = bat ? Number((await fs.readFile(path.join(dir, bat, 'capacity'), 'utf8')).trim()) : NaN;
+      return { onBattery: true, batteryPercent: Number.isFinite(pct) ? pct : null, lowPowerMode: false };
+    } catch {
+      return { onBattery: true, batteryPercent: null, lowPowerMode: false };
+    }
+  }
+  if (process.platform === 'win32') {
+    const out = await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', '(Get-CimInstance Win32_Battery | Select-Object -First 1).EstimatedChargeRemaining'], 8000);
+    const pct = Number(out.trim());
+    return { onBattery: true, batteryPercent: Number.isFinite(pct) && out.trim() !== '' ? pct : null, lowPowerMode: false };
+  }
+  return { onBattery: true, batteryPercent: null, lowPowerMode: false };
+}
+
+export class Updater {
+  private updater: AppUpdater | null = null;
+  private mode: UpdateMode = 'disabled';
+  private timer: NodeJS.Timeout | null = null;
+  private bubbleTimer: NodeJS.Timeout | null = null;
+  private checking: Promise<void> | null = null;
+  private userAsked = false;
+  private testFeed: string | null = null;
+  private readonly windows = new Set<WebContents>();
+  private state: UpdateState;
+
+  constructor(private readonly deps: UpdaterDeps) {
+    const s = deps.store.get();
+    this.state = {
+      status: 'disabled',
+      mode: 'disabled',
+      disabledReason: null,
+      currentVersion: app.getVersion(),
+      channel: s.updateChannel,
+      availableVersion: null,
+      progress: null,
+      releaseNotes: null,
+      releaseUrl: null,
+      error: null,
+      lastCheckedAt: null,
+      message: '',
+    };
+  }
+
+  snapshot(): UpdateState {
+    return { ...this.state };
+  }
+
+  /** Decide the mode, load electron-updater if it can run, and schedule the first check. */
+  async start(): Promise<void> {
+    const feed = process.env[TEST_FEED_ENV];
+    this.testFeed = !app.isPackaged && feed ? path.resolve(feed) : null;
+    const { mode, reason } = updateModeFor({
+      platform: process.platform,
+      packaged: app.isPackaged,
+      appImage: !!process.env.APPIMAGE,
+      macTeamId: process.platform === 'darwin' && app.isPackaged ? await macTeamId() : null,
+      testFeed: !!this.testFeed,
+    });
+    this.mode = mode;
+    if (mode === 'disabled') {
+      console.log(`[perch updates] disabled: ${reason}`);
+      this.set({ status: 'disabled', mode, disabledReason: reason });
+      return;
+    }
+    this.guardNetwork();
+    // Loaded lazily so dev and unsigned builds never touch it. (require: the package defines its exports with getters,
+    // which a dynamic import() of CommonJS does not always see.)
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { autoUpdater } = require('electron-updater') as typeof import('electron-updater');
+    const u = autoUpdater;
+    this.updater = u;
+    u.logger = {
+      info: (m?: unknown) => console.log('[perch updates]', String(m).slice(0, 300)),
+      warn: (m?: unknown) => console.warn('[perch updates]', String(m).slice(0, 300)),
+      error: (m?: unknown) => console.error('[perch updates]', String(m).slice(0, 300)),
+      debug: () => undefined,
+    };
+    // Never set `channel`: it would look for beta*.yml (never uploaded) and silently allow downgrades.
+    u.allowDowngrade = false;
+    u.autoInstallOnAppQuit = !this.testFeed; // the fake-server test stops before Squirrel installs anything
+    u.autoRunAppAfterInstall = true;
+    u.disableWebInstaller = true;
+    u.fullChangelog = false;
+    if (this.testFeed) {
+      u.forceDevUpdateConfig = true;
+      u.updateConfigPath = this.testFeed;
+      console.log('[perch updates] dev fake-server test feed:', this.testFeed);
+    }
+    this.applySettings(this.deps.store.get());
+    u.on('checking-for-update', () => this.set({ status: 'checking', error: null, progress: null }));
+    u.on('update-available', (info: UpdateInfo) => this.onAvailable(info));
+    u.on('update-not-available', () => this.set({ status: 'up-to-date', availableVersion: null, releaseNotes: null, releaseUrl: null, lastCheckedAt: Date.now() }));
+    u.on('download-progress', (p: ProgressInfo) => this.set({ status: 'downloading', progress: Math.max(0, Math.min(100, p.percent)) }));
+    u.on('update-downloaded', (info: UpdateInfo) => this.onDownloaded(info));
+    u.on('error', (err: Error) => {
+      console.warn('[perch updates] error:', String(err?.message ?? err).split('\n')[0].slice(0, 200));
+      // a failed background check after a ready download keeps "ready"
+      if (this.state.status === 'ready') return;
+      this.set({ status: 'error', error: friendlyUpdateError(err), progress: null, lastCheckedAt: Date.now() });
+    });
+    this.set({ status: 'idle', mode, disabledReason: null });
+    this.deps.store.onChange((s, changed) => {
+      if (changed.some((k) => k === 'updateChannel' || k === 'autoDownloadUpdates')) this.applySettings(s);
+      if (changed.includes('autoCheckUpdates')) this.schedule(s.autoCheckUpdates ? FIRST_CHECK_DELAY_MS : null);
+    });
+    this.schedule(this.deps.store.get().autoCheckUpdates ? FIRST_CHECK_DELAY_MS : null);
+  }
+
+  stop(): void {
+    if (this.timer) clearTimeout(this.timer);
+    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
+    this.timer = this.bubbleTimer = null;
+  }
+
+  /** Windows that receive `updates:changed` and may call the updates:* handlers (the Den, the popover). */
+  addWindow(win: BrowserWindow | WebContents): void {
+    const wc = 'webContents' in win ? win.webContents : win;
+    if (this.windows.has(wc)) return;
+    this.windows.add(wc);
+    wc.once('destroyed', () => this.windows.delete(wc));
+  }
+
+  /** Is this IPC sender the top frame of an allowed window? */
+  allowed(e: IpcMainInvokeEvent | IpcMainEvent): boolean {
+    return !!e.senderFrame && e.senderFrame === e.sender.mainFrame && !e.sender.isDestroyed() && this.windows.has(e.sender);
+  }
+
+  /** "Check for updates" from the UI or the tray: no skip rules; in auto mode it also downloads. */
+  async checkNow(): Promise<UpdateState> {
+    if (!this.updater) return this.snapshot();
+    this.userAsked = true;
+    try {
+      await this.runCheck();
+    } finally {
+      this.userAsked = false;
+    }
+    return this.snapshot();
+  }
+
+  /** "Restart now". */
+  restart(): void {
+    if (!this.updater || this.state.status !== 'ready') return;
+    if (this.testFeed) {
+      console.log('[perch updates] fake-server test: restart requested; stopping before the install step');
+      return;
+    }
+    console.log('[perch updates] restarting to install', this.state.availableVersion);
+    // isSilent (NSIS without UI), isForceRunAfter (start Perch again). The before-quit handlers still run.
+    setImmediate(() => this.updater?.quitAndInstall(true, true));
+  }
+
+  openRelease(): void {
+    const url = this.state.releaseUrl ?? releasePageUrl(null);
+    if (/^https:\/\/github\.com\/AgentSkillDeck\/perch\/releases(\/tag\/v[0-9A-Za-z.-]+)?$/.test(url)) void shell.openExternal(url);
+  }
+
+  // ---- internals ----
+
+  private applySettings(s: Settings): void {
+    const u = this.updater;
+    if (!u) return;
+    u.allowPrerelease = allowPrereleaseFor(s.updateChannel);
+    u.allowDowngrade = false;
+    u.autoDownload = this.mode === 'auto' && s.autoDownloadUpdates;
+    if (s.updateChannel !== this.state.channel) this.set({ channel: s.updateChannel });
+  }
+
+  private schedule(delayMs: number | null): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (delayMs === null || !this.updater) return;
+    this.timer = setTimeout(() => void this.autoCheck(), delayMs);
+    this.timer.unref?.();
+  }
+
+  private async autoCheck(): Promise<void> {
+    const s = this.deps.store.get();
+    if (!s.autoCheckUpdates) return;
+    if (this.state.status === 'ready') return this.schedule(nextCheckDelay(Math.random()));
+    const power = await powerContext(powerMonitor.isOnBatteryPower());
+    const reason = checkSkipReason({ ...power, ...this.deps.quiet() });
+    if (reason) {
+      console.log(`[perch updates] automatic check skipped (${reason}); retrying in 30 min`);
+      return this.schedule(SKIPPED_RETRY_MS);
+    }
+    await this.runCheck();
+    this.schedule(nextCheckDelay(Math.random()));
+  }
+
+  private runCheck(): Promise<void> {
+    if (this.checking) return this.checking;
+    const u = this.updater!;
+    this.checking = (async () => {
+      try {
+        const r = await u.checkForUpdates();
+        // auto-download off, but the user pressed "Check for updates": download now (auto mode only)
+        if (r?.isUpdateAvailable && this.userAsked && this.mode === 'auto' && !u.autoDownload && this.state.status === 'available') {
+          await u.downloadUpdate();
+        }
+      } catch (err) {
+        if (this.state.status !== 'ready') this.set({ status: 'error', error: friendlyUpdateError(err), progress: null, lastCheckedAt: Date.now() });
+      } finally {
+        this.checking = null;
+      }
+    })();
+    return this.checking;
+  }
+
+  private onAvailable(info: UpdateInfo): void {
+    const version = String(info.version);
+    this.set({
+      status: this.mode === 'auto' && this.updater?.autoDownload ? 'downloading' : 'available',
+      availableVersion: version,
+      progress: this.mode === 'auto' && this.updater?.autoDownload ? 0 : null,
+      releaseNotes: sanitizeReleaseNotes(info.releaseNotes),
+      releaseUrl: releasePageUrl(version),
+      error: null,
+      lastCheckedAt: Date.now(),
+    });
+    if (this.mode === 'notify') this.announce(version, false);
+  }
+
+  private onDownloaded(info: UpdateInfo): void {
+    const version = String(info.version);
+    this.set({
+      status: 'ready',
+      availableVersion: version,
+      progress: null,
+      releaseNotes: sanitizeReleaseNotes(info.releaseNotes) ?? this.state.releaseNotes,
+      releaseUrl: releasePageUrl(version),
+      error: null,
+    });
+    console.log(`[perch updates] ${version} downloaded and verified; installs on quit`);
+    this.announce(version, true);
+  }
+
+  /** The one-time bubble (retried every 15 min until the pet may talk) and the optional notification. */
+  private announce(version: string, ready: boolean): void {
+    const s = this.deps.store.get();
+    if (s.updateNotify && Notification.isSupported()) {
+      const n = new Notification({
+        title: ready ? `Perch ${version} is ready` : `Perch ${version} is available`,
+        body: ready ? 'It installs when Perch quits, or restart now from the menu.' : 'Download it from the release page.',
+        silent: true,
+      });
+      n.on('click', () => this.deps.openAbout());
+      this.deps.retainNotification(n);
+      n.show();
+    }
+    const tryBubble = () => {
+      this.bubbleTimer = null;
+      if (this.deps.store.get().updateBubbleShownFor === version) return;
+      if (!this.deps.canBubble()) {
+        this.bubbleTimer = setTimeout(tryBubble, 15 * 60_000);
+        this.bubbleTimer.unref?.();
+        return;
+      }
+      this.deps.store.update({ updateBubbleShownFor: version });
+      this.deps.say(UPDATE_BUBBLE_TEXT);
+    };
+    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
+    tryBubble();
+  }
+
+  private set(patch: Partial<UpdateState>): void {
+    const next = { ...this.state, ...patch };
+    next.message = updateMessage(next);
+    this.state = next;
+    for (const wc of this.windows) if (!wc.isDestroyed()) wc.send(UPDATES_CH.changed, this.snapshot());
+    this.deps.onState?.(this.snapshot());
+  }
+
+  /** Cancel every updater request that is not to GitHub (or loopback in the dev test). Redirects pass here too. */
+  private guardNetwork(): void {
+    const allowLoopback = !!this.testFeed;
+    session.fromPartition(UPDATER_PARTITION, { cache: false }).webRequest.onBeforeRequest((details, cb) => {
+      const ok = isAllowedUpdateUrl(details.url, { allowLoopback });
+      if (!ok) console.warn('[perch updates] blocked host:', details.url.slice(0, 120));
+      cb({ cancel: !ok });
+    });
+  }
+}
+
+/** updates:* IPC. Only windows registered with `updater.addWindow()` (top frame) are answered. */
+export function registerUpdatesIpc(updater: Updater, ipcMain: Electron.IpcMain): void {
+  ipcMain.handle(UPDATES_CH.state, (e) => (updater.allowed(e) ? updater.snapshot() : null));
+  ipcMain.handle(UPDATES_CH.check, async (e) => (updater.allowed(e) ? updater.checkNow() : null));
+  ipcMain.on(UPDATES_CH.restart, (e) => {
+    if (updater.allowed(e)) updater.restart();
+  });
+  ipcMain.on(UPDATES_CH.openRelease, (e) => {
+    if (updater.allowed(e)) updater.openRelease();
+  });
+}

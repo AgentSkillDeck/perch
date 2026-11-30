@@ -132,6 +132,23 @@ The overlay windows are transparent, frameless, non-focusable and always on top 
 - GNOME shows no tray icon without the AppIndicator extension. Launch Perch a second time to open Settings.
 - Launch at login writes `~/.config/autostart/perch.desktop`; for AppImage it points at `$APPIMAGE`. AppImage needs FUSE (`libfuse2`).
 
+## What Perch connects to
+
+Nothing, unless one of these is on:
+
+- **Update checks** (on by default; Den ▸ About ▸ "Check for updates automatically"). 30 s after launch and then about
+  every 6 hours, skipped on battery under 20 %, in Low Power Mode, in Quiet and while shy, the main process asks
+  GitHub for the newest release of `AgentSkillDeck/perch`: `github.com` (the releases feed, `latest*.yml` and the
+  download redirect), then `objects.githubusercontent.com` or `release-assets.githubusercontent.com` (where GitHub
+  serves release files). Any other host is refused, and so are the renderer windows: only main talks to GitHub.
+  Downloads are checked against the sha512 in the release's `latest*.yml` before electron-updater installs them, and
+  macOS also requires the new app to carry Perch's Developer ID signature. Nothing about you or your pet is sent;
+  GitHub sees an ordinary HTTPS request from your IP address. Turn automatic checks off and Perch only contacts GitHub
+  when you click "Check for updates". Development builds and unsigned Mac builds never check.
+- **Smart replies** (off by default) run your own AI CLI (Claude Code, Codex, Gemini) or a local Ollama; those tools
+  talk to their own services with your login. See above.
+- **Voice commands** (off by default) download the Whisper model from Hugging Face once, then run offline.
+
 ## Build
 
 ```sh

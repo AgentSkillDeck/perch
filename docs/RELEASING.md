@@ -8,20 +8,28 @@ How it splits:
 
 | Platform | Where it is built | Signed |
 |---|---|---|
-| macOS (universal dmg + zip) | This Mac, `scripts/release/mac.sh` | Developer ID + notarized + stapled |
+| macOS arm64 + x64 (dmg + zip each; `--universal` for one universal pair) | This Mac, `scripts/release/mac.sh` | Developer ID + notarized + stapled |
 | Windows x64 (+ arm64) NSIS | GitHub Actions, `release.yml` | No (SmartScreen warns) |
 | Linux x64 (+ arm64) AppImage, deb | GitHub Actions, `release.yml` | No |
 
 Every release is a **draft** until `scripts/release/publish.sh` publishes it in the evening. Nothing here publishes
-on its own. Release assets are named `Perch-<version>-<os>-<arch>.<ext>`:
+on its own. Release assets are named `Perch-<version>-<os>-<arch>.<ext>`, plus the auto-update feeds (`latest*.yml`)
+and blockmaps that electron-updater reads:
 
 ```
-Perch-0.1.0-beta.1-mac-universal.dmg      Perch-0.1.0-beta.1-mac-universal.zip
-Perch-0.1.0-beta.1-win-x64.exe            Perch-0.1.0-beta.1-win-arm64.exe        (optional)
-Perch-0.1.0-beta.1-linux-x86_64.AppImage  Perch-0.1.0-beta.1-linux-amd64.deb
-Perch-0.1.0-beta.1-linux-arm64.AppImage   Perch-0.1.0-beta.1-linux-arm64.deb      (optional)
+Perch-0.1.0-beta.1-mac-arm64.dmg          Perch-0.1.0-beta.1-mac-arm64.zip        Perch-0.1.0-beta.1-mac-arm64.zip.blockmap
+Perch-0.1.0-beta.1-mac-x64.dmg            Perch-0.1.0-beta.1-mac-x64.zip          Perch-0.1.0-beta.1-mac-x64.zip.blockmap
+latest-mac.yml                            (lists both zips; written by mac.sh after stapling)
+Perch-0.1.0-beta.1-win-x64.exe            Perch-0.1.0-beta.1-win-x64.exe.blockmap latest.yml
+Perch-0.1.0-beta.1-win-arm64.exe          Perch-0.1.0-beta.1-win-arm64.exe.blockmap               (optional)
+Perch-0.1.0-beta.1-linux-x86_64.AppImage  Perch-0.1.0-beta.1-linux-amd64.deb      latest-linux.yml
+Perch-0.1.0-beta.1-linux-arm64.AppImage   Perch-0.1.0-beta.1-linux-arm64.deb      latest-linux-arm64.yml  (optional)
 SHA256SUMS
 ```
+
+With `mac.sh --universal` the mac files become `Perch-<v>-mac-universal.{dmg,zip,zip.blockmap}`. The list lives
+in `required_assets` / `optional_assets` in `scripts/release/lib.sh` (pinned by `tests/release-assets.test.ts`). The
+AppImage carries its blockmap inside the file, and the deb has none.
 
 ## Required config changes (for Fable to apply; the release scripts do not depend on them)
 
@@ -53,9 +61,11 @@ The scripts and the workflow pass every setting they need on the command line (`
 +
 +# One naming scheme for every platform; the release scripts and publish.sh expect it.
 +artifactName: "Perch-${version}-${os}-${arch}.${ext}"
-+# Releases are attached by scripts/release and the workflow, never by electron-builder.
-+publish: null
 ```
+
+All of these are applied now. Since the auto-update work, `publish:` is the GitHub provider
+(`AgentSkillDeck/perch`, `releaseType: draft`) instead of `null`. It only writes `app-update.yml` into the app and
+`latest*.yml` next to the installers; every build still passes `--publish never`, so electron-builder never uploads.
 
 Notes on these:
 
@@ -130,12 +140,16 @@ With the tag checked out (the script refuses if HEAD is not the tag):
 
 ```sh
 git checkout v0.1.0-beta.1
-scripts/release/mac.sh 0.1.0-beta.1          # add --split for separate arm64 and x64, --no-upload to keep it local
+scripts/release/mac.sh 0.1.0-beta.1          # arm64 + x64 (default); --universal for one universal build, --no-upload to keep it local
 ```
 
-It signs with hardened runtime and `build/entitlements.mac.plist`, notarizes the app and staples it, makes the dmg
+It builds arm64 and x64 separately by default (a universal build is about 244 MB dmg / 225 MB zip, each single-arch
+one about half). Per arch it builds with a zip target (so electron-builder writes `app-update.yml` into the app before
+signing; the script stops if it is missing), signs with hardened runtime and `build/entitlements.mac.plist`, notarizes the app and staples it, makes the dmg
 and zip from the stapled app, signs, notarizes and staples the dmg, verifies with `codesign --verify --deep --strict`,
-`spctl -a -vv` and `stapler validate`, uploads to the draft with `gh release upload --clobber`, and merges its
+`spctl -a -vv` and `stapler validate`. After the last arch it writes `latest-mac.yml` (both zips, sha512 and size of
+the final stapled zips) and a `.blockmap` per zip with `scripts/release/update-info.mjs mac`. electron-builder's own
+zip, blockmap and yml in the build folder are unstapled and never uploaded. It then uploads to the draft with `gh release upload --clobber`, and merges its
 checksums into `SHA256SUMS`, keeping the lines the workflow wrote. Run it after the workflow has finished so the two
 do not both rewrite `SHA256SUMS` at once. The script was not run end to end when it was written: the notary agreement
 issue above blocked it. Do a first run before the real release (use `--allow-untagged --no-upload`).
@@ -153,8 +167,10 @@ scripts/release/publish.sh v0.1.0-beta.1 --dry-run   # checks assets only, any t
 scripts/release/publish.sh v0.1.0-beta.1             # refuses 07:00-19:00 local unless --force
 ```
 
-It checks the dmg(s), zip(s), exe, AppImage, deb and SHA256SUMS exist and that every asset is listed in
-`SHA256SUMS`, then sets the draft to published. The release stays a pre-release.
+It checks every required asset exists (installers, blockmaps, `latest-mac.yml`, `latest.yml`, `latest-linux.yml`,
+`SHA256SUMS`), that every asset is listed in `SHA256SUMS`, and that each `latest*.yml` is for this version and names
+only attached files, then sets the draft to published. Publishing is what makes the update live: electron-updater
+never sees drafts. The release stays a pre-release.
 
 ### 8. After
 
@@ -166,7 +182,10 @@ It checks the dmg(s), zip(s), exe, AppImage, deb and SHA256SUMS exist and that e
 - macOS (needs the local Developer ID certificate and notary credentials; no signing secrets exist in GitHub).
 - Windows code signing (no certificate). Users click **More info**, then **Run anyway** in SmartScreen. The
   installer will keep triggering this until a certificate is bought, and reputation takes time even then.
-- Auto-update: none. `electron-builder` is run with `--publish never` everywhere and no `latest*.yml` is uploaded.
+- Auto-update feeds are uploaded but never published by CI: the workflow uploads `latest.yml` (the win-x64 and
+  win-arm64 ymls merged by `scripts/release/update-info.mjs merge`), `latest-linux*.yml` and the exe blockmaps to
+  the draft; mac.sh uploads `latest-mac.yml` and the zip blockmaps. Installed copies see the release once
+  `publish.sh` publishes it.
 - Linux arm64 and Windows arm64 are built by cross-compiling on x64 runners and have never been run.
 
 ## Homebrew cask draft (do not push)
@@ -183,24 +202,25 @@ is public; do not publish the cask before then.
 # as Casks/perch.rb.
 cask "perch" do
   # Homebrew reads the version from here. Set it at release time; the release tag is v#{version}:
-  # .../releases/download/vVERSION/Perch-VERSION-mac-universal.dmg
+  # .../releases/download/vVERSION/Perch-VERSION-mac-arm64.dmg (and -x64.dmg)
+  arch arm: "arm64", intel: "x64"
   version "0.1.0-beta.1"
-  # FILL IN AT RELEASE TIME: shasum -a 256 Perch-<version>-mac-universal.dmg  (also in SHA256SUMS)
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  # FILL IN AT RELEASE TIME: shasum -a 256 Perch-<version>-mac-{arm64,x64}.dmg  (also in SHA256SUMS)
+  sha256 arm:   "0000000000000000000000000000000000000000000000000000000000000000",
+         intel: "0000000000000000000000000000000000000000000000000000000000000000"
 
-  url "https://github.com/AgentSkillDeck/perch/releases/download/v#{version}/Perch-#{version}-mac-universal.dmg"
+  url "https://github.com/AgentSkillDeck/perch/releases/download/v#{version}/Perch-#{version}-mac-#{arch}.dmg"
   name "Perch"
   desc "Small animated 3D pet that lives on top of your desktop"
   homepage "https://github.com/AgentSkillDeck/perch"
 
-  # The universal dmg covers Apple silicon and Intel. Verify the minimum macOS from the built app's
-  # LSMinimumSystemVersion before publishing.
+  # One dmg per arch. Verify the minimum macOS from the built app's LSMinimumSystemVersion before publishing.
   depends_on macos: ">= :monterey"
 
   app "Perch.app"
 
-  # Perch has no auto-update; `brew upgrade --cask perch` is the update path.
-  auto_updates false
+  # Perch updates itself (electron-updater, GitHub Releases); brew should not fight it.
+  auto_updates true
 
   zap trash: [
     "~/Library/Application Support/Perch",
@@ -217,6 +237,29 @@ end
 
 Pre-releases: Homebrew casks accept the `-beta.1` version string, but `brew install --cask perch` then installs
 the beta. Move to `perch@beta` as a separate cask later if a stable channel is wanted.
+
+## Auto-update
+
+The app checks GitHub Releases with electron-updater (`src/main/updater.ts`, details and the IPC surface in
+`docs/integration/autoupdate.md`). What a release must carry for it:
+
+- `latest-mac.yml` + `Perch-<v>-mac-{arm64,x64}.zip` (+ `.blockmap`): Squirrel.Mac installs from the zip, so the yml
+  must describe the stapled zip. mac.sh generates it after stapling; never upload electron-builder's own yml.
+- `latest.yml` + `Perch-<v>-win-<arch>.exe` (+ `.blockmap`), `latest-linux.yml` / `latest-linux-arm64.yml` + AppImage.
+- The release must be published (not a draft). Pre-releases are seen by the **Beta** channel only; **Stable** reads
+  `releases/latest`, which skips pre-releases, so stable users see nothing until the first full release.
+- `package.json` version must go up for every release, or nobody is offered it (`allowDowngrade` is false).
+
+### Real end-to-end test (once v0.1.0-beta.1 and beta.2 exist)
+
+1. Install the published **beta.1** dmg on a Mac (and the exe / AppImage where hardware exists). Launch it once.
+2. Cut and publish **beta.2** as usual (tag, workflow, `mac.sh`, `publish.sh`).
+3. In beta.1: Den ▸ About ▸ Check for updates (or wait 30 s after a relaunch). Expect "Downloading Perch 0.1.0-beta.2…",
+   then "Perch 0.1.0-beta.2 is ready", the popover banner and the pet's one-time bubble.
+4. Restart now. macOS relaunches into beta.2 (About shows it); `codesign -dv` still shows team S99G3X6RPM.
+   Windows: the NSIS installer runs silently and Perch restarts. Linux AppImage: the file is replaced in place.
+5. Also check "Later" + Quit installs on quit, and that a .deb install only offers Download.
+6. Log lines start with `[perch updates]` (Console.app on macOS, or run the binary from a terminal).
 
 ## Failure notes
 

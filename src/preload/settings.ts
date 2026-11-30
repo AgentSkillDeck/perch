@@ -2,6 +2,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { SettingsApi, SettingsSnapshot } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
+import type { UpdatesApi, UpdateState } from '../shared/updates.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -21,3 +22,17 @@ const api: SettingsApi = {
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);
+
+// Auto-update (docs/integration/autoupdate.md). Channel names are inlined: a sandboxed preload cannot require
+// ../shared at runtime. Keep them in step with UPDATES_CH in src/shared/updates.ts (a test checks this).
+const updates: UpdatesApi = {
+  state: () => ipcRenderer.invoke('updates:state'),
+  check: () => ipcRenderer.invoke('updates:check'),
+  restart: () => ipcRenderer.send('updates:restart'),
+  openRelease: () => ipcRenderer.send('updates:open-release'),
+  onChanged(cb) {
+    ipcRenderer.on('updates:changed', (_e, state: UpdateState) => cb(state));
+  },
+};
+
+contextBridge.exposeInMainWorld('perchUpdates', updates);
