@@ -432,6 +432,27 @@ function showCaption(text: string, ms = 2500): void {
   scheduleShape();
 }
 
+// ---------- emoji floaters ----------
+// Small floating emoji above the pet when a reply carries `emoji`. DOM-based
+// (colour emoji font), fades out on its own; skipped under reduced motion.
+const floatersEl = $('emoji-floaters');
+function floatEmoji(list: string[]): void {
+  if (reducedMotion() || !petVisible) return;
+  const cx = petRect.x + petRect.width / 2;
+  const top = petRect.y - 6;
+  list.slice(0, 2).forEach((e, i) => {
+    const el = document.createElement('span');
+    el.className = 'emoji-float';
+    el.textContent = e;
+    el.style.left = `${cx + (i === 0 ? -14 : 14) + (Math.random() * 10 - 5)}px`;
+    el.style.top = `${top}px`;
+    el.style.animationDelay = `${i * 180}ms`;
+    floatersEl.appendChild(el);
+    el.addEventListener('animationend', () => el.remove(), { once: true });
+    window.setTimeout(() => el.remove(), 2200);
+  });
+}
+
 // ---------- distress resources panel (safety.md §3) ----------
 // Plain text only (textContent), fixed copy from main, links opened by main from its own data.
 const helpEl = $('help');
@@ -499,6 +520,7 @@ function say(msg: SayMessage): void {
   const text = msg.text.trim();
   if (text) {
     showBubble(text, Math.min(9000, 1800 + text.length * 60), true);
+    if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
     if (mode === 'speak') speak(text, species());
     else if (mode === 'gibberish') gibberish(text, species(), audioContext());

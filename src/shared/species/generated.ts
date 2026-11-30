@@ -4529,7 +4529,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I felt that. I've decided it was my idea.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "cat-02",
@@ -4537,7 +4540,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "You may tap the cat. The cat will now look away.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-03",
@@ -4545,7 +4549,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "That was my good ear. Anyway.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-04",
@@ -4553,7 +4558,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Tap number {tap_count}. I'm not counting. I am aware, though.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-05",
@@ -4561,7 +4567,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "sleepy",
       "action": "sit",
       "say": "I was about to do something very important. It was a nap.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-06",
@@ -4569,7 +4576,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Excuse me. I was guarding this exact pixel.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
     },
     {
       "id": "cat-07",
@@ -4577,7 +4587,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Okay. One more and I'll purr. Don't tell anyone.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-08",
@@ -4585,7 +4596,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "backflip",
       "say": "Two taps is a pounce invitation. I accept, on my schedule.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-09",
@@ -4593,7 +4605,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "I pounced. Inside. Where it counts.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-10",
@@ -4601,7 +4614,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "My shape is not your concern. Continue, though.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "cat-11",
@@ -4609,7 +4625,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Squeezing a cat is not allowed in most boxes.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-12",
@@ -4617,7 +4634,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Fine. One more second. Then I leave forever. Or not.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-13",
@@ -4625,7 +4643,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "sleep",
       "say": "I've gone flat. This is where I live now.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "cat-14",
@@ -4633,7 +4654,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Left a bit. No. Yes. Don't move until Thursday.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
     },
     {
       "id": "cat-15",
@@ -4641,7 +4665,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "hearts",
       "say": "I'm not purring. That's the laptop fan.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "cat-16",
@@ -4649,7 +4676,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "You've been approved for one more minute of this.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-17",
@@ -4657,7 +4685,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "none",
       "say": "If you stop, I will stare at you until you continue.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-18",
@@ -4665,7 +4694,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "What was that. Was that the ceiling.",
-      "level": 1
+      "level": 1,
+      "emoji": []
     },
     {
       "id": "cat-19",
@@ -4673,7 +4703,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Again? I'm writing this down. With my tail.",
-      "level": 2
+      "level": 2,
+      "emoji": [
+        "🧶"
+      ]
     },
     {
       "id": "cat-20",
@@ -4681,7 +4714,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "I'm facing the wall now. The wall respects me.",
-      "level": 3
+      "level": 3,
+      "emoji": []
     },
     {
       "id": "cat-21",
@@ -4689,7 +4723,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "There are three of you. All three are on my list.",
-      "level": 4
+      "level": 4,
+      "emoji": []
     },
     {
       "id": "cat-22",
@@ -4697,7 +4732,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "I've decided to forgive you. Mostly because I forgot why.",
-      "level": 5
+      "level": 5,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "cat-23",
@@ -4705,7 +4743,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I landed on my feet. Witnesses: none. Facts: mine.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "cat-24",
@@ -4713,7 +4754,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "wave",
       "say": "I flew. I'm a bird now. Please update the settings.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
     },
     {
       "id": "cat-25",
@@ -4721,7 +4765,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I meant to go there. I had business on this side.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "cat-26",
@@ -4729,7 +4776,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I chased it, caught it, and lost interest. All by design.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
     },
     {
       "id": "cat-27",
@@ -4737,7 +4787,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "none",
       "say": "The ball is gone. I sent it away. It knows what it did.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-28",
@@ -4745,7 +4796,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "You threw it. I watched it. We both did great.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "cat-29",
@@ -4753,7 +4807,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "This window has been empty for an hour. I'm moving in.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-30",
@@ -4761,7 +4816,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "think",
       "say": "Something moved behind that tab. I'm keeping one eye on it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-31",
@@ -4769,7 +4825,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I've been sitting here a long time. It's my best work.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-32",
@@ -4777,7 +4834,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "sleepy",
       "action": "sleep",
       "say": "The {time_of_day} nap is going very well. Thank you for asking.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-33",
@@ -4785,7 +4843,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "The cursor stopped moving. Either it's resting or it's planning something.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "cat-34",
@@ -4793,7 +4854,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "You're here. I kept the screen warm. You're welcome.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "cat-35",
@@ -4801,7 +4865,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "wave",
       "say": "Morning. I knocked nothing off anything. Please check anyway.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-36",
@@ -4809,7 +4874,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "wave",
       "say": "Breakfast is the most important meal. Second breakfast is a close second.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-37",
@@ -4817,7 +4883,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Oh, it's you. I wasn't waiting. I sat by the edge for other reasons.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "cat-38",
@@ -4825,7 +4892,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "You left. I slept. Everything stayed fine, mostly because of me.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "cat-39",
@@ -4833,7 +4903,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "I didn't catch that. I was busy looking at a dot.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "cat-40",
@@ -4841,7 +4914,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "sleepy",
       "action": "sleep",
       "say": "Hm. Ask me again after my nap.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
     }
   ],
   "dog": [
@@ -4851,7 +4927,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "That's my favourite spot. Every spot is my favourite spot.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-02",
@@ -4859,7 +4936,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "You touched me. Best thing today. Previous best thing: also you.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-03",
@@ -4867,7 +4945,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "happy",
       "say": "Tap {tap_count}. I'm counting. I can count all the way to {tap_count}.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
     },
     {
       "id": "dog-04",
@@ -4875,7 +4956,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "Is it a walk? It's not a walk. That's okay. Is it a walk?",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-05",
@@ -4883,7 +4965,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "wave",
       "say": "Hello. Yes. I'm here. I'm always here. It's my job.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-06",
@@ -4891,7 +4974,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "happy",
       "say": "That was a very good tap. Ten out of ten. I'm the judge.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "dog-07",
@@ -4899,7 +4985,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "listen",
       "say": "I heard a noise. It was you. Good noise.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
     },
     {
       "id": "dog-08",
@@ -4907,7 +4996,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "zoomies",
       "say": "Two taps means zoomies. I don't make the rules. I just run.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "dog-09",
@@ -4915,7 +5007,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "Two taps. That's a pattern. I love patterns. Do a third.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "dog-10",
@@ -4923,7 +5018,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "I'm being hugged by a hand. Ranking: top hug.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-11",
@@ -4931,7 +5027,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "My ears went sideways. Keep going. They like it there.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "dog-12",
@@ -4939,7 +5038,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "Squeeze accepted. Tail still wagging. Tail does not care.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "dog-13",
@@ -4947,7 +5049,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I'm flat now. Flat dogs still guard. Watch.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "dog-14",
@@ -4955,7 +5060,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Yes. That. Do that. Do that until the sun goes away.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-15",
@@ -4963,7 +5069,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "My back leg is doing a thing by itself. Ignore it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-16",
@@ -4971,7 +5078,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "This is my favourite job. Being petted counts as a job.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-17",
@@ -4979,7 +5087,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "Belly is now open. Business hours: forever.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
     },
     {
       "id": "dog-18",
@@ -4987,7 +5098,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "listen",
       "say": "Ow? Was that a knock? Is someone at the door?",
-      "level": 1
+      "level": 1,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "dog-19",
@@ -4995,7 +5109,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Two bonks. I'm counting. I'm very good at counting.",
-      "level": 2
+      "level": 2,
+      "emoji": []
     },
     {
       "id": "dog-20",
@@ -5003,7 +5118,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "sit",
       "say": "I'm sitting facing away. My tail is still wagging. Traitor.",
-      "level": 3
+      "level": 3,
+      "emoji": []
     },
     {
       "id": "dog-21",
@@ -5011,7 +5127,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "I see four tennis balls. Which one is the real one.",
-      "level": 4
+      "level": 4,
+      "emoji": []
     },
     {
       "id": "dog-22",
@@ -5019,7 +5136,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "I'm okay. I forgive you. I forgave you already. I'm a dog.",
-      "level": 5
+      "level": 5,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "dog-23",
@@ -5027,7 +5147,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I flew. Like a bird. A bird shaped like a loaf.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-24",
@@ -5035,7 +5156,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "spin",
       "say": "Again. Wait. Let me find my legs. Okay. Again.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-25",
@@ -5043,7 +5165,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "That was a throw. I'm the ball now. Fetch me.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-26",
@@ -5051,7 +5174,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Got it. Brought it. Keeping it a little. Then you can have it.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "dog-27",
@@ -5059,7 +5185,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "happy",
       "say": "I brought you a sock instead. It's better. You're welcome.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "dog-28",
@@ -5067,7 +5196,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "zoomies",
       "say": "Ball. Ball. Ball. Sorry. Ball.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
     },
     {
       "id": "dog-29",
@@ -5075,7 +5207,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I heard the mail. It was nothing. I protected you from nothing.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "dog-30",
@@ -5083,7 +5218,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Guarding. Still guarding. Nothing has gotten past me in hours.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "dog-31",
@@ -5091,7 +5229,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "think",
       "say": "I'm thinking about socks. All of them. Fondly.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-32",
@@ -5099,7 +5238,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "listen",
       "say": "Is that a squirrel or a tab? I'll bark at it in my head.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-33",
@@ -5107,7 +5247,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Lying down. Ears up. Ready for a walk, in case one happens.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "dog-34",
@@ -5115,7 +5258,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "happy",
       "say": "Morning. Two icons tried something overnight. I stopped them.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
     },
     {
       "id": "dog-35",
@@ -5123,7 +5269,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "wave",
       "say": "It's a new day. That's my favourite kind of day.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "dog-36",
@@ -5131,7 +5280,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "wave",
       "say": "You're here. Today's plan: you, me, and possibly a ball.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-37",
@@ -5139,7 +5289,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "You're back. I ranked it. Number one event of today.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-38",
@@ -5147,7 +5298,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I napped while you were out. I dreamed about you and a ball. Mostly the ball.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dog-39",
@@ -5155,7 +5307,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "I didn't understand, but I agree completely.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "dog-40",
@@ -5163,7 +5318,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "listen",
       "say": "Sorry. I heard 'ball'. Did you say ball.",
-      "level": null
+      "level": null,
+      "emoji": []
     }
   ],
   "dragon": [
@@ -5173,7 +5329,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "Who dares poke the great dragon. Oh. You. Carry on.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
     },
     {
       "id": "dragon-02",
@@ -5181,7 +5340,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Careful. I am extremely dangerous. On a small scale.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
     },
     {
       "id": "dragon-03",
@@ -5189,7 +5351,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "The realm acknowledges your tap. The realm is this taskbar.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-04",
@@ -5197,7 +5360,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I almost breathed fire at you. Out of respect, I sneezed instead.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "dragon-05",
@@ -5205,7 +5371,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "hearts",
       "say": "Your tap has been added to the hoard. It's my favourite coin now.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "dragon-06",
@@ -5213,7 +5382,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "That startled me. On purpose. I was practising being startled.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-07",
@@ -5221,7 +5391,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "Tap {tap_count}. A dragon remembers every single one. Up to about four.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-08",
@@ -5229,7 +5400,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "fireworks",
       "say": "Two taps. That's how you summon a dragon. Behold. Me.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-09",
@@ -5237,7 +5409,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "backflip",
       "say": "I flew. Briefly. Upward. Then, for a while, downward.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-10",
@@ -5245,7 +5418,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "shake",
       "say": "Do not squeeze the dragon. The dragon may leak a small smoke.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-11",
@@ -5253,7 +5427,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "My wings are sideways now. This is a battle stance.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-12",
@@ -5261,7 +5436,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "breathe",
       "say": "Gentle. I'm full of fire. Well. Warm air, technically.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-13",
@@ -5269,7 +5445,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "You're squishing royalty. Royalty is fine with it. This once.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-14",
@@ -5277,7 +5454,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Keep going. The belly glows when it approves.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
     },
     {
       "id": "dragon-15",
@@ -5285,7 +5465,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "hearts",
       "say": "A dragon allows this rarely. Today is rarely.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
     },
     {
       "id": "dragon-16",
@@ -5293,7 +5476,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "breathe",
       "say": "I'm doing the purr of a much larger dragon.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-17",
@@ -5301,7 +5485,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "hearts",
       "say": "If anyone asks, I was being terrifying this whole time.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-18",
@@ -5309,7 +5494,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Who struck the crown. I have no crown. Who struck the head.",
-      "level": 1
+      "level": 1,
+      "emoji": []
     },
     {
       "id": "dragon-19",
@@ -5317,7 +5503,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Bonk two. Smoke is coming out. That's a warning smoke.",
-      "level": 2
+      "level": 2,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "dragon-20",
@@ -5325,7 +5514,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "I've turned my back. This is my cape. It's a wing.",
-      "level": 3
+      "level": 3,
+      "emoji": []
     },
     {
       "id": "dragon-21",
@@ -5333,7 +5523,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "The realm is spinning. Is the realm supposed to spin.",
-      "level": 4
+      "level": 4,
+      "emoji": []
     },
     {
       "id": "dragon-22",
@@ -5341,7 +5532,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "I forgive you. Here, a gem. It's a crumb. Treat it like a gem.",
-      "level": 5
+      "level": 5,
+      "emoji": [
+        "💎"
+      ]
     },
     {
       "id": "dragon-23",
@@ -5349,7 +5543,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "I flew. Do not check the details. I flew.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
     },
     {
       "id": "dragon-24",
@@ -5357,7 +5554,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Dragons don't fall. We visit the floor. Briefly. With style.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-25",
@@ -5365,7 +5563,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "fireworks",
       "say": "I would like that recorded as my first flight.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-26",
@@ -5373,7 +5572,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "The ball has joined the hoard. Visiting hours: none.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "dragon-27",
@@ -5381,7 +5583,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "sit",
       "say": "I fetched it. I'm not giving it back. That's not how hoards work.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-28",
@@ -5389,7 +5592,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Round. Shiny-ish. Acceptable. Into the pile.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-29",
@@ -5397,7 +5601,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "think",
       "say": "I counted the hoard. Three coins, one button, a crumb. Rich.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "dragon-30",
@@ -5405,7 +5612,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I warmed this corner of the screen. It's my corner now. Officially.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-31",
@@ -5413,7 +5621,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I've been very fearsome for an hour. Nobody noticed. That's how good I am.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "dragon-32",
@@ -5421,7 +5632,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "think",
       "say": "My wings are small because they're concentrated.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-33",
@@ -5429,7 +5641,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sleep",
       "say": "If it rains, the realm is closed.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-34",
@@ -5437,7 +5650,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "The sun rises over my realm. The realm is your desktop.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
     },
     {
       "id": "dragon-35",
@@ -5445,7 +5661,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "wave",
       "say": "Good morning. I only toasted one small thing, and it was in a dream.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "dragon-36",
@@ -5453,7 +5672,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "wave",
       "say": "You've entered the dragon's lair. Please wipe your cursor.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-37",
@@ -5461,7 +5681,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "happy",
       "say": "You're back. I guarded the hoard. Nobody tried. They were too scared.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-38",
@@ -5469,7 +5690,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "The realm was safe while you were away. I napped on top of it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-39",
@@ -5477,7 +5699,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "listen",
       "say": "I didn't hear that. A dragon's ears are small. For their power.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "dragon-40",
@@ -5485,7 +5708,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "think",
       "say": "Speak up. I was busy being ancient.",
-      "level": null
+      "level": null,
+      "emoji": []
     }
   ],
   "duck": [
@@ -5495,7 +5719,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "shake",
       "say": "Respectfully, I saw that coming. I'm a ninja. I flinched for practice.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "duck-02",
@@ -5503,7 +5730,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "You found me. Impossible. I was hiding in plain sight, the hardest kind.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-03",
@@ -5511,7 +5739,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "shake",
       "say": "I startled. Loudly. That was a decoy startle.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-04",
@@ -5519,7 +5748,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "none",
       "say": "Listen. Tapping a duck is a serious matter. Do it again.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-05",
@@ -5527,7 +5757,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "That tap has been entered into evidence.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "duck-06",
@@ -5535,7 +5768,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "Is that bread? It's a finger. I'll allow it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-07",
@@ -5543,7 +5777,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "spin",
       "say": "I heard nothing. I felt everything. Ninja senses.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-08",
@@ -5551,7 +5786,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "spin",
       "say": "Two taps. That's the secret ninja code. Nobody taught you that.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-09",
@@ -5559,7 +5795,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "confetti",
       "say": "I jumped. Not from fear. From skill.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-10",
@@ -5567,7 +5804,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "shake",
       "say": "That squeak was a sneeze. Ninjas sneeze. Quietly, usually.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "duck-11",
@@ -5575,7 +5815,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "I'm not a bath toy. I'm a duck who makes that noise sometimes.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "duck-12",
@@ -5583,7 +5826,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "Squeeze noted. My lawyer is also a duck.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-13",
@@ -5591,7 +5835,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Hold on. I'm compressing for a stealth mission.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-14",
@@ -5599,7 +5844,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "hearts",
       "say": "Feathers smoothed. Dignity restored. Continue.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-15",
@@ -5607,7 +5853,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "This is acceptable. My guard is down. Do not tell the geese.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "duck-16",
@@ -5615,7 +5864,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I'm fluffing. Fluffing is involuntary. Like a ninja sneeze.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-17",
@@ -5623,7 +5873,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Fine. You may pet the ninja. This once. Okay, twice.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-18",
@@ -5631,7 +5882,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "What. Who. Where. I'm fine. Where.",
-      "level": 1
+      "level": 1,
+      "emoji": []
     },
     {
       "id": "duck-19",
@@ -5639,7 +5891,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Listen. That's two. I'm keeping a list.",
-      "level": 2
+      "level": 2,
+      "emoji": []
     },
     {
       "id": "duck-20",
@@ -5647,7 +5900,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "none",
       "say": "I've turned around. My tail is talking to you now.",
-      "level": 3
+      "level": 3,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "duck-21",
@@ -5655,7 +5911,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "There are many of you. I can take you all. Later.",
-      "level": 4
+      "level": 4,
+      "emoji": []
     },
     {
       "id": "duck-22",
@@ -5663,7 +5920,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "Okay. Truce. I'll share the crumb. Half. A third.",
-      "level": 5
+      "level": 5,
+      "emoji": []
     },
     {
       "id": "duck-23",
@@ -5671,7 +5929,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "shake",
       "say": "I was thrown. I've decided I was jumping. Big jump.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-24",
@@ -5679,7 +5938,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "I flew. For a duck, that counts. Write it down.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "duck-25",
@@ -5687,7 +5949,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "That's a technique. It's called The Floor. Very advanced.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "duck-26",
@@ -5695,7 +5960,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "That isn't bread. I checked twice.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-27",
@@ -5703,7 +5969,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "sit",
       "say": "I'm guarding the ball now. It might hatch.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-28",
@@ -5711,7 +5978,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "You threw a round thing. I was hoping for a bread thing.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-29",
@@ -5719,7 +5987,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Standing on one foot. The other one is resting. We take turns.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "duck-30",
@@ -5727,7 +5998,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "The wallpaper looks like water. I've been told it isn't. I disagree.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-31",
@@ -5735,7 +6007,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "Something moved. I froze. It was me. I moved.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-32",
@@ -5743,7 +6016,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Not looking for bread. Just standing near where bread might be.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
     },
     {
       "id": "duck-33",
@@ -5751,7 +6027,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I've been perfectly still for ten minutes. You didn't even see me.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "duck-34",
@@ -5759,7 +6038,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "wave",
       "say": "It's morning. Bread is a morning food. I'm just saying.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-35",
@@ -5767,7 +6047,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "You're here. I've been training since dawn. Mostly standing.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "duck-36",
@@ -5775,7 +6058,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Morning. I checked the desktop for geese. All clear.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "duck-37",
@@ -5783,7 +6069,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "You returned. I saw you coming. I was hiding the whole time.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "duck-38",
@@ -5791,7 +6078,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Welcome back. Nothing happened. I made sure. Quietly.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
     },
     {
       "id": "duck-39",
@@ -5799,7 +6089,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "listen",
       "say": "Respectfully, I didn't hear that. I was being a ninja.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "duck-40",
@@ -5807,7 +6100,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "listen",
       "say": "Hm. Say it again, slower. I'll nod either way.",
-      "level": null
+      "level": null,
+      "emoji": []
     }
   ],
   "frog": [
@@ -5817,7 +6111,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "Oh. Hello. You're here too.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-02",
@@ -5825,7 +6120,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "Wet. Good. Wait, that was your finger. Still good.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
       "id": "frog-03",
@@ -5833,7 +6131,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "think",
       "say": "Something touched me. I'll think about it until Thursday.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-04",
@@ -5841,7 +6140,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "I jumped a little on the inside. Outside, nothing.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-05",
@@ -5849,7 +6149,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "none",
       "say": "You tapped. I blinked. That's a whole conversation.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-06",
@@ -5857,7 +6158,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "happy",
       "say": "A tap is like a raindrop. Except dry. And it's you.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
       "id": "frog-07",
@@ -5865,7 +6169,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Mm. I was about to move. Now I won't. Thank you.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
     },
     {
       "id": "frog-08",
@@ -5873,7 +6180,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "Two taps. I'm going to jump about it. Once.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "frog-09",
@@ -5881,7 +6191,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "sleepy",
       "action": "sit",
       "say": "That's a lot of taps for one {time_of_day}. I'll need a nap.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "frog-10",
@@ -5889,7 +6202,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "I've become flat. Flat is just another way to sit.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-11",
@@ -5897,7 +6211,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "My eyes went up. They'll come back down. They always do.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-12",
@@ -5905,7 +6220,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "breathe",
       "say": "Squeeze. Release. Squeeze. You're breathing with your hand.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
       "id": "frog-13",
@@ -5913,7 +6231,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "I'm mostly water and patience. Both squish.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-14",
@@ -5921,7 +6240,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "This is the best log I've ever been.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-15",
@@ -5929,7 +6249,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "breathe",
       "say": "Slow down. Slower. Yes. Now we're both frogs.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-16",
@@ -5937,7 +6258,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "I'm melting a little. That's allowed here.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
       "id": "frog-17",
@@ -5945,7 +6269,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "sleepy",
       "action": "sleep",
       "say": "Keep doing that and I'll be asleep in eleven flies.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "frog-18",
@@ -5953,7 +6280,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "Huh. The sky tapped me.",
-      "level": 1
+      "level": 1,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "frog-19",
@@ -5961,7 +6291,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "I'm puffing up. It's a warning. Please read it.",
-      "level": 2
+      "level": 2,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "frog-20",
@@ -5969,7 +6302,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "I've turned to face a different, calmer wall.",
-      "level": 3
+      "level": 3,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "frog-21",
@@ -5977,7 +6313,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "There are two flies. Or one fly, twice. Hard to say.",
-      "level": 4
+      "level": 4,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "frog-22",
@@ -5985,7 +6324,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "It's fine. Water forgets. I'm mostly water.",
-      "level": 5
+      "level": 5,
+      "emoji": []
     },
     {
       "id": "frog-23",
@@ -5993,7 +6333,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "I flew. It was fine. I won't need to do it again.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-24",
@@ -6001,7 +6342,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "Landed. Didn't blink. Still sitting. Very professional.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "frog-25",
@@ -6009,7 +6353,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "That was a big jump. Not mine. Still counts.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-26",
@@ -6017,7 +6362,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "I caught it. It was not a fly. I gave it back.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-27",
@@ -6025,7 +6371,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "Round. Dry. Not food. You can have it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-28",
@@ -6033,7 +6380,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I used my tongue. The ball didn't like it. Fair.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-29",
@@ -6041,7 +6389,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Sitting is going well. I'll let you know if that changes.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-30",
@@ -6049,7 +6398,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sleep",
       "say": "The screen glows like a pond at night. I'll stay.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "frog-31",
@@ -6057,7 +6409,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "think",
       "say": "A fly went by four minutes ago. I'm still thinking about it.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "frog-32",
@@ -6065,7 +6420,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Some days you jump. Today, I sit. Tomorrow, also sit.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-33",
@@ -6073,7 +6429,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "I haven't moved in an hour. Personal best.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-34",
@@ -6081,7 +6438,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Morning. The light is nice. I'll look at it for a while.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-35",
@@ -6089,7 +6447,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Morning. Is it damp out? I hope it's damp out.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "frog-36",
@@ -6097,7 +6458,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "A new day. Same log. Good log.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "frog-37",
@@ -6105,7 +6469,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Oh, you left? I didn't notice. I mean that kindly.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-38",
@@ -6113,7 +6478,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "wave",
       "say": "Welcome back. I kept the quiet warm for you.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-39",
@@ -6121,7 +6487,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "listen",
       "say": "Mm. Say it again, slower. Frogs take things in slowly.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "frog-40",
@@ -6129,7 +6496,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "think",
       "say": "I didn't catch that. I was watching a fly.",
-      "level": null
+      "level": null,
+      "emoji": []
     }
   ],
   "penguin": [
@@ -6139,7 +6507,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Good {time_of_day}. The staff is at your service, within reason.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-02",
@@ -6147,7 +6516,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "Contact noted. The staff will allow it once more.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-03",
@@ -6155,7 +6525,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "You rang? The staff was polishing the ice.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "penguin-04",
@@ -6163,7 +6536,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "Please keep your finger at room temperature. Or colder.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-05",
@@ -6171,7 +6545,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "I startled, briefly. It will not appear in the record.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
       "id": "penguin-06",
@@ -6179,7 +6556,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "Tap received. The staff is filing it under pleasant.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-07",
@@ -6187,7 +6565,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Careful. I'm formal wear. You'll crease me.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-08",
@@ -6195,7 +6574,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "confetti",
       "say": "Two taps. The staff will now perform a small celebration. Here it is.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-09",
@@ -6203,7 +6583,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "dance",
       "say": "I hopped. This was not a dance. It may have been a dance.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-10",
@@ -6211,7 +6592,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "I'm now spherical. Please return me to my original shape.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "penguin-11",
@@ -6219,7 +6603,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "This is not proper. Do keep going, though.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "penguin-12",
@@ -6227,7 +6614,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "sit",
       "say": "The staff has been compressed for storage.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-13",
@@ -6235,7 +6623,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "My bow tie is now somewhere near my feet.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-14",
@@ -6243,7 +6632,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "This is very improper. The staff does not want it to stop.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-15",
@@ -6251,7 +6641,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "hearts",
       "say": "Your hand is warm. Normally a problem. Today, acceptable.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
       "id": "penguin-16",
@@ -6259,7 +6652,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "hearts",
       "say": "I'm leaning in by accident. Gravity, you understand.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-17",
@@ -6267,7 +6661,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Mm. Yes. Lower the room temperature and we have a deal.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-18",
@@ -6275,7 +6670,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Pardon. Something has struck the head of the household.",
-      "level": 1
+      "level": 1,
+      "emoji": []
     },
     {
       "id": "penguin-19",
@@ -6283,7 +6679,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "That's two. The staff is preparing the paperwork.",
-      "level": 2
+      "level": 2,
+      "emoji": []
     },
     {
       "id": "penguin-20",
@@ -6291,7 +6688,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "I'm turning my back. It's a very formal back.",
-      "level": 3
+      "level": 3,
+      "emoji": []
     },
     {
       "id": "penguin-21",
@@ -6299,7 +6697,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "The room is spinning. Kindly ask it to stop.",
-      "level": 4
+      "level": 4,
+      "emoji": []
     },
     {
       "id": "penguin-22",
@@ -6307,7 +6706,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "All is forgiven. The paperwork was too long anyway.",
-      "level": 5
+      "level": 5,
+      "emoji": [
+        "🧊"
+      ]
     },
     {
       "id": "penguin-23",
@@ -6315,7 +6717,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "sit",
       "say": "That was an intentional manoeuvre. For transport purposes.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
       "id": "penguin-24",
@@ -6323,7 +6728,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "I did not fly. I want that clear. I travelled.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "penguin-25",
@@ -6331,7 +6739,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Landing complete. The staff will now pretend that was graceful.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "penguin-26",
@@ -6339,7 +6750,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "none",
       "say": "Ball retrieved by slide. The sliding was strictly for business.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "penguin-27",
@@ -6347,7 +6761,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Your ball, returned with dignity. Please don't throw it near the heater.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-28",
@@ -6355,7 +6770,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I did not enjoy that slide. Please throw it again.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "penguin-29",
@@ -6363,7 +6781,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "sit",
       "say": "Temperature report: warm. The staff is standing very still to compensate.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-30",
@@ -6371,7 +6790,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "think",
       "say": "I've organised your desktop icons. In my head. Alphabetically.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-31",
@@ -6379,7 +6799,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "none",
       "say": "Dark mode would be lovely. I'm only mentioning it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-32",
@@ -6387,7 +6808,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "sit",
       "say": "The staff is on break. The staff is also on duty. It's complicated.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-33",
@@ -6395,7 +6817,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "I almost slid just now. I didn't. Probably.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "penguin-34",
@@ -6403,7 +6828,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "Good morning. The staff has prepared nothing, but beautifully.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "penguin-35",
@@ -6411,7 +6839,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "wave",
       "say": "You've arrived. I've been standing here since dawn. Formally.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-36",
@@ -6419,7 +6848,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Morning. Ice report: none. Fish report: also none.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-37",
@@ -6427,7 +6857,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "wave",
       "say": "Welcome back. The household ran smoothly. One minor slide occurred.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "penguin-38",
@@ -6435,7 +6866,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "wave",
       "say": "Ah, you've returned. I kept your spot cold.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
     },
     {
       "id": "penguin-39",
@@ -6443,7 +6877,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "calm",
       "action": "listen",
       "say": "Pardon? The staff did not catch that. Do repeat.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "penguin-40",
@@ -6451,7 +6888,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "proud",
       "action": "listen",
       "say": "I'll need that request in writing. Or slower.",
-      "level": null
+      "level": null,
+      "emoji": []
     }
   ],
   "slime": [
@@ -6461,7 +6899,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "You touched me and now you're a little bit slime too. Hi.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
       "id": "slime-02",
@@ -6469,7 +6910,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "Boing. That's my new word. Do it again?",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-03",
@@ -6477,7 +6919,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I wobbled. Look. Still wobbling. Okay, done.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-04",
@@ -6485,7 +6928,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "Hi, big finger. I like you, big finger.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "slime-05",
@@ -6493,7 +6939,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "none",
       "say": "Ooh. That left a dent. It's my favourite dent.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-06",
@@ -6501,7 +6948,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "Tap {tap_count}. I'm keeping them all inside. Next to a crumb.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-07",
@@ -6509,7 +6957,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "I'm 90% water and 10% happy you did that.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
       "id": "slime-08",
@@ -6517,7 +6968,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "Double boing. I went up and I came down. Both good.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-09",
@@ -6525,7 +6977,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "Two taps make me a tall slime. Look how tall. Gone.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-10",
@@ -6533,7 +6986,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I'm a plate now. A happy plate.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-11",
@@ -6541,7 +6995,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "Squeeze more. I want to see what I turn into.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "slime-12",
@@ -6549,7 +7006,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "I came out the sides. Is that allowed?",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-13",
@@ -6557,7 +7015,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "I'm a puddle with eyes. Please keep the eyes.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-14",
@@ -6565,7 +7024,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "Ripples. You made ripples. Make more ripples.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "slime-15",
@@ -6573,7 +7035,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "I'm turning a warm colour. That means yes.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
     },
     {
       "id": "slime-16",
@@ -6581,7 +7046,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "sleepy",
       "action": "breathe",
       "say": "Mm. Melting. On purpose this time.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-17",
@@ -6589,7 +7055,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "Your hand is a nice shape. I'm copying it.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-18",
@@ -6597,7 +7064,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "Dent. A dent appeared. On me.",
-      "level": 1
+      "level": 1,
+      "emoji": [
+        "🫧"
+      ]
     },
     {
       "id": "slime-19",
@@ -6605,7 +7075,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "shake",
       "say": "Hey. That's two dents. I only had room for one.",
-      "level": 2
+      "level": 2,
+      "emoji": []
     },
     {
       "id": "slime-20",
@@ -6613,7 +7084,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "none",
       "say": "I moved my eyes to the back. Now my back is my front.",
-      "level": 3
+      "level": 3,
+      "emoji": []
     },
     {
       "id": "slime-21",
@@ -6621,7 +7093,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "spin",
       "say": "My eyes are going round and round. Wheee. No. Hmm.",
-      "level": 4
+      "level": 4,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "slime-22",
@@ -6629,7 +7104,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "gentle",
       "action": "hearts",
       "say": "I'm a puddle. Puddles forgive. Help me back up?",
-      "level": 5
+      "level": 5,
+      "emoji": [
+        "👀"
+      ]
     },
     {
       "id": "slime-23",
@@ -6637,7 +7115,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "Splat. I'm flat. Hold on. Making shape. Done.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-24",
@@ -6645,7 +7124,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I flew and then I was a pancake. Again?",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-25",
@@ -6653,7 +7133,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "none",
       "say": "I stretched the whole way. I was so long.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-26",
@@ -6661,7 +7142,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I ate the ball. Wait. I'll give it back. Pop.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
     },
     {
       "id": "slime-27",
@@ -6669,7 +7153,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "The ball was inside me. It looked happy in there.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
     },
     {
       "id": "slime-28",
@@ -6677,7 +7164,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "hearts",
       "say": "Got it. It's a bit sticky now. That's friendship.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-29",
@@ -6685,7 +7173,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "I tried being a square. Couldn't hold it. Back to round.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-30",
@@ -6693,7 +7182,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "The cursor waved at me. I think. I waved back with my whole body.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
       "id": "slime-31",
@@ -6701,7 +7193,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "dramatic",
       "action": "none",
       "say": "Something dusty is nearby. I'm not going over there.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-32",
@@ -6709,7 +7202,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "A bubble is going up inside me. It's going to be a big one.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-33",
@@ -6717,7 +7211,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "sit",
       "say": "I'm being very still. That's hard when you're jelly. I'm not jelly.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-34",
@@ -6725,7 +7220,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "Morning. I'm round again today. Big day for round.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-35",
@@ -6733,7 +7229,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "You're here. I jiggled. That means hello in slime.",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-36",
@@ -6741,7 +7238,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "I slept as a puddle. Now I'm a ball. Good morning.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
       "id": "slime-37",
@@ -6749,7 +7249,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "happy",
       "action": "happy",
       "say": "You're back. I stayed the same shape the whole time. Mostly.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
       "id": "slime-38",
@@ -6757,7 +7260,8 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "Hi again. I absorbed a crumb while you were gone. Want to see?",
-      "level": null
+      "level": null,
+      "emoji": []
     },
     {
       "id": "slime-39",
@@ -6765,7 +7269,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "happy",
       "say": "I didn't understand, but I wobbled, so that's something.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
       "id": "slime-40",
@@ -6773,7 +7280,10 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "think",
       "say": "Words went in. Bubbles came out. Again, slower?",
-      "level": null
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     }
   ]
 } as unknown as Record<string, SeedLine[]>;

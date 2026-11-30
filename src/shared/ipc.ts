@@ -127,6 +127,8 @@ export interface SayMessage {
   sound?: string;
   /** show the "thinking…" state instead (text ignored) */
   thinking?: boolean;
+  /** 0–2 allowlisted emoji: shown in the bubble and floated above the pet */
+  emoji?: string[];
   /** distress path: fixed copy plus the Resources panel (stays until dismissed) */
   help?: HelpMessage;
 }

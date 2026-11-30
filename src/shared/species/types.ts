@@ -111,6 +111,8 @@ export interface SeedLine {
   action: Action;
   say: string;
   level: number | null;
+  /** 0–1 allowlisted emoji, assigned by the generator (about 40% of lines) */
+  emoji: string[];
 }
 
 /** The parts of design/prompts/bibles/<id>.md the prompt renderer needs. */

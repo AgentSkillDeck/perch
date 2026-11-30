@@ -906,10 +906,10 @@ export class PetController {
   }
 
   /** The pet says a line and performs its action: trick id, rig anim, 'sleep', or none. */
-  private perform(text: string, action?: string, sound?: string | null): void {
+  private perform(text: string, action?: string, sound?: string | null, emoji?: string[]): void {
     const rm = this.reducedMotion();
     if (action && isAction(action)) action = mapActionForReducedMotion(action, rm);
-    this.say({ text, action, sound: sound ?? undefined });
+    this.say({ text, action, sound: sound ?? undefined, emoji: emoji && emoji.length ? emoji : undefined });
     if (sound && (sound as Sound) in SOUND_SFX && this.soundsAllowed(Date.now())) this.sfx(sound as Sound);
     if (!action || action === 'none') return;
     if (action === 'sleep') this.nap();
@@ -934,7 +934,7 @@ export class PetController {
     if (this.dnd(now) || this.quietHours(now)) return;
     const line = this.brain.quickLine(this.species(), trigger, { level, bodyMood: this.mood(), kidMode: s.kidMode, slots: this.slots() });
     if (line) {
-      this.perform(line.say, line.action);
+      this.perform(line.say, line.action, null, line.emoji);
       return;
     }
     const quips = this.config().quips;
@@ -1007,7 +1007,7 @@ export class PetController {
         this.crisis('selfharm', Date.now());
       } else if (reply) {
         this.pushHistory({ role: 'pet', text: reply.say });
-        this.perform(reply.say, reply.action, reply.sound);
+        this.perform(reply.say, reply.action, reply.sound, reply.emoji);
       } else {
         this.localReply();
       }
@@ -1059,7 +1059,7 @@ export class PetController {
     const line = this.brain.quickLine(this.species(), 'fallback', { bodyMood: this.mood(), kidMode: this.store.get().kidMode, slots: this.slots() });
     const text = line?.say ?? this.config().quips[0] ?? 'hi!';
     this.pushHistory({ role: 'pet', text });
-    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId)?.id);
+    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId)?.id, null, line?.emoji);
   }
 
   /** Voice commands recognised locally (no brain). */

@@ -296,7 +296,7 @@ describe('Brain.askLive', () => {
     let seen = '';
     const { brain, tick } = makeBrain([fakeProvider('claude', true, async (u) => ((seen = u), tick(123), JSON.stringify({ say: '*purrs* yo', action: 'wave', mood: 'proud', sound: 'purr', crisis: false })))]);
     await brain.rescan();
-    expect(await brain.askLive(live)).toEqual({ say: 'yo', action: 'wave', mood: 'proud', sound: 'purr', crisis: false, provider: 'claude', latencyMs: 123 });
+    expect(await brain.askLive(live)).toEqual({ say: 'yo', action: 'wave', mood: 'proud', sound: 'purr', crisis: false, emoji: [], provider: 'claude', latencyMs: 123 });
     expect(seen).toContain('<user_message>\nfinally fixed the bug!!\n</user_message>');
     expect(seen).toContain('<event>message</event>');
   });
@@ -314,8 +314,8 @@ describe('Brain.askLive', () => {
     await brain.askLive(live);
     expect(seenOpts?.model).toBe('qwen2.5:3b');
     expect(seenOpts?.kind).toBe('live');
-    expect((seenOpts?.schema as { required: string[] }).required).toEqual(['say', 'action', 'mood', 'sound', 'crisis']);
-    expect(seenOpts?.fewShot?.messages).toHaveLength(6);
+    expect((seenOpts?.schema as { required: string[] }).required).toEqual(['say', 'action', 'mood', 'sound', 'crisis', 'emoji']);
+    expect(seenOpts?.fewShot?.messages).toHaveLength(8);
     expect(seenOpts?.fewShot?.system).not.toContain('<examples>');
   });
 

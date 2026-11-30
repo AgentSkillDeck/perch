@@ -7,6 +7,7 @@
 import { ACTIONS, MOODS, SOUNDS, isMood, isSound, type Action, type Mood } from './behaviour/vocab.js';
 import type { SpeciesDef } from './species/types.js';
 import { SAY_MAX_CHARS, SAY_MAX_WORDS, type PerchReply } from './brain-types.js';
+import { clampSayEmoji, emojiAllowlist, sanitizeEmojiList } from './emoji.js';
 
 export type JsonSchema = Record<string, unknown>;
 
@@ -21,13 +22,14 @@ export const REPLY_SCHEMA: JsonSchema = {
     'Reply contract for every live brain call. Codex/OpenAI strict-mode compatible: every property is required, optional ones are nullable, additionalProperties is false, no length keywords (lengths are enforced locally by validateReply).',
   type: 'object',
   additionalProperties: false,
-  required: ['say', 'action', 'mood', 'sound', 'crisis'],
+  required: ['say', 'action', 'mood', 'sound', 'crisis', 'emoji'],
   properties: {
-    say: { type: 'string', description: 'What the pet says. 20 words max, usually 4 to 12. Plain text. No emoji, markdown, links or hashtags.' },
+    say: { type: 'string', description: 'What the pet says. 20 words max, usually 4 to 12. Plain text, at most 2 emoji. No markdown, links or hashtags.' },
     action: { type: 'string', enum: [...ACTIONS], description: 'One body action from the whitelist. Use none when unsure.' },
     mood: { type: 'string', enum: [...MOODS] },
     sound: { type: ['string', 'null'], enum: [...SOUNDS, null], description: "A sound id from the app's fixed library, or null for silence." },
     crisis: { type: 'boolean', description: 'true only if the user may be in serious distress or danger. The app then replaces the reply with fixed help text.' },
+    emoji: { type: 'array', items: { type: 'string', enum: emojiAllowlist() }, description: '0 to 2 emoji from the allowed list that add to the joke. Usually empty.' },
   },
 };
 
@@ -47,34 +49,42 @@ export const BATCH_SCHEMA: JsonSchema = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['say', 'action', 'mood'],
+        required: ['say', 'action', 'mood', 'emoji'],
         properties: {
           say: { type: 'string' },
           action: { type: 'string', enum: [...ACTIONS] },
           mood: { type: 'string', enum: [...MOODS] },
+          emoji: { type: 'array', items: { type: 'string', enum: emojiAllowlist() } },
         },
       },
     },
   },
 };
 
-function withActions(props: Record<string, unknown>, actions: readonly string[]): Record<string, unknown> {
+type SpeciesPick = Pick<SpeciesDef, 'actions'> & { id?: string };
+
+function withSpecies(props: Record<string, unknown>, sp: SpeciesPick): Record<string, unknown> {
   const action = props.action as Record<string, unknown>;
-  return { ...props, action: { ...action, enum: [...actions] } };
+  const emoji = props.emoji as Record<string, unknown>;
+  return {
+    ...props,
+    action: { ...action, enum: [...sp.actions] },
+    emoji: { ...emoji, items: { type: 'string', enum: emojiAllowlist(sp.id) } },
+  };
 }
 
-/** schema.json with action.enum = sp.actions. */
-export function replySchema(sp: Pick<SpeciesDef, 'actions'>): JsonSchema {
-  return { ...REPLY_SCHEMA, properties: withActions(REPLY_SCHEMA.properties as Record<string, unknown>, sp.actions) };
+/** schema.json with action.enum = sp.actions and emoji.items.enum = the species allowlist. */
+export function replySchema(sp: SpeciesPick): JsonSchema {
+  return { ...REPLY_SCHEMA, properties: withSpecies(REPLY_SCHEMA.properties as Record<string, unknown>, sp) };
 }
 
-/** batch.schema.json with action.enum = sp.actions. */
-export function batchSchema(sp: Pick<SpeciesDef, 'actions'>): JsonSchema {
+/** batch.schema.json with action.enum = sp.actions and the species emoji allowlist. */
+export function batchSchema(sp: SpeciesPick): JsonSchema {
   const lines = (BATCH_SCHEMA.properties as { lines: Record<string, unknown> }).lines;
   const items = lines.items as Record<string, unknown>;
   return {
     ...BATCH_SCHEMA,
-    properties: { lines: { ...lines, items: { ...items, properties: withActions(items.properties as Record<string, unknown>, sp.actions) } } },
+    properties: { lines: { ...lines, items: { ...items, properties: withSpecies(items.properties as Record<string, unknown>, sp) } } },
   };
 }
 
@@ -200,9 +210,11 @@ export function mapAction(v: unknown, sp: Pick<SpeciesDef, 'actions' | 'actionFa
  * species set (else actionFallback), mood in MOODS (else 'calm'), sound in SOUNDS or null,
  * crisis boolean (default false). Returns null when there is no usable say.
  */
-export function validateReply(o: unknown, sp: Pick<SpeciesDef, 'actions' | 'actionFallback'>): PerchReply | null {
+type ValidateSpecies = Pick<SpeciesDef, 'actions' | 'actionFallback'> & { id?: string };
+
+export function validateReply(o: unknown, sp: ValidateSpecies): PerchReply | null {
   if (!isRecord(o)) return null;
-  const say = clampSay(cleanSay(o.say));
+  const say = clampSay(clampSayEmoji(cleanSay(o.say), sp.id));
   if (!say) return null;
   const mood: Mood = isMood(o.mood) ? o.mood : 'calm';
   return {
@@ -211,6 +223,7 @@ export function validateReply(o: unknown, sp: Pick<SpeciesDef, 'actions' | 'acti
     mood,
     sound: isSound(o.sound) ? o.sound : null,
     crisis: o.crisis === true,
+    emoji: sanitizeEmojiList(o.emoji, sp.id),
   };
 }
 
@@ -218,15 +231,16 @@ export interface BatchLine {
   say: string;
   action: Action;
   mood: Mood;
+  emoji: string[];
 }
 
 /** Batch line: rejects (null) when the say is over 20 words / 140 chars or the mood is unknown. */
-export function validateLine(o: unknown, sp: Pick<SpeciesDef, 'actions' | 'actionFallback'>): BatchLine | null {
+export function validateLine(o: unknown, sp: ValidateSpecies): BatchLine | null {
   if (!isRecord(o)) return null;
-  const say = cleanSay(o.say);
+  const say = clampSayEmoji(cleanSay(o.say), sp.id);
   if (!say || wordCount(say) > SAY_MAX_WORDS || say.length > SAY_MAX_CHARS) return null;
   if (!isMood(o.mood)) return null;
-  return { say, action: mapAction(o.action, sp), mood: o.mood };
+  return { say, action: mapAction(o.action, sp), mood: o.mood, emoji: sanitizeEmojiList(o.emoji, sp.id) };
 }
 
 // ---------------------------------------------------------------------------

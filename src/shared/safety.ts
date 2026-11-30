@@ -5,6 +5,7 @@
  *  - crisisCopy(category, kidMode, name): fixed copy (needs human review, see below).
  * Nothing here logs, counts or transmits anything.
  */
+import { clampSayEmoji } from './emoji.js';
 import { DISTRESS_PATTERNS, SELF, type DistressCategory } from './safety-patterns.js';
 import { BLOCKLIST } from './blocklist.js';
 import { GLOBAL_BANNED_LINES } from './brain-prompt.js';
@@ -139,6 +140,8 @@ export interface FilterOptions {
   inReplyToUser?: boolean;
   /** parenthetical stage directions the bible allows, e.g. ['(slow blink)'] */
   allowStage?: readonly string[];
+  /** species id for the emoji allowlist; without it only the shared emoji survive */
+  species?: string;
 }
 
 export interface FilterResult {
@@ -168,7 +171,6 @@ const KID_WORDS: readonly RegExp[] = [
   /\bsure jan\b/,
 ];
 
-const EMOJI_RE = /\p{Extended_Pictographic}|️|‍|[\u{1F3FB}-\u{1F3FF}]/gu;
 const MARKDOWN_RE = /[*_~`#]|^\s*>\s?|^\s*[-+]\s+/gm;
 
 function normPhrase(s: string): string {
@@ -196,12 +198,13 @@ function containsPhrase(variants: readonly string[], phrase: string): boolean {
 }
 
 /** Clamps that modify the text (applied before the checks). */
-export function clampOutput(say: string, opts: Pick<FilterOptions, 'allowStage'> = {}): string {
+export function clampOutput(say: string, opts: Pick<FilterOptions, 'allowStage' | 'species'> = {}): string {
   const allow = new Set((opts.allowStage ?? []).map((s) => s.toLowerCase()));
   let t = String(say ?? '');
   t = t.replace(/\*[^*\n]*\*/g, ' ');
   t = t.replace(/\([^()\n]*\)/g, (m) => (allow.has(m.toLowerCase()) ? m : ' '));
-  t = t.replace(EMOJI_RE, '');
+  // Emoji: keep at most 2 allowlisted ones (src/shared/emoji.ts), drop the rest.
+  t = clampSayEmoji(t, opts.species);
   t = t.replace(MARKDOWN_RE, '');
   t = t.replace(/\s+/g, ' ').trim();
   return clampSay(t, SAY_MAX_WORDS, SAY_MAX_CHARS);

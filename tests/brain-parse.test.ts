@@ -31,6 +31,7 @@ describe('validateReply + parseObjectWith', () => {
       mood: 'silly',
       sound: 'purr',
       crisis: false,
+      emoji: [],
     });
   });
 
@@ -75,7 +76,7 @@ describe('validateReply + parseObjectWith', () => {
 
   it('defaults mood, sound and crisis', () => {
     const r = parse('{"say":"x","action":"wave","mood":"furious","sound":"roar"}');
-    expect(r).toEqual({ say: 'x', action: 'wave', mood: 'calm', sound: null, crisis: false });
+    expect(r).toEqual({ say: 'x', action: 'wave', mood: 'calm', sound: null, crisis: false, emoji: [] });
     expect(parse('{"say":"x","action":"wave","mood":"concerned","crisis":true}')?.crisis).toBe(true);
     expect(parse('{"say":"x","action":"wave","mood":"concerned","crisis":"yes"}')?.crisis).toBe(false);
   });
@@ -83,7 +84,7 @@ describe('validateReply + parseObjectWith', () => {
 
 describe('validateLine', () => {
   it('rejects long lines and unknown moods, maps actions', () => {
-    expect(validateLine({ say: 'ok line', action: 'wave', mood: 'happy' }, cat)).toEqual({ say: 'ok line', action: 'wave', mood: 'happy' });
+    expect(validateLine({ say: 'ok line', action: 'wave', mood: 'happy' }, cat)).toEqual({ say: 'ok line', action: 'wave', mood: 'happy', emoji: [] });
     expect(validateLine({ say: 'w '.repeat(21), action: 'wave', mood: 'happy' }, cat)).toBeNull();
     expect(validateLine({ say: 'ok', action: 'wave', mood: 'nope' }, cat)).toBeNull();
     expect(validateLine({ say: 'ok', action: 'dance', mood: 'happy' }, cat)?.action).toBe(cat.actionFallback);
@@ -112,7 +113,7 @@ describe('schemas', () => {
     const b = schemaForCli(batchSchema(cat));
     const items = (b.properties as { lines: { items: { properties: Record<string, { enum: unknown }>; required: string[] } } }).lines.items;
     expect(items.properties.action.enum).toEqual(cat.actions);
-    expect(items.required).toEqual(['say', 'action', 'mood']);
+    expect(items.required).toEqual(['say', 'action', 'mood', 'emoji']);
     expect(replySchema(cat)).toHaveProperty('$schema'); // the canonical one keeps it
   });
 });

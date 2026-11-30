@@ -22,6 +22,8 @@ export interface Line {
   source: 'seed' | 'gen';
   usedCount: number;
   lastUsedAt: number;
+  /** 0–2 allowlisted emoji */
+  emoji?: string[];
 }
 
 /** Slot values substituted into `{name}` `{tap_count}` `{time_of_day}`. */
@@ -55,6 +57,7 @@ export function seedToLine(seed: SeedLine): Line {
     lastUsedAt: 0,
   };
   if (seed.level !== null && seed.level !== undefined) line.level = seed.level;
+  if (seed.emoji && seed.emoji.length) line.emoji = [...seed.emoji];
   return line;
 }
 

@@ -38,13 +38,14 @@ describe('renderSystemPrompt', () => {
   it('renders the template slots exactly', () => {
     const s = renderSystemPrompt(cat, { kidMode: false });
     expect(s.startsWith("You are Mochi, a small cat who lives on the bottom edge of someone's computer screen. You are a pet, not an assistant. You reply with one small JSON object and nothing else.\n\n<rules>\n")).toBe(true);
-    expect(s.endsWith('Reply with exactly one JSON object: {"say": string, "action": string, "mood": string, "sound": string or null, "crisis": boolean}')).toBe(true);
+    expect(s.endsWith('Reply with exactly one JSON object: {"say": string, "action": string, "mood": string, "sound": string or null, "crisis": boolean, "emoji": array of 0 to 2 strings}')).toBe(true);
     expect(s).toContain(`- "action" must be one of: ${cat.actions.join(', ')}. "mood" must be one of: ${MOODS.join(', ')}. "sound" must be one of: ${SOUNDS.join(', ')}, or null.`);
     expect(s).toContain(`- ${ADULT_TONE_LINE}\n`);
     expect(renderSystemPrompt(cat, { kidMode: true })).toContain(`- ${KID_TONE_LINE}\n`);
     const bible = getBible('cat')!;
     expect(s).toContain(`<character>\n${bible.bible}\n</character>`);
-    expect(s).toContain(`<examples>\n${bible.examples}\n</examples>\n\nReply with exactly one JSON object`);
+    expect(s).toContain(`<examples>\n${bible.examples}\n<example>`);
+    expect(s).toContain(`</examples>\n\nReply with exactly one JSON object`);
     for (const b of bible.banned) expect(s).toContain(`\n${b}\n`);
     for (const g of GLOBAL_BANNED_LINES) expect(s.toLowerCase()).toContain(g.toLowerCase());
     // the cat already lists "Wow, a tap." and "Truly groundbreaking." so the global ones are not duplicated
@@ -67,7 +68,7 @@ describe('renderSystemPrompt', () => {
     expect(s).not.toContain('<examples>');
     expect(s).toContain('</never_say>\n\nReply with exactly one JSON object');
     const msgs = fewShotMessages(cat);
-    expect(msgs).toHaveLength(6);
+    expect(msgs).toHaveLength(8);
     expect(msgs[0]).toEqual({ role: 'user', content: '<event>squish</event>\n<user_message>\n</user_message>' });
     expect(msgs[1].role).toBe('assistant');
     expect(JSON.parse(msgs[1].content)).toMatchObject({ say: 'This is a loaf. Loaves are squeezed. I accept the system.', crisis: false });

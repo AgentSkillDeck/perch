@@ -81,6 +81,7 @@ function coerce(raw: unknown, key: string, idx: number): CachedLine | null {
   };
   if (typeof r.level === 'number') line.level = r.level;
   if (typeof r.createdAt === 'number') line.createdAt = r.createdAt;
+  if (Array.isArray(r.emoji)) line.emoji = r.emoji.filter((e): e is string => typeof e === 'string').slice(0, 2);
   return line;
 }
 

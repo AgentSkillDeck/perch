@@ -88,7 +88,7 @@ describe('lines', () => {
       const bonk2 = pickLine(pool, { trigger: 'bonk', level: 2, bodyMood: 'ruffled', kidMode: true }, [], SLOTS, mulberry32(1));
       expect(bonk2?.level).toBe(2);
     }
-    const seeded = seedToLine({ id: 'x', trigger: 'tap', mood: 'happy', action: 'none', say: 'hi', level: null });
+    const seeded = seedToLine({ id: 'x', trigger: 'tap', mood: 'happy', action: 'none', say: 'hi', level: null, emoji: [] });
     expect('level' in seeded).toBe(false);
     expect(linesForSpecies('unicorn')).toEqual([]);
   });

@@ -416,7 +416,7 @@ export class Brain {
   private fallbackLine(species: SpeciesDef, req: LiveRequest, started: number): BrainReply | null {
     const line = this.quickLine(species.id, 'fallback', { bodyMood: req.bodyMood, slots: { tap_count: req.tapCount ?? 0 } });
     if (!line) return null;
-    return { say: line.say, action: line.action, mood: line.mood, sound: null, crisis: false, provider: 'fallback', latencyMs: this.now() - started, fallback: true };
+    return { say: line.say, action: line.action, mood: line.mood, sound: null, crisis: false, emoji: line.emoji ?? [], provider: 'fallback', latencyMs: this.now() - started, fallback: true };
   }
 
   private async runLive(req: LiveRequest): Promise<BrainReply | null> {
@@ -432,7 +432,7 @@ export class Brain {
       let providerId = 'fake';
       if (this.fake) {
         await this.sleep(FAKE_DELAY_MS);
-        reply = validateReply({ say: FAKE_SAY[req.event] ?? FAKE_SAY.message, action: 'wave', mood: 'silly', sound: null, crisis: false }, species);
+        reply = validateReply({ say: FAKE_SAY[req.event] ?? FAKE_SAY.message, action: 'wave', mood: 'silly', sound: null, crisis: false, emoji: ['✨'] }, species);
       } else {
         const provider = this.pickProvider();
         if (!provider || provider.id === 'local') return this.fallbackLine(species, req, started);
@@ -478,10 +478,10 @@ export class Brain {
       if (!reply) return this.fallbackLine(species, req, started);
       const latencyMs = this.now() - started;
       if (reply.crisis) {
-        return { say: crisisCopy('selfharm', kidMode, name), action: species.actions.includes('breathe') ? 'breathe' : species.actionFallback, mood: 'concerned', sound: null, crisis: true, provider: providerId, latencyMs };
+        return { say: crisisCopy('selfharm', kidMode, name), action: species.actions.includes('breathe') ? 'breathe' : species.actionFallback, mood: 'concerned', sound: null, crisis: true, emoji: [], provider: providerId, latencyMs };
       }
       const bible = getBible(species.id);
-      const f = filterOutput(reply.say, { kidMode, bannedMatch: bible?.bannedMatch ?? [], inReplyToUser: true, allowStage: species.id === 'cat' ? ['(slow blink)'] : [] });
+      const f = filterOutput(reply.say, { kidMode, bannedMatch: bible?.bannedMatch ?? [], inReplyToUser: true, allowStage: species.id === 'cat' ? ['(slow blink)'] : [], species: species.id });
       if (!f.ok) {
         this.warn(`${providerId} reply blocked (${f.reason})`);
         return this.fallbackLine(species, req, started);
@@ -511,7 +511,7 @@ export class Brain {
       let providerId = 'fake';
       if (this.fake) {
         await this.sleep(FAKE_DELAY_MS);
-        raw = { lines: FAKE_WORDS.map((w, i) => ({ say: `${w} is my ${req.trigger} word number ${i + 1} today.`, action: species.actions.includes('wave') ? 'wave' : species.actionFallback, mood: req.mood })) };
+        raw = { lines: FAKE_WORDS.map((w, i) => ({ say: `${w} is my ${req.trigger} word number ${i + 1} today.`, action: species.actions.includes('wave') ? 'wave' : species.actionFallback, mood: req.mood, emoji: i % 3 === 0 ? ['✨'] : [] })) };
       } else {
         const provider = this.pickBatchProvider();
         if (!provider) throw new ProviderUnavailable('no provider for batch');

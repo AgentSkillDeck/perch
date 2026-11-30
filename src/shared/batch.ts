@@ -104,7 +104,7 @@ export function acceptBatch(raw: unknown, species: SpeciesDef, bucket: { trigger
       rejected.push({ say: rawSay, reason: 'invalid' });
       continue;
     }
-    const f = filterOutput(v.say, { kidMode: opts.kidMode, bannedMatch, allowStage });
+    const f = filterOutput(v.say, { kidMode: opts.kidMode, bannedMatch, allowStage, species: species.id });
     if (!f.ok) {
       rejected.push({ say: v.say, reason: f.reason ?? 'filtered' });
       continue;
@@ -136,6 +136,7 @@ export function acceptBatch(raw: unknown, species: SpeciesDef, bucket: { trigger
       lastUsedAt: 0,
       createdAt: now,
     };
+    if (v.emoji.length) line.emoji = v.emoji;
     if (bucket.trigger === 'bonk') {
       line.level = (bonkIndex % BONK_LEVELS) + 1;
       bonkIndex++;

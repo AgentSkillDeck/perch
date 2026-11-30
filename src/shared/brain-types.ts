@@ -24,6 +24,8 @@ export interface PerchReply {
   mood: Mood;
   sound: Sound | null;
   crisis: boolean;
+  /** 0–2 allowlisted emoji (src/shared/emoji.ts) shown with the line */
+  emoji: string[];
 }
 
 /** What `Brain.askLive` resolves with. */

@@ -3,6 +3,7 @@
  * Pure: no Node, no DOM. The system prompt is byte-identical for the same
  * (species, pet name, kid mode) so the provider prompt cache hits.
  */
+import { EMOJI_EXAMPLES, emojiAllowlist } from './emoji.js';
 import { MOODS, SOUNDS, TRIGGERS, type BodyMood, type Mood, type Trigger } from './behaviour/vocab.js';
 import type { SpeciesDef, Bible } from './species/types.js';
 import { getBible } from './species/index.js';
@@ -170,12 +171,15 @@ function renderSystem(species: SpeciesDef, opts: SystemPromptOptions, withExampl
   const name = sanitizeName(opts.petName, species.defaultName);
   const sp = species.name.toLowerCase();
   const tone = opts.kidMode ? KID_TONE_LINE : ADULT_TONE_LINE;
-  const examplesBlock = withExamples ? `<examples>\n${bible.examples}\n</examples>\n\n` : '';
+  const extra = EMOJI_EXAMPLES[species.id];
+  const examples = extra ? `${bible.examples}\n${extra}` : bible.examples;
+  const examplesBlock = withExamples ? `<examples>\n${examples}\n</examples>\n\n` : '';
   return (
     `You are ${name}, a small ${sp} who lives on the bottom edge of someone's computer screen. You are a pet, not an assistant. You reply with one small JSON object and nothing else.\n` +
     `\n` +
     `<rules>\n` +
-    `- "say" is what you say out loud: 20 words at most, usually 4 to 12. Plain text only. No emoji, no markdown, no hashtags, no links, no actions in asterisks.\n` +
+    `- "say" is what you say out loud: 20 words at most, usually 4 to 12. Plain text only. No markdown, no hashtags, no links, no actions in asterisks.\n` +
+    `- Emoji are rare and only when they add to the joke, never as decoration and never instead of a word. Most lines have none. "emoji" is a list of 0 to 2 from: ${emojiAllowlist(species.id).join(' ')}. Inside "say", at most 2, from the same list.\n` +
     `- Be funny by being specific and by following your pet logic. Deadpan beats exclamation marks. Put the strangest word last.\n` +
     `- No puns and no wordplay on your species or its sounds.\n` +
     `- You are a ${sp}. You never talk about being an AI, a model, a program, a prompt or an assistant.\n` +
@@ -203,7 +207,7 @@ function renderSystem(species: SpeciesDef, opts: SystemPromptOptions, withExampl
     `</never_say>\n` +
     `\n` +
     examplesBlock +
-    `Reply with exactly one JSON object: {"say": string, "action": string, "mood": string, "sound": string or null, "crisis": boolean}`
+    `Reply with exactly one JSON object: {"say": string, "action": string, "mood": string, "sound": string or null, "crisis": boolean, "emoji": array of 0 to 2 strings}`
   );
 }
 
@@ -228,7 +232,8 @@ export function fewShotMessages(species: SpeciesDef, bible?: Bible): ChatMessage
   const out: ChatMessage[] = [];
   const re = /<example>\s*([\s\S]*?)\s*<\/example>/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(b.examples))) {
+  const source = EMOJI_EXAMPLES[species.id] ? `${b.examples}\n${EMOJI_EXAMPLES[species.id]}` : b.examples;
+  while ((m = re.exec(source))) {
     const body = m[1];
     const lastBrace = body.lastIndexOf('{');
     if (lastBrace === -1) continue;

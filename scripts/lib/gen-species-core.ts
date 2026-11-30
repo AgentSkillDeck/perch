@@ -4,6 +4,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { emojiForSeed } from '../../src/shared/emoji.js';
 
 export interface BibleParts {
   bible: string;
@@ -55,8 +56,9 @@ export function readInputs(root: string): SpeciesInputs {
     const sp = JSON.parse(readFileSync(join(speciesDir, `${id}.json`), 'utf8')) as Record<string, unknown>;
     delete sp.$schema;
     species[id] = sp;
-    const seedFile = JSON.parse(readFileSync(join(seedDir, `${id}.json`), 'utf8')) as { lines: unknown[] };
-    seeds[id] = seedFile.lines;
+    const seedFile = JSON.parse(readFileSync(join(seedDir, `${id}.json`), 'utf8')) as { lines: Record<string, unknown>[] };
+    // Emoji are a generated layer: design/ stays untouched; ~40% of lines get one from the species allowlist.
+    seeds[id] = seedFile.lines.map((l) => ({ ...l, emoji: emojiForSeed(String(l.id), id, String(l.trigger)) }));
     bibles[id] = parseBible(readFileSync(join(bibleDir, `${id}.md`), 'utf8'));
   }
   return { species, seeds, bibles };
