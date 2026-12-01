@@ -38,6 +38,8 @@ export interface RunCliOptions {
   /** read anything from the temp cwd before it is removed */
   collect?: (cwd: string) => Promise<void> | void;
   extraEnv?: Record<string, string>;
+  /** kills the child (and its process group) and rejects; an already-aborted signal spawns nothing */
+  signal?: AbortSignal;
   /** injectable for tests (asserting stdio[0] === 'ignore'); defaults to node:child_process.spawn */
   spawn?: SpawnFn;
 }
@@ -55,6 +57,7 @@ export const cliSpawnHooks: { onSpawn: (pid: number) => void; onExit: (pid: numb
 export const CLI_STDIO = ['ignore', 'pipe', 'pipe'] as const;
 
 export async function runCli(exePath: string, args: string[] | ((cwd: string) => string[]), opts: RunCliOptions): Promise<CliResult> {
+  if (opts.signal?.aborted) throw new CliError('aborted');
   const cwd = await mkdtemp(join(tmpdir(), 'perch-brain-'));
   try {
     if (opts.prepare) await opts.prepare(cwd);
@@ -77,6 +80,10 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
     let stderr = '';
     let timedOut = false;
     let settled = false;
+    if (opts.signal?.aborted) {
+      reject(new CliError('aborted', { cwd }));
+      return;
+    }
     const env = { ...process.env, PATH: augmentedPath(exePath), ...(opts.extraEnv ?? {}) };
     const spawnFn: SpawnFn = opts.spawn ?? spawn;
     let child: ReturnType<typeof spawn>;
@@ -107,6 +114,16 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
       timedOut = true;
       killTree(child.pid);
     }, opts.timeoutMs);
+    let aborted = false;
+    const onAbort = () => {
+      aborted = true;
+      killTree(child.pid);
+    };
+    opts.signal?.addEventListener('abort', onAbort, { once: true });
+    const cleanup = () => {
+      clearTimeout(timer);
+      opts.signal?.removeEventListener('abort', onAbort);
+    };
     child.stdout?.on('data', (d: Buffer) => {
       if (stdout.length < STDOUT_CAP) stdout += d.toString('utf8').slice(0, STDOUT_CAP - stdout.length);
     });
@@ -116,13 +133,17 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
     child.on('error', (err) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      cleanup();
       reject(new CliError(`spawn failed: ${err.message}`, { stdout, stderr, cwd }));
     });
     child.on('close', (code) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      cleanup();
+      if (aborted) {
+        reject(new CliError('aborted', { stdout, stderr, code, cwd }));
+        return;
+      }
       if (timedOut) {
         reject(new CliError(`timed out after ${opts.timeoutMs} ms`, { stdout, stderr, code, timedOut, cwd }));
         return;

@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { findExecutable } from '../detect.js';
 import { runCli, stderrSummary, CliError } from '../cli.js';
 import type { ProviderStatus } from '../../../shared/brain-types.js';
-import type { AskOptions, BrainProvider, Prompt } from './types.js';
+import type { AskOptions, BrainProvider, DetectOptions, Prompt } from './types.js';
 import { ProviderUnavailable } from './types.js';
 
 export const CODEX_LAST_MESSAGE_FILE = 'last-message.json';
@@ -120,16 +120,19 @@ export class CodexProvider implements BrainProvider {
     return { cmd: 'codex', args: codexArgs(prompt, '.', model, 'low') };
   }
 
-  async detect(): Promise<ProviderStatus> {
+  async detect(opts: DetectOptions = {}): Promise<ProviderStatus> {
     this.exe = await this.find('codex');
     if (!this.exe) return { id: this.id, name: this.name, available: false, detail: 'not found' };
     let detail = this.exe;
-    try {
-      const r = await runCli(this.exe, ['--version'], { timeoutMs: 8000 });
-      const v = r.stdout.trim().split(/\r?\n/)[0];
-      if (v) detail = `${v} (${this.exe})`;
-    } catch {
-      /* cosmetic */
+    // the version is cosmetic: never start the AI CLI just to read it while Smart replies is off
+    if (opts.spawn) {
+      try {
+        const r = await runCli(this.exe, ['--version'], { timeoutMs: 8000 });
+        const v = r.stdout.trim().split(/\r?\n/)[0];
+        if (v) detail = `${v} (${this.exe})`;
+      } catch {
+        /* cosmetic */
+      }
     }
     this.choice = null;
     this.effortOverride = 'unset';
@@ -151,6 +154,7 @@ export class CodexProvider implements BrainProvider {
     try {
       r = await runCli(exe, (cwd) => codexArgs(prompt, cwd, model, effort), {
         timeoutMs: opts.timeoutMs,
+        signal: opts.signal,
         prepare: async (cwd) => {
           await writeFile(join(cwd, CODEX_SCHEMA_FILE), JSON.stringify(opts.schema ?? { type: 'object' }), 'utf8');
         },

@@ -119,7 +119,7 @@ describe('gemini and ollama', () => {
 
   it('ollama body per §4: schema as format, think false, keep_alive, options, few-shots as turns', () => {
     const body = ollamaChatBody(prompt, 'qwen2.5:3b', { schema, kind: 'live', fewShot: { system: 'SYS-NO-EX', messages: [{ role: 'user', content: 'ex-u' }, { role: 'assistant', content: '{}' }] } });
-    expect(body).toMatchObject({ model: 'qwen2.5:3b', stream: false, think: false, keep_alive: '30m', options: { temperature: 0.9, top_p: 0.95, repeat_penalty: 1.15, num_predict: 120, num_ctx: 2048 } });
+    expect(body).toMatchObject({ model: 'qwen2.5:3b', stream: false, think: false, keep_alive: '5m', options: { temperature: 0.9, top_p: 0.95, repeat_penalty: 1.15, num_predict: 120, num_ctx: 2048 } });
     expect(body.format).toEqual(schemaForCli(schema));
     expect(body.messages).toEqual([
       { role: 'system', content: 'SYS-NO-EX' },
@@ -269,7 +269,7 @@ describe('Brain.pickProvider', () => {
     expect(brain.pickProvider()).toBeNull();
     await brain.rescan();
     expect(brain.pickProvider()?.id).toBe('codex');
-    expect(brain.pickBatchProvider()?.id).toBe('ollama'); // batch prefers ollama
+    expect(brain.pickBatchProvider()?.id).toBe('codex'); // batch uses the chat provider, never ollama just because it is reachable
   });
 
   it('explicit choice only if available; local yields a fallback line, never a model call', async () => {
@@ -412,7 +412,7 @@ describe('Brain.askLive', () => {
 });
 
 describe('Brain lanes (§7.5)', () => {
-  it('a batch in flight does not make askLive return null', async () => {
+  it('a chat stops a batch in flight (one model call at a time) and still gets its reply', async () => {
     let releaseBatch!: (v: string) => void;
     const p = fakeProvider('claude', true, (_u, kind) => (kind === 'batch' ? new Promise<string>((r) => (releaseBatch = r)) : Promise.resolve(JSON.stringify({ say: 'live ok', action: 'wave', mood: 'happy', sound: null, crisis: false }))));
     const { brain } = makeBrain([p]);
@@ -423,10 +423,10 @@ describe('Brain lanes (§7.5)', () => {
     const reply = await brain.askLive(live);
     expect(reply?.say).toBe('live ok');
     expect(reply?.fallback).toBeUndefined();
-    releaseBatch(BATCH_OK);
     const res = await batch;
-    expect(res).toMatchObject({ added: 10, failed: false, provider: 'claude' });
-    expect(brain.cache.unusedCount('cat', 'tap')).toBe(10);
+    expect(res).toMatchObject({ added: 0, failed: false, skipped: 'interrupted by chat' });
+    releaseBatch(BATCH_OK); // too late: the aborted batch result is ignored
+    expect(brain.cache.unusedCount('cat', 'tap')).toBe(0);
     expect(p.batchCalls).toBe(1);
     expect(p.liveCalls).toBe(1);
   });

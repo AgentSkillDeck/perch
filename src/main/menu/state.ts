@@ -5,7 +5,7 @@
 import type { MenuUpdate } from '../../shared/updates.js';
 import { app } from 'electron';
 import { shortenPath, type AgentSession } from '../../shared/agents.js';
-import type { ProviderStatus } from '../../shared/brain-types.js';
+import { providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import { favouriteFor, foodsFor } from '../../shared/food.js';
 import { menuSelection } from '../../shared/menu-sections.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
@@ -54,7 +54,7 @@ function speciesOf(p: LoadedPack): string {
 /** Which provider smart replies would use, for the one-line label. */
 function providerName(s: Settings, statuses: ProviderStatus[]): string {
   if (s.brainProvider !== 'auto') return PROVIDER_LABELS[s.brainProvider] ?? s.brainProvider;
-  const first = ['claude', 'codex', 'gemini', 'ollama'].find((id) => statuses.find((x) => x.id === id)?.available);
+  const first = ['claude', 'codex', 'gemini', 'ollama'].find((id) => providerUsable(statuses.find((x) => x.id === id), s.brainModels[id]));
   return first ? `Auto · ${PROVIDER_LABELS[first]}` : 'Auto · built-in lines';
 }
 

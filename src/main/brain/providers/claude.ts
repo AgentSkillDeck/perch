@@ -23,7 +23,7 @@ import { findExecutable } from '../detect.js';
 import { runCli, stderrSummary, CliError } from '../cli.js';
 import type { ProviderStatus } from '../../../shared/brain-types.js';
 import { schemaForCli, firstJsonObject, isRecord } from '../../../shared/brain-schema.js';
-import type { AskOptions, BrainProvider, Prompt } from './types.js';
+import type { AskOptions, BrainProvider, DetectOptions, Prompt } from './types.js';
 import { ProviderUnavailable } from './types.js';
 
 export const CLAUDE_DEFAULT_MODEL = 'haiku';
@@ -85,16 +85,19 @@ export class ClaudeProvider implements BrainProvider {
     return { cmd: 'claude', args: claudeArgs(prompt, model, schema) };
   }
 
-  async detect(): Promise<ProviderStatus> {
+  async detect(opts: DetectOptions = {}): Promise<ProviderStatus> {
     this.exe = await this.find('claude');
     if (!this.exe) return { id: this.id, name: this.name, available: false, detail: 'not found' };
     let detail = this.exe;
-    try {
-      const r = await runCli(this.exe, ['--version'], { timeoutMs: 8000 });
-      const v = r.stdout.trim().split(/\r?\n/)[0];
-      if (v) detail = `${v} (${this.exe})`;
-    } catch {
-      /* version is cosmetic */
+    // the version is cosmetic: never start the AI CLI just to read it while Smart replies is off
+    if (opts.spawn) {
+      try {
+        const r = await runCli(this.exe, ['--version'], { timeoutMs: 8000 });
+        const v = r.stdout.trim().split(/\r?\n/)[0];
+        if (v) detail = `${v} (${this.exe})`;
+      } catch {
+        /* version is cosmetic */
+      }
     }
     return { id: this.id, name: this.name, available: true, detail };
   }
@@ -104,7 +107,7 @@ export class ClaudeProvider implements BrainProvider {
     if (!exe) throw new ProviderUnavailable('claude not found');
     this.exe = exe;
     const schema = opts.schema ?? {};
-    const r = await runCli(exe, claudeArgs(prompt, opts.model, schema), { timeoutMs: opts.timeoutMs });
+    const r = await runCli(exe, claudeArgs(prompt, opts.model, schema), { timeoutMs: opts.timeoutMs, signal: opts.signal });
     const out = r.stdout.trim();
     if (!out) {
       if (notLoggedIn(r.stderr)) throw new ProviderUnavailable('not logged in');
