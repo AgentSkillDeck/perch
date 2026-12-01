@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { augmentedPath } from './detect.js';
+import { augmentedPath, killTree, resolveLaunch } from './detect.js';
 
 export const STDOUT_CAP = 64 * 1024;
 
@@ -59,7 +59,11 @@ export async function runCli(exePath: string, args: string[] | ((cwd: string) =>
   try {
     if (opts.prepare) await opts.prepare(cwd);
     const argv = typeof args === 'function' ? args(cwd) : args;
-    const result = await spawnCollect(exePath, argv, cwd, opts);
+    // a Windows npm `.cmd` shim runs as `node.exe <script>` (review H3); everything else as is
+    const launch = await resolveLaunch(exePath).catch((err: Error) => {
+      throw new CliError(err.message, { cwd });
+    });
+    const result = await spawnCollect(launch.file, [...launch.prefixArgs, ...argv], cwd, opts);
     if (opts.collect) await opts.collect(cwd);
     return result;
   } finally {
@@ -77,7 +81,9 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
     const spawnFn: SpawnFn = opts.spawn ?? spawn;
     let child: ReturnType<typeof spawn>;
     try {
-      child = spawnFn(exePath, args, { cwd, env, shell: false, stdio: [...CLI_STDIO] });
+      // detached on posix: the child leads its own process group, so a timeout can kill the wrapper's grandchildren
+      // too (codex/gemini are node launchers around the real binary, review M7)
+      child = spawnFn(exePath, args, { cwd, env, shell: false, stdio: [...CLI_STDIO], detached: process.platform !== 'win32' });
     } catch (err) {
       reject(err instanceof Error ? err : new CliError(String(err)));
       return;
@@ -99,11 +105,7 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
     }
     const timer = setTimeout(() => {
       timedOut = true;
-      try {
-        child.kill('SIGKILL');
-      } catch {
-        /* ignore */
-      }
+      killTree(child.pid);
     }, opts.timeoutMs);
     child.stdout?.on('data', (d: Buffer) => {
       if (stdout.length < STDOUT_CAP) stdout += d.toString('utf8').slice(0, STDOUT_CAP - stdout.length);

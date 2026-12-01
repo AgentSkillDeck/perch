@@ -88,3 +88,42 @@ describe('augmentedPath', () => {
     expect(augmentedPath('/opt/homebrew/bin/claude', '/opt/homebrew/bin:/usr/bin').split(':').filter((x) => x === '/opt/homebrew/bin')).toHaveLength(1);
   });
 });
+
+describe('review H3: Windows shims', () => {
+  it('firstPathLine skips the extensionless sh script `where` lists first and keeps .exe/.cmd', async () => {
+    const { firstPathLine, parseCmdShim } = await import('../src/main/brain/detect.js');
+    const out = 'C:\\Users\\t\\AppData\\Roaming\\npm\\claude\r\nC:\\Users\\t\\AppData\\Roaming\\npm\\claude.cmd\r\nC:\\Users\\t\\AppData\\Roaming\\npm\\claude.ps1\r\n';
+    expect(firstPathLine(out, 'win32')).toBe('C:\\Users\\t\\AppData\\Roaming\\npm\\claude.cmd');
+    expect(firstPathLine('C:\\tools\\claude\r\n', 'win32')).toBeNull();
+    expect(firstPathLine('/opt/homebrew/bin/claude\n', 'darwin')).toBe('/opt/homebrew/bin/claude');
+    const shim = '@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n\r\nIF EXIST "%dp0%\\node.exe" (\r\n  SET "_prog=%dp0%\\node.exe"\r\n) ELSE (\r\n  SET "_prog=node"\r\n)\r\n\r\nendLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n';
+    expect(parseCmdShim(shim)).toBe('node_modules\\@anthropic-ai\\claude-code\\cli.js');
+    expect(parseCmdShim('@echo off\r\nsomething.exe %*')).toBeNull();
+    expect(parseCmdShim('"%dp0%\\..\\evil.js"')).toBeNull();
+  });
+
+  it('resolveLaunch turns a .cmd shim into node.exe + script and leaves .exe alone', async () => {
+    const { resolveLaunch, rescan } = await import('../src/main/brain/detect.js');
+    rescan();
+    const o = {
+      platform: 'win32' as const,
+      run: async (cmd: string) => ({ stdout: cmd === 'where' ? 'C:\\Program Files\\nodejs\\node.exe\r\n' : '', code: 0 }),
+      exists: async (p: string) => p.endsWith('node.exe'),
+      readText: async () => '"%_prog%"  "%dp0%\\node_modules\\@openai\\codex\\bin\\codex.js" %*',
+    };
+    const r = await resolveLaunch('C:\\Users\\t\\AppData\\Roaming\\npm\\codex.cmd', o);
+    expect(r).toEqual({ file: 'C:\\Program Files\\nodejs\\node.exe', prefixArgs: ['C:\\Users\\t\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\bin\\codex.js'] });
+    expect(await resolveLaunch('C:\\tools\\claude.exe', o)).toEqual({ file: 'C:\\tools\\claude.exe', prefixArgs: [] });
+    expect(await resolveLaunch('/opt/homebrew/bin/claude', { platform: 'darwin' })).toEqual({ file: '/opt/homebrew/bin/claude', prefixArgs: [] });
+    rescan();
+  });
+
+  it('never prefers the extensionless script in the well-known dirs', async () => {
+    const { findExecutable, rescan } = await import('../src/main/brain/detect.js');
+    rescan();
+    const existing = new Set(['C:\\Users\\t\\AppData\\Roaming\\npm\\gemini', 'C:\\Users\\t\\AppData\\Roaming\\npm\\gemini.cmd']);
+    const o = { platform: 'win32' as const, env: { APPDATA: 'C:\\Users\\t\\AppData\\Roaming' }, run: async () => ({ stdout: '', code: 1 }), exists: async (p: string) => existing.has(p) };
+    expect(await findExecutable('gemini', o)).toBe('C:\\Users\\t\\AppData\\Roaming\\npm\\gemini.cmd');
+    rescan();
+  });
+});

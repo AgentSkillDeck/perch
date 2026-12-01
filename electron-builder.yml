@@ -25,6 +25,14 @@ extraResources:
       - "!preview.html"
 asar: true
 npmRebuild: false
+# Electron fuses (review L13): no ELECTRON_RUN_AS_NODE, no NODE_OPTIONS / --inspect from the environment, and the
+# app only loads from a validated asar. The brain never spawns process.execPath as node (see brain/detect.ts).
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
 
 mac:
   category: public.app-category.entertainment
