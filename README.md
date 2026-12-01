@@ -6,6 +6,40 @@ Built with Electron, TypeScript and Three.js, packaged with electron-builder for
 
 > Status: developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
 
+## Gallery
+
+![Perch on a desk](docs/screenshots/hero.gif)
+
+Nine pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
+
+| | | |
+|---|---|---|
+| ![Mochi the cat](docs/screenshots/pets/cat.png) | ![Biscuit the corgi](docs/screenshots/pets/dog.png) | ![Pip the dragon](docs/screenshots/pets/dragon.png) |
+| ![Gerald the duck](docs/screenshots/pets/duck.png) | ![Pascal the penguin](docs/screenshots/pets/penguin.png) | ![Pond the frog](docs/screenshots/pets/frog.png) |
+| ![Blub the slime](docs/screenshots/pets/slime.png) | ![Clover the bunny](docs/screenshots/pets/bunny.png) | ![Barnaby the hamster](docs/screenshots/pets/hamster.png) |
+
+**Tricks and moves**
+
+| Tail chase | Belly slide | Fireworks |
+|---|---|---|
+| ![](docs/screenshots/moves/dog-tailChase.gif) | ![](docs/screenshots/moves/penguin-bellySlide.gif) | ![](docs/screenshots/tricks/fireworks.gif) |
+
+**Stress relief**: squish, pet, bonk (offended, dizzy, faint), breathe with me, bubble wrap.
+
+![Squish](docs/screenshots/relief/squish.gif)
+
+**Chat** (light and dark, offline lines or your own AI tool)
+
+| Light | Dark |
+|---|---|
+| ![](docs/screenshots/chat/reply-light.png) | ![](docs/screenshots/chat/reply-dark.png) |
+
+**Settings** follows the system theme.
+
+| Light | Dark |
+|---|---|
+| ![](docs/screenshots/app/settings-light.png) | ![](docs/screenshots/app/settings-dark.png) |
+
 ## What it does
 
 **A 3D pet with a personality**
