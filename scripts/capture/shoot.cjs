@@ -101,14 +101,14 @@ groups.moves = async (filter) => {
     'dog-tailChase': ['dog', 3200, async (s) => { s.trick('tailchase'); s.pet({ anim: 'tailchase', mode: 'trick' }); await sleep(3200); }],
     'dragon-sneezeFire': ['dragon', 3600, async (s) => { s.pet({ anim: 'puff', mode: 'trick' }); await sleep(1100); s.trick('firepuff'); await sleep(2500); }],
     'duck-panicRun': ['duck', 3200, async (s) => { await s.travel(360, 800, 'run', 'run'); await s.travel(120, 1200, 'run', 'run'); await s.travel(240, 700, 'run', 'run'); s.pet({ anim: 'flap', mode: 'trick' }); await sleep(500); }],
-    'penguin-bellySlide': ['penguin', 3400, async (s) => { await s.travel(90, 200, 'walk', 'walk'); s.pet({ facing: 1 }); await s.travel(420, 1700, 'slide', 'run'); s.pet({ anim: 'idle', mode: 'idle' }); await sleep(1200); }],
+    'penguin-bellySlide': ['penguin', 3400, async (s) => { await sleep(400); await s.travel(330, 1800, 'slide', 'run'); s.pet({ anim: 'idle', mode: 'idle' }); await sleep(1100); }],
     'frog-tongueSnap': ['frog', 3200, async (s) => { s.pet({ anim: 'tongue', mode: 'trick' }); await sleep(3200); }],
     'slime-split': ['slime', 3800, async (s) => { s.pet({ anim: 'split', mode: 'trick' }); await sleep(3800); }],
     'bunny-binky': ['bunny', 3200, async (s) => { s.pet({ anim: 'hop', mode: 'trick' }); await sleep(3200); }],
     'hamster-cheekStuff': ['hamster', 4200, async (s) => { s.pet({ anim: 'gulp', mode: 'trick' }); for (const c of [1, 2, 3]) { await sleep(1200); s.pet({ cheeks: c }); } await sleep(600); }],
     'hamster-wheel': ['hamster', 3000, async (s) => { s.pet({ anim: 'run', mode: 'trick', x: 240 }); await sleep(3000); }],
   };
-  for (const [k, [sp, ms, fn]] of Object.entries(M)) if (!filter || k.startsWith(filter)) await clip('moves/' + k, sp, ms, fn);
+  for (const [k, [sp, ms, fn]] of Object.entries(M)) if (!filter || k.startsWith(filter)) await clip('moves/' + k, sp, ms, fn, { size: k.startsWith('penguin') ? 230 : 300, pre: k.startsWith('penguin') ? { x: 100 } : null });
 };
 groups.walks = async (filter) => {
   for (const sp of ['cat', 'dog', 'penguin']) {
@@ -134,6 +134,165 @@ groups.tricks = async (filter) => {
     ['party', 'cat', 4600, holdTrick('party', 4300)],
   ];
   for (const [id, sp, ms, fn] of C) if (!filter || id === filter) await clip('tricks/' + id, sp, ms, fn, { size: id === 'fetch' ? 160 : 240 });
+};
+// ---- stress relief --------------------------------------------------------------------------
+const bodyPt = (s) => ({ x: s.snap.x, y: s.snap.y - s.snap.height * 0.45 });
+groups.relief = async (filter) => {
+  const R = {
+    squish: ['cat', 4200, async (s) => {
+      s.onGesture = (g) => { if (g.type === 'squishStart') s.pet({ anim: 'squish', mode: 'trick' }); if (g.type === 'squishEnd') { s.pet({ anim: 'happy', mode: 'trick' }); setTimeout(() => s.pet({ anim: 'idle', mode: 'idle' }), 1100); } };
+      await sleep(400); const p = bodyPt(s);
+      s.mouse('mouseMove', p.x, p.y); await sleep(80); s.mouse('mouseDown', p.x, p.y); await sleep(2200); s.mouse('mouseUp', p.x, p.y); await sleep(1500); s.onGesture = null;
+    }, {}],
+    bonk: ['cat', 7000, async (s) => {
+      s.pet({ bonkLevel: 2 }); s.trick('offended'); s.pet({ anim: 'offended', mode: 'trick' }); await sleep(2000);
+      s.pet({ bonkLevel: 4 }); s.trick('dizzy'); s.pet({ anim: 'dizzy', mode: 'trick' }); await sleep(2500);
+      s.pet({ bonkLevel: 5 }); s.trick('faint'); s.pet({ anim: 'faint', mode: 'trick' }); await sleep(2500);
+    }, {}],
+    petting: ['cat', 4200, async (s) => {
+      let started = false;
+      s.onGesture = (g) => { if ((g.type === 'rub' || g.type === 'pet') && !started) { started = true; s.pet({ anim: 'happy', mode: 'trick' }); s.trick('hearts'); } };
+      const p = bodyPt(s); await sleep(300);
+      for (let i = 0; i < 70; i++) { s.mouse('mouseMove', p.x + Math.sin(i / 2.2) * 70, p.y - 20 + Math.sin(i / 3) * 6); await sleep(40); }
+      await sleep(900); s.onGesture = null; s.pet({ anim: 'idle', mode: 'idle' });
+    }, {}],
+    breathe: ['cat', 6000, async (s) => { s.trick('breathe'); s.pet({ anim: 'breathe', mode: 'trick' }); await sleep(6000); }, {}],
+    bubblewrap: ['cat', 6200, async (s) => {
+      s.trick('bubblewrap'); s.pet({ mode: 'trick', anim: 'happy' }); await sleep(1500); s.pet({ mode: 'idle', anim: 'idle' });
+      const rects = await s.js(`[...document.querySelectorAll('#bubblewrap .b')].map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})`);
+      const order = [0, 9, 18, 27, 36, 5, 14, 23, 32, 1, 10, 19, 28, 37, 6, 15];
+      for (const i of order) { const [x, y] = rects[i % rects.length]; await s.click(x, y, 40); await sleep(170); }
+      await sleep(400);
+    }, { x: 360, size: 170 }],
+  };
+  for (const [k, [sp, ms, fn, o]] of Object.entries(R)) if (!filter || k === filter) await clip('relief/' + k, sp, ms, fn, { fps: 12, size: o.size || 280, pre: o.x ? { x: o.x } : null, colors: 96 });
+};
+// ---- feeding (src/shared/food.ts: drop treat -> pet runs to it -> eat / refuse / coma) -----------
+const feed = (food, mode, anim, holdMs, { coma = false } = {}) => async (s) => {
+  s.fetchHandler = async (x) => {
+    await sleep(200); await s.travel(Math.min(Math.max(x, 90), 400), 800, 'run', 'run');
+    s.trick('consume', { consume: mode, seed: 0.5 });
+    s.pet({ anim, mode: 'trick' }); await sleep(holdMs);
+    if (coma) { s.pet({ anim: 'coma', mode: 'trick' }); await sleep(2200); }
+  };
+  s.trick('treat', { food, dropX: 330 }); s.pet({ mode: 'trick', anim: 'happy' });
+  await sleep(coma ? 7600 : 5200); s.fetchHandler = null;
+};
+groups.feeding = async (filter) => {
+  const F = {
+    'favourite-treat': ['cat', 5200, feed({ id: 'fish', emoji: '\u{1F41F}' }, 'eat', 'chomp', 1500)],
+    'disliked-treat': ['cat', 5200, feed({ id: 'kibble', emoji: '\u{1F9B4}' }, 'push', 'refusePush', 2200)],
+    'food-coma': ['dog', 7600, feed({ id: 'bone', emoji: '\u{1F9B4}' }, 'eat', 'chomp', 1400, { coma: true })],
+  };
+  for (const [k, [sp, ms, fn]] of Object.entries(F)) if (!filter || k === filter) await clip('feeding/' + k, sp, ms, fn, { fps: 12, size: 160, pre: { x: 110 }, colors: 96 });
+};
+// ---- chat (PERCH_FAKE_BRAIN reply text from src/main/brain/index.ts FAKE_SAY; theme = config.darkTheme, the same switch PERCH_THEME drives) ----
+const FAKE_REPLY = 'I heard you. Mostly. Say it again with snacks?';
+groups.chat = async () => {
+  const s = await new Shot({ w: 600, h: 400, species: 'cat', size: 190, floor: 8, dark: false, bg: '#f5f5f7' }).open();
+  s.pet({ y: 330 });
+  s.onChat = () => s.say({ thinking: true });
+  for (const dark of [false, true]) {
+    const t = dark ? 'dark' : 'light';
+    if (dark) { s.o.dark = true; s.setConfig({ darkTheme: true }); await s.css('#1e1e24'); s.send('overlay:chat-open'); s.send('overlay:clear-effects'); s.pet({ anim: 'idle', mode: 'idle' }); }
+    await sleep(700);
+    s.send('overlay:chat-open'); await sleep(800);
+    await s.still(path.join(OUT, 'chat', `compose-${t}.png`));
+    // forced state: the real field with the .listening class (the real thing needs the mic + a Whisper download)
+    await s.js(`document.getElementById('chat-form').classList.add('listening');document.getElementById('chat-form').classList.remove('empty');true`);
+    await sleep(400); await s.still(path.join(OUT, 'chat', `listening-${t}.png`));
+    await s.js(`document.getElementById('chat-form').classList.remove('listening');true`);
+    await s.js(`(()=>{const i=document.getElementById('chat-input');i.focus();i.value='finally fixed the bug!!';i.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('chat-form').requestSubmit();return true})()`);
+    await sleep(900); await s.still(path.join(OUT, 'chat', `typing-${t}.png`));
+    s.say({ text: FAKE_REPLY, emoji: ['\u2728'], action: 'wave', mood: 'silly' }); s.pet({ anim: 'happy', mode: 'trick' });
+    await sleep(1100); await s.still(path.join(OUT, 'chat', `reply-${t}.png`));
+  }
+  console.log('  sent:', s.sent);
+  await s.close();
+  for (const f of fs.readdirSync(path.join(OUT, 'chat'))) note(path.join(OUT, 'chat', f), fs.statSync(path.join(OUT, 'chat', f)).size);
+};
+// ---- agents + privacy: no test hooks exist (onAgentEvent returns early in demo mode), so the harness plays main and
+// sends the REAL lines (src/shared/species/extra-lines.ts agentQuiet / src/shared/watch/lines-data.ts micOn) ----
+groups.agents = async () => {
+  const s = await new Shot({ w: 520, h: 400, species: 'cat', size: 230, floor: 40, bg: '#f5f5f7' }).open();
+  s.pet({ y: 400 - 40 }); await sleep(500);
+  s.say({ text: "Claude went quiet. It's waiting for you. I was waiting first.", emoji: ['\u{1F440}'], action: 'sit', mood: 'proud' });
+  s.pet({ anim: 'think', mode: 'trick' });
+  await sleep(750); const f1 = path.join(OUT, 'agents', 'claude-waiting.png'); await s.still(f1); note(f1, fs.statSync(f1).size);
+  s.send('overlay:clear-effects'); s.pet({ anim: 'idle', mode: 'idle' }); await sleep(800);
+  await s.setPet('dog'); s.pet({ recording: true }); s.say({ text: '\u{1F3A4} Zoom is on your mic. I heard nothing. I hear everything.', action: 'listen', mood: 'calm' }); s.pet({ anim: 'listen', mode: 'trick' });
+  await sleep(900); const f2 = path.join(OUT, 'privacy', 'mic-on.png'); await s.still(f2); note(f2, fs.statSync(f2).size);
+  s.send('overlay:clear-effects'); s.pet({ anim: 'idle', mode: 'idle' }); await s.setPet('cat'); await sleep(900);
+  const f3 = path.join(OUT, 'privacy', 'recording-dot.png'); await s.still(f3);
+  require('node:child_process').execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f3, '-vf', 'crop=560:560:290:130', f3 + '.tmp.png']); fs.renameSync(f3 + '.tmp.png', f3); note(f3, fs.statSync(f3).size);
+  await s.close();
+};
+// ---- settings window: the real settings renderer, fed by a stand-in for src/main/ipc.ts snapshotFor() ----
+groups.settings = async () => {
+  const { BrowserWindow, ipcMain, nativeTheme, S } = require('./lib.cjs');
+  const snapshot = () => ({
+    settings: { ...data.settings, petId: 'cat' },
+    packs: ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'].map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true })),
+    tricks: data.tricks.filter((t) => !t.hidden).map((t) => ({ id: t.id, name: t.name, description: t.name })),
+    platform: 'darwin', version: '0.1.0', userPetsDir: '~/Library/Application Support/Perch/pets', launchAtLoginSupported: true,
+    // no AI CLIs are probed here: the screenshot shows the built-in lines only
+    brains: [{ id: 'local', name: 'Built-in lines', available: true, detail: 'bundled' }],
+  });
+  ipcMain.handle('settings:get', snapshot);
+  ipcMain.handle('settings:set', snapshot);
+  const W = 780, H = 720;
+  const win = new BrowserWindow({ width: W * S, height: H * S, useContentSize: true, show: false, webPreferences: { offscreen: true, preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+  let latest = null; win.webContents.on('paint', (_e, _d, img) => { latest = img; }); win.webContents.setFrameRate(10);
+  win.webContents.on('console-message', (e) => { const l = e.level ?? 0; if (l === 'error' || l >= 3) console.log('[settings page]', (e.message || '').slice(0, 200)); });
+  await win.loadFile(path.join(TMP, 'renderer', 'settings', 'index.html'));
+  win.webContents.setZoomFactor(S);
+  for (const t of ['light', 'dark']) {
+    nativeTheme.themeSource = t; // this app only, same as PERCH_THEME; never the OS
+    await sleep(1500);
+    const f = path.join(OUT, 'app', `settings-${t}.png`);
+    fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
+  }
+  // full-page variants: grow the window to the page's scroll height
+  const full = await win.webContents.executeJavaScript('document.documentElement.scrollHeight');
+  win.setContentSize(W * S, full * S); await sleep(800);
+  for (const t of ['dark', 'light']) {
+    nativeTheme.themeSource = t; await sleep(1500);
+    const f = path.join(OUT, 'app', `settings-${t}-full.png`); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
+  }
+  win.destroy();
+};
+// ---- hero banner: each pet recorded alone on a transparent window, then composited over a desk with ffmpeg ----
+groups.hero = async () => {
+  const { composeHtml } = require('./lib.cjs');
+  const { execFileSync } = require('node:child_process');
+  const PW = 240, FPS = 15, MS = 3600;
+  const cast = [['cat', 'knead'], ['duck', 'flap'], ['dog', 'tailchase'], ['slime', 'hop'], ['hamster', 'run'], ['dragon', 'puff'], ['penguin', 'flap']];
+  const s = process.env.HERO_REUSE ? null : await new Shot({ w: PW, h: PW, species: 'cat', size: PW, floor: 0, bg: 'none' }).open();
+  for (const [sp, anim] of s ? cast : []) {
+    await s.setPet(sp); s.pet({ anim: 'idle', mode: 'idle', x: PW / 2, y: PW }); s.mouse('mouseMove', PW / 2, PW * 0.4); await sleep(700);
+    s.pet({ anim, mode: 'trick' });
+    await s.record(path.join(TMP, 'frames', 'hero-' + sp), MS, FPS, () => sleep(MS));
+    console.log('  recorded', sp, anim);
+  }
+  if (s) await s.close();
+  // desk background (static, rendered with the same HTML renderer used for the sheets)
+  const W = 1000, H = 300, SC = 190;
+  const bg = path.join(TMP, 'hero-bg.png');
+  await composeHtml(`<style>html,body{margin:0}body{width:${W}px;height:${H}px;background:linear-gradient(#e8edf5 0,#eef1f7 62%,#d2b085 62%,#bd9467 100%);position:relative;overflow:hidden}
+  .edge{position:absolute;left:0;right:0;top:61.5%;height:6px;background:rgba(255,255,255,.55)}
+  .lamp{position:absolute;right:40px;top:30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(#fff7d6,rgba(255,247,214,0) 70%)}</style><div class="edge"></div><div class="lamp"></div>`, W, H, bg);
+  const n = Math.min(...cast.map(([sp]) => fs.readdirSync(path.join(TMP, 'frames', 'hero-' + sp)).length));
+  const gap = (W - 40) / cast.length; const inputs = ['-loop', '1', '-framerate', String(FPS), '-i', bg];
+  let fc = `[0:v]scale=${W}:${H}[bg];`; let last = 'bg';
+  cast.forEach(([sp], i) => {
+    inputs.push('-framerate', String(FPS), '-i', path.join(TMP, 'frames', 'hero-' + sp, '%04d.png'));
+    const x = Math.round(20 + gap * i + gap / 2 - SC / 2); const y = 215 - Math.round(SC * 0.73); // shadow line at 0.73 of the frame sits on the desk
+    fc += `[${i + 1}:v]format=rgba,scale=${SC}:-1[p${i}];[${last}][p${i}]overlay=${x}:${y}:shortest=1[o${i}];`; last = `o${i}`;
+  });
+  fc += `[${last}]scale=640:-1:flags=lanczos,trim=end_frame=${n},split[a][b];[a]palettegen=stats_mode=diff:max_colors=160[pal];[b][pal]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`;
+  const out = path.join(OUT, 'hero.gif');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', fc, '-loop', '0', out]);
+  note(out, fs.statSync(out).size);
 };
 module.exports = { groups, OUT, SPECIES, FLAT, note, sizes };
 
