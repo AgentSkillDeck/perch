@@ -92,9 +92,10 @@ Nine pets, each with its own moves, colours and quirks. Full gallery with every 
 - A folder with `pet.json` and a rigged **glTF/GLB** model (`"type": "gltf"`), or the 2D sprite-sheet format (`"type": "sprite"`). `Import pet…` validates the pack and names the key that is wrong. Served over a private `perch-pet://` scheme. See [docs/PET_FORMAT.md](docs/PET_FORMAT.md), [examples/gltf-pet](examples/gltf-pet) and [examples/my-first-pet](examples/my-first-pet).
 
 **Light on the CPU**
-- The pet renders into a small WebGL canvas: 30 fps while it moves or you touch it, 20 fps for a stationary animation (grooming, kneading), 15 fps for a blink or an ear flick, 6 fps at rest, 3 fps asleep, nothing when paused or hidden. No `preserveDrawingBuffer`; the hit test re-renders once before reading a pixel.
+- The pet renders into a small WebGL canvas: 30 fps while it moves or you touch it, 12 fps for a stationary animation (grooming, kneading) or a blink, 5 fps at rest, 2 fps asleep (6 for a sleepy ear flick), nothing when paused or hidden. Jumps and flips move the canvas instead of the model, so nothing is cut off. No `preserveDrawingBuffer`; the hit test re-renders once before reading a pixel.
+- The overlay window is hidden while the pet is paused, shy or on another screen. The full-screen effects canvas is only a layer while an effect runs, renders at up to 1.25x without MSAA, and gives its GPU context back 10 s after the last effect.
 - Measured with `sh scripts/measure-cpu.sh 60` (`ps -o %cpu`, every 5 s) on an M-series Mac at rest (loafing cat, nobody touching it): renderer 1–3 %, GPU process 2–4 %, main under 1 %. A stationary animation such as grooming costs 6–10 % for its few seconds; walking 10–15 %.
-- Main ticks the state machine at 30 Hz only while the pet is moving, 4 Hz otherwise, and pauses on lock screen and sleep.
+- Main ticks the state machine at 30 Hz only while the pet is moving, 4 Hz when it is awake and still, 1 Hz while it sleeps, is paused or is shy, and pauses on lock screen and sleep.
 
 ## Smart replies (AI brains)
 
