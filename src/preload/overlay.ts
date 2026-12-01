@@ -28,6 +28,12 @@ const api: OverlayApi = {
   setInteractive(interactive: boolean) {
     ipcRenderer.send('overlay:set-interactive', Boolean(interactive));
   },
+  onForceIgnore(cb) {
+    ipcRenderer.on('overlay:force-ignore', () => cb());
+  },
+  setCompose(open: boolean, focus: boolean) {
+    ipcRenderer.send('overlay:compose', Boolean(open), Boolean(focus));
+  },
   setShape(shape: ShapeMessage) {
     ipcRenderer.send('overlay:shape', shape);
   },

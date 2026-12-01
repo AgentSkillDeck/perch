@@ -198,6 +198,11 @@ export interface OverlayApi {
   onTrick(cb: (msg: TrickMessage) => void): void;
   onClearEffects(cb: () => void): void;
   setInteractive(interactive: boolean): void;
+  /** main forced the window back to click-through (watchdog, display change, compose closed away from the pet) */
+  onForceIgnore(cb: () => void): void;
+  /** the chat compose opened (focus = keyboard mode: the window may take key focus) or closed */
+  setCompose(open: boolean, focus: boolean): void;
+  /** clickable rects, window-local: Linux window shape, mac/win click-through watchdog */
   setShape(shape: ShapeMessage): void;
   gesture(g: GestureMessage): void;
   fetchTarget(x: number): void;
@@ -272,6 +277,8 @@ export const CH = {
   overlayClear: 'overlay:clear-effects',
   overlayInteractive: 'overlay:set-interactive',
   overlayShape: 'overlay:shape',
+  overlayForceIgnore: 'overlay:force-ignore',
+  overlayCompose: 'overlay:compose',
   overlayGesture: 'overlay:gesture',
   overlayFetchTarget: 'overlay:fetch-target',
   overlayEffectsActive: 'overlay:effects-active',

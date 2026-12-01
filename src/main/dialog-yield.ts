@@ -26,6 +26,11 @@ export const DIALOG_OVERLAY_LEVEL = 'floating' as const;
 
 let depth = 0;
 
+/** A native dialog is up: overlays must stay click-through (a late 'set-interactive' from a renderer is refused). */
+export function dialogActive(): boolean {
+  return depth > 0;
+}
+
 export async function yieldForDialog<T>(windows: () => YieldWindow[], fn: () => Promise<T> | T, hooks: YieldHooks = {}): Promise<T> {
   depth++;
   if (depth === 1) {

@@ -1,0 +1,55 @@
+/**
+ * Click-through bookkeeping for the overlay (pure, unit-tested).
+ *
+ * macOS / Windows: the overlay ignores the mouse (forwarding moves) and the renderer asks for clicks only while the
+ * pointer is over the pet, a bubble or the compose field. If that request is ever left standing (a missed leave, the
+ * cursor jumping to another display, a renderer stall), the overlay would swallow every click on its display. The
+ * watchdog in OverlayManager samples the real cursor and forces click-through again once the cursor has been outside
+ * every hit region the renderer reported for longer than WATCHDOG_GRACE_MS.
+ */
+import type { Rect } from '../shared/ipc.js';
+
+/** How long an interactive overlay may see the cursor outside all of its hit regions before it is forced back. */
+export const WATCHDOG_GRACE_MS = 1000;
+/** Sampling period of the watchdog while any overlay is interactive. */
+export const WATCHDOG_INTERVAL_MS = 200;
+/** Slack around each region (the renderer's own hit tests pad by up to 8 px). */
+export const REGION_PAD = 12;
+
+/** Renderer rects are window-local; the window sits at `frame` (display-local) on a display at `origin` (global). */
+export function regionsToGlobal(rects: readonly Rect[], frame: Rect | null, origin: { x: number; y: number }): Rect[] {
+  const fx = (frame?.x ?? 0) + origin.x;
+  const fy = (frame?.y ?? 0) + origin.y;
+  return rects.map((r) => ({ x: r.x + fx, y: r.y + fy, width: r.width, height: r.height }));
+}
+
+export function pointInRegions(p: { x: number; y: number }, regions: readonly Rect[], pad = REGION_PAD): boolean {
+  return regions.some((r) => p.x >= r.x - pad && p.x <= r.x + r.width + pad && p.y >= r.y - pad && p.y <= r.y + r.height + pad);
+}
+
+export interface WatchdogInput {
+  now: number;
+  /** is the overlay currently taking mouse input? */
+  interactive: boolean;
+  /** global cursor position (DIP) */
+  cursor: { x: number; y: number };
+  /** the renderer's hit regions, global */
+  regions: readonly Rect[];
+  /** a drag or squish holds the pointer: the cursor may legitimately be anywhere */
+  pointerHeld: boolean;
+  /** when the cursor was first seen outside every region (null = it is inside, or the overlay is not interactive) */
+  outsideSince: number | null;
+}
+
+export interface WatchdogResult {
+  outsideSince: number | null;
+  /** force the overlay back to click-through now */
+  force: boolean;
+}
+
+export function watchdogStep(i: WatchdogInput, graceMs = WATCHDOG_GRACE_MS): WatchdogResult {
+  if (!i.interactive || i.pointerHeld || pointInRegions(i.cursor, i.regions)) return { outsideSince: null, force: false };
+  const since = i.outsideSince ?? i.now;
+  if (i.now - since > graceMs) return { outsideSince: null, force: true };
+  return { outsideSince: since, force: false };
+}

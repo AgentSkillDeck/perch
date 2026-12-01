@@ -35,10 +35,16 @@ export interface Rect {
   height: number;
 }
 
+/**
+ * One display in DIP (Electron's global coordinate space). Displays left of or above the primary have negative
+ * origins; mixed scale factors do not change DIP geometry, so nothing here multiplies by `scaleFactor` (it is carried
+ * for diagnostics and tests).
+ */
 export interface DisplayInfo {
   id: number;
   bounds: Rect;
   workArea: Rect;
+  scaleFactor?: number;
 }
 
 export type TrickMotion = 'none' | 'hold' | 'zoomies' | 'fetch';
@@ -120,7 +126,8 @@ export type PetAction =
   | { type: 'longPress' }
   | { type: 'wake' }
   | { type: 'nap' }
-  | { type: 'teleport'; x: number; y: number }
+  /** `displayId`: the display the caller means (Bring here: the cursor's; shy / go: the current one; removal: the new one) */
+  | { type: 'teleport'; x: number; y: number; displayId?: number }
   | { type: 'startTrick'; id: string; motion: TrickMotion; holdMs: number; anim?: string }
   | { type: 'squish'; amount: number }
   | { type: 'squishEnd' }
@@ -179,8 +186,8 @@ export function floorY(d: DisplayInfo): number {
 }
 
 /**
- * Horizontal limits for the feet point on a display. If another display is
- * adjacent at floor height, that side has no wall (the pet can walk across).
+ * Horizontal limits for the feet point on a display. If another display is adjacent at floor height, that side has
+ * no wall: only a drag or a throw (fall) may carry the pet across. Everything the pet does on its own uses homeWalls.
  */
 export function wallsFor(displays: DisplayInfo[], d: DisplayInfo, halfWidth: number): { left: number | null; right: number | null } {
   const y = floorY(d) - 1;
@@ -194,12 +201,90 @@ export function wallsFor(displays: DisplayInfo[], d: DisplayInfo, halfWidth: num
   };
 }
 
+/**
+ * The pet's own limits on its display: the work area minus half its width on both sides, whatever is next door.
+ * Every autonomous move (walk, wander, patrol, chase, zoomies, fetch) targets a point inside these, so the pet never
+ * changes display on its own (only drag, throw, teleport or the display going away move it to another one).
+ */
+export function homeWalls(d: DisplayInfo, halfWidth: number): { left: number; right: number } {
+  const left = d.workArea.x + halfWidth;
+  const right = d.workArea.x + d.workArea.width - halfWidth;
+  if (left > right) {
+    const mid = d.workArea.x + d.workArea.width / 2;
+    return { left: mid, right: mid };
+  }
+  return { left, right };
+}
+
+/** Clamp an x to the pet's own display (homeWalls). */
+export function clampToHome(d: DisplayInfo, halfWidth: number, x: number): number {
+  const w = homeWalls(d, halfWidth);
+  return clamp(x, w.left, w.right);
+}
+
+/** The cursor only counts when it is on the pet's display (chase, curiosity, politeness); null otherwise. */
+export function cursorOnDisplay(displays: DisplayInfo[], displayId: number, cursor: { x: number; y: number } | null): { x: number; y: number } | null {
+  if (!cursor) return null;
+  const d = findDisplay(displays, displayId);
+  return d && rectContains(d.bounds, cursor.x, cursor.y) ? cursor : null;
+}
+
+/** Did a display appear or go away (not just change size or move)? */
+export function displaySetChanged(prev: DisplayInfo[], next: DisplayInfo[]): boolean {
+  if (prev.length !== next.length) return true;
+  const ids = new Set(prev.map((d) => d.id));
+  return next.some((d) => !ids.has(d.id));
+}
+
+const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+
+/**
+ * Where the pet goes after the display layout changed (display-added / -removed / -metrics-changed), as a teleport
+ * target with its display named; null = stay put.
+ * - its display is gone: the middle of the primary display (or the first remaining one), dropping in from near the top;
+ * - its display moved or resized (arrangement, resolution, scale): the same relative spot on that display, so its old
+ *   global coordinates never land it on a neighbour;
+ * - only the work area changed (the Dock / taskbar moved): nothing, the state machine re-floors it on its own display.
+ */
+export function reconcileDisplays(
+  prev: DisplayInfo[],
+  next: DisplayInfo[],
+  pet: { x: number; y: number; displayId: number },
+  primaryId?: number,
+): { x: number; y: number; displayId: number } | null {
+  if (next.length === 0) return null;
+  const now = findDisplay(next, pet.displayId);
+  if (!now) {
+    const to = (primaryId !== undefined ? findDisplay(next, primaryId) : undefined) ?? next[0];
+    return { x: to.workArea.x + to.workArea.width / 2, y: to.workArea.y + 100, displayId: to.id };
+  }
+  const before = findDisplay(prev, pet.displayId);
+  if (!before || sameRect(before.bounds, now.bounds)) return null;
+  const rx = before.bounds.width > 0 ? (pet.x - before.bounds.x) / before.bounds.width : 0.5;
+  const onFloor = pet.y >= floorY(before) - 1;
+  const ry = before.bounds.height > 0 ? (pet.y - before.bounds.y) / before.bounds.height : 1;
+  const x = now.bounds.x + Math.min(1, Math.max(0, rx)) * now.bounds.width;
+  const y = onFloor ? floorY(now) : Math.min(floorY(now), now.bounds.y + Math.min(1, Math.max(0, ry)) * now.bounds.height);
+  return { x: clamp(x, now.workArea.x, now.workArea.x + now.workArea.width), y, displayId: now.id };
+}
+
+/** The display a point belongs to: the preferred one if the point is on it (or on its bottom edge), else the one under it, else the nearest. */
+function displayForPoint(displays: DisplayInfo[], x: number, y: number, prefer?: number): DisplayInfo {
+  const p = prefer !== undefined ? findDisplay(displays, prefer) : undefined;
+  if (p && (rectContains(p.bounds, x, y) || rectContains(p.bounds, x, y - 1))) return p;
+  return displayAt(displays, x, y) ?? displayAt(displays, x, y - 1) ?? nearestDisplay(displays, x, y);
+}
+
 // ---------- construction ----------
 
 export function createPet(displays: DisplayInfo[], opts?: { x?: number; y?: number; displayId?: number }): PetState {
-  const d = (opts?.displayId !== undefined && findDisplay(displays, opts.displayId)) || displays[0];
-  const x = opts?.x ?? d.workArea.x + d.workArea.width * 0.5;
-  const y = opts?.y ?? floorY(d);
+  const saved = opts?.displayId !== undefined ? findDisplay(displays, opts.displayId) : undefined;
+  const d = saved || displays[0];
+  // a saved spot that is not on the chosen display (its display is gone) starts in the middle of the chosen one
+  const ox = opts?.x;
+  const inside = ox !== undefined && rectContains(d.bounds, ox, Math.min(opts?.y ?? floorY(d), floorY(d)) - 1);
+  const x = inside ? ox : d.workArea.x + d.workArea.width * 0.5;
+  const y = inside ? (opts?.y ?? floorY(d)) : floorY(d);
   return {
     mode: 'fall',
     x,
@@ -276,9 +361,7 @@ function travelAllowed(env: PetEnv): boolean {
 function makeZoomiesTrick(s: PetState, env: PetEnv, id: string): TrickState {
   const trick: TrickState = { id, motion: 'zoomies', holdMs: 0, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0 };
   const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
-  const walls = wallsFor(env.displays, d, env.width / 2);
-  const left = walls.left ?? d.workArea.x + env.width / 2;
-  const right = walls.right ?? d.workArea.x + d.workArea.width - env.width / 2;
+  const { left, right } = homeWalls(d, env.width / 2);
   // Run to the farther wall first so the zoom is long.
   trick.targetX = right - s.x > s.x - left ? right : left;
   return trick;
@@ -294,7 +377,7 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
   const durationMs = Math.max(0, pick.durationMs);
   const behaviour: ActiveBehaviour = { id: def.id, variant: pick.variant, anim: def.anim, startedAt: now, durationMs };
   const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
-  const walls = wallsFor(env.displays, d, env.width / 2);
+  const walls = homeWalls(d, env.width / 2);
   /** `idle` for durationMs. A travel body downgraded to stay shows `idle`, not its walk/run anim. */
   const stay = (anim = 'idle'): PetState => ({ ...setMode({ ...s, vx: 0, vy: 0, trick: null }, 'idle', durationMs), behaviour: { ...behaviour, anim } });
   const canTravel = travelAllowed(env);
@@ -308,8 +391,7 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
       if (!canTravel) return stay();
       const dir: 1 | -1 = rng() < 0.5 ? -1 : 1;
       const dist = logUniform(80, 360, rng);
-      const left = walls.left ?? d.bounds.x - env.width;
-      const right = walls.right ?? d.bounds.x + d.bounds.width + env.width;
+      const { left, right } = walls;
       let target = clamp(s.x + dir * dist, left, right);
       if (Math.abs(target - s.x) < 16) target = clamp(s.x - dir * dist, left, right);
       if (Math.abs(target - s.x) < 16) return stay();
@@ -318,8 +400,7 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
     }
     case 'patrol': {
       if (!canTravel) return stay();
-      const left = walls.left ?? d.workArea.x + env.width / 2;
-      const right = walls.right ?? d.workArea.x + d.workArea.width - env.width / 2;
+      const { left, right } = walls;
       const centre = d.workArea.x + d.workArea.width / 2;
       const far = s.x < centre ? right : left;
       const target = clamp(far, s.x - PATROL_MAX_PX, s.x + PATROL_MAX_PX);
@@ -329,7 +410,7 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
     }
     case 'approachCursor': {
       const c = env.cursor;
-      if (!canTravel || !c || !rectContains(d.bounds, c.x, c.y) || Math.abs(c.x - s.x) <= CHASE_STOP_DISTANCE) return stay();
+      if (!canTravel || !c || !rectContains(d.bounds, c.x, c.y) || Math.abs(clamp(c.x, walls.left, walls.right) - s.x) <= CHASE_STOP_DISTANCE) return stay();
       events.push({ type: 'chase-start' });
       const facing: 1 | -1 = c.x > s.x ? 1 : -1;
       return { ...setMode({ ...s, trick: null }, 'run', Math.min(CHASE_MAX_MS, durationMs || CHASE_MAX_MS)), chasing: true, facing, behaviour };
@@ -412,7 +493,8 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
       if (s.mode !== 'drag' && s.mode !== 'fall') s = setMode({ ...s, trick: null }, 'sleep');
       break;
     case 'teleport': {
-      const d = displayAt(env.displays, action.x, action.y) ?? nearestDisplay(env.displays, action.x, action.y);
+      const named = action.displayId !== undefined ? findDisplay(env.displays, action.displayId) : undefined;
+      const d = named ?? displayForPoint(env.displays, action.x, action.y, s.displayId);
       if (d.id !== s.displayId) events.push({ type: 'display-changed', from: s.displayId, to: d.id });
       s = setMode({ ...s, x: action.x, y: Math.min(action.y, floorY(d)), vx: 0, vy: 0, displayId: d.id, trick: null }, 'fall');
       break;
@@ -436,9 +518,7 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
       };
       if (action.motion === 'zoomies') {
         const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
-        const walls = wallsFor(env.displays, d, env.width / 2);
-        const left = walls.left ?? d.workArea.x + env.width / 2;
-        const right = walls.right ?? d.workArea.x + d.workArea.width - env.width / 2;
+        const { left, right } = homeWalls(d, env.width / 2);
         // Run to the farther wall first so the zoom is long.
         trick.targetX = right - s.x > s.x - left ? right : left;
         trick.phase = 0;
@@ -448,7 +528,9 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
     }
     case 'fetchTarget': {
       if (s.mode === 'trick' && s.trick && s.trick.motion === 'fetch' && s.trick.phase === 0) {
-        s.trick = { ...s.trick, phase: 1, targetX: action.x, elapsedMs: 0 };
+        // the ball is fetched on the pet's own display
+        const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
+        s.trick = { ...s.trick, phase: 1, targetX: clampToHome(d, env.width / 2, action.x), elapsedMs: 0 };
       }
       break;
     }
@@ -506,7 +588,7 @@ function pickIdleDuration(rng: Rng): number {
 /** Choose what to do next from idle. */
 function decide(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetState {
   const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
-  const walls = wallsFor(env.displays, d, env.width / 2);
+  const walls = homeWalls(d, env.width / 2);
 
   if (!travelAllowed(env)) {
     // No locomotion at all: only sit or idle.
@@ -518,7 +600,7 @@ function decide(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetStat
   if (env.chaseCursor && env.cursor && rng() < 0.18) {
     const c = env.cursor;
     const onDisplay = rectContains(d.bounds, c.x, c.y);
-    if (onDisplay && Math.abs(c.x - s.x) > 160) {
+    if (onDisplay && Math.abs(clamp(c.x, walls.left, walls.right) - s.x) > 160) {
       events.push({ type: 'chase-start' });
       return { ...setMode(s, 'run', CHASE_MAX_MS), chasing: true, facing: c.x > s.x ? 1 : -1 };
     }
@@ -529,8 +611,7 @@ function decide(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetStat
     const dir: 1 | -1 = rng() < 0.5 ? -1 : 1;
     const dist = 80 + rng() * 360;
     let target = s.x + dir * dist;
-    const left = walls.left ?? d.bounds.x - env.width; // allow crossing into neighbour
-    const right = walls.right ?? d.bounds.x + d.bounds.width + env.width;
+    const { left, right } = walls; // never into a neighbour on its own
     target = clamp(target, left, right);
     if (Math.abs(target - s.x) < 16) {
       target = clamp(s.x - dir * dist, left, right);
@@ -545,8 +626,9 @@ function decide(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetStat
 }
 
 /**
- * Keep the pet on a display: hand off to a neighbour when it crosses an edge,
- * otherwise clamp to the walls. Returns the (possibly new) display.
+ * Keep the pet on a display. Its display went away: the nearest remaining one. A drag or a throw (fall) that crosses
+ * an edge hands off to the neighbour; in every other mode the pet is held on its own display (clamped to homeWalls),
+ * so it never changes display on its own. Returns the (possibly new) display.
  */
 function resolveDisplay(s: PetState, env: PetEnv, events: PetEvent[]): DisplayInfo {
   let d = findDisplay(env.displays, s.displayId);
@@ -556,6 +638,10 @@ function resolveDisplay(s: PetState, env: PetEnv, events: PetEvent[]): DisplayIn
     s.displayId = d.id;
   }
   const probeY = Math.min(s.y, floorY(d)) - 1;
+  if (!rectContains(d.bounds, s.x, probeY) && s.mode !== 'fall' && s.mode !== 'drag') {
+    s.x = clampToHome(d, env.width / 2, s.x);
+    return d;
+  }
   if (!rectContains(d.bounds, s.x, probeY)) {
     const other = displayAt(env.displays, s.x, probeY);
     if (other && other.id !== d.id) {
@@ -578,8 +664,9 @@ function resolveDisplay(s: PetState, env: PetEnv, events: PetEvent[]): DisplayIn
   return d;
 }
 
-function clampToWalls(s: PetState, env: PetEnv, d: DisplayInfo, bounceFactor: number): boolean {
-  const walls = wallsFor(env.displays, d, env.width / 2);
+/** `home`: the pet's own walls (autonomous moves); otherwise neighbours are open (a throw may fly across). */
+function clampToWalls(s: PetState, env: PetEnv, d: DisplayInfo, bounceFactor: number, home = false): boolean {
+  const walls = home ? homeWalls(d, env.width / 2) : wallsFor(env.displays, d, env.width / 2);
   let hit = false;
   if (walls.left !== null && s.x < walls.left) {
     s.x = walls.left;
@@ -711,7 +798,7 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
       const arrived = moveTowards(s, target, env.walkSpeed, dt);
       d = resolveDisplay(s, env, events);
       if ((s.mode as PetMode) === 'fall') break; // stepped off a ledge onto a lower display
-      const hitWall = clampToWalls(s, env, d, 0);
+      const hitWall = clampToWalls(s, env, d, 0, true);
       s.y = floorY(d);
       if (arrived || hitWall || s.modeMs > 20000) {
         const next = tryChoose(s, env, rng, events);
@@ -735,16 +822,18 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
         Object.assign(s, setMode(s, 'idle', 800));
         break;
       }
-      const dx = c.x - s.x;
+      // the target is the cursor's x clamped to the pet's own display: never run off it after the cursor
+      const target = clampToHome(d, env.width / 2, c.x);
+      const dx = target - s.x;
       if (Math.abs(dx) <= CHASE_STOP_DISTANCE) {
         events.push({ type: 'chase-end' });
         Object.assign(s, setMode(s, 'sit', 2000 + rng() * 2000));
         break;
       }
-      moveTowards(s, c.x, env.runSpeed, dt);
+      moveTowards(s, target, env.runSpeed, dt);
       d = resolveDisplay(s, env, events);
       if ((s.mode as PetMode) === 'fall') break;
-      clampToWalls(s, env, d, 0);
+      clampToWalls(s, env, d, 0, true);
       s.y = floorY(d);
       break;
     }
@@ -771,9 +860,7 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
       }
       if (t.motion === 'zoomies') {
         const speed = env.runSpeed * 1.5;
-        const walls = wallsFor(env.displays, d, env.width / 2);
-        const left = walls.left ?? d.workArea.x + env.width / 2;
-        const right = walls.right ?? d.workArea.x + d.workArea.width - env.width / 2;
+        const { left, right } = homeWalls(d, env.width / 2);
         const target = t.targetX ?? t.homeX;
         if (moveTowards(s, target, speed, dt)) {
           t.phase += 1;
@@ -797,12 +884,8 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
           }
           break;
         }
-        const walls = wallsFor(env.displays, d, env.width / 2);
-        const target = clamp(
-          t.phase === 1 ? (t.targetX ?? t.homeX) : t.homeX,
-          walls.left ?? -Infinity,
-          walls.right ?? Infinity,
-        );
+        const walls = homeWalls(d, env.width / 2);
+        const target = clamp(t.phase === 1 ? (t.targetX ?? t.homeX) : t.homeX, walls.left, walls.right);
         if (moveTowards(s, target, env.runSpeed, dt)) {
           t.phase += 1;
           t.elapsedMs = 0;

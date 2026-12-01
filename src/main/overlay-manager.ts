@@ -1,4 +1,5 @@
-import { yieldForDialog } from './dialog-yield.js';
+import { dialogActive, yieldForDialog } from './dialog-yield.js';
+import { regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
@@ -19,6 +20,12 @@ interface Overlay {
   /** current window rect, display-local; null while hidden */
   frame: Rect | null;
   shown: boolean;
+  /** mac/win: what the renderer can be clicked on (pet, bubble, compose, effect objects), window-local; the watchdog's map */
+  regions: Rect[];
+  /** watchdog: when the cursor was first seen outside every region while interactive */
+  outsideSince: number | null;
+  /** the compose field is open in keyboard mode: the window may take key focus */
+  composeFocus: boolean;
 }
 
 export interface OverlayManagerDeps {
@@ -38,7 +45,7 @@ export const CRASH_LIMIT = 3;
 export const CRASH_WINDOW_MS = 60_000;
 
 export function toDisplayInfo(d: Display): DisplayInfo {
-  return { id: d.id, bounds: { ...d.bounds }, workArea: { ...d.workArea } };
+  return { id: d.id, bounds: { ...d.bounds }, workArea: { ...d.workArea }, scaleFactor: d.scaleFactor };
 }
 
 /**
@@ -57,6 +64,7 @@ export class OverlayManager {
   private overlays = new Map<number, Overlay>();
   private linuxPoll: NodeJS.Timeout | null = null;
   private rebuildTimer: NodeJS.Timeout | null = null;
+  private watchdog: NodeJS.Timeout | null = null;
   private destroyed = false;
 
   constructor(private readonly deps: OverlayManagerDeps) {
@@ -115,6 +123,8 @@ export class OverlayManager {
       } else {
         o.display = d;
         o.frame = null; // display geometry changed: re-place from scratch
+        // the window moves / resizes under the cursor: click-through again until the renderer's hit test says otherwise
+        this.forceIgnore(o);
         const frame = this.place(o);
         if (o.ready) o.win.webContents.send('overlay:init', { ...this.initFor(d), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
       }
@@ -189,6 +199,9 @@ export class OverlayManager {
       extents: null,
       frame: null,
       shown: false,
+      regions: [],
+      outsideSince: null,
+      composeFocus: false,
     };
     this.overlays.set(d.id, overlay);
 
@@ -199,6 +212,9 @@ export class OverlayManager {
     }
 
     win.webContents.on('did-finish-load', () => {
+      // a fresh (or reloaded) renderer starts with interactive = false and no compose: match it
+      this.forceIgnore(overlay);
+      this.releaseCompose(overlay);
       overlay.ready = true;
       overlay.frame = null;
       overlay.shown = false;
@@ -338,6 +354,8 @@ export class OverlayManager {
       before: () => {
         for (const o of live()) {
           o.interactive = false;
+          o.outsideSince = null;
+          this.releaseCompose(o);
           if (o.ready) o.win.webContents.send('overlay:dialog', true);
         }
       },
@@ -347,6 +365,7 @@ export class OverlayManager {
       after: () => {
         for (const o of live()) {
           o.interactive = false;
+          o.outsideSince = null;
           if (process.platform === 'linux') this.applyLinuxShape(o);
           if (o.ready) o.win.webContents.send('overlay:dialog', false);
         }
@@ -358,18 +377,129 @@ export class OverlayManager {
   setInteractive(displayId: number, interactive: boolean): void {
     const o = this.overlays.get(displayId);
     if (!o || o.win.isDestroyed() || process.platform === 'linux') return;
+    // a request queued before a native dialog opened must not take clicks over the dialog
+    if (interactive && dialogActive()) {
+      this.forceIgnore(o, true);
+      return;
+    }
     if (o.interactive === interactive) return;
     o.interactive = interactive;
-    if (interactive) o.win.setIgnoreMouseEvents(false);
-    else o.win.setIgnoreMouseEvents(true, { forward: true });
+    o.outsideSince = null;
+    if (interactive) {
+      o.win.setIgnoreMouseEvents(false);
+      this.updateWatchdog();
+    } else o.win.setIgnoreMouseEvents(true, { forward: true });
   }
 
-  /** linux: renderer reports the rects that should be drawable + clickable. */
+  /**
+   * mac/win: back to click-through-with-forwarding and tell the renderer, so its own `interactive` flag cannot stay
+   * true (it would then never ask again). The renderer re-runs its hit test on the next mousemove.
+   */
+  private forceIgnore(o: Overlay, notify = false): void {
+    o.outsideSince = null;
+    if (process.platform === 'linux' || o.win.isDestroyed()) return;
+    const was = o.interactive;
+    o.interactive = false;
+    // while a native dialog is up the yield's no-forward state stands (dialog-yield.ts restores forwarding after)
+    if (dialogActive()) o.win.setIgnoreMouseEvents(true);
+    else o.win.setIgnoreMouseEvents(true, { forward: true });
+    if ((was || notify) && o.ready) o.win.webContents.send('overlay:force-ignore');
+  }
+
+  /** Is this overlay taking mouse input right now? (tests / the CDP check) */
+  isInteractive(displayId: number): boolean {
+    return this.overlays.get(displayId)?.interactive ?? false;
+  }
+
+  /**
+   * Watchdog (mac/win): while any overlay takes mouse input, sample the real cursor; once it has been outside every
+   * region the renderer reported for more than a second, force click-through. A missed leave can then never leave
+   * an invisible window eating the clicks on a whole display.
+   */
+  private updateWatchdog(): void {
+    const need = process.platform !== 'linux' && [...this.overlays.values()].some((o) => o.interactive);
+    if (need && !this.watchdog) {
+      this.watchdog = setInterval(() => this.watchdogTick(), WATCHDOG_INTERVAL_MS);
+    } else if (!need && this.watchdog) {
+      clearInterval(this.watchdog);
+      this.watchdog = null;
+    }
+  }
+
+  private watchdogTick(): void {
+    if (this.destroyed) return;
+    let cursor: { x: number; y: number };
+    try {
+      cursor = screen.getCursorScreenPoint();
+    } catch {
+      return;
+    }
+    const pet = this.lastPet ?? this.deps.getSnapshot();
+    const pointerHeld = pet.mode === 'drag' || pet.anim === 'squish';
+    const now = Date.now();
+    for (const o of this.overlays.values()) {
+      if (o.win.isDestroyed()) continue;
+      const r = watchdogStep({
+        now,
+        interactive: o.interactive,
+        cursor,
+        regions: regionsToGlobal(o.regions, o.frame, o.display.bounds),
+        pointerHeld,
+        outsideSince: o.outsideSince,
+      });
+      o.outsideSince = r.outsideSince;
+      if (r.force) this.forceIgnore(o);
+    }
+    this.updateWatchdog();
+  }
+
+  /**
+   * The renderer opened / closed the chat compose. Keyboard mode makes the window focusable and key so typing
+   * reaches the field; it is not focusable otherwise, so it never takes focus from the user's apps. A click anywhere
+   * outside the pet, bubble and compose goes through to the app beneath (the window is click-through there), which
+   * takes key focus away: the renderer's blur closes the compose.
+   */
+  setCompose(displayId: number, open: boolean, focus: boolean): void {
+    const o = this.overlays.get(displayId);
+    if (!o || o.win.isDestroyed()) return;
+    if (open && focus && !dialogActive()) {
+      if (!o.composeFocus) {
+        o.composeFocus = true;
+        o.win.setFocusable(true);
+      }
+      o.win.focus();
+      return;
+    }
+    this.releaseCompose(o);
+    if (!open) {
+      // never left interactive by a closed compose: keep clicks only if the cursor is over the pet itself
+      const rect = this.deps.getPetGlobalRect();
+      let over = false;
+      try {
+        const c = screen.getCursorScreenPoint();
+        over = !!rect && c.x >= rect.x && c.x <= rect.x + rect.width && c.y >= rect.y && c.y <= rect.y + rect.height;
+      } catch {
+        /* no cursor: treat as away */
+      }
+      if (!over) this.forceIgnore(o);
+    }
+  }
+
+  private releaseCompose(o: Overlay): void {
+    if (!o.composeFocus || o.win.isDestroyed()) return;
+    o.composeFocus = false;
+    o.win.setFocusable(false);
+    // not focusable is not enough: a key panel stays key (and swallows typing) until something else takes it
+    if (o.win.isFocused()) o.win.blur();
+  }
+
+  /** The renderer reports its clickable rects (window-local): Linux uses them as the window shape, mac/win as the watchdog's map. */
   setShape(displayId: number, shape: ShapeMessage): void {
     const o = this.overlays.get(displayId);
-    if (!o || o.win.isDestroyed() || process.platform !== 'linux') return;
+    if (!o || o.win.isDestroyed()) return;
     o.shape = shape;
-    this.applyLinuxShape(o);
+    o.regions = shape.full ? [] : shape.rects.map((r) => ({ ...r }));
+    if (process.platform === 'linux') this.applyLinuxShape(o);
   }
 
   setEffectsActive(displayId: number, active: boolean): void {
@@ -433,6 +563,7 @@ export class OverlayManager {
   destroy(): void {
     this.destroyed = true;
     if (this.linuxPoll) clearInterval(this.linuxPoll);
+    if (this.watchdog) clearInterval(this.watchdog);
     for (const o of this.overlays.values()) if (!o.win.isDestroyed()) o.win.destroy();
     this.overlays.clear();
   }
