@@ -4,6 +4,20 @@
  * the user's own processes only; EACCES / ENOENT are expected and skipped.
  */
 import { readdir, readlink, readFile, stat } from 'node:fs/promises';
+
+/** The few fs calls the /proc walk needs (posix paths); injectable so the walk is testable on any platform. */
+export interface ProcFs {
+  readdir(path: string): Promise<string[]>;
+  readlink(path: string): Promise<string>;
+  readFile(path: string): Promise<string>;
+  stat(path: string): Promise<{ uid: number }>;
+}
+export const realProcFs: ProcFs = {
+  readdir: (p) => readdir(p),
+  readlink: (p) => readlink(p),
+  readFile: (p) => readFile(p, 'utf8'),
+  stat: (p) => stat(p),
+};
 import { friendlyName } from '../../../shared/watch/app-names.js';
 import { cameraUsersFromProc, micUsersFromPactl, PACTL_ARGS, PACTL_ENV, PACTL_SOURCES_ARGS, parseShortSources, type ProcFdEntry } from '../../../shared/watch/parsers/linux.js';
 import type { Exec } from '../../../shared/watch/types.js';
@@ -19,6 +33,8 @@ export interface LinuxProviderOptions {
   /** where /dev/video* lives (tests) */
   devRoot?: string;
   now?: () => number;
+  /** fs calls for the /proc walk (tests use an in-memory one) */
+  fs?: ProcFs;
 }
 
 /** A full /proc walk at most this often; in between only the known camera holders are re-checked (review M22). */
@@ -32,6 +48,7 @@ export class LinuxPrivacyProvider implements PrivacyProvider {
   private readonly scan: () => Promise<ProcFdEntry[]>;
   private pactlMissing = false;
   private readonly now: () => number;
+  private readonly fs: ProcFs;
   private lastFullScanAt = -Infinity;
   private holders: number[] = [];
 
@@ -41,15 +58,16 @@ export class LinuxPrivacyProvider implements PrivacyProvider {
     const dev = opts.devRoot ?? '/dev';
     const uid = opts.uid ?? (typeof process.getuid === 'function' ? process.getuid() : -1);
     this.now = opts.now ?? Date.now;
+    this.fs = opts.fs ?? realProcFs;
     this.scan = opts.scanProc ?? (() => this.scheduledScan(root, dev, uid));
   }
 
   /** No /dev/video* → nothing to scan. Otherwise a full walk every 30 s, and only the last holders in between. */
   private async scheduledScan(root: string, dev: string, uid: number): Promise<ProcFdEntry[]> {
-    if (!(await hasVideoDevice(dev))) return [];
+    if (!(await hasVideoDevice(dev, this.fs))) return [];
     const now = this.now();
     const full = now - this.lastFullScanAt >= FULL_SCAN_INTERVAL_MS;
-    const entries = await scanProcForVideo(root, uid, full ? undefined : this.holders);
+    const entries = await scanProcForVideo(root, uid, full ? undefined : this.holders, this.fs);
     if (full) this.lastFullScanAt = now;
     this.holders = entries.map((e) => e.pid);
     return entries;
@@ -83,9 +101,9 @@ export class LinuxPrivacyProvider implements PrivacyProvider {
   }
 }
 
-export async function hasVideoDevice(dev: string): Promise<boolean> {
+export async function hasVideoDevice(dev: string, fs: ProcFs = realProcFs): Promise<boolean> {
   try {
-    return (await readdir(dev)).some((n) => /^video\d+$/.test(n));
+    return (await fs.readdir(dev)).some((n) => /^video\d+$/.test(n));
   } catch {
     return false;
   }
@@ -95,35 +113,35 @@ export async function hasVideoDevice(dev: string): Promise<boolean> {
  * Walk /proc for processes owned by `uid` whose fds point at /dev/video*. Permission errors are skipped. With
  * `onlyPids` just those processes are checked (the cheap re-check between full walks).
  */
-export async function scanProcForVideo(root: string, uid: number, onlyPids?: readonly number[]): Promise<ProcFdEntry[]> {
+export async function scanProcForVideo(root: string, uid: number, onlyPids?: readonly number[], fs: ProcFs = realProcFs): Promise<ProcFdEntry[]> {
   const out: ProcFdEntry[] = [];
   let pids: string[];
   if (onlyPids) pids = onlyPids.map(String);
   else {
     try {
-      pids = (await readdir(root)).filter((n) => /^\d+$/.test(n));
+      pids = (await fs.readdir(root)).filter((n) => /^\d+$/.test(n));
     } catch {
       return out;
     }
   }
   for (let i = 0; i < pids.length; i += SCAN_CONCURRENCY) {
-    const batch = await Promise.all(pids.slice(i, i + SCAN_CONCURRENCY).map((pid) => scanOne(root, uid, pid)));
+    const batch = await Promise.all(pids.slice(i, i + SCAN_CONCURRENCY).map((pid) => scanOne(root, uid, pid, fs)));
     for (const e of batch) if (e) out.push(e);
   }
   return out;
 }
 
-async function scanOne(root: string, uid: number, pid: string): Promise<ProcFdEntry | null> {
+async function scanOne(root: string, uid: number, pid: string, fs: ProcFs): Promise<ProcFdEntry | null> {
   {
     const dir = `${root}/${pid}`;
     try {
-      const st = await stat(dir);
+      const st = await fs.stat(dir);
       if (uid >= 0 && st.uid !== uid) return null;
-      const fds = await readdir(`${dir}/fd`);
+      const fds = await fs.readdir(`${dir}/fd`);
       const links: string[] = [];
       for (const fd of fds) {
         try {
-          const target = await readlink(`${dir}/fd/${fd}`);
+          const target = await fs.readlink(`${dir}/fd/${fd}`);
           if (target.startsWith('/dev/video')) links.push(target);
         } catch {
           /* fd closed meanwhile or not readable */
@@ -132,7 +150,7 @@ async function scanOne(root: string, uid: number, pid: string): Promise<ProcFdEn
       if (links.length === 0) return null;
       let comm = '';
       try {
-        comm = (await readFile(`${dir}/comm`, 'utf8')).trim();
+        comm = (await fs.readFile(`${dir}/comm`)).trim();
       } catch {
         /* keep empty */
       }

@@ -8,9 +8,10 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
+/** repo-relative paths with '/' separators on every platform */
 function walk(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(join(ROOT, dir))) {
-    const p = join(dir, n);
+    const p = `${dir}/${n}`;
     if (statSync(join(ROOT, p)).isDirectory()) walk(p, out);
     else if (p.endsWith('.ts')) out.push(p);
   }

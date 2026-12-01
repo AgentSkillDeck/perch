@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { delimiter, dirname, join } from 'node:path';
 import { findExecutable, rescan, augmentedPath, type DetectOptions } from '../src/main/brain/detect.js';
 
 type Call = { cmd: string; args: string[] };
@@ -81,11 +82,14 @@ describe('findExecutable', () => {
 });
 
 describe('augmentedPath', () => {
-  it('prepends the executable dir once', () => {
-    const p = augmentedPath('/opt/homebrew/bin/claude', '/usr/bin:/bin');
-    expect(p.split(':')[0]).toBe('/opt/homebrew/bin');
-    expect(p.split(':').filter((x) => x === '/opt/homebrew/bin')).toHaveLength(1);
-    expect(augmentedPath('/opt/homebrew/bin/claude', '/opt/homebrew/bin:/usr/bin').split(':').filter((x) => x === '/opt/homebrew/bin')).toHaveLength(1);
+  it('prepends the executable dir once (PATH delimiter is the platform one)', () => {
+    const d = delimiter;
+    const exe = join('/opt/homebrew/bin', 'claude');
+    const dir = dirname(exe);
+    const p = augmentedPath(exe, ['/usr/bin', '/bin'].join(d));
+    expect(p.split(d)[0]).toBe(dir);
+    expect(p.split(d).filter((x) => x === dir)).toHaveLength(1);
+    expect(augmentedPath(exe, [dir, '/usr/bin'].join(d)).split(d).filter((x) => x === dir)).toHaveLength(1);
   });
 });
 

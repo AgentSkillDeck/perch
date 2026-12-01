@@ -59,7 +59,8 @@ describe('species data pipeline', () => {
 
   it('generated.ts is not stale', () => {
     const fresh = generateSpeciesSource(ROOT);
-    const onDisk = readFileSync(join(ROOT, 'src', 'shared', 'species', 'generated.ts'), 'utf8');
+    // a CRLF checkout (no .gitattributes honoured) must not read as stale
+    const onDisk = readFileSync(join(ROOT, 'src', 'shared', 'species', 'generated.ts'), 'utf8').replace(/\r\n/g, '\n');
     expect(onDisk === fresh, 'run `npm run gen:species`').toBe(true);
   });
 

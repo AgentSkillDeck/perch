@@ -25,7 +25,8 @@ export function stripAnnotation(entry: string): string {
   return entry.replace(/\s*\([^()]*\)\s*$/, '').trim();
 }
 
-export function parseBible(md: string): BibleParts {
+export function parseBible(mdIn: string): BibleParts {
+  const md = mdIn.replace(/\r\n?/g, '\n'); // a CRLF checkout must parse the same
   const bible = section(md, 'Bible');
   const examples = section(md, 'Few-shot');
   const banned = section(md, 'Banned')

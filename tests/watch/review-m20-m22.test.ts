@@ -1,10 +1,7 @@
 /** Review M20 / M21 / M22: watch providers on Windows and Linux. */
-import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { micUsersFromPactl, parseShortSources } from '../../src/shared/watch/parsers/linux.js';
-import { FULL_SCAN_INTERVAL_MS, LinuxPrivacyProvider, scanProcForVideo } from '../../src/main/watch/providers/linux.js';
+import { FULL_SCAN_INTERVAL_MS, LinuxPrivacyProvider, scanProcForVideo, type ProcFs } from '../../src/main/watch/providers/linux.js';
 import { WindowsPrivacyProvider } from '../../src/main/watch/providers/win.js';
 import type { Exec, ExecResult } from '../../src/shared/watch/types.js';
 
@@ -62,46 +59,62 @@ describe('M21: pactl is read in C locale with source indexes resolved', () => {
 });
 
 describe('M22: the /proc camera scan is bounded', () => {
-  function fakeProc(): { proc: string; dev: string } {
-    const root = mkdtempSync(join(tmpdir(), 'perch-proc-'));
-    const proc = join(root, 'proc');
-    const dev = join(root, 'dev');
-    mkdirSync(dev);
-    for (const [pid, comm, video] of [
-      [100, 'zoom', true],
-      [200, 'bash', false],
-      [300, 'obs', true],
-    ] as const) {
-      mkdirSync(join(proc, String(pid), 'fd'), { recursive: true });
-      writeFileSync(join(proc, String(pid), 'comm'), comm + '\n');
-      symlinkSync('/dev/null', join(proc, String(pid), 'fd', '0'));
-      if (video) symlinkSync('/dev/video0', join(proc, String(pid), 'fd', '7'));
-    }
-    return { proc, dev };
+  /** An in-memory posix /proc + /dev: the real walk only ever runs on Linux, the test runs everywhere. */
+  function fakeFs(): { fs: ProcFs; addHolder(pid: number, comm: string): void; addVideo(): void } {
+    const procs = new Map<number, { comm: string; video: boolean }>([
+      [100, { comm: 'zoom', video: true }],
+      [200, { comm: 'bash', video: false }],
+      [300, { comm: 'obs', video: true }],
+    ]);
+    let hasVideo = false;
+    const noent = () => Promise.reject(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }));
+    const fs: ProcFs = {
+      async readdir(p) {
+        if (p === '/proc') return [...procs.keys()].map(String).concat(['self', 'cpuinfo']);
+        if (p === '/dev') return hasVideo ? ['null', 'video0'] : ['null'];
+        const m = /^\/proc\/(\d+)\/fd$/.exec(p);
+        if (m && procs.has(Number(m[1]))) return procs.get(Number(m[1]))!.video ? ['0', '7'] : ['0'];
+        return noent();
+      },
+      async readlink(p) {
+        const m = /^\/proc\/(\d+)\/fd\/(\d+)$/.exec(p);
+        if (!m || !procs.has(Number(m[1]))) return noent();
+        return m[2] === '7' ? '/dev/video0' : '/dev/null';
+      },
+      async readFile(p) {
+        const m = /^\/proc\/(\d+)\/comm$/.exec(p);
+        if (!m || !procs.has(Number(m[1]))) return noent();
+        return procs.get(Number(m[1]))!.comm + '\n';
+      },
+      async stat(p) {
+        const m = /^\/proc\/(\d+)$/.exec(p);
+        if (!m || !procs.has(Number(m[1]))) return noent();
+        return { uid: 1000 };
+      },
+    };
+    return { fs, addHolder: (pid, comm) => procs.set(pid, { comm, video: true }), addVideo: () => (hasVideo = true) };
   }
   it('finds holders in a full walk and in a pid-restricted re-check', async () => {
-    const { proc } = fakeProc();
-    const all = await scanProcForVideo(proc, -1);
+    const { fs } = fakeFs();
+    const all = await scanProcForVideo('/proc', 1000, undefined, fs);
     expect(all.map((e) => [e.pid, e.comm])).toEqual([
       [100, 'zoom'],
       [300, 'obs'],
     ]);
-    const some = await scanProcForVideo(proc, -1, [300, 999]);
+    expect((await scanProcForVideo('/proc', 2000, undefined, fs)).length).toBe(0); // other users' processes are skipped
+    const some = await scanProcForVideo('/proc', 1000, [300, 999], fs);
     expect(some.map((e) => e.pid)).toEqual([300]);
   });
   it('no /dev/video* → no walk at all; otherwise one full walk per 30 s, holders-only in between', async () => {
-    const { proc, dev } = fakeProc();
+    const { fs, addHolder, addVideo } = fakeFs();
     let t = 0;
     const exec: Exec = async () => ok('');
-    const noCam = new LinuxPrivacyProvider({ exec, procRoot: proc, devRoot: dev, uid: -1, now: () => t });
-    expect((await noCam.probe(t)).state?.cameraUsers).toEqual([]);
-    writeFileSync(join(dev, 'video0'), '');
-    const p = new LinuxPrivacyProvider({ exec, procRoot: proc, devRoot: dev, uid: -1, now: () => t });
+    const p = new LinuxPrivacyProvider({ exec, procRoot: '/proc', devRoot: '/dev', uid: 1000, now: () => t, fs });
+    expect((await p.probe(t)).state?.cameraUsers).toEqual([]);
+    addVideo();
     expect((await p.probe(t)).state?.cameraUsers.map((u) => u.name)).toEqual(['Zoom', 'OBS']);
     // a new holder appears: not seen until the next full walk
-    mkdirSync(join(proc, '400', 'fd'), { recursive: true });
-    writeFileSync(join(proc, '400', 'comm'), 'cheese\n');
-    symlinkSync('/dev/video0', join(proc, '400', 'fd', '3'));
+    addHolder(400, 'cheese');
     t += 4000;
     expect((await p.probe(t)).state?.cameraUsers.map((u) => u.id)).toEqual(['zoom', 'obs']);
     t += FULL_SCAN_INTERVAL_MS;

@@ -1,0 +1,14 @@
+# Source and data are LF everywhere (the species pipeline compares generated.ts byte for byte; the bible parser
+# reads fenced markdown). Binaries are never converted.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.ogg binary
+*.mp3 binary
+*.m4a binary
+*.wav binary
+*.wasm binary
+*.glb binary
+*.plist text eol=lf

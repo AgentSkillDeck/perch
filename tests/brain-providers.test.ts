@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
+import { join } from 'node:path';
 import { Brain, ClaudeProvider, CodexProvider, GeminiProvider, OllamaProvider, LocalProvider, LineCache, BATCH_PER_DAY, BATCH_MIN_GAP_MS } from '../src/main/brain/index.js';
 import type { BrainProvider, BatchEnv } from '../src/main/brain/index.js';
 import { claudeArgs } from '../src/main/brain/providers/claude.js';
@@ -69,9 +70,9 @@ describe('codexArgs', () => {
       '-c',
       'model_reasoning_effort="low"',
       '--output-schema',
-      '/tmp/x/schema.json',
+      join('/tmp/x', 'schema.json'),
       '-o',
-      '/tmp/x/last-message.json',
+      join('/tmp/x', 'last-message.json'),
       '-m',
       'gpt-6-luna',
       'SYS\n\nUSER\n\nDo not run any commands. Reply with the JSON object only.',
@@ -93,7 +94,7 @@ describe('pickCodexModel', () => {
   it('returns gpt-6-luna / low with the 8-slug fixture', async () => {
     const readFile = vi.fn(async () => fixture);
     expect(await pickCodexModel({ codexHome: '/home/.codex', readFile })).toEqual({ model: 'gpt-6-luna', effort: 'low' });
-    expect(readFile).toHaveBeenCalledWith('/home/.codex/models_cache.json');
+    expect(readFile).toHaveBeenCalledWith(join('/home/.codex', 'models_cache.json'));
   });
 
   it('returns { model: undefined, effort: low } when the file is missing', async () => {
