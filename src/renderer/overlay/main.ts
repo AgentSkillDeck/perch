@@ -305,6 +305,8 @@ function applyPet(snap: PetSnapshot): void {
   }
 
   if (!petVisible && !threadEl.hidden) hideThread(true);
+  // the pet left this display (or hid): its compose goes with it, so nothing here keeps focus or clicks
+  if (!petVisible && chatOpen) closeChat();
   positionThread();
   positionChat();
   scheduleShape();
@@ -928,14 +930,15 @@ function showHelp(msg: SayMessage): void {
   const x = Math.min(box.right - half, Math.max(box.left + half, headAnchor().x));
   helpEl.style.left = `${x}px`;
   helpEl.style.top = `${Math.min(box.bottom - BUBBLE_MARGIN, Math.max(box.top + BUBBLE_MARGIN + helpEl.offsetHeight, headAnchor().y - HEAD_GAP))}px`;
-  setInteractive(true);
+  // clicks only over the panel (it is in hitTest), never the whole display
+  updateHover(lastPointer.x, lastPointer.y);
   scheduleShape();
 }
 
 function hideHelp(): void {
   if (helpEl.hidden) return;
   helpEl.hidden = true;
-  setInteractive(false);
+  updateHover(lastPointer.x, lastPointer.y);
   scheduleShape();
 }
 
@@ -1154,13 +1157,22 @@ function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
 function setInteractive(v: boolean): void {
   if (interactive === v) return;
   interactive = v;
-  if (init?.platform !== 'linux') perch.setInteractive(v);
+  if (init?.platform === 'linux') return;
+  perch.setInteractive(v);
+  if (v) {
+    lastShapeJson = ''; // main's watchdog needs the current regions now
+    scheduleShape();
+  }
 }
 
+/**
+ * Clicks are taken only while the pointer is over the pet, a bubble, the compose field, the help panel or an effect
+ * object, compose open or not: everywhere else the window stays click-through so the app beneath gets the click.
+ */
 function updateHover(x: number, y: number): ReturnType<typeof hitTest> {
   if (gestures.isDown) return null;
   const hit = hitTest(x, y);
-  setInteractive(hit !== null || chatOpen);
+  setInteractive(hit !== null);
   petWrap.classList.toggle('grab', hit === 'pet');
   return hit;
 }
@@ -1219,15 +1231,16 @@ function endRub(x: number, y: number): void {
 
 /**
  * Report what the window must hold besides the pet (throttled): how far the bubble, chat field, help panel and bubble
- * wrap reach past the pet box, so main grows the pet-sized window to fit them (src/main/overlay-frame.ts); on Linux
- * also the drawable/clickable rects (window-local).
+ * wrap reach past the pet box, so main grows the pet-sized window to fit them (src/main/overlay-frame.ts); and the
+ * clickable rects (window-local): on Linux the window shape, on mac/win the click-through watchdog's map (sent only
+ * while the window takes clicks, which is the only time the watchdog looks at them).
  */
 function scheduleShape(): void {
   if (shapeTimer !== null) return;
   shapeTimer = window.setTimeout(() => {
     shapeTimer = null;
     syncExtents();
-    if (init?.platform !== 'linux') return;
+    if (init?.platform !== 'linux' && !interactive) return;
     const rects: Rect[] = [];
     if (petVisible) {
       const pad = 8;
@@ -1386,7 +1399,7 @@ window.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     hideThread();
     if (!chatOpen) openChat();
-    else chatInput.focus();
+    else focusChat();
     return;
   }
   // a conversation-mode follow-up window closes on a click anywhere else
@@ -1479,21 +1492,47 @@ function openChat(focus = true): void {
   syncChatButtons();
   hideChatNote();
   positionChat();
-  setInteractive(true);
-  if (focus) chatInput.focus();
+  chatOpenedAt = performance.now();
+  if (focus) focusChat();
+  else perch.setCompose(true, false);
+  updateHover(lastPointer.x, lastPointer.y);
   scheduleShape();
   scheduleRender();
 }
 
+/** Keyboard into the field: main makes the window focusable and key for as long as the compose is open. */
+function focusChat(): void {
+  perch.setCompose(true, true);
+  chatInput.focus();
+}
+
 function closeChat(): void {
   if (listening) cancelListening();
+  const was = chatOpen;
   chatOpen = false;
   chatForVoice = false;
   chatEl.hidden = true;
   hideChatNote();
   updateHover(lastPointer.x, lastPointer.y);
   scheduleShape();
+  // main drops key focus and forces click-through unless the cursor is on the pet
+  if (was) perch.setCompose(false, false);
 }
+
+/**
+ * A click outside the pet, bubble and compose lands in another app (the window is click-through there) and takes key
+ * focus away: that closes the compose. A blur right after opening is the menu or shortcut that opened it handing focus
+ * back: ask for it again instead.
+ */
+let chatOpenedAt = 0;
+window.addEventListener('blur', () => {
+  if (!chatOpen || listening || starting || chatForVoice) return;
+  if (performance.now() - chatOpenedAt < 600) {
+    focusChat();
+    return;
+  }
+  closeChat();
+});
 
 /** Tray "Talk to…" / double-tap-hold: keyboard, or straight into listening per the chatOpensWith setting. */
 function toggleChat(): void {
@@ -1755,6 +1794,7 @@ function settleField(): void {
     hideChatNote();
     updateHover(lastPointer.x, lastPointer.y);
     scheduleShape();
+    perch.setCompose(false, false);
   }
 }
 
@@ -1775,7 +1815,7 @@ function finishListening(text: string): void {
   } else {
     setFieldListening(false);
     showChatNote("Didn't catch that.", 'Try again', () => void startListening());
-    if (chatForVoice) chatInput.focus();
+    if (chatForVoice) focusChat();
   }
   scheduleRender();
 }
@@ -1851,6 +1891,11 @@ perch.onListen((msg) => {
 perch.onSfx((id) => playSound(id));
 // a native dialog is up (src/main/dialog-yield.ts): main made the window click-through; close the compose and the mic
 // note so nothing takes focus back, and when it closes re-run the hit test so clicks come back only over the pet
+// main forced click-through (watchdog, display change, compose closed away from the pet): the next mousemove re-tests
+perch.onForceIgnore(() => {
+  interactive = false;
+  petWrap.classList.remove('grab');
+});
 perch.onDialog((open) => {
   if (open) {
     if (chatOpen) closeChat();

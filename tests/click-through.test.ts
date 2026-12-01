@@ -1,0 +1,236 @@
+/**
+ * Beta.1 bug: "sometimes the cursor is not working while the message input is open". The compose made the overlay
+ * take mouse input for its whole display, so every click on that screen landed on an invisible window.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+
+describe('click-through watchdog (pure)', () => {
+  const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
+
+  it('maps window-local rects to global through the frame and a negative display origin', () => {
+    expect(regionsToGlobal(regions, { x: 10, y: 20, width: 500, height: 500 }, { x: -1920, y: -124 })).toEqual([{ x: -1810, y: -4, width: 50, height: 40 }]);
+    expect(pointInRegions({ x: -1800, y: 40 }, regionsToGlobal(regions, null, { x: -1920, y: -124 }))).toBe(false);
+    expect(pointInRegions({ x: -1800, y: 0 }, regionsToGlobal(regions, null, { x: -1920, y: -124 }))).toBe(true);
+  });
+
+  it('forces click-through only after the cursor has been outside every region for more than the grace period', () => {
+    const base = { interactive: true, cursor: { x: 900, y: 900 }, regions, pointerHeld: false };
+    let r = watchdogStep({ ...base, now: 1000, outsideSince: null });
+    expect(r).toEqual({ outsideSince: 1000, force: false });
+    r = watchdogStep({ ...base, now: 1000 + WATCHDOG_GRACE_MS, outsideSince: r.outsideSince });
+    expect(r.force).toBe(false);
+    r = watchdogStep({ ...base, now: 1001 + WATCHDOG_GRACE_MS, outsideSince: r.outsideSince });
+    expect(r).toEqual({ outsideSince: null, force: true });
+  });
+
+  it('re-entering a region (with padding) resets the clock; a held pointer (drag, squish) or a non-interactive window never trips it', () => {
+    const base = { interactive: true, regions, pointerHeld: false, outsideSince: 0 };
+    expect(watchdogStep({ ...base, now: 5000, cursor: { x: 155, y: 145 } })).toEqual({ outsideSince: null, force: false });
+    expect(watchdogStep({ ...base, now: 5000, cursor: { x: 900, y: 900 }, pointerHeld: true }).force).toBe(false);
+    expect(watchdogStep({ ...base, now: 5000, cursor: { x: 900, y: 900 }, interactive: false }).force).toBe(false);
+    expect(watchdogStep({ ...base, now: 5000, cursor: { x: 900, y: 900 }, regions: [] }).force).toBe(true);
+  });
+});
+
+describe('renderer: the compose never makes the whole display interactive', () => {
+  const src = readFileSync(join(process.cwd(), 'src/renderer/overlay/main.ts'), 'utf8');
+  const fn = (name: string) => {
+    const i = src.indexOf(`function ${name}(`);
+    return src.slice(i, src.indexOf('\n}\n', i));
+  };
+
+  it('the hover test asks for clicks only over a hit region (no `|| chatOpen`)', () => {
+    expect(fn('updateHover')).toMatch(/setInteractive\(hit !== null\);/);
+    expect(src).not.toMatch(/setInteractive\(hit !== null \|\| chatOpen\)/);
+  });
+
+  it('opening the compose or the help panel re-runs the hit test instead of forcing interactive', () => {
+    expect(fn('openChat')).not.toMatch(/setInteractive\(true\)/);
+    expect(fn('openChat')).toMatch(/updateHover\(lastPointer\.x, lastPointer\.y\)/);
+    expect(fn('showHelp')).not.toMatch(/setInteractive\(true\)/);
+    expect(src).not.toMatch(/setInteractive\(true\)/);
+  });
+
+  it('closing tells main (focus back, click-through) and a blur (a click in another app) closes the compose', () => {
+    expect(fn('closeChat')).toMatch(/perch\.setCompose\(false, false\)/);
+    expect(src).toMatch(/window\.addEventListener\('blur', \(\) => \{\n  if \(!chatOpen[^]*?closeChat\(\);/);
+    expect(src).toMatch(/perch\.onForceIgnore\(\(\) => \{\n  interactive = false;/);
+  });
+
+  it('hit regions reach main on mac/win while interactive (the watchdog map)', () => {
+    expect(fn('scheduleShape')).toMatch(/if \(init\?\.platform !== 'linux' && !interactive\) return;/);
+  });
+});
+
+// ---- OverlayManager with a fake electron ------------------------------------------------------------------------
+
+const h = vi.hoisted(() => {
+  const state = { cursor: { x: 5000, y: 5000 }, displays: [] as unknown[] };
+  class FakeWin {
+    static all: FakeWin[] = [];
+    ignore = true;
+    forward = true;
+    focusable = false;
+    focused = false;
+    level = 'screen-saver';
+    destroyed = false;
+    bounds = { x: 0, y: 0, width: 0, height: 0 };
+    sent: unknown[][] = [];
+    handlers: Record<string, (...a: unknown[]) => void> = {};
+    webContents = {
+      id: Math.random(),
+      send: (...a: unknown[]) => this.sent.push(a),
+      on: (ev: string, cb: (...a: unknown[]) => void) => {
+        this.handlers[ev] = cb;
+      },
+      reload() {},
+      openDevTools() {},
+    };
+    constructor(o: { x: number; y: number; width: number; height: number }) {
+      this.bounds = { x: o.x, y: o.y, width: o.width, height: o.height };
+      FakeWin.all.push(this);
+    }
+    isDestroyed = () => this.destroyed;
+    setMenu() {}
+    setAlwaysOnTop(_f: boolean, l?: string) {
+      this.level = l ?? 'floating';
+    }
+    setVisibleOnAllWorkspaces() {}
+    setHiddenInMissionControl() {}
+    setIgnoreMouseEvents(i: boolean, o?: { forward?: boolean }) {
+      this.ignore = i;
+      this.forward = !!o?.forward;
+    }
+    setShape() {}
+    setFocusable(f: boolean) {
+      this.focusable = f;
+    }
+    focus() {
+      if (this.focusable) this.focused = true;
+    }
+    blur() {
+      this.focused = false;
+    }
+    isFocused = () => this.focused;
+    setBounds(b: { x: number; y: number; width: number; height: number }) {
+      this.bounds = b;
+    }
+    getBounds = () => this.bounds;
+    showInactive() {}
+    hide() {}
+    on() {}
+    loadFile() {
+      return Promise.resolve();
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  }
+  return { state, FakeWin };
+});
+
+vi.mock('electron', () => ({
+  app: { isPackaged: false, focus: () => undefined },
+  BrowserWindow: h.FakeWin,
+  nativeTheme: { on: () => undefined, shouldUseDarkColors: false, themeSource: 'system' },
+  screen: {
+    on: () => undefined,
+    getAllDisplays: () => h.state.displays,
+    getCursorScreenPoint: () => h.state.cursor,
+  },
+}));
+
+describe.skipIf(process.platform === 'linux')('OverlayManager click-through (mac/win)', () => {
+  const MAIN = { id: 1, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 853 }, scaleFactor: 2 };
+  const pet = { x: 700, y: 886, width: 64, height: 64, visible: true, paused: false, mode: 'idle', anim: 'idle' };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    h.FakeWin.all = [];
+    h.state.displays = [MAIN];
+    h.state.cursor = { x: 5000, y: 5000 };
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function setup() {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => pet as never,
+      getPetGlobalRect: () => ({ x: pet.x - 32, y: pet.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+    });
+    om.sync();
+    const win = h.FakeWin.all[0];
+    win.handlers['did-finish-load']();
+    return { om, win };
+  }
+
+  it('the watchdog forces click-through (and tells the renderer) once the cursor is away for > 1 s', async () => {
+    const { om, win } = await setup();
+    om.setShape(1, { full: false, rects: [{ x: 600, y: 780, width: 240, height: 40 }] }); // the compose, window-local
+    om.setInteractive(1, true);
+    expect(win.ignore).toBe(false);
+    h.state.cursor = { x: 710, y: 800 }; // over the compose
+    vi.advanceTimersByTime(3000);
+    expect(om.isInteractive(1)).toBe(true);
+    h.state.cursor = { x: 100, y: 100 }; // away, and the renderer missed the leave
+    vi.advanceTimersByTime(800);
+    expect(om.isInteractive(1)).toBe(true);
+    vi.advanceTimersByTime(600);
+    expect(om.isInteractive(1)).toBe(false);
+    expect([win.ignore, win.forward]).toEqual([true, true]);
+    expect(win.sent.some((m) => m[0] === 'overlay:force-ignore')).toBe(true);
+    om.destroy();
+  });
+
+  it('keyboard compose makes the window focusable and key; closing it gives focus back and is click-through away from the pet', async () => {
+    const { om, win } = await setup();
+    om.setCompose(1, true, true);
+    expect([win.focusable, win.focused]).toEqual([true, true]);
+    om.setInteractive(1, true);
+    om.setCompose(1, false, false); // Escape / send-and-close / blur
+    expect([win.focusable, win.focused]).toEqual([false, false]);
+    expect(om.isInteractive(1)).toBe(false);
+    expect(win.ignore).toBe(true);
+    om.destroy();
+  });
+
+  it('a voice-only compose never takes focus', async () => {
+    const { om, win } = await setup();
+    om.setCompose(1, true, false);
+    expect([win.focusable, win.focused]).toEqual([false, false]);
+    om.destroy();
+  });
+
+  it('a display change resets interactivity', async () => {
+    const { om, win } = await setup();
+    om.setInteractive(1, true);
+    h.state.displays = [{ ...MAIN, workArea: { ...MAIN.workArea, height: 923 } }];
+    om.sync();
+    expect(om.isInteractive(1)).toBe(false);
+    expect(win.ignore).toBe(true);
+    om.destroy();
+  });
+
+  it('while a native dialog is up a late set-interactive is refused, the compose loses focus, and afterwards it stays click-through', async () => {
+    const { om, win } = await setup();
+    om.setCompose(1, true, true);
+    om.setInteractive(1, true);
+    let during: unknown = null;
+    await om.yieldForDialog(async () => {
+      om.setInteractive(1, true); // queued before the dialog opened
+      during = { interactive: om.isInteractive(1), ignore: win.ignore, focused: win.focused, focusable: win.focusable };
+    });
+    expect(during).toEqual({ interactive: false, ignore: true, focused: false, focusable: false });
+    expect(om.isInteractive(1)).toBe(false);
+    expect([win.ignore, win.forward]).toEqual([true, true]);
+    om.destroy();
+  });
+});

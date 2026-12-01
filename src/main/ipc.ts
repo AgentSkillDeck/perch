@@ -126,6 +126,11 @@ export function registerIpc(deps: IpcDeps): void {
     if (id !== null) overlays.setInteractive(id, interactive === true);
   });
 
+  ipcMain.on('overlay:compose', (e, open: unknown, focus: unknown) => {
+    const id = displayOf(e);
+    if (id !== null) overlays.setCompose(id, open === true, focus === true);
+  });
+
   ipcMain.on('overlay:shape', (e, shape: unknown) => {
     const id = displayOf(e);
     if (id === null || !isRecord(shape)) return;
