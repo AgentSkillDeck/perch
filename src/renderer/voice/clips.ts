@@ -17,6 +17,10 @@ export class ClipPlayer {
   private loading: Promise<Manifest | null> | null = null;
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private loops = new Map<string, { src: AudioBufferSourceNode; gain: GainNode }>();
+  /** bumped by stop(): a loop whose decode finishes after its stop never starts (review M11) */
+  private gen = new Map<string, number>();
+  /** called when a listed clip cannot be fetched or decoded (review L20) */
+  onMissing: ((key: string) => void) | null = null;
 
   constructor(private readonly ctx: () => AudioContext) {}
 
@@ -61,9 +65,13 @@ export class ClipPlayer {
       if (!file) return null;
       try {
         const res = await fetch(this.url(file));
-        if (!res.ok) return null;
-        return await this.ctx().decodeAudioData(await res.arrayBuffer());
-      } catch {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await this.ctx().decodeAudioData(await res.arrayBuffer());
+        console.info(`[perch sound] loaded ${file} (${buf.duration.toFixed(2)} s)`);
+        return buf;
+      } catch (err) {
+        console.warn(`[perch sound] ${file} failed: ${(err as Error).message}`);
+        this.buffers.delete(key); // a failure is not cached: the next play retries
         return null;
       }
     })();
@@ -79,8 +87,14 @@ export class ClipPlayer {
     const meta = this.meta(key);
     if (!meta) return false;
     const loop = opts.loop ?? meta.loop;
+    const gen = (this.gen.get(key) ?? 0) + 1;
+    this.gen.set(key, gen);
     void this.buffer(key).then((buf) => {
-      if (!buf) return;
+      if (!buf) {
+        this.onMissing?.(key);
+        return;
+      }
+      if (loop && this.gen.get(key) !== gen) return; // stopped while decoding
       const ctx = this.ctx();
       if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
       if (loop) this.stop(key);
@@ -102,6 +116,7 @@ export class ClipPlayer {
 
   /** Fade a loop out over 150 ms. */
   stop(key: string): void {
+    this.gen.set(key, (this.gen.get(key) ?? 0) + 1);
     const l = this.loops.get(key);
     if (!l) return;
     this.loops.delete(key);

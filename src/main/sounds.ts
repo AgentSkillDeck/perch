@@ -14,11 +14,6 @@ export function soundsDir(): string {
   return app.isPackaged ? path.join(process.resourcesPath, 'sounds') : path.join(app.getAppPath(), 'resources', 'sounds');
 }
 
-/** Call once before app.whenReady(). */
-export function registerSoundScheme(): void {
-  protocol.registerSchemesAsPrivileged([{ scheme: SOUND_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
-}
-
 /** Call after app.whenReady(). */
 export function registerSoundProtocol(): void {
   const root = soundsDir();
@@ -33,7 +28,7 @@ export function registerSoundProtocol(): void {
       const ext = path.extname(file).toLowerCase();
       if (!(ext in MIME)) return new Response('forbidden', { status: 403 });
       const data = await fs.readFile(file);
-      return new Response(data, { status: 200, headers: { 'content-type': MIME[ext], 'cache-control': 'max-age=3600' } });
+      return new Response(data, { status: 200, headers: { 'content-type': MIME[ext], 'cache-control': 'max-age=3600', 'access-control-allow-origin': '*' } });
     } catch {
       return new Response('not found', { status: 404 });
     }

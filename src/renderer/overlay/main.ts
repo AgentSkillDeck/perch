@@ -147,25 +147,36 @@ function soundsOn(): boolean {
  * anything else is a synthesised Sfx id. A clip that is not in the manifest falls back to the synth voice of
  * the same name when there is one.
  */
+/** The synthesised voice of the same name as a clip id (`bunny/thump1` → `thump`; `dog/bark2` has none). */
+function synthFor(key: string): Parameters<Sfx['play']>[0] | null {
+  const synth = key.split('/')[1]?.replace(/\d+$/, '');
+  return synth && (sfx.ids as string[]).includes(synth) ? (synth as Parameters<Sfx['play']>[0]) : null;
+}
 function playSound(id: string): void {
+  // stops are honoured even with sounds off, so a loop never outlives the setting (review M11)
+  if (id.startsWith('stop:')) {
+    clips.stop(id.slice(5));
+    return;
+  }
   if (!soundsOn()) return;
   if (id.startsWith('loop:')) {
     clips.play(id.slice(5), { loop: true, gain: 0.45 });
     return;
   }
-  if (id.startsWith('stop:')) {
-    clips.stop(id.slice(5));
-    return;
-  }
   if (id.startsWith('clip:')) {
     const key = id.slice(5);
     if (clips.play(key)) return;
-    const synth = key.split('/')[1]?.replace(/\d+$/, '');
-    if (synth && (sfx.ids as string[]).includes(synth)) sfx.play(synth as Parameters<Sfx['play']>[0]);
+    const synth = synthFor(key);
+    if (synth) sfx.play(synth);
     return;
   }
   sfx.play(id as Parameters<Sfx['play']>[0]);
 }
+// a listed clip that fails to fetch or decode falls back to the synth voice (review L20)
+clips.onMissing = (key) => {
+  const synth = synthFor(key);
+  if (synth && soundsOn()) sfx.play(synth);
+};
 
 // ---------- pet placement ----------
 
@@ -250,6 +261,8 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   const color = cfg.settings.petColors[m.id];
   const packChanged = prevPack !== m.id;
   const qualityChanged = prevQuality !== undefined && prevQuality !== cfg.settings.quality;
+  if (!cfg.settings.sounds) clips.stopAll(); // sounds off ends any loop at once (review M11)
+  if (packChanged) pet3d?.setDisco(false);
 
   // bubble theme follows the OS (main resolves nativeTheme; the CSS media query is the fallback)
   if (cfg.darkTheme === undefined) delete document.documentElement.dataset.theme;
@@ -1445,8 +1458,12 @@ const FOLLOW_UP_MS = 6000;
 let followUp = false;
 let followUpTimer: number | null = null;
 
+/** a capture is being set up (model load / permission prompt): cancel must still reach the mic (review H5) */
+let starting = false;
+
 async function startListening(limits: { maxMs?: number; silenceMs?: number } = {}): Promise<void> {
-  if (listening || !config?.settings.micEnabled) return;
+  if (listening || starting || !config?.settings.micEnabled) return;
+  starting = true;
   if (!chatOpen) {
     chatForVoice = true;
     openChat(false);
@@ -1456,15 +1473,22 @@ async function startListening(limits: { maxMs?: number; silenceMs?: number } = {
     if (!stt) {
       stt = new Stt({
         model: config.settings.whisperModel,
+        wasmBaseUrl: new URL('../ort/', location.href).href, // bundled runtime, never a CDN (review H4)
         onProgress: (p) => perch.sttProgress(p),
         onLevel: pushLevel,
         onAutoStop: (text) => finishListening(text),
       });
       chatListenLabel.textContent = 'Loading speech model…';
       setFieldListening(true);
-      await stt.preload();
+      try {
+        await stt.preload();
+      } catch (err) {
+        stt = null; // a failed download must not be reused as "loaded" (review M10)
+        throw err;
+      }
       chatListenLabel.textContent = 'Listening…';
     }
+    if (!starting) return; // cancelled during the model load
     listening = true;
     setFieldListening(true);
     if (followUp) {
@@ -1477,6 +1501,7 @@ async function startListening(limits: { maxMs?: number; silenceMs?: number } = {
     scheduleRender();
   } catch (err) {
     listening = false;
+    starting = false;
     endFollowUp();
     setFieldListening(false);
     const name = (err as Error).name;
@@ -1488,7 +1513,9 @@ async function startListening(limits: { maxMs?: number; silenceMs?: number } = {
       showChatNote(`Mic: ${(err as Error).message}`, 'Retry', () => void startListening());
     }
     perch.log(`stt start failed: ${(err as Error).message}`);
+    return;
   }
+  starting = false;
 }
 
 function maybeFollowUp(): void {
@@ -1505,10 +1532,22 @@ function endFollowUp(): void {
 }
 
 async function stopListening(): Promise<void> {
+  if (starting && stt) {
+    // stop during setup: abort the pending start so the mic never opens (review H5)
+    starting = false;
+    stt.stop().catch(() => undefined);
+    settleField();
+    scheduleRender();
+    return;
+  }
   if (!listening || !stt) return;
   chatListenLabel.textContent = 'Transcribing…';
-  const text = await stt.stop();
-  finishListening(text);
+  try {
+    finishListening(await stt.stop());
+  } catch (err) {
+    perch.log(`stt stop failed: ${(err as Error).message}`); // review M10: never leave "Transcribing…" stuck
+    finishListening('');
+  }
 }
 
 /** Capture ended: the field returns to keyboard mode, or closes if it was opened only to listen. */
@@ -1548,10 +1587,11 @@ function finishListening(text: string): void {
 
 /** Abandon the current capture (Esc, ✕, slide-cancel, click elsewhere, main's cancel): nothing is sent. */
 function cancelListening(): void {
-  if (!listening || !stt) return;
+  if (!stt || (!listening && !starting)) return;
   listening = false;
+  starting = false;
   endFollowUp();
-  void stt.stop();
+  stt.stop().catch(() => undefined);
   settleField();
   scheduleRender();
 }
@@ -1578,6 +1618,9 @@ perch.onTrick((msg) => {
 perch.onTint((hex) => pet3d?.setTint(hex));
 perch.onClearEffects(() => {
   effects.clear();
+  clips.stopAll();
+  pet3d?.setDisco(false); // party lights must not survive a clear (review L16)
+  thinking = false; // nor hold the fast render loop (review L19)
   hideThread();
   hideWrap();
   cancelSpeech();

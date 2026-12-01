@@ -287,6 +287,8 @@ export class Stt {
   private lastVoiceAt = 0;
   private heardVoice = false;
   private _listening = false;
+  /** set by stop(); a start() still awaiting the mic or the model gives the stream back untouched (review H5) */
+  private aborted = false;
   private stopping: Promise<string> | null = null;
   private disposed = false;
   private limits: { silenceMs?: number; maxMs?: number } = {};
@@ -315,6 +317,7 @@ export class Stt {
     if (this._listening) return;
     if (this.stopping) await this.stopping.catch(() => undefined);
     this.limits = limits;
+    this.aborted = false;
 
     // Kick off the model load in parallel with the mic prompt; stop() awaits it.
     void this.preload().catch(() => undefined);
@@ -322,11 +325,23 @@ export class Stt {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    if (this.disposed) {
+    if (this.disposed || this.aborted) {
+      // stop() ran while the permission prompt or model load was pending: never keep the mic (review H5)
       for (const t of stream.getTracks()) t.stop();
-      throw new Error('Stt disposed');
+      if (this.disposed) throw new Error('Stt disposed');
+      return;
     }
     this.stream = stream;
+    try {
+      this.openGraph(stream);
+    } catch (err) {
+      this.teardownCapture();
+      throw err;
+    }
+  }
+
+  /** Builds the capture graph on an open stream; any throw leaves nothing behind (the caller tears down). */
+  private openGraph(stream: MediaStream): void {
 
     let ctx: AudioContext;
     try {
@@ -336,7 +351,7 @@ export class Stt {
     }
     this.ctx = ctx;
     this.captureRate = ctx.sampleRate;
-    if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined);
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
 
     this.chunks = [];
     this.totalSamples = 0;
@@ -367,31 +382,31 @@ export class Stt {
       }
     };
 
-    let usedWorklet = false;
-    if (ctx.audioWorklet && typeof Blob !== 'undefined' && typeof URL?.createObjectURL === 'function') {
-      try {
-        const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' }));
-        try {
-          await ctx.audioWorklet.addModule(url);
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-        const node = new AudioWorkletNode(ctx, 'perch-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
-        node.port.onmessage = (ev: MessageEvent<Float32Array>) => onFrame(ev.data);
-        this.source.connect(node);
-        node.connect(this.sink);
-        this.worklet = node;
-        usedWorklet = true;
-      } catch (err) {
-        console.warn('[stt] AudioWorklet unavailable, falling back to ScriptProcessor', err);
-      }
-    }
-    if (!usedWorklet) {
-      const sp = ctx.createScriptProcessor(2048, 1, 1);
-      sp.onaudioprocess = (ev) => onFrame(ev.inputBuffer.getChannelData(0).slice(0));
-      this.source.connect(sp);
-      sp.connect(this.sink);
-      this.processor = sp;
+    // The worklet module is added asynchronously below; capture starts on the ScriptProcessor path only when the
+    // worklet is unavailable. Either way _listening is set synchronously here so a stop() always tears down.
+    const source = this.source;
+    const sink = this.sink;
+    const useWorklet = !!ctx.audioWorklet && typeof Blob !== 'undefined' && typeof URL?.createObjectURL === 'function';
+    if (useWorklet) {
+      const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' }));
+      void ctx.audioWorklet
+        .addModule(url)
+        .then(() => {
+          if (!this._listening || this.ctx !== ctx) return; // stopped meanwhile
+          const node = new AudioWorkletNode(ctx, 'perch-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
+          node.port.onmessage = (ev: MessageEvent<Float32Array>) => onFrame(ev.data);
+          source.connect(node);
+          node.connect(sink);
+          this.worklet = node;
+        })
+        .catch((err) => {
+          console.warn('[stt] AudioWorklet unavailable, falling back to ScriptProcessor', err);
+          if (!this._listening || this.ctx !== ctx) return;
+          this.attachScriptProcessor(ctx, source, sink, onFrame);
+        })
+        .finally(() => URL.revokeObjectURL(url));
+    } else {
+      this.attachScriptProcessor(ctx, source, sink, onFrame);
     }
 
     this._listening = true;
@@ -425,10 +440,22 @@ export class Stt {
     }, 100);
   }
 
-  /** Stop capturing, release the mic immediately, then transcribe. */
+  private attachScriptProcessor(ctx: AudioContext, source: MediaStreamAudioSourceNode, sink: GainNode, onFrame: (f: Float32Array) => void): void {
+    const sp = ctx.createScriptProcessor(2048, 1, 1);
+    sp.onaudioprocess = (ev) => onFrame(ev.inputBuffer.getChannelData(0).slice(0));
+    source.connect(sp);
+    sp.connect(this.sink ?? sink);
+    this.processor = sp;
+  }
+
+  /** Stop capturing, release the mic immediately, then transcribe. A stop during start() aborts the start. */
   stop(): Promise<string> {
+    this.aborted = true;
     if (this.stopping) return this.stopping;
-    if (!this._listening) return Promise.resolve('');
+    if (!this._listening) {
+      this.teardownCapture(); // releases anything a half-finished start left behind
+      return Promise.resolve('');
+    }
     this.stopping = this.finish().finally(() => {
       this.stopping = null;
     });

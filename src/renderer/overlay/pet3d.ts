@@ -203,7 +203,12 @@ export class Pet3D {
       return;
     }
     if (m.type === 'gltf' && pack.modelUrl) {
-      const loader = new GLTFLoader();
+      // Untrusted pack: only files next to the model (same perch-pet://<id>/ folder) and data: URIs may load;
+      // anything else (another pack, absolute, protocol-relative) resolves to an empty data URI (review M3).
+      const base = pack.modelUrl.replace(/[^/]+$/, '');
+      const manager = new THREE.LoadingManager();
+      manager.setURLModifier((u) => (u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:') ? u : 'data:,'));
+      const loader = new GLTFLoader(manager);
       try {
         const gltf = await loader.loadAsync(pack.modelUrl);
         if (token !== this.loadToken) return;
@@ -211,6 +216,7 @@ export class Pet3D {
         const rig = new GltfRig(gltf.scene, gltf.animations, this.gltfSource.map, { offset: m.offset, rotation: m.rotation });
         this.attach(rig, 'gltf:' + m.id);
       } catch (err) {
+        if (token !== this.loadToken) return; // a late failure must not attach a second fallback rig (review M12)
         window.perch?.log(`glTF load failed for ${m.id}: ${(err as Error).message}; falling back to the cat`);
         const def = getRig('cat')!;
         const rig = def.create();

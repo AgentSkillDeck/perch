@@ -25,6 +25,7 @@
     "gen:species": "tsx scripts/gen-species.ts"
   },
   "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@types/node": "^22.20.7",
     "@types/three": "^0.187.0",
     "ajv": "^8.20.0",
@@ -37,7 +38,5 @@
     "vite": "^7.3.8",
     "vitest": "~4.0.18"
   },
-  "dependencies": {
-    "@huggingface/transformers": "^4.3.2"
-  }
+  "dependencies": {}
 }

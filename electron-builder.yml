@@ -5,15 +5,12 @@ directories:
   buildResources: build
   output: dist
 files:
+  # Everything the runtime needs is compiled into out/ (tsc for main/preload, Vite for the renderer incl. the
+  # local ORT runtime). No node_modules ship at all (review M9); main has no runtime npm dependency.
   - out/**
   - package.json
   - "!**/*.map"
-  # @huggingface/transformers is bundled into the renderer by Vite (WASM/WebGPU);
-  # its Node-only native backends are never required by main.
-  - "!node_modules/onnxruntime-node/**"
-  - "!node_modules/@img/**"
-  - "!node_modules/sharp/**"
-  - "!node_modules/@huggingface/transformers/dist/**"
+  - "!node_modules/**"
 extraResources:
   - from: resources/pets
     to: pets

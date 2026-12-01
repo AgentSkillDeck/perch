@@ -62,6 +62,9 @@ export class Sprite {
     this.url = url;
     this.image = null;
     const img = new Image();
+    // the sheet comes from perch-pet:// (cross-origin to file://); without this the canvas is tainted and
+    // getImageData throws, so the pixel pets could not be clicked (review H2)
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
       if (this.url !== url) return;
       this.image = img;
@@ -154,7 +157,12 @@ export class Sprite {
     const x1 = Math.min(w - 1, Math.floor(fx) + 1);
     const y1 = Math.min(h - 1, Math.floor(fy) + 1);
     if (x1 < x0 || y1 < y0) return false;
-    const data = this.ctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data;
+    let data: Uint8ClampedArray;
+    try {
+      data = this.ctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data;
+    } catch {
+      return true; // a tainted canvas degrades to a bounding-box hit instead of breaking input
+    }
     for (let i = 3; i < data.length; i += 4) if (data[i] > 40) return true;
     return false;
   }

@@ -48,13 +48,6 @@ export class PackManager {
     this.userDir = path.join(app.getPath('userData'), 'pets');
   }
 
-  /** Call once before app.whenReady(). */
-  static registerScheme(): void {
-    protocol.registerSchemesAsPrivileged([
-      { scheme: PET_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
-    ]);
-  }
-
   /** Call after app.whenReady(). Serves perch-pet://<id>/<file>, path-traversal safe. */
   registerProtocol(): void {
     protocol.handle(PET_SCHEME, async (request) => {
@@ -71,7 +64,7 @@ export class PackManager {
         const data = await fs.readFile(file);
         return new Response(data, {
           status: 200,
-          headers: { 'content-type': MIME[ext] ?? 'application/octet-stream', 'cache-control': 'no-cache' },
+          headers: { 'content-type': MIME[ext] ?? 'application/octet-stream', 'cache-control': 'no-cache', 'access-control-allow-origin': '*' },
         });
       } catch {
         return new Response('not found', { status: 404 });

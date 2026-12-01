@@ -1,4 +1,4 @@
-import { app, dialog, globalShortcut, Notification, powerMonitor, shell, systemPreferences } from 'electron';
+import { app, dialog, globalShortcut, Notification, powerMonitor, protocol, session, shell, systemPreferences } from 'electron';
 
 // Linux / Wayland: force XWayland before anything else touches the display.
 // Native Wayland has no always-on-top and no click-through forwarding.
@@ -18,7 +18,8 @@ import { PerchTray } from './tray.js';
 import { Brain, helplinesFromApp } from './brain/index.js';
 import { cliSpawnHooks } from './brain/cli.js';
 import { AgentPoller } from './agents/poller.js';
-import { registerSoundProtocol, registerSoundScheme } from './sounds.js';
+import { registerSoundProtocol } from './sounds.js';
+import { PET_SCHEME, SOUND_SCHEME } from '../shared/ipc.js';
 import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 
@@ -36,8 +37,13 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function main(): void {
-  PackManager.registerScheme();
-  registerSoundScheme();
+  // ONE call for every custom scheme: Electron hands the privileged list to child processes as a switch, so a second
+  // registerSchemesAsPrivileged call replaces the first. corsEnabled is required because the pages are file:// and
+  // every fetch to a custom scheme is cross-origin (review H1).
+  protocol.registerSchemesAsPrivileged([
+    { scheme: PET_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
+    { scheme: SOUND_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
+  ]);
 
   const outDir = path.join(__dirname, '..'); // out/
   const paths = {
@@ -77,6 +83,14 @@ function main(): void {
       const packs = new PackManager();
       packs.registerProtocol();
       registerSoundProtocol();
+      // Deny-by-default permissions (review H4): only the overlay may request media, and only audio (the mic).
+      const overlayOwns = (wc: Electron.WebContents | null) => !!wc && overlays?.displayIdFor(wc.id) !== null && overlays?.displayIdFor(wc.id) !== undefined;
+      session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
+        const d = details as { mediaTypes?: string[] };
+        const audioOnly = permission === 'media' && Array.isArray(d.mediaTypes) && d.mediaTypes.length > 0 && d.mediaTypes.every((t) => t === 'audio');
+        callback(audioOnly && overlayOwns(wc));
+      });
+      session.defaultSession.setPermissionCheckHandler((wc, permission) => permission === 'media' && overlayOwns(wc));
       await packs.scan();
       if (packs.list().length === 0) {
         dialog.showErrorBox('Perch', `No pet packs found in ${packs.builtInDir}. The install looks broken.`);
