@@ -59,9 +59,20 @@ export class OverlayManager {
     screen.on('display-added', schedule);
     screen.on('display-removed', schedule);
     screen.on('display-metrics-changed', schedule);
+    // PERCH_THEME=light|dark pins the appearance inside Perch only (screenshots / tests); unset follows the OS.
+    const forced = process.env.PERCH_THEME;
+    nativeTheme.themeSource = forced === 'light' || forced === 'dark' ? forced : 'system';
     // the bubble follows the OS appearance: push a fresh config when it flips
     nativeTheme.on('updated', () => {
-      if (!this.destroyed) this.broadcastConfig(this.deps.getConfig());
+      if (this.destroyed) return;
+      // the theme can flip (or themeSource can emit) before the pet controller exists during startup
+      let base: RuntimeConfig;
+      try {
+        base = this.deps.getConfig();
+      } catch {
+        return;
+      }
+      this.broadcastConfig(base);
     });
   }
 
