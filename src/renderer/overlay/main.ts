@@ -1,5 +1,5 @@
 import { advanceGait, strideFor } from '../../shared/gait.js';
-import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../../shared/ipc.js';
+import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
 import { BREATHE_PATTERN } from '../../shared/tricks/breathe.js';
@@ -10,6 +10,7 @@ import { Pet3D } from './pet3d.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { Sfx } from '../voice/sfx.js';
+import { ClipPlayer } from '../voice/clips.js';
 import { cancelSpeech, gibberish, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
@@ -57,6 +58,8 @@ const chatNoteAction = $<HTMLButtonElement>('chat-note-action');
 
 const sprite = new Sprite(petCanvas);
 const sfx = new Sfx();
+const clips = new ClipPlayer(() => audioContext());
+void clips.load();
 let pet3d: Pet3D | null = null;
 let is3d = false;
 
@@ -139,8 +142,29 @@ function audioContext(): AudioContext {
 function soundsOn(): boolean {
   return !!config?.settings.sounds;
 }
+/**
+ * `clip:<species>/<id>` plays a recorded clip (resources/sounds), `loop:<key>` / `stop:<key>` run a loop,
+ * anything else is a synthesised Sfx id. A clip that is not in the manifest falls back to the synth voice of
+ * the same name when there is one.
+ */
 function playSound(id: string): void {
-  if (soundsOn()) sfx.play(id as Parameters<Sfx['play']>[0]);
+  if (!soundsOn()) return;
+  if (id.startsWith('loop:')) {
+    clips.play(id.slice(5), { loop: true, gain: 0.45 });
+    return;
+  }
+  if (id.startsWith('stop:')) {
+    clips.stop(id.slice(5));
+    return;
+  }
+  if (id.startsWith('clip:')) {
+    const key = id.slice(5);
+    if (clips.play(key)) return;
+    const synth = key.split('/')[1]?.replace(/\d+$/, '');
+    if (synth && (sfx.ids as string[]).includes(synth)) sfx.play(synth as Parameters<Sfx['play']>[0]);
+    return;
+  }
+  sfx.play(id as Parameters<Sfx['play']>[0]);
 }
 
 // ---------- pet placement ----------
@@ -853,9 +877,12 @@ function wrapHit(x: number, y: number): boolean {
 
 // ---------- tricks ----------
 
-function makeContext(seed: number): TrickContext {
+function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}): TrickContext {
   const info = petInfo();
   return {
+    food: extra.food,
+    dropX: extra.dropX,
+    consume: (mode) => effects.consumeBall(mode),
     pet: info,
     view: { width: window.innerWidth, height: window.innerHeight },
     scale: pet?.scale ?? 1,
@@ -878,12 +905,12 @@ function makeContext(seed: number): TrickContext {
   };
 }
 
-function runTrick(id: string, seed: number): void {
+function runTrick(id: string, seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}): void {
   const trick = getTrick(id);
   if (!trick || !petVisible) return;
   if (id === 'breathe') breatheStart = performance.now();
   try {
-    trick.run(makeContext(seed));
+    trick.run(makeContext(seed, extra));
   } catch (err) {
     perch.log(`trick ${id} failed: ${(err as Error).message}`);
   }
@@ -1532,7 +1559,15 @@ perch.onInit((i, cfg, snap) => {
 });
 perch.onConfig((cfg) => void applyConfig(cfg));
 perch.onPet((snap) => applyPet(snap));
-perch.onTrick(({ id, seed }) => runTrick(id, seed));
+perch.onTrick((msg) => {
+  // 'consume' is not a trick: the pet reached the treat, remove the puck the way main decided
+  if (msg.id === 'consume') {
+    effects.consumeBall(msg.consume ?? 'eat');
+    return;
+  }
+  runTrick(msg.id, msg.seed, { food: msg.food, dropX: msg.dropX });
+});
+perch.onTint((hex) => pet3d?.setTint(hex));
 perch.onClearEffects(() => {
   effects.clear();
   hideThread();

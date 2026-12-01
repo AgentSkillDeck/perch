@@ -61,6 +61,9 @@ const api: OverlayApi = {
   onSfx(cb) {
     ipcRenderer.on('overlay:sfx', (_e, id: string) => cb(id));
   },
+  onTint(cb) {
+    ipcRenderer.on('overlay:tint', (_e, hex: string | null) => cb(typeof hex === 'string' ? hex : null));
+  },
   openHelp() {
     ipcRenderer.send('overlay:open-help');
   },

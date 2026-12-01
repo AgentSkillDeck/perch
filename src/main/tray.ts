@@ -2,6 +2,7 @@ import { app, dialog, Menu, nativeImage, nativeTheme, shell, Tray, type MenuItem
 import path from 'node:path';
 import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, type Settings } from '../shared/settings.js';
 import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
+import { foodsFor } from '../shared/food.js';
 import { PET_COLORS } from '../shared/pet-colors.js';
 import type { ProviderStatus } from '../shared/brain-types.js';
 import type { PackManager } from './packs.js';
@@ -25,6 +26,7 @@ export interface TrayDeps {
   setQuiet(untilMs: number | null): void;
   brainStatusLine(): { state: string; lastError: string | null; batchesToday: number; paused: boolean };
 }
+
 
 const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
 const VOICE_LABELS: Record<string, string> = { off: 'Off', gibberish: 'Gibberish (blips)', speak: 'Read aloud' };
@@ -205,6 +207,28 @@ export class PerchTray {
       },
     ];
 
+    // Feed ▸: the species' foods (favourite first); Ctrl+Alt+T drops the favourite.
+    const foodItems: MenuItemConstructorOptions[] = [
+      ...foodsFor(species).map((f) => ({
+        label: `${f.emoji}  ${f.name}${f.kind === 'fav' ? '  (favourite)' : f.kind === 'dislike' ? '  (not a fan)' : ''}`,
+        click: () => this.deps.pet.feed(f.id),
+      })),
+      { type: 'separator' as const },
+      { label: 'Treat with Ctrl+Alt+T', enabled: false },
+    ];
+
+    // Agents ▸: react to coding agents (read-only process poll), live list, celebrate / notify toggles.
+    const agentLines = this.deps.pet.agentSummary();
+    const agentItems: MenuItemConstructorOptions[] = [
+      { label: 'React to coding agents', type: 'checkbox', checked: s.agentsEnabled, click: (i) => set({ agentsEnabled: i.checked }) },
+      { type: 'separator' },
+      ...(agentLines.length ? agentLines.map((l) => ({ label: l, enabled: false })) : [{ label: s.agentsEnabled ? 'No agents running' : 'Off', enabled: false }]),
+      { type: 'separator' },
+      { label: 'Celebrate when done', type: 'checkbox', checked: s.agentsCelebrate, enabled: s.agentsEnabled, click: (i) => set({ agentsCelebrate: i.checked }) },
+      { label: 'Notify when waiting on me', type: 'checkbox', checked: s.agentsNotify, enabled: s.agentsEnabled, click: (i) => set({ agentsNotify: i.checked }) },
+      { label: 'Reads process names and arguments only (see README)', enabled: false },
+    ];
+
     const template: MenuItemConstructorOptions[] = [
       { label: 'Perch', enabled: false },
       { type: 'separator' },
@@ -217,6 +241,8 @@ export class PerchTray {
       { label: 'Quality', submenu: qualityItems },
       { label: 'Behaviour', submenu: behaviourItems },
       { label: quietOn ? 'Quiet  ●' : 'Quiet', submenu: quietItems },
+      { label: 'Feed', submenu: foodItems },
+      { label: agentLines.length ? `Agents  (${agentLines.length})` : 'Agents', submenu: agentItems },
       { label: 'Brain', submenu: brainItems },
       { label: 'Voice', submenu: voiceItems },
       { type: 'separator' },

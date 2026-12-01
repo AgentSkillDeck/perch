@@ -92,6 +92,20 @@
           usually require an age of 13 or 18, so turning them on while kid-safe is on asks a grown-up to confirm.
         </p>
 
+        <h3>Coding agents</h3>
+        <div class="grid">
+          <label><input type="checkbox" id="agentsEnabled" /> React to coding agents <span class="desc">— Claude Code, Codex, Gemini, Cursor and friends running on this Mac</span></label>
+          <label><input type="checkbox" id="agentsCelebrate" /> Celebrate when the last one finishes</label>
+          <label><input type="checkbox" id="agentsNotify" /> System notification when an agent is waiting on you</label>
+        </div>
+        <p class="muted small">
+          Perch lists running processes every 5 seconds (names and arguments only, like Activity Monitor) to spot agent CLIs. Nothing is
+          read from their windows or files, and nothing leaves this computer.
+        </p>
+
+        <h3>Feeding</h3>
+        <p class="muted small">Tray → Feed, <kbd>Ctrl+Alt+T</kbd> for the favourite, or ask in chat ("give him a fish"). Four treats in 30 minutes means a food coma.</p>
+
         <h3>Quiet</h3>
         <div class="dnd">
           <span id="dndStatus" class="status"></span>

@@ -8,11 +8,24 @@ files:
   - out/**
   - package.json
   - "!**/*.map"
+  # @huggingface/transformers is bundled into the renderer by Vite (WASM/WebGPU);
+  # its Node-only native backends are never required by main.
+  - "!node_modules/onnxruntime-node/**"
+  - "!node_modules/@img/**"
+  - "!node_modules/sharp/**"
+  - "!node_modules/@huggingface/transformers/dist/**"
 extraResources:
   - from: resources/pets
     to: pets
   - from: resources/icons
     to: icons
+  # Picked clips only: the unpicked takes and the preview page stay out of the bundle.
+  - from: resources/sounds
+    to: sounds
+    filter:
+      - "**/*"
+      - "!_candidates/**"
+      - "!preview.html"
 asar: true
 npmRebuild: false
 

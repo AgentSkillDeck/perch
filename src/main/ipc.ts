@@ -20,6 +20,8 @@ export interface IpcDeps {
   enableMic(on: boolean): Promise<void>;
   /** e.g. rebuild the tray after a rescan */
   onBrainsChanged?: () => void;
+  /** the overlay's "Enable" action on the mic-off note */
+  openSettings?: () => void;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -143,6 +145,10 @@ export function registerIpc(deps: IpcDeps): void {
   ipcMain.on('overlay:open-help', (e) => {
     if (displayOf(e) === null) return;
     void pet.openHelp();
+  });
+  ipcMain.on('overlay:open-settings', (e) => {
+    if (displayOf(e) === null) return;
+    deps.openSettings?.();
   });
 
   ipcMain.on('overlay:log', (_e, message: unknown) => {

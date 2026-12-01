@@ -123,6 +123,8 @@ export interface TrickMessage {
   food?: { id: string; emoji: string };
   /** treat trick: overlay x to drop from; defaults to just ahead of the pet */
   dropX?: number;
+  /** id 'consume': remove the treat puck this way (the pet reached it; src/shared/food.ts) */
+  consume?: 'eat' | 'absorb' | 'push' | 'bury';
 }
 
 export type ShapeMessage = { full: true } | { full: false; rects: Rect[] };
@@ -182,6 +184,8 @@ export interface OverlayApi {
   onChatOpen(cb: () => void): void;
   onListen(cb: (msg: ListenMessage) => void): void;
   onSfx(cb: (id: string) => void): void;
+  /** slime tint after a treat (hex) or null to clear */
+  onTint(cb: (hex: string | null) => void): void;
   /** distress path "Find help": main opens the helpline site from its own data (never a renderer URL) */
   openHelp(): void;
   /** "Enable" on the mic-off note: asks main to open the Settings window */
@@ -233,6 +237,7 @@ export const CH = {
   overlayChatOpen: 'overlay:chat-open',
   overlayListen: 'overlay:listen',
   overlaySfx: 'overlay:sfx',
+  overlayTint: 'overlay:tint',
   overlayOpenHelp: 'overlay:open-help',
   overlayOpenSettings: 'overlay:open-settings',
   settingsGet: 'settings:get',
@@ -245,3 +250,5 @@ export const CH = {
 } as const;
 
 export const PET_SCHEME = 'perch-pet';
+/** perch-sound://clips/<species>/<file> serves resources/sounds (read-only, path-traversal safe). */
+export const SOUND_SCHEME = 'perch-sound';

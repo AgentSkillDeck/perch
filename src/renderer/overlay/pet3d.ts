@@ -319,6 +319,11 @@ export class Pet3D {
   }
 
   /** 0 = off; otherwise hue cycles for party mode */
+  /** Slime body tint after a treat (src/shared/food.ts); rigs without setTint ignore it. */
+  setTint(hex: string | null): void {
+    this.rig?.setTint?.(hex);
+  }
+
   setDisco(on: boolean): void {
     this.disco = on ? 1 : 0;
     if (!on) {

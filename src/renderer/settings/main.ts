@@ -413,7 +413,7 @@ function render(next: SettingsSnapshot): void {
       : `Pets folder: ${next.userPetsDir}`;
 }
 
-const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode'] as const;
+const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'Follow the system', on: 'Reduced motion', off: 'Full motion' };
 const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish blips', speak: 'Speak (system voice)' };
 const CHAT_OPENS_WITH_LABELS: Record<ChatOpensWith, string> = { voice: 'Voice (starts listening)', keyboard: 'Keyboard' };

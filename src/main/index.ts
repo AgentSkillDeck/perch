@@ -16,6 +16,9 @@ import { SettingsStore } from './settings-store.js';
 import { openSettingsWindow } from './settings-window.js';
 import { PerchTray } from './tray.js';
 import { Brain, helplinesFromApp } from './brain/index.js';
+import { cliSpawnHooks } from './brain/cli.js';
+import { AgentPoller } from './agents/poller.js';
+import { registerSoundProtocol, registerSoundScheme } from './sounds.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -32,6 +35,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function main(): void {
   PackManager.registerScheme();
+  registerSoundScheme();
 
   const outDir = path.join(__dirname, '..'); // out/
   const paths = {
@@ -70,6 +74,7 @@ function main(): void {
       const s = store;
       const packs = new PackManager();
       packs.registerProtocol();
+      registerSoundProtocol();
       await packs.scan();
       if (packs.list().length === 0) {
         dialog.showErrorBox('Perch', `No pet packs found in ${packs.builtInDir}. The install looks broken.`);
@@ -87,19 +92,22 @@ function main(): void {
       await theBrain.loadCache().catch(() => undefined);
       void theBrain.rescan().then(() => tray?.rebuild());
 
+      // Everything async happens before the overlays exist: OverlayManager listens to nativeTheme/screen events
+      // from its constructor, and those callbacks must never see a null controller (a theme flip during an await
+      // used to crash startup). The controller is assigned synchronously right after construction.
+      const helplines = helplinesFromApp(app);
+      await helplines.load();
+      if (!helplines.reviewed) console.warn('[perch] resources/helplines.json has not been human-reviewed (reviewedBy is null)');
       let controller: PetController | null = null;
       overlays = new OverlayManager({
         preloadPath: paths.overlayPreload,
         htmlPath: paths.overlayHtml,
         demo: DEMO,
-        getConfig: () => controller!.config(),
+        getConfig: () => controller!.config(), // safe: assigned synchronously below, nothing awaits in between
         getSnapshot: () => controller!.snapshot(),
         getPetGlobalRect: () => controller?.petGlobalRect() ?? null,
         onDisplaysChanged: () => controller?.onDisplaysChanged(),
       });
-      const helplines = helplinesFromApp(app);
-      await helplines.load();
-      if (!helplines.reviewed) console.warn('[perch] resources/helplines.json has not been human-reviewed (reviewedBy is null)');
       controller = new PetController(s, packs, overlays, theBrain, DEMO, {
         behaviourFile: DEMO ? undefined : path.join(app.getPath('userData'), 'behaviour-state.json'),
         helplines,
@@ -256,7 +264,33 @@ function main(): void {
         console.warn('[perch] bad quiet shortcut:', (err as Error).message);
       }
 
-      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, onBrainsChanged: () => tray?.rebuild() };
+      // Feed a treat: Ctrl+Alt+T drops the species favourite.
+      const FEED_SHORTCUT = 'Control+Alt+T';
+      try {
+        if (!globalShortcut.register(FEED_SHORTCUT, () => controller?.feed())) console.warn('[perch] could not register', FEED_SHORTCUT);
+      } catch (err) {
+        console.warn('[perch] bad feed shortcut:', (err as Error).message);
+      }
+
+      // Coding agents: a read-only process poll every 5 s (src/main/agents). Perch's own brain CLI calls are excluded.
+      const poller = new AgentPoller({ warn: (m) => console.warn('[perch agents]', m) });
+      cliSpawnHooks.onSpawn = (pid) => poller.excludePid(pid);
+      cliSpawnHooks.onExit = (pid) => poller.unexcludePid(pid);
+      poller.on('event', (ev) => {
+        controller?.onAgentEvent(ev, poller.sessions());
+        tray?.rebuild();
+      });
+      const syncPoller = () => {
+        const on = s.get().agentsEnabled && !DEMO;
+        if (on && !poller.running) poller.start();
+        else if (!on && poller.running) poller.stop();
+      };
+      syncPoller();
+      s.onChange(syncPoller);
+      app.on('before-quit', () => poller.stop());
+
+      const openSettings = () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml);
+      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
 
@@ -265,7 +299,7 @@ function main(): void {
         packs,
         pet: controller,
         iconsDir: paths.iconsDir,
-        openSettings: () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml),
+        openSettings,
         importPet: async () => {
           await importPetInteractive(deps);
         },

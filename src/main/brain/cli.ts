@@ -42,6 +42,15 @@ export interface RunCliOptions {
   spawn?: SpawnFn;
 }
 
+/**
+ * Process-lifetime hooks for the brain's CLI children. The coding-agent poller (src/main/agents) uses them to
+ * exclude Perch's own `claude -p` / `codex exec` calls from what it reports as the user's agents.
+ */
+export const cliSpawnHooks: { onSpawn: (pid: number) => void; onExit: (pid: number) => void } = {
+  onSpawn: () => undefined,
+  onExit: () => undefined,
+};
+
 /** stdin is always closed: claude waits 3 s for piped input otherwise, and codex reads /dev/null. */
 export const CLI_STDIO = ['ignore', 'pipe', 'pipe'] as const;
 
@@ -72,6 +81,21 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
     } catch (err) {
       reject(err instanceof Error ? err : new CliError(String(err)));
       return;
+    }
+    const pid = child.pid;
+    if (typeof pid === 'number') {
+      try {
+        cliSpawnHooks.onSpawn(pid);
+      } catch {
+        /* hooks never break a call */
+      }
+      child.once('close', () => {
+        try {
+          cliSpawnHooks.onExit(pid);
+        } catch {
+          /* ignore */
+        }
+      });
     }
     const timer = setTimeout(() => {
       timedOut = true;

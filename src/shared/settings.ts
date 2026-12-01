@@ -18,6 +18,9 @@ export const VOICE_MODES = ['off', 'gibberish', 'speak'] as const;
 export type VoiceMode = (typeof VOICE_MODES)[number];
 export const WHISPER_MODELS = ['onnx-community/whisper-tiny.en', 'onnx-community/whisper-base.en'] as const;
 
+export const CHAT_OPENS_WITH = ['voice', 'keyboard'] as const;
+export type ChatOpensWith = (typeof CHAT_OPENS_WITH)[number];
+
 export const QUALITIES = ['low', 'high'] as const;
 export type Quality = (typeof QUALITIES)[number];
 
@@ -90,6 +93,14 @@ export interface Settings {
   petNames: Record<string, string>;
   /** After a voice reply, re-open the mic for a short follow-up window. Default on. */
   conversationMode: boolean;
+  /** Opening the chat field starts listening ('voice') or focuses the keyboard. Defaults to 'voice' when the mic is on. */
+  chatOpensWith: ChatOpensWith;
+  /** React to AI coding agents (Claude Code, Codex, …) running on this machine: a read-only process poll. Default on. */
+  agentsEnabled: boolean;
+  /** Celebrate when the last agent finishes. */
+  agentsCelebrate: boolean;
+  /** Raise a system notification when an agent goes quiet (waiting on you). Default off. */
+  agentsNotify: boolean;
 }
 
 export function defaultSettings(): Settings {
@@ -132,6 +143,10 @@ export function defaultSettings(): Settings {
     kidMode: true,
     petNames: {},
     conversationMode: true,
+    agentsEnabled: true,
+    agentsCelebrate: true,
+    agentsNotify: false,
+    chatOpensWith: 'keyboard',
   };
 }
 
@@ -255,6 +270,11 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
     out.petNames = names;
   }
   out.conversationMode = bool(r.conversationMode, out.conversationMode);
+  out.agentsEnabled = bool(r.agentsEnabled, out.agentsEnabled);
+  out.agentsCelebrate = bool(r.agentsCelebrate, out.agentsCelebrate);
+  out.agentsNotify = bool(r.agentsNotify, out.agentsNotify);
+  if (typeof r.chatOpensWith === 'string' && (CHAT_OPENS_WITH as readonly string[]).includes(r.chatOpensWith)) out.chatOpensWith = r.chatOpensWith as ChatOpensWith;
+  else if (r.chatOpensWith === undefined) out.chatOpensWith = out.micEnabled ? 'voice' : 'keyboard';
   return out;
 }
 

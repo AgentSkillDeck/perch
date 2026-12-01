@@ -1,0 +1,121 @@
+/**
+ * Real recorded clips (resources/sounds/manifest.json) played through the shared AudioContext. Browser-only.
+ * Keys are `<species>/<id>`; the synthesised Sfx stays the fallback for anything not in the manifest.
+ * Loops (purr, pant, wheel, tooth purr) run until `stop(key)` or `stopAll()`.
+ */
+import { SOUND_SCHEME } from '../../shared/ipc.js';
+
+interface ClipMeta {
+  files: string[];
+  durationMs: number;
+  loop: boolean;
+}
+type Manifest = Record<string, Record<string, ClipMeta>>;
+
+export class ClipPlayer {
+  private manifest: Manifest | null = null;
+  private loading: Promise<Manifest | null> | null = null;
+  private buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private loops = new Map<string, { src: AudioBufferSourceNode; gain: GainNode }>();
+
+  constructor(private readonly ctx: () => AudioContext) {}
+
+  private url(rel: string): string {
+    return `${SOUND_SCHEME}://clips/${rel}`;
+  }
+
+  async load(): Promise<Manifest | null> {
+    if (this.manifest) return this.manifest;
+    this.loading ??= fetch(this.url('manifest.json'))
+      .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : null))
+      .then((m) => (this.manifest = m))
+      .catch(() => null);
+    return this.loading;
+  }
+
+  /** True once the manifest is loaded and the key exists (false before load: callers fall back to Sfx). */
+  has(key: string): boolean {
+    return !!this.meta(key);
+  }
+
+  private meta(key: string): ClipMeta | undefined {
+    const [species, id] = key.split('/');
+    return this.manifest?.[species]?.[id];
+  }
+
+  private pickFile(meta: ClipMeta): string | null {
+    const a = document.createElement('audio');
+    const ogg = meta.files.find((f) => f.endsWith('.ogg'));
+    const m4a = meta.files.find((f) => f.endsWith('.m4a'));
+    if (ogg && a.canPlayType('audio/ogg; codecs=vorbis')) return ogg;
+    if (m4a && a.canPlayType('audio/mp4')) return m4a;
+    return meta.files[0] ?? null;
+  }
+
+  private buffer(key: string): Promise<AudioBuffer | null> {
+    let p = this.buffers.get(key);
+    if (p) return p;
+    p = (async () => {
+      const meta = this.meta(key);
+      const file = meta ? this.pickFile(meta) : null;
+      if (!file) return null;
+      try {
+        const res = await fetch(this.url(file));
+        if (!res.ok) return null;
+        return await this.ctx().decodeAudioData(await res.arrayBuffer());
+      } catch {
+        return null;
+      }
+    })();
+    this.buffers.set(key, p);
+    return p;
+  }
+
+  /**
+   * Play a clip. Returns false synchronously when the key is unknown (so the caller can synthesise instead).
+   * @param opts.loop force a loop (default: the manifest's `loop`); loops are keyed so a second play restarts them
+   */
+  play(key: string, opts: { gain?: number; loop?: boolean; detune?: number } = {}): boolean {
+    const meta = this.meta(key);
+    if (!meta) return false;
+    const loop = opts.loop ?? meta.loop;
+    void this.buffer(key).then((buf) => {
+      if (!buf) return;
+      const ctx = this.ctx();
+      if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+      if (loop) this.stop(key);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = loop;
+      if (opts.detune) src.detune.value = opts.detune * 100;
+      const gain = ctx.createGain();
+      const g = Math.max(0, Math.min(1, opts.gain ?? 0.6));
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(g, ctx.currentTime + 0.02);
+      src.connect(gain).connect(ctx.destination);
+      src.start();
+      if (loop) this.loops.set(key, { src, gain });
+      else src.onended = () => gain.disconnect();
+    });
+    return true;
+  }
+
+  /** Fade a loop out over 150 ms. */
+  stop(key: string): void {
+    const l = this.loops.get(key);
+    if (!l) return;
+    this.loops.delete(key);
+    const ctx = this.ctx();
+    try {
+      l.gain.gain.setValueAtTime(l.gain.gain.value, ctx.currentTime);
+      l.gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
+      l.src.stop(ctx.currentTime + 0.16);
+    } catch {
+      /* already stopped */
+    }
+  }
+
+  stopAll(): void {
+    for (const key of [...this.loops.keys()]) this.stop(key);
+  }
+}

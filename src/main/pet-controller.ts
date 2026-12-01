@@ -30,6 +30,9 @@ import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetSt
 import { classifyActivity, defaultActivity, returnGreeting, type ActivityState } from '../shared/behaviour/activity.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
+import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
+import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
+import { Notification } from 'electron';
 import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
@@ -58,6 +61,27 @@ const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string>>> = {
   bunny: { boop: 'thump', purr: 'brux' },
   hamster: { chirp: 'wheel' },
 };
+/**
+ * Recorded clips (resources/sounds/manifest.json, credits in CREDITS.md) that replace a synthesised sfx id when the
+ * species has one; `<species>/<clip>`, a list = pick one at random. Anything not listed keeps the synth voice.
+ */
+const CLIP_FOR: Record<string, Partial<Record<string, string[]>>> = {
+  cat: { purr: ['cat/purr'], chime: ['cat/chirp'] },
+  dog: { woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'] },
+  duck: { quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'] },
+  penguin: { squeak: ['penguin/squawk1', 'penguin/squawk2'], chime: ['penguin/chirp'] },
+  frog: { croak: ['frog/croak1', 'frog/croak2', 'frog/croak3', 'frog/ribbit'] },
+  dragon: { fire: ['dragon/squeak_roar1', 'dragon/squeak_roar2'], sneeze: ['dragon/sneeze_puff'] },
+  slime: { boing: ['slime/bloop'], pop: ['slime/squelch1', 'slime/squelch2'] },
+  bunny: { snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'], brux: ['bunny/tooth_purr'] },
+  hamster: { squeak: ['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3'], chime: ['hamster/chitter'], wheel: ['hamster/wheel'] },
+};
+/** Loops started by a behaviour and stopped when it ends: hamster wheel, dog pant after zoomies. */
+const BEHAVIOUR_LOOP: Record<string, Record<string, string>> = { hamster: { wheel: 'hamster/wheel' } };
+const DOG_PANT_MS = 4000;
+/** How long an agent must run before "still going" lines (the poller's own long-run threshold is 30 min). */
+const AGENT_LINE_COOLDOWN_MS = 10 * 60_000;
+
 /** Hamster cheek fill: 0..3 (design/species-additions §4.1). */
 export const CHEEK_MAX = 3;
 export const STASH_MAX = 4;
@@ -110,6 +134,14 @@ export class PetController {
   private curiositySpikeAt = 0;
   private rubActiveSince: number | null = null;
   private quietNapTimer: NodeJS.Timeout | null = null;
+  private comaTimer: NodeJS.Timeout | null = null;
+  private loopTimer: NodeJS.Timeout | null = null;
+  private activeLoop: string | null = null;
+  private feedState: FeedState = initialFeedState();
+  private pendingFeed: FeedOutcome | null = null;
+  private agentSessions: AgentSession[] = [];
+  private agentLineAt = 0;
+  private agentsSeen = false;
   private currentReaction: { key: string; until: number } | null = null;
   private pendingThen: { key: string; at: number } | null = null;
   private readonly bstore: BehaviourStore;
@@ -206,6 +238,8 @@ export class PetController {
     if (this.timer) clearTimeout(this.timer);
     if (this.demoTimer) clearInterval(this.demoTimer);
     if (this.quietNapTimer) clearTimeout(this.quietNapTimer);
+    if (this.comaTimer) clearTimeout(this.comaTimer);
+    if (this.loopTimer) clearTimeout(this.loopTimer);
     this.timer = null;
     this.demoTimer = null;
     this.persist(Date.now(), true);
@@ -380,6 +414,21 @@ export class PetController {
       this.budget = spend(this.budget, 'bubble', now);
       this.sayLine(pick.def.line);
     }
+    // A variant that sneezes gets the species' sneeze clip (dog/sneeze, dragon/sneeze_puff) at 60% of the run.
+    const variant = pick.def.variants[pick.variant] ?? '';
+    if (/sneez/i.test(variant) && CLIP_FOR[sp.id]?.sneeze && this.soundsAllowed(now)) {
+      const id = pick.def.id;
+      setTimeout(() => {
+        if (this.state.behaviour?.id === id) this.playSfxId('sneeze');
+      }, pick.durationMs * 0.6);
+    }
+    const loop = BEHAVIOUR_LOOP[sp.id]?.[pick.def.id];
+    if (loop) {
+      const id = pick.def.id;
+      setTimeout(() => {
+        if (this.state.behaviour?.id === id) this.startLoop(loop, pick.durationMs);
+      }, 400);
+    }
     return pick;
   }
 
@@ -506,6 +555,9 @@ export class PetController {
     const { state, events } = step(this.state, dt, env);
     this.state = state;
     this.onBehaviourChange(before, state, now);
+    if (this.pendingFeed && before.trick?.id === 'treat' && before.trick.phase === 1 && (state.trick?.id !== 'treat' || state.trick.phase !== 1)) {
+      this.onTreatReached(now);
+    }
     for (const ev of events) {
       if (ev.type === 'landed') {
         this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
@@ -558,6 +610,9 @@ export class PetController {
     const frac = b.durationMs > 0 ? Math.min(1, played / b.durationMs) : 1;
     this.needs = applyNeedEffects(this.needs, scaleEffects(def.effects, frac));
     if (sp?.id === 'hamster' && frac >= 0.5) this.onHamsterBehaviourDone(def.id);
+    if (BEHAVIOUR_LOOP[sp?.id ?? '']?.[def.id]) this.stopLoop();
+    // the dog pants for a few seconds after a zoomies run
+    if (sp?.id === 'dog' && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop('dog/pant', DOG_PANT_MS);
   }
 
   /** Hamster cheek/stash bookkeeping (design/species-additions §4.1, §4.3): cheekStuff +1, hoard unloads to the stash. */
@@ -820,7 +875,31 @@ export class PetController {
   private sfx(id: Sound): void {
     const species = this.species();
     const mapped = id === 'call' ? SPECIES_CALL[species] ?? null : SPECIES_SOUND_OVERRIDE[species]?.[id] ?? SOUND_SFX[id] ?? null;
-    if (mapped) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', mapped);
+    if (mapped) this.playSfxId(mapped);
+  }
+
+  /** A raw sfx id (sneeze, thump, …): the species' recorded clip when there is one, else the synthesised voice. */
+  private playSfxId(id: string): void {
+    const clips = CLIP_FOR[this.species()]?.[id];
+    const clip = clips && clips.length ? clips[Math.floor(Math.random() * clips.length)] : null;
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
+  }
+
+  /** Start a looping clip (wheel, pant); stops any previous one. */
+  private startLoop(key: string, stopAfterMs?: number): void {
+    if (!this.soundsAllowed(Date.now())) return;
+    this.stopLoop();
+    this.activeLoop = key;
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `loop:${key}`);
+    if (stopAfterMs) this.loopTimer = setTimeout(() => this.stopLoop(), stopAfterMs);
+  }
+
+  private stopLoop(): void {
+    if (this.loopTimer) clearTimeout(this.loopTimer);
+    this.loopTimer = null;
+    if (!this.activeLoop) return;
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `stop:${this.activeLoop}`);
+    this.activeLoop = null;
   }
 
   private disabledForRandom(): string[] {
@@ -855,6 +934,152 @@ export class PetController {
       const out = this.routeInteraction({ kind: 'fetchDone' }, Date.now());
       if (out.line) this.sayLine('fetch');
     }
+  }
+
+  // ---- feeding (src/shared/food.ts; design/species-additions §5) ----
+
+  /**
+   * Offer a food. Unknown / missing id = the species favourite. Declines while full; otherwise drops the treat
+   * puck, the pet runs to it (fetch motion) and `onTreatReached` eats, refuses or falls into a food coma.
+   */
+  feed(foodId?: string, dropX?: number): void {
+    const now = Date.now();
+    const species = this.species();
+    if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
+    if (this.quietHours(now)) return;
+    const food = (foodId && foodFor(species, foodId)) || favouriteFor(species);
+    const { state, out } = routeFeed(this.feedState, species, food.id, now);
+    this.feedState = state;
+    if (out.declined) {
+      this.playReaction('gentle', now);
+      this.sayLine(out.line.trigger, out.line.level, "I'm full. Ask me again in a bit.");
+      return;
+    }
+    if (this.pendingFeed) this.overlays.sendTrick(this.state.displayId, { id: 'consume', seed: 0, consume: 'eat' });
+    this.pendingFeed = out;
+    this.overlays.clearEffects();
+    if (!this.startTrick('treat')) {
+      this.pendingFeed = null;
+      return;
+    }
+    this.overlays.sendTrick(this.state.displayId, { id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
+    // the fetch motion waits for the overlay's fetchTarget; if nothing lands in 6 s, eat where we stand
+    setTimeout(() => {
+      if (this.pendingFeed === out && this.state.trick?.id === 'treat' && this.state.trick.phase === 0) this.onTreatReached(Date.now());
+    }, 6000);
+  }
+
+  private onTreatReached(now: number): void {
+    const out = this.pendingFeed;
+    if (!out) return;
+    this.pendingFeed = null;
+    const species = this.species();
+    const sp = this.speciesDef();
+    if (this.state.mode === 'trick' && this.state.trick?.id === 'treat') this.act({ type: 'cancelTrick' });
+    const mode = out.reaction === 'treatDislike' ? (out.refuse ?? 'push') : out.eatAnim === 'absorb' ? 'absorb' : 'eat';
+    this.overlays.sendTrick(this.state.displayId, { id: 'consume', seed: Math.random(), consume: mode });
+    this.needs = applyNeedEffects(this.needs, out.needFx);
+    if (out.reaction === 'treatDislike') {
+      const anim = out.refuse === 'bury' ? 'bury' : out.refuse === 'push' ? 'refusePush' : 'offended';
+      this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs: 2200 });
+      this.sayLine(out.line.trigger, out.line.level);
+      return;
+    }
+    // eat: chomp (or absorb / tongue), a treat sound, then the line and any follow-up
+    const eatAnim = out.eatAnim === 'refuse' ? 'chomp' : out.eatAnim;
+    this.act({ type: 'react', id: `anim:${eatAnim}`, anim: eatAnim, holdMs: 1400 });
+    if (this.soundsAllowed(now)) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', species === 'cat' ? 'clip:treats/slurp' : `clip:treats/crunch${Math.random() < 0.5 ? 1 : 2}`);
+    if (out.tint) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:tint', out.tint);
+    if (species === 'hamster' && out.reaction !== 'foodComa') this.setCheeks(this.cheekFill + 1);
+    if (out.reaction === 'foodComa') {
+      this.foodComa(now);
+      return;
+    }
+    setTimeout(() => {
+      this.sayLine(out.line.trigger, out.line.level);
+      if (out.after) this.startTrick(out.after);
+      else if (species === 'bunny' && out.reaction === 'treatFav') this.playReaction('doubleTap', Date.now()); // binky
+      else if (out.hearts && sp) this.playReaction('petting', Date.now(), true);
+    }, 1500);
+  }
+
+  /** Food coma: a 60 s nap on the spot (bunny flops, hamster burrows, the rest lie on their back), then 10 min of polite declines. */
+  private foodComa(now: number): void {
+    const species = this.species();
+    if (species === 'hamster') {
+      this.setCheeks(0);
+      this.stash = 0;
+    }
+    this.sayLine('foodComa', 1);
+    const anim = species === 'bunny' ? 'melt' : 'coma';
+    setTimeout(() => {
+      this.act({ type: 'react', id: 'anim:coma', anim, holdMs: COMA_NAP_MS });
+      this.publish(true);
+    }, 1200);
+    if (this.comaTimer) clearTimeout(this.comaTimer);
+    this.comaTimer = setTimeout(() => {
+      this.comaTimer = null;
+      if (this.state.mode === 'trick' && this.state.trick?.id === 'anim:coma') this.act({ type: 'cancelTrick' });
+      this.playReaction('wake', Date.now(), true);
+    }, COMA_NAP_MS + 1200);
+    void now;
+  }
+
+  // ---- coding agents (src/main/agents; read-only process poll) ----
+
+  /** Called by the poller on every classifier event. Lines go through the bubble budget, DND and quiet hours. */
+  onAgentEvent(ev: AgentEvent, sessions: AgentSession[]): void {
+    this.agentSessions = sessions;
+    const s = this.store.get();
+    if (!s.agentsEnabled || this.demo) return;
+    const now = Date.now();
+    const slots = { agent: ev.session.agent };
+    switch (ev.type) {
+      case 'agentStarted':
+        this.agentsSeen = true;
+        break;
+      case 'agentWorking':
+        if (this.agentLine('agentWorking', slots, now)) this.playReaction('listen', now, true);
+        break;
+      case 'agentQuiet':
+        if (this.agentLine('agentQuiet', slots, now)) this.playReaction('think', now, true);
+        if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
+          new Notification({ title: `${ev.session.agent} is waiting`, body: `${this.petName()} says it went quiet — it probably needs you.`, silent: true }).show();
+        }
+        break;
+      case 'agentLongRun':
+        this.agentLine('agentLong', slots, now);
+        break;
+      case 'agentExited':
+        if (sessions.length === 0 && this.agentsSeen) {
+          this.agentsSeen = false;
+          if (s.agentsCelebrate && this.agentLine('agentsDone', slots, now, true)) this.playReaction('doubleTap', now, true);
+        }
+        break;
+    }
+  }
+
+  agents(): AgentSession[] {
+    return this.agentSessions;
+  }
+
+  agentSummary(): string[] {
+    return summarizeAgents(this.agentSessions, app.getPath('home'));
+  }
+
+  /** One budgeted line per trigger, at most one agent line per 10 min (the celebrate ignores the cooldown). */
+  private agentLine(trigger: Trigger, slots: { agent: string }, now: number, force = false): boolean {
+    if (this.dnd(now) || this.quietHours(now)) return false;
+    if (!force && now - this.agentLineAt < AGENT_LINE_COOLDOWN_MS) return false;
+    const gates = this.gates(now);
+    if (!can(this.budget, 'bubble', gates, now)) return false;
+    this.budget = spend(this.budget, 'bubble', now);
+    this.agentLineAt = now;
+    const s = this.store.get();
+    const line = this.brain.quickLine(this.species(), trigger, { bodyMood: this.mood(), kidMode: s.kidMode, slots: { ...this.slots(), ...slots } });
+    if (!line) return false;
+    this.perform(line.say, line.action, null, line.emoji);
+    return true;
   }
 
   bringHere(): void {
@@ -1142,6 +1367,9 @@ export class PetController {
         break;
       case 'come':
         this.bringHere();
+        break;
+      case 'feed':
+        this.feed(intent.food);
         break;
       case 'go': {
         const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
