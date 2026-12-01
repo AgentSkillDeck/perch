@@ -7,6 +7,15 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('ozone-platform', 'x11');
 }
 
+// Memory (perf fix 8, measured on macOS): run the network and audio services inside the main process instead of
+// two ~47 MB utility processes. Perch only loads its own custom protocols and the odd download, and plays short
+// clips; closing the AudioContext alone does not end the audio process (Chromium keeps it alive). Opt out with
+// PERCH_SPLIT_SERVICES=1.
+if (process.platform === 'darwin' && process.env.PERCH_SPLIT_SERVICES !== '1') {
+  app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2');
+  app.commandLine.appendSwitch('disable-features', 'AudioServiceOutOfProcess');
+}
+
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { OverlayManager } from './overlay-manager.js';
@@ -24,6 +33,8 @@ import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { installWebContentsGuards } from './web-security.js';
 import { pickWatchLine } from '../shared/watch/lines.js';
+import { PowerWatcher } from './power.js';
+import { POWER_LIMITS } from '../shared/power.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -342,8 +353,16 @@ function main(): void {
         console.warn('[perch] bad feed shortcut:', (err as Error).message);
       }
 
-      // Coding agents: a read-only process poll every 5 s (src/main/agents). Perch's own brain CLI calls are excluded.
-      const poller = new AgentPoller({ warn: (m) => console.warn('[perch agents]', m) });
+      // Coding agents: a read-only process poll, 5 s while one works, else 30 s (src/main/agents). Perch's own brain
+      // CLI calls are excluded. On macOS a fresh shared `keepwatch status` saying "no agents" lets an idle tick skip ps.
+      let watchRef: Watch | null = null;
+      const poller = new AgentPoller({
+        warn: (m) => console.warn('[perch agents]', m),
+        agentsHint: (maxAgeMs) => {
+          const st = watchRef?.peekKeepwatchStatus(maxAgeMs);
+          return st && st.agentsKnown ? st.agents : null;
+        },
+      });
       cliSpawnHooks.onSpawn = (pid) => poller.excludePid(pid);
       cliSpawnHooks.onExit = (pid) => poller.unexcludePid(pid);
       poller.on('event', (ev) => {
@@ -381,6 +400,7 @@ function main(): void {
           note.show();
         },
       });
+      watchRef = watch;
       watch.on('micOn', (e) => pet0.watchAlert('mic', e.message));
       watch.on('cameraOn', (e) => pet0.watchAlert('camera', e.message));
       watch.on('recordingLight', (e) => pet0.setRecordingLight(e.on));
@@ -461,6 +481,30 @@ function main(): void {
         controller?.onSystemEvent('unlock');
       });
       if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
+
+      // Power awareness (perf fix 7): battery / thermal / speed limit from powerMonitor, macOS Low Power Mode from
+      // the shared `keepwatch status` (no extra spawn while the privacy poll keeps it fresh; a 60 s refresh otherwise).
+      const applyPower = (p: keyof typeof POWER_LIMITS) => {
+        const m = POWER_LIMITS[p].pollMultiplier;
+        poller.setIntervalMultiplier(m);
+        watch.setIntervalMultiplier(m);
+        controller?.setPowerProfile(p);
+      };
+      const power = new PowerWatcher(powerMonitor, (p, why) => {
+        console.log(`[perch power] ${p} (battery ${why.onBattery}, low power ${why.lowPowerMode}, thermal ${why.thermal}, speed limit ${why.speedLimit ?? '-'})`);
+        applyPower(p);
+      });
+      applyPower(power.profile);
+      watch.onKeepwatchStatus((st) => {
+        if (st) power.setLowPowerMode(st.lowPowerMode);
+      });
+      if (process.platform === 'darwin') {
+        const lpm = setInterval(() => void watch.refreshKeepwatchStatus(60_000), 60_000);
+        lpm.unref();
+        void watch.refreshKeepwatchStatus(60_000);
+        app.on('before-quit', () => clearInterval(lpm));
+      }
+      powerMonitor.on('resume', () => power.refresh());
 
       if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s' + (theBrain ? ' (fake brain)' : ''));
       markStarted();

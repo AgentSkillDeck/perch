@@ -267,8 +267,29 @@ describe('summaries', () => {
   });
 });
 
+type MacRow = { pid: number; ppid: number; cpu: number; comm: string; args?: string };
+/** A fake macOS `ps`: `-axo pid=,ppid=,pcpu=,comm=` lists every row, `-o pid=,args= -p` the listed live pids (exit 1 when none). */
+function macPs(rows: () => MacRow[], calls?: { file: string; args: string[] }[]) {
+  return async (file: string, args: string[]): Promise<string> => {
+    calls?.push({ file, args });
+    if (file === 'ps' && args[0] === '-axo') return rows().map((r) => `${String(r.pid).padStart(5)} ${String(r.ppid).padStart(5)} ${r.cpu.toFixed(1).padStart(5)} ${r.comm}`).join('\n');
+    if (file === 'ps' && args[0] === '-o') {
+      const pids = args[3].split(',').map(Number);
+      const out = rows().filter((r) => pids.includes(r.pid)).map((r) => `${String(r.pid).padStart(5)} ${r.comm}${r.args ? ' ' + r.args : ''}`);
+      if (!out.length) throw new Error('ps exited 1');
+      return out.join('\n');
+    }
+    throw new Error(`unexpected ${file}`);
+  };
+}
+const ROWS: MacRow[] = [
+  { pid: 1, ppid: 0, cpu: 0, comm: '/sbin/launchd' },
+  { pid: 500, ppid: 1, cpu: 0, comm: '/perch' },
+  { pid: 600, ppid: 1, cpu: 40, comm: '/opt/homebrew/bin/claude', args: '--resume' },
+];
+
 describe('AgentPoller', () => {
-  const PS = ['  PID  PPID  %CPU COMM ARGS', '    1     0   0.0 /sbin/launchd /sbin/launchd', '  500     1   0.0 /perch /perch', '  600     1  40.0 /opt/homebrew/bin/claude /opt/homebrew/bin/claude --resume'].join('\n');
+  const PS = macPs(() => ROWS);
 
   it('ticks with execFile arrays only, resolves cwd lazily once via lsof, never throws', async () => {
     const calls: { file: string; args: string[] }[] = [];
@@ -278,15 +299,19 @@ describe('AgentPoller', () => {
       selfPid: 500,
       now: () => t,
       exec: async (file, args) => {
-        calls.push({ file, args });
-        if (file === 'lsof') return 'p600\nfcwd\nn/Users/me/Project/perch\n';
-        return PS;
+        if (file === 'lsof') {
+          calls.push({ file, args });
+          return 'p600\nfcwd\nn/Users/me/Project/perch\n';
+        }
+        return PS(file, args).then((o) => (calls.push({ file, args }), o));
       },
     });
     const events: AgentEvent[] = [];
     poller.on('event', (e: AgentEvent) => events.push(e));
     await poller.tick();
-    expect(calls[0]).toEqual({ file: 'ps', args: ['-axo', 'pid,ppid,pcpu,comm,args'] });
+    // no args column for the whole list; argv only for the one candidate, once (cached per pid afterwards)
+    expect(calls[0]).toEqual({ file: 'ps', args: ['-axo', 'pid=,ppid=,pcpu=,comm='] });
+    expect(calls[1]).toEqual({ file: 'ps', args: ['-o', 'pid=,args=', '-p', '600'] });
     expect(events.map((e) => e.type)).toEqual(['agentStarted']);
     await new Promise((r) => setTimeout(r, 0));
     expect(calls.filter((c) => c.file === 'lsof')).toEqual([{ file: 'lsof', args: ['-a', '-p', '600', '-d', 'cwd', '-Fn'] }]);
@@ -296,6 +321,7 @@ describe('AgentPoller', () => {
     t += 5000;
     await poller.tick();
     expect(calls.filter((c) => c.file === 'lsof')).toHaveLength(1);
+    expect(calls.filter((c) => c.args[0] === '-o')).toHaveLength(1);
     expect(poller.sessions()[0]).toMatchObject({ pid: 600, state: 'working', cwd: '/Users/me/Project/perch' });
     expect(events.map((e) => e.type)).toEqual(['agentStarted', 'agentWorking']);
     // excluded pid → exited; a failing exec just skips the tick
@@ -373,18 +399,20 @@ describe('AgentPoller', () => {
   });
 
   it('M17: a partial or empty sample is skipped, never read as "everyone exited"', async () => {
-    let out = PS;
+    let rows = ROWS;
+    let empty = false;
+    const ps = macPs(() => rows);
     const warnings: string[] = [];
     const events: AgentEvent[] = [];
-    const poller = new AgentPoller({ platform: 'darwin', selfPid: 500, exec: async () => out, warn: (m) => warnings.push(m) });
+    const poller = new AgentPoller({ platform: 'darwin', selfPid: 500, exec: async (f, a) => (empty ? '' : ps(f, a)), warn: (m) => warnings.push(m) });
     poller.on('event', (e: AgentEvent) => events.push(e));
     await poller.tick();
     expect(poller.sessions()).toHaveLength(1);
-    out = '  PID  PPID  %CPU COMM ARGS\n  600     1  40.0 /opt/homebrew/bin/claude /opt/homebrew/bin/claude\n'; // our own pid missing: truncated
+    rows = ROWS.filter((r) => r.pid !== 500); // our own pid missing: truncated
     await poller.tick();
     expect(poller.sessions()).toHaveLength(1);
     expect(warnings.at(-1)).toMatch(/partial/);
-    out = '';
+    empty = true;
     await poller.tick();
     expect(poller.sessions()).toHaveLength(1);
     expect(events.filter((e) => e.type === 'agentExited')).toHaveLength(0);
@@ -392,7 +420,7 @@ describe('AgentPoller', () => {
 
   it('M16: stop() ends every session with agentExited and forgets them', async () => {
     const events: AgentEvent[] = [];
-    const poller = new AgentPoller({ platform: 'darwin', selfPid: 500, exec: async () => PS });
+    const poller = new AgentPoller({ platform: 'darwin', selfPid: 500, exec: PS });
     poller.on('event', (e: AgentEvent) => events.push(e));
     await poller.tick();
     expect(poller.sessions()).toHaveLength(1);

@@ -1,6 +1,7 @@
 import { app, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
+import type { PowerProfile } from '../shared/power.js';
 import { petBox } from '../shared/pet-format.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
 import {
@@ -95,6 +96,7 @@ export class PetController {
   private cursorSampledAt = 0;
   private cursorPrev: { x: number; y: number; at: number } | null = null;
   private suspended = false;
+  private powerProfile: PowerProfile = 'normal';
   private demoTimer: NodeJS.Timeout | null = null;
   private demoIndex = 0;
   private positionSavedAt = 0;
@@ -299,7 +301,15 @@ export class PetController {
       pack: this.packs.info(this.pack),
       quips: settings.quips.length ? settings.quips : this.pack.manifest.quips,
       reducedMotion: this.reducedMotion(),
+      powerProfile: this.powerProfile,
     };
+  }
+
+  /** Power profile from main's PowerWatcher (perf fix 7); pushed to the overlay only when it changes. */
+  setPowerProfile(p: PowerProfile): void {
+    if (p === this.powerProfile) return;
+    this.powerProfile = p;
+    this.overlays.broadcastConfig(this.config());
   }
 
   private dims(): { width: number; height: number; scale: number } {
