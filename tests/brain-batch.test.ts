@@ -37,7 +37,7 @@ describe('acceptBatch', () => {
         { say: 'w '.repeat(25), action: 'wave', mood: 'silly' }, // too long
         { say: 'Visit www.example.com now', action: 'wave', mood: 'silly' }, // link
         { say: 'That was purr-fect', action: 'wave', mood: 'silly' }, // banned
-        { say: "I felt that. I've decided it was my idea.", action: 'wave', mood: 'silly' }, // duplicate of a seed
+        { say: 'Rude.', action: 'wave', mood: 'silly' }, // duplicate of a seed
         { say: 'Alpha is my tap word number 1 today!', action: 'wave', mood: 'silly' }, // duplicate (normalised)
         { say: 'Alpha is my tap word number 99 today.', action: 'wave', mood: 'silly' }, // Jaccard > 0.7 with line 1
         { say: 'Alpha does something completely different here.', action: 'wave', mood: 'silly' }, // 2nd 'alpha' is ok

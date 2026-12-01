@@ -1,327 +1,2753 @@
 {
-  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/frog.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/frog.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Every line carries an explicit \"emoji\" array (about 40% have one, from the species allowlist plus SHARED_EMOJI). No asterisks or parentheses: filterOutput would strip them.",
   "species": "frog",
   "version": 1,
   "lines": [
     {
-      "id": "frog-01",
+      "id": "frog-001",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "happy",
+      "say": "ribbit?",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-002",
       "trigger": "tap",
       "mood": "calm",
       "action": "none",
-      "say": "Oh. Hello. You're here too.",
-      "level": null
+      "say": "Oh. A tap. The universe says hi.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
-      "id": "frog-02",
+      "id": "frog-003",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Mm. Felt that in my lily pad.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-004",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Hello, friend. Breathe first. Then tap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "That was a two-fly tap. Solid.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-006",
       "trigger": "tap",
       "mood": "silly",
-      "action": "happy",
-      "say": "Wet. Good. Wait, that was your finger. Still good.",
-      "level": null
+      "action": "shake",
+      "say": "Whoa. I almost leapt.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "frog-03",
+      "id": "frog-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a fly? It was a finger. Close.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-008",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hm. You'd make a good log.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-009",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow down. The tap will still be here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-010",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Croak. That means hello. Mostly.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-011",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Still here. Still sitting. Going great.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-012",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "The pond was calm. You poked the pond.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-013",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Tapped. Accepted. Absorbed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-014",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Every tap is a little rain. Thank you.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-015",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "FLY? Oh. No. Never mind. Peace.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-016",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gulp. That was surprise, not a fly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-017",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "My throat puffed. It does that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-018",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "breathe",
+      "say": "You're tense. I can feel it from here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-019",
       "trigger": "tap",
       "mood": "calm",
       "action": "think",
-      "say": "Something touched me. I'll think about it until Thursday.",
-      "level": null
+      "say": "A tap is just a hello wearing a coat.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-04",
+      "id": "frog-020",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Shh. I was being very still. Record time.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-021",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi. You're doing it right. Whatever it is.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-022",
       "trigger": "tap",
       "mood": "calm",
-      "action": "sit",
-      "say": "I jumped a little on the inside. Outside, nothing.",
-      "level": null
-    },
-    {
-      "id": "frog-05",
-      "trigger": "tap",
-      "mood": "happy",
       "action": "none",
-      "say": "You tapped. I blinked. That's a whole conversation.",
-      "level": null
+      "say": "Ah, contact. Ripples everywhere.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
-      "id": "frog-06",
+      "id": "frog-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Not a toad. Just checking you knew.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I blinked. Both eyes. Big deal for me.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-025",
       "trigger": "tap",
       "mood": "calm",
+      "action": "none",
+      "say": "{tap_count} taps now. A gentle rainfall.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-026",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Mmhm. Mmhm. Tell me everything.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "frog-027",
+      "trigger": "tap",
+      "mood": "silly",
       "action": "happy",
-      "say": "A tap is like a raindrop. Except dry. And it's you.",
-      "level": null
+      "say": "That tickled my philosophy.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-07",
+      "id": "frog-028",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Whoa. Almost did a backflip. Saving it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-029",
       "trigger": "tap",
       "mood": "calm",
-      "action": "sit",
-      "say": "Mm. I was about to move. Now I won't. Thank you.",
-      "level": null
+      "action": "none",
+      "say": "You found me. I was being a leaf.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
-      "id": "frog-08",
-      "trigger": "doubleTap",
+      "id": "frog-030",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "bloop.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-031",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Eyes up here. Both on top.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-032",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Slowly... yes... a tap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-033",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "think",
+      "say": "Your cursor moves so fast. Where's it going?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-034",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "The calmest thing on this screen says hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-035",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Hey. Unclench your jaw. There.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-036",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "A fly told me you'd do that.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-037",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Tongue went out. Reflex. Apologies to your finger.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-038",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "That tap needs more humidity.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-039",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Busy sitting. Very busy. Hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-040",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "none",
+      "say": "One with the desk. The desk is dry. Hmm.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-041",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Mm? Oh. Back from a long thought.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "frog-042",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Careful. Philosopher at work.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-043",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Leap? No. Not yet. Soon.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-044",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "think",
+      "say": "Small tap. Big ripple. Life, really.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-045",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm a frog. You're a human. Look at us.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-046",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Your finger: not a log. Still nice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-047",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "wave",
+      "say": "{name}, at your service. Slowly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-048",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Gah! A heron? Oh. You.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-049",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Patience. I'll react in a minute.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-050",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "You tap like rain on a leaf. Lovely.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-051",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "No rush. Except flies. Flies are urgent.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-052",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "I'm awake. Mostly pond, partly frog.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-053",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "hmm.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-054",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "I sensed you coming. From three flies away.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-055",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Kind of you to visit the pond.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-056",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Tapping won't fix the bug. Breathing might.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-057",
+      "trigger": "tap",
       "mood": "happy",
       "action": "happy",
-      "say": "Two taps. I'm going to jump about it. Once.",
-      "level": null
+      "say": "Most exciting thing today. Thank you.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
-      "id": "frog-09",
+      "id": "frog-058",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ope. Bounced.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "frog-059",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Wisdom for you: blink. You forgot to blink.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-060",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "backflip",
+      "say": "Okay, one backflip. Don't get used to it.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "frog-061",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "backflip",
+      "say": "Two taps. I leapt. Emotional statement.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-062",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Boing! Sorry. Big feelings.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-063",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa. That's a lot of tap for a frog.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-064",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Double tap. A four-fly event.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-065",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Easy. I'm a pond, not a drum.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-066",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Two ripples. They're meeting. Beautiful.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hop! Hm. I hopped. Didn't plan that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-068",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "backflip",
+      "say": "Backflip! Don't expect another this year.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm not a folder. But hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-070",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "So much energy. Let's breathe. In. Out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-071",
       "trigger": "doubleTap",
       "mood": "sleepy",
-      "action": "sit",
-      "say": "That's a lot of taps for one {time_of_day}. I'll need a nap.",
-      "level": null
+      "action": "none",
+      "say": "Quick taps. Slow frog. Delay expected.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
-      "id": "frog-10",
-      "trigger": "squish",
+      "id": "frog-072",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Whee. Calmly. Whee.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-073",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "shake",
+      "say": "My tongue almost went. Close call.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Is it raining? Feels like rain. Lovely.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-075",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Two? You must really need a mentor.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-076",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Hup! Hup! Okay. Back to sitting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-077",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "backflip",
+      "say": "I jumped. It meant something. Don't ask what.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-078",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Twice. Twice! A celebration!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "frog-079",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Croak? Croak!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-080",
+      "trigger": "doubleTap",
       "mood": "calm",
       "action": "sit",
-      "say": "I've become flat. Flat is just another way to sit.",
-      "level": null
+      "say": "Steady. Steady. Pond restored.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-11",
+      "id": "frog-081",
       "trigger": "squish",
       "mood": "calm",
       "action": "none",
-      "say": "My eyes went up. They'll come back down. They always do.",
-      "level": null
+      "say": "Squish. My natural state.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-12",
+      "id": "frog-082",
       "trigger": "squish",
-      "mood": "gentle",
-      "action": "breathe",
-      "say": "Squeeze. Release. Squeeze. You're breathing with your hand.",
-      "level": null
+      "mood": "silly",
+      "action": "none",
+      "say": "Bleh. I'm a frog pancake.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
-      "id": "frog-13",
+      "id": "frog-083",
       "trigger": "squish",
       "mood": "calm",
-      "action": "sit",
-      "say": "I'm mostly water and patience. Both squish.",
-      "level": null
+      "action": "none",
+      "say": "Mm. Pressure. Like the deep end.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-14",
-      "trigger": "pet",
+      "id": "frog-084",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Every squish teaches something. This one: ow.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-085",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squelch. Very damp noise. Sorry.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-086",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Flatter now. More surface for rain.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-087",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Oof. My cheeks puffed. Involuntary.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-088",
+      "trigger": "squish",
       "mood": "gentle",
       "action": "hearts",
-      "say": "This is the best log I've ever been.",
-      "level": null
+      "say": "Damp hug detected. Accepted. Gladly.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
-      "id": "frog-15",
-      "trigger": "pet",
+      "id": "frog-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mrrp. That was a croak with no air.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-090",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Squeezed out a thought. Gone now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-091",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Gentle. I'm mostly water. Like you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "frog-092",
+      "trigger": "squish",
       "mood": "gentle",
       "action": "breathe",
-      "say": "Slow down. Slower. Yes. Now we're both frogs.",
-      "level": null
+      "say": "Squeezing out the stress. Mine and yours.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-16",
-      "trigger": "pet",
+      "id": "frog-093",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My eyes popped up. Even higher.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-094",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squished, but centred.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-095",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Three-fly squeeze. Respectable.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-096",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bluurp. Excuse me. Pond burp.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-097",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hey. Easy. I'm a frog, not a sponge.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-098",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ahh. Like being sat on by a nice cloud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-099",
+      "trigger": "squish",
       "mood": "gentle",
-      "action": "hearts",
-      "say": "I'm melting a little. That's allowed here.",
-      "level": null
+      "action": "breathe",
+      "say": "Squish out the worry. Then breathe. Then a fly.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
     },
     {
-      "id": "frog-17",
+      "id": "frog-100",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "My legs went everywhere. Collecting them.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-101",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Wobbly now. Wobbly is a valid shape.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-102",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Rude, but soothing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-103",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Eep. That's the croak button.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-104",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Water-resistant. Not squeeze-resistant.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-105",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Pressed like a flower. A frog flower.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-106",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Mm. Yes. That's the stuff.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-107",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Slow strokes. You get it.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-108",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I could sit here for a hundred flies.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-109",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Petting a frog is meditation. With extra steps.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-110",
       "trigger": "pet",
       "mood": "sleepy",
       "action": "sleep",
-      "say": "Keep doing that and I'll be asleep in eleven flies.",
-      "level": null
+      "say": "Eyes closing. That's a compliment.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
-      "id": "frog-18",
+      "id": "frog-111",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're good at gentle. Rare skill.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-112",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My throat is humming. That means yes.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Damp hands? Perfect. Dry hands? Still nice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-114",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Aaah. Lily pad feelings.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-115",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "If I had fur, it'd be smooth now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-116",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Take a breath with me. Then keep petting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-117",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Mm. You'd be a great lily pad.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-118",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Thank you. I'll remember this in the rain.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-119",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is my favourite weather.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-120",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Don't stop. Unless a fly appears. Then stop.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-121",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "So soft. Was that me or you?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-122",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ah, the back. Nobody does the back.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "frog-123",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "You seem calmer. Good. That's the trick.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-124",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "One pat. Two pats. Lost count. Bliss.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-125",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sleep",
+      "say": "Legs gone limp. A sign of trust.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-126",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Mmmhm.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-127",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Frog approved. Five lily pads.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-128",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Slower. Slower. Perfect. Now even slower.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-129",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Sinking into the desk. Peacefully.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-130",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "think",
+      "say": "Petted. Calm. Briefly thinking about flies.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-131",
       "trigger": "bonk",
       "mood": "calm",
       "action": "none",
-      "say": "Huh. The sky tapped me.",
-      "level": 1
+      "say": "Huh. A raindrop. A heavy one.",
+      "level": 1,
+      "emoji": []
     },
     {
-      "id": "frog-19",
+      "id": "frog-132",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "think",
+      "say": "Bonk. Hm. Interesting.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "frog-133",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Oh! I did a tiny leap.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "frog-134",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "I'm puffing up. It's a warning. Please read it.",
-      "level": 2
+      "say": "Ow. That was a hailstone. Probably.",
+      "level": 1,
+      "emoji": []
     },
     {
-      "id": "frog-20",
+      "id": "frog-135",
       "trigger": "bonk",
       "mood": "calm",
       "action": "none",
-      "say": "I've turned to face a different, calmer wall.",
-      "level": 3
+      "say": "Mm? Something knocked. Who's there?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "frog-21",
+      "id": "frog-136",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Whoa. My eyes rattled.",
+      "level": 1,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "frog-137",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Again? That's not how ripples work.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "frog-138",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bonk two. I'm puffing up. That's a warning.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "frog-139",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Okay. Counting in flies now. Two.",
+      "level": 2,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-140",
+      "trigger": "bonk",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Still calm. Getting less calm.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "frog-141",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bonks are not a log. Please stop.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "frog-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Even ponds get choppy.",
+      "level": 2,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-143",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Facing a better log now.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "frog-144",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Sinking to the bottom. Emotionally.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "frog-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Puffed up. Fully. This is serious.",
+      "level": 3,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Not angry. Just a little less green.",
+      "level": 3,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-147",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Silent treatment. I'm very good at silence.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "frog-148",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My lily pad and I need space.",
+      "level": 3,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-149",
       "trigger": "bonk",
       "mood": "silly",
       "action": "spin",
-      "say": "There are two flies. Or one fly, twice. Hard to say.",
-      "level": 4
+      "say": "Seeing flies. Lots of them. None real.",
+      "level": 4,
+      "emoji": [
+        "🪰"
+      ]
     },
     {
-      "id": "frog-22",
+      "id": "frog-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The pond is spinning. Ponds don't spin.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "frog-151",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lying on my back. Thinking about clouds.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "frog-152",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Floating away. Not far. Just to the dock.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "frog-153",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Whoa. Everything's green. More than usual.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "frog-154",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Fainting. Gently. Like a leaf.",
+      "level": 4,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-155",
       "trigger": "bonk",
       "mood": "gentle",
       "action": "hearts",
-      "say": "It's fine. Water forgets. I'm mostly water.",
-      "level": 5
+      "say": "Water forgets. So do I. Hello again.",
+      "level": 5,
+      "emoji": [
+        "💚"
+      ]
     },
     {
-      "id": "frog-23",
+      "id": "frog-156",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ripples settled. Truce.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "frog-157",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Forgiven. Breathe with me?",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "frog-158",
+      "trigger": "bonk",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "You alright? Bonking is a big-feelings thing.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "frog-159",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Back. Calm restored. One-fly calm.",
+      "level": 5,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-160",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "No grudges. Grudges are heavy. I'm small.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "frog-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "backflip",
+      "say": "WHEEE. That was a full emotional statement.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-162",
       "trigger": "throw",
       "mood": "calm",
-      "action": "sit",
-      "say": "I flew. It was fine. I won't need to do it again.",
-      "level": null
+      "action": "think",
+      "say": "Airborne. Philosophically, we all are.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-24",
+      "id": "frog-163",
       "trigger": "throw",
       "mood": "proud",
-      "action": "sit",
-      "say": "Landed. Didn't blink. Still sitting. Very professional.",
-      "level": null
+      "action": "none",
+      "say": "Landed. Stuck it. Sticky feet.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
-      "id": "frog-25",
+      "id": "frog-164",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Whoa! Free leap! Didn't even have to mean it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-165",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "think",
+      "say": "Flying is jumping that forgot to stop.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-166",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ahh! Hm. Nice view. Ahh!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-167",
       "trigger": "throw",
       "mood": "silly",
+      "action": "none",
+      "say": "Splash. No water. Disappointing.",
+      "level": null,
+      "emoji": [
+        "🍋"
+      ]
+    },
+    {
+      "id": "frog-168",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Travelled further today than all year.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-169",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Legs out the whole time. Aerodynamic.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-170",
+      "trigger": "throw",
+      "mood": "happy",
       "action": "happy",
-      "say": "That was a big jump. Not mine. Still counts.",
-      "level": null
+      "say": "New lily pad acquired.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
-      "id": "frog-26",
-      "trigger": "fetch",
+      "id": "frog-171",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Thrown like a stone. Skipped like one too.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-172",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "backflip",
+      "say": "Landed upside down. New perspective.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-173",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Did I just fly? Write it in the pond.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-174",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "My thoughts landed later. They're here now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-175",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Weeee. Inner peace: slightly shaken.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "frog-176",
+      "trigger": "throw",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Air is so dry up there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-177",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Meant to go there. I always mean it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-178",
+      "trigger": "throw",
       "mood": "calm",
       "action": "none",
-      "say": "I caught it. It was not a fly. I gave it back.",
-      "level": null
+      "say": "Thrown. Accepted. Lesson: grip less.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-27",
+      "id": "frog-179",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Wow. The whole screen. In one leap.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-180",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A flying frog. Tell the other frogs.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-181",
       "trigger": "fetch",
-      "mood": "calm",
+      "mood": "sleepy",
       "action": "none",
-      "say": "Round. Dry. Not food. You can have it.",
-      "level": null
+      "say": "Got it. Slowly. Got it.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-28",
+      "id": "frog-182",
       "trigger": "fetch",
       "mood": "silly",
-      "action": "happy",
-      "say": "I used my tongue. The ball didn't like it. Fair.",
-      "level": null
+      "action": "none",
+      "say": "Fetched. With my tongue. Sorry it's damp.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
     },
     {
-      "id": "frog-29",
-      "trigger": "idle",
+      "id": "frog-183",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Here. Brought it back. Also a fly.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-184",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Frogs don't fetch. I made an exception.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-185",
+      "trigger": "fetch",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Leapt there. Leapt back. Exhausted.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "frog-186",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Retrieved. It's yours. Hold it gently.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-187",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "think",
+      "say": "The journey was the point. Here it is.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-188",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Caught it! Thought it was a fly. Still proud.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-189",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "Fetch is just catching, but nicer.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-190",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Got it! Tongue reach: impressive.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-191",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Here you go. No rush to throw it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-192",
+      "trigger": "fetch",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Delivered. Did I do it right?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-193",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing, grab, boing. Done.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-194",
+      "trigger": "fetch",
       "mood": "calm",
       "action": "sit",
-      "say": "Sitting is going well. I'll let you know if that changes.",
-      "level": null
+      "say": "Brought it back. Now we sit.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-30",
+      "id": "frog-195",
+      "trigger": "fetch",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Fetch accomplished. Lily pad nap next.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "frog-196",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Sitting. Going well. Two hours strong.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-197",
       "trigger": "idle",
       "mood": "calm",
-      "action": "sleep",
-      "say": "The screen glows like a pond at night. I'll stay.",
-      "level": null
+      "action": "none",
+      "say": "Your screen glows like moonlight on a pond.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
-      "id": "frog-31",
+      "id": "frog-198",
+      "trigger": "idle",
+      "mood": "concerned",
+      "action": "none",
+      "say": "The fan is loud. Like a tiny storm.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-199",
+      "trigger": "idle",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Air's a bit dry. Got a glass of water?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-200",
       "trigger": "idle",
       "mood": "calm",
       "action": "think",
-      "say": "A fly went by four minutes ago. I'm still thinking about it.",
-      "level": null
+      "say": "Every bug is a fly you haven't caught.",
+      "level": null,
+      "emoji": [
+        "🐛"
+      ]
     },
     {
-      "id": "frog-32",
+      "id": "frog-201",
       "trigger": "idle",
       "mood": "calm",
-      "action": "sit",
-      "say": "Some days you jump. Today, I sit. Tomorrow, also sit.",
-      "level": null
+      "action": "none",
+      "say": "Inbox: not a log. Do not sit on it.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-33",
+      "id": "frog-202",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Meetings are rain. They pass.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-203",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Lots of tabs. Close one. Feel lighter.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-204",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe in. Hold. Out. There you go.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-205",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Pondering. That's my job title.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-206",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Stare at the wallpaper long enough. It's a pond.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-207",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fly! No. A pixel. Again.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-208",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Imagining rain sounds. Very convincing.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-209",
       "trigger": "idle",
       "mood": "proud",
       "action": "sit",
-      "say": "I haven't moved in an hour. Personal best.",
-      "level": null
+      "say": "Stillness level: expert.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-34",
+      "id": "frog-210",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Monday is a long lily pad. Hop across.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-211",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "The cursor moves like a dragonfly. Tempting.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-212",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Thinking about nothing. It's going great.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-213",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Ctrl+Z is just going back to the pond.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-214",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Hey. Your shoulders are up near your ears.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-215",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Counted to a thousand. In flies.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-216",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Stuck? Stare at a wall. Works for me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-217",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mosquito? No. Notification. Different buzz.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-218",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Slow is a speed. My favourite speed.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-219",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Big leap coming. Not today. Maybe Thursday.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-220",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "A lily pad of calm in a sea of tabs.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-221",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Little wisdom: water first, then email.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-222",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Toad? Who said toad? Not me. Phew.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-223",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Watching the clock. It's watching back. Calmly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-224",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Honestly, you're doing alright.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-225",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Blink. Blink. Great job blinking.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-226",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Wondering if the dock is a log.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "frog-227",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Tried meditating. Fell asleep. Still counts.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "frog-228",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gnat. Gnat. Gnat. Okay, it left.",
+      "level": null,
+      "emoji": [
+        "🐛"
+      ]
+    },
+    {
+      "id": "frog-229",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Each notification is a pebble. Let it sink.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-230",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Rest your eyes on something green. Like me.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-231",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Weather report: humid in my heart.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "frog-232",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Philosophy hour. Question: lunch? Answer: flies.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-233",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ah, {time_of_day}. Prime pond hours.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-234",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Coffee jitters? Sit with me. I'm the opposite.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-235",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Puffing my throat for no reason. Feels good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-236",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Somewhere, a fly is thinking about me.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-237",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "A leaf just fell. In my mind. Beautiful.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-238",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Code on fire? Step away. Pond break.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-239",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmmmm. That's me thinking. Very slowly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-240",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A worm. A worm! No. A cable.",
+      "level": null,
+      "emoji": [
+        "🐛"
+      ]
+    },
+    {
+      "id": "frog-241",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Morning. The dew is excellent today.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-242",
       "trigger": "morning",
       "mood": "calm",
-      "action": "wave",
-      "say": "Morning. The light is nice. I'll look at it for a while.",
-      "level": null
+      "action": "breathe",
+      "say": "Rise slowly. Like mist.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-35",
+      "id": "frog-243",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Sat all night. Personal best. Good morning.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-244",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fresh flies at dawn. The best kind.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-245",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ease in. The day isn't going anywhere.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-246",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Morning. Is it humid? Please say humid.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-247",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Yawn. Big frog yawn. Massive.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "frog-248",
       "trigger": "morning",
       "mood": "calm",
-      "action": "wave",
-      "say": "Morning. Is it damp out? I hope it's damp out.",
-      "level": null
+      "action": "none",
+      "say": "Same lily pad as yesterday. Perfect.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
     },
     {
-      "id": "frog-36",
+      "id": "frog-249",
       "trigger": "morning",
-      "mood": "calm",
-      "action": "wave",
-      "say": "A new day. Same log. Good log.",
-      "level": null
+      "mood": "silly",
+      "action": "none",
+      "say": "Morning stretch: one leg. Other leg. Done.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-37",
-      "trigger": "welcomeBack",
-      "mood": "calm",
-      "action": "wave",
-      "say": "Oh, you left? I didn't notice. I mean that kindly.",
-      "level": null
-    },
-    {
-      "id": "frog-38",
-      "trigger": "welcomeBack",
+      "id": "frog-250",
+      "trigger": "morning",
       "mood": "gentle",
       "action": "wave",
-      "say": "Welcome back. I kept the quiet warm for you.",
-      "level": null
+      "say": "Hello, sunshine. Not too much, please.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-39",
+      "id": "frog-251",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "think",
+      "say": "Start small today. Like a tadpole.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-252",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "Monday? Every day is a pond to me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-253",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "The window has morning on it. Lovely.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-254",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Woke up. Sat up. Big day.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "frog-255",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "First breath of the day. Let's take it together.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-256",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "none",
+      "say": "You're back. The pond stayed still.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-257",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Welcome back. I've been sitting. Thrilling.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-258",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Oh, hello. I didn't move. At all. Impressive?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-259",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "Back from outside? Was it humid?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-260",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Ah. The ripples settle. You're here.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-261",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Caught one fly while you were away.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-262",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Hi. Breathe a second before diving in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-263",
+      "trigger": "welcomeBack",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Possibly napped. Hello!",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "frog-264",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Hello, traveller. Rest your feet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-265",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "none",
+      "say": "Nothing changed here. That's the beauty.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-266",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "Back! I nearly leapt. Still deciding.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-267",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "There you are. I kept your seat damp.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-268",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Welcome. Pond's open. No rush.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-269",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Nice to see you. Very slowly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-270",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "I watched a cloud. It was a cloud. Great cloud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-271",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmm. Let me sit with that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-272",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "That's a lot of words. I'm a small frog.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "frog-273",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Interesting. Is it a log?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-274",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "I'll think about it. For about three flies.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-275",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Mm... yes. No. Maybe.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-276",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "The pond doesn't know. Neither do I.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-277",
       "trigger": "fallback",
       "mood": "calm",
       "action": "listen",
-      "say": "Mm. Say it again, slower. Frogs take things in slowly.",
-      "level": null
+      "say": "Say it slower. Slow is how I hear.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "frog-40",
+      "id": "frog-278",
       "trigger": "fallback",
-      "mood": "calm",
-      "action": "think",
-      "say": "I didn't catch that. I was watching a fly.",
-      "level": null
+      "mood": "silly",
+      "action": "none",
+      "say": "I nodded. Frogs can't nod. I tried.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "frog-279",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Let's let that one float.",
+      "level": null,
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-280",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Good question. The answer is probably flies.",
+      "level": null,
+      "emoji": [
+        "🪰"
+      ]
     }
   ]
 }

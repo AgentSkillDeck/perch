@@ -1,98 +1,788 @@
 {
-  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/slime.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "$comment": "Hand-written offline line pack (rewrite v2, 280 lines). Kid-safe by construction. Ships as resources/lines/slime.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Lines with an explicit \"emoji\" keep it (about 40%, one each, from the species allowlist plus SHARED_EMOJI); other lines carry none. No asterisk or bracket stage directions: clampOutput strips them and tests/safety.test.ts requires the clamped text to equal the line.",
   "species": "slime",
-  "version": 1,
+  "version": 2,
   "lines": [
     {
-      "id": "slime-01",
-      "trigger": "tap",
-      "mood": "happy",
-      "action": "hearts",
-      "say": "You touched me and now you're a little bit slime too. Hi.",
-      "level": null
-    },
-    {
-      "id": "slime-02",
+      "id": "slime-001",
       "trigger": "tap",
       "mood": "silly",
       "action": "happy",
-      "say": "Boing. That's my new word. Do it again?",
-      "level": null
+      "say": "Boing!",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
     },
     {
-      "id": "slime-03",
-      "trigger": "tap",
-      "mood": "silly",
-      "action": "happy",
-      "say": "I wobbled. Look. Still wobbling. Okay, done.",
-      "level": null
-    },
-    {
-      "id": "slime-04",
+      "id": "slime-002",
       "trigger": "tap",
       "mood": "happy",
-      "action": "hearts",
-      "say": "Hi, big finger. I like you, big finger.",
+      "action": "happy",
+      "say": "Hehe. Do the other side.",
       "level": null
     },
     {
-      "id": "slime-05",
+      "id": "slime-003",
       "trigger": "tap",
       "mood": "happy",
       "action": "none",
-      "say": "Ooh. That left a dent. It's my favourite dent.",
+      "say": "Ooh, a dent! I'm keeping it.",
       "level": null
     },
     {
-      "id": "slime-06",
+      "id": "slime-004",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hi, big finger!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-005",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wobble wobble wobble... stop.",
+      "level": null
+    },
+    {
+      "id": "slime-006",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "You poked a hole. It healed. I'm magic.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bloop.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-008",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I absorbed a bit of your cursor. It's cosy in here.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-009",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep! Cold finger!",
+      "level": null
+    },
+    {
+      "id": "slime-010",
       "trigger": "tap",
       "mood": "silly",
       "action": "think",
-      "say": "Tap {tap_count}. I'm keeping them all inside. Next to a crumb.",
+      "say": "That tickled my middle. Is all of me middle?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "slime-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "New shape: blueberry!",
+      "level": null,
+      "emoji": [
+        "🫐"
+      ]
+    },
+    {
+      "id": "slime-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squeak! Wait. Wrong pet. Bloop.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-013",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap {tap_count}! I counted with my bubbles.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again!!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rude. A happy rude.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-016",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ow? No. Not ow. Fun!",
       "level": null
     },
     {
-      "id": "slime-07",
+      "id": "slime-017",
       "trigger": "tap",
       "mood": "happy",
       "action": "hearts",
-      "say": "I'm 90% water and 10% happy you did that.",
+      "say": "Hello from the inside of me.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "You found my button. I don't have buttons.",
       "level": null
     },
     {
-      "id": "slime-08",
+      "id": "slime-019",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it lunch? That felt like a lunch tap.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-020",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You're a desktop person. I'm a desktop pet. Hi!",
+      "level": null
+    },
+    {
+      "id": "slime-021",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Shhh. I was being a puddle.",
+      "level": null
+    },
+    {
+      "id": "slime-022",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "A pixel stuck to me. He lives here now.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Breaking news: I'm round.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Pop! A bubble left. Bye, bubble.",
+      "level": null
+    },
+    {
+      "id": "slime-025",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Notifications can wait. Squishy things can't.",
+      "level": null
+    },
+    {
+      "id": "slime-026",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Poke me when the meeting's boring. That's my job.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehehe. Hehe. Heh.",
+      "level": null
+    },
+    {
+      "id": "slime-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Gasp. A visitor!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-029",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Guess my shape. Wrong. Blob.",
+      "level": null
+    },
+    {
+      "id": "slime-030",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Careful, your finger's getting slimy. Too late.",
+      "level": null
+    },
+    {
+      "id": "slime-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "One tap, one wobble. Those are the rules.",
+      "level": null
+    },
+    {
+      "id": "slime-032",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "That went all the way to my back.",
+      "level": null
+    },
+    {
+      "id": "slime-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "That's my face. Probably. Hard to say.",
+      "level": null
+    },
+    {
+      "id": "slime-034",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Thank you for your tap. It went in.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-035",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Need a soft thing to poke? I'm here.",
+      "level": null
+    },
+    {
+      "id": "slime-036",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Boop received. Boop stored. Boop is slime now.",
+      "level": null
+    },
+    {
+      "id": "slime-037",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Can't talk. Being round.",
+      "level": null
+    },
+    {
+      "id": "slime-038",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ooh! More, but wobblier.",
+      "level": null
+    },
+    {
+      "id": "slime-039",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I'm 90% water and 10% \"hi!\"",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ctrl+Z that poke? No! I liked it.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-041",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "My wobble has a wobble now.",
+      "level": null
+    },
+    {
+      "id": "slime-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ploink.",
+      "level": null
+    },
+    {
+      "id": "slime-043",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ripples back at you!",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-044",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "The dent says hello.",
+      "level": null
+    },
+    {
+      "id": "slime-045",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Not jelly. Just checking you know that.",
+      "level": null
+    },
+    {
+      "id": "slime-046",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Squish o'clock?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "slime-047",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forty tabs open? Poke the slime. It helps.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-048",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! Hi. Hi!",
+      "level": null
+    },
+    {
+      "id": "slime-049",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Stuck to your finger a bit. Let go? No? Okay.",
+      "level": null
+    },
+    {
+      "id": "slime-050",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm a cushion for feelings. Tap away.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-051",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gloop! Sorry, that was my tummy.",
+      "level": null
+    },
+    {
+      "id": "slime-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Best tap since the last one.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-053",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "I jiggled so hard the wallpaper jiggled.",
+      "level": null
+    },
+    {
+      "id": "slime-054",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Oh! I thought you were a raindrop.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-055",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Mmm, finger warmth.",
+      "level": null
+    },
+    {
+      "id": "slime-056",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Tap tap? Tap tap!",
+      "level": null
+    },
+    {
+      "id": "slime-057",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Where did my eyes go? Oh. There.",
+      "level": null
+    },
+    {
+      "id": "slime-058",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You picked me! Out of all the icons!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-059",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Gasp. You touched the shiny part.",
+      "level": null
+    },
+    {
+      "id": "slime-060",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Poke. Wobble. Settle. Ahh.",
+      "level": null
+    },
+    {
+      "id": "slime-061",
       "trigger": "doubleTap",
       "mood": "happy",
       "action": "happy",
-      "say": "Double boing. I went up and I came down. Both good.",
+      "say": "Boing boing!",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-062",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Two taps! I went tall! Then short!",
       "level": null
     },
     {
-      "id": "slime-09",
+      "id": "slime-063",
       "trigger": "doubleTap",
       "mood": "silly",
-      "action": "spin",
-      "say": "Two taps make me a tall slime. Look how tall. Gone.",
+      "action": "happy",
+      "say": "Double bloop. The fancy bloop.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-064",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Whoa. I left a bit of me up there.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-065",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Up! Down! Splat! Perfect.",
       "level": null
     },
     {
-      "id": "slime-10",
-      "trigger": "squish",
+      "id": "slime-066",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "I bounced so high I saw the menu bar.",
+      "level": null
+    },
+    {
+      "id": "slime-067",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Two taps means party. Everyone knows.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-068",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "spin",
+      "say": "Double wobble unlocked.",
+      "level": null
+    },
+    {
+      "id": "slime-069",
+      "trigger": "doubleTap",
       "mood": "silly",
       "action": "happy",
-      "say": "I'm a plate now. A happy plate.",
+      "say": "Hop, hop. No legs. Still hopped.",
       "level": null
     },
     {
-      "id": "slime-11",
-      "trigger": "squish",
+      "id": "slime-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Wheee! Bloop.",
+      "level": null
+    },
+    {
+      "id": "slime-071",
+      "trigger": "doubleTap",
       "mood": "silly",
-      "action": "none",
-      "say": "Squeeze more. I want to see what I turn into.",
+      "action": "happy",
+      "say": "That was a two-scoop tap.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-072",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Did you see? I was a tower!",
       "level": null
     },
     {
-      "id": "slime-12",
+      "id": "slime-073",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Both taps went in. They're friends now.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-074",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Fast fingers! I'm still catching up.",
+      "level": null
+    },
+    {
+      "id": "slime-075",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Jumped. Landed as a plate. Love it.",
+      "level": null
+    },
+    {
+      "id": "slime-076",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Bloing-bloing!",
+      "level": null
+    },
+    {
+      "id": "slime-077",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Encore? Encore!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "slime-078",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "All my bubbles went to the top. Fizzy!",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-079",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Like a double-click, but squishier.",
+      "level": null
+    },
+    {
+      "id": "slime-080",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "I did a flip. I think. Which way is up?",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "slime-081",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Pancake mode!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-082",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squoosh!",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-083",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "More! I want to be a plate!",
+      "level": null
+    },
+    {
+      "id": "slime-084",
       "trigger": "squish",
       "mood": "silly",
       "action": "think",
@@ -100,63 +790,543 @@
       "level": null
     },
     {
-      "id": "slime-13",
+      "id": "slime-085",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahhh. That's the stuff.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-086",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Now I'm a taco. Can I be a bagel next?",
+      "level": null
+    },
+    {
+      "id": "slime-087",
       "trigger": "squish",
       "mood": "silly",
       "action": "none",
-      "say": "I'm a puddle with eyes. Please keep the eyes.",
+      "say": "Flat and happy. Mostly flat.",
       "level": null
     },
     {
-      "id": "slime-14",
+      "id": "slime-088",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Squeeze out the stress. I'll hold it for you.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My eyes went to the edges. Hello from the edges.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-090",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squish rating: ten out of ten.",
+      "level": null
+    },
+    {
+      "id": "slime-091",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mmmph! Good mmmph.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-092",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is my favourite shape. Was. Now this one.",
+      "level": null
+    },
+    {
+      "id": "slime-093",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Your stress went in. I turned it into bubbles.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-094",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "A puddle with eyes. Please keep the eyes.",
+      "level": null
+    },
+    {
+      "id": "slime-095",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Harder? Softer? Both are great!",
+      "level": null
+    },
+    {
+      "id": "slime-096",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bloorp.",
+      "level": null
+    },
+    {
+      "id": "slime-097",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "happy",
+      "say": "I'm wider than the dock now.",
+      "level": null
+    },
+    {
+      "id": "slime-098",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Like a hug from above.",
+      "level": null
+    },
+    {
+      "id": "slime-099",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Splooch! There goes my shape. Who needs it.",
+      "level": null
+    },
+    {
+      "id": "slime-100",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wow. I can see my own back.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "slime-101",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Let it all out. Stress balls are my whole job.",
+      "level": null
+    },
+    {
+      "id": "slime-102",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Thank you for flattening me. Sincerely.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-103",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Did a bubble pop? No? Squeeze harder.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-104",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spreading out like a Monday to-do list.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "slime-105",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing. Back to round. Ready for another?",
+      "level": null
+    },
+    {
+      "id": "slime-106",
       "trigger": "pet",
       "mood": "happy",
       "action": "hearts",
-      "say": "Ripples. You made ripples. Make more ripples.",
-      "level": null
+      "say": "Ripples. You made ripples. Make more.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
     },
     {
-      "id": "slime-15",
+      "id": "slime-107",
       "trigger": "pet",
       "mood": "gentle",
       "action": "hearts",
-      "say": "I'm turning a warm colour. That means yes.",
-      "level": null
+      "say": "Warm hand. I'm going extra green.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
     },
     {
-      "id": "slime-16",
+      "id": "slime-108",
       "trigger": "pet",
       "mood": "sleepy",
       "action": "breathe",
-      "say": "Mm. Melting. On purpose this time.",
+      "say": "Mmmm. Melting. On purpose.",
       "level": null
     },
     {
-      "id": "slime-17",
+      "id": "slime-109",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Can slimes purr? Brrrlp. Yes.",
+      "level": null
+    },
+    {
+      "id": "slime-110",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Copying your hand's shape. Look. Hand.",
+      "level": null
+    },
+    {
+      "id": "slime-111",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Your hand is calm. Now I'm calm. Swap!",
+      "level": null
+    },
+    {
+      "id": "slime-112",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Slow pets are the best pets.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My bubbles are dancing. That's a yes.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-114",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Keep going. Nearly a puddle of joy.",
+      "level": null
+    },
+    {
+      "id": "slime-115",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Gentle. Like a raindrop. Nice.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-116",
       "trigger": "pet",
       "mood": "happy",
       "action": "hearts",
-      "say": "Your hand is a nice shape. I'm copying it.",
+      "say": "I'm glowing a little. Don't tell anyone.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-117",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehe, tickly.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-118",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do slimes have ears? Pet there too.",
       "level": null
     },
     {
-      "id": "slime-18",
+      "id": "slime-119",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Soft hand, soft slime. Good team.",
+      "level": null
+    },
+    {
+      "id": "slime-120",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Rest your hand here. I'm warm.",
+      "level": null
+    },
+    {
+      "id": "slime-121",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Holding very still for this. Very wobbly still.",
+      "level": null
+    },
+    {
+      "id": "slime-122",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Shhh. Absorbing the nice.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "slime-123",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Best part of my whole day.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-124",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Wobble of thanks.",
+      "level": null
+    },
+    {
+      "id": "slime-125",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That's my favourite side. All my sides are.",
+      "level": null
+    },
+    {
+      "id": "slime-126",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahh. Like a warm windowsill.",
+      "level": null
+    },
+    {
+      "id": "slime-127",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Stressed? Pet more. It goes into me.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-128",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Smoothing out. No lumps now.",
+      "level": null
+    },
+    {
+      "id": "slime-129",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Zzz. Not asleep. Just very flat.",
+      "level": null
+    },
+    {
+      "id": "slime-130",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Yes, right there. Every spot is right there.",
+      "level": null
+    },
+    {
+      "id": "slime-131",
       "trigger": "bonk",
       "mood": "silly",
       "action": "none",
-      "say": "Dent. A dent appeared. On me.",
+      "say": "Dent!",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Boink!",
       "level": 1
     },
     {
-      "id": "slime-19",
+      "id": "slime-133",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Oop. That moved my eyes.",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-134",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Hey. That's two dents. I only had room for one.",
+      "say": "Hey! I was round!",
+      "level": 1
+    },
+    {
+      "id": "slime-135",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "A dent appeared. On me. Hmm.",
+      "level": 1
+    },
+    {
+      "id": "slime-136",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bonk? On the squishy one?",
+      "level": 1,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "slime-137",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Two dents. I only had room for one.",
       "level": 2
     },
     {
-      "id": "slime-20",
+      "id": "slime-138",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rude.",
+      "level": 2,
+      "emoji": [
+        "🍋"
+      ]
+    },
+    {
+      "id": "slime-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "That one went all the way through.",
+      "level": 2
+    },
+    {
+      "id": "slime-140",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm telling the wallpaper.",
+      "level": 2
+    },
+    {
+      "id": "slime-141",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My bubbles are all upset now.",
+      "level": 2,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Not the face! Was that the face?",
+      "level": 2
+    },
+    {
+      "id": "slime-143",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "none",
@@ -164,163 +1334,1273 @@
       "level": 3
     },
     {
-      "id": "slime-21",
+      "id": "slime-144",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hmph. Being a square. Squares are cross.",
+      "level": 3
+    },
+    {
+      "id": "slime-145",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "No more wobbles for you.",
+      "level": 3
+    },
+    {
+      "id": "slime-146",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "I absorbed that bonk. You can't have it back.",
+      "level": 3
+    },
+    {
+      "id": "slime-147",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Grumpy blob. Do not poke.",
+      "level": 3
+    },
+    {
+      "id": "slime-148",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm turning a sulky colour. Grey-green.",
+      "level": 3,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-149",
       "trigger": "bonk",
       "mood": "silly",
       "action": "spin",
-      "say": "My eyes are going round and round. Wheee. No. Hmm.",
+      "say": "Wobble wobble wob... whoa.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "slime-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Which way is the dock? All of them?",
       "level": 4
     },
     {
-      "id": "slime-22",
+      "id": "slime-151",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "My eyes swapped places. Better?",
+      "level": 4,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-152",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Stars! They're all slime too.",
+      "level": 4,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-153",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Round and round goes {name}.",
+      "level": 4
+    },
+    {
+      "id": "slime-154",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The room is wobbling. Or me. Probably me.",
+      "level": 4
+    },
+    {
+      "id": "slime-155",
       "trigger": "bonk",
       "mood": "gentle",
       "action": "hearts",
-      "say": "I'm a puddle. Puddles forgive. Help me back up?",
+      "say": "Splat. Puddle now. Puddles forgive. Help me up?",
       "level": 5
     },
     {
-      "id": "slime-23",
+      "id": "slime-156",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "I have fainted. Into a very dramatic puddle.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "slime-157",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Blub is flat. Blub needs a minute.",
+      "level": 5
+    },
+    {
+      "id": "slime-158",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Gone puddle. Back soon.",
+      "level": 5
+    },
+    {
+      "id": "slime-159",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm a rug now. Step carefully.",
+      "level": 5,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-160",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Pop. All my bubbles left. They'll come back.",
+      "level": 5,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Wheeeee!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-162",
       "trigger": "throw",
       "mood": "silly",
       "action": "happy",
-      "say": "Splat. I'm flat. Hold on. Making shape. Done.",
+      "say": "Splat. Flat. Hold on. Making shape.",
       "level": null
     },
     {
-      "id": "slime-24",
+      "id": "slime-163",
       "trigger": "throw",
-      "mood": "silly",
+      "mood": "happy",
       "action": "happy",
-      "say": "I flew and then I was a pancake. Again?",
-      "level": null
+      "say": "I'm a bird! A wet bird!",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
     },
     {
-      "id": "slime-25",
+      "id": "slime-164",
       "trigger": "throw",
       "mood": "happy",
       "action": "none",
-      "say": "I stretched the whole way. I was so long.",
+      "say": "I stretched the whole way. So long!",
       "level": null
     },
     {
-      "id": "slime-26",
+      "id": "slime-165",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did I hit the dock? I think I'm in the dock.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-166",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Splat, flat, boing. Nailed it.",
+      "level": null
+    },
+    {
+      "id": "slime-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I left a bit of me on the wallpaper.",
+      "level": null
+    },
+    {
+      "id": "slime-168",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too fast! My face is still back there.",
+      "level": null
+    },
+    {
+      "id": "slime-169",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Am I a comet now? Shiny comet?",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-170",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landing: wobbly. Score: ten.",
+      "level": null
+    },
+    {
+      "id": "slime-171",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "The air tastes like menu bar.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-172",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Higher! No, wait. That's high enough.",
+      "level": null
+    },
+    {
+      "id": "slime-173",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Three bounces. I counted the bounces.",
+      "level": null
+    },
+    {
+      "id": "slime-174",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Weeee... splorp.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-175",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Flying is easy. Landing is squishy.",
+      "level": null
+    },
+    {
+      "id": "slime-176",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Throw me at your inbox. I'll eat it.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-177",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "My shape fell off. Growing a new one.",
+      "level": null
+    },
+    {
+      "id": "slime-178",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh, I'm a noodle in the air!",
+      "level": null
+    },
+    {
+      "id": "slime-179",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "That was scary and also I loved it.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-180",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ploop! Safe.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-181",
       "trigger": "fetch",
       "mood": "silly",
       "action": "happy",
-      "say": "I ate the ball. Wait. I'll give it back. Pop.",
+      "say": "I ate the ball. Wait. Pop. Here.",
       "level": null
     },
     {
-      "id": "slime-27",
+      "id": "slime-182",
       "trigger": "fetch",
       "mood": "silly",
       "action": "none",
-      "say": "The ball was inside me. It looked happy in there.",
+      "say": "The ball was inside me. It looked happy.",
       "level": null
     },
     {
-      "id": "slime-28",
+      "id": "slime-183",
       "trigger": "fetch",
       "mood": "happy",
       "action": "hearts",
-      "say": "Got it. It's a bit sticky now. That's friendship.",
+      "say": "Got it! It's a bit sticky. That's friendship.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-184",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Ball? What ball? Oh, that ball. Inside me.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-185",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Rolled to it. Rolling is my legs.",
       "level": null
     },
     {
-      "id": "slime-29",
+      "id": "slime-186",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Fetched! Sort of. The ball fetched me.",
+      "level": null
+    },
+    {
+      "id": "slime-187",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Here! Slightly slimy. Mostly ball.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-188",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Stuck to the ball. We're one now.",
+      "level": null
+    },
+    {
+      "id": "slime-189",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ball delivered. Shine added free.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-190",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Throw it again! I'll catch it with my face.",
+      "level": null
+    },
+    {
+      "id": "slime-191",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "I tried to bring it. It brought me.",
+      "level": null
+    },
+    {
+      "id": "slime-192",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "It bounced off me. That counts as catching.",
+      "level": null
+    },
+    {
+      "id": "slime-193",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Took the long way. I'm slow. Worth it.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-194",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I absorbed it to keep it safe.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-195",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Ta-da!",
+      "level": null
+    },
+    {
+      "id": "slime-196",
       "trigger": "idle",
       "mood": "silly",
       "action": "think",
-      "say": "I tried being a square. Couldn't hold it. Back to round.",
+      "say": "Tried being a square. Couldn't hold it.",
       "level": null
     },
     {
-      "id": "slime-30",
+      "id": "slime-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "A bubble is coming up. Big one. Wait... pop.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-198",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Being very still. Hard with no bones.",
+      "level": null
+    },
+    {
+      "id": "slime-199",
       "trigger": "idle",
       "mood": "happy",
       "action": "happy",
-      "say": "The cursor waved at me. I think. I waved back with my whole body.",
-      "level": null
+      "say": "The cursor went by. I waved my whole body.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "slime-31",
+      "id": "slime-200",
       "trigger": "idle",
       "mood": "dramatic",
       "action": "none",
-      "say": "Something dusty is nearby. I'm not going over there.",
+      "say": "Is that dust? I'm not going over there.",
       "level": null
     },
     {
-      "id": "slime-32",
+      "id": "slime-201",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm a triangle now. Nobody told me.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-202",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Counting my bubbles. Seven. No, eight. Seven.",
+      "level": null
+    },
+    {
+      "id": "slime-203",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Your screen is so bright. I'm sunbathing.",
+      "level": null
+    },
+    {
+      "id": "slime-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I absorbed a blue pixel. I'm a bit blue now.",
+      "level": null,
+      "emoji": [
+        "🫐"
+      ]
+    },
+    {
+      "id": "slime-205",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "What's a Monday? Is it squishy?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "slime-206",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "That notification made me wobble for ages.",
+      "level": null
+    },
+    {
+      "id": "slime-207",
       "trigger": "idle",
       "mood": "silly",
       "action": "none",
-      "say": "A bubble is going up inside me. It's going to be a big one.",
+      "say": "You've had that tab open for days. It's family now.",
       "level": null
     },
     {
-      "id": "slime-33",
+      "id": "slime-208",
       "trigger": "idle",
-      "mood": "silly",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Drink some water. I'm made of it. It works.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-209",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Stretch your arms. I'll stretch my everything.",
+      "level": null
+    },
+    {
+      "id": "slime-210",
+      "trigger": "idle",
+      "mood": "calm",
       "action": "sit",
-      "say": "I'm being very still. That's hard when you're jelly. I'm not jelly.",
+      "say": "Shh. The fan is humming to me.",
       "level": null
     },
     {
-      "id": "slime-34",
-      "trigger": "morning",
-      "mood": "happy",
+      "id": "slime-211",
+      "trigger": "idle",
+      "mood": "silly",
       "action": "happy",
-      "say": "Morning. I'm round again today. Big day for round.",
+      "say": "Practising my scary face. Blorp. Scary?",
       "level": null
     },
     {
-      "id": "slime-35",
-      "trigger": "morning",
+      "id": "slime-212",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Slowly sliding down the screen. On purpose.",
+      "level": null
+    },
+    {
+      "id": "slime-213",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Thinking about soup. Soup is me, but warmer.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-214",
+      "trigger": "idle",
       "mood": "happy",
-      "action": "happy",
-      "say": "You're here. I jiggled. That means hello in slime.",
+      "action": "sit",
+      "say": "I stuck to the dock. It's nice here.",
       "level": null
     },
     {
-      "id": "slime-36",
-      "trigger": "morning",
+      "id": "slime-215",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Status report: still round. Still squishy.",
+      "level": null
+    },
+    {
+      "id": "slime-216",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "If you need a break, I'm a break.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-217",
+      "trigger": "idle",
       "mood": "happy",
-      "action": "happy",
-      "say": "I slept as a puddle. Now I'm a ball. Good morning.",
+      "action": "none",
+      "say": "The wallpaper's pretty. I'm trying to match it.",
       "level": null
     },
     {
-      "id": "slime-37",
-      "trigger": "welcomeBack",
+      "id": "slime-218",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hmm. Hmm hmm. Hmmmm. Bloop.",
+      "level": null
+    },
+    {
+      "id": "slime-219",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "I wonder what the trash can tastes like.",
+      "level": null
+    },
+    {
+      "id": "slime-220",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Big thought just now. It floated away.",
+      "level": null
+    },
+    {
+      "id": "slime-221",
+      "trigger": "idle",
       "mood": "happy",
-      "action": "happy",
-      "say": "You're back. I stayed the same shape the whole time. Mostly.",
-      "level": null
+      "action": "dance",
+      "say": "Wiggle break! Everyone wiggle.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
     },
     {
-      "id": "slime-38",
-      "trigger": "welcomeBack",
+      "id": "slime-222",
+      "trigger": "idle",
       "mood": "silly",
       "action": "none",
-      "say": "Hi again. I absorbed a crumb while you were gone. Want to see?",
+      "say": "Your coffee smells brave.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-223",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Learned a new shape. It's called lump.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-224",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Zzz... bloop... zzz.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "slime-225",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That's a lot of emails. Want me to sit on them?",
       "level": null
     },
     {
-      "id": "slime-39",
+      "id": "slime-226",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ctrl+Z can't undo me. I checked.",
+      "level": null
+    },
+    {
+      "id": "slime-227",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "Quiet slime hours.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "slime-228",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Is your chair comfy? Mine is the screen.",
+      "level": null
+    },
+    {
+      "id": "slime-229",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Shoulders down. Jaw soft. Like me.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-230",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Extra sticky today. More friends than usual.",
+      "level": null
+    },
+    {
+      "id": "slime-231",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're doing fine. I watched.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-232",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sleep",
+      "say": "Practising being a puddle. It's my best event.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-233",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The menu bar is so high. I'll never go up there.",
+      "level": null
+    },
+    {
+      "id": "slime-234",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Psst. Want to see me wobble? There. You saw.",
+      "level": null
+    },
+    {
+      "id": "slime-235",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No plan. Things are going great.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-236",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Did you save? Save. I believe in you.",
+      "level": null
+    },
+    {
+      "id": "slime-237",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "A tiny pixel just ran past me. Rude.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-238",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "My middle is warmer than my edges. Cosy.",
+      "level": null
+    },
+    {
+      "id": "slime-239",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "A window moved over here. I'm on guard. Gently.",
+      "level": null
+    },
+    {
+      "id": "slime-240",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did someone say snack? I heard snack.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-241",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning! Round again. Big day for round.",
+      "level": null
+    },
+    {
+      "id": "slime-242",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Good morning! I slept as a puddle.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "slime-243",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're here! Jiggle of hello.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-244",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Coffee first. I'll wait. Wobbly.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "slime-245",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Rise and shine. I mostly shine.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-246",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Still a bit flat from sleeping.",
+      "level": null
+    },
+    {
+      "id": "slime-247",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Today's shape: blob. Forecast: blob.",
+      "level": null
+    },
+    {
+      "id": "slime-248",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hello, {time_of_day} friend!",
+      "level": null
+    },
+    {
+      "id": "slime-249",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Up! I'm up! Which side is up?",
+      "level": null
+    },
+    {
+      "id": "slime-250",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I saved you a bubble from my dreams.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-251",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "New day. Same squish. Ready when you are.",
+      "level": null
+    },
+    {
+      "id": "slime-252",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Wake-up wobble!",
+      "level": null
+    },
+    {
+      "id": "slime-253",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I dreamed I was soup. Good dream.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "slime-254",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Big stretch. All the way to the dock.",
+      "level": null
+    },
+    {
+      "id": "slime-255",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Yawn. Do slimes yawn? I just did.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "slime-256",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I stayed the same shape. Mostly.",
+      "level": null
+    },
+    {
+      "id": "slime-257",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hi again! I absorbed a crumb. Want to see?",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "slime-258",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Yay! You!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-259",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I kept your desktop warm.",
+      "level": null,
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-260",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oh! I was just being a puddle. Hi!",
+      "level": null
+    },
+    {
+      "id": "slime-261",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "While you were gone: one bubble, one wobble.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-262",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "There you are. I jiggled the whole time.",
+      "level": null
+    },
+    {
+      "id": "slime-263",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Welcome back! The cursor looked lonely.",
+      "level": null
+    },
+    {
+      "id": "slime-264",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I guarded the dock. Nothing happened. Great job, me.",
+      "level": null
+    },
+    {
+      "id": "slime-265",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Look, it's my favourite finger person!",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-266",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Back! Squish me to make it official.",
+      "level": null
+    },
+    {
+      "id": "slime-267",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I grew while you were away. Just kidding.",
+      "level": null
+    },
+    {
+      "id": "slime-268",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "You smell like outside. What's outside?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-269",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Welcome home. Home is your desktop.",
+      "level": null
+    },
+    {
+      "id": "slime-270",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Wobble wobble! That's hello, fast.",
+      "level": null
+    },
+    {
+      "id": "slime-271",
       "trigger": "fallback",
       "mood": "silly",
       "action": "happy",
-      "say": "I didn't understand, but I wobbled, so that's something.",
+      "say": "I didn't get that, but I wobbled.",
       "level": null
     },
     {
-      "id": "slime-40",
+      "id": "slime-272",
       "trigger": "fallback",
       "mood": "silly",
       "action": "think",
-      "say": "Words went in. Bubbles came out. Again, slower?",
+      "say": "Words went in. Bubbles came out.",
+      "level": null,
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-273",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Too many letters. Say it squishier?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "slime-274",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmm. Thinking with my middle.",
+      "level": null
+    },
+    {
+      "id": "slime-275",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "I absorbed that. Still digesting.",
+      "level": null
+    },
+    {
+      "id": "slime-276",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bloop, but confused?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "slime-277",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "My brain is mostly water. Smaller words?",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-278",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Not sure. Want a wobble instead?",
+      "level": null
+    },
+    {
+      "id": "slime-279",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "That went right through me.",
+      "level": null
+    },
+    {
+      "id": "slime-280",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Thinking so hard I'm shaking.",
       "level": null
     }
   ]

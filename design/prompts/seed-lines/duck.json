@@ -1,327 +1,2755 @@
 {
-  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/duck.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/duck.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Every line carries an explicit \"emoji\" array (about 40% have one, from the species allowlist plus SHARED_EMOJI). No asterisks or parentheses: filterOutput would strip them.",
   "species": "duck",
   "version": 1,
   "lines": [
     {
-      "id": "duck-01",
+      "id": "duck-001",
       "trigger": "tap",
-      "mood": "proud",
+      "mood": "silly",
       "action": "shake",
-      "say": "Respectfully, I saw that coming. I'm a ninja. I flinched for practice.",
-      "level": null
+      "say": "WHO. Oh. You. Hi.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "duck-02",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "none",
-      "say": "You found me. Impossible. I was hiding in plain sight, the hardest kind.",
-      "level": null
-    },
-    {
-      "id": "duck-03",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "shake",
-      "say": "I startled. Loudly. That was a decoy startle.",
-      "level": null
-    },
-    {
-      "id": "duck-04",
+      "id": "duck-002",
       "trigger": "tap",
       "mood": "dramatic",
-      "action": "none",
-      "say": "Listen. Tapping a duck is a serious matter. Do it again.",
-      "level": null
+      "action": "shake",
+      "say": "QUACK. I mean, good afternoon.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
     },
     {
-      "id": "duck-05",
+      "id": "duck-003",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Wasn't scared. That was a loud hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Bread? No? Then why did you knock?",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "You poked a ninja. Bold move.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-006",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hey! I was mid-stealth!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-007",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Tell me the bug. I'm listening.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-008",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Rude. Do it again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-009",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My feathers went UP. Give them a second.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-010",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi! Hi. Okay. Hi.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "duck-011",
       "trigger": "tap",
       "mood": "proud",
       "action": "sit",
-      "say": "That tap has been entered into evidence.",
-      "level": null
+      "say": "Flinched on purpose. That's training.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-06",
+      "id": "duck-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it lunch? It feels like lunch.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-013",
       "trigger": "tap",
       "mood": "calm",
-      "action": "none",
-      "say": "Is that bread? It's a finger. I'll allow it.",
-      "level": null
+      "action": "wave",
+      "say": "Someone rang?",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-07",
+      "id": "duck-014",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Ow. Wait. No ow. Hello.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-015",
       "trigger": "tap",
       "mood": "proud",
-      "action": "spin",
-      "say": "I heard nothing. I felt everything. Ninja senses.",
-      "level": null
+      "action": "happy",
+      "say": "Every tap makes me three percent stronger.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
-      "id": "duck-08",
-      "trigger": "doubleTap",
-      "mood": "dramatic",
-      "action": "spin",
-      "say": "Two taps. That's the secret ninja code. Nobody taught you that.",
-      "level": null
+      "id": "duck-016",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "Did your code break again? Talk to me.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-09",
-      "trigger": "doubleTap",
-      "mood": "proud",
-      "action": "confetti",
-      "say": "I jumped. Not from fear. From skill.",
-      "level": null
-    },
-    {
-      "id": "duck-10",
-      "trigger": "squish",
-      "mood": "silly",
-      "action": "shake",
-      "say": "That squeak was a sneeze. Ninjas sneeze. Quietly, usually.",
-      "level": null
-    },
-    {
-      "id": "duck-11",
-      "trigger": "squish",
-      "mood": "dramatic",
-      "action": "shake",
-      "say": "I'm not a bath toy. I'm a duck who makes that noise sometimes.",
-      "level": null
-    },
-    {
-      "id": "duck-12",
-      "trigger": "squish",
+      "id": "duck-017",
+      "trigger": "tap",
       "mood": "silly",
       "action": "none",
-      "say": "Squeeze noted. My lawyer is also a duck.",
-      "level": null
+      "say": "Careful. I nibble. Gently.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-13",
-      "trigger": "squish",
+      "id": "duck-018",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tap {tap_count}. I'm keeping score.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-019",
+      "trigger": "tap",
       "mood": "proud",
       "action": "sit",
-      "say": "Hold on. I'm compressing for a stealth mission.",
-      "level": null
+      "say": "Guarding the dock. Carry on.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-14",
-      "trigger": "pet",
+      "id": "duck-020",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Shh. Napping with my eyes open.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Ahh! Oh. Same as last time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "hehe",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-023",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "again!!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-024",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'd tell the geese, but we don't talk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Boop returned. From inside the glass.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-026",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "See you. Always see you. Mostly.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-027",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Respectfully, ow.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-028",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Careful, that's the honk button.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-029",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Ready for duty! What's the duty?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-030",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "Did a tab crash? I'm here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-031",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Who taught you that? It's working.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-032",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tap noted. Bread pending.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Stand on one foot with me. Go.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-034",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "The cursor came at me. I held my ground.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-035",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Was I asleep? I was never asleep.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-036",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is your finger wet? No? Disappointing.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-037",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Hello. I'm in charge here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-038",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Small duck, big plans. What's up?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-039",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Was that you or a notification? Both scare me.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-040",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'm working too, you know. On vibes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-041",
+      "trigger": "tap",
       "mood": "calm",
+      "action": "listen",
+      "say": "Pick a bug. Any bug. I'll stare at it.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-042",
+      "trigger": "tap",
+      "mood": "gentle",
       "action": "hearts",
-      "say": "Feathers smoothed. Dignity restored. Continue.",
-      "level": null
+      "say": "Hey. Drink some water. Then tap me.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
     },
     {
-      "id": "duck-15",
+      "id": "duck-043",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "You look busy. I look handsome. Teamwork.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-044",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ahem. Talk to the beak.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-045",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "listen",
+      "say": "Rubber Duck Support, how can I help?",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-046",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Tap accepted. Panic averted. Barely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-047",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're doing good today. That's the news.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-048",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Shh. I'm pretending the wallpaper is a pond.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-049",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "spin",
+      "say": "Was SO ready for that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-050",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "My heart did a tiny honk.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-051",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Got any snacks? Asking for me.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "duck-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! What are we breaking today?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-053",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "You missed. Kidding. Direct hit.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-054",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Please hold. Your tap is important to us.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-055",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ah, the good finger.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "duck-056",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Poke a duck, wake a legend.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-057",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eek! Ahem. Greetings, citizen.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-058",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Can't talk. Thinking about puddles.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-059",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Oh, it's you. Good. My favourite you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-060",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "think",
+      "say": "Something's wrong. My left foot is up. Fixed.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "duck-061",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Two taps! Is this a rescue?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-062",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Double tap means bread. Everyone knows.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-063",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "WHOA whoa. One at a time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-064",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "wave",
+      "say": "That's the secret knock. Come in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two? I only have one brain.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-066",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "spin",
+      "say": "Double tap, double ninja.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-067",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Yes! Yes. What are we yessing?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-068",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Both my feet left the desk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-069",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Combo! Do the third one!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-070",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Felt that twice. Rude, times two.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-071",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a double-click? I don't open.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-072",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "You found the turbo button.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-073",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Double tap. My lawyer says that's legal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Dance break? Dance break.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-075",
+      "trigger": "doubleTap",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "Twice? Must be a nasty bug. Explain.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-076",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hiii. Hiii!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "duck-077",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Ctrl+Z that. I wasn't ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-078",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "spin",
+      "say": "Rapid tap detected. Deploying wings.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-079",
+      "trigger": "doubleTap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Okay, I'm awake. Very awake. Too awake.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-080",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Two taps. Two hellos. Both for you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "That squeak? Not me. Some other duck.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-082",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too squish! Too squish!",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-083",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Flat now. Very aerodynamic.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-084",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Air coming out. Undignified air.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-085",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "dance",
+      "say": "One more squeeze and I squeak the anthem.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-086",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Not a stress ball. A stress duck.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-087",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Okay, that helped you. I can tell.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-088",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "My beak went sideways. Fixing it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-089",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "SQUEAK. I mean, ow. I mean, hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-090",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm forty percent shorter now. Temporarily.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-091",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Rubber? Me? I'm natural. Mostly.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-092",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Hold on, I'm reinflating.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-093",
+      "trigger": "squish",
+      "mood": "concerned",
+      "action": "hearts",
+      "say": "You squeeze like someone with a deadline.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-094",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ninja compression. Impossible to spot now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-095",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My feathers. Every single one. Moved.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-096",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Fwoomp. Back to shape.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-097",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Squeeze it out. The meeting's over.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-098",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bath toy noises. Not my fault.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-099",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Is this a hug? Feels like a hug. Allowed.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-100",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hrrk. Personal space, please.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-101",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "I squeak when squished. And on Tuesdays.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-102",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Careful! That's where the bread goes.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-103",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Pressure test passed. Duck is load-bearing.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-104",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Squeaky, but still in charge.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-105",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! No. Yes. Gently.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-106",
       "trigger": "pet",
       "mood": "gentle",
       "action": "hearts",
-      "say": "This is acceptable. My guard is down. Do not tell the geese.",
-      "level": null
+      "say": "Oh. That's nice. Don't tell anyone.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-16",
+      "id": "duck-107",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Feathers aligned. Perfect.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-108",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "Keep going. I'm ninja-relaxing.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-109",
       "trigger": "pet",
       "mood": "silly",
       "action": "happy",
-      "say": "I'm fluffing. Fluffing is involuntary. Like a ninja sneeze.",
-      "level": null
+      "say": "My leg went up on its own.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
-      "id": "duck-17",
+      "id": "duck-110",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Five stars. Would get petted again.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-111",
       "trigger": "pet",
       "mood": "gentle",
       "action": "hearts",
-      "say": "Fine. You may pet the ninja. This once. Okay, twice.",
-      "level": null
+      "say": "Better than bread. Don't quote me.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
     },
     {
-      "id": "duck-18",
-      "trigger": "bonk",
+      "id": "duck-112",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You have very good hands for a human.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-113",
+      "trigger": "pet",
       "mood": "silly",
-      "action": "spin",
-      "say": "What. Who. Where. I'm fine. Where.",
-      "level": 1
+      "action": "none",
+      "say": "Melting. Ducks don't melt. I'm doing it.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-19",
+      "id": "duck-114",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'll sit still. Look how still.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-115",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Did you finish your thing? You earned this too.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-116",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Petting a duck lowers stress. I made that up.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-117",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Shh. I'm being calm. Loudly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're good at this. Better than Mondays.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-119",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Feather check: flawless. Thanks to you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-120",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hrrrrm. That's a duck purr. It's real now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-121",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "More on the left. Your left. Both lefts.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-122",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "One foot up. Peak comfort.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-123",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Smooth. Like a pond at sunrise.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-124",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Stay a minute. Emails can wait.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-125",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That's the spot. How did you find the spot?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-126",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Wing scratch? Wing scratch!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-127",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Not soft. Aerodynamic. Keep going.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-128",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hehe. Okay. Hehe.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-129",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Best part of my day. Second best: puddles.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-130",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Respectfully, don't stop.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-131",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Listen. That's two. I'm keeping a list.",
-      "level": 2
+      "say": "OW. What? Who?",
+      "level": 1,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
-      "id": "duck-20",
-      "trigger": "bonk",
-      "mood": "dramatic",
-      "action": "none",
-      "say": "I've turned around. My tail is talking to you now.",
-      "level": 3
-    },
-    {
-      "id": "duck-21",
+      "id": "duck-132",
       "trigger": "bonk",
       "mood": "silly",
       "action": "spin",
-      "say": "There are many of you. I can take you all. Later.",
-      "level": 4
+      "say": "Something hit my head. Was it the sky?",
+      "level": 1,
+      "emoji": []
     },
     {
-      "id": "duck-22",
+      "id": "duck-133",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bonk! I meant to do that.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "duck-134",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hey! That was my thinking spot.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "duck-135",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ninja tip: duck. I did not duck.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "duck-136",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "shake",
+      "say": "Ah! Startle. I mean, warm-up.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "duck-137",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Two bonks. I'm writing this down.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "duck-138",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Again? My beak has feelings.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "duck-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rude. Twice rude.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "duck-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Saw that one coming. Still ow.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "duck-141",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm telling the pond about this.",
+      "level": 2,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-142",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Hey. Bonks are a goose thing.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "duck-143",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Turning around. Talk to the tail.",
+      "level": 3,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-144",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "That's it. No bread for you. Until later.",
+      "level": 3,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Filing a complaint. In crayon. Big letters.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "duck-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Unbelievable. I showed you my best side.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "duck-147",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Bonk logged. Grudge pending.",
+      "level": 3,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "duck-148",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hmph. Staring at the wallpaper instead.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "duck-149",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Stars. Little bread-shaped stars.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Whoa. There are two of you. Both bonking.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "duck-151",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Fainting. Dramatically. Catch me.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "duck-152",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The desk is spinning. Tell it to stop.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-153",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Everything's blurry. Is that the dock?",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "duck-154",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Down goes the ninja. On purpose. Ow.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "duck-155",
       "trigger": "bonk",
       "mood": "gentle",
       "action": "hearts",
-      "say": "Okay. Truce. I'll share the crumb. Half. A third.",
-      "level": 5
+      "say": "Okay. Truce. I'm still cute.",
+      "level": 5,
+      "emoji": []
     },
     {
-      "id": "duck-23",
-      "trigger": "throw",
-      "mood": "proud",
-      "action": "shake",
-      "say": "I was thrown. I've decided I was jumping. Big jump.",
-      "level": null
+      "id": "duck-156",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forgiven. Mostly. Bring bread.",
+      "level": 5,
+      "emoji": [
+        "🍞"
+      ]
     },
     {
-      "id": "duck-24",
-      "trigger": "throw",
+      "id": "duck-157",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Let's hug it out. Carefully.",
+      "level": 5,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-158",
+      "trigger": "bonk",
       "mood": "proud",
+      "action": "none",
+      "say": "Back. Stronger. Slightly flatter.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "duck-159",
+      "trigger": "bonk",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "You okay? You seem bonky today.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "duck-160",
+      "trigger": "bonk",
+      "mood": "happy",
       "action": "wave",
-      "say": "I flew. For a duck, that counts. Write it down.",
-      "level": null
+      "say": "Grudge expired. Hi again.",
+      "level": 5,
+      "emoji": []
     },
     {
-      "id": "duck-25",
+      "id": "duck-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "WHEEEEE!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-162",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I can fly! I can't fly! I... landed.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-163",
       "trigger": "throw",
       "mood": "proud",
-      "action": "sit",
-      "say": "That's a technique. It's called The Floor. Very advanced.",
-      "level": null
+      "action": "none",
+      "say": "Nailed the landing. You saw nothing.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
-      "id": "duck-26",
-      "trigger": "fetch",
+      "id": "duck-164",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Flight! Real flight! Write that down!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-165",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ninja landing. Ten out of ten.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-166",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Do it again. No. Do it again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-167",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wings out! Wings working! Wings decorative.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-168",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Been thrown before. Never this well.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-169",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "AAAAAH. Okay. Hello. New spot.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-170",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Pond? Is there a pond here? No pond.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-171",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Air mail. I'm the mail.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-172",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "none",
+      "say": "New corner unlocked. Smells like old files.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-173",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My stomach is still over there.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-174",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Ducks were built for this. Mostly.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-175",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Wheee! Ahem. I mean: travel.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-176",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You aimed at the trash can? Bold.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-177",
+      "trigger": "throw",
       "mood": "calm",
       "action": "sit",
-      "say": "That isn't bread. I checked twice.",
-      "level": null
+      "say": "Landed on one foot. All planned.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-27",
+      "id": "duck-178",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flying lessons: free. Landing lessons: extra.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-179",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "The view up there is all tabs.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-180",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That was fun. Don't tell me it was fun.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-181",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got it! What is it?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "duck-182",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fetched. Bread next?",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-183",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ducks don't fetch. I fetched. Legend.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-184",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Here! Throw it farther. I'm fast.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-185",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Retrieval complete. Silently. Very loudly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-186",
       "trigger": "fetch",
       "mood": "silly",
-      "action": "sit",
-      "say": "I'm guarding the ball now. It might hatch.",
-      "level": null
+      "action": "none",
+      "say": "I'm not a dog. Please throw it again.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-28",
+      "id": "duck-187",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fetch rules: I fetch, you clap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-188",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Got it, got it, GOT IT.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "duck-189",
       "trigger": "fetch",
       "mood": "calm",
       "action": "none",
-      "say": "You threw a round thing. I was hoping for a bread thing.",
-      "level": null
+      "say": "Returned with only minor beak marks.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-29",
-      "trigger": "idle",
-      "mood": "calm",
+      "id": "duck-190",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Caught the bug. Ship it.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-191",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is this yours? It's mine now. Kidding. Here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-192",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Mission success. Medals accepted.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-193",
+      "trigger": "fetch",
+      "mood": "sleepy",
       "action": "sit",
-      "say": "Standing on one foot. The other one is resting. We take turns.",
-      "level": null
+      "say": "Waddled there. Waddled back. Exhausted.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     },
     {
-      "id": "duck-30",
+      "id": "duck-194",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "Fetch is great cardio. For my feelings.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-195",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Again! Throw it! Into the puddle!",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-196",
       "trigger": "idle",
       "mood": "proud",
       "action": "sit",
-      "say": "The wallpaper looks like water. I've been told it isn't. I disagree.",
-      "level": null
+      "say": "Guarding the desktop. No geese so far.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-31",
+      "id": "duck-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Counted your tabs. Lost count.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "duck-198",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it bread o'clock?",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-199",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Standing on one foot. Personal best.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-200",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "That notification blinked at me. I blinked back.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-201",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Your wallpaper would make a great pond.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-202",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Explain your code to me. I'm all beak.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-203",
       "trigger": "idle",
       "mood": "silly",
       "action": "none",
-      "say": "Something moved. I froze. It was me. I moved.",
-      "level": null
+      "say": "Stealth mode. Can you see me? Don't answer.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "duck-32",
+      "id": "duck-204",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Quiet in here. Suspiciously quiet.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-205",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "The dock is a little dock. For me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-206",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Not sleeping. Doing eye maintenance.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-207",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Practising silent footsteps. Hear that? Nothing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-208",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Have you blinked lately? Do a blink.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-209",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Shoulders down. You're doing the hunch.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-210",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Water break? I'll have one too.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-211",
       "trigger": "idle",
       "mood": "calm",
-      "action": "sit",
-      "say": "Not looking for bread. Just standing near where bread might be.",
-      "level": null
+      "action": "think",
+      "say": "Thinking about puddles. Big ones.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-33",
+      "id": "duck-212",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ctrl+Z doesn't bring back bread. I checked.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-213",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "sit",
+      "say": "On a coffee break. I don't drink coffee. Still on it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-214",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Your cursor keeps sneaking up on me.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-215",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Stuck? Say it out loud. I'm here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-216",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fixed three bugs today. By staring.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-217",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Did someone type goose? I felt it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-218",
+      "trigger": "idle",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Meetings. I hear you have meetings. Brave.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-219",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmm. Hmm hmm. Thinking noises.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "duck-220",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Small duck reminder: rest is allowed.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm the screensaver now. Very lifelike.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-222",
       "trigger": "idle",
       "mood": "proud",
       "action": "sit",
-      "say": "I've been perfectly still for ten minutes. You didn't even see me.",
-      "level": null
+      "say": "Holding very still. Ninja stuff.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-34",
+      "id": "duck-223",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tried swimming in the recycle bin. Dry.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-224",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got a good feeling about today.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-225",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Stairs are just mean ramps.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-226",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Who left this window open? Draughty.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-227",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "listen",
+      "say": "Nodded at your code. It looked confident.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-228",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Loud thought: bread. Quiet thought: also bread.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-229",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "My feathers are perfect right now. FYI.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-230",
+      "trigger": "idle",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "What are you working on? Looks hard.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-231",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Wing stretch. Witness me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-232",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Rain on the window would be perfect now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-233",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Could beat a goose. Don't check.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-234",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Resting my eyes. Both of them. Separately.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-235",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "It's {time_of_day}. A classic duck hour.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-236",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Your fan sounds like a waterfall. Thriving.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-237",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Scared myself just now. Don't ask.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-238",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "There's a snack drawer. I sense it.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "duck-239",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Proud of you for whatever you just did.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-240",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Bored. Making up a dance. Don't look.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-241",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Morning! I'm up! I've been up! Loud!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-242",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Good morning. Breakfast bread? Breakfast bread.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-243",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Rise and waddle.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-244",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "Coffee for you, puddle for me.",
+      "level": null,
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-245",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fresh day. Zero bugs. So far.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-246",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Morning! Did a stretch. One wing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-247",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Inbox looks scary. I'll stand guard.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-248",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Yawn. I mean, ready. Extremely ready.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-249",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "New day, same handsome duck.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-250",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Morning stand-up: I'm standing. On one foot.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "duck-251",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Monday? Tuesday? Whatever it is, I'm in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-252",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow starts count. Ducks float, then paddle.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-253",
       "trigger": "morning",
       "mood": "dramatic",
-      "action": "wave",
-      "say": "It's morning. Bread is a morning food. I'm just saying.",
-      "level": null
+      "action": "none",
+      "say": "Nothing has startled me yet. Wait. No. Okay.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-35",
+      "id": "duck-254",
       "trigger": "morning",
-      "mood": "proud",
-      "action": "wave",
-      "say": "You're here. I've been training since dawn. Mostly standing.",
-      "level": null
+      "mood": "silly",
+      "action": "shake",
+      "say": "The sun is up. So are my feathers.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-36",
+      "id": "duck-255",
       "trigger": "morning",
       "mood": "calm",
-      "action": "wave",
-      "say": "Morning. I checked the desktop for geese. All clear.",
-      "level": null
+      "action": "listen",
+      "say": "First bug of the day? Bring it here.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
     },
     {
-      "id": "duck-37",
+      "id": "duck-256",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're back! I guarded everything.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "duck-257",
+      "trigger": "welcomeBack",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Oh hi! I was NOT asleep.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "duck-258",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "Nothing happened. One thing happened. Never mind.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-259",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "The cursor and I held the fort.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-260",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "Back! Bread news: there is no bread.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-261",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Practised my landing while you were out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-262",
       "trigger": "welcomeBack",
       "mood": "proud",
       "action": "wave",
-      "say": "You returned. I saw you coming. I was hiding the whole time.",
-      "level": null
+      "say": "The ninja salutes your return.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-38",
+      "id": "duck-263",
       "trigger": "welcomeBack",
-      "mood": "calm",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hello! Good break? Hope so.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-264",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
       "action": "sit",
-      "say": "Welcome back. Nothing happened. I made sure. Quietly.",
-      "level": null
+      "say": "Kept your tabs warm for you.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "duck-39",
-      "trigger": "fallback",
+      "id": "duck-265",
+      "trigger": "welcomeBack",
       "mood": "proud",
-      "action": "listen",
-      "say": "Respectfully, I didn't hear that. I was being a ninja.",
-      "level": null
+      "action": "none",
+      "say": "Report: zero geese. All clear.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
-      "id": "duck-40",
+      "id": "duck-266",
+      "trigger": "welcomeBack",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Refreshed? I'm refreshed. I napped.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-267",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Welcome back to the desk. I'm the desk duck.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-268",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "One foot the whole time. Ask anyone.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-269",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Wah! Oh, it's you. Hi!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-270",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Back for more duck? Smart.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-271",
       "trigger": "fallback",
       "mood": "calm",
       "action": "listen",
-      "say": "Hm. Say it again, slower. I'll nod either way.",
-      "level": null
+      "say": "Hm? Say that again, slower.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-272",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I nodded. I didn't follow. Still nodding.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-273",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "That went over my head. Like a goose. Ugh.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-274",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Bread? No? Okay.",
+      "level": null,
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-275",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Let me think about that on one foot.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-276",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "none",
+      "say": "Great point. I think. Yes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-277",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Tell me more. Slowly. Like code.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "duck-278",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "none",
+      "say": "I'm a duck. I'll get back to you.",
+      "level": null,
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-279",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Processing. Please hold. Duck is buffering.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "duck-280",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sorry, I was watching the cursor. Again?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     }
   ]
 }

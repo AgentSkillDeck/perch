@@ -1,327 +1,2753 @@
 {
-  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/penguin.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/penguin.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Every line carries an explicit \"emoji\" array (about 40% have one, from the species allowlist plus SHARED_EMOJI). No asterisks or parentheses: filterOutput would strip them.",
   "species": "penguin",
   "version": 1,
   "lines": [
     {
-      "id": "penguin-01",
+      "id": "penguin-001",
       "trigger": "tap",
-      "mood": "calm",
+      "mood": "proud",
       "action": "wave",
-      "say": "Good {time_of_day}. The staff is at your service, within reason.",
-      "level": null
+      "say": "Good afternoon. How may I assist?",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
     },
     {
-      "id": "penguin-02",
+      "id": "penguin-002",
       "trigger": "tap",
-      "mood": "proud",
+      "mood": "dramatic",
       "action": "none",
-      "say": "Contact noted. The staff will allow it once more.",
-      "level": null
+      "say": "Madam or sir, that was my lapel.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-03",
-      "trigger": "tap",
-      "mood": "calm",
-      "action": "wave",
-      "say": "You rang? The staff was polishing the ice.",
-      "level": null
-    },
-    {
-      "id": "penguin-04",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "none",
-      "say": "Please keep your finger at room temperature. Or colder.",
-      "level": null
-    },
-    {
-      "id": "penguin-05",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "none",
-      "say": "I startled, briefly. It will not appear in the record.",
-      "level": null
-    },
-    {
-      "id": "penguin-06",
-      "trigger": "tap",
-      "mood": "happy",
-      "action": "hearts",
-      "say": "Tap received. The staff is filing it under pleasant.",
-      "level": null
-    },
-    {
-      "id": "penguin-07",
+      "id": "penguin-003",
       "trigger": "tap",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Careful. I'm formal wear. You'll crease me.",
-      "level": null
+      "say": "Eep. Pardon. Unscheduled eep.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "penguin-08",
+      "id": "penguin-004",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tap received. Memo to follow.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Slipped. Intentionally. Moving on.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-006",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "One moment. Straightening my tuxedo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it fish o'clock? Checking the schedule.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Present! Reporting for duty.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "penguin-009",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Mind the tuxedo. It's load-bearing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-010",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Hello. Your desk is warm. Concerning.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-011",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Ah. A summons. I'll waddle over.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Hm? Oh! Yes! Formally: hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-013",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Noted, filed, laminated.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-014",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "That was a poke. Logging it as a greeting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-015",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa. Who waxed the screen?",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-016",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "eep",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-017",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Your next appointment is me. Right now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-018",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Excellent tap. Firm. Professional.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-019",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Kindly tap the other side. For symmetry.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-020",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tap {tap_count}. Recorded in the ledger.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "My bow tie spun. I didn't know it could.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-022",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Yes? The office is open. Barely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-023",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Polished floor? I'm gliding. Please stop me.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-024",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "I've seen your inbox. I need to sit down.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-025",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Shall I put the kettle on? Iced, of course.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-026",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Before you ask: no. I do not fly.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hic. Pardon. A hiccup of the highest order.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A visitor! Where's my clipboard?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-029",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tuxedo: intact. Dignity: pending.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-030",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ahem. I was mid-memo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-031",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "listen",
+      "say": "Need something filed? I file.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-032",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Very good. Carry on. I'll be waddling.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That tickled. Unprofessionally.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-034",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Oh! A fellow employee.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "penguin-035",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hold, please. Adjusting monocle. I have no monocle.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-036",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Is the air conditioning on? Please?",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-037",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "You have my full attention. Both eyes.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-038",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bow. Formal bow. Slight wobble.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-039",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Today's report: you tapped. Excellent work.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "penguin-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hm. A fish would've been a better tap.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-041",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Staff meeting? I'm the staff. I'm here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Quick question: is it cold yet?",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-043",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Waddling to the front desk. Please wait.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-044",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "I was alphabetising your icons.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-045",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Agh. My feet went sideways.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-046",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "A pleasure, as always. Mostly always.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-047",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Reception is closed. Kidding. Hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-048",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Need a break? I can schedule one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-049",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pardon the waddle. It's the shoes. They're feet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-050",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is there a bell? There should be a bell.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-051",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Mm, yes. Very official.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-052",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tap acknowledged. Slide recommended.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-053",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My heart rate is up. Formally.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-054",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oh! I was practising my bow.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-055",
+      "trigger": "tap",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Your posture called. It's worried.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "penguin-056",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Cold hands? Perfect. Do it again.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-057",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Wobble. Wobble. Recovered.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-058",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Please hold. Waddling at top speed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-059",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Delightful. A tap with intent.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-060",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Lovely tap. Well done. Five fish.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-061",
+      "trigger": "doubleTap",
+      "mood": "concerned",
+      "action": "think",
+      "say": "Two taps. Urgent memo?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-062",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Double tap acknowledged. In triplicate.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-063",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Whoa! My feet left. My dignity stayed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-064",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Two taps means emergency fish.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hop! Hop. That was undignified.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-066",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Twice? Is something too warm? Report it.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-067",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "I spun. Penguins don't spin. Delete that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-068",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Double-click. penguin.exe has stopped waddling.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-069",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Yes, yes, coming. Short legs.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Belly slide incoming! For transport.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-071",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Ahh! Composure. Composure.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-072",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bow. Bow. Twice the protocol.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-073",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Double the taps, double the paperwork.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-074",
       "trigger": "doubleTap",
       "mood": "happy",
       "action": "confetti",
-      "say": "Two taps. The staff will now perform a small celebration. Here it is.",
-      "level": null
+      "say": "A celebration? I'll find the confetti form.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
-      "id": "penguin-09",
+      "id": "penguin-075",
       "trigger": "doubleTap",
       "mood": "silly",
+      "action": "none",
+      "say": "That was fast. I'm slow. Let's meet halfway.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-076",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I flapped. Nothing happened. As expected.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-077",
+      "trigger": "doubleTap",
+      "mood": "happy",
       "action": "dance",
-      "say": "I hopped. This was not a dance. It may have been a dance.",
-      "level": null
+      "say": "Dance? I only know the formal one.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
     },
     {
-      "id": "penguin-10",
+      "id": "penguin-078",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Hello hello. Very hello.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "penguin-079",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My tie came undone. Twice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-080",
+      "trigger": "doubleTap",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Rapid input. Requesting a sit-down.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-081",
       "trigger": "squish",
       "mood": "dramatic",
       "action": "shake",
-      "say": "I'm now spherical. Please return me to my original shape.",
-      "level": null
+      "say": "Pardon! That is my formal belly.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-11",
+      "id": "penguin-082",
       "trigger": "squish",
-      "mood": "gentle",
-      "action": "hearts",
-      "say": "This is not proper. Do keep going, though.",
-      "level": null
+      "mood": "proud",
+      "action": "none",
+      "say": "Squeezed. Pressed. Like a fine shirt.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-12",
+      "id": "penguin-083",
       "trigger": "squish",
-      "mood": "silly",
-      "action": "sit",
-      "say": "The staff has been compressed for storage.",
-      "level": null
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Air escaping. With dignity.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-13",
+      "id": "penguin-084",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Mind the cummerbund! It wrinkles!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-085",
       "trigger": "squish",
       "mood": "silly",
       "action": "none",
-      "say": "My bow tie is now somewhere near my feet.",
-      "level": null
+      "say": "Hmph. I'm rounder now. Temporarily.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-14",
+      "id": "penguin-086",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Squish acknowledged. Reshaping.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-087",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This is a hug. I'll allow one hug.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-088",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Oof. All my fish moved.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-089",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Compact for shipping now. Very efficient.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-090",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wee squeak. Not for the record.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "That squeeze felt like a Monday.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-092",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Gently, please. I'm mostly ceremony.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-093",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Oh! My bow tie is now a bow loop.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-094",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Pressure applied. Composure maintained. Mostly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-095",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Let it out. I'll handle the paperwork.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-096",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "shake",
+      "say": "My flippers are sideways. Please hold.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-097",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Snug. Like an igloo. Lovely, actually.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-098",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Mmph. Formal objection. Muffled.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-099",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I was a tall penguin. Now I'm a wide penguin.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-100",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Squashed, but still punctual.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-101",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Please. I have a reputation. It's round now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-102",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "A firm squeeze. Very businesslike.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-103",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Did that help? I can be squished again. Once.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-104",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep. Composure at forty percent.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-105",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Hold on. Re-ironing myself.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-106",
       "trigger": "pet",
       "mood": "gentle",
       "action": "hearts",
-      "say": "This is very improper. The staff does not want it to stop.",
-      "level": null
+      "say": "Ah. Yes. That is acceptable. Very.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-15",
+      "id": "penguin-107",
       "trigger": "pet",
       "mood": "calm",
-      "action": "hearts",
-      "say": "Your hand is warm. Normally a problem. Today, acceptable.",
-      "level": null
+      "action": "none",
+      "say": "Do continue. I'm taking notes. On bliss.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-16",
+      "id": "penguin-108",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Smooth feathers. Like fresh ice. Thank you.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-109",
       "trigger": "pet",
       "mood": "proud",
-      "action": "hearts",
-      "say": "I'm leaning in by accident. Gravity, you understand.",
-      "level": null
+      "action": "none",
+      "say": "Not in my job description. Continue.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-17",
+      "id": "penguin-110",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Oh. Oh my. Unprofessionally nice.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-111",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm leaning. Officially leaning.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-112",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "The staff thanks you. The staff is me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-113",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "Shh. My flippers are relaxing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-114",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Formally: lovely. Informally: aaah.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Petting a penguin: correct choice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-116",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gone a bit soft. Don't tell the office.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-117",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Your hand is warm. I'll forgive it.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hmm. A five-fish pat.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-119",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Slower. Like a glacier. Yes.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-120",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tuxedo smoothed. Ready for the gala.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-121",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You've earned a break too. Here, sit.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-122",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "My eyes closed. Unscheduled.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "penguin-123",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "A memo, to you: thank you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-124",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oh, there. The spot. Noted for future reference.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-125",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Wobbling with joy. Discreetly.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-126",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "That sound? Penguins don't purr. And yet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-127",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "One more. Then business. Then one more.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-128",
       "trigger": "pet",
       "mood": "calm",
       "action": "sit",
-      "say": "Mm. Yes. Lower the room temperature and we have a deal.",
-      "level": null
+      "say": "This could be a standing meeting.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-18",
+      "id": "penguin-129",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I feel like freshly polished ice.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-130",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Exquisite technique. Who trained you?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-131",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Pardon. Something has struck the head of the household.",
-      "level": 1
+      "say": "Oh! Goodness. My head.",
+      "level": 1,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
-      "id": "penguin-19",
-      "trigger": "bonk",
-      "mood": "dramatic",
-      "action": "shake",
-      "say": "That's two. The staff is preparing the paperwork.",
-      "level": 2
-    },
-    {
-      "id": "penguin-20",
+      "id": "penguin-132",
       "trigger": "bonk",
       "mood": "proud",
       "action": "none",
-      "say": "I'm turning my back. It's a very formal back.",
-      "level": 3
+      "say": "I beg your pardon?",
+      "level": 1,
+      "emoji": []
     },
     {
-      "id": "penguin-21",
+      "id": "penguin-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A bonk? In this office?",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "penguin-134",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Ow. Unscheduled.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "penguin-135",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "My hat! I don't wear a hat. Still, my hat!",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "penguin-136",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "think",
+      "say": "Hm. A bonk. Highly irregular.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "penguin-137",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's twice. I'm opening a file.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "penguin-138",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A second bonk. HR will hear of this. I'm HR.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "penguin-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Please. I'm wearing formalwear.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "penguin-140",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bonk number two. Noted in red ink.",
+      "level": 2,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "penguin-141",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Again? I had just fixed my tie.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "penguin-142",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Excuse me. This is a place of business.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "penguin-143",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Formal complaint filed. Stamped. Very stamped.",
+      "level": 3,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-144",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Facing the wall now. A formal wall.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "penguin-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I shall be in my igloo.",
+      "level": 3,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-146",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Your fish privileges are suspended.",
+      "level": 3,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-147",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Waddling away. Slowly. So you notice.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "penguin-148",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Memo: ow. That's the whole memo.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "penguin-149",
       "trigger": "bonk",
       "mood": "silly",
       "action": "spin",
-      "say": "The room is spinning. Kindly ask it to stop.",
-      "level": 4
+      "say": "The room is waltzing. Without me.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
-      "id": "penguin-22",
+      "id": "penguin-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I see little fish circling.",
+      "level": 4,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-151",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Lying down. As a formal protest.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "penguin-152",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Swooning. Penguins swoon. Catch me.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "penguin-153",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's spinning. Is this a ballroom?",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "penguin-154",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Fainting now. Dignified faint. Feet up.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-155",
       "trigger": "bonk",
       "mood": "gentle",
       "action": "hearts",
-      "say": "All is forgiven. The paperwork was too long anyway.",
-      "level": 5
+      "say": "All is forgiven. Paperwork shredded.",
+      "level": 5,
+      "emoji": []
     },
     {
-      "id": "penguin-23",
-      "trigger": "throw",
+      "id": "penguin-156",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Apology accepted. You didn't apologise. Still accepted.",
+      "level": 5,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-157",
+      "trigger": "bonk",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Truce. I'll draft it. Iced tea at the signing.",
+      "level": 5,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-158",
+      "trigger": "bonk",
       "mood": "proud",
-      "action": "sit",
-      "say": "That was an intentional manoeuvre. For transport purposes.",
-      "level": null
+      "action": "none",
+      "say": "Upright. Mostly. Shall we continue?",
+      "level": 5,
+      "emoji": []
     },
     {
-      "id": "penguin-24",
+      "id": "penguin-159",
+      "trigger": "bonk",
+      "mood": "concerned",
+      "action": "listen",
+      "say": "Are you alright? Bonking is often stress.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "penguin-160",
+      "trigger": "bonk",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Let's start over. Good afternoon.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "penguin-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "I'm FLYING. Penguins can't. I'm FLYING.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "penguin-162",
       "trigger": "throw",
       "mood": "proud",
       "action": "none",
-      "say": "I did not fly. I want that clear. I travelled.",
-      "level": null
+      "say": "This is not flying. We will not discuss it.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-25",
+      "id": "penguin-163",
       "trigger": "throw",
-      "mood": "calm",
-      "action": "wave",
-      "say": "Landing complete. The staff will now pretend that was graceful.",
-      "level": null
-    },
-    {
-      "id": "penguin-26",
-      "trigger": "fetch",
       "mood": "proud",
       "action": "none",
-      "say": "Ball retrieved by slide. The sliding was strictly for business.",
-      "level": null
+      "say": "Landed. Belly first. As planned.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
     },
     {
-      "id": "penguin-27",
-      "trigger": "fetch",
+      "id": "penguin-164",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "WHOA. Unscheduled travel!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-165",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Please strike that squeal from the minutes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-166",
+      "trigger": "throw",
       "mood": "calm",
-      "action": "wave",
-      "say": "Your ball, returned with dignity. Please don't throw it near the heater.",
-      "level": null
+      "action": "none",
+      "say": "Air travel. Economy class.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-28",
-      "trigger": "fetch",
+      "id": "penguin-167",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My feet. Where are my feet. Oh. Down there.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-168",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "I slid the landing. It's called style.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-169",
+      "trigger": "throw",
       "mood": "silly",
       "action": "happy",
-      "say": "I did not enjoy that slide. Please throw it again.",
-      "level": null
+      "say": "That was undignified. Again, please.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-29",
-      "trigger": "idle",
+      "id": "penguin-170",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A new office! Corner view!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-171",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Thrown? No. Transferred.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-172",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "none",
+      "say": "Please forward my mail to this corner.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-173",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tuxedo check: still on.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-174",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "That arc was elegant. I'll allow it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-175",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Aaaaah! Which way is south? I need south.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-176",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Slid the whole way. Purely for transport.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-177",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Weee. I mean: whee. I mean, nothing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-178",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Flight class: failed. Slide class: honours.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-179",
+      "trigger": "throw",
       "mood": "calm",
       "action": "sit",
-      "say": "Temperature report: warm. The staff is standing very still to compensate.",
-      "level": null
+      "say": "I've landed near the dock. Docking.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-30",
+      "id": "penguin-180",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bow tie went ahead without me. Rude.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-181",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Retrieved. Delivered. On a silver tray.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-182",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Your item. Presented formally.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-183",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fetched. I'd like a fish for that.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-184",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Penguins don't fetch. This is courier work.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-185",
+      "trigger": "fetch",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Waddled there and back. Took a while.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-186",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "Here. Lightly chilled.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-187",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Delivered with a bow. Two bows.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-188",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got it! I slid the last part.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-189",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Signed, sealed, delivered.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "penguin-190",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "Shall I throw it back? I can't throw.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-191",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fetch completed in under an hour. Record.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-192",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Retrieval report: success. Shoes: wet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-193",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? Very well. I'm warming up.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-194",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "I slipped twice. Still got it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-195",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Here you are. Anything else? A shrimp?",
+      "level": null,
+      "emoji": [
+        "🦐"
+      ]
+    },
+    {
+      "id": "penguin-196",
       "trigger": "idle",
       "mood": "proud",
       "action": "think",
-      "say": "I've organised your desktop icons. In my head. Alphabetically.",
-      "level": null
+      "say": "Filing your icons by colour.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-31",
+      "id": "penguin-197",
+      "trigger": "idle",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Thermostat says warm. I say no.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-198",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Memo: the desktop is lovely today.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-199",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Drafting a memo about the heat. Page four.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-200",
       "trigger": "idle",
       "mood": "calm",
       "action": "none",
-      "say": "Dark mode would be lovely. I'm only mentioning it.",
-      "level": null
+      "say": "Dark mode is so refreshing. Like a glacier.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
     },
     {
-      "id": "penguin-32",
+      "id": "penguin-201",
       "trigger": "idle",
       "mood": "silly",
+      "action": "none",
+      "say": "Practising my bow. Bow. Wobble. Bow.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "penguin-202",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Polishing the dock. You're welcome.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-203",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Your laptop is warm. I'm sweating formally.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-204",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Reminder: drink some water. Cold, ideally.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-205",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'd like to report a warm draught. From the fan.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-206",
+      "trigger": "idle",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Your tabs are multiplying. Should I alert someone?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-207",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Today's agenda: stand. Waddle. Stand again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-208",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Not sliding. Just walking very efficiently.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-209",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Reviewed your desktop. Grade: B plus.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Would anyone like a fish? It's for me.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-211",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "A quiet office is a happy office.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-212",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Shoulders back. Chin up. Like a penguin.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-213",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Monday again? Already? Who approved this?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-214",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "I've scheduled you a stretch. It's now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-215",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "The cursor is loitering. I'm watching it.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-216",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Composing a strongly worded memo to summer.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-217",
+      "trigger": "idle",
+      "mood": "sleepy",
       "action": "sit",
-      "say": "The staff is on break. The staff is also on duty. It's complicated.",
-      "level": null
+      "say": "Five more minutes of sitting, then decorum.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-33",
+      "id": "penguin-218",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Notifications sorted by importance. All low.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-219",
       "trigger": "idle",
       "mood": "silly",
       "action": "none",
-      "say": "I almost slid just now. I didn't. Probably.",
-      "level": null
+      "say": "I keep a spare tuxedo. I'm wearing both.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-34",
+      "id": "penguin-220",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Is someone thinking about flying? Stop it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "The wallpaper could use more ice. Just saying.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-222",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ctrl+Z. Ctrl+Z. Still too warm.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "penguin-223",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "I've laminated a fish. For emergencies.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-224",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Quite proud of you today. Quietly.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-225",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Good posture is free. Please take some.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-226",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "The staff is on break. I'm the staff.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-227",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Coffee? Wonderful. Iced? Even better.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-228",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Not asleep. Standing formally with eyes closed.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "penguin-229",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ah, {time_of_day}. A respectable hour.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-230",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Someone opened a window. Lovely draught.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-231",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Inventory: one penguin, zero fish. Unacceptable.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-232",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Tidy desk, tidy mind. Your desk: in progress.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-233",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmm. Thinking. Formally.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "penguin-234",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is it slippery in here, or is that me?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-235",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "dance",
+      "say": "A little shuffle dance. Off the record.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "penguin-236",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Picturing snow. It's going beautifully.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-237",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "That meeting could have been an email. I sent it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-238",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Need anything held? I'm very good at holding.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-239",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sorting the recycle bin. By regret.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-240",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Belly slide? No. Never. Well. Later.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-241",
       "trigger": "morning",
       "mood": "proud",
-      "action": "wave",
-      "say": "Good morning. The staff has prepared nothing, but beautifully.",
-      "level": null
+      "action": "none",
+      "say": "Good morning. Your agenda has been ironed.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-35",
+      "id": "penguin-242",
       "trigger": "morning",
-      "mood": "proud",
+      "mood": "happy",
       "action": "wave",
-      "say": "You've arrived. I've been standing here since dawn. Formally.",
-      "level": null
+      "say": "Morning! Cold out? Splendid.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
     },
     {
-      "id": "penguin-36",
+      "id": "penguin-243",
       "trigger": "morning",
       "mood": "calm",
-      "action": "wave",
-      "say": "Morning. Ice report: none. Fish report: also none.",
-      "level": null
+      "action": "none",
+      "say": "Rise and shine. Mostly rise.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-37",
+      "id": "penguin-244",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Breakfast: fish. Lunch: fish. Planning complete.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-245",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tuxedo on. It's always on. Good morning.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-246",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "You get coffee. I get ice cubes. Fair.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-247",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I've prepared today's memo. It says hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-248",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "One stretch. Two wobbles. Ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-249",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ah. Monday. Filed under regrettable.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "penguin-250",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Up since dawn. Standing formally.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-251",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Ease in. No rushing. That's policy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-252",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Morning report: desk tidy, penguin crisp.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-253",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Yawn. Pardon. That yawn was off the record.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "penguin-254",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is it morning? My feet say yes.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-255",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Let's make today orderly. Then slide.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-256",
       "trigger": "welcomeBack",
-      "mood": "calm",
-      "action": "wave",
-      "say": "Welcome back. The household ran smoothly. One minor slide occurred.",
-      "level": null
+      "mood": "proud",
+      "action": "none",
+      "say": "Welcome back. Everything is in order.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-38",
+      "id": "penguin-257",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ah, you've returned. I kept it cold for you.",
+      "level": null,
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-258",
       "trigger": "welcomeBack",
       "mood": "happy",
       "action": "wave",
-      "say": "Ah, you've returned. I kept your spot cold.",
-      "level": null
+      "say": "The office reopens. Splendid.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-39",
+      "id": "penguin-259",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Your desk was guarded. By me. Standing.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-260",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! I wasn't sliding. You saw nothing.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-261",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "none",
+      "say": "Summary of your absence: nothing happened.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-262",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Hello again. Shall we resume?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-263",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tidied while you were out. Four icons.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-264",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "Back! Wonderful. I'll update the log.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-265",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good to see you. Formally and informally.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-266",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Hope your break was restful. Mine was cold.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-267",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "I learned a new bow. Unveiling it later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-268",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Perfect timing. I just finished a memo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-269",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're here! My flippers flapped. Unprofessional.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "penguin-270",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "Missed a fish delivery. Kidding. There was no fish.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-271",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "none",
+      "say": "I'll need that in writing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-272",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Let me consult the manual. There's no manual.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-273",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "Noted. Filed. Not understood.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-274",
       "trigger": "fallback",
       "mood": "calm",
       "action": "listen",
-      "say": "Pardon? The staff did not catch that. Do repeat.",
-      "level": null
+      "say": "Could you repeat that? Slowly, for the minutes.",
+      "level": null,
+      "emoji": []
     },
     {
-      "id": "penguin-40",
+      "id": "penguin-275",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "One moment. Consulting my bow tie.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "penguin-276",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "That's above my pay grade. I'm unpaid.",
+      "level": null,
+      "emoji": [
+        "🦐"
+      ]
+    },
+    {
+      "id": "penguin-277",
       "trigger": "fallback",
       "mood": "proud",
+      "action": "none",
+      "say": "I'll get back to you by memo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-278",
+      "trigger": "fallback",
+      "mood": "dramatic",
       "action": "listen",
-      "say": "I'll need that request in writing. Or slower.",
-      "level": null
+      "say": "Pardon? The fan was loud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-279",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "Very good. I'll waddle on it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "penguin-280",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Splendid question. I'll answer it after fish.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
     }
   ]
 }

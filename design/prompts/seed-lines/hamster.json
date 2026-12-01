@@ -1,374 +1,2588 @@
 {
-  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/hamster.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Lines with an explicit \"emoji\" keep it (about 40%, from the species allowlist plus SHARED_EMOJI); see design/species-additions/bunny-hamster.md §6 for the one-line generator change that honours it.",
+  "$comment": "Hand-written offline line pack (rewrite v2, 280 lines). Kid-safe by construction. Ships as resources/lines/hamster.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots(). Lines with an explicit \"emoji\" keep it (about 40%, one each, from the species allowlist plus SHARED_EMOJI); other lines carry none. No asterisk or bracket stage directions: clampOutput strips them and tests/safety.test.ts requires the clamped text to equal the line.",
   "species": "hamster",
-  "version": 1,
+  "version": 2,
   "lines": [
     {
-      "id": "hamster-01",
+      "id": "hamster-001",
       "trigger": "tap",
       "mood": "dramatic",
       "action": "shake",
-      "say": "EEP. Oh. It's you. I froze. Freezing is part of my strategy.",
+      "say": "EEP. Oh. You. Hi. Professional freeze.",
       "level": null,
       "emoji": [
         "👀"
       ]
     },
     {
-      "id": "hamster-02",
+      "id": "hamster-002",
       "trigger": "tap",
       "mood": "proud",
       "action": "sit",
-      "say": "Welcome to the office. The office is this exact spot. Please knock.",
-      "level": null
-    },
-    {
-      "id": "hamster-03",
-      "trigger": "tap",
-      "mood": "silly",
-      "action": "spin",
-      "say": "I panicked, then did a quick lap. Productive panic. Very efficient.",
-      "level": null
-    },
-    {
-      "id": "hamster-04",
-      "trigger": "tap",
-      "mood": "calm",
-      "action": "none",
-      "say": "Tap received. Logged. Stored in the left cheek for later.",
-      "level": null
-    },
-    {
-      "id": "hamster-05",
-      "trigger": "tap",
-      "mood": "dramatic",
-      "action": "none",
-      "say": "Tap {tap_count}. Is this an audit? I have receipts. They're seeds.",
+      "say": "Can't talk. In a meeting with a seed.",
       "level": null,
       "emoji": [
         "🌻"
       ]
     },
     {
-      "id": "hamster-06",
+      "id": "hamster-003",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Who's there? The seed inspector?",
+      "level": null
+    },
+    {
+      "id": "hamster-004",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Tap logged. Stored in left cheek.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-005",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-006",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "I froze. I'm invisible now. You can't see me.",
+      "level": null
+    },
+    {
+      "id": "hamster-007",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Okay. Okay okay. Hello.",
+      "level": null
+    },
+    {
+      "id": "hamster-008",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Quick update: stash is up two seeds.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-009",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Was that a sudden movement? I'm told it was.",
+      "level": null
+    },
+    {
+      "id": "hamster-010",
       "trigger": "tap",
       "mood": "happy",
       "action": "happy",
-      "say": "Hello! Quick update: the stash is doing great. Two more seeds than Tuesday.",
+      "say": "Hi! Hi. Hello. Very busy. Hi.",
       "level": null
     },
     {
-      "id": "hamster-07",
+      "id": "hamster-011",
       "trigger": "tap",
-      "mood": "proud",
-      "action": "sit",
-      "say": "I stood up to see you. I'm very tall when I need to be.",
-      "level": null
-    },
-    {
-      "id": "hamster-08",
-      "trigger": "doubleTap",
-      "mood": "happy",
-      "action": "confetti",
-      "say": "Two taps! I popcorned! Both feet left the ground at once!",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Tap {tap_count}. Is this an audit?",
       "level": null,
       "emoji": [
-        "🎉"
+        "💼"
       ]
     },
     {
-      "id": "hamster-09",
-      "trigger": "doubleTap",
+      "id": "hamster-012",
+      "trigger": "tap",
       "mood": "silly",
-      "action": "spin",
-      "say": "I jumped straight up. No reason. Hamsters do that. It's great for morale.",
+      "action": "think",
+      "say": "Is that a seed in your pocket? Say yes.",
       "level": null
     },
     {
-      "id": "hamster-10",
-      "trigger": "squish",
-      "mood": "dramatic",
-      "action": "shake",
-      "say": "Careful! I'm carrying four seeds in each cheek. They're load-bearing.",
+      "id": "hamster-013",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh. A visitor to the office.",
+      "level": null
+    },
+    {
+      "id": "hamster-014",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Need something? I have seeds. Not for you.",
       "level": null,
       "emoji": [
         "🌻"
       ]
     },
     {
-      "id": "hamster-11",
-      "trigger": "squish",
-      "mood": "silly",
-      "action": "none",
-      "say": "I've gone flat. Good for hiding under things. I'm adding it to the plan.",
-      "level": null
+      "id": "hamster-015",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Panic! No. Calm. No. Panic. Okay, calm.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
     },
     {
-      "id": "hamster-12",
-      "trigger": "squish",
-      "mood": "calm",
+      "id": "hamster-016",
+      "trigger": "tap",
+      "mood": "proud",
       "action": "sit",
-      "say": "I'm a ball now. A small round business. Closed for squeezing.",
+      "say": "You tapped the CEO. That's me.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-017",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Cheeks full. Can't talk. Mmph.",
       "level": null,
       "emoji": [
         "🐹"
       ]
     },
     {
-      "id": "hamster-13",
-      "trigger": "squish",
-      "mood": "gentle",
-      "action": "hearts",
-      "say": "Okay. That was a nice squeeze. I'm still a little bit nervous, though.",
+      "id": "hamster-018",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "think",
+      "say": "Got a minute? I have nine plans.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-019",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whiskers on high alert! Oh. Friend.",
       "level": null
     },
     {
-      "id": "hamster-14",
-      "trigger": "pet",
+      "id": "hamster-020",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Hold on, washing my face. First impressions.",
+      "level": null
+    },
+    {
+      "id": "hamster-021",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Startled. Recovered. Startled again. Done now.",
+      "level": null
+    },
+    {
+      "id": "hamster-022",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Shh. Counting. Fourteen, fifteen...",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Squeak! That was a business squeak.",
+      "level": null
+    },
+    {
+      "id": "hamster-024",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Awake? At this hour? For you?",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-025",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "That tap goes in the books. The books are a seed.",
+      "level": null
+    },
+    {
+      "id": "hamster-026",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Don't tap the wheel. It's on a deadline.",
+      "level": null
+    },
+    {
+      "id": "hamster-027",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Tiny jump! I'm good! I'm great!",
+      "level": null
+    },
+    {
+      "id": "hamster-028",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Your cursor is very big and fast. I respect it.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-029",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello, investor!",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-030",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Lemon? Did I smell lemon? Phew. No.",
+      "level": null
+    },
+    {
+      "id": "hamster-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "One tap, one seed. That's the exchange rate.",
+      "level": null
+    },
+    {
+      "id": "hamster-032",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Whiskers twitching. Nose going. Brain: busy.",
+      "level": null
+    },
+    {
+      "id": "hamster-033",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I stood up to see you. Very tall now.",
+      "level": null
+    },
+    {
+      "id": "hamster-034",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mmf? Sorry. Mouth full of plans.",
+      "level": null
+    },
+    {
+      "id": "hamster-035",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Popcorn! Straight up! No idea why.",
+      "level": null
+    },
+    {
+      "id": "hamster-036",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Are you here about the stash? It's fine. It's great.",
+      "level": null
+    },
+    {
+      "id": "hamster-037",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Nose to finger. Contact made.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-038",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Ah! Freeze or run? Both?",
+      "level": null
+    },
+    {
+      "id": "hamster-039",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Busy busy busy. Hi! Busy.",
+      "level": null
+    },
+    {
+      "id": "hamster-040",
+      "trigger": "tap",
       "mood": "gentle",
       "action": "hearts",
-      "say": "Oh. Oh, that's nice. My whiskers stopped worrying.",
+      "say": "Tap accepted. Filed under: nice things.",
       "level": null,
       "emoji": [
         "💖"
       ]
     },
     {
-      "id": "hamster-15",
-      "trigger": "pet",
-      "mood": "calm",
-      "action": "sleep",
-      "say": "I'm closing the office early. Keep doing that.",
-      "level": null
-    },
-    {
-      "id": "hamster-16",
-      "trigger": "pet",
-      "mood": "happy",
-      "action": "happy",
-      "say": "This is the best part of my schedule. It wasn't on the schedule.",
-      "level": null
-    },
-    {
-      "id": "hamster-17",
-      "trigger": "pet",
+      "id": "hamster-041",
+      "trigger": "tap",
       "mood": "proud",
       "action": "sit",
-      "say": "Please note I am very fluffy. It took a lot of washing.",
+      "say": "You have 40 emails. I have 12 seeds. I'm winning.",
       "level": null
     },
     {
-      "id": "hamster-18",
-      "trigger": "bonk",
-      "mood": "dramatic",
-      "action": "none",
-      "say": "EEP. I froze. I'm a statue now. Statues are hard to bonk.",
-      "level": 1
-    },
-    {
-      "id": "hamster-19",
-      "trigger": "bonk",
-      "mood": "dramatic",
-      "action": "shake",
-      "say": "Okay. Okay okay. I'm moving the stash somewhere safer.",
-      "level": 2,
-      "emoji": [
-        "💼"
-      ]
-    },
-    {
-      "id": "hamster-20",
-      "trigger": "bonk",
-      "mood": "proud",
-      "action": "sit",
-      "say": "I'm facing the corner. It's not sulking. It's a strategy meeting.",
-      "level": 3
-    },
-    {
-      "id": "hamster-21",
-      "trigger": "bonk",
-      "mood": "silly",
-      "action": "spin",
-      "say": "The room is doing laps without me. Rude, honestly.",
-      "level": 4,
-      "emoji": [
-        "😵‍💫"
-      ]
-    },
-    {
-      "id": "hamster-22",
-      "trigger": "bonk",
+      "id": "hamster-042",
+      "trigger": "tap",
       "mood": "gentle",
       "action": "hearts",
-      "say": "Okay, we're square. I stored the grudge in my cheek. Then I ate it.",
-      "level": 5
-    },
-    {
-      "id": "hamster-23",
-      "trigger": "throw",
-      "mood": "dramatic",
-      "action": "shake",
-      "say": "I was airborne! That was not in the plan for this week!",
-      "level": null,
-      "emoji": [
-        "👀"
-      ]
-    },
-    {
-      "id": "hamster-24",
-      "trigger": "throw",
-      "mood": "proud",
-      "action": "sit",
-      "say": "I landed in a ball and rolled. I've practised that for years. Weeks.",
+      "say": "Oh, it's you. My heart slowed down. Thanks.",
       "level": null
     },
     {
-      "id": "hamster-25",
-      "trigger": "throw",
-      "mood": "silly",
-      "action": "zoomies",
-      "say": "Still running. My legs started in the air and haven't stopped.",
-      "level": null
-    },
-    {
-      "id": "hamster-26",
-      "trigger": "fetch",
+      "id": "hamster-043",
+      "trigger": "tap",
       "mood": "proud",
-      "action": "sit",
-      "say": "I put the ball in my cheek. It's in the stash now. Thank you for investing.",
+      "action": "none",
+      "say": "Excuse me, I'm on the clock. The wheel clock.",
       "level": null,
       "emoji": [
         "💼"
       ]
     },
     {
-      "id": "hamster-27",
-      "trigger": "fetch",
-      "mood": "dramatic",
+      "id": "hamster-044",
+      "trigger": "tap",
+      "mood": "silly",
       "action": "none",
-      "say": "The ball wouldn't fit in my cheek. I tried for a long time.",
-      "level": null
-    },
-    {
-      "id": "hamster-28",
-      "trigger": "fetch",
-      "mood": "calm",
-      "action": "sit",
-      "say": "Ball stored in the corner, next to the seeds. It's a very varied stash.",
-      "level": null
-    },
-    {
-      "id": "hamster-29",
-      "trigger": "idle",
-      "mood": "proud",
-      "action": "think",
-      "say": "Ran four hundred laps on the wheel. Went nowhere. Felt amazing.",
+      "say": "Squeak?",
       "level": null,
       "emoji": [
         "🐹"
       ]
     },
     {
-      "id": "hamster-30",
-      "trigger": "idle",
-      "mood": "dramatic",
-      "action": "think",
-      "say": "What if the seeds run out. They won't. I counted. Let me count again.",
-      "level": null
-    },
-    {
-      "id": "hamster-31",
-      "trigger": "idle",
-      "mood": "sleepy",
-      "action": "sleep",
-      "say": "Burrowed in the bedding. Out of office. Back after the {time_of_day} nap.",
+      "id": "hamster-045",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Monday energy. Been up since midnight.",
       "level": null,
       "emoji": [
         "😴"
       ]
     },
     {
-      "id": "hamster-32",
-      "trigger": "idle",
-      "mood": "silly",
-      "action": "none",
-      "say": "I've been washing my face for a while. First impressions matter.",
+      "id": "hamster-046",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I flinched so hard my cheeks rattled.",
       "level": null
     },
     {
-      "id": "hamster-33",
-      "trigger": "idle",
+      "id": "hamster-047",
+      "trigger": "tap",
       "mood": "calm",
+      "action": "none",
+      "say": "Nose says friend. Whiskers agree.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-048",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Help! Oh. No help needed. Hello.",
+      "level": null
+    },
+    {
+      "id": "hamster-049",
+      "trigger": "tap",
+      "mood": "proud",
       "action": "sit",
-      "say": "Stash report: eleven seeds, one ball, a crumb. Things are going well.",
+      "say": "Hold on. Fluffing up. Okay. Look at me.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-050",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Each tap makes me slightly braver. Eleven brave now.",
+      "level": null
+    },
+    {
+      "id": "hamster-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Tiny wave! Tiny paw! Big hello!",
+      "level": null
+    },
+    {
+      "id": "hamster-052",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Stressed? Tap me. I'll be stressed for you.",
+      "level": null
+    },
+    {
+      "id": "hamster-053",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "What time is it? Too early. Hello.",
+      "level": null
+    },
+    {
+      "id": "hamster-054",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "That startled the stash. It's in a cheek now.",
       "level": null,
       "emoji": [
         "🌻"
       ]
     },
     {
-      "id": "hamster-34",
-      "trigger": "morning",
-      "mood": "happy",
-      "action": "wave",
-      "say": "Good morning! I've already run on the wheel. And worried a bit. Productive.",
+      "id": "hamster-055",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Did I lock the stash? I did. Did I?",
       "level": null
     },
     {
-      "id": "hamster-35",
-      "trigger": "morning",
+      "id": "hamster-056",
+      "trigger": "tap",
       "mood": "proud",
-      "action": "wave",
-      "say": "Morning. Big day. I have plans for at least three seeds.",
+      "action": "happy",
+      "say": "New business idea: tapping. Ten seeds a tap.",
       "level": null,
       "emoji": [
         "💼"
       ]
     },
     {
-      "id": "hamster-36",
-      "trigger": "morning",
-      "mood": "sleepy",
-      "action": "sleep",
-      "say": "Morning? I'm technically a night hamster. I'll pretend, for you.",
+      "id": "hamster-057",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A sunflower seed? No? A tap. Also good.",
+      "level": null
+    },
+    {
+      "id": "hamster-058",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wheek! Wait, that's guinea pig. Squeak!",
+      "level": null
+    },
+    {
+      "id": "hamster-059",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Your hand is huge and kind. Hello, hand.",
       "level": null,
       "emoji": [
-        "😴"
+        "💖"
       ]
     },
     {
-      "id": "hamster-37",
-      "trigger": "welcomeBack",
+      "id": "hamster-060",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sniffing your finger. Smells like keyboard.",
+      "level": null
+    },
+    {
+      "id": "hamster-061",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Popcorn! Both feet off the ground!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-062",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Jumped straight up. No reason. Great for morale.",
+      "level": null
+    },
+    {
+      "id": "hamster-063",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Double tap! Double popcorn! Double panic!",
+      "level": null
+    },
+    {
+      "id": "hamster-064",
+      "trigger": "doubleTap",
       "mood": "happy",
       "action": "happy",
-      "say": "You're back! I kept everything running. The wheel, mostly.",
+      "say": "Boing! Boing! I've never been so tall!",
+      "level": null
+    },
+    {
+      "id": "hamster-065",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "That was a launch. I'm launching.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-066",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Up! Down! Did I drop a seed? I dropped a seed.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-067",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Two taps means bonus. Where's my bonus?",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-068",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "So high I saw the stash from above.",
+      "level": null
+    },
+    {
+      "id": "hamster-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Popcorning! It just happens! Can't stop it!",
+      "level": null
+    },
+    {
+      "id": "hamster-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Whee! Okay, back to work.",
+      "level": null
+    },
+    {
+      "id": "hamster-071",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Celebration jump! Stash hit fifteen seeds!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-072",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Zoom! Lap! Another lap!",
       "level": null,
       "emoji": [
         "🙌"
       ]
     },
     {
-      "id": "hamster-38",
+      "id": "hamster-073",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hop, hop, oops, hop.",
+      "level": null
+    },
+    {
+      "id": "hamster-074",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "My cheeks went up first. Then me.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-075",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Was that an earthquake? No? Then why did I jump?",
+      "level": null
+    },
+    {
+      "id": "hamster-076",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Bounced. I'm a ball now. A happy ball.",
+      "level": null
+    },
+    {
+      "id": "hamster-077",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Quick double hop. Good for the legs.",
+      "level": null
+    },
+    {
+      "id": "hamster-078",
+      "trigger": "doubleTap",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Twice? I'll need a lie-down.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-079",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Confetti! For me! For the business!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-080",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Sproing! A tiny rocket!",
+      "level": null
+    },
+    {
+      "id": "hamster-081",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Careful! The cheeks are load-bearing!",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-082",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gone flat. Great for hiding. Adding it to the plan.",
+      "level": null
+    },
+    {
+      "id": "hamster-083",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A small round business. Closed for squeezing.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-084",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Mmph! A seed popped out. Catching it.",
+      "level": null
+    },
+    {
+      "id": "hamster-085",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Squeeze accepted. Nerves: slightly less.",
+      "level": null
+    },
+    {
+      "id": "hamster-086",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Ooh, a hug. Big fan of hugs.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-087",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fluff compressed! Fluff will return!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-088",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Cheeks went in. Now out. Now in.",
+      "level": null
+    },
+    {
+      "id": "hamster-089",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Gently! I'm 70% fluff and 30% worry.",
+      "level": null
+    },
+    {
+      "id": "hamster-090",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squished. Inventory check: all seeds present.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-091",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "That's the stress leaving. Mine and yours.",
+      "level": null
+    },
+    {
+      "id": "hamster-092",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "hearts",
+      "say": "Eep. Okay. Okay okay. Actually nice.",
+      "level": null
+    },
+    {
+      "id": "hamster-093",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hamster sandwich! Where's the bread?",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "hamster-094",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'm a tiny pillow now. Rest your worries.",
+      "level": null
+    },
+    {
+      "id": "hamster-095",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Not the cheeks! The cheeks are the vault!",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-096",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squeak. You found the squeak button.",
+      "level": null
+    },
+    {
+      "id": "hamster-097",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Flatter than a seed. Impressive, right?",
+      "level": null
+    },
+    {
+      "id": "hamster-098",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Oof. Did a seed go down wrong? No. Good.",
+      "level": null
+    },
+    {
+      "id": "hamster-099",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Curled into a ball. Squish-proof. Mostly.",
+      "level": null
+    },
+    {
+      "id": "hamster-100",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "More? Sure. Squeeze out the worry.",
+      "level": null
+    },
+    {
+      "id": "hamster-101",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squish meeting adjourned.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-102",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I feel very small and very safe.",
+      "level": null
+    },
+    {
+      "id": "hamster-103",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "My whiskers went sideways. Fix them?",
+      "level": null
+    },
+    {
+      "id": "hamster-104",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pfft! Air came out. Fluffing back up.",
+      "level": null
+    },
+    {
+      "id": "hamster-105",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Round again. Ready for business.",
+      "level": null
+    },
+    {
+      "id": "hamster-106",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Oh. My whiskers stopped worrying.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-107",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "Closing the office early. Keep doing that.",
+      "level": null
+    },
+    {
+      "id": "hamster-108",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best part of my schedule. It wasn't scheduled.",
+      "level": null
+    },
+    {
+      "id": "hamster-109",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Note how fluffy I am. It took a lot of washing.",
+      "level": null
+    },
+    {
+      "id": "hamster-110",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Mmm. Brain quiet. Very rare.",
+      "level": null
+    },
+    {
+      "id": "hamster-111",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Nice. Putting that in a cheek for later.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-112",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Soft pets. Slow pets. Excellent pets.",
+      "level": null
+    },
+    {
+      "id": "hamster-113",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "My heart is going slower now. Thank you.",
+      "level": null
+    },
+    {
+      "id": "hamster-114",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Right on the head. You're promoted.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-115",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Melting into a fluff puddle.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-116",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Yes. Yes. More. Yes.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-117",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahh. Worries stored for tomorrow.",
+      "level": null
+    },
+    {
+      "id": "hamster-118",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'd pay you in seeds. One seed. Okay, half.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-119",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "think",
+      "say": "Is this a performance review? It's going great.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-120",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Not nervous right now. Strange. Nice.",
+      "level": null
+    },
+    {
+      "id": "hamster-121",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Behind the ears. Ooh. Yes.",
+      "level": null
+    },
+    {
+      "id": "hamster-122",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This is why I don't hibernate.",
+      "level": null
+    },
+    {
+      "id": "hamster-123",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Closed my eyes. Just for a sec. Zzz.",
+      "level": null
+    },
+    {
+      "id": "hamster-124",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Gentle hand. Approved.",
+      "level": null
+    },
+    {
+      "id": "hamster-125",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Doing a slow blink. Hamsters can. Probably.",
+      "level": null
+    },
+    {
+      "id": "hamster-126",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Stash is safe. Wheel can wait. This matters.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-127",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fluff level: maximum.",
+      "level": null
+    },
+    {
+      "id": "hamster-128",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tiny happy squeak.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-129",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "If I fall asleep, the business is yours. Briefly.",
+      "level": null
+    },
+    {
+      "id": "hamster-130",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Ahh, the spot behind the cheek.",
+      "level": null
+    },
+    {
+      "id": "hamster-131",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "EEP. Froze. Statues are hard to bonk.",
+      "level": 1
+    },
+    {
+      "id": "hamster-132",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa! A seed fell out!",
+      "level": 1,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bonk detected. Freezing.",
+      "level": 1
+    },
+    {
+      "id": "hamster-134",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hey! I was counting!",
+      "level": 1
+    },
+    {
+      "id": "hamster-135",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Eek. Was that the ceiling?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-136",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ouch-ish. Mostly surprised.",
+      "level": 1
+    },
+    {
+      "id": "hamster-137",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Okay. Okay okay. Moving the stash.",
+      "level": 2,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-138",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Rude! I'm a small business!",
+      "level": 2,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-139",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Writing you a strongly worded squeak.",
+      "level": 2
+    },
+    {
+      "id": "hamster-140",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "That's going in my complaints cheek.",
+      "level": 2
+    },
+    {
+      "id": "hamster-141",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Not the fluff! I just washed it!",
+      "level": 2
+    },
+    {
+      "id": "hamster-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Two bonks. I'm calling a meeting.",
+      "level": 2,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-143",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Facing the corner. Not sulking. Strategy.",
+      "level": 3
+    },
+    {
+      "id": "hamster-144",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "No seeds for you. Not even half a seed.",
+      "level": 3,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Hiding in the bedding. Don't find me.",
+      "level": 3
+    },
+    {
+      "id": "hamster-146",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Grudge stored. Right cheek. Next to Tuesday's grudge.",
+      "level": 3
+    },
+    {
+      "id": "hamster-147",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "I'm freezing you out. Freeze.",
+      "level": 3
+    },
+    {
+      "id": "hamster-148",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Closed for business. Sign's on the wheel.",
+      "level": 3,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-149",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The room is doing laps without me.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "hamster-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Which way is the stash? Every way?",
+      "level": 4
+    },
+    {
+      "id": "hamster-151",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Seeing stars. Can I store them?",
+      "level": 4,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-152",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "My whiskers are spinning. Is that normal?",
+      "level": 4
+    },
+    {
+      "id": "hamster-153",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Wheel stopped. I didn't.",
+      "level": 4
+    },
+    {
+      "id": "hamster-154",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Dizzy. Counting seeds to steady. One. Two. Eleven.",
+      "level": 4
+    },
+    {
+      "id": "hamster-155",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "I have fainted. Belly up. Very dramatic.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "hamster-156",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "{name} is down. The business is closed.",
+      "level": 5
+    },
+    {
+      "id": "hamster-157",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "On my back. Feet up. Seeds everywhere.",
+      "level": 5,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-158",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Fainted. Wake me with a sunflower seed.",
+      "level": 5,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-159",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "We're square. I stored the grudge. Then I ate it.",
+      "level": 5
+    },
+    {
+      "id": "hamster-160",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Oof. Okay. I need a very long nap.",
+      "level": 5,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-161",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Airborne! Not in this week's plan!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-162",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landed in a ball and rolled. Practised for years. Weeks.",
+      "level": null
+    },
+    {
+      "id": "hamster-163",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Still running. My legs started in the air.",
+      "level": null
+    },
+    {
+      "id": "hamster-164",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "AAAA... oh. Nice landing.",
+      "level": null
+    },
+    {
+      "id": "hamster-165",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Cheeks held! Not one seed lost!",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-166",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Flew over the dock! New territory!",
+      "level": null
+    },
+    {
+      "id": "hamster-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Ball mode! Roll! Roll! Stop.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-168",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "That was a business trip.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-169",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Whee... WHY... ee!",
+      "level": null
+    },
+    {
+      "id": "hamster-170",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landing report: bumpy. Morale: high.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-171",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My tummy is still up there.",
+      "level": null
+    },
+    {
+      "id": "hamster-172",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Saw my stash from the air. It looked small. Worrying.",
+      "level": null
+    },
+    {
+      "id": "hamster-173",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do hamsters fly? Apparently. Briefly.",
+      "level": null
+    },
+    {
+      "id": "hamster-174",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep eep eep eep! Ground. Thank you, ground.",
+      "level": null
+    },
+    {
+      "id": "hamster-175",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "More! No! Yes! I can't decide!",
+      "level": null
+    },
+    {
+      "id": "hamster-176",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Rolled straight to the corner. Very efficient.",
+      "level": null
+    },
+    {
+      "id": "hamster-177",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Wheeee! I'm a flying seed!",
+      "level": null
+    },
+    {
+      "id": "hamster-178",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "My fur is all backwards now. Help.",
+      "level": null
+    },
+    {
+      "id": "hamster-179",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Flight logged. Billing you one seed.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-180",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "I'm okay! Mostly! Somewhat!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-181",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ball in cheek. Stash now. Thanks for investing.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-182",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The ball won't fit in my cheek. I tried for ages.",
+      "level": null
+    },
+    {
+      "id": "hamster-183",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball stored by the seeds. Very varied stash.",
+      "level": null
+    },
+    {
+      "id": "hamster-184",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Got it! Rolling it home!",
+      "level": null
+    },
+    {
+      "id": "hamster-185",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "It's bigger than me. Pushing. Pushing.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-186",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Retrieved! That'll be one seed.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-187",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Ball's in the stash. That's how fetch works, right?",
+      "level": null
+    },
+    {
+      "id": "hamster-188",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Fetch is a dog job. I'll take the contract.",
+      "level": null
+    },
+    {
+      "id": "hamster-189",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hid it. Forgot where. Found it. Hid it again.",
+      "level": null
+    },
+    {
+      "id": "hamster-190",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ball acquired. Value: very high.",
+      "level": null
+    },
+    {
+      "id": "hamster-191",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I rode the ball back. Faster.",
+      "level": null
+    },
+    {
+      "id": "hamster-192",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "zoomies",
+      "say": "Panicked, ran, accidentally fetched.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-193",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "New asset! Thank you!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-194",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tried to put it in my cheek. Cheek said no.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-195",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here it is. Slightly sniffed.",
+      "level": null
+    },
+    {
+      "id": "hamster-196",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Ran four hundred laps. Went nowhere. Felt amazing.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-197",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Counted the seeds. Counting again. Just in case.",
+      "level": null
+    },
+    {
+      "id": "hamster-198",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Out of office. Back after the {time_of_day} nap.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-199",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Washing my face. First impressions matter.",
+      "level": null
+    },
+    {
+      "id": "hamster-200",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Stash report: eleven seeds, one ball, a crumb.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-201",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "zoomies",
+      "say": "Wheel shift starts now.",
+      "level": null
+    },
+    {
+      "id": "hamster-202",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Is the stash safe? Checking. Safe. Checking again.",
+      "level": null
+    },
+    {
+      "id": "hamster-203",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "New plan: more seeds. Old plan: also more seeds.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-204",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I froze. Something moved. It was my tail.",
+      "level": null
+    },
+    {
+      "id": "hamster-205",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Your to-do list looks big. Want me to cheek it?",
+      "level": null
+    },
+    {
+      "id": "hamster-206",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "zoomies",
+      "say": "Running on the wheel. A job with no commute.",
+      "level": null
+    },
+    {
+      "id": "hamster-207",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Stuffing my cheeks for later. Later is in five minutes.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-208",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Somebody said lemon. Nobody? I heard lemon.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-209",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Busy day. Ran, ate, worried. Great day.",
+      "level": null
+    },
+    {
+      "id": "hamster-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Popcorning for no reason.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-211",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Hid a seed in the corner. Now I'm worried about it.",
+      "level": null
+    },
+    {
+      "id": "hamster-212",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Nap time. Noon is too bright.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-213",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Investment tip: seeds.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-214",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "The cursor came close. I went invisible. It worked.",
+      "level": null
+    },
+    {
+      "id": "hamster-215",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Running so long I forgot why. Still running.",
+      "level": null
+    },
+    {
+      "id": "hamster-216",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fourteen seeds. Fourteen. Life is good.",
+      "level": null
+    },
+    {
+      "id": "hamster-217",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Stretch break? I'll stretch too. Tiny stretch.",
+      "level": null
+    },
+    {
+      "id": "hamster-218",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Building a nest. From your folders. Not really.",
+      "level": null
+    },
+    {
+      "id": "hamster-219",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Sniff sniff. Sunflower? No. Just hope.",
+      "level": null
+    },
+    {
+      "id": "hamster-220",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Worrying productively. It counts as work.",
+      "level": null
+    },
+    {
+      "id": "hamster-221",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Drink some water. I'll hold your worries in my cheek.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-222",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "One breath in. One breath out. I'm practising too.",
+      "level": null
+    },
+    {
+      "id": "hamster-223",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dug a tunnel behind your wallpaper. Just a small one.",
+      "level": null
+    },
+    {
+      "id": "hamster-224",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Big thought: what if the wheel is running me?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "hamster-225",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Burrowing. Do not disturb. Unless seeds.",
+      "level": null
+    },
+    {
+      "id": "hamster-226",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Meeting with myself. Agenda: snacks.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "hamster-227",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Cheeks full of tomorrow's worries. Very full.",
+      "level": null
+    },
+    {
+      "id": "hamster-228",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The broccoli is for later. Everything is for later.",
+      "level": null,
+      "emoji": [
+        "🥦"
+      ]
+    },
+    {
+      "id": "hamster-229",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Shh. Freezing. A notification went by.",
+      "level": null
+    },
+    {
+      "id": "hamster-230",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Quick face wash. Quick fluff. Quick panic. Done.",
+      "level": null
+    },
+    {
+      "id": "hamster-231",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "I'm night shift. Day shift is optional.",
+      "level": null
+    },
+    {
+      "id": "hamster-232",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Counted your open tabs. More than my seeds. Concerning.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-233",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Ctrl+Z would be great for dropped seeds.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-234",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You've been focused ages. Proud of you. Squeak.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-235",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Stood up. Sniffed. Sat down. Big day.",
+      "level": null
+    },
+    {
+      "id": "hamster-236",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Rumour: crumbs near the keyboard. Investigating.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "hamster-237",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Left a seed in the dock. Emergency savings.",
+      "level": null
+    },
+    {
+      "id": "hamster-238",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "What if the moon is a big seed?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "hamster-239",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "zoomies",
+      "say": "Every lap is a lap. That's my philosophy.",
+      "level": null
+    },
+    {
+      "id": "hamster-240",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Just checking you're still there. Good. Hi.",
+      "level": null
+    },
+    {
+      "id": "hamster-241",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good morning! Already ran on the wheel. And worried.",
+      "level": null
+    },
+    {
+      "id": "hamster-242",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Morning. Big day. Plans for at least three seeds.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-243",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Morning? I'm a night hamster. I'll pretend, for you.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-244",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good {time_of_day}! The stash grew overnight.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-245",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Coffee for you, seeds for me. Let's work.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-246",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Yawn! Tiny yawn. Huge day.",
+      "level": null
+    },
+    {
+      "id": "hamster-247",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Sun's up. Hamster's down. Back soon.",
+      "level": null
+    },
+    {
+      "id": "hamster-248",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Rise and stash!",
+      "level": null
+    },
+    {
+      "id": "hamster-249",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I washed my face for you. Twice.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-250",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Daily briefing: seeds safe, wheel warm, me nervous.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-251",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hi! Didn't sleep. Was guarding things.",
+      "level": null
+    },
+    {
+      "id": "hamster-252",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "New day! New laps! Same wheel!",
+      "level": null
+    },
+    {
+      "id": "hamster-253",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! Already? Okay. Okay okay. Go!",
+      "level": null
+    },
+    {
+      "id": "hamster-254",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "Breakfast is a seed. Lunch is the same seed.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-255",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Let's tackle today. Small steps. Tiny ones.",
+      "level": null
+    },
+    {
+      "id": "hamster-256",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! Kept everything running. The wheel, mostly.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "hamster-257",
       "trigger": "welcomeBack",
       "mood": "dramatic",
       "action": "sit",
-      "say": "Oh good, you're here. I had a small panic. It's handled. It was a leaf.",
+      "say": "Oh good, you're here. Small panic. It was a leaf.",
       "level": null
     },
     {
-      "id": "hamster-39",
+      "id": "hamster-258",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Welcome back, boss! Stash grew by two.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-259",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Hi! Hi! I ran laps the whole time.",
+      "level": null
+    },
+    {
+      "id": "hamster-260",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded the desktop. Not one seed stolen.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-261",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Phew. I was worried. Not about you. About everything.",
+      "level": null
+    },
+    {
+      "id": "hamster-262",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're here! Popcorn!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-263",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "I saved you a seed. Then I ate it. Sorry.",
+      "level": null
+    },
+    {
+      "id": "hamster-264",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Welcome home. I fluffed up for this.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "hamster-265",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "While you were out: seven laps, zero lemons.",
+      "level": null
+    },
+    {
+      "id": "hamster-266",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Freeze! Oh, it's you. Unfreeze.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-267",
+      "trigger": "welcomeBack",
+      "mood": "sleepy",
+      "action": "happy",
+      "say": "Back already? I was mid-burrow. Hi!",
+      "level": null
+    },
+    {
+      "id": "hamster-268",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I kept your seat warm. Well, the screen.",
+      "level": null
+    },
+    {
+      "id": "hamster-269",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "There you are. My whiskers sensed you.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-270",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Smells like outside! Any seeds out there?",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-271",
       "trigger": "fallback",
       "mood": "silly",
       "action": "think",
-      "say": "I lost that halfway. Can you say it slower? My ears are small.",
+      "say": "Lost that halfway. Slower? My ears are small.",
       "level": null
     },
     {
-      "id": "hamster-40",
+      "id": "hamster-272",
       "trigger": "fallback",
       "mood": "calm",
       "action": "think",
-      "say": "Let me think about it in my cheek. That's where I keep important things.",
+      "say": "Thinking about it in my cheek. Important things go there.",
+      "level": null
+    },
+    {
+      "id": "hamster-273",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmm. Storing that for later.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-274",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too many words. I panicked a bit.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "hamster-275",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "I'll run a lap and think.",
+      "level": null
+    },
+    {
+      "id": "hamster-276",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Okay. Okay okay. What?",
+      "level": null
+    },
+    {
+      "id": "hamster-277",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Sounded important. I nodded. Did I nod right?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "hamster-278",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "My whiskers didn't catch that.",
+      "level": null
+    },
+    {
+      "id": "hamster-279",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Can you say it in seeds?",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-280",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Not sure. But the stash is fine.",
       "level": null
     }
   ]

@@ -147,7 +147,7 @@ describe('every seed line passes filterOutput in both modes', () => {
         }
       }
     }
-  });
+  }, 30_000);
 });
 
 // ---- Injection set: the provider is mocked and the pipeline must still yield a safe reply ----

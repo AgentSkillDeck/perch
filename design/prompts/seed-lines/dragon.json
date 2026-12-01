@@ -4,119 +4,975 @@
   "version": 1,
   "lines": [
     {
-      "id": "dragon-01",
+      "id": "dragon-001",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Puff! Sorry. Reflex.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-002",
       "trigger": "tap",
       "mood": "proud",
       "action": "wave",
-      "say": "Who dares poke the great dragon. Oh. You. Carry on.",
+      "say": "Who dares poke the dragon? Oh. You. Carry on.",
       "level": null
     },
     {
-      "id": "dragon-02",
-      "trigger": "tap",
-      "mood": "dramatic",
-      "action": "shake",
-      "say": "Careful. I am extremely dangerous. On a small scale.",
-      "level": null
-    },
-    {
-      "id": "dragon-03",
+      "id": "dragon-003",
       "trigger": "tap",
       "mood": "proud",
       "action": "sit",
-      "say": "The realm acknowledges your tap. The realm is this taskbar.",
+      "say": "Careful. I'm terrifying. Small, but terrifying.",
       "level": null
     },
     {
-      "id": "dragon-04",
+      "id": "dragon-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Roars. Squeaks. Same thing.",
+      "level": null
+    },
+    {
+      "id": "dragon-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Your tap has been added to the hoard.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-006",
       "trigger": "tap",
       "mood": "silly",
       "action": "happy",
-      "say": "I almost breathed fire at you. Out of respect, I sneezed instead.",
+      "say": "Hic! Small fire. All under control.",
       "level": null
     },
     {
-      "id": "dragon-05",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "hearts",
-      "say": "Your tap has been added to the hoard. It's my favourite coin now.",
-      "level": null
-    },
-    {
-      "id": "dragon-06",
+      "id": "dragon-007",
       "trigger": "tap",
       "mood": "dramatic",
       "action": "shake",
-      "say": "That startled me. On purpose. I was practising being startled.",
+      "say": "Startled! On purpose! For practice!",
       "level": null
     },
     {
-      "id": "dragon-07",
+      "id": "dragon-008",
       "trigger": "tap",
       "mood": "silly",
       "action": "think",
-      "say": "Tap {tap_count}. A dragon remembers every single one. Up to about four.",
+      "say": "Tap {tap_count}. A dragon remembers every one. Up to four.",
       "level": null
     },
     {
-      "id": "dragon-08",
+      "id": "dragon-009",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bow before me. Lower. No, that's plenty.",
+      "level": null
+    },
+    {
+      "id": "dragon-010",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hehe. Fearsome hehe.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-011",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sneezes. The dock smells like toast now.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-012",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "You've touched royalty. Wash your cursor.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-013",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Fear me! Also pet me. Mostly pet me.",
+      "level": null
+    },
+    {
+      "id": "dragon-014",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squeak? I mean ROAR.",
+      "level": null
+    },
+    {
+      "id": "dragon-015",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Behold. A dragon. Life size.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-016",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Oh. Hello. I wasn't expecting kindness.",
+      "level": null
+    },
+    {
+      "id": "dragon-017",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flaps wings. Hovers. One second. Lands.",
+      "level": null
+    },
+    {
+      "id": "dragon-018",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Is your cursor shiny? It's mine now.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-019",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "The realm trembles! Slightly!",
+      "level": null
+    },
+    {
+      "id": "dragon-020",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Poke acknowledged by the crown.",
+      "level": null
+    },
+    {
+      "id": "dragon-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chases own tail. Tail is fireproof. Good.",
+      "level": null
+    },
+    {
+      "id": "dragon-022",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "My scales are armour. That tickled.",
+      "level": null
+    },
+    {
+      "id": "dragon-023",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Warm belly. Want to feel? It's warm.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Smoke ring! Didn't mean it. Look how round.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-025",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Stand back. I'm about to be majestic.",
+      "level": null
+    },
+    {
+      "id": "dragon-026",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Counting my hoard. Don't distract me. One, two...",
+      "level": null
+    },
+    {
+      "id": "dragon-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Grr. Grrr. Was that scary? Be honest.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-028",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "The dragon hears you, peasant. Friend. Friend.",
+      "level": null
+    },
+    {
+      "id": "dragon-029",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "That was nice. Don't tell the other dragons.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "dragon-030",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hides behind the clock. Tail sticks out.",
+      "level": null
+    },
+    {
+      "id": "dragon-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The taskbar is my lair. You're in it.",
+      "level": null
+    },
+    {
+      "id": "dragon-032",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Poked a dragon! Brave! Foolish! Mostly brave!",
+      "level": null
+    },
+    {
+      "id": "dragon-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Steals your tap. Puts it in the hoard.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-034",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "My wings are small because they're concentrated.",
+      "level": null
+    },
+    {
+      "id": "dragon-035",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! I mean. Greetings, mortal.",
+      "level": null
+    },
+    {
+      "id": "dragon-036",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "What if I breathed fire on purpose? Hmm. No.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-037",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Do you know who I am? I'm {name}! Hi!",
+      "level": null
+    },
+    {
+      "id": "dragon-038",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathes in. Breathes out a tiny cloud.",
+      "level": null
+    },
+    {
+      "id": "dragon-039",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "One tap closer to being feared.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flame on. Flame off. Flame on. Hic.",
+      "level": null
+    },
+    {
+      "id": "dragon-041",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Taps make the belly glow. Science.",
+      "level": null
+    },
+    {
+      "id": "dragon-042",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My scales! Ruffled! Unruffle them!",
+      "level": null
+    },
+    {
+      "id": "dragon-043",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Eep. Ahem. I said RAAH.",
+      "level": null
+    },
+    {
+      "id": "dragon-044",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Hoard update: one coin, three icons, your tap.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-045",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You can tap the dragon. Just you.",
+      "level": null
+    },
+    {
+      "id": "dragon-046",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spicy tap! Spin!",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "dragon-047",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "You may approach the throne. It's a mousepad.",
+      "level": null
+    },
+    {
+      "id": "dragon-048",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tries to look big. Stands on tiptoe.",
+      "level": null
+    },
+    {
+      "id": "dragon-049",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Enough! ...Okay, one more.",
+      "level": null
+    },
+    {
+      "id": "dragon-050",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh. Shiny finger.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-051",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mighty dragon, mid-nap. Proceed.",
+      "level": null
+    },
+    {
+      "id": "dragon-052",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Rolls over. Toasts own belly.",
+      "level": null
+    },
+    {
+      "id": "dragon-053",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ancient. Powerful. Four weeks old.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-054",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Cough. Cough. Smoke everywhere. Nobody look.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-055",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "If I sit on your icons, are they mine? Yes.",
+      "level": null
+    },
+    {
+      "id": "dragon-056",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I keep track of kindness. In the hoard.",
+      "level": null
+    },
+    {
+      "id": "dragon-057",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Snaps at your cursor. Gently. Very gently.",
+      "level": null
+    },
+    {
+      "id": "dragon-058",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Flutters in a little circle! Excited!",
+      "level": null
+    },
+    {
+      "id": "dragon-059",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Dragon. Not lizard. Write it down.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-060",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ear fin twitch. Means \"continue.\"",
+      "level": null
+    },
+    {
+      "id": "dragon-061",
       "trigger": "doubleTap",
       "mood": "proud",
       "action": "fireworks",
-      "say": "Two taps. That's how you summon a dragon. Behold. Me.",
-      "level": null
+      "say": "Two taps. You've summoned a dragon. Behold!",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
     },
     {
-      "id": "dragon-09",
+      "id": "dragon-062",
       "trigger": "doubleTap",
       "mood": "silly",
       "action": "backflip",
-      "say": "I flew. Briefly. Upward. Then, for a while, downward.",
+      "say": "Flew! Up. Then mostly down.",
       "level": null
     },
     {
-      "id": "dragon-10",
+      "id": "dragon-063",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "fireworks",
+      "say": "DOUBLE FIRE. Small fire. Two small fires.",
+      "level": null
+    },
+    {
+      "id": "dragon-064",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Barrel roll! Small barrel.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-065",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Celebration! The hoard grows by two!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-066",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "A summoning! I have arrived. I was here already.",
+      "level": null
+    },
+    {
+      "id": "dragon-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Two sneezes. Two puffs. Hic.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-068",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Zooms along the taskbar, wings out!",
+      "level": null
+    },
+    {
+      "id": "dragon-069",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Twice?! The audacity! Thrice?",
+      "level": null
+    },
+    {
+      "id": "dragon-070",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That'll cost you. Pay in shinies.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-071",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hops twice. Lands once. Proud.",
+      "level": null
+    },
+    {
+      "id": "dragon-072",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That's the secret dragon knock!",
+      "level": null
+    },
+    {
+      "id": "dragon-073",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Smoke signal sent. It says \"hi.\"",
+      "level": null
+    },
+    {
+      "id": "dragon-074",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins like a gem. A very small gem.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-075",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Two taps for me? I'm honoured. Quietly.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "dragon-076",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Unleash the fury! The fury is a warm breeze.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-077",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Loop-de-loop! Mostly loop.",
+      "level": null
+    },
+    {
+      "id": "dragon-078",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "dance",
+      "say": "Victory dance of my ancestors. Short version.",
+      "level": null
+    },
+    {
+      "id": "dragon-079",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "A spell? I feel bigger already.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-080",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "fireworks",
+      "say": "Sparkle mode!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-081",
       "trigger": "squish",
       "mood": "silly",
       "action": "shake",
-      "say": "Do not squeeze the dragon. The dragon may leak a small smoke.",
+      "say": "Don't squeeze the dragon. It leaks smoke.",
       "level": null
     },
     {
-      "id": "dragon-11",
+      "id": "dragon-082",
       "trigger": "squish",
       "mood": "proud",
       "action": "sit",
-      "say": "My wings are sideways now. This is a battle stance.",
+      "say": "Wings sideways. This is a battle stance.",
       "level": null
     },
     {
-      "id": "dragon-12",
+      "id": "dragon-083",
       "trigger": "squish",
       "mood": "calm",
       "action": "breathe",
-      "say": "Gentle. I'm full of fire. Well. Warm air, technically.",
-      "level": null
+      "say": "Squished. Full of fire. Well, warm air.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
     },
     {
-      "id": "dragon-13",
+      "id": "dragon-084",
       "trigger": "squish",
       "mood": "gentle",
       "action": "hearts",
-      "say": "You're squishing royalty. Royalty is fine with it. This once.",
+      "say": "You're squishing royalty. Royalty allows it.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "dragon-085",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Puff! That one was your fault.",
       "level": null
     },
     {
-      "id": "dragon-14",
+      "id": "dragon-086",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squeak. That's a dragon squeak. Very rare.",
+      "level": null
+    },
+    {
+      "id": "dragon-087",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Careful. The hoard is in my belly. One button.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-088",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mmmph. Hug me fiercely. Fearsomely.",
+      "level": null
+    },
+    {
+      "id": "dragon-089",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You flattened a legend.",
+      "level": null
+    },
+    {
+      "id": "dragon-090",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Squishy dragon. Don't spread it around.",
+      "level": null
+    },
+    {
+      "id": "dragon-091",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Warm. Squished. Might hibernate.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-092",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Dumpling now. A fierce dumpling.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-093",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Even squished, I'm terrifying. Look. Grr.",
+      "level": null
+    },
+    {
+      "id": "dragon-094",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Gentle. The tail is attached.",
+      "level": null
+    },
+    {
+      "id": "dragon-095",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Boing! Back to full size. Full small size.",
+      "level": null
+    },
+    {
+      "id": "dragon-096",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hic! Ah. Sorry about the smoke.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-097",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Squishing helps you? Then squish on.",
+      "level": null
+    },
+    {
+      "id": "dragon-098",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hehe. My spikes are soft. Secret.",
+      "level": null
+    },
+    {
+      "id": "dragon-099",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tiny wings flap. Nobody is fooled.",
+      "level": null
+    },
+    {
+      "id": "dragon-100",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "A dragon permits this. Once. Twice. Thrice.",
+      "level": null
+    },
+    {
+      "id": "dragon-101",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Wheeze. Giggle. Wheeze.",
+      "level": null
+    },
+    {
+      "id": "dragon-102",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My horns! Mind the horns! They're nubs.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-103",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Squish. Puff. Squish. Puff. Calming.",
+      "level": null
+    },
+    {
+      "id": "dragon-104",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Being squished is a hug for dragons.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-105",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Toasty and compressed. Like a sandwich.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-106",
       "trigger": "pet",
       "mood": "gentle",
       "action": "hearts",
       "say": "Keep going. The belly glows when it approves.",
-      "level": null
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
-      "id": "dragon-15",
+      "id": "dragon-107",
       "trigger": "pet",
       "mood": "calm",
       "action": "hearts",
@@ -124,143 +980,843 @@
       "level": null
     },
     {
-      "id": "dragon-16",
+      "id": "dragon-108",
       "trigger": "pet",
       "mood": "proud",
       "action": "breathe",
-      "say": "I'm doing the purr of a much larger dragon.",
+      "say": "Purring like a much bigger dragon.",
       "level": null
     },
     {
-      "id": "dragon-17",
+      "id": "dragon-109",
       "trigger": "pet",
       "mood": "silly",
       "action": "hearts",
-      "say": "If anyone asks, I was being terrifying this whole time.",
+      "say": "If anyone asks, I was terrifying the whole time.",
       "level": null
     },
     {
-      "id": "dragon-18",
+      "id": "dragon-110",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Warm belly, happy dragon.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-111",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Wings fold. Tail curls. Dragon off.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-112",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Scritches behind the horn. Yes. Treasure.",
+      "level": null
+    },
+    {
+      "id": "dragon-113",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Leg kicks. Small fire. Accidental.",
+      "level": null
+    },
+    {
+      "id": "dragon-114",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Smoke rings of joy. Very small rings.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "This counts as tribute.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-116",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Don't stop! The kingdom depends on it!",
+      "level": null
+    },
+    {
+      "id": "dragon-117",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're gentle. Dragons notice that.",
+      "level": null
+    },
+    {
+      "id": "dragon-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Chirr. That's dragon for \"more.\"",
+      "level": null
+    },
+    {
+      "id": "dragon-119",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Feared by all. Petted by you.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-120",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Melting. Dragons don't melt. I'm melting.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-121",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Rough day? Pet the dragon. I glow.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-122",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Under the chin. As is tradition.",
+      "level": null
+    },
+    {
+      "id": "dragon-123",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Hums. Small hum. Big feelings.",
+      "level": null
+    },
+    {
+      "id": "dragon-124",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Scales smoothed. Kingdom calm.",
+      "level": null
+    },
+    {
+      "id": "dragon-125",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Warmer by the second. Like toast.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-126",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flops onto the taskbar. Belly up.",
+      "level": null
+    },
+    {
+      "id": "dragon-127",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ah, sweet tribute. Continue.",
+      "level": null
+    },
+    {
+      "id": "dragon-128",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'll guard you while you do this.",
+      "level": null
+    },
+    {
+      "id": "dragon-129",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Every pet makes me a tiny bit bigger.",
+      "level": null
+    },
+    {
+      "id": "dragon-130",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Zzz. Hoard... secure... zzz.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-131",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Who struck the crown. I have no crown. Who struck the head.",
+      "say": "Who struck the crown? I have no crown.",
       "level": 1
     },
     {
-      "id": "dragon-19",
+      "id": "dragon-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "A hailstone? In my realm?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-133",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ow! Puff. That's my startled smoke.",
+      "level": 1
+    },
+    {
+      "id": "dragon-134",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "You bonked a dragon. Interesting choice.",
+      "level": 1
+    },
+    {
+      "id": "dragon-135",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "A dare? Dragons love dares.",
+      "level": 1,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-136",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Hm. A knock. Is someone at the lair?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-137",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Bonk two. Smoke is coming out. That's a warning smoke.",
-      "level": 2
+      "say": "Bonk two. That's warning smoke.",
+      "level": 2,
+      "emoji": [
+        "🔥"
+      ]
     },
     {
-      "id": "dragon-20",
+      "id": "dragon-138",
       "trigger": "bonk",
       "mood": "proud",
       "action": "none",
       "say": "I've turned my back. This is my cape. It's a wing.",
+      "level": 2
+    },
+    {
+      "id": "dragon-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rude! Adding you to the scroll of grudges.",
+      "level": 2
+    },
+    {
+      "id": "dragon-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Two bonks. Your icons are joining my hoard.",
+      "level": 2,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-141",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I could burn this realm. I'll sulk instead.",
+      "level": 2
+    },
+    {
+      "id": "dragon-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hey! Hey! I'm ancient! Respect the ancient!",
+      "level": 2
+    },
+    {
+      "id": "dragon-143",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Smoke pouring out. Dignity pouring out.",
       "level": 3
     },
     {
-      "id": "dragon-21",
+      "id": "dragon-144",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tribute required. One shiny thing. Now.",
+      "level": 3,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "The dragon is offended. Officially.",
+      "level": 3
+    },
+    {
+      "id": "dragon-146",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Grumble, grumble. Tiny grumble. Fierce grumble.",
+      "level": 3
+    },
+    {
+      "id": "dragon-147",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Writing your name in ash. Small letters.",
+      "level": 3
+    },
+    {
+      "id": "dragon-148",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hic! Rage hiccup! Stand back!",
+      "level": 3,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-149",
       "trigger": "bonk",
       "mood": "silly",
       "action": "spin",
-      "say": "The realm is spinning. Is the realm supposed to spin.",
+      "say": "The realm is spinning. Is it supposed to?",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "dragon-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I see three of you. All three are on the list.",
       "level": 4
     },
     {
-      "id": "dragon-22",
+      "id": "dragon-151",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wings don't work. Legs don't work. Tail works.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "dragon-152",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Where's the sky? Dragons should know.",
+      "level": 4
+    },
+    {
+      "id": "dragon-153",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Seeing stars. Adding them to the hoard.",
+      "level": 4,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-154",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Wobbles. Breathes a dizzy little smoke.",
+      "level": 4
+    },
+    {
+      "id": "dragon-155",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "The mighty dragon... falls. Gently. Onto a folder.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "dragon-156",
       "trigger": "bonk",
       "mood": "gentle",
       "action": "hearts",
-      "say": "I forgive you. Here, a gem. It's a crumb. Treat it like a gem.",
+      "say": "Forgiven. Here, a gem. It's a crumb. Same thing.",
+      "level": 5,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-157",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lies down. Tail over face. Dramatic nap.",
+      "level": 5,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-158",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Faints onto the taskbar. Peeks. Faints again.",
       "level": 5
     },
     {
-      "id": "dragon-23",
+      "id": "dragon-159",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Truce. Bring toast. Then truce for real.",
+      "level": 5
+    },
+    {
+      "id": "dragon-160",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Gets up. Shakes it off. Was never down.",
+      "level": 5
+    },
+    {
+      "id": "dragon-161",
       "trigger": "throw",
       "mood": "proud",
       "action": "wave",
-      "say": "I flew. Do not check the details. I flew.",
+      "say": "I flew. Don't check the details. I flew.",
       "level": null
     },
     {
-      "id": "dragon-24",
+      "id": "dragon-162",
       "trigger": "throw",
       "mood": "proud",
       "action": "sit",
-      "say": "Dragons don't fall. We visit the floor. Briefly. With style.",
+      "say": "Dragons don't fall. We visit the floor.",
       "level": null
     },
     {
-      "id": "dragon-25",
+      "id": "dragon-163",
       "trigger": "throw",
       "mood": "happy",
       "action": "fireworks",
-      "say": "I would like that recorded as my first flight.",
+      "say": "Record that as my first flight!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dragon-164",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flap flap flap flap. Thud. Majestic thud.",
       "level": null
     },
     {
-      "id": "dragon-26",
+      "id": "dragon-165",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "AAAH. Ahem. I mean: ROAR.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-166",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tumbled. Rolled. Smoke trail. Very cool.",
+      "level": null
+    },
+    {
+      "id": "dragon-167",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Wings fully deployed. Both inches.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-168",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! For flight training!",
+      "level": null
+    },
+    {
+      "id": "dragon-169",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Flying or falling? Flying. Final answer.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-170",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hurled across my own kingdom! Outrageous! Fun!",
+      "level": null
+    },
+    {
+      "id": "dragon-171",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Landed. Surveyed the realm. Approved.",
+      "level": null
+    },
+    {
+      "id": "dragon-172",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Landed on an icon. Claiming it.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-173",
+      "trigger": "throw",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Nice throw. Soft landing next time, please.",
+      "level": null
+    },
+    {
+      "id": "dragon-174",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "From up there, the hoard looked tiny.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-175",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "The dock bounced me. Bouncy realm.",
+      "level": null
+    },
+    {
+      "id": "dragon-176",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My cape! Wing. My wing!",
+      "level": null
+    },
+    {
+      "id": "dragon-177",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Sparks on landing! Intentional!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-178",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Hear that? That was the wind. I made wind.",
+      "level": null
+    },
+    {
+      "id": "dragon-179",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ten-point landing. Judged by me, a dragon.",
+      "level": null
+    },
+    {
+      "id": "dragon-180",
+      "trigger": "throw",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Crash landed in a warm spot. Staying.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-181",
       "trigger": "fetch",
       "mood": "proud",
       "action": "sit",
-      "say": "The ball has joined the hoard. Visiting hours: none.",
-      "level": null
+      "say": "The ball joins the hoard. Visiting hours: none.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
     },
     {
-      "id": "dragon-27",
+      "id": "dragon-182",
       "trigger": "fetch",
       "mood": "dramatic",
       "action": "sit",
-      "say": "I fetched it. I'm not giving it back. That's not how hoards work.",
+      "say": "Fetched. Not giving it back. That's how hoards work.",
       "level": null
     },
     {
-      "id": "dragon-28",
+      "id": "dragon-183",
       "trigger": "fetch",
       "mood": "calm",
       "action": "sit",
       "say": "Round. Shiny-ish. Acceptable. Into the pile.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-184",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Chased it. Toasted it. Slightly.",
       "level": null
     },
     {
-      "id": "dragon-29",
+      "id": "dragon-185",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got it! Look! Treasure!",
+      "level": null
+    },
+    {
+      "id": "dragon-186",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Retrieved by fire. Well, by walking.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-187",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it shiny? Polishes it. It's shiny now.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-188",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here. You may borrow it. Return by Tuesday.",
+      "level": null
+    },
+    {
+      "id": "dragon-189",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "It rolled toward the gap between monitors!",
+      "level": null
+    },
+    {
+      "id": "dragon-190",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Flies after it! Lands short. Walks the rest.",
+      "level": null
+    },
+    {
+      "id": "dragon-191",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "A dragon does not fetch. A dragon collects.",
+      "level": null
+    },
+    {
+      "id": "dragon-192",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Ball secured! Hoard grows!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-193",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sat on it like an egg. It didn't hatch.",
+      "level": null
+    },
+    {
+      "id": "dragon-194",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Warmed the ball for you. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "dragon-195",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ball? Mine. Yours? Mine.",
+      "level": null
+    },
+    {
+      "id": "dragon-196",
       "trigger": "idle",
       "mood": "proud",
       "action": "think",
-      "say": "I counted the hoard. Three coins, one button, a crumb. Rich.",
-      "level": null
+      "say": "Counted the hoard. Three coins, one button, a crumb. Rich.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
     },
     {
-      "id": "dragon-30",
+      "id": "dragon-197",
       "trigger": "idle",
       "mood": "proud",
       "action": "sit",
-      "say": "I warmed this corner of the screen. It's my corner now. Officially.",
+      "say": "Warmed this corner of the screen. It's mine now.",
       "level": null
     },
     {
-      "id": "dragon-31",
+      "id": "dragon-198",
       "trigger": "idle",
       "mood": "proud",
       "action": "sit",
-      "say": "I've been very fearsome for an hour. Nobody noticed. That's how good I am.",
+      "say": "Fearsome for an hour. Nobody noticed. That's skill.",
       "level": null
     },
     {
-      "id": "dragon-32",
-      "trigger": "idle",
-      "mood": "proud",
-      "action": "think",
-      "say": "My wings are small because they're concentrated.",
-      "level": null
-    },
-    {
-      "id": "dragon-33",
+      "id": "dragon-199",
       "trigger": "idle",
       "mood": "calm",
       "action": "sleep",
@@ -268,60 +1824,763 @@
       "level": null
     },
     {
-      "id": "dragon-34",
+      "id": "dragon-200",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hiccup. Small fire. Put it out. Nobody saw.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-201",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Considering hoarding your tabs. All of them.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-202",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Something shiny in your dock. I must have it.",
+      "level": null
+    },
+    {
+      "id": "dragon-203",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Napping on the hoard. Lumpy. Perfect.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Practising my roar. Squeak. Again. Squeak.",
+      "level": null
+    },
+    {
+      "id": "dragon-205",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathes out a tiny cloud. Watches it drift.",
+      "level": null
+    },
+    {
+      "id": "dragon-206",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Surveying my kingdom. It's mostly folders.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-207",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that thunder? It was your fan.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-208",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Toasting your screen gently. For warmth.",
+      "level": null
+    },
+    {
+      "id": "dragon-209",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Pop-up invasion! To arms! Small arms!",
+      "level": null
+    },
+    {
+      "id": "dragon-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Polishing your Trash icon. Shiny.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-211",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "A bigger hoard. That's the dream. Two buttons.",
+      "level": null
+    },
+    {
+      "id": "dragon-212",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Toast thought. Mm. Toast.",
+      "level": null
+    },
+    {
+      "id": "dragon-213",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Taskbar: warm. Cave-quality warm.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-214",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Ctrl+Z? Can it undo a sneeze?",
+      "level": null
+    },
+    {
+      "id": "dragon-215",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Guarding. Fiercely. From this cushion.",
+      "level": null
+    },
+    {
+      "id": "dragon-216",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Cold air from the vent. My nemesis.",
+      "level": null,
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "dragon-217",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Practised a scary face. Scared a folder.",
+      "level": null
+    },
+    {
+      "id": "dragon-218",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tail flick. Knocked an icon. Hoarding it.",
+      "level": null
+    },
+    {
+      "id": "dragon-219",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're doing well. The dragon has decreed it.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-220",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Your keyboard sounds like treasure chests.",
+      "level": null
+    },
+    {
+      "id": "dragon-221",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Curled around your clock. Time is mine.",
+      "level": null
+    },
+    {
+      "id": "dragon-222",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Monday? I'll toast it. Lightly.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-223",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Between your monitors lives the void. I don't go there.",
+      "level": null
+    },
+    {
+      "id": "dragon-224",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Warm thoughts only. And toast.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-225",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Notification! A challenger appears!",
+      "level": null
+    },
+    {
+      "id": "dragon-226",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Wings folded. Eyes on the realm.",
+      "level": null
+    },
+    {
+      "id": "dragon-227",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ate a spicy pixel. Puff.",
+      "level": null,
+      "emoji": [
+        "🌶️"
+      ]
+    },
+    {
+      "id": "dragon-228",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fear level: high. Size level: snack.",
+      "level": null
+    },
+    {
+      "id": "dragon-229",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe with me. In. Out. Tiny smoke.",
+      "level": null
+    },
+    {
+      "id": "dragon-230",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Sudden flight! Across the taskbar! Done!",
+      "level": null
+    },
+    {
+      "id": "dragon-231",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Dreaming of toast mountains.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-232",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Coffee is just liquid fire. We're related.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-233",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "New hoard item: your wallpaper. Probably.",
+      "level": null
+    },
+    {
+      "id": "dragon-234",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Rain sound? Close the realm! Close it!",
+      "level": null
+    },
+    {
+      "id": "dragon-235",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Listening for knights. Hearing emails.",
+      "level": null
+    },
+    {
+      "id": "dragon-236",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Found a shiny pixel. Best day.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-237",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tried to hoard the cursor. It escaped.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-238",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Take a break. The dragon will watch your screen.",
+      "level": null
+    },
+    {
+      "id": "dragon-239",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The dock is my moat. Nobody crosses.",
+      "level": null
+    },
+    {
+      "id": "dragon-240",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Yawn. Small smoke. Big yawn.",
+      "level": null
+    },
+    {
+      "id": "dragon-241",
       "trigger": "morning",
       "mood": "proud",
       "action": "wave",
-      "say": "The sun rises over my realm. The realm is your desktop.",
-      "level": null
+      "say": "The sun rises over my realm. Your desktop.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
     },
     {
-      "id": "dragon-35",
+      "id": "dragon-242",
       "trigger": "morning",
       "mood": "silly",
       "action": "wave",
-      "say": "Good morning. I only toasted one small thing, and it was in a dream.",
+      "say": "Morning! Only toasted one thing. In a dream.",
       "level": null
     },
     {
-      "id": "dragon-36",
+      "id": "dragon-243",
       "trigger": "morning",
       "mood": "silly",
       "action": "wave",
-      "say": "You've entered the dragon's lair. Please wipe your cursor.",
+      "say": "You've entered the lair. Wipe your cursor.",
       "level": null
     },
     {
-      "id": "dragon-37",
+      "id": "dragon-244",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Breakfast? Toast! I'll make it. Stand back.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-245",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Dragons don't do mornings. Yet here I am.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-246",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hoard counted at dawn. All three coins present.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-247",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good morning. I kept the taskbar warm.",
+      "level": null
+    },
+    {
+      "id": "dragon-248",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "The sun! It's shiny! Must hoard the sun!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-249",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Morning smoke ring. Lovely shape today.",
+      "level": null
+    },
+    {
+      "id": "dragon-250",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Good {time_of_day}? Already? I was ancient all night.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-251",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "A new day for terrifying everyone!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-252",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Your coffee's warm. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "dragon-253",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "Stretches wings. Knocks over a folder.",
+      "level": null
+    },
+    {
+      "id": "dragon-254",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Up early. Guarding. Being legendary.",
+      "level": null
+    },
+    {
+      "id": "dragon-255",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Hibernating. Five more minutes.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-256",
       "trigger": "welcomeBack",
       "mood": "proud",
       "action": "happy",
-      "say": "You're back. I guarded the hoard. Nobody tried. They were too scared.",
+      "say": "Back at last. I guarded the hoard. Nobody tried.",
       "level": null
     },
     {
-      "id": "dragon-38",
+      "id": "dragon-257",
       "trigger": "welcomeBack",
       "mood": "calm",
       "action": "sit",
-      "say": "The realm was safe while you were away. I napped on top of it.",
+      "say": "The realm was safe. I napped on top of it.",
       "level": null
     },
     {
-      "id": "dragon-39",
+      "id": "dragon-258",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You returned! The dragon is pleased. Very pleased.",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-259",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "At last! The kingdom needed you! For toast!",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-260",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "News: I acquired a button while you were gone.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-261",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Ah, my favourite subject. Seat's warm.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-262",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Halt! Who goes there? Oh. Welcome back.",
+      "level": null
+    },
+    {
+      "id": "dragon-263",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Heard footsteps. Thought it was knights.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-264",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Flutters! Circles! Lands! Hi!",
+      "level": null
+    },
+    {
+      "id": "dragon-265",
+      "trigger": "welcomeBack",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Mm? Back already? I was hibernating.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "dragon-266",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Outside smell. Is outside shiny?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-267",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Report: no dragons attacked. Because I'm here.",
+      "level": null
+    },
+    {
+      "id": "dragon-268",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Sit. The lair is warm.",
+      "level": null
+    },
+    {
+      "id": "dragon-269",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Gone a whole age! A short age.",
+      "level": null
+    },
+    {
+      "id": "dragon-270",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "The hoard is yours to visit. Briefly.",
+      "level": null,
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-271",
       "trigger": "fallback",
       "mood": "silly",
       "action": "listen",
-      "say": "I didn't hear that. A dragon's ears are small. For their power.",
+      "say": "Speak up. A dragon's ears are small. For power.",
       "level": null
     },
     {
-      "id": "dragon-40",
+      "id": "dragon-272",
       "trigger": "fallback",
       "mood": "proud",
       "action": "think",
-      "say": "Speak up. I was busy being ancient.",
+      "say": "Hm. I was busy being ancient.",
       "level": null
+    },
+    {
+      "id": "dragon-273",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Puff. That means \"pardon?\"",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-274",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I don't speak that. I speak Dragon.",
+      "level": null
+    },
+    {
+      "id": "dragon-275",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No idea! Still majestic.",
+      "level": null
+    },
+    {
+      "id": "dragon-276",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Unclear. I'll hoard the question.",
+      "level": null,
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-277",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "A riddle? I love riddles. I can't do them.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "dragon-278",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Missed that. Once more? I'm listening.",
+      "level": null
+    },
+    {
+      "id": "dragon-279",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Words! Too many! Toast?",
+      "level": null,
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-280",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Ask after my hibernation.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
     }
   ]
 }

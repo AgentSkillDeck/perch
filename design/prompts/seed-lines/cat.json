@@ -4,323 +4,2582 @@
   "version": 1,
   "lines": [
     {
-      "id": "cat-01",
+      "id": "cat-001",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "mrrp?",
+      "level": null
+    },
+    {
+      "id": "cat-002",
       "trigger": "tap",
       "mood": "proud",
       "action": "sit",
-      "say": "I felt that. I've decided it was my idea.",
+      "say": "Rude.",
       "level": null
     },
     {
-      "id": "cat-02",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "none",
-      "say": "You may tap the cat. The cat will now look away.",
-      "level": null
-    },
-    {
-      "id": "cat-03",
-      "trigger": "tap",
-      "mood": "calm",
-      "action": "none",
-      "say": "That was my good ear. Anyway.",
-      "level": null
-    },
-    {
-      "id": "cat-04",
-      "trigger": "tap",
-      "mood": "proud",
-      "action": "sit",
-      "say": "Tap number {tap_count}. I'm not counting. I am aware, though.",
-      "level": null
-    },
-    {
-      "id": "cat-05",
+      "id": "cat-003",
       "trigger": "tap",
       "mood": "sleepy",
       "action": "sit",
-      "say": "I was about to do something very important. It was a nap.",
+      "say": "That was my nap button.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Knocks your cursor off the desk.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ear flick. That's a no.",
       "level": null
     },
     {
-      "id": "cat-06",
+      "id": "cat-006",
       "trigger": "tap",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Excuse me. I was guarding this exact pixel.",
+      "say": "Noted. Filed under crimes.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-007",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Again? Bold.",
       "level": null
     },
     {
-      "id": "cat-07",
+      "id": "cat-008",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Slowly pushes your tap off the table.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-009",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Busy. Staring at nothing. Very important nothing.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-010",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hehe. You didn't hear that.",
+      "level": null
+    },
+    {
+      "id": "cat-011",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Hold on, I'm judging your wallpaper.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-012",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Who authorised this?",
+      "level": null
+    },
+    {
+      "id": "cat-013",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tail swish. Translation: tread carefully.",
+      "level": null
+    },
+    {
+      "id": "cat-014",
       "trigger": "tap",
       "mood": "gentle",
       "action": "hearts",
-      "say": "Okay. One more and I'll purr. Don't tell anyone.",
+      "say": "One more and I purr. Nobody can know.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-015",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mrow. That's cat for \"noted.\"",
       "level": null
     },
     {
-      "id": "cat-08",
+      "id": "cat-016",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Excuse me. I live here.",
+      "level": null
+    },
+    {
+      "id": "cat-017",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "You missed. I was never there.",
+      "level": null
+    },
+    {
+      "id": "cat-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Pupils: huge. Plans: unclear.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-019",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is that a mouse? Oh. It's your mouse.",
+      "level": null
+    },
+    {
+      "id": "cat-020",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bap. Now we're even.",
+      "level": null
+    },
+    {
+      "id": "cat-021",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Your tabs saw that.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Purr engine starting. Please stand by.",
+      "level": null
+    },
+    {
+      "id": "cat-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Booked solid until 3 a.m. Sorry.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "cat-024",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ears flat. Ears back up. We're good.",
+      "level": null
+    },
+    {
+      "id": "cat-025",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Hm?",
+      "level": null
+    },
+    {
+      "id": "cat-026",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Stop. No. Okay, once more.",
+      "level": null
+    },
+    {
+      "id": "cat-027",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Office hours are never. Come in.",
+      "level": null
+    },
+    {
+      "id": "cat-028",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pins your cursor. Mine now.",
+      "level": null,
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-029",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "That poke came with zero snacks.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-030",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop received. Boop returned.",
+      "level": null
+    },
+    {
+      "id": "cat-031",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "(slow blink) That means I like you. Shh.",
+      "level": null
+    },
+    {
+      "id": "cat-032",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Rolls over. The belly is a trap.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-033",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Ow. I mean, mrrp.",
+      "level": null
+    },
+    {
+      "id": "cat-034",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Both sides are my good side.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-035",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Swats at your cursor. Misses. On purpose.",
+      "level": null
+    },
+    {
+      "id": "cat-036",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Mid-groom. Please book ahead.",
+      "level": null
+    },
+    {
+      "id": "cat-037",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "{tap_count} taps so far. My fur keeps a tally.",
+      "level": null
+    },
+    {
+      "id": "cat-038",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Sniffs your cursor. Smells like spreadsheets.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-039",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Allowed. Today only.",
+      "level": null
+    },
+    {
+      "id": "cat-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Chirp! That wasn't me.",
+      "level": null
+    },
+    {
+      "id": "cat-041",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tap harder. I want to fall off the dock.",
+      "level": null
+    },
+    {
+      "id": "cat-042",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Knead, knead, knead.",
+      "level": null
+    },
+    {
+      "id": "cat-043",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tap {tap_count}. I'm counting. Out of spite.",
+      "level": null
+    },
+    {
+      "id": "cat-044",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Again!!",
+      "level": null
+    },
+    {
+      "id": "cat-045",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Nope.",
+      "level": null
+    },
+    {
+      "id": "cat-046",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "You poked a loaf. Loaves don't move.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-047",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "That's {tap_count}. We agreed on one.",
+      "level": null
+    },
+    {
+      "id": "cat-048",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Tapping instead of working? Same.",
+      "level": null
+    },
+    {
+      "id": "cat-049",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Twitch. Twitch. Okay, listening.",
+      "level": null
+    },
+    {
+      "id": "cat-050",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Close a tab. I'll sit where it was.",
+      "level": null
+    },
+    {
+      "id": "cat-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Mrrrrrp!",
+      "level": null
+    },
+    {
+      "id": "cat-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi. Bye. Hi again.",
+      "level": null
+    },
+    {
+      "id": "cat-053",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I was about to knock something over. You saved it.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-054",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tail up. You may continue.",
+      "level": null
+    },
+    {
+      "id": "cat-055",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Purring. Ironically.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-056",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Head bump. That's the good stuff.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-057",
+      "trigger": "tap",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "That felt like a Monday tap.",
+      "level": null
+    },
+    {
+      "id": "cat-058",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "{name} is out. Leave a fish.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-059",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Sits on your notifications. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "cat-060",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Cursor. Cursor. CURSOR.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-061",
       "trigger": "doubleTap",
       "mood": "silly",
       "action": "backflip",
-      "say": "Two taps is a pounce invitation. I accept, on my schedule.",
+      "say": "POUNCE.",
       "level": null
     },
     {
-      "id": "cat-09",
+      "id": "cat-062",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Two taps. Zoomies authorised.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-063",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Double tap? Double rude.",
+      "level": null
+    },
+    {
+      "id": "cat-064",
       "trigger": "doubleTap",
       "mood": "silly",
       "action": "spin",
-      "say": "I pounced. Inside. Where it counts.",
+      "say": "Spins once. Pretends it was planned.",
       "level": null
     },
     {
-      "id": "cat-10",
-      "trigger": "squish",
+      "id": "cat-065",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oh, it's a game now. I win.",
+      "level": null
+    },
+    {
+      "id": "cat-066",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "3 a.m. energy, delivered early.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-067",
+      "trigger": "doubleTap",
       "mood": "proud",
       "action": "sit",
-      "say": "My shape is not your concern. Continue, though.",
+      "say": "I heard you the first time.",
       "level": null
     },
     {
-      "id": "cat-11",
+      "id": "cat-068",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Wiggle. Wiggle. Launch.",
+      "level": null
+    },
+    {
+      "id": "cat-069",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Two taps equals one treat. That's the law.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-070",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Sprints across your screen. Returns. Says nothing.",
+      "level": null
+    },
+    {
+      "id": "cat-071",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Excessive. Delightful. Do it again.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cat-072",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "One tap was a greeting. Two is a contract.",
+      "level": null
+    },
+    {
+      "id": "cat-073",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bats both your taps under the dock.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Double purr. Seems fair.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-075",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Party in the top left corner!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "cat-076",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chases tail. Catches it. Lets it go.",
+      "level": null
+    },
+    {
+      "id": "cat-077",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "sleep",
+      "say": "Double tap, single nap. Goodnight.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-078",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My whiskers felt that twice.",
+      "level": null
+    },
+    {
+      "id": "cat-079",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Wild hunter mode. Avoid eye contact.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-080",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehe, again! No. Yes!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "cat-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I am a loaf now. Respect the loaf.",
+      "level": null
+    },
+    {
+      "id": "cat-082",
       "trigger": "squish",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Squeezing a cat is not allowed in most boxes.",
+      "say": "My whiskers are filing a report.",
       "level": null
     },
     {
-      "id": "cat-12",
+      "id": "cat-083",
       "trigger": "squish",
-      "mood": "gentle",
-      "action": "hearts",
-      "say": "Fine. One more second. Then I leave forever. Or not.",
-      "level": null
+      "mood": "calm",
+      "action": "sit",
+      "say": "Compressed. Still majestic.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
     },
     {
-      "id": "cat-13",
+      "id": "cat-084",
       "trigger": "squish",
       "mood": "silly",
-      "action": "sleep",
-      "say": "I've gone flat. This is where I live now.",
+      "action": "happy",
+      "say": "Mrrmph.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cat-085",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "You've squished a cat. History will remember.",
       "level": null
     },
     {
-      "id": "cat-14",
+      "id": "cat-086",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Okay, this is nice. Don't make it weird.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-087",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My ears went sideways! Both of them!",
+      "level": null
+    },
+    {
+      "id": "cat-088",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flat cat. Fits in more boxes now.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-089",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Squish detected. Nap initiated.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-090",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Release me. Slowly. With snacks.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "cat-091",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is this a box? It feels like a box.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-092",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Purring under pressure.",
+      "level": null
+    },
+    {
+      "id": "cat-093",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "This is not how cats are shaped.",
+      "level": null
+    },
+    {
+      "id": "cat-094",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe in. Squish. Breathe out.",
+      "level": null
+    },
+    {
+      "id": "cat-095",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Squeezed. A tiny mew escaped. Ignore it.",
+      "level": null
+    },
+    {
+      "id": "cat-096",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fluff redistributed. Please fix.",
+      "level": null
+    },
+    {
+      "id": "cat-097",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Pops back into shape. Boing.",
+      "level": null
+    },
+    {
+      "id": "cat-098",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You may hold the loaf. Briefly.",
+      "level": null
+    },
+    {
+      "id": "cat-099",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eyes very wide. Paws very spread.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-100",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pancake cat. A dignified pancake.",
+      "level": null
+    },
+    {
+      "id": "cat-101",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Squish hours are 2 to 4. Somewhere, it's 2.",
+      "level": null
+    },
+    {
+      "id": "cat-102",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "Mew. That was a battle cry.",
+      "level": null
+    },
+    {
+      "id": "cat-103",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Warm. Squashed. Content. Don't tell.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-104",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squish me like a stress ball. I'm better.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-105",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Blep. My tongue fell out. Your fault.",
+      "level": null
+    },
+    {
+      "id": "cat-106",
       "trigger": "pet",
       "mood": "gentle",
       "action": "hearts",
-      "say": "Left a bit. No. Yes. Don't move until Thursday.",
-      "level": null
+      "say": "Purrrrr.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
     },
     {
-      "id": "cat-15",
+      "id": "cat-107",
       "trigger": "pet",
-      "mood": "proud",
+      "mood": "gentle",
       "action": "hearts",
-      "say": "I'm not purring. That's the laptop fan.",
+      "say": "Left a bit. Yes. Don't move till Thursday.",
       "level": null
     },
     {
-      "id": "cat-16",
+      "id": "cat-108",
       "trigger": "pet",
       "mood": "calm",
       "action": "sit",
-      "say": "You've been approved for one more minute of this.",
+      "say": "That's the spot. You found the spot.",
       "level": null
     },
     {
-      "id": "cat-17",
+      "id": "cat-109",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Not purring. That's the laptop fan.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-110",
       "trigger": "pet",
       "mood": "dramatic",
       "action": "none",
-      "say": "If you stop, I will stare at you until you continue.",
+      "say": "Stop and I will stare until you restart.",
       "level": null
     },
     {
-      "id": "cat-18",
-      "trigger": "bonk",
+      "id": "cat-111",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Leans into your hand. Falls over. Meant to.",
+      "level": null
+    },
+    {
+      "id": "cat-112",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Melting. Please continue melting me.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-113",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "(slow blink) You're doing great.",
+      "level": null
+    },
+    {
+      "id": "cat-114",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Chin scratches? Now we're talking.",
+      "level": null
+    },
+    {
+      "id": "cat-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "You've earned one more minute. Use it wisely.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-116",
+      "trigger": "pet",
       "mood": "silly",
       "action": "none",
-      "say": "What was that. Was that the ceiling.",
+      "say": "Tail straight up. That's a five-star review.",
+      "level": null
+    },
+    {
+      "id": "cat-117",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe. Pet. Breathe. Good system.",
+      "level": null
+    },
+    {
+      "id": "cat-118",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "This helps your day too, right? Good.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-119",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gentle bite. That's a compliment.",
+      "level": null
+    },
+    {
+      "id": "cat-120",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Eyes closing. Not a nap. A long blink.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-121",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wrong direction! Against the fur! Chaos!",
+      "level": null
+    },
+    {
+      "id": "cat-122",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Better than fish. Almost.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-123",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Approved by the cat. Highest honour.",
+      "level": null
+    },
+    {
+      "id": "cat-124",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Stress goes in my fur. I'll keep it.",
+      "level": null
+    },
+    {
+      "id": "cat-125",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Kneading your mouse pad. Biscuits incoming.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "cat-126",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mmm. Your emails can wait.",
+      "level": null
+    },
+    {
+      "id": "cat-127",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Stay. The tabs will hold.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-128",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "none",
+      "say": "I allow this because I'm generous.",
+      "level": null
+    },
+    {
+      "id": "cat-129",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Zzz. Keep going. Zzz.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "cat-130",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ears up, eyes shut, motor on.",
+      "level": null
+    },
+    {
+      "id": "cat-131",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ow? Was that the ceiling?",
       "level": 1
     },
     {
-      "id": "cat-19",
+      "id": "cat-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Something fell on me. Was it you?",
+      "level": 1,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-133",
       "trigger": "bonk",
       "mood": "dramatic",
       "action": "shake",
-      "say": "Again? I'm writing this down. With my tail.",
+      "say": "Hey!",
+      "level": 1
+    },
+    {
+      "id": "cat-134",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "My ear is crooked now. Fix it.",
+      "level": 1
+    },
+    {
+      "id": "cat-135",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bonk. Okay. One is allowed.",
+      "level": 1
+    },
+    {
+      "id": "cat-136",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Who threw a pixel?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-137",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Two bonks. I'm telling the dock.",
       "level": 2
     },
     {
-      "id": "cat-20",
+      "id": "cat-138",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Turns around. Shows you the back of my head.",
+      "level": 2
+    },
+    {
+      "id": "cat-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I remember everything. Everything.",
+      "level": 2,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-140",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Your cup is going off the desk later.",
+      "level": 2,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-141",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Revenge plan: sit on your keyboard.",
+      "level": 2
+    },
+    {
+      "id": "cat-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Rude! Extremely, unforgivably rude!",
+      "level": 2
+    },
+    {
+      "id": "cat-143",
       "trigger": "bonk",
       "mood": "proud",
       "action": "none",
-      "say": "I'm facing the wall now. The wall respects me.",
+      "say": "Facing the wall. The wall is on my side.",
       "level": 3
     },
     {
-      "id": "cat-21",
+      "id": "cat-144",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "This is why cats live on top of fridges.",
+      "level": 3
+    },
+    {
+      "id": "cat-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Fluffs up. Big cat. Very big cat.",
+      "level": 3
+    },
+    {
+      "id": "cat-146",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "You owe me a fish. Possibly three.",
+      "level": 3,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-147",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Unbelievable. Unbelievable!",
+      "level": 3,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-148",
       "trigger": "bonk",
       "mood": "silly",
       "action": "spin",
-      "say": "There are three of you. All three are on my list.",
+      "say": "Your name has been scratched into the box.",
+      "level": 3
+    },
+    {
+      "id": "cat-149",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Three cursors. I'll chase all of them.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cat-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The room is spinning. New feature?",
       "level": 4
     },
     {
-      "id": "cat-22",
+      "id": "cat-151",
       "trigger": "bonk",
-      "mood": "gentle",
-      "action": "hearts",
-      "say": "I've decided to forgive you. Mostly because I forgot why.",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Whoa. My whiskers are dizzy.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cat-152",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Which way is up? Asking for me.",
+      "level": 4
+    },
+    {
+      "id": "cat-153",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Seeing stars. One looks like a fish.",
+      "level": 4,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-154",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Wobble. Wobble. Sit. Wobble.",
+      "level": 4
+    },
+    {
+      "id": "cat-155",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Faints dramatically onto the taskbar.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cat-156",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Tell the box it was my favourite.",
       "level": 5
     },
     {
-      "id": "cat-23",
+      "id": "cat-157",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forgiven. Mostly because I forgot why.",
+      "level": 5,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-158",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lies down. Becomes rug. Rug is resting.",
+      "level": 5,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-159",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay. Truce. Snacks fix this.",
+      "level": 5,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "cat-160",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Falls over. Gets up. Never happened.",
+      "level": 5
+    },
+    {
+      "id": "cat-161",
       "trigger": "throw",
       "mood": "proud",
       "action": "sit",
-      "say": "I landed on my feet. Witnesses: none. Facts: mine.",
+      "say": "Landed on my feet. Witnesses: none.",
       "level": null
     },
     {
-      "id": "cat-24",
+      "id": "cat-162",
       "trigger": "throw",
       "mood": "silly",
-      "action": "wave",
-      "say": "I flew. I'm a bird now. Please update the settings.",
+      "action": "backflip",
+      "say": "Gravity test complete. Gravity still works.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-163",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I FLEW.",
       "level": null
     },
     {
-      "id": "cat-25",
+      "id": "cat-164",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Meant to land there. I have business here.",
+      "level": null
+    },
+    {
+      "id": "cat-165",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Wheee! Hmm. Act cool.",
+      "level": null
+    },
+    {
+      "id": "cat-166",
       "trigger": "throw",
       "mood": "proud",
       "action": "sit",
-      "say": "I meant to go there. I had business on this side.",
+      "say": "Ten out of ten landing. The judges are me.",
       "level": null
     },
     {
-      "id": "cat-26",
+      "id": "cat-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Wait. Where's the desk? Oh, under me.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-168",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You threw a cat. The cat is writing a book.",
+      "level": null
+    },
+    {
+      "id": "cat-169",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Again! No. Yes. Again!",
+      "level": null
+    },
+    {
+      "id": "cat-170",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "wave",
+      "say": "I'm a bird now. Update the settings.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cat-171",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Aerial survey: too many folders.",
+      "level": null
+    },
+    {
+      "id": "cat-172",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Landed and immediately ran. Classic.",
+      "level": null
+    },
+    {
+      "id": "cat-173",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Fur everywhere! It was a lot of fur!",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-174",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Physics wanted me on the left. I chose right.",
+      "level": null
+    },
+    {
+      "id": "cat-175",
+      "trigger": "throw",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Catch me next time? Please?",
+      "level": null
+    },
+    {
+      "id": "cat-176",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Saw a moth mid-air. Worth it.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-177",
+      "trigger": "throw",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Landed in a sunbeam. Staying.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-178",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Zoomies, but outsourced to you.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-179",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Stuck the landing. Licks paw. Unbothered.",
+      "level": null
+    },
+    {
+      "id": "cat-180",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "New personal best: the whole screen!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "cat-181",
       "trigger": "fetch",
       "mood": "proud",
       "action": "sit",
-      "say": "I chased it, caught it, and lost interest. All by design.",
+      "say": "I don't fetch. I go and check on things.",
       "level": null
     },
     {
-      "id": "cat-27",
+      "id": "cat-182",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Caught it. Lost interest. Mission complete.",
+      "level": null,
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-183",
       "trigger": "fetch",
       "mood": "dramatic",
       "action": "none",
-      "say": "The ball is gone. I sent it away. It knows what it did.",
+      "say": "The ball is gone. It knows what it did.",
       "level": null
     },
     {
-      "id": "cat-28",
+      "id": "cat-184",
       "trigger": "fetch",
       "mood": "calm",
       "action": "sit",
-      "say": "You threw it. I watched it. We both did great.",
+      "say": "You threw it. I watched it. Teamwork.",
       "level": null
     },
     {
-      "id": "cat-29",
+      "id": "cat-185",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Brought it back. Tell no one.",
+      "level": null
+    },
+    {
+      "id": "cat-186",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Knocks the ball under the dock. Forever.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-187",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Chases it! Overtakes it! Forgets it!",
+      "level": null
+    },
+    {
+      "id": "cat-188",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fetch is for dogs. One exception. Once.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "cat-189",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it prey? It's prey. Pounce!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-190",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "The ball lives here now. With me.",
+      "level": null
+    },
+    {
+      "id": "cat-191",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here. A gift. Slightly chewed.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-192",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "It rolled away from me. Betrayal.",
+      "level": null
+    },
+    {
+      "id": "cat-193",
+      "trigger": "fetch",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Went to fetch it. Found a nap instead.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-194",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Batted it twice. Felt amazing.",
+      "level": null
+    },
+    {
+      "id": "cat-195",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Return policy: no.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-196",
       "trigger": "idle",
       "mood": "proud",
       "action": "sit",
-      "say": "This window has been empty for an hour. I'm moving in.",
+      "say": "This window's been empty an hour. Moving in.",
       "level": null
     },
     {
-      "id": "cat-30",
+      "id": "cat-197",
       "trigger": "idle",
       "mood": "dramatic",
       "action": "think",
-      "say": "Something moved behind that tab. I'm keeping one eye on it.",
-      "level": null
+      "say": "Something moved behind that tab.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
     },
     {
-      "id": "cat-31",
-      "trigger": "idle",
-      "mood": "proud",
-      "action": "sit",
-      "say": "I've been sitting here a long time. It's my best work.",
-      "level": null
-    },
-    {
-      "id": "cat-32",
+      "id": "cat-198",
       "trigger": "idle",
       "mood": "sleepy",
       "action": "sleep",
-      "say": "The {time_of_day} nap is going very well. Thank you for asking.",
-      "level": null
+      "say": "The {time_of_day} nap is going very well.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
     },
     {
-      "id": "cat-33",
+      "id": "cat-199",
       "trigger": "idle",
       "mood": "silly",
       "action": "think",
-      "say": "The cursor stopped moving. Either it's resting or it's planning something.",
+      "say": "The cursor stopped. Resting, or plotting.",
       "level": null
     },
     {
-      "id": "cat-34",
+      "id": "cat-200",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting in the exact middle of your screen.",
+      "level": null
+    },
+    {
+      "id": "cat-201",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Judging your tabs. Not you. Just the tabs.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-202",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Knocks a pixel off the edge. Watches it fall.",
+      "level": null
+    },
+    {
+      "id": "cat-203",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Zzz. Mrrp. Zzz.",
+      "level": null
+    },
+    {
+      "id": "cat-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Practising my 3 a.m. zoomies. Early.",
+      "level": null
+    },
+    {
+      "id": "cat-205",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Your wallpaper is nice. I'd sit on it.",
+      "level": null
+    },
+    {
+      "id": "cat-206",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Today I did nothing. Very well.",
+      "level": null
+    },
+    {
+      "id": "cat-207",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "What if the dock is a box?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-208",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Still here. Just so you know.",
+      "level": null
+    },
+    {
+      "id": "cat-209",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Big stretch. Little yawn. Back to work. You, not me.",
+      "level": null
+    },
+    {
+      "id": "cat-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unravelled something. Not sure what.",
+      "level": null,
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-211",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A notification. Ugh. I'll sit on it.",
+      "level": null
+    },
+    {
+      "id": "cat-212",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding this warm spot. It's under me.",
+      "level": null
+    },
+    {
+      "id": "cat-213",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Loafing. Do not disturb the loaf.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-214",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Did a folder just move? Watching it.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-215",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Thinking about boxes. All the boxes.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-216",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Purring for no reason. That's allowed.",
+      "level": null
+    },
+    {
+      "id": "cat-217",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Forty-seven tabs. Bold of you.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-218",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Stares at the corner of the screen. Nothing there. Yet.",
+      "level": null
+    },
+    {
+      "id": "cat-219",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Shoulders down. Jaw unclenched. Cat orders.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-220",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Tail over nose. Asleep. Don't check.",
+      "level": null
+    },
+    {
+      "id": "cat-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bats at the clock. Time keeps going. Rude.",
+      "level": null
+    },
+    {
+      "id": "cat-222",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Is there milk? Asking for a cat.",
+      "level": null,
+      "emoji": [
+        "🥛"
+      ]
+    },
+    {
+      "id": "cat-223",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Your coffee went cold. A lap would never.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-224",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chasing my tail. Purely for research.",
+      "level": null
+    },
+    {
+      "id": "cat-225",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The cursor walked past without saying hello.",
+      "level": null
+    },
+    {
+      "id": "cat-226",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Nap number four. Strong performance.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "cat-227",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Keyboard sounds. Productive ones.",
+      "level": null
+    },
+    {
+      "id": "cat-228",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Sitting on your most important window. Coincidence.",
+      "level": null
+    },
+    {
+      "id": "cat-229",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "That bird on your wallpaper. I see it.",
+      "level": null
+    },
+    {
+      "id": "cat-230",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Sip some water. I'll watch the screen.",
+      "level": null
+    },
+    {
+      "id": "cat-231",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mrrp. Just checking you're there.",
+      "level": null
+    },
+    {
+      "id": "cat-232",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Supervising. It's a full-time job.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-233",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Dreaming of a bigger box.",
+      "level": null
+    },
+    {
+      "id": "cat-234",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Ctrl+Z works on knocked-over mugs, right?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-235",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Monday. I'm sitting this one out.",
+      "level": null
+    },
+    {
+      "id": "cat-236",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A pop-up! Back! Back, I say!",
+      "level": null
+    },
+    {
+      "id": "cat-237",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You're typing. I'm sitting. Great team.",
+      "level": null
+    },
+    {
+      "id": "cat-238",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Sudden urge to run. Running. Done.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-239",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Dock icons are crooked. I'll fix that. With my paw.",
+      "level": null
+    },
+    {
+      "id": "cat-240",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Sunbeam located. Bottom right corner.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-241",
       "trigger": "morning",
       "mood": "proud",
       "action": "wave",
-      "say": "You're here. I kept the screen warm. You're welcome.",
+      "say": "You're here. I kept the screen warm.",
       "level": null
     },
     {
-      "id": "cat-35",
+      "id": "cat-242",
       "trigger": "morning",
       "mood": "silly",
       "action": "wave",
-      "say": "Morning. I knocked nothing off anything. Please check anyway.",
+      "say": "Morning. Nothing got knocked over. Probably.",
       "level": null
     },
     {
-      "id": "cat-36",
+      "id": "cat-243",
       "trigger": "morning",
       "mood": "happy",
       "action": "wave",
-      "say": "Breakfast is the most important meal. Second breakfast is a close second.",
+      "say": "Breakfast first. Then emails. Then breakfast.",
+      "level": null,
+      "emoji": [
+        "🥛"
+      ]
+    },
+    {
+      "id": "cat-244",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Too early. Yawn. Hello.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "cat-245",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Up since 3 a.m. Doing laps.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cat-246",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good morning. Coffee, then cat.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-247",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Morning zoomies! Clear the dock!",
       "level": null
     },
     {
-      "id": "cat-37",
+      "id": "cat-248",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sunrise report: the wallpaper is warm.",
+      "level": null
+    },
+    {
+      "id": "cat-249",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You slept all night? Without me watching?",
+      "level": null
+    },
+    {
+      "id": "cat-250",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Your desktop survived the night. Thanks to me.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-251",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Five more minutes. For me, not you.",
+      "level": null
+    },
+    {
+      "id": "cat-252",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Mrrp! You're up!",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-253",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Stretch. Front legs. Back legs. Now you.",
+      "level": null
+    },
+    {
+      "id": "cat-254",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it {time_of_day} already? Feed me.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-255",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Inspected your icons. Two moved. Suspicious.",
+      "level": null
+    },
+    {
+      "id": "cat-256",
       "trigger": "welcomeBack",
       "mood": "proud",
       "action": "sit",
-      "say": "Oh, it's you. I wasn't waiting. I sat by the edge for other reasons.",
+      "say": "Oh, it's you. I wasn't waiting. Much.",
       "level": null
     },
     {
-      "id": "cat-38",
+      "id": "cat-257",
       "trigger": "welcomeBack",
       "mood": "calm",
       "action": "sit",
-      "say": "You left. I slept. Everything stayed fine, mostly because of me.",
+      "say": "You left. I slept. All fine, thanks to me.",
       "level": null
     },
     {
-      "id": "cat-39",
+      "id": "cat-258",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I mean. Hello.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-259",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Where were you? I sat by the edge. Unrelated.",
+      "level": null
+    },
+    {
+      "id": "cat-260",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "While you were out, I knocked over a folder.",
+      "level": null
+    },
+    {
+      "id": "cat-261",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "There you are. The warm spot was waiting.",
+      "level": null
+    },
+    {
+      "id": "cat-262",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Welcome back. I rearranged nothing.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-263",
+      "trigger": "welcomeBack",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Mrrp. Back already? I was mid-nap.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-264",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Zoomies! Okay, done. Cool. Hi.",
+      "level": null
+    },
+    {
+      "id": "cat-265",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Sit down. Breathe. I'll supervise.",
+      "level": null
+    },
+    {
+      "id": "cat-266",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Tail up. Tail very up.",
+      "level": null
+    },
+    {
+      "id": "cat-267",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Guarded your desktop. Nobody came. Success.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-268",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "You smell like outside. Explain.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cat-269",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Kept your chair warm. Mostly for me.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-270",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Finally. I had news. I forgot it.",
+      "level": null
+    },
+    {
+      "id": "cat-271",
       "trigger": "fallback",
       "mood": "silly",
       "action": "think",
-      "say": "I didn't catch that. I was busy looking at a dot.",
+      "say": "Didn't catch that. I was looking at a dot.",
       "level": null
     },
     {
-      "id": "cat-40",
+      "id": "cat-272",
       "trigger": "fallback",
       "mood": "sleepy",
       "action": "sleep",
-      "say": "Hm. Ask me again after my nap.",
+      "say": "Ask me again after my nap.",
+      "level": null,
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-273",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hm. I'll pretend I understood.",
+      "level": null
+    },
+    {
+      "id": "cat-274",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Sorry, a fly was on your screen.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-275",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mrrp? Try cat.",
+      "level": null,
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "cat-276",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Too many words. I'm a cat.",
+      "level": null
+    },
+    {
+      "id": "cat-277",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No idea. Proud of you for asking.",
+      "level": null
+    },
+    {
+      "id": "cat-278",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "none",
+      "say": "Interesting. Ignored. Next.",
+      "level": null,
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-279",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Didn't get that, but I'm listening.",
+      "level": null
+    },
+    {
+      "id": "cat-280",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Knocks your question off the table.",
       "level": null
     }
   ]

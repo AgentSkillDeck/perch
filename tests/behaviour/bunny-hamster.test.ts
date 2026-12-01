@@ -77,12 +77,14 @@ describe('bunny and hamster: species data', () => {
     expect(EMOJI_EXAMPLES.hamster).toContain('"emoji":["💼"]');
   });
 
-  it('the generator honours the hand-picked seed emoji: exactly the 16 curated lines carry one', () => {
+  it('the generator honours the hand-picked seed emoji: 25–55% of the curated lines carry one', () => {
     for (const id of ['bunny', 'hamster']) {
       const seeds = SEED_PACKS[id as keyof typeof SEED_PACKS];
-      expect(seeds).toHaveLength(40);
+      expect(seeds.length).toBeGreaterThanOrEqual(200);
       const withEmoji = seeds.filter((l) => l.emoji.length > 0);
-      expect(withEmoji, id).toHaveLength(16);
+      const ratio = withEmoji.length / seeds.length;
+      expect(ratio, id).toBeGreaterThanOrEqual(0.25);
+      expect(ratio, id).toBeLessThanOrEqual(0.55);
       for (const l of withEmoji) for (const e of l.emoji) expect(emojiAllowlist(id), l.id).toContain(e);
     }
     const carrot = SEED_PACKS.bunny.find((l) => /carrot/i.test(l.say) && l.emoji.length);
