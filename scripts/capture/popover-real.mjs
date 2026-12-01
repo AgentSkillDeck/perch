@@ -26,6 +26,7 @@ const SCRIPTS = {
   colour: "window.__perchMenu({ color: true }); setTimeout(() => document.querySelector('.cp-adv')?.click(), 100); true",
 };
 const only = process.argv[2];
+const onlyTheme = process.argv[3];
 
 async function evalIn(sub, expr) {
   const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
@@ -45,6 +46,7 @@ mkdirSync(out, { recursive: true });
 for (const [name, seed] of Object.entries(SETS)) {
   if (only && only !== name) continue;
   for (const theme of ['light', 'dark']) {
+    if (onlyTheme && onlyTheme !== theme) continue;
     const profile = `/tmp/perch-capture/popover-${name}-${theme}`;
     rmSync(profile, { recursive: true, force: true });
     mkdirSync(profile, { recursive: true });
