@@ -403,6 +403,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
 
 let renderTimer: number | null = null;
 let lastRender = 0;
+let renderDueAt = 0; // when the pending renderTimer fires (performance.now() clock)
 let renderUntil = 0; // keep rendering at least until this time after a wake
 let frameSeq = 0; // increments per rendered frame (hit-test cache key)
 
@@ -435,8 +436,13 @@ function targetFps(now: number): number {
 
 /** Wake the loop. `urgent` renders right now (press ack within one frame). */
 function scheduleRender(urgent = false): void {
-  renderUntil = performance.now() + 400;
-  if (urgent && renderTimer !== null) {
+  const now = performance.now();
+  renderUntil = now + 400;
+  // the sleep tier waits 8 s between frames: something new (waking up, a snapshot with another anim) must not wait
+  // for that timer, so a pending wake-up later than the current tier's interval is brought forward
+  const fps = targetFps(now);
+  const late = renderTimer !== null && fps > 0 && renderDueAt - now > 1000 / fps + 20;
+  if ((urgent || late) && renderTimer !== null) {
     clearTimeout(renderTimer);
     renderTimer = null;
   }
@@ -459,6 +465,7 @@ function tick3d(): void {
   const after = performance.now();
   const defs = getSpecies(species())?.micro ?? DEFAULT_MICROS;
   const delay = nextDelay(targetFps(after), after, micro, defs, { asleep: pet?.mode === 'sleep', reducedMotion: reducedMotion(), busyBody: pet?.mode === 'drag' || pet?.mode === 'fall' });
+  renderDueAt = after + delay;
   renderTimer = window.setTimeout(tick3d, delay);
 }
 
@@ -573,12 +580,17 @@ function frame3d(dt: number, now: number): void {
   updateZzz(now);
 }
 
-/** The three z's drift up and fade on a 3.6 s cycle, a third apart, stepped by whatever tick is drawing (2 fps asleep). */
+/**
+ * The three z's drift up and fade on a 24 s cycle, a third (8 s) apart, stepped by whatever tick is drawing. Asleep
+ * draws one frame every 8 s, so each frame shows the same rising "z Z Z" ladder with every z one rung higher.
+ */
+const ZZZ_CYCLE_S = 24;
 const zzzSpans = Array.from(zzzEl.children) as HTMLElement[];
 function updateZzz(now: number): void {
   if (zzzEl.hidden || !is3d) return;
+  const gap = ZZZ_CYCLE_S / zzzSpans.length;
   for (let i = 0; i < zzzSpans.length; i++) {
-    const p = ((((now / 1000 + (zzzSpans.length - i) * 1.2) % 3.6) + 3.6) % 3.6) / 3.6;
+    const p = ((((now / 1000 + (zzzSpans.length - i) * gap) % ZZZ_CYCLE_S) + ZZZ_CYCLE_S) % ZZZ_CYCLE_S) / ZZZ_CYCLE_S;
     const o = p < 0.15 ? (p / 0.15) * 0.9 : 0.9 * (1 - (p - 0.15) / 0.85);
     zzzSpans[i].style.opacity = o.toFixed(2);
     zzzSpans[i].style.transform = `translate(${(14 * p).toFixed(1)}px, ${(-34 * p).toFixed(1)}px) scale(${(0.6 + 0.6 * p).toFixed(2)})`;

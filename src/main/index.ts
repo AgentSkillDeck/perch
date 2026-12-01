@@ -11,10 +11,16 @@ if (process.platform === 'linux') {
 // two ~47 MB utility processes. Perch only loads its own custom protocols and the odd download, and plays short
 // clips; closing the AudioContext alone does not end the audio process (Chromium keeps it alive). Opt out with
 // PERCH_SPLIT_SERVICES=1.
+// Feature switches: the enable-features / disable-features switches are last-one-wins, so every feature goes in
+// these two lists and each switch is appended exactly once below.
+const enableFeatures: string[] = [];
+const disableFeatures: string[] = [];
 if (process.platform === 'darwin' && process.env.PERCH_SPLIT_SERVICES !== '1') {
-  app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2');
-  app.commandLine.appendSwitch('disable-features', 'AudioServiceOutOfProcess');
+  enableFeatures.push('NetworkServiceInProcess2');
+  disableFeatures.push('AudioServiceOutOfProcess');
 }
+if (enableFeatures.length) app.commandLine.appendSwitch('enable-features', enableFeatures.join(','));
+if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', disableFeatures.join(','));
 
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';

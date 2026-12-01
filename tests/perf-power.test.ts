@@ -25,9 +25,9 @@ describe('powerProfileFor', () => {
   it('limits: battery 20 fps / Low / x2, low 12 fps / Low / x3, normal untouched', () => {
     expect(POWER_LIMITS.normal).toEqual({ fpsCap: null, quality: null, pollMultiplier: 1 });
     expect(POWER_LIMITS.battery).toEqual({ fpsCap: 20, quality: 'low', pollMultiplier: 2 });
-    expect(POWER_LIMITS.low).toEqual({ fpsCap: 12, quality: 'low', pollMultiplier: 3 });
+    expect(POWER_LIMITS.low).toEqual({ fpsCap: 10, quality: 'low', pollMultiplier: 3 });
     expect(capFps(30, 'battery')).toBe(20);
-    expect(capFps(30, 'low')).toBe(12);
+    expect(capFps(30, 'low')).toBe(10);
     expect(capFps(6, 'low')).toBe(6);
     expect(capFps(0, 'low')).toBe(0);
     expect(capFps(30, undefined)).toBe(30);

@@ -1,7 +1,7 @@
 import { app, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
-import type { PowerProfile } from '../shared/power.js';
+import { POWER_LIMITS, type PowerProfile } from '../shared/power.js';
 import { petBox } from '../shared/pet-format.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
 import {
@@ -50,12 +50,23 @@ const FAST_TICK_MS = 33;
 const SLOW_TICK_MS = 250;
 /** asleep, paused or shy: nothing moves, so main ticks once a second (perf/REPORT.md offender 7) */
 export const QUIET_TICK_MS = 1000;
+/** Paused or shy: the pet is not drawn, nothing moves; unpause and returnFromShy reschedule at once. */
+export const HIDDEN_TICK_MS = 5000;
 
-/** The main loop's next tick: 30 Hz while the pet moves, 4 Hz awake, 1 Hz asleep, paused or shy. */
-export function tickInterval(s: { paused: boolean; shy: boolean; asleep: boolean; active: boolean }): number {
+/**
+ * The fast tick follows the overlay's fps cap (src/shared/power.ts): stepping and pushing 30 snapshots a second to an
+ * overlay that draws 12 only wakes the renderer for nothing.
+ */
+export function fastTickMs(profile: PowerProfile | undefined): number {
+  const cap = POWER_LIMITS[profile ?? 'normal'].fpsCap;
+  return cap === null ? FAST_TICK_MS : Math.max(FAST_TICK_MS, Math.round(1000 / cap));
+}
+
+/** The main loop's next tick: 30 Hz while the pet moves (capped by the power profile), 4 Hz awake, 1 Hz asleep, every 5 s paused or shy. */
+export function tickInterval(s: { paused: boolean; shy: boolean; asleep: boolean; active: boolean }, fastMs = FAST_TICK_MS): number {
   // paused or shy first: the pet is hidden, so a body still mid-fall does not need 30 Hz
-  if (s.paused || s.shy) return QUIET_TICK_MS;
-  if (s.active) return FAST_TICK_MS;
+  if (s.paused || s.shy) return HIDDEN_TICK_MS;
+  if (s.active) return fastMs;
   if (s.asleep) return QUIET_TICK_MS;
   return SLOW_TICK_MS;
 }
@@ -214,7 +225,7 @@ export class PetController {
 
   start(): void {
     this.lastTick = Date.now();
-    this.schedule(FAST_TICK_MS);
+    this.schedule(fastTickMs(this.powerProfile));
     if (process.env.PERCH_DEBUG_WALK === '1') {
       // Dev aid: force a long wander every 6 s so gait rendering can be screenshotted.
       setInterval(() => {
@@ -579,9 +590,9 @@ export class PetController {
     const now = Date.now();
     const raw = now - this.lastTick;
     // the state machine steps at most 250 ms at once; needs and ruffle drift by the real time, so a 1 Hz tick
-    // (asleep, paused, shy) does not slow them down
+    // (asleep) or a 5 s tick (paused, shy) does not slow them down
     const dt = Math.min(250, raw);
-    const driftDt = Math.min(QUIET_TICK_MS * 1.5, raw);
+    const driftDt = Math.min(HIDDEN_TICK_MS * 1.5, raw);
     this.lastTick = now;
     const s = this.store.get();
     this.sampleCursor(now);
@@ -640,7 +651,7 @@ export class PetController {
       this.maybeBatch(now, s);
       this.persist(now);
     }
-    this.schedule(tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }));
+    this.schedule(tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, fastTickMs(this.powerProfile)));
   }
 
   /** Apply a behaviour's pro-rata effects when it ends or is interrupted. */
@@ -749,7 +760,7 @@ export class PetController {
     const { state } = apply(this.state, action, this.env());
     this.state = state;
     this.publish();
-    if (isActive(this.state)) this.schedule(FAST_TICK_MS);
+    if (isActive(this.state)) this.schedule(fastTickMs(this.powerProfile));
   }
 
   private routeInteraction(ev: Parameters<typeof route>[1], now: number): ReactionOut {
@@ -1321,7 +1332,7 @@ export class PetController {
     this.publish(true);
     if (!v) {
       this.lastTick = Date.now();
-      this.schedule(FAST_TICK_MS);
+      this.schedule(fastTickMs(this.powerProfile));
     }
   }
 
@@ -1373,7 +1384,7 @@ export class PetController {
     }
     if (keys.includes('paused') && !settings.paused) {
       this.lastTick = Date.now();
-      this.schedule(FAST_TICK_MS);
+      this.schedule(fastTickMs(this.powerProfile));
     }
     if (keys.includes('kidMode') && settings.kidMode) this.history = this.history.slice(-HISTORY_MAX_KID);
     if (keys.some((k) => k !== 'petPosition')) {

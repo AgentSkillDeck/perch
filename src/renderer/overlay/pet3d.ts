@@ -337,7 +337,7 @@ export class Pet3D {
     const { micro, ...rest } = p;
     Object.assign(this.pose, rest);
     if (micro && micro.length) {
-      this.microUntil = performance.now() + 600;
+      this.microUntil = performance.now() + 400; // the longest twitch (glance) is 400 ms
       this.pose.micro = [...this.pose.micro, ...micro]; // accumulate until the next frame consumes them
     }
   }

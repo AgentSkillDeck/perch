@@ -13,7 +13,7 @@ describe('overlay applies the power profile (merge of feat/perf-main)', () => {
     expect(overlay).toMatch(/return capFps\(fps, config\?\.powerProfile\)/);
     expect(overlay).toMatch(/new Pet3D\(pet3dCanvas, quality\)/);
     expect(overlay).not.toMatch(/quality:\s*['"]low['"]/); // no settings write of the override
-    expect(capFps(30, 'low')).toBe(12);
+    expect(capFps(30, 'low')).toBe(10);
     expect(capFps(30, 'battery')).toBe(20);
     expect(capFps(0, 'low')).toBe(0);
     expect(capFps(30, undefined)).toBe(30);
@@ -54,5 +54,13 @@ describe('behaviour store without a file (demo mode)', () => {
     (b as unknown as { pending: unknown }).pending = { version: 1 };
     b.flushSync();
     expect(readdirSync(process.cwd()).filter((f) => f.endsWith('.tmp'))).toEqual(before);
+  });
+});
+
+describe('Chromium feature switches (src/main/index.ts)', () => {
+  it('appends enable-features and disable-features once each (last call wins in Chromium)', () => {
+    const main = readFileSync(join(process.cwd(), 'src/main/index.ts'), 'utf8');
+    expect(main.match(/appendSwitch\('enable-features'/g)?.length).toBe(1);
+    expect(main.match(/appendSwitch\('disable-features'/g)?.length).toBe(1);
   });
 });

@@ -6,7 +6,7 @@
  *  - normal:  no change
  *  - battery: on battery power. 20 fps cap, Low quality, poll intervals doubled
  *  - low:     Low Power Mode on, thermal state serious/critical, or the CPU speed limited to under half.
- *             12 fps cap, Low quality, poll intervals tripled
+ *             10 fps cap, Low quality, poll intervals tripled
  */
 export type PowerProfile = 'normal' | 'battery' | 'low';
 
@@ -36,7 +36,7 @@ export interface PowerLimits {
 export const POWER_LIMITS: Readonly<Record<PowerProfile, Readonly<PowerLimits>>> = {
   normal: { fpsCap: null, quality: null, pollMultiplier: 1 },
   battery: { fpsCap: 20, quality: 'low', pollMultiplier: 2 },
-  low: { fpsCap: 12, quality: 'low', pollMultiplier: 3 },
+  low: { fpsCap: 10, quality: 'low', pollMultiplier: 3 },
 };
 
 export function powerProfileFor(i: PowerInputs): PowerProfile {
