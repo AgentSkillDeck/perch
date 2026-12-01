@@ -8,7 +8,10 @@ import {
   animationFor,
   apply,
   createPet,
+  cursorOnDisplay,
+  displaySetChanged,
   isActive,
+  reconcileDisplays,
   speedsFor,
   step,
   type DisplayInfo,
@@ -106,6 +109,8 @@ export class PetController {
   private cursor: { x: number; y: number } | null = null;
   private cursorSampledAt = 0;
   private cursorPrev: { x: number; y: number; at: number } | null = null;
+  /** the layout at the last display change: what the pet's display looked like before it moved or resized */
+  private lastDisplays: DisplayInfo[] = [];
   private suspended = false;
   private powerProfile: PowerProfile = 'normal';
   private demoTimer: NodeJS.Timeout | null = null;
@@ -167,6 +172,7 @@ export class PetController {
     const s = store.get();
     this.pack = packs.resolve(s.petId);
     const displays = overlays.displays();
+    this.lastDisplays = displays;
     const saved = demo ? null : s.petPosition;
     this.state = createPet(displays, saved ? { x: saved.x, y: saved.y, displayId: saved.displayId } : undefined);
     if (demo) {
@@ -393,10 +399,13 @@ export class PetController {
     };
   }
 
+  /** The cursor, only while it is on the pet's display: a cursor on another display is ignored by chase, curiosity and politeness. */
+  private petCursor(displays: DisplayInfo[] = this.overlays.displays()): { x: number; y: number } | null {
+    return cursorOnDisplay(displays, this.state.displayId, this.cursor);
+  }
+
   private cursorOnDisplay(): boolean {
-    if (!this.cursor) return false;
-    const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
-    return !!d && this.cursor.x >= d.bounds.x && this.cursor.x < d.bounds.x + d.bounds.width && this.cursor.y >= d.bounds.y && this.cursor.y < d.bounds.y + d.bounds.height;
+    return this.petCursor() !== null;
   }
 
   private travelAllowed(now: number): boolean {
@@ -405,7 +414,8 @@ export class PetController {
     if (this.dnd(now) || this.reducedMotion()) return false;
     // Cursor politeness: no travel when the user is working with the cursor right by the pet.
     if (process.env.PERCH_DEBUG_WALK === '1') return true;
-    if (this.activity.activity === 'active' && this.cursor && Math.abs(this.cursor.x - this.state.x) < CURSOR_POLITE_PX) return false;
+    const c = this.petCursor();
+    if (this.activity.activity === 'active' && c && Math.abs(c.x - this.state.x) < CURSOR_POLITE_PX) return false;
     return true;
   }
 
@@ -492,7 +502,7 @@ export class PetController {
       sleepWhenIdle: (s.sleepWhenIdle || this.quietHours(now)) && !this.demo,
       idleToSleepMs: this.quietHours(now) ? QUIET_WAKE_MS : s.idleToSleepMinutes * 60_000,
       chaseCursor: s.chaseCursor && !this.demo && !this.dnd(now),
-      cursor: this.cursor,
+      cursor: this.petCursor(displays),
       paused: s.paused || this.suspended,
       choose: this.demo ? undefined : (st, nowMs) => this.choose(nowMs),
       systemIdleMs: this.quietHours(now) ? undefined : this.systemIdleMs,
@@ -513,8 +523,18 @@ export class PetController {
     try {
       const p = screen.getCursorScreenPoint();
       this.cursor = { x: p.x, y: p.y };
-      // Curiosity spike on a cursor jump > 600 px within 200 ms (max once per 30 s).
-      if (this.cursorPrev && now - this.cursorPrev.at <= 200 && Math.hypot(p.x - this.cursorPrev.x, p.y - this.cursorPrev.y) > 600 && now - this.curiositySpikeAt > 30_000) {
+      // Curiosity spike on a cursor jump > 600 px within 200 ms (max once per 30 s), on the pet's display only: moving
+      // the cursor to or across another display is not something the pet saw.
+      const displays = this.overlays.displays();
+      const seen = (q: { x: number; y: number }) => cursorOnDisplay(displays, this.state.displayId, q) !== null;
+      if (
+        this.cursorPrev &&
+        now - this.cursorPrev.at <= 200 &&
+        seen(p) &&
+        seen(this.cursorPrev) &&
+        Math.hypot(p.x - this.cursorPrev.x, p.y - this.cursorPrev.y) > 600 &&
+        now - this.curiositySpikeAt > 30_000
+      ) {
         this.curiositySpikeAt = now;
         this.needs = applyNeedEffects(this.needs, { curiosity: 0.15 });
       }
@@ -1164,7 +1184,7 @@ export class PetController {
     const { width } = this.dims();
     if (d) {
       const edgeX = homeX - d.workArea.x < d.workArea.width / 2 ? d.workArea.x + width / 2 : d.workArea.x + d.workArea.width - width / 2;
-      this.act({ type: 'teleport', x: edgeX, y: this.state.y });
+      this.act({ type: 'teleport', x: edgeX, y: this.state.y, displayId: d.id });
       // then wander back in from the edge (a synthetic wander pick; the chooser takes over after it)
       const def = { ...IDLE_BEHAVIOUR, id: 'returnFromShy', body: 'wander' as const, anim: 'walk' as const, durationMs: [3000, 5000] as [number, number] };
       if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'behave', pick: { def, variant: 0, durationMs: 4000, score: 1 } });
@@ -1302,12 +1322,13 @@ export class PetController {
     return true;
   }
 
+  /** User action (tray, Den, popover, "come here"): the pet goes to the cursor's display. */
   bringHere(): void {
     const p = screen.getCursorScreenPoint();
     const d = screen.getDisplayNearestPoint(p);
     const { height } = this.dims();
     const x = Math.min(Math.max(p.x, d.workArea.x + 40), d.workArea.x + d.workArea.width - 40);
-    this.act({ type: 'teleport', x, y: Math.max(d.workArea.y + height, Math.min(p.y, d.workArea.y + d.workArea.height)) });
+    this.act({ type: 'teleport', x, y: Math.max(d.workArea.y + height, Math.min(p.y, d.workArea.y + d.workArea.height)), displayId: d.id });
     this.overlays.clearEffects();
   }
 
@@ -1355,15 +1376,26 @@ export class PetController {
     this.updateActivity(idleSec, now);
   }
 
+  /**
+   * display-added / -removed / -metrics-changed (debounced by OverlayManager). The pet changes display only if its own
+   * display went away; if that display moved or resized it keeps its relative spot on it (src/shared/state-machine.ts
+   * reconcileDisplays). macOS fires metrics changes whenever the Dock follows the cursor to another screen, so those
+   * neither move the pet nor make it curious.
+   */
   onDisplaysChanged(): void {
     const displays = this.overlays.displays();
-    const d = displays.find((x) => x.id === this.state.displayId);
-    if (!d) {
-      const primary = displays.find((x) => x.id === screen.getPrimaryDisplay().id) ?? displays[0];
-      if (primary) this.act({ type: 'teleport', x: primary.workArea.x + primary.workArea.width / 2, y: primary.workArea.y + 100 });
+    const prev = this.lastDisplays;
+    this.lastDisplays = displays;
+    let primaryId: number | undefined;
+    try {
+      primaryId = screen.getPrimaryDisplay().id;
+    } catch {
+      /* no screen yet */
     }
+    const to = reconcileDisplays(prev, displays, this.state, primaryId);
+    if (to) this.act({ type: 'teleport', x: to.x, y: to.y, displayId: to.displayId });
     const now = Date.now();
-    if (now - this.curiositySpikeAt > 30_000) {
+    if (displaySetChanged(prev, displays) && now - this.curiositySpikeAt > 30_000) {
       this.curiositySpikeAt = now;
       this.needs = applyNeedEffects(this.needs, { curiosity: 0.15 });
     }
@@ -1595,7 +1627,7 @@ export class PetController {
         const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
         if (d) {
           const x = intent.dir === 'left' ? Math.max(d.workArea.x + 60, this.state.x - 300) : Math.min(d.workArea.x + d.workArea.width - 60, this.state.x + 300);
-          this.act({ type: 'teleport', x, y: this.state.y });
+          this.act({ type: 'teleport', x, y: this.state.y, displayId: d.id });
         }
         break;
       }

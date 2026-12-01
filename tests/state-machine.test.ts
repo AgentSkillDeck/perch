@@ -163,18 +163,28 @@ describe('cursor chase', () => {
 });
 
 describe('display hand-off', () => {
-  it('walks across to an adjacent display and changes displayId', () => {
+  it('never walks across to an adjacent display on its own (beta.2: only drag / throw / teleport cross)', () => {
     const e = env({ displays: [D1, D2] });
     const walls = wallsFor(e.displays, D1, 32);
-    expect(walls.right).toBeNull();
+    expect(walls.right).toBeNull(); // open for a throw
     expect(walls.left).toBe(32);
-    let p: PetState = { ...createPet([D1, D2], { x: 980 }), mode: 'walk', walkTargetX: 1100, facing: 1, modeDurationMs: 0 };
+    let p: PetState = { ...createPet([D1, D2], { x: 900 }), mode: 'walk', walkTargetX: 1100, facing: 1, modeDurationMs: 0 };
     p = run(p, 500, env(), seeded(), 33).state; // settle
     const { state, events } = run({ ...p, mode: 'walk', walkTargetX: 1100, facing: 1 }, 6000, e);
+    expect(events.some((x) => x.type === 'display-changed')).toBe(false);
+    expect(state.displayId).toBe(1);
+    expect(state.x).toBeLessThanOrEqual(1000 - 32);
+  });
+
+  it('a throw across the edge still hands off to the neighbour', () => {
+    const e = env({ displays: [D1, D2] });
+    let p: PetState = { ...createPet([D1, D2], { x: 900 }), mode: 'idle', modeDurationMs: 1e9 };
+    p = apply(p, { type: 'dragStart' }, e).state;
+    p = apply(p, { type: 'dragMove', x: 960, y: 500 }, e).state;
+    p = apply(p, { type: 'dragEnd', vx: 900, vy: -200 }, e).state;
+    const { state, events } = run(p, 4000, e);
     expect(events.some((x) => x.type === 'display-changed' && x.to === 2)).toBe(true);
     expect(state.displayId).toBe(2);
-    // D2's work-area floor (760) is lower than D1's (725): the pet steps off the ledge, falls and lands.
-    expect(events.some((x) => x.type === 'landed')).toBe(true);
     expect(state.y).toBe(floorY(D2));
   });
 
