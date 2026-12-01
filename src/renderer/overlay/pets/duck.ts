@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
@@ -173,6 +174,17 @@ export function createDuck(): PetRig {
     billM.color.setHex(c.bill);
     feetM.color.setHex(c.feet);
     neckRing.visible = c.ring;
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    headM.color.set(p.base);
+    wingM.color.set(p.markings);
+    billM.color.set(p.beak ?? p.nose);
+    feetM.color.set(p.feet ?? p.nose);
+    neckRing.visible = false;
+    eyes.setColors(p.eye);
   }
 
   function update(p: PetPose, dt: number) {
@@ -581,6 +593,7 @@ export function createDuck(): PetRig {
     height: 1.08,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     dispose: () => disposeGroup(root),

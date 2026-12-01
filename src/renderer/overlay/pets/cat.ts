@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import { legSwing } from '../../../shared/gait.js';
@@ -159,6 +160,16 @@ export function createCat(): PetRig {
     bellyM.color.setHex(c.belly);
     stripeM.color.setHex(c.stripe);
     earM.color.setHex(c.ear);
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    bellyM.color.set(p.belly);
+    stripeM.color.set(p.markings);
+    earM.color.set(p.nose);
+    noseM.color.set(p.nose);
+    eyes.setColors(p.eye);
   }
 
   function update(p: PetPose, dt: number) {
@@ -488,6 +499,7 @@ export function createCat(): PetRig {
     height: 1.05,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     legs,

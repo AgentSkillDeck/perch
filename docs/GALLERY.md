@@ -208,20 +208,49 @@ Light and dark. The reply is the fake brain's canned line with a sparkle emoji; 
 
 ## App windows
 
-The Settings window is a System Settings style shell: a sidebar with search and eleven sections, one pane at a time, only the pane scrolls. 860x600 by default (shown here at 2x), resizable down to 720x480; `scripts/capture/run.sh settings min` writes the 720x480 set to `/tmp/perch-capture/settings-min` for checking that nothing is cut off.
+### The menu-bar popover
+
+Left-click on the menu-bar icon (macOS, Windows). These are **real-app** shots: `node scripts/capture/popover-real.mjs` raises a solid window of its own over the top-right of the screen, starts Perch on a throwaway profile with `PERCH_SHOW_POPOVER=1 PERCH_THEME=light|dark`, and `screencapture -R`s exactly the popover's rectangle, so the vibrancy blurs only that neutral window. The agent row is whatever coding agent was running on the capture machine.
+
+| | Light | Dark |
+|---|---|---|
+| Default sections (Play, Pet, Sound & quiet, Coding agents) | ![](screenshots/app/popover-defaults-light.png) | ![](screenshots/app/popover-defaults-dark.png) |
+| Every section (adds Smart replies and Privacy) | ![](screenshots/app/popover-all-light.png) | ![](screenshots/app/popover-all-dark.png) |
+
+### Custom colours
+
+Any colour, not just the presets: "+" after the preset chips opens a small HTML picker (hue, saturation, lightness, hex, 🎲 Random, Save) in the popover and in the Den's Pet pane. **Advanced** sets Body, Belly, Markings and Eyes separately; each one left on "auto" is derived from Body (`derivePalette` in `src/shared/pet-palette.ts`: OKLCH lightness offsets, a lighter and softer belly, darker markings, a pink nose for mammals, the duck's and penguin's own beak and feet, eyes with at least 3:1 contrast against the body). Up to six saved swatches per pet; ✕ on hover, or a long press, removes one.
+
+| | Light | Dark |
+|---|---|---|
+| Popover, picker open | ![](screenshots/app/popover-colour-light.png) | ![](screenshots/app/popover-colour-dark.png) |
+| Den, picker open | ![](screenshots/app/den-pet-colour-light.png) | ![](screenshots/app/den-pet-colour-dark.png) |
+
+| Blue cat `#4f8fbf` | Midnight dragon `#1f2a44`, violet markings | Pastel bunny `#f7c6d9` |
+|---|---|---|
+| ![](screenshots/pets/custom-cat-blue-light.png) | ![](screenshots/pets/custom-dragon-midnight-light.png) | ![](screenshots/pets/custom-bunny-pastel-light.png) |
+| ![](screenshots/pets/custom-cat-blue-dark.png) | ![](screenshots/pets/custom-dragon-midnight-dark.png) | ![](screenshots/pets/custom-bunny-pastel-dark.png) |
+
+The pets are the real overlay renderer (`scripts/capture/run.sh custom light`, then `custom dark`), the Den shot is `run.sh denColour`, and the popover shots are `node scripts/capture/popover-real.mjs colour`.
+
+### The Den
+
+The Den (formerly the Settings window) is a System Settings style shell: a sidebar with search and thirteen sections, Home first, one pane at a time, only the pane scrolls. 860x600 by default (shown here at 2x), resizable down to 720x480; `scripts/capture/run.sh settings min` writes the 720x480 set to `/tmp/perch-capture/settings-min` for checking that nothing is cut off. Home is fed a stand-in day (`homeState()` in `scripts/capture/shoot.cjs`).
 
 | Pane | Light | Dark |
 |---|---|---|
-| Pet | ![](screenshots/app/settings-pet-light.png) | ![](screenshots/app/settings-pet-dark.png) |
-| Behaviour & Quiet hours | ![](screenshots/app/settings-behaviour-light.png) | ![](screenshots/app/settings-behaviour-dark.png) |
-| Privacy & btw | ![](screenshots/app/settings-privacy-light.png) | ![](screenshots/app/settings-privacy-dark.png) |
+| Home | ![](screenshots/app/den-home-light.png) | ![](screenshots/app/den-home-dark.png) |
+| Pet | ![](screenshots/app/den-pet-light.png) | ![](screenshots/app/den-pet-dark.png) |
+| Menu bar | ![](screenshots/app/den-menubar-light.png) | ![](screenshots/app/den-menubar-dark.png) |
+| Behaviour & Quiet hours | ![](screenshots/app/den-behaviour-light.png) | ![](screenshots/app/den-behaviour-dark.png) |
+| Privacy & btw | ![](screenshots/app/den-privacy-light.png) | ![](screenshots/app/den-privacy-dark.png) |
 
-The other panes: [Tricks & Tap](screenshots/app/settings-tricks-light.png), [Stress relief](screenshots/app/settings-relief-light.png), [Feeding](screenshots/app/settings-feeding-light.png), [Chat & Voice](screenshots/app/settings-chat-light.png), [AI brain](screenshots/app/settings-brain-light.png), [Coding agents](screenshots/app/settings-agents-light.png), [Sounds](screenshots/app/settings-sounds-light.png), [About](screenshots/app/settings-about-light.png) (each also as `-dark`). *Brain providers show only "Built-in lines": the AI CLIs were not probed.*
+The other panes: [Tricks & Tap](screenshots/app/den-tricks-light.png), [Stress relief](screenshots/app/den-relief-light.png), [Feeding](screenshots/app/den-feeding-light.png), [Chat & Voice](screenshots/app/den-chat-light.png), [AI brain](screenshots/app/den-brain-light.png), [Coding agents](screenshots/app/den-agents-light.png), [Sounds](screenshots/app/den-sounds-light.png), [About](screenshots/app/den-about-light.png) (each also as `-dark`). *Brain providers show only "Built-in lines": the AI CLIs were not probed.*
 
 ## Not captured
 
-- **Tray menu**: a native macOS menu cannot be captured headlessly. TODO: with a person at the machine, open the tray menu and take `screencapture -i -w` (window mode) on a clean menu bar, or `-R` of the menu rectangle. Nothing was mocked.
-- **About dialog**: it is a native `dialog.showMessageBox` opened from the tray (`src/main/tray.ts about()`). Same TODO as the tray menu. The text is "Perch 0.1.0 / A small 3D pet that lives on top of your desktop. / Electron, Chromium, Node versions / settings and pets paths", which includes the user's home path, so crop or use a throwaway `--user-data-dir`.
+- **Right-click (native) menu**: not captured. `tray.popUpContextMenu()` from an accessory app did not show reliably under automation, and a menu-bar region would include other apps' items. What it shows, top to bottom, each with a 16 px template icon (`resources/icons/menu`, built by `scripts/gen-menu-icons.ts`): **Open Den ⌘,** / **Talk to Mochi…**, **Feed ▸** (the species' foods, favourite first), **Trick ▸** (Random, every trick, the stress-relief ones, Bring pet here) / **Pet ▸** (round portrait thumbnails, radio, then Colour ▸), **Sounds ✓**, **Quiet ▸** (30 min, 1 h, until tomorrow, off, quiet hours) / **Agents (n) ▸** only while an agent runs / **Pause** (or Resume), **Launch at login** (packaged builds only), **Check for updates…** (once the updater is wired), **Quit Perch**. Every submenu ends with "Open in Den…" on the matching pane.
+- **About dialog**: gone; About is a Den pane now (shown above).
 - **Real-app whole-desktop shots** (overlay over a desktop, real tray): not taken, by design, to avoid any private content. The offscreen harness covers the same renderer code.
 - **Hamster `wheel` and cat `knockOff`**: wheel is captured; knockOff has no visible prop (cat `stare` anim with body `hold`), so slowBlink stands in.
 - **Real voice listening**: forced class only (see Chat).
@@ -267,9 +296,9 @@ Nine pets, each with its own moves, colours and quirks. Full gallery with every 
 |---|---|
 | ![](docs/screenshots/chat/reply-light.png) | ![](docs/screenshots/chat/reply-dark.png) |
 
-**Settings** follows the system theme.
+**The menu bar** opens a small popover (left-click on macOS and Windows): status, play, pet, sound and quiet, coding agents. **The Den** is the main window: a live 3D pet, how it is doing today, and every setting. Both follow the system theme.
 
-| Light | Dark |
+| Popover | Den |
 |---|---|
-| ![](docs/screenshots/app/settings-light.png) | ![](docs/screenshots/app/settings-dark.png) |
+| ![](docs/screenshots/app/popover-defaults-light.png) | ![](docs/screenshots/app/den-home-dark.png) |
 ```

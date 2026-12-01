@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 /**
  * Hamster rig (Barnaby): almost a sphere with cheeks. See design/species-additions/bunny-hamster.md §2 and §4.
  *
@@ -250,6 +251,20 @@ export function createHamster(): PetRig {
     stripe.visible = c.stripe;
     band.visible = c.panda;
     for (const p of eyePatches) p.visible = c.panda;
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    accentM.color.set(p.markings);
+    bellyM.color.set(p.belly);
+    extraM.color.set(p.nose);
+    stripeOn = false;
+    pandaOn = false;
+    stripe.visible = false;
+    band.visible = false;
+    for (const e of eyePatches) e.visible = false;
+    eyes.setColors(p.eye, p.eye); // beady eyes: the whole eye takes the colour
   }
 
   function update(p: PetPose, dt: number) {
@@ -587,6 +602,7 @@ export function createHamster(): PetRig {
     height: 0.78,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     dispose: () => disposeGroup(root),

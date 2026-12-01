@@ -35,6 +35,8 @@ import { installWebContentsGuards } from './web-security.js';
 import { pickWatchLine } from '../shared/watch/lines.js';
 import { PowerWatcher } from './power.js';
 import { POWER_LIMITS } from '../shared/power.js';
+import { installMenu, type MenuHandle } from './menu/index.js';
+import { privacyNote } from '../shared/popover.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -77,6 +79,8 @@ function main(): void {
     settingsPreload: path.join(outDir, 'preload', 'settings.js'),
     overlayHtml: path.join(outDir, 'renderer', 'overlay', 'index.html'),
     settingsHtml: path.join(outDir, 'renderer', 'settings', 'index.html'),
+    popoverPreload: path.join(outDir, 'preload', 'popover.js'),
+    popoverHtml: path.join(outDir, 'renderer', 'popover', 'index.html'),
     iconsDir: app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(app.getAppPath(), 'resources', 'icons'),
   };
 
@@ -85,6 +89,7 @@ function main(): void {
   let pet: PetController | null = null;
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
+  let menu: MenuHandle | null = null;
 
   installWebContentsGuards();
   // Windows toasts need the AppUserModelId (the appId in electron-builder.yml) (review L23)
@@ -92,7 +97,10 @@ function main(): void {
   // a second launch during startup must not open Settings before the IPC handlers exist (review L26)
   let markStarted: () => void = () => undefined;
   const started = new Promise<void>((resolve) => (markStarted = resolve));
-  app.on('second-instance', () => void started.then(() => openSettingsWindow(paths.settingsPreload, paths.settingsHtml)));
+  // a second launch, a Dock click (macOS activate) and a tray double-click (win/linux) all open the Den
+  const openDen = () => void started.then(() => (menu?.hidePopover(), openSettingsWindow(paths.settingsPreload, paths.settingsHtml)));
+  app.on('second-instance', openDen);
+  app.on('activate', openDen);
   app.on('window-all-closed', () => {
     /* tray app: keep running */
   });
@@ -100,6 +108,8 @@ function main(): void {
   let quitting = false;
   app.on('before-quit', (e) => {
     pet?.stop();
+    menu?.destroy();
+    menu = null;
     store?.flushSync();
     overlays?.destroy();
     tray?.destroy();
@@ -367,6 +377,7 @@ function main(): void {
       cliSpawnHooks.onExit = (pid) => poller.unexcludePid(pid);
       poller.on('event', (ev) => {
         controller?.onAgentEvent(ev, poller.sessions());
+        menu?.onAgents(poller.sessions().filter((x) => x.state === 'working').length);
         tray?.rebuild();
       });
       const syncPoller = () => {
@@ -418,7 +429,7 @@ function main(): void {
       });
       watch.on('btw', (e) => pet0.btw(e));
       watch.on('tip', (e) => pet0.say({ text: e.message.text, emoji: e.message.emoji }));
-      watch.on('privacyStatus', () => tray?.rebuild());
+      watch.on('privacyStatus', () => (tray?.rebuild(), menu?.refresh()));
       watch.on('error', (e) => console.warn('[perch:watch]', e.scope, e.message));
       if (!DEMO) watch.start();
       app.on('before-quit', () => watch.stop());
@@ -435,10 +446,30 @@ function main(): void {
         console.log('[perch] demo events:', demoEvents.join(', '));
       }
 
-      const openSettings = (pane?: string) => openSettingsWindow(paths.settingsPreload, paths.settingsHtml, pane);
+      const openSettings = (pane?: string) => (menu?.hidePopover(), openSettingsWindow(paths.settingsPreload, paths.settingsHtml, pane));
       const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
+      menu = installMenu({
+        store: s,
+        packs,
+        pet: controller,
+        popoverPreload: paths.popoverPreload,
+        popoverHtml: paths.popoverHtml,
+        openDen: openSettings,
+        brainStatuses: () => theBrain.statuses(),
+        privacy: () => {
+          const w = watch.snapshot();
+          const a = w.availability;
+          const reason = a && a.kind !== 'ok' ? a.reason : null;
+          return { mic: !!w.privacy?.micInUse, camera: !!w.privacy?.cameraInUse, note: privacyNote(reason), keepwatch: reason === 'no-keepwatch' };
+        },
+        rescanWatch: () => watch.rescan(),
+        enableSmartReplies,
+        setQuiet,
+        statsFile: DEMO ? undefined : path.join(app.getPath('userData'), 'day-stats.json'),
+      });
+      const theMenu = menu;
 
       tray = new PerchTray({
         store: s,
@@ -462,6 +493,8 @@ function main(): void {
         listen,
         setQuiet,
         watch: { status: () => watch.snapshot(), rescan: () => watch.rescan() },
+        onClick: (bounds) => theMenu.onTrayClick(bounds),
+        onDoubleClick: () => openSettings('home'),
       });
 
       powerMonitor.on('suspend', () => {

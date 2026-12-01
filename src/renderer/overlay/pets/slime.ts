@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
@@ -127,6 +128,17 @@ export function createSlime(): PetRig {
     baseCore.setHex(c.core);
     bodyM.color.setHex(c.body);
     coreM.color.setHex(c.core);
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    baseColor.set(p.base);
+    baseCore.set(p.dark);
+    if (!tint) {
+      bodyM.color.copy(baseColor);
+      coreM.color.copy(baseCore);
+    }
+    eyes.setColors(p.eye);
   }
 
   function setTint(hex: string | null) {
@@ -453,6 +465,7 @@ export function createSlime(): PetRig {
     height: 0.95,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     setTint,
     update,
     mouth: mouthAnchor,

@@ -142,6 +142,8 @@ export class PetController {
   private pendingThen: { key: string; at: number } | null = null;
   private readonly bstore: BehaviourStore;
   private helplines: Helplines | null = null;
+  /** Den Home / popover: day stats and live-state pushes (src/main/menu). Optional; set by the menu wiring. */
+  onStat: ((kind: 'tap' | 'treat' | 'trick' | 'breath') => void) | null = null;
 
   constructor(
     private readonly store: SettingsStore,
@@ -259,6 +261,19 @@ export class PetController {
   petName(): string {
     const s = this.store.get();
     return s.petNames[this.pack.manifest.id] ?? this.speciesDef()?.defaultName ?? this.pack.manifest.name;
+  }
+
+  /** Read-only views for the popover and the Den's Home pane. */
+  needsView(): Readonly<Needs> {
+    return this.needs;
+  }
+
+  mode(): string {
+    return this.state.mode;
+  }
+
+  recentLines(): string[] {
+    return [...this.recentSaid];
   }
 
   mood(): BodyMood {
@@ -770,6 +785,7 @@ export class PetController {
       }
       case 'tap':
       case 'doubleTap': {
+        this.onStat?.('tap');
         const wasAsleep = this.state.mode === 'sleep';
         const quiet = this.quietHours(now);
         this.maybeMutedHint(now);
@@ -969,6 +985,12 @@ export class PetController {
     return off;
   }
 
+  /** A random trick from the same pool a tap uses (reduced motion and the speech-bubble switch respected). */
+  randomTrick(): boolean {
+    const t = pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId);
+    return t ? this.startTrick(t.id) : false;
+  }
+
   /** Run a trick by id: state machine first, then the overlay effect. */
   startTrick(id: string): boolean {
     if (isAction(id)) id = mapActionForReducedMotion(id, this.reducedMotion());
@@ -981,6 +1003,8 @@ export class PetController {
     this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.anim });
     this.overlays.sendTrick(this.state.displayId, { id, seed: Math.random() });
     this.currentReaction = null;
+    if (id === 'breathe') this.onStat?.('breath');
+    else if (!trick.hidden) this.onStat?.('trick');
     return true;
   }
 
@@ -1023,6 +1047,7 @@ export class PetController {
       return;
     }
     this.overlays.sendTrick(this.state.displayId, { id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
+    this.onStat?.('treat');
     // the fetch motion waits for the overlay's fetchTarget; if nothing lands in 6 s, eat where we stand
     setTimeout(() => {
       if (this.pendingFeed === out && this.state.trick?.id === 'treat' && this.state.trick.phase === 0) this.onTreatReached(Date.now());

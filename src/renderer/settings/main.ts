@@ -1,5 +1,5 @@
 /**
- * Settings window: a System Settings style shell. The sidebar lists the panes (src/shared/settings-panes.ts),
+ * The Den (formerly the Settings window): a System Settings style shell. Home comes first. The sidebar lists the panes (src/shared/settings-panes.ts),
  * one pane shows at a time, only the pane scrolls. Every control applies on change (no Save). The search
  * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
  */
@@ -32,6 +32,10 @@ import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watc
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName } from '../../shared/species/index.js';
 import { Pet3D } from '../overlay/pet3d.js';
+import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
+import { initHome } from './home.js';
+import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
+import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
 const api = window.perchSettings;
 
@@ -54,6 +58,8 @@ function speciesOf(pack: PackInfo): string {
 // ============================================================================
 
 const ICONS: Record<string, { bg: string; svg: string }> = {
+  home: { bg: '#e2672b', svg: '<path d="M2 7L7 2.5 12 7v5H8.5V9h-3v3H2z" fill="currentColor"/>' },
+  menubar: { bg: '#4b5563', svg: '<rect x="1.5" y="2" width="11" height="2.2" rx=".6" fill="currentColor"/><rect x="5" y="5.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' },
   pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
   tricks: { bg: '#ffb224', svg: '<path d="M7 1l1.6 3.6L12.5 5l-2.8 2.6.8 3.9L7 9.6l-3.5 1.9.8-3.9L1.5 5l3.9-.4z" fill="currentColor"/>' },
   relief: { bg: '#ff8296', svg: '<path d="M7 12.5S1.5 9 1.5 5.2A2.8 2.8 0 0 1 7 4a2.8 2.8 0 0 1 5.5 1.2C12.5 9 7 12.5 7 12.5z" fill="currentColor"/>' },
@@ -108,6 +114,19 @@ function showPane(id: string, remember = false): void {
   for (const b of nav.querySelectorAll<HTMLButtonElement>('.nav-item')) b.setAttribute('aria-selected', String(b.dataset.pane === id));
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
+  home?.sync();
+  if (id === 'privacy') void refreshPrivacyStatus();
+}
+
+/** Privacy pane: whether the watch can see the mic and camera (from the same state the popover shows). */
+async function refreshPrivacyStatus(): Promise<void> {
+  const h = await api.home().catch(() => null);
+  const p = h?.menu.privacy;
+  if (!p) return;
+  $('privacyStatus').textContent = !p.alerts
+    ? 'Off. Turn on mic and camera alerts above.'
+    : p.note || `Watching, on this computer only. Mic ${p.mic ? 'live' : 'off'}, camera ${p.camera ? 'live' : 'off'}.`;
+  $('privacyKeepwatch').hidden = !p.keepwatch;
 }
 
 /** Rows (and card grid / hints) carry data-k keywords; label and help text count too. */
@@ -206,7 +225,7 @@ const previewCtx = previewCanvas.getContext('2d')!;
 const preview3dCanvas = $<HTMLCanvasElement>('preview3d');
 let previewImg: HTMLImageElement | null = null;
 let previewPack: PackInfo | null = null;
-let previewColor: string | undefined;
+let previewColor: PetColorChoice | undefined;
 let previewFrame = 0;
 let previewTimer: number | null = null;
 
@@ -249,7 +268,7 @@ function start3d(): void {
   if (pet3dTimer === null) tick3d();
 }
 
-function load3d(pack: PackInfo, color: string | undefined): void {
+function load3d(pack: PackInfo, color: PetColorChoice | undefined): void {
   if (!pet3d) {
     try {
       pet3d = new Pet3D(preview3dCanvas, 'high');
@@ -267,9 +286,9 @@ function load3d(pack: PackInfo, color: string | undefined): void {
   });
 }
 
-function loadPreview(pack: PackInfo, color: string | undefined): void {
+function loadPreview(pack: PackInfo, color: PetColorChoice | undefined): void {
   const samePack = previewPack?.manifest.id === pack.manifest.id;
-  if (samePack && color === previewColor) return;
+  if (samePack && JSON.stringify(color) === JSON.stringify(previewColor)) return;
   const prevPack = previewPack;
   previewPack = pack;
   previewColor = color;
@@ -332,44 +351,112 @@ function resumePreview(): void {
 document.addEventListener('visibilitychange', resumePreview);
 window.addEventListener('resize', () => pet3d?.setSize(previewSize(), previewSize()));
 
-/** Round colour chips under the preview (from the loaded rig, else the shared table). */
+/** Round colour chips under the preview (from the loaded rig, else the shared table), saved custom swatches, "+". */
 function renderColors(): void {
   const root = $('colors');
   const s = snap?.settings;
   const pack = previewPack;
   const colorRow = $('colorName').closest('.row') as HTMLElement;
+  const customBox = $('customColor');
   if (!s || !pack || pack.manifest.type === 'sprite') {
     root.replaceChildren();
     root.hidden = true;
     colorRow.hidden = true;
+    customBox.hidden = true;
     return;
   }
   const fromRig = pet3d?.colors() ?? [];
   const presets = fromRig.length > 1 ? fromRig : (PET_COLORS[speciesOf(pack)] ?? []);
-  if (presets.length <= 1) {
-    root.replaceChildren();
-    root.hidden = true;
-    colorRow.hidden = true;
-    return;
-  }
   root.hidden = false;
   colorRow.hidden = false;
-  const current = s.petColors[pack.manifest.id] ?? presets[0].id;
-  $('colorName').textContent = presets.find((c) => c.id === current)?.name ?? current;
-  root.replaceChildren(
-    ...presets.map((c) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.role = 'radio';
-      b.title = c.name;
-      b.setAttribute('aria-label', c.name);
-      b.setAttribute('aria-checked', String(c.id === current));
-      b.style.background = chipColor(speciesOf(pack), c.id, c.name);
-      b.addEventListener('click', () => set({ petColors: { ...s.petColors, [pack.manifest.id]: c.id } }));
-      return b;
-    }),
-  );
+  const id = pack.manifest.id;
+  const choice = s.petColors[id];
+  const custom = isCustomChoice(choice) ? choice.custom : null;
+  const current = typeof choice === 'string' ? choice : choice === undefined ? presets[0]?.id : undefined;
+  $('colorName').textContent = custom ? customLabel(custom) : (presets.find((c) => c.id === current)?.name ?? current ?? '');
+  const chip = (bg: string, name: string, checked: boolean, onClick: () => void) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.role = 'radio';
+    b.title = name;
+    b.setAttribute('aria-label', name);
+    b.setAttribute('aria-checked', String(checked));
+    b.style.background = bg;
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  const same = (a: CustomColor, b: CustomColor | null) => !!b && a.body === b.body && a.belly === b.belly && a.markings === b.markings && a.eyes === b.eyes;
+  const saved = s.savedColors[id] ?? [];
+  const chips: HTMLElement[] = presets.map((c) => chip(chipColor(speciesOf(pack), c.id, c.name), c.name, c.id === current, () => set({ petColors: { ...s.petColors, [id]: c.id } })));
+  saved.forEach((c, i) => {
+    const b = chip(c.body, `Saved · ${c.body}`, same(c, custom), () => set({ petColors: { ...s.petColors, [id]: { custom: c } } }));
+    b.classList.add('saved-dot');
+    const x = document.createElement('span');
+    x.className = 'x';
+    x.textContent = '✕';
+    x.setAttribute('role', 'button');
+    x.setAttribute('aria-label', 'Remove this swatch');
+    x.addEventListener('click', (e) => {
+      e.stopPropagation();
+      set({ savedColors: { ...s.savedColors, [id]: removeSavedColor(saved, i) } });
+    });
+    b.append(x);
+    chips.push(b);
+  });
+  if (custom && !saved.some((c) => same(c, custom))) chips.push(chip(custom.body, customLabel(custom), true, () => undefined));
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'chip add-dot';
+  add.textContent = '+';
+  add.title = 'Custom colour';
+  add.setAttribute('aria-label', 'Custom colour');
+  add.setAttribute('aria-expanded', String(!customBox.hidden));
+  add.addEventListener('click', () => {
+    customBox.hidden = !customBox.hidden;
+    renderColors();
+  });
+  chips.push(add);
+  root.replaceChildren(...chips);
+  // the picker itself lives beside the preview and survives re-renders
+  if (!customBox.hidden) {
+    const initial = custom ?? { body: chipColor(speciesOf(pack), current ?? '', presets.find((c) => c.id === current)?.name ?? '') };
+    const safe = initial.body.startsWith('#') ? initial : { body: '#f0953c' };
+    if (!denPicker || denPickerFor !== id) {
+      denPickerFor = id;
+      denPicker = createColorPicker({
+        species: speciesOf(pack),
+        initial: safe,
+        onChange: (c, live) => {
+          // the live preview follows the drag at once; the setting (and the desktop pet) at most ~8 times a second
+          pet3d?.setColor({ custom: c });
+          persistCustom(id, c, live);
+        },
+        onSave: (c) => {
+          const cur = snap?.settings;
+          if (cur) set({ petColors: { ...cur.petColors, [id]: { custom: c } }, savedColors: { ...cur.savedColors, [id]: addSavedColor(cur.savedColors[id] ?? [], c) } });
+        },
+      });
+      customBox.replaceChildren(denPicker.el);
+    } else denPicker.set(safe, speciesOf(pack));
+  }
+}
+
+let denPicker: ColorPicker | null = null;
+let denPickerFor = '';
+let persistTimer: number | null = null;
+let persistColor: CustomColor | null = null;
+function persistCustom(id: string, c: CustomColor, live: boolean): void {
+  persistColor = c;
+  const write = () => {
+    persistTimer = null;
+    const cur = snap?.settings;
+    if (cur && persistColor) set({ petColors: { ...cur.petColors, [id]: { custom: persistColor } } });
+  };
+  if (!live) {
+    if (persistTimer !== null) clearTimeout(persistTimer);
+    write();
+  } else if (persistTimer === null) persistTimer = window.setTimeout(write, 120);
 }
 
 /** A representative swatch colour for a preset: the table's hex when it has one, else a hue from the name. */
@@ -495,9 +582,12 @@ function render(next: SettingsSnapshot): void {
   document.body.dataset.platform = next.platform;
   $('version').textContent = `v${next.version}`;
   $('aboutVersion').textContent = `Version ${next.version}`;
+  $('updates-version').textContent = next.version;
   if (first) showPane(next.pane);
 
   renderPets(next);
+  home.onSnapshot(next);
+  renderMenuSections(s);
 
   // tricks & tap
   const tap = $<HTMLSelectElement>('tapDoes');
@@ -699,6 +789,41 @@ function render(next: SettingsSnapshot): void {
   resumePreview();
 }
 
+/** Menu bar pane: one switch per popover section, Keepwatch-style (fixed order, empty allowed). */
+function renderMenuSections(s: Settings): void {
+  const chosen = menuSelection(s.menuSections);
+  $('menuSections').replaceChildren(
+    ...MENU_SECTIONS.map((d) => {
+      const l = document.createElement('label');
+      l.className = 'row';
+      l.dataset.k = `menu bar popover ${d.id} ${d.label}`;
+      const text = document.createElement('div');
+      text.className = 'text';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = d.label;
+      const help = document.createElement('span');
+      help.className = 'help';
+      help.textContent = d.info;
+      text.append(label, help);
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'switch';
+      cb.role = 'switch';
+      cb.id = `menu-${d.id}`;
+      cb.checked = chosen.includes(d.id);
+      cb.addEventListener('change', () => set({ menuSections: toggleMenuSection(d.id, menuSelection(snap?.settings.menuSections)) }));
+      l.append(text, cb);
+      return l;
+    }),
+  );
+  $('menuHint').textContent = chosen.length
+    ? snap?.platform === 'linux'
+      ? 'The popover is for macOS and Windows. On Linux the tray menu has the same actions.'
+      : 'Click the pet in the menu bar to open the popover. Right-click it for the full menu.'
+    : 'Nothing chosen: the popover shows the status and the footer only.';
+}
+
 const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'stretchReminders'] as const;
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
@@ -835,6 +960,12 @@ $('import').addEventListener('click', () => {
   void api.importPack().then(() => api.get().then((r) => r && render(r)));
 });
 $('open-folder').addEventListener('click', () => void api.openPetsFolder());
+$('privacyKeepwatch').addEventListener('click', () => {
+  api.act({ type: 'openPrivacy', target: 'keepwatch' });
+  window.setTimeout(() => void refreshPrivacyStatus(), 3000);
+});
+$('privacyMic').addEventListener('click', () => api.act({ type: 'openPrivacy', target: 'microphone' }));
+$('privacyCamera').addEventListener('click', () => api.act({ type: 'openPrivacy', target: 'camera' }));
 $('open-folder-2').addEventListener('click', () => void api.openPetsFolder());
 $('docs-link').addEventListener('click', (e) => {
   e.preventDefault();
@@ -846,6 +977,7 @@ window.setInterval(() => {
   if (snap && !document.hidden) render(snap);
 }, 60_000);
 
+const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));

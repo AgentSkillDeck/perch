@@ -11,4 +11,6 @@ contextBridge.exposeInMainWorld('perchSettings', {
   onShowPane: (cb) => ipcRenderer.on('settings:show-pane', (_e, p) => cb(p)),
   setPane: () => undefined,
   openDocs: () => undefined,
+  home: () => ipcRenderer.invoke('den:home'),
+  act: () => undefined,
 });

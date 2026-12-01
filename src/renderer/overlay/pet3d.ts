@@ -5,12 +5,19 @@ import type { PackInfo } from '../../shared/ipc.js';
 import { resolveClip } from '../../shared/pet-format.js';
 import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
+import { derivePalette, type PetColorChoice } from '../../shared/pet-palette.js';
 import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
 import { approach, disposeGroup, SquashSpring, squishScale } from './pets/rig-utils.js';
 import { fitHeightFor } from './pets/fit.js';
 import { PetStage, visibleRegion } from './pets/stage.js';
 
 export type EyeLook = { x: number; y: number } | null;
+
+/** One generic colour path for every rig: preset ids go to setColor, custom colours to applyPalette. */
+function applyColorChoice(rig: PetRig, species: string, choice: PetColorChoice): void {
+  if (typeof choice === 'string') rig.setColor(choice);
+  else rig.applyPalette?.(derivePalette(species, choice.custom));
+}
 
 /** A loaded glTF model adapted to the PetRig contract (clips + crossfade). */
 class GltfRig implements PetRig {
@@ -205,19 +212,32 @@ export class Pet3D {
     return this.rig?.colors ?? [];
   }
 
-  setColor(id: string): void {
-    this.rig?.setColor(id);
+  /** A preset id, or a custom colour (painted through the rig's applyPalette; rigs without one keep their colours). */
+  setColor(choice: PetColorChoice): void {
+    if (!this.rig) return;
+    // custom → preset: rebuild the procedural rig so the eyes and every preset material start clean
+    if (typeof choice === 'string' && this.customColor && this.lastPack?.manifest.type === 'procedural') {
+      void this.load(this.lastPack, choice);
+      return;
+    }
+    this.customColor = typeof choice !== 'string';
+    applyColorChoice(this.rig, this.rigId, choice);
   }
+  private customColor = false;
+  private lastPack: PackInfo | null = null;
 
   /** Load the pack's model. Resolves when the rig is in the scene. */
-  async load(pack: PackInfo, colorId: string | undefined): Promise<void> {
+  async load(pack: PackInfo, colorId: PetColorChoice | undefined): Promise<void> {
     const token = ++this.loadToken;
     const m = pack.manifest;
+    this.lastPack = pack;
+    this.customColor = colorId !== undefined && typeof colorId !== 'string';
     this.clearRig();
     if (m.type === 'procedural') {
       const def = getRig(m.model ?? 'cat') ?? getRig('cat')!;
       const rig = def.create();
-      rig.setColor(colorId ?? def.defaultColor);
+      rig.setColor(def.defaultColor);
+      if (colorId !== undefined) applyColorChoice(rig, def.id, colorId);
       this.attach(rig, def.id);
       return;
     }

@@ -103,7 +103,7 @@ describe('M4/M5/L8: renderer lock-down', () => {
     }
     expect(ipc).toContain('pickIpcWritable(partial)');
     expect(ipc).toContain('deps.setKidMode(false)');
-    // the tray toggle goes through the same grown-up gate
-    expect(read('src/main/tray.ts')).toContain('this.deps.setKidMode(i.checked)');
+    // kid-safe lives in the Den now (settings:set → the grown-up gate above); the tray never writes it directly
+    expect(read('src/main/tray.ts')).not.toMatch(/kidMode\s*:/);
   });
 });

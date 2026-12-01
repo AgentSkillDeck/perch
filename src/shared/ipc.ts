@@ -6,6 +6,7 @@ import type { Settings } from './settings.js';
 import type { PetMode, Rect } from './state-machine.js';
 import type { ProviderStatus } from './brain-types.js';
 import type { PowerProfile } from './power.js';
+import type { HomeState, MenuAction } from './popover.js';
 
 export type { Rect };
 
@@ -255,6 +256,10 @@ export interface SettingsApi {
   setPane(pane: string): void;
   /** open a bundled doc on GitHub (main holds the URL table; the page only names the doc) */
   openDocs(doc: 'pet-format'): void;
+  /** the Den's Home pane: needs, today's numbers, recent lines (null if refused) */
+  home(): Promise<HomeState | null>;
+  /** a Home quick action (play subset of MenuAction only; main validates) */
+  act(a: MenuAction): void;
 }
 
 export const CH = {

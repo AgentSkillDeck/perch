@@ -227,13 +227,27 @@ groups.agents = async () => {
   require('node:child_process').execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f3, '-vf', 'crop=560:560:290:130', f3 + '.tmp.png']); fs.renameSync(f3 + '.tmp.png', f3); note(f3, fs.statSync(f3).size);
   await s.close();
 };
-// ---- settings window: the real settings renderer, fed by a stand-in for src/main/ipc.ts snapshotFor() ----
+// A stand-in Home state (src/main/menu/state.ts buildHomeState) for the Den's Home pane: a mid-afternoon day.
+const homeState = () => ({
+  menu: {
+    platform: 'darwin', name: 'Mochi', species: 'cat', portraitUrl: 'perch-pet://portrait/cat.png',
+    status: { title: 'Mochi is watching Claude Code 👀', caption: 'In ~/Project/perch', chip: '🔊 60%', tone: 'busy' }, ring: 0.72,
+    sections: ['play', 'pet', 'sound', 'agents'], paused: false,
+    play: { favourite: { id: 'fish', emoji: '🐟', name: 'Fish' }, foods: [], tricks: [] }, pets: [], colors: [],
+    sound: { on: true, volume: 0.6, shy: true, shyAvailable: true, quietUntil: null, quietLabel: 'Not quiet' },
+    replies: { on: false, provider: 'Auto · built-in lines' }, agents: { enabled: true, rows: [], more: 0 }, privacy: { alerts: true, mic: false, camera: false, note: '', keepwatch: false },
+  },
+  needs: { energy: 0.72, affection: 0.55, curiosity: 0.38 },
+  stats: { day: '2026-12-01', taps: 23, treats: 3, tricks: 7, breaths: 2, agentMs: 47 * 60_000 },
+  recent: ['Claude went quiet. It\'s waiting for you. I was waiting first.', 'Fish. My favourite. You remembered.', 'I could nap. I could also not nap. Napping.'],
+});
+// ---- the Den (formerly the Settings window): the real renderer, fed by a stand-in for src/main/ipc.ts snapshotFor() ----
 groups.settings = async (filter) => {
   // The real settings renderer (sidebar + panes), fed by a stand-in for src/main/ipc.ts snapshotFor(). Every pane in
   // light and dark at the default window size goes to docs/screenshots/app; the minimum size (720x480) set goes to
   // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
-  const PANES = ['pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'about'];
+  const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'about'];
   const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
@@ -245,8 +259,9 @@ groups.settings = async (filter) => {
     platform: 'darwin', version: '0.1.0', userPetsDir: '~/Library/Application Support/Perch/pets', launchAtLoginSupported: true,
     // no AI CLIs are probed here: the screenshot shows the built-in lines only
     brains: [{ id: 'local', name: 'Built-in lines', available: true, detail: 'bundled' }],
-    pane: 'pet',
+    pane: 'home',
   });
+  ipcMain.handle('den:home', homeState);
   ipcMain.handle('settings:get', snapshot);
   ipcMain.handle('settings:set', snapshot);
   const sizes = filter === 'min' ? [[720, 480]] : [[860, 600], [720, 480]];
@@ -263,14 +278,62 @@ groups.settings = async (filter) => {
       nativeTheme.themeSource = t; // this app only, same as PERCH_THEME; never the OS
       for (const p of panes) {
         await win.webContents.executeJavaScript(`window.__perchShowPane(${JSON.stringify(p)}); true`);
-        await sleep(p === 'pet' ? 1400 : 500);
+        await sleep(p === 'pet' || p === 'home' ? 1600 : 500);
         const dir = W === 860 ? path.join(OUT, 'app') : path.join(TMP, 'settings-min');
-        const f = path.join(dir, `settings-${p}-${t}${W === 860 ? '' : `-${W}x${H}`}.png`);
+        const f = path.join(dir, `den-${p}-${t}${W === 860 ? '' : `-${W}x${H}`}.png`);
         fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
       }
     }
     win.destroy();
   }
+};
+// ---- custom colours (src/shared/pet-palette.ts): the real overlay renderer painting a { custom } colour ----
+const CUSTOM = [
+  ['cat-blue', 'cat', { body: '#4f8fbf' }],
+  ['dragon-midnight', 'dragon', { body: '#1f2a44', markings: '#7b5cff' }],
+  ['bunny-pastel', 'bunny', { body: '#f7c6d9' }],
+];
+groups.custom = async (filter) => {
+  // one theme per process (re-opening a Shot in one long process is flaky): run.sh custom light / custom dark
+  for (const dark of filter === 'dark' ? [true] : [false]) {
+    const t = dark ? 'dark' : 'light';
+    const s = await new Shot({ w: 400, h: 400, species: 'cat', size: 460, floor: 400 / 2 - 0.54 * 460, dark, bg: dark ? '#1e1e24' : '#f5f5f7' }).open();
+    for (const [name, sp, custom] of CUSTOM) {
+      fit(s, sp, 400, 460); await s.setPet(sp, { custom }); await settle(s, 400);
+      const f = path.join(OUT, 'pets', `custom-${name}-${t}.png`);
+      await s.still(f); note(f, fs.statSync(f).size);
+    }
+    await s.close();
+  }
+};
+// ---- the Den's Pet pane with the custom colour picker open ----
+groups.denColour = async () => {
+  const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'];
+  const snapshot = () => ({
+    settings: { ...data.settings, petId: 'cat', petColors: { cat: { custom: { body: '#4f8fbf' } } }, savedColors: { cat: [{ body: '#4f8fbf' }, { body: '#b48be0' }, { body: '#2b2d36', eyes: '#f2c14e' }] } },
+    packs: ids.map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true, portraitUrl: `perch-pet://portrait/${id}.png` })),
+    tricks: [], platform: 'darwin', version: '0.1.0', userPetsDir: '~/Library/Application Support/Perch/pets', launchAtLoginSupported: true,
+    brains: [{ id: 'local', name: 'Built-in lines', available: true, detail: 'bundled' }], pane: 'pet',
+  });
+  ipcMain.handle('settings:get', snapshot);
+  ipcMain.handle('settings:set', snapshot);
+  ipcMain.handle('den:home', homeState);
+  const win = new BrowserWindow({ width: 1720, height: 1200, useContentSize: true, show: false, webPreferences: { offscreen: true, preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+  let latest = null; win.webContents.on('paint', (_e, _d, img) => { latest = img; }); win.webContents.setFrameRate(10);
+  await win.loadFile(path.join(TMP, 'renderer', 'settings', 'index.html'));
+  win.webContents.setZoomFactor(2);
+  await sleep(1200);
+  for (const t of ['light', 'dark']) {
+    nativeTheme.themeSource = t;
+    await win.webContents.executeJavaScript(`window.__perchShowPane('pet'); true`);
+    await sleep(1600);
+    await win.webContents.executeJavaScript(`(() => { const add = document.querySelector('#colors .add-dot'); if (document.getElementById('customColor').hidden) add.click(); const adv = document.querySelector('#customColor .cp-adv'); if (adv && adv.getAttribute('aria-expanded') !== 'true') adv.click(); return true })()`);
+    await sleep(900);
+    const f = path.join(OUT, 'app', `den-pet-colour-${t}.png`);
+    fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
+  }
+  win.destroy();
 };
 // ---- hero banner: each pet recorded alone on a transparent window, then composited over a desk with ffmpeg ----
 groups.hero = async () => {

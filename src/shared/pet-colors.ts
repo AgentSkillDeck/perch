@@ -4,6 +4,9 @@
  */
 import { allSpecies } from './species/index.js';
 
+// custom colours (palette derivation, validation, saved swatches)
+export * from './pet-palette.js';
+
 export interface ColorPreset {
   id: string;
   name: string;

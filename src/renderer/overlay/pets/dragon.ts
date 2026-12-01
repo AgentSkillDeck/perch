@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 import { gaitCycle } from '../../../shared/gait.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
@@ -228,6 +229,16 @@ export function createDragon(): PetRig {
     wingM.color.setHex(c.wing);
     hornM.color.setHex(c.horn);
     spikeM.color.setHex(c.spike);
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    bellyM.color.set(p.belly);
+    wingM.color.set(p.dark);
+    hornM.color.set(p.light);
+    spikeM.color.set(p.markings);
+    eyes.setColors(p.eye);
   }
 
   function update(p: PetPose, dt: number) {
@@ -682,6 +693,7 @@ export function createDragon(): PetRig {
     height: 1.1,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     dispose: () => disposeGroup(root),

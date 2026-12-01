@@ -1,3 +1,4 @@
+import type { PetPalette } from '../../../shared/pet-palette.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import {
@@ -159,6 +160,18 @@ export function createPenguin(): PetRig {
     feetM.color.setHex(c.feet);
     if (c.patch) patchM.color.setHex(c.patch);
     for (const p of patches) p.visible = c.patch !== 0;
+  }
+
+  /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
+  function applyPalette(p: PetPalette) {
+    bodyM.color.set(p.base);
+    headM.color.set(p.base);
+    bellyM.color.set(p.belly);
+    faceM.color.set(p.belly);
+    beakM.color.set(p.beak ?? p.nose);
+    feetM.color.set(p.feet ?? p.nose);
+    for (const x of patches) x.visible = false;
+    eyes.setColors(p.eye);
   }
 
   function update(p: PetPose, dt: number) {
@@ -537,6 +550,7 @@ export function createPenguin(): PetRig {
     height: 1.05,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    applyPalette,
     update,
     mouth: mouthAnchor,
     dispose: () => disposeGroup(root),
