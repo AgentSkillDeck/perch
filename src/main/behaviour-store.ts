@@ -107,6 +107,11 @@ export class BehaviourStore {
 
   flushSync(): void {
     if (!this.pending) return;
+    // no file (demo mode): memory only. Writing `${''}.<pid>.tmp` would drop a stray file into the cwd.
+    if (!this.file) {
+      this.pending = null;
+      return;
+    }
     const data = this.pending;
     this.pending = null;
     try {

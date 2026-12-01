@@ -44,3 +44,15 @@ describe('chat sender dot', () => {
     expect(derivePalette('cat', { body: '#3366cc' }).base).toMatch(/^#[0-9a-f]{6}$/i);
   });
 });
+
+describe('behaviour store without a file (demo mode)', () => {
+  it('never writes a stray tmp file into the cwd', async () => {
+    const { BehaviourStore } = await import('../src/main/behaviour-store.js');
+    const { readdirSync } = await import('node:fs');
+    const before = readdirSync(process.cwd()).filter((f) => f.endsWith('.tmp'));
+    const b = new BehaviourStore('');
+    (b as unknown as { pending: unknown }).pending = { version: 1 };
+    b.flushSync();
+    expect(readdirSync(process.cwd()).filter((f) => f.endsWith('.tmp'))).toEqual(before);
+  });
+});
