@@ -2,7 +2,9 @@
  * Settings schema, defaults and versioned migration. Pure TS.
  */
 
-export const SETTINGS_VERSION = 4;
+import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from './watch/settings.js';
+
+export const SETTINGS_VERSION = 5;
 
 export const SIZES = [0.75, 1, 1.5, 2] as const;
 export type PetSize = (typeof SIZES)[number];
@@ -101,6 +103,8 @@ export interface Settings {
   agentsCelebrate: boolean;
   /** Raise a system notification when an agent goes quiet (waiting on you). Default off. */
   agentsNotify: boolean;
+  /** Privacy watch (mic/camera alerts, shy in meetings, recording light) and btw infos. src/shared/watch/settings.ts */
+  watch: WatchSettings;
 }
 
 export function defaultSettings(): Settings {
@@ -146,6 +150,7 @@ export function defaultSettings(): Settings {
     agentsEnabled: true,
     agentsCelebrate: true,
     agentsNotify: false,
+    watch: defaultWatchSettings(),
     chatOpensWith: 'keyboard',
   };
 }
@@ -273,6 +278,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.agentsEnabled = bool(r.agentsEnabled, out.agentsEnabled);
   out.agentsCelebrate = bool(r.agentsCelebrate, out.agentsCelebrate);
   out.agentsNotify = bool(r.agentsNotify, out.agentsNotify);
+  out.watch = sanitizeWatchSettings(r.watch, base.watch);
   if (typeof r.chatOpensWith === 'string' && (CHAT_OPENS_WITH as readonly string[]).includes(r.chatOpensWith)) out.chatOpensWith = r.chatOpensWith as ChatOpensWith;
   else if (r.chatOpensWith === undefined) out.chatOpensWith = out.micEnabled ? 'voice' : 'keyboard';
   return out;
@@ -297,6 +303,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 1) data = migrateV1toV2(data);
   if (version <= 2) data = migrateV2toV3(data);
   if (version <= 3) data = migrateV3toV4(data);
+  if (version <= 4) data = migrateV4toV5(data);
 
   return sanitizeSettings(data);
 }
@@ -347,6 +354,11 @@ function migrateV3toV4(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 4 };
   delete out.brainTapRatio;
   return out;
+}
+
+function migrateV4toV5(d: Record<string, unknown>): Record<string, unknown> {
+  // version 5 adds the nested `watch` block and the agents toggles; all take defaults via sanitizeSettings.
+  return { ...d, version: 5 };
 }
 
 /** Parse the on-disk file text. Corrupt JSON yields defaults. */

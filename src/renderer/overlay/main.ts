@@ -178,6 +178,14 @@ function applyPet(snap: PetSnapshot): void {
   const w = window.innerWidth;
   const h = window.innerHeight;
   petVisible = petRect.x + petRect.width > -4 && petRect.x < w + 4 && petRect.y + petRect.height > -4 && petRect.y < h + 4;
+  const rec = document.getElementById('rec-dot');
+  if (rec) {
+    rec.hidden = !snap.recording || !petVisible;
+    if (!rec.hidden) {
+      rec.style.left = `${Math.round(petRect.x + petRect.width * 0.5 + (snap.facing === 1 ? 1 : -1) * petRect.width * 0.22)}px`;
+      rec.style.top = `${Math.round(petRect.y + petRect.height * 0.08)}px`;
+    }
+  }
   petWrap.hidden = !petVisible;
 
   const jump = snap.mode === 'drag' || prev === null || Math.abs((prev?.x ?? 0) - snap.x) > 200 || Math.abs((prev?.y ?? 0) - snap.y) > 200;

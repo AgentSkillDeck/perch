@@ -3,6 +3,10 @@ import path from 'node:path';
 import { BRAIN_PROVIDERS, QUALITIES, SIZE_LABELS, SIZES, SPEED_LABELS, SPEEDS, VOICE_MODES, type Settings } from '../shared/settings.js';
 import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
 import { foodsFor } from '../shared/food.js';
+import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS } from '../shared/watch/settings.js';
+import { BTW_FREQUENCIES, BTW_KINDS } from '../shared/watch/types.js';
+import { isAllowedExternalUrl, KEEPWATCH_URL, privacySettingsUrl } from '../shared/watch/settings-urls.js';
+import type { WatchSnapshot } from './watch/index.js';
 import { PET_COLORS } from '../shared/pet-colors.js';
 import type { ProviderStatus } from '../shared/brain-types.js';
 import type { PackManager } from './packs.js';
@@ -25,6 +29,8 @@ export interface TrayDeps {
   /** Manual "Quiet" (DND): ms epoch to be quiet until, or null to end it. */
   setQuiet(untilMs: number | null): void;
   brainStatusLine(): { state: string; lastError: string | null; batchesToday: number; paused: boolean };
+  /** privacy watch status for the Watch submenu */
+  watch?: { status(): WatchSnapshot; rescan(): void };
 }
 
 
@@ -229,6 +235,47 @@ export class PerchTray {
       { label: 'Reads process names and arguments only (see README)', enabled: false },
     ];
 
+    // Watch ▸: privacy alerts, shy mode, recording light, btw infos (design/watch/WIRING.md).
+    const w = s.watch;
+    const setWatch = (patch: Partial<typeof w>) => set({ watch: { ...w, ...patch } });
+    const ws = this.deps.watch?.status();
+    const avail = ws?.availability;
+    const platform = process.platform === 'win32' ? 'win32' : process.platform === 'linux' ? 'linux' : 'darwin';
+    const openUrl = (url: string) => {
+      if (isAllowedExternalUrl(url)) void shell.openExternal(url);
+    };
+    const watchItems: MenuItemConstructorOptions[] = [
+      { label: 'Mic & camera alerts', type: 'checkbox', checked: w.privacy, click: (i) => setWatch({ privacy: i.checked }) },
+      { label: 'Shy in meetings (hide while on camera)', type: 'checkbox', checked: w.shyInMeetings, enabled: w.privacy, click: (i) => setWatch({ shyInMeetings: i.checked }) },
+      { label: 'Recording light', type: 'checkbox', checked: w.recordingLight, enabled: w.privacy, click: (i) => setWatch({ recordingLight: i.checked }) },
+      { label: 'Also notify the system', type: 'checkbox', checked: w.systemNotifications, enabled: w.privacy, click: (i) => setWatch({ systemNotifications: i.checked }) },
+      { type: 'separator' },
+      { label: 'btw infos', enabled: false },
+      ...BTW_FREQUENCIES.map((f) => ({ label: BTW_FREQUENCY_LABELS[f], type: 'radio' as const, checked: w.btwFrequency === f, click: () => setWatch({ btwFrequency: f }) })),
+      { type: 'separator' },
+      ...BTW_KINDS.map((k) => {
+        const usingStretch = k === 'longSession' && s.stretchReminders;
+        const macOnly = k === 'security' && platform !== 'darwin';
+        return {
+          label: `${BTW_KIND_LABELS[k]}${usingStretch ? ' (using Stretch reminders)' : ''}`,
+          type: 'checkbox' as const,
+          checked: w.btw[k],
+          enabled: w.btwFrequency !== 'off' && !usingStretch && !macOnly,
+          click: (i: Electron.MenuItem) => setWatch({ btw: { ...w.btw, [k]: i.checked } }),
+        };
+      }),
+      { type: 'separator' },
+      {
+        label: !w.privacy ? 'Privacy: off' : !avail ? 'Privacy: starting…' : avail.kind === 'ok' ? 'Privacy: watching (local only)' : `Privacy: unavailable — ${avail.reason}`,
+        enabled: false,
+      },
+      ...(platform === 'darwin' && avail && avail.kind !== 'ok'
+        ? [{ label: 'Install Keepwatch…', click: () => (openUrl(KEEPWATCH_URL), this.deps.watch?.rescan()) }]
+        : []),
+      { label: 'Open mic privacy settings', click: () => openUrl(privacySettingsUrl(platform, 'microphone')) },
+      { label: 'Open camera privacy settings', click: () => openUrl(privacySettingsUrl(platform, 'camera')) },
+    ];
+
     const template: MenuItemConstructorOptions[] = [
       { label: 'Perch', enabled: false },
       { type: 'separator' },
@@ -243,6 +290,7 @@ export class PerchTray {
       { label: quietOn ? 'Quiet  ●' : 'Quiet', submenu: quietItems },
       { label: 'Feed', submenu: foodItems },
       { label: agentLines.length ? `Agents  (${agentLines.length})` : 'Agents', submenu: agentItems },
+      { label: 'Watch', submenu: watchItems },
       { label: 'Brain', submenu: brainItems },
       { label: 'Voice', submenu: voiceItems },
       { type: 'separator' },

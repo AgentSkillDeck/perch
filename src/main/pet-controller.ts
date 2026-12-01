@@ -33,6 +33,7 @@ import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
 import { Notification } from 'electron';
+import type { PetMessage, WatchEvent } from '../shared/watch/types.js';
 import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
@@ -142,6 +143,9 @@ export class PetController {
   private agentSessions: AgentSession[] = [];
   private agentLineAt = 0;
   private agentsSeen = false;
+  /** privacy watch: hidden and silent while on camera / sharing the screen */
+  private shy: { reason: string | null; homeX: number } | null = null;
+  private recording = false;
   private currentReaction: { key: string; until: number } | null = null;
   private pendingThen: { key: string; at: number } | null = null;
   private readonly bstore: BehaviourStore;
@@ -283,9 +287,15 @@ export class PetController {
   }
 
   /** Manual quiet (tray / Ctrl+Alt+Q). */
+  /** Manual quiet, or shy mode (stricter: hidden, no bubbles, no sounds, no set pieces). */
   dnd(now = Date.now()): boolean {
+    if (this.shy) return true;
     const u = this.store.get().dndUntil;
     return u !== null && u > now;
+  }
+
+  isShy(): boolean {
+    return this.shy !== null;
   }
 
   quietHours(now = Date.now()): boolean {
@@ -331,6 +341,8 @@ export class PetController {
       quiet: this.dnd(now) || this.quietHours(now),
     };
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
+    if (this.recording) snap.recording = true;
+    if (this.shy) snap.visible = false;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
     return snap;
@@ -1023,6 +1035,77 @@ export class PetController {
       this.playReaction('wake', Date.now(), true);
     }, COMA_NAP_MS + 1200);
     void now;
+  }
+
+  // ---- privacy watch (src/main/watch; design/watch/WIRING.md) ----
+
+  /** A mic/camera alert is a reaction to the world: no budget spend, shown even in DND, but not while shy. */
+  watchAlert(device: 'mic' | 'camera', message: PetMessage): void {
+    if (this.shy || !this.store.get().speechBubbles) return;
+    const now = Date.now();
+    this.say({ text: message.text, emoji: message.emoji });
+    const species = this.species();
+    const anim = species === 'cat' ? 'offended' : species === 'dog' ? 'listen' : 'stare';
+    if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs: 2000 });
+    this.currentReaction = { key: device === 'mic' ? 'listen' : 'gentle', until: now + 2000 };
+  }
+
+  setRecordingLight(on: boolean): void {
+    if (this.recording === on) return;
+    this.recording = on;
+    this.publish(true);
+  }
+
+  /**
+   * Shy mode: the pet leaves the screen (teleports past the nearest edge of its display) and stays silent until
+   * `returnFromShy`. Interactions still route if the user finds it; nothing unprompted happens.
+   */
+  hideShy(reason: 'camera' | 'screenShare' | null): void {
+    if (this.shy) return;
+    this.overlays.clearEffects();
+    this.stopLoop();
+    const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
+    const { width } = this.dims();
+    const homeX = this.state.x;
+    this.shy = { reason, homeX };
+    if (d) {
+      const leftEdge = d.workArea.x - width * 1.5;
+      const rightEdge = d.workArea.x + d.workArea.width + width * 1.5;
+      const x = homeX - d.workArea.x < d.workArea.width / 2 ? leftEdge : rightEdge;
+      this.act({ type: 'teleport', x, y: this.state.y });
+    }
+    this.publish(true);
+  }
+
+  returnFromShy(): void {
+    if (!this.shy) return;
+    const { homeX } = this.shy;
+    this.shy = null;
+    const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
+    const { width } = this.dims();
+    if (d) {
+      const edgeX = homeX - d.workArea.x < d.workArea.width / 2 ? d.workArea.x + width / 2 : d.workArea.x + d.workArea.width - width / 2;
+      this.act({ type: 'teleport', x: edgeX, y: this.state.y });
+      // then wander back in from the edge (a synthetic wander pick; the chooser takes over after it)
+      const def = { ...IDLE_BEHAVIOUR, id: 'returnFromShy', body: 'wander' as const, anim: 'walk' as const, durationMs: [3000, 5000] as [number, number] };
+      if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'behave', pick: { def, variant: 0, durationMs: 4000, score: 1 } });
+    }
+    this.publish(true);
+  }
+
+  /** A "btw" info already passed the Watch's gates and `gate()`; the host spends the bubble bucket and says it. */
+  btw(e: Extract<WatchEvent, { type: 'btw' }>): void {
+    const now = Date.now();
+    if (this.shy || this.dnd(now) || this.quietHours(now)) return;
+    this.budget = spend(this.budget, 'bubble', now);
+    const action = e.message.action && isAction(e.message.action) ? e.message.action : undefined;
+    this.perform(e.message.text, action, null, e.message.emoji);
+  }
+
+  /** The Watch's `gate` dep: may an unprompted btw show right now? */
+  btwAllowed(): boolean {
+    const now = Date.now();
+    return !this.shy && can(this.budget, 'bubble', this.gates(now), now);
   }
 
   // ---- coding agents (src/main/agents; read-only process poll) ----

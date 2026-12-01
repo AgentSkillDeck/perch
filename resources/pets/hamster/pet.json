@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "hamster",
+  "name": "Barnaby the hamster",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "hamster",
+  "scale": 1,
+  "width": 90,
+  "height": 90,
+  "quips": [
+    "stash report: fine. don't look in my cheek.",
+    "wheel shift starts at nine. pm.",
+    "I froze. you didn't see me. good.",
+    "left cheek: seeds. right cheek: emergency seeds.",
+    "small body. big business.",
+    "I'm not nervous. I'm alert. professionally.",
+    "a hamster plans ahead. mostly snacks.",
+    "did you hear that? no? me neither. staying still anyway.",
+    "the wheel goes nowhere. that's the point.",
+    "one more seed and I'm done. one more."
+  ]
+}

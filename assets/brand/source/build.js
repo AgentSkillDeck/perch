@@ -262,7 +262,7 @@ function ogHtml(iconDataUri) {
   <div class="copy"><div class="kicker">AgentSkillDeck</div>
     <div class="lockup">${mark}<h1>Perch</h1></div>
     <p>A tiny 3D pet that lives<br>on your screen</p></div>
-  <div class="pets">${['cat', 'corgi', 'baby dragon', 'duck', 'penguin', 'frog', 'slime'].join('<i>·</i>')}</div>
+  <div class="pets">${['cat', 'corgi', 'baby dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'].join('<i>·</i>')}</div>
   </body></html>`;
 }
 

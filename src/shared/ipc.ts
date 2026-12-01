@@ -72,6 +72,8 @@ export interface PetSnapshot {
   quiet?: boolean;
   /** hamster cheek fill 0..3 (design/species-additions §4.1); drives the cheek morph */
   cheeks?: number;
+  /** privacy watch: the mic or camera is on → a small red dot near the head */
+  recording?: boolean;
 }
 
 /**

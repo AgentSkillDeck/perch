@@ -1,4 +1,4 @@
-import { app, dialog, globalShortcut, powerMonitor, systemPreferences } from 'electron';
+import { app, dialog, globalShortcut, Notification, powerMonitor, shell, systemPreferences } from 'electron';
 
 // Linux / Wayland: force XWayland before anything else touches the display.
 // Native Wayland has no always-on-top and no click-through forwarding.
@@ -19,6 +19,8 @@ import { Brain, helplinesFromApp } from './brain/index.js';
 import { cliSpawnHooks } from './brain/cli.js';
 import { AgentPoller } from './agents/poller.js';
 import { registerSoundProtocol, registerSoundScheme } from './sounds.js';
+import { Watch } from './watch/index.js';
+import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -289,6 +291,40 @@ function main(): void {
       s.onChange(syncPoller);
       app.on('before-quit', () => poller.stop());
 
+      // Privacy watch + btw infos (src/main/watch, design/watch/WIRING.md). Agent sessions come from the poller above.
+      const pet0 = controller;
+      const watch = new Watch({
+        getSettings: () => s.get(),
+        idleSeconds: () => powerMonitor.getSystemIdleTime(),
+        agents: async () =>
+          poller.sessions().map((a) => ({ agent: a.agent, pid: a.pid, activity: a.state === 'working' ? ('working' as const) : ('idle' as const) })),
+        gate: () => pet0.btwAllowed(),
+        userDataDir: app.getPath('userData'),
+        patchWatchSettings: (patch) => s.update({ watch: { ...s.get().watch, ...patch } }),
+        notify: (n) => {
+          if (!Notification.isSupported()) return;
+          const note = new Notification({ title: n.title, body: n.body, silent: true });
+          note.on('click', () => {
+            if (isAllowedExternalUrl(n.settingsUrl)) void shell.openExternal(n.settingsUrl);
+          });
+          note.show();
+        },
+      });
+      watch.on('micOn', (e) => pet0.watchAlert('mic', e.message));
+      watch.on('cameraOn', (e) => pet0.watchAlert('camera', e.message));
+      watch.on('recordingLight', (e) => pet0.setRecordingLight(e.on));
+      watch.on('shy', (e) => {
+        // the cameraOn bubble shows for a moment before the pet leaves
+        if (e.on) setTimeout(() => pet0.hideShy(e.reason), 2500);
+        else pet0.returnFromShy();
+      });
+      watch.on('btw', (e) => pet0.btw(e));
+      watch.on('tip', (e) => pet0.say({ text: e.message.text, emoji: e.message.emoji }));
+      watch.on('privacyStatus', () => tray?.rebuild());
+      watch.on('error', (e) => console.warn('[perch:watch]', e.scope, e.message));
+      if (!DEMO) watch.start();
+      app.on('before-quit', () => watch.stop());
+
       const openSettings = () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml);
       const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
@@ -314,6 +350,7 @@ function main(): void {
         enableMic,
         listen,
         setQuiet,
+        watch: { status: () => watch.snapshot(), rescan: () => watch.rescan() },
       });
 
       powerMonitor.on('suspend', () => {

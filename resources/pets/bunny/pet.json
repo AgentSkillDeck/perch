@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "bunny",
+  "name": "Clover the bunny",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "bunny",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "loaf mode. do not disturb. unless carrot.",
+    "I did a binky. you missed it.",
+    "thump means no. gentle thump means maybe.",
+    "my ears heard that.",
+    "this corner is mine now. I chinned it.",
+    "a bunny is a loaf with opinions",
+    "I'm not hiding under the taskbar. I'm investigating it.",
+    "carrots are a treat, not a meal. I'd still like one.",
+    "nose going. thoughts going. mostly about hay.",
+    "I forgive you. it's nearly lunch."
+  ]
+}

@@ -54,7 +54,9 @@ describe('settings migration', () => {
       voiceMode: 'speak', micEnabled: true, micShortcut: 'Control+Alt+M', whisperModel: 'onnx-community/whisper-base.en',
     };
     const s = migrate(v3);
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(SETTINGS_VERSION);
+    expect(s.watch.privacy).toBe(true);
+    expect(s.agentsEnabled).toBe(true);
     expect('brainTapRatio' in s).toBe(false);
     const { version: _v, brainTapRatio: _r, ...rest } = v3;
     for (const [k, v] of Object.entries(rest)) expect((s as unknown as Record<string, unknown>)[k], k).toEqual(v);
