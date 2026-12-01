@@ -6,7 +6,7 @@
   "main": "out/main/index.js",
   "private": true,
   "author": "JKL404 <68042165+JKL404@users.noreply.github.com>",
-  "homepage": "https://github.com/JKL404/perch",
+  "homepage": "https://github.com/AgentSkillDeck/perch",
   "engines": {
     "node": ">=22"
   },
@@ -15,7 +15,7 @@
     "demo": "npm run build && electron . --demo",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
-    "build": "tsx scripts/check-helplines.ts && npm run build:main && npm run build:renderer",
+    "build": "tsx scripts/check-helplines.ts && tsx scripts/copy-portraits.ts && npm run build:main && npm run build:renderer",
     "build:main": "tsc -p tsconfig.build.json",
     "build:renderer": "vite build",
     "dist": "npm run build && electron-builder",

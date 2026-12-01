@@ -16,6 +16,8 @@ extraResources:
     to: pets
   - from: resources/icons
     to: icons
+  - from: resources/portraits
+    to: portraits
   # Picked clips only: the unpicked takes and the preview page stay out of the bundle.
   - from: resources/sounds
     to: sounds
@@ -39,8 +41,10 @@ mac:
   target:
     - target: dmg
       arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
   icon: assets/brand/icon.icns
-  hardenedRuntime: false
+  hardenedRuntime: true
   gatekeeperAssess: false
   extendInfo:
     LSUIElement: true
@@ -54,8 +58,13 @@ dmg:
 win:
   target:
     - target: nsis
-      arch: [x64]
+      arch: [x64, arm64]
   icon: assets/brand/icon.ico
+
+# One naming scheme for every platform; the release scripts and publish.sh expect it.
+artifactName: "Perch-${version}-${os}-${arch}.${ext}"
+# Releases are attached by scripts/release and the workflow, never by electron-builder.
+publish: null
 
 nsis:
   oneClick: true
