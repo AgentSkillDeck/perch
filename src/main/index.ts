@@ -7,9 +7,10 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('ozone-platform', 'x11');
 }
 
-// Memory (perf fix 8, measured on macOS): run the network and audio services inside the main process instead of
-// two ~47 MB utility processes. Perch only loads its own custom protocols and the odd download, and plays short
-// clips; closing the AudioContext alone does not end the audio process (Chromium keeps it alive). Opt out with
+// Memory (perf fix 8, measured on macOS): run the network service inside the main process instead of a ~47 MB
+// utility process. Perch only loads its own custom protocols and the odd download. The audio service stays out of
+// process for beta.1: moving it in saves another ~47 MB, but its crash/stress test has not run yet, and an audio
+// crash would then take the whole app down. Opt in to that with PERCH_INPROC_AUDIO=1; opt out of both with
 // PERCH_SPLIT_SERVICES=1.
 // Feature switches: the enable-features / disable-features switches are last-one-wins, so every feature goes in
 // these two lists and each switch is appended exactly once below.
@@ -17,7 +18,7 @@ const enableFeatures: string[] = [];
 const disableFeatures: string[] = [];
 if (process.platform === 'darwin' && process.env.PERCH_SPLIT_SERVICES !== '1') {
   enableFeatures.push('NetworkServiceInProcess2');
-  disableFeatures.push('AudioServiceOutOfProcess');
+  if (process.env.PERCH_INPROC_AUDIO === '1') disableFeatures.push('AudioServiceOutOfProcess');
 }
 if (enableFeatures.length) app.commandLine.appendSwitch('enable-features', enableFeatures.join(','));
 if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', disableFeatures.join(','));
