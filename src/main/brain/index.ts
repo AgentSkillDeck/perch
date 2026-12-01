@@ -10,6 +10,15 @@
  *  - runBatch(req) / maybeRunBatch(env): the batch lane that refills (trigger, mood) buckets.
  *    Separate in-flight flag and RateLimiter, so a batch never swallows a chat.
  *
+ * Resource rules (beta.2 fix for "the whole system hangs when Ollama is installed"):
+ *  - no model call of any kind unless Smart replies is on, and only through the provider the user picked (or the
+ *    one 'auto' resolves to). Detection never warms or loads a model and never starts an AI CLI unless Smart replies
+ *    is on (CLI detection then only locates the executable).
+ *  - one model call at a time across both lanes: a chat aborts a running batch refill and waits for it to stop.
+ *  - every call has a deadline and is aborted (fetch cancelled, CLI child killed) when it passes.
+ *  - an Ollama batch runs only on AC power with the normal power profile, while the user is idle, at most once per
+ *    OLLAMA_BATCH_MIN_GAP_MS.
+ *
  * Fake mode (PERCH_FAKE_BRAIN) serves canned text for both lanes and spawns nothing.
  */
 import { readFile as fsReadFile, writeFile as fsWriteFile, mkdir } from 'node:fs/promises';
@@ -34,6 +43,7 @@ import { crisisCopy, filterOutput } from '../../shared/safety.js';
 import { acceptBatch } from '../../shared/batch.js';
 import type { Line, Slots } from '../../shared/lines.js';
 import type { Rng } from '../../shared/state-machine.js';
+import type { PowerProfile } from '../../shared/power.js';
 import { RateLimiter } from './rate-limit.js';
 import { rescan as rescanExecutables } from './detect.js';
 import { LineCache } from './line-cache.js';
@@ -42,7 +52,7 @@ import { ProviderUnavailable } from './providers/types.js';
 import { ClaudeProvider, CLAUDE_BATCH_TIMEOUT_MS, CLAUDE_LIVE_TIMEOUT_MS } from './providers/claude.js';
 import { CodexProvider, CODEX_BATCH_TIMEOUT_MS, CODEX_LIVE_TIMEOUT_MS } from './providers/codex.js';
 import { GeminiProvider, GEMINI_BATCH_TIMEOUT_MS, GEMINI_LIVE_TIMEOUT_MS } from './providers/gemini.js';
-import { OllamaProvider, OLLAMA_BATCH_TIMEOUT_MS, OLLAMA_LIVE_TIMEOUT_MS } from './providers/ollama.js';
+import { OllamaProvider, OLLAMA_BATCH_TIMEOUT_MS, OLLAMA_COLD_START_EXTRA_MS, OLLAMA_LIVE_TIMEOUT_MS } from './providers/ollama.js';
 import { LocalProvider } from './providers/local.js';
 
 export type { BrainProvider, Prompt, AskOptions } from './providers/types.js';
@@ -66,6 +76,8 @@ export const BATCH_MAX_GAP_MS = 2 * 60 * 60_000;
 export const BATCH_PER_HOUR = 4;
 export const BATCH_PER_DAY = 20;
 export const BATCH_UNAVAILABLE_PAUSE = 3;
+/** Ollama runs on this machine: at most one batch refill per this many ms (4 h) */
+export const OLLAMA_BATCH_MIN_GAP_MS = 4 * 60 * 60_000;
 export const FAKE_DELAY_MS = 300;
 const WARN_INTERVAL_MS = 60_000;
 const LATENCY_KEEP = 20;
@@ -135,6 +147,8 @@ export interface BatchEnv {
   systemIdleMs: number;
   /** null when the battery check is unavailable */
   onBattery: boolean | null;
+  /** src/shared/power.ts profile: 'low' = Low Power Mode or thermal throttling. Absent = treated as 'normal'. */
+  powerProfile?: PowerProfile;
   quietHours: boolean;
   dnd: boolean;
   species: string;
@@ -150,6 +164,8 @@ export interface BatchUsage {
   lastAt: number;
   gapMs: number;
   unavailableStreak: number;
+  /** ms epoch of the last batch that ran on Ollama (0 = never) */
+  ollamaLastAt?: number;
 }
 
 export interface BrainStatus {
@@ -213,6 +229,12 @@ export class Brain {
   private usage: BatchUsage | null = null;
   private lastError: string | null = null;
   private lastBatchAt: number | null = null;
+  private scanning: Promise<ProviderStatus[]> | null = null;
+  private scanned = false;
+  /** single-flight for model calls across both lanes */
+  private modelTail: Promise<void> = Promise.resolve();
+  private modelHolders = 0;
+  private batchAbort: AbortController | null = null;
 
   constructor(opts: BrainOptions) {
     this.getSettings = opts.getSettings;
@@ -279,48 +301,131 @@ export class Brain {
     };
   }
 
-  async rescan(): Promise<ProviderStatus[]> {
-    rescanExecutables();
-    const out: ProviderStatus[] = [];
-    for (const p of this.providers) {
-      try {
-        out.push(await p.detect());
-      } catch (err) {
-        out.push({ id: p.id, name: p.name, available: false, detail: `detect failed: ${(err as Error).message}` });
+  /**
+   * Detect the providers. Detection only: Ollama gets a GET /api/tags (never a model load), and the AI CLIs are
+   * only located on disk unless Smart replies is on (then `--version` runs for the Den's detail line). Concurrent
+   * calls share one scan. Runs on demand only: startup when Smart replies is on, the smart-replies consent flow,
+   * the Den's AI brain pane (once per session), and the Rescan buttons. Never on a timer.
+   */
+  rescan(): Promise<ProviderStatus[]> {
+    if (this.scanning) return this.scanning;
+    const run = async (): Promise<ProviderStatus[]> => {
+      rescanExecutables();
+      // no `--version` child while a model call (possibly a CLI child) is running: one AI CLI at a time
+      const spawn = this.getSettings().smartReplies && !this.fake && this.modelHolders === 0;
+      const out: ProviderStatus[] = [];
+      for (const p of this.providers) {
+        try {
+          out.push(await p.detect({ spawn }));
+        } catch (err) {
+          out.push({ id: p.id, name: p.name, available: false, detail: `detect failed: ${(err as Error).message}` });
+        }
       }
-    }
-    this.lastStatuses = out;
-    if (this.usage) this.usage.unavailableStreak = 0;
-    const ollama = this.providers.find((p): p is OllamaProvider => p.id === 'ollama' && p instanceof OllamaProvider);
-    if (ollama && this.available('ollama') && !this.fake) void ollama.warm(this.getSettings().brainModels.ollama || undefined);
-    return out;
+      this.lastStatuses = out;
+      this.scanned = true;
+      if (this.usage) this.usage.unavailableStreak = 0;
+      return out;
+    };
+    this.scanning = run().finally(() => {
+      this.scanning = null;
+    });
+    return this.scanning;
+  }
+
+  /** The last scan, scanning first if nothing has been scanned yet this session. */
+  async ensureScanned(): Promise<ProviderStatus[]> {
+    if (!this.scanned) await this.rescan();
+    return this.statuses();
+  }
+
+  get hasScanned(): boolean {
+    return this.scanned;
   }
 
   private available(id: ProviderId): boolean {
     return this.lastStatuses.some((s) => s.id === id && s.available);
   }
 
-  /** 'auto' = first available in PROVIDER_ORDER; explicit choice only if available. */
+  /** available AND able to answer with the current model setting (Ollama: a small or explicitly chosen model) */
+  private usable(p: BrainProvider): boolean {
+    if (!this.available(p.id)) return false;
+    return p.usable ? p.usable(this.getSettings().brainModels[p.id] || undefined) : true;
+  }
+
+  /**
+   * 'auto' = first usable in PROVIDER_ORDER; an explicit choice only if usable. Ollama with no model under the size
+   * cap and no explicit model choice is skipped (auto) or yields null (explicit), so it is never called.
+   */
   pickProvider(): BrainProvider | null {
     const choice = this.getSettings().brainProvider;
     const byId = new Map(this.providers.map((p) => [p.id, p]));
     if (choice !== 'auto') {
       const p = byId.get(choice as ProviderId);
-      return p && this.available(p.id) ? p : null;
+      return p && this.usable(p) ? p : null;
     }
     for (const id of PROVIDER_ORDER) {
       const p = byId.get(id);
-      if (p && this.available(id)) return p;
+      if (p && this.usable(p)) return p;
     }
     return null;
   }
 
-  /** Batch lane: Ollama if available (free, local), else the selected / first available provider. */
+  /** Batch lane: the same provider as chat (never Ollama just because it is reachable), never 'local'. */
   pickBatchProvider(): BrainProvider | null {
-    const ollama = this.providers.find((p) => p.id === 'ollama');
-    if (ollama && this.available('ollama')) return ollama;
     const p = this.pickProvider();
     return p && p.id !== 'local' ? p : null;
+  }
+
+  /**
+   * Run one model call under the single-flight lock with a deadline. The deadline starts before queueing; when it
+   * passes (or `outer` aborts) the signal handed to `fn` aborts, so the provider cancels its fetch or kills its
+   * child, and a call still queued is never started.
+   */
+  private async modelCall<T>(timeoutMs: number, outer: AbortSignal | null, fn: (signal: AbortSignal) => Promise<T>): Promise<T> {
+    const ctrl = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      ctrl.abort();
+    }, timeoutMs);
+    const onOuter = () => ctrl.abort();
+    if (outer?.aborted) ctrl.abort();
+    else outer?.addEventListener('abort', onOuter, { once: true });
+    let release!: () => void;
+    const mine = new Promise<void>((r) => (release = r));
+    const prev = this.modelTail;
+    const queued = this.modelHolders > 0;
+    this.modelHolders++;
+    this.modelTail = prev.then(() => mine);
+    // resolves with fn's result, rejects as soon as the signal aborts (a provider that ignores it cannot hold us)
+    const race = <V>(p: () => Promise<V>): Promise<V> =>
+      new Promise<V>((resolve, reject) => {
+        if (ctrl.signal.aborted) return reject(new Error('aborted'));
+        const onAbort = () => reject(new Error('aborted'));
+        ctrl.signal.addEventListener('abort', onAbort, { once: true });
+        p().then(
+          (v) => {
+            ctrl.signal.removeEventListener('abort', onAbort);
+            resolve(v);
+          },
+          (e: unknown) => {
+            ctrl.signal.removeEventListener('abort', onAbort);
+            reject(e);
+          },
+        );
+      });
+    try {
+      if (queued) await race(() => prev);
+      return await race(() => fn(ctrl.signal));
+    } catch (err) {
+      if (timedOut) throw new Error(`timed out after ${timeoutMs} ms`);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      outer?.removeEventListener('abort', onOuter);
+      this.modelHolders--;
+      release();
+    }
   }
 
   private warn(msg: string): void {
@@ -454,9 +559,14 @@ export class Brain {
           prevAngle: this.prevAngle,
         });
         this.prevAngle = rendered.angle;
-        const timeoutMs = this.timeoutOverride ?? LIVE_TIMEOUTS[provider.id];
+        const model = this.getSettings().brainModels[provider.id] || undefined;
+        let timeoutMs = this.timeoutOverride ?? LIVE_TIMEOUTS[provider.id];
+        // no warm-up request: the first chat loads the model, so it gets a longer deadline instead
+        if (provider instanceof OllamaProvider && !provider.isWarm(model)) timeoutMs += OLLAMA_COLD_START_EXTRA_MS;
+        // a chat beats a refill: stop the running batch so only one model call runs at a time
+        this.batchAbort?.abort();
         const askOpts: AskOptions = {
-          model: this.getSettings().brainModels[provider.id] || undefined,
+          model,
           timeoutMs,
           schema: replySchema(species),
           kind: 'live',
@@ -464,11 +574,11 @@ export class Brain {
           extraCall: () => this.liveLimiter.take(),
         };
         const prompt: Prompt = { system, user: rendered.text };
-        const raw = await withTimeout(provider.ask(prompt, askOpts), timeoutMs + 1000);
+        const raw = await this.modelCall(timeoutMs, null, (signal) => provider.ask(prompt, { ...askOpts, signal }));
         reply = validateReply(parseObjectWith(raw, 'say'), species);
         // the "Return ONLY the JSON" retry is a second model call: it takes from the same hourly budget (review M6)
         if (!reply && this.now() - started < LIVE_RETRY_WINDOW_MS && this.liveLimiter.take()) {
-          const raw2 = await withTimeout(provider.ask({ system, user: `${rendered.text}\n${RETRY_SUFFIX}` }, askOpts), timeoutMs + 1000);
+          const raw2 = await this.modelCall(timeoutMs, null, (signal) => provider.ask({ system, user: `${rendered.text}\n${RETRY_SUFFIX}` }, { ...askOpts, signal }));
           reply = validateReply(parseObjectWith(raw2, 'say'), species);
         }
         if (!reply) {
@@ -506,6 +616,8 @@ export class Brain {
     const species = getSpecies(req.species);
     if (!species) return { added: 0, failed: false, skipped: 'unknown species' };
     this.batchInFlight = true;
+    const abort = new AbortController();
+    this.batchAbort = abort;
     try {
       const kidMode = this.kidMode();
       const name = this.petName(species);
@@ -522,7 +634,8 @@ export class Brain {
         const system = renderSystemPrompt(species, { petName: name, kidMode });
         const user = renderBatchPrompt({ species, petName: name, trigger: req.trigger, mood: req.mood, existing: pool.map((l) => l.say), rng: this.rng });
         const timeoutMs = this.timeoutOverride ?? BATCH_TIMEOUTS[provider.id];
-        raw = await withTimeout(
+        if (provider.id === 'ollama') this.usageFor(this.now()).ollamaLastAt = this.now();
+        raw = await this.modelCall(timeoutMs, abort.signal, (signal) =>
           provider.ask(
             { system, user },
             {
@@ -531,9 +644,9 @@ export class Brain {
               schema: batchSchema(species),
               kind: 'batch',
               fewShot: provider.id === 'ollama' ? { system: renderSystemPromptWithoutExamples(species, { petName: name, kidMode }), messages: fewShotMessages(species) } : undefined,
+              signal,
             },
           ),
-          timeoutMs + 1000,
         );
       }
       const res = acceptBatch(raw, species, { trigger: req.trigger, mood: req.mood }, pool, { kidMode, now: this.now() });
@@ -542,11 +655,14 @@ export class Brain {
       if (res.failed) this.warn(`${providerId} batch for ${species.id}/${req.trigger}/${req.mood} accepted only ${res.lines.length} lines`);
       return { added, failed: res.failed, provider: providerId };
     } catch (err) {
+      // a chat came in and stopped this refill: not a failure, no backoff
+      if (abort.signal.aborted) return { added: 0, failed: false, skipped: 'interrupted by chat' };
       const unavailable = err instanceof ProviderUnavailable;
       this.warn(`batch failed: ${(err as Error).message}`);
       return { added: 0, failed: true, error: (err as Error).message, unavailable };
     } finally {
       this.batchInFlight = false;
+      if (this.batchAbort === abort) this.batchAbort = null;
     }
   }
 
@@ -570,6 +686,8 @@ export class Brain {
     const idleEnough = env.activity === 'away' || (env.activity === 'present' && env.systemIdleMs >= BATCH_IDLE_MS);
     if (!idleEnough) return 'user active';
     if (env.onBattery === true) return 'on battery';
+    if (env.powerProfile === 'low') return 'low power';
+    if (env.powerProfile === 'battery') return 'on battery';
     if (env.quietHours && env.dnd) return 'quiet hours + dnd';
     if (this.liveInFlight) return 'live lane busy';
     if (this.batchInFlight) return 'batch in flight';
@@ -578,6 +696,11 @@ export class Brain {
     if (usage.count >= BATCH_PER_DAY) return 'daily cap';
     if (usage.lastAt && env.now - usage.lastAt < usage.gapMs) return 'min gap';
     if (!this.batchLimiter.allowed()) return 'hourly cap';
+    if (!this.fake && this.pickBatchProvider()?.id === 'ollama') {
+      // a local model uses this machine's RAM and GPU: only on known AC power, and rarely
+      if (env.onBattery !== false) return 'ollama: not on AC power';
+      if (usage.ollamaLastAt && env.now - usage.ollamaLastAt < OLLAMA_BATCH_MIN_GAP_MS) return 'ollama: min gap';
+    }
     return null;
   }
 
@@ -609,7 +732,7 @@ export class Brain {
   private usageFor(now: number): BatchUsage {
     if (!this.usage) this.usage = freshUsage(now);
     if (this.usage.day !== localDay(now)) {
-      this.usage = { ...freshUsage(now), gapMs: this.usage.gapMs, unavailableStreak: this.usage.unavailableStreak };
+      this.usage = { ...freshUsage(now), gapMs: this.usage.gapMs, unavailableStreak: this.usage.unavailableStreak, ollamaLastAt: this.usage.ollamaLastAt };
     }
     return this.usage;
   }
@@ -625,6 +748,7 @@ export class Brain {
           lastAt: typeof u.lastAt === 'number' ? u.lastAt : 0,
           gapMs: typeof u.gapMs === 'number' ? Math.min(BATCH_MAX_GAP_MS, Math.max(BATCH_MIN_GAP_MS, u.gapMs)) : BATCH_MIN_GAP_MS,
           unavailableStreak: typeof u.unavailableStreak === 'number' ? u.unavailableStreak : 0,
+          ollamaLastAt: typeof u.ollamaLastAt === 'number' ? u.ollamaLastAt : 0,
         };
       }
     } catch {
@@ -640,20 +764,4 @@ export class Brain {
       /* best effort */
     }
   }
-}
-
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms);
-    p.then(
-      (v) => {
-        clearTimeout(t);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(t);
-        reject(e);
-      },
-    );
-  });
 }

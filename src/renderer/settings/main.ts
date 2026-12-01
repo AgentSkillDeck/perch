@@ -4,6 +4,7 @@
  * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
  */
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
+import { OLLAMA_MAX_AUTO_BYTES, formatModelSize, providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import {
   BRAIN_PROVIDERS,
   CHAT_OPENS_WITH,
@@ -108,6 +109,37 @@ function buildNav(): void {
   }
 }
 
+/**
+ * The AI brain pane needs a provider scan. Main no longer scans at startup while Smart replies is off (detection is
+ * on demand), so the pane asks once per window; the Rescan button forces a new one.
+ */
+let brainScanRequested = false;
+function ensureBrainsScanned(): void {
+  if (brainScanRequested || !snap || snap.brains.length > 0) return;
+  brainScanRequested = true;
+  $('brainStatus').textContent = 'Scanning…';
+  void api
+    .rescanBrains()
+    .then((r) => r && render(r))
+    .catch(() => undefined);
+}
+
+/** The Ollama model row's help line: the auto pick, the "choose a small model" ask, or a warning for a big choice. */
+function ollamaModelHelp(b: ProviderStatus, explicit: string | undefined): string {
+  const cap = formatModelSize(OLLAMA_MAX_AUTO_BYTES);
+  if (explicit) {
+    if (!providerUsable(b, explicit)) return `${explicit} is not pulled in Ollama. Choose a small model (under ${cap}).`;
+    const size = b.modelSizes?.[explicit] ?? Object.entries(b.modelSizes ?? {}).find(([k]) => k.replace(/:latest$/, '') === explicit.replace(/:latest$/, ''))?.[1];
+    if (size !== undefined && size > OLLAMA_MAX_AUTO_BYTES) return `Warning: ${explicit} is ${formatModelSize(size)}. A model this big can slow or freeze this computer while it loads. A small model (under ${cap}) is safer.`;
+    return `Using ${explicit}${size !== undefined ? ` (${formatModelSize(size)})` : ''}.`;
+  }
+  return b.autoModel ? `Default: ${b.autoModel}` : `Choose a small model (under ${cap}). Perch won't load a bigger one on its own.`;
+}
+
+function ollamaModelWarn(b: ProviderStatus, explicit: string | undefined): boolean {
+  return ollamaModelHelp(b, explicit).startsWith('Warning') || (!explicit && !b.autoModel) || (!!explicit && !providerUsable(b, explicit));
+}
+
 function showPane(id: string, remember = false): void {
   if (!isSettingsPane(id)) id = DEFAULT_PANE;
   activePane = id;
@@ -116,6 +148,7 @@ function showPane(id: string, remember = false): void {
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
   home?.sync();
+  if (id === 'brain') ensureBrainsScanned();
   if (id === 'privacy') void refreshPrivacyStatus();
 }
 
@@ -669,11 +702,13 @@ function render(next: SettingsSnapshot): void {
 
   // AI brain
   const brains = next.brains;
-  const available = brains.filter((b) => b.available);
+  // usable = available and, for Ollama, a small (or explicitly chosen) model exists
+  const available = brains.filter((b) => providerUsable(b, s.brainModels[b.id]));
   const providerLabel = (id: string): string => {
     if (id === 'auto') return `Auto${available.length ? ` (${available.map((b) => b.name).join(', ')})` : ''}`;
     const b = brains.find((x) => x.id === id);
     if (!b) return `${id} (not found)`;
+    if (b.available && !providerUsable(b, s.brainModels[b.id])) return `${b.name} (choose a small model below)`;
     return b.available ? `${b.name}${b.detail ? ` — ${b.detail}` : ''}` : `${b.name} (not found)`;
   };
   const prov = $<HTMLSelectElement>('brainProvider');
@@ -698,7 +733,8 @@ function render(next: SettingsSnapshot): void {
       label.textContent = b.name;
       const help = document.createElement('span');
       help.className = 'help';
-      help.textContent = b.available ? (b.models?.[0] ? `Default: ${b.models[0]}` : 'Default model') : 'Not found on this computer';
+      help.textContent = !b.available ? 'Not found on this computer' : b.id === 'ollama' ? ollamaModelHelp(b, s.brainModels.ollama) : b.models?.[0] ? `Default: ${b.models[0]}` : 'Default model';
+      if (b.id === 'ollama' && b.available && ollamaModelWarn(b, s.brainModels.ollama)) help.classList.add('warn');
       text.append(label, help);
       const input = document.createElement('input');
       input.type = 'text';
@@ -710,7 +746,8 @@ function render(next: SettingsSnapshot): void {
       if (b.models?.length) {
         const dl = document.createElement('datalist');
         dl.id = `models-${b.id}`;
-        dl.replaceChildren(...b.models.map((m) => new Option(m)));
+        dl.replaceChildren(...b.models.map((m) => new Option(m, m, false, false)));
+        if (b.modelSizes) for (const o of Array.from(dl.options)) if (b.modelSizes[o.value] !== undefined) o.label = formatModelSize(b.modelSizes[o.value]);
         input.setAttribute('list', dl.id);
         row.append(dl);
       }
@@ -730,7 +767,11 @@ function render(next: SettingsSnapshot): void {
     ? 'Off. The pet uses its own built-in lines.'
     : available.length
       ? `On, through ${s.brainProvider === 'auto' ? available[0].name : (brains.find((b) => b.id === s.brainProvider)?.name ?? s.brainProvider)}${
-          s.brainProvider !== 'auto' && !brains.find((b) => b.id === s.brainProvider)?.available ? ' (not available, so built-in lines for now)' : ''
+          s.brainProvider !== 'auto' && !providerUsable(brains.find((b) => b.id === s.brainProvider), s.brainModels[s.brainProvider])
+            ? s.brainProvider === 'ollama' && brains.find((b) => b.id === 'ollama')?.available
+              ? ' (choose a small model below, so built-in lines for now)'
+              : ' (not available, so built-in lines for now)'
+            : ''
         }.${s.kidMode ? ' Kid-safe filter on.' : ''}`
       : 'On, but no AI tool was found (claude, codex, gemini or ollama). Built-in lines for now.';
 

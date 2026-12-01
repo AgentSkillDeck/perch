@@ -174,7 +174,9 @@ function main(): void {
       });
       const theBrain = brain;
       await theBrain.loadCache().catch(() => undefined);
-      void theBrain.rescan().then(() => tray?.rebuild());
+      // Detection only when Smart replies is on (it never loads a model either way). With it off, the Den's AI brain
+      // pane or the consent flow scans on demand.
+      if (s.get().smartReplies) void theBrain.rescan().then(() => tray?.rebuild());
 
       // Everything async happens before the overlays exist: OverlayManager listens to nativeTheme/screen events
       // from its constructor, and those callbacks must never see a null controller (a theme flip during an await
@@ -231,10 +233,10 @@ function main(): void {
           s.update({ smartReplies: false });
           return;
         }
-        const statuses = theBrain.statuses();
+        // the consent dialog names the provider the Brain will actually use (Ollama without a small model is skipped)
+        await theBrain.ensureScanned();
         const choice = s.get().brainProvider;
-        const order = ['claude', 'codex', 'gemini', 'ollama'];
-        const chosen = choice === 'auto' ? order.find((id) => statuses.find((x) => x.id === id)?.available) ?? 'local' : choice;
+        const chosen = choice === 'auto' ? theBrain.pickProvider()?.id ?? 'local' : choice;
         if (s.get().kidMode) {
           // Kid-safe replies are on: a grown-up confirms before any text goes to an AI account.
           const g = await yieldDialog(() => dialog.showMessageBox({

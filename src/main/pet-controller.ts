@@ -737,6 +737,7 @@ export class PetController {
         activity: this.activity.activity,
         systemIdleMs: this.systemIdleMs ?? 0,
         onBattery,
+        powerProfile: this.powerProfile,
         quietHours: this.quietHours(now),
         dnd: this.dnd(now),
         species: this.species(),
