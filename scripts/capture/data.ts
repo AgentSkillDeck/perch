@@ -7,7 +7,7 @@ import { defaultSettings } from '../../src/shared/settings.js';
 import { allSpecies } from '../../src/shared/species/index.js';
 import { ALL_TRICKS } from '../../src/shared/tricks/index.js';
 
-const root = join(import.meta.dirname, '..', '..');
+const root = process.cwd(); // run from the repo root (see header)
 const petsDir = join(root, 'resources', 'pets');
 const manifests: Record<string, unknown> = {};
 for (const id of readdirSync(petsDir)) {
