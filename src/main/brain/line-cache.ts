@@ -8,6 +8,10 @@
  * Selection is `pickLine` (src/shared/lines.ts): mood preference for the body mood, never
  * one of the last 8 served, LRU. A generated line used 3+ times is retired once a fresh one
  * exists. At the cap (60) the most-used generated lines go first.
+ *
+ * The last RECENT_KEEP served line ids per species are persisted in the same file (`recent`), so a relaunch
+ * neither repeats the last few lines (pickLine bans the newest 8) nor serves the other recent ones before the
+ * unused seeds (restored ids get a recent lastUsedAt, so LRU puts them last).
  */
 import { readFile as fsReadFile, writeFile as fsWriteFile, mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -35,13 +39,18 @@ export interface LineCacheOptions {
 interface FileShape {
   version: 1;
   buckets: Record<string, CachedLine[]>;
+  /** species → recently served line ids, newest last (optional: older files have none) */
+  recent?: Record<string, string[]>;
 }
 
 export const DEFAULT_LOW_WATER = 10;
 export const DEFAULT_MAX_PER_BUCKET = 60;
 /** A generated line used this many times is retired once a fresh one exists. */
 export const RETIRE_USED_COUNT = 3;
-const RECENT_KEEP = 16;
+/** Recently served ids kept (and persisted) per species. Each pet has 280 seed lines, so 40 is a small slice. */
+export const RECENT_KEEP = 40;
+const LINE_ID = /^[\w.:|-]{1,128}$/;
+const SPECIES_KEY = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 export function bucketKey(species: string, trigger: string): string {
   return `${species}|${trigger}`;
@@ -134,6 +143,15 @@ export class LineCache {
           if (ok.length) this.buckets.set(key, ok.slice(0, this.maxPerBucket));
         }
       }
+      if (data && typeof data === 'object' && data.recent && typeof data.recent === 'object' && !Array.isArray(data.recent)) {
+        for (const [species, ids] of Object.entries(data.recent)) {
+          if (!SPECIES_KEY.test(species) || !Array.isArray(ids)) continue;
+          const ok = ids.filter((x): x is string => typeof x === 'string' && LINE_ID.test(x)).slice(-RECENT_KEEP);
+          if (!ok.length) continue;
+          this.recentIds.set(species, ok);
+          this.seedPools.delete(species); // rebuilt with the restored recency
+        }
+      }
     } catch {
       /* start empty */
     }
@@ -148,6 +166,13 @@ export class LineCache {
       pool = [...linesForSpecies(species)];
       for (const [key, lines] of Object.entries(this.extraSeeds)) {
         if (key.startsWith(`${species}|`) || key.startsWith('*|')) pool.push(...lines.map((l) => ({ ...l, source: 'seed' as const })));
+      }
+      // restored recent ids (from the last run) count as just used, oldest first, so LRU serves unused seeds first
+      const recent = this.recentIds.get(species);
+      if (recent?.length) {
+        const t = this.now();
+        const at = new Map(recent.map((id, i) => [id, t - (recent.length - i)]));
+        pool = pool.map((l) => (at.has(l.id) && l.lastUsedAt === 0 ? { ...l, lastUsedAt: at.get(l.id)!, usedCount: Math.max(1, l.usedCount) } : l));
       }
       this.seedPools.set(species, pool);
     }
@@ -222,6 +247,7 @@ export class LineCache {
     ids.push(line.id);
     while (ids.length > RECENT_KEEP) ids.shift();
     this.recentIds.set(species, ids);
+    this.scheduleWrite(); // the recent ids survive a relaunch
     const key = bucketKey(species, trigger);
     const says = this.recentSays.get(key) ?? [];
     says.push(line.say);
@@ -303,7 +329,8 @@ export class LineCache {
   }
 
   toJSON(): FileShape {
-    return { version: 1, buckets: Object.fromEntries(this.buckets) };
+    const recent = Object.fromEntries([...this.recentIds].filter(([, ids]) => ids.length));
+    return { version: 1, buckets: Object.fromEntries(this.buckets), ...(Object.keys(recent).length ? { recent } : {}) };
   }
 
   private scheduleWrite(): void {
