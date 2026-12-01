@@ -74,9 +74,9 @@ export const SAY_MAX_WORDS = 20;
 /** Largest on-disk size Perch picks for Ollama on its own (4 GB, decimal like `ollama list` shows). */
 export const OLLAMA_MAX_AUTO_BYTES = 4_000_000_000;
 
-/** Human size for a model, e.g. "1.9 GB". */
+/** Human size for a model, e.g. "1.9 GB", "4 GB". */
 export function formatModelSize(bytes: number): string {
-  return bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`;
+  return bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1).replace(/\.0$/, '')} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`;
 }
 
 /**

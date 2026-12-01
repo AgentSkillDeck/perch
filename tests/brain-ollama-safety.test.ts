@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { Brain, LineCache, OLLAMA_BATCH_MIN_GAP_MS, OllamaProvider } from '../src/main/brain/index.js';
 import type { BatchEnv, BrainProvider } from '../src/main/brain/index.js';
 import { OLLAMA_KEEP_ALIVE, OLLAMA_MAX_AUTO_BYTES, pickOllamaModel } from '../src/main/brain/providers/ollama.js';
-import { providerUsable, type BrainSettings, type ProviderStatus } from '../src/shared/brain-types.js';
+import { formatModelSize, providerUsable, type BrainSettings, type ProviderStatus } from '../src/shared/brain-types.js';
 
 const GB = 1_000_000_000;
 const REPLY = JSON.stringify({ say: 'hello there', action: 'wave', mood: 'happy', sound: null, crisis: false, emoji: [] });
@@ -231,6 +231,11 @@ describe('model size filter (pickOllamaModel)', () => {
   it('other small chat models qualify by reported size (largest under the cap); embedding models never', () => {
     expect(pickOllamaModel([{ name: 'mistral:7b', size: 4.1 * GB }, { name: 'tinyllama', size: 0.6 * GB }, { name: 'granite3.1-dense:2b', size: 1.6 * GB }])).toBe('granite3.1-dense:2b');
     expect(pickOllamaModel([{ name: 'nomic-embed-text', size: 0.3 * GB }, { name: 'mxbai-embed-large', size: 0.7 * GB }])).toBeNull();
+  });
+
+  it('the Den copy says "under 4 GB"', () => {
+    expect(formatModelSize(OLLAMA_MAX_AUTO_BYTES)).toBe('4 GB');
+    expect(formatModelSize(1.94 * GB)).toBe('1.9 GB');
   });
 
   it('a missing size is accepted only for an exact known-good name', () => {

@@ -311,7 +311,8 @@ export class Brain {
     if (this.scanning) return this.scanning;
     const run = async (): Promise<ProviderStatus[]> => {
       rescanExecutables();
-      const spawn = this.getSettings().smartReplies && !this.fake;
+      // no `--version` child while a model call (possibly a CLI child) is running: one AI CLI at a time
+      const spawn = this.getSettings().smartReplies && !this.fake && this.modelHolders === 0;
       const out: ProviderStatus[] = [];
       for (const p of this.providers) {
         try {
