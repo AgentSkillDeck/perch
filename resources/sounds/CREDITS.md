@@ -86,3 +86,18 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | treats/slurp | CC0 1.0 | 8 wet squish, slurp impacts (OpenGameArt) | Wet slurp (generic wet impact; approximate for lapping milk) |
 
 Composite clips (dragon squeak-roars, sneeze-puff, growl; hamster squeaks and chitter) are derivative works of CC0 recordings: tiger roar and cat hiss and dog growl pitched up by resampling, layered with a squeak toy where listed.
+
+## Generated with ElevenLabs (2026-12-01)
+
+These clips were generated with ElevenLabs Sound Effects (`eleven_text_to_sound_v3`) on AgentSkillDeck's paid plan. They replaced stand-ins or filled gaps. For each one, the loudest and cleanest of 4 takes was kept, then trimmed and loudness-matched to the rest of the pack. Commercial use is covered by the ElevenLabs Terms of Service for paid plans. No attribution is required.
+
+| File | Replaces |
+|---|---|
+| dog/sneeze | (new, no CC0 dog sneeze existed) |
+| dog/pant (loop) | (new) |
+| hamster/squeak1–3 | pitched-up rat squeaks |
+| hamster/wheel (loop) | spinning-wheel whirr |
+| bunny/thump1–2 | generic thuds |
+| treats/slurp | wet impact |
+
+Unpicked takes are kept in `_candidates/elevenlabs/` for auditioning. They aren't bundled.
