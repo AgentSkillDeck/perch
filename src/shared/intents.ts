@@ -273,7 +273,8 @@ const KEYWORDS: [RegExp, () => Intent][] = [
   [/\bsit\b/, simple('sit')],
   [/\b(?:sleep|nap|bedtime|snooze)\b/, simple('sleep')],
   [/\b(?:wake|get up)\b/, simple('wake')],
-  [/\b(?:come here|over here|come to me)\b/, simple('come')],
+  // bare "over here" only as the whole message: "I'm over here" in chat must not move the pet across screens
+  [/\b(?:come here|come over here|come to me)\b|^\s*over here\W*$/, simple('come')],
   [/\b(?:go|move|walk) (?:to the )?left\b/, () => ({ kind: 'go', dir: 'left' })],
   [/\b(?:go|move|walk) (?:to the )?right\b/, () => ({ kind: 'go', dir: 'right' })],
   [/\b(?:unmute)\b/, simple('unmute')],
