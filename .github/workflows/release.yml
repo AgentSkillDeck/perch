@@ -115,7 +115,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          path: assets
+          # not assets/: the checkout already has assets/brand, and the upload glob hit that directory (beta.1)
+          path: release-assets
           pattern: installers-*
           merge-multiple: true
       - uses: actions/setup-node@v4
@@ -127,18 +128,18 @@ jobs:
       - name: Merge the Windows update feeds into latest.yml
         run: |
           shopt -s nullglob
-          parts=(assets/latest.*.part.yml)
+          parts=(release-assets/latest.*.part.yml)
           [ ${#parts[@]} -gt 0 ] || { echo "::error::no Windows latest.yml was built"; exit 1; }
-          node scripts/release/update-info.mjs merge --out assets/latest.yml "${parts[@]}"
+          node scripts/release/update-info.mjs merge --out release-assets/latest.yml "${parts[@]}"
           rm -f "${parts[@]}"
-          cat assets/latest.yml
+          cat release-assets/latest.yml
       - name: Check required installers and update feeds exist
         run: |
           VERSION="${TAG#v}"
-          ls -l assets
+          ls -l release-assets
           for f in "Perch-$VERSION-win-x64.exe" "Perch-$VERSION-win-x64.exe.blockmap" latest.yml \
                    "Perch-$VERSION-linux-x86_64.AppImage" "Perch-$VERSION-linux-amd64.deb" latest-linux.yml; do
-            [ -f "assets/$f" ] || { echo "::error::missing required asset $f"; exit 1; }
+            [ -f "release-assets/$f" ] || { echo "::error::missing required asset $f"; exit 1; }
           done
       - name: Create the draft release if missing
         run: |
@@ -154,12 +155,12 @@ jobs:
           # Never touch a release that is already public.
           [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$TAG is already published"; exit 1; }
       - name: Upload installers and update feeds
-        run: gh release upload "$TAG" assets/* --clobber
+        run: find release-assets -maxdepth 1 -type f -print0 | xargs -0 gh release upload "$TAG" --clobber
       - name: Merge SHA256SUMS
         run: |
           # The macOS lines are added by scripts/release/mac.sh; keep whatever is already listed.
           source scripts/release/lib.sh
-          merge_sums "$TAG" assets $(cd assets && ls)
+          merge_sums "$TAG" release-assets $(cd release-assets && ls)
       - name: Note about macOS
         run: |
           {

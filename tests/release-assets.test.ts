@@ -59,7 +59,8 @@ describe('producers agree with the expected names', () => {
     expect(src).toContain("-name '*.blockmap'");
     expect(src).toContain("-name 'latest-linux*.yml'");
     expect(src).toContain('latest.${{ matrix.name }}.part.yml');
-    expect(src).toContain('update-info.mjs merge --out assets/latest.yml');
+    expect(src).toContain('update-info.mjs merge --out release-assets/latest.yml');
+    expect(src).toContain('find release-assets -maxdepth 1 -type f');
   });
   it('the app is configured for the GitHub feed', () => {
     const y = readFileSync('electron-builder.yml', 'utf8');
