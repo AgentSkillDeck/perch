@@ -1,6 +1,7 @@
 import { app, protocol } from 'electron';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import {
   checkSheetFits,
@@ -41,11 +42,23 @@ export class PackManager {
   readonly builtInDir: string;
   readonly userDir: string;
 
+  /** rendered portraits for the Settings pet cards (scripts/copy-portraits.ts) */
+  readonly portraitsDir: string;
+
   constructor() {
     this.builtInDir = app.isPackaged
       ? path.join(process.resourcesPath, 'pets')
       : path.join(app.getAppPath(), 'resources', 'pets');
+    this.portraitsDir = app.isPackaged ? path.join(process.resourcesPath, 'portraits') : path.join(app.getAppPath(), 'resources', 'portraits');
     this.userDir = path.join(app.getPath('userData'), 'pets');
+  }
+
+  /** perch-pet://portrait/<species>.png when a rendered portrait exists for the pack's species, else ''. */
+  portraitUrl(pack: LoadedPack): string {
+    const m = pack.manifest;
+    const species = m.type === 'procedural' ? (m.model ?? m.id) : m.id;
+    if (!/^[a-z][a-z0-9_-]*$/.test(species)) return '';
+    return existsSync(path.join(this.portraitsDir, `${species}.png`)) ? `${PET_SCHEME}://portrait/${species}.png` : '';
   }
 
   /** Call after app.whenReady(). Serves perch-pet://<id>/<file>, path-traversal safe. */
@@ -54,6 +67,12 @@ export class PackManager {
       try {
         const url = new URL(request.url);
         const id = url.hostname;
+        if (id === 'portrait') {
+          const name = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+          if (!/^[a-z][a-z0-9_-]*\.png$/.test(name)) return new Response('forbidden', { status: 403 });
+          const data = await fs.readFile(path.join(this.portraitsDir, name));
+          return new Response(data, { status: 200, headers: { 'content-type': 'image/png', 'cache-control': 'max-age=3600', 'access-control-allow-origin': '*' } });
+        }
         const pack = this.packs.get(id);
         if (!pack) return new Response('unknown pet', { status: 404 });
         const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
@@ -126,6 +145,7 @@ export class PackManager {
           ? `${PET_SCHEME}://${pack.manifest.id}/${encodeURIComponent(pack.manifest.model)}`
           : '',
       builtIn: pack.builtIn,
+      portraitUrl: this.portraitUrl(pack),
     };
   }
 

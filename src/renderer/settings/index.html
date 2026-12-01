@@ -10,168 +10,361 @@
     <link rel="stylesheet" href="./settings.css" />
   </head>
   <body>
-    <header>
-      <h1><picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)" /><img class="brand-mark" src="./mark.svg" alt="" width="28" height="28" /></picture> Perch</h1>
-      <p class="muted" id="version"></p>
-    </header>
+    <aside id="sidebar" aria-label="Settings sections">
+      <div class="drag-strip"></div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off" spellcheck="false" />
+      </div>
+      <nav id="nav" role="listbox" aria-label="Sections"></nav>
+      <div class="side-foot">
+        <picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)" /><img class="brand-mark" src="./mark.svg" alt="" width="18" height="18" /></picture>
+        <span>Perch <span id="version" class="muted"></span></span>
+      </div>
+    </aside>
 
-    <main>
-      <section>
-        <h2>Pet</h2>
-        <div class="row pets">
+    <main id="panes">
+      <!-- ============ Pet ============ -->
+      <section class="pane" data-pane="pet">
+        <header class="pane-head"><h1>Pet</h1><p class="blurb"></p></header>
+        <div class="pet-top">
           <div class="preview-col">
             <div class="preview">
               <canvas id="preview" width="64" height="64" hidden></canvas>
-              <canvas id="preview3d" width="128" height="128"></canvas>
+              <canvas id="preview3d" width="200" height="200"></canvas>
             </div>
-            <div id="colors" class="swatches" aria-label="Colour preset"></div>
+            <div id="colors" class="chips" role="radiogroup" aria-label="Colour"></div>
           </div>
-          <div class="grow">
-            <ul id="pets" class="list"></ul>
-            <label class="inline">
-              Name
-              <input type="text" id="petName" maxlength="24" autocomplete="off" spellcheck="false" />
-            </label>
-            <p class="muted small" id="petNameNote">Letters, digits, spaces, apostrophes and hyphens. Leave empty for the default name.</p>
+          <div class="pet-side">
+            <div class="group">
+              <div class="row" data-k="pet name rename call">
+                <div class="text"><span class="label">Name</span><span class="help" id="petNameNote">Letters, digits, spaces, apostrophes and hyphens. Empty keeps the default.</span></div>
+                <input type="text" id="petName" maxlength="24" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="row" data-k="colour color preset swatch">
+                <div class="text"><span class="label">Colour</span><span class="help" id="colorNote">Pick a chip under the preview.</span></div>
+                <span id="colorName" class="value"></span>
+              </div>
+            </div>
+            <p class="hint" id="petHint"></p>
+          </div>
+        </div>
+        <div class="row-plain" data-k="pet cat dog dragon duck penguin frog slime bunny hamster pixel imported remove choose species">
+          <h2>Choose a pet</h2>
+          <div id="pets" class="cards" role="radiogroup" aria-label="Pet"></div>
+        </div>
+        <div class="group" data-k="import pet pack zip folder glb gltf sprite pet.json docs format">
+          <div class="row">
+            <div class="text">
+              <span class="label">Your own pets</span>
+              <span class="help">A pet is a folder or .zip with a <code>pet.json</code> and either a rigged <code>.glb</code> model (3D) or one sprite sheet (2D). Imported pets show up in the grid above. <a href="#" id="docs-link">Read docs/PET_FORMAT.md</a></span>
+            </div>
             <div class="actions">
               <button id="import">Import pet…</button>
               <button id="open-folder" class="secondary">Open pets folder</button>
             </div>
-            <p class="muted small">A pet is a folder (or .zip) with <code>pet.json</code> and one sprite sheet. See docs/PET_FORMAT.md.</p>
           </div>
         </div>
       </section>
 
-      <section>
-        <h2>Tap does</h2>
-        <select id="tapDoes"></select>
-        <p class="muted small">Double tap: the pet’s own trick. Press and hold: squish. Rub back and forth with the mouse: petting. Drag: pick up and throw.</p>
-      </section>
-
-      <section>
-        <h2>Tricks</h2>
-        <p class="muted small">Which tricks “Random trick” can pick.</p>
-        <div id="tricks" class="grid"></div>
-      </section>
-
-      <section class="two">
-        <div>
-          <h2>Size</h2>
-          <div id="size" class="radios"></div>
-        </div>
-        <div>
-          <h2>Speed</h2>
-          <div id="speed" class="radios"></div>
-        </div>
-      </section>
-
-      <section>
-        <h2>Behaviour</h2>
-        <div class="grid">
-          <label><input type="checkbox" id="walkAround" /> Walk around</label>
-          <label><input type="checkbox" id="sleepWhenIdle" /> Sleep when idle</label>
-          <label><input type="checkbox" id="chaseCursor" /> Chase cursor sometimes</label>
-          <label><input type="checkbox" id="speechBubbles" /> Speech bubbles</label>
-          <label><input type="checkbox" id="sounds" /> Sounds</label>
-          <label id="fullscreen-row"><input type="checkbox" id="showOverFullscreen" /> Show over full-screen apps</label>
-          <label><input type="checkbox" id="paused" /> Paused</label>
-        </div>
-        <label class="inline">
-          Fall asleep after
-          <input type="number" id="idleToSleepMinutes" min="1" max="240" step="1" /> minutes without interaction
-        </label>
-
-        <h3>Temperament</h3>
-        <div class="grid">
-          <label><input type="checkbox" id="gentleMode" /> Gentle mode <span class="desc">— no dizzy or fainting when poked a lot</span></label>
-          <label><input type="checkbox" id="mischief" /> Mischief <span class="desc">— knocking things over, growling at the cursor</span></label>
-          <label><input type="checkbox" id="kidMode" /> Kid-safe replies</label>
-        </div>
-        <p class="muted small">
-          Kid-safe keeps replies gentle and free of scary, rude or romantic content. Smart replies send text to your own AI account, whose terms
-          usually require an age of 13 or 18, so turning them on while kid-safe is on asks a grown-up to confirm.
-        </p>
-
-        <h3>Coding agents</h3>
-        <div class="grid">
-          <label><input type="checkbox" id="agentsEnabled" /> React to coding agents <span class="desc">— Claude Code, Codex, Gemini, Cursor and friends running on this Mac</span></label>
-          <label><input type="checkbox" id="agentsCelebrate" /> Celebrate when the last one finishes</label>
-          <label><input type="checkbox" id="agentsNotify" /> System notification when an agent is waiting on you</label>
-        </div>
-        <p class="muted small">
-          Perch lists running processes every 5 seconds (names and arguments only, like Activity Monitor) to spot agent CLIs. Nothing is
-          read from their windows or files, and nothing leaves this computer.
-        </p>
-
-        <h3>Feeding</h3>
-        <p class="muted small">Tray → Feed, <kbd>Ctrl+Alt+T</kbd> for the favourite, or ask in chat ("give him a fish"). Four treats in 30 minutes means a food coma.</p>
-
-        <h3>Quiet</h3>
-        <div class="dnd">
-          <span id="dndStatus" class="status"></span>
-          <div class="actions">
-            <button class="secondary" id="dnd30">30 min</button>
-            <button class="secondary" id="dnd60">1 h</button>
-            <button class="secondary" id="dndTomorrow">Until tomorrow</button>
-            <button class="secondary" id="dndOff">Off</button>
+      <!-- ============ Tricks & Tap ============ -->
+      <section class="pane" data-pane="tricks" hidden>
+        <header class="pane-head"><h1>Tricks &amp; Tap</h1><p class="blurb"></p></header>
+        <div class="group">
+          <div class="row" data-k="tap does click trick random">
+            <div class="text"><span class="label">Tap does</span><span class="help">A single tap on the pet.</span></div>
+            <select id="tapDoes"></select>
+          </div>
+          <div class="row" data-k="double tap hold squish rub pet drag throw gestures">
+            <div class="text"><span class="label">Other gestures</span><span class="help">Double tap: the pet’s own trick. Press and hold: squish. Rub back and forth: petting. Drag: pick up and throw.</span></div>
           </div>
         </div>
-        <p class="muted small">While quiet the pet stays silent and still unless you touch it. Also <code>Control+Alt+Q</code> from anywhere.</p>
-        <label class="inline">
-          <input type="checkbox" id="quietEnabled" /> Quiet hours from
-          <input type="time" id="quietStart" step="60" /> to
-          <input type="time" id="quietEnd" step="60" />
-        </label>
-
-        <h3>Motion</h3>
-        <div id="reducedMotion" class="radios inline-radios"></div>
-        <p class="muted small">Reduced motion: no zoomies, spins, flights or flashing; fewer particles; softer squashes.</p>
+        <h2>Random trick can pick</h2>
+        <div class="group" id="tricks"></div>
       </section>
 
-      <section>
-        <h2>Smart replies</h2>
-        <label><input type="checkbox" id="smartReplies" /> Smart replies <span class="desc">— uses an AI tool already on this computer for chat and the odd remark</span></label>
-        <p class="muted small" id="brainStatus"></p>
-        <h3>Provider</h3>
-        <div id="brainProvider" class="radios"></div>
-        <h3>Model</h3>
-        <div id="brainModels" class="models"></div>
-        <label class="inline">
-          At most
-          <input type="number" id="brainMaxPerHour" min="1" max="200" step="1" /> replies per hour
-        </label>
-        <div class="actions">
+      <!-- ============ Stress relief ============ -->
+      <section class="pane" data-pane="relief" hidden>
+        <header class="pane-head"><h1>Stress relief</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="gentle mode dizzy faint bonk poke">
+            <div class="text"><span class="label">Gentle mode</span><span class="help">No dizziness or fainting when the pet is poked a lot.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="gentleMode" />
+          </label>
+          <label class="row" data-k="mischief knock over growl cursor">
+            <div class="text"><span class="label">Mischief</span><span class="help">Knocking things over and growling at the cursor.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="mischief" />
+          </label>
+        </div>
+        <div class="group">
+          <label class="row" data-k="stretch reminders break">
+            <div class="text"><span class="label">Stretch reminders</span><span class="help">A nudge to stand up now and then.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="stretchReminders" />
+          </label>
+          <div class="row" data-k="stretch interval minutes">
+            <div class="text"><span class="label">Every</span><span class="help">Minutes between reminders.</span></div>
+            <span class="with-unit"><input type="number" id="stretchIntervalMinutes" min="10" max="240" step="5" /> min</span>
+          </div>
+        </div>
+        <div class="group">
+          <div class="row" data-k="motion reduced zoomies spins flashing particles accessibility">
+            <div class="text"><span class="label">Motion</span><span class="help">Reduced motion: no zoomies, spins, flights or flashing; fewer particles; softer squashes.</span></div>
+            <div id="reducedMotion" class="seg" role="radiogroup" aria-label="Motion"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Feeding ============ -->
+      <section class="pane" data-pane="feeding" hidden>
+        <header class="pane-head"><h1>Feeding</h1><p class="blurb"></p></header>
+        <div class="group">
+          <div class="row" data-k="feed treat favourite tray">
+            <div class="text"><span class="label">From the tray</span><span class="help">Tray → Feed lists the treats. The favourite is first.</span></div>
+          </div>
+          <div class="row" data-k="feed shortcut keyboard ctrl alt t">
+            <div class="text"><span class="label">Shortcut</span><span class="help">Drops the favourite treat in front of the pet.</span></div>
+            <kbd>Ctrl+Alt+T</kbd>
+          </div>
+          <div class="row" data-k="feed chat ask fish carrot seed">
+            <div class="text"><span class="label">By asking</span><span class="help">“Here is a fish” or “give him a carrot” in the chat field does the same.</span></div>
+          </div>
+          <div class="row" data-k="food coma four treats thirty minutes">
+            <div class="text"><span class="label">Too much</span><span class="help">Four treats inside 30 minutes end in a food coma. The pet sleeps it off.</span></div>
+          </div>
+        </div>
+        <p class="hint">Each species has its own favourites; the hamster stuffs its cheeks and hoards the rest.</p>
+      </section>
+
+      <!-- ============ Chat & Voice ============ -->
+      <section class="pane" data-pane="chat" hidden>
+        <header class="pane-head"><h1>Chat &amp; Voice</h1><p class="blurb"></p></header>
+        <div class="group">
+          <div class="row" data-k="voice mode speak gibberish silent read aloud blips">
+            <div class="text"><span class="label">The pet’s voice</span><span class="help">How replies are voiced. “Speak” uses the system voice.</span></div>
+            <div id="voiceMode" class="seg" role="radiogroup" aria-label="Voice"></div>
+          </div>
+        </div>
+        <div class="group">
+          <label class="row" data-k="microphone mic push to talk whisper listen speech">
+            <div class="text"><span class="label">Microphone</span><span class="help">Push-to-talk with a local Whisper model. Nothing leaves this computer.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="micEnabled" />
+          </label>
+          <div class="row" data-k="mic shortcut hold alt click">
+            <div class="text"><span class="label">To talk</span><span class="help">Hold the shortcut, or Alt-click the pet, then speak.</span></div>
+            <kbd id="micShortcut"></kbd>
+          </div>
+          <label class="row" data-k="conversation mode follow up listen again">
+            <div class="text"><span class="label">Conversation mode</span><span class="help">After a spoken reply, listen 6 seconds for a follow-up.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="conversationMode" />
+          </label>
+          <div class="row" data-k="open chat with voice keyboard">
+            <div class="text"><span class="label">Open chat with</span><span class="help">What happens when the chat field opens.</span></div>
+            <div id="chatOpensWith" class="seg" role="radiogroup" aria-label="Open chat with"></div>
+          </div>
+          <div class="row" data-k="speech model whisper tiny base download">
+            <div class="text"><span class="label">Speech model</span><span class="help">Downloaded once, then used offline.</span></div>
+            <select id="whisperModel"></select>
+          </div>
+        </div>
+        <div class="group">
+          <div class="row row-stack" data-k="quips lines sayings custom text">
+            <div class="text"><span class="label">Your quips</span><span class="help">One per line. Empty uses the pet’s own.</span></div>
+            <textarea id="quips" rows="4" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ AI brain ============ -->
+      <section class="pane" data-pane="brain" hidden>
+        <header class="pane-head"><h1>AI brain</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="smart replies ai brain claude codex gemini ollama">
+            <div class="text"><span class="label">Smart replies</span><span class="help" id="brainStatus"></span></div>
+            <input type="checkbox" class="switch" role="switch" id="smartReplies" />
+          </label>
+          <div class="row" data-k="provider auto claude codex gemini ollama local">
+            <div class="text"><span class="label">Provider</span><span class="help">Auto picks the first tool found, in this order: Claude, Codex, Gemini, Ollama.</span></div>
+            <select id="brainProvider"></select>
+          </div>
+          <div class="row" data-k="replies per hour cap limit budget">
+            <div class="text"><span class="label">At most</span><span class="help">Every model call counts, retries included.</span></div>
+            <span class="with-unit"><input type="number" id="brainMaxPerHour" min="1" max="200" step="1" /> per hour</span>
+          </div>
+        </div>
+        <h2>Models</h2>
+        <div class="group" id="brainModels" data-k="model override name haiku sonnet gpt llama"></div>
+        <div class="actions pad">
           <button id="rescanBrains" class="secondary">Rescan brains</button>
         </div>
+        <p class="hint">What is sent: the pet’s name and species, the time of day, the event, and the text you type or say. Never the screen, files, window titles or clipboard.</p>
       </section>
 
-      <section>
-        <h2>Voice</h2>
-        <div id="voiceMode" class="radios inline-radios"></div>
-        <label class="inline"><input type="checkbox" id="micEnabled" /> Push-to-talk microphone <span class="desc">— local Whisper, nothing leaves this computer</span></label>
-        <p class="muted small">Hold <code id="micShortcut"></code> or Alt-click the pet, then speak.</p>
-        <label class="inline"><input type="checkbox" id="conversationMode" /> Conversation mode <span class="desc">— after a spoken reply, listen 6 s for a follow-up</span></label>
-        <label class="inline">
-          Open chat with
-          <select id="chatOpensWith"></select>
-        </label>
-        <label class="inline">
-          Speech model
-          <select id="whisperModel"></select>
-        </label>
+      <!-- ============ Coding agents ============ -->
+      <section class="pane" data-pane="agents" hidden>
+        <header class="pane-head"><h1>Coding agents</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="coding agents react claude code codex gemini cursor terminal">
+            <div class="text"><span class="label">React to coding agents</span><span class="help">Claude Code, Codex, Gemini, Cursor and friends running on this computer.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="agentsEnabled" />
+          </label>
+          <label class="row" data-k="celebrate finish done last agent">
+            <div class="text"><span class="label">Celebrate</span><span class="help">When the last agent finishes.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="agentsCelebrate" />
+          </label>
+          <label class="row" data-k="notification waiting quiet agent system">
+            <div class="text"><span class="label">System notification</span><span class="help">When an agent goes quiet and is waiting on you.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="agentsNotify" />
+          </label>
+        </div>
+        <p class="hint">Perch lists running processes every 5 seconds, names and arguments only, like Activity Monitor. Nothing is read from their windows or files, and nothing leaves this computer.</p>
       </section>
 
-      <section>
-        <h2>Quips</h2>
-        <p class="muted small">One per line. Leave empty to use the pet’s own quips.</p>
-        <textarea id="quips" rows="5" spellcheck="false"></textarea>
+      <!-- ============ Privacy & btw ============ -->
+      <section class="pane" data-pane="privacy" hidden>
+        <header class="pane-head"><h1>Privacy &amp; btw</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="privacy watch mic camera microphone alert">
+            <div class="text"><span class="label">Mic and camera alerts</span><span class="help">The pet says which app turned the mic or camera on. A local check every 4 seconds; no permission needed.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="w-privacy" />
+          </label>
+          <label class="row" data-k="shy meetings hide camera screen share">
+            <div class="text"><span class="label">Shy in meetings</span><span class="help">Leaves the screen while the camera is on or a screen share is likely.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="w-shyInMeetings" />
+          </label>
+          <label class="row" data-k="recording light red dot">
+            <div class="text"><span class="label">Recording light</span><span class="help">A small red dot on the pet while the mic or camera stays on.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="w-recordingLight" />
+          </label>
+          <label class="row" data-k="system notifications mic camera">
+            <div class="text"><span class="label">System notifications</span><span class="help">Also raise a notification for mic and camera alerts.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="w-systemNotifications" />
+          </label>
+        </div>
+        <h2>By the way</h2>
+        <div class="group">
+          <div class="row" data-k="btw frequency rare normal off asides">
+            <div class="text"><span class="label">How often</span><span class="help">The odd useful aside: battery, long sessions, agent recaps.</span></div>
+            <div id="w-btwFrequency" class="seg" role="radiogroup" aria-label="How often"></div>
+          </div>
+          <div id="w-btw"></div>
+          <div class="row" data-k="workday start end morning wrap-up time">
+            <div class="text"><span class="label">Workday</span><span class="help">For the morning hello and the wrap-up.</span></div>
+            <span class="with-unit"><input type="time" id="w-workdayStart" step="60" /> to <input type="time" id="w-workdayEnd" step="60" /></span>
+          </div>
+        </div>
       </section>
 
-      <section>
-        <h2>System</h2>
-        <label><input type="checkbox" id="launchAtLogin" /> Launch at login</label>
-        <p class="muted small" id="loginNote"></p>
+      <!-- ============ Sounds ============ -->
+      <section class="pane" data-pane="sounds" hidden>
+        <header class="pane-head"><h1>Sounds</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="sounds on off mute clips meow bark">
+            <div class="text"><span class="label">Sounds</span><span class="help">Meows, barks, squeaks and a few effects. Off mutes everything but the voice.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="sounds" />
+          </label>
+        </div>
+        <p class="hint">Recorded clips are short and quiet; synthesised blips fill in for anything without a clip. Quiet hours and Quiet mode silence them too.</p>
       </section>
+
+      <!-- ============ Behaviour & Quiet hours ============ -->
+      <section class="pane" data-pane="behaviour" hidden>
+        <header class="pane-head"><h1>Behaviour &amp; Quiet hours</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="walk around roam move">
+            <div class="text"><span class="label">Walk around</span><span class="help">Wanders along the bottom of the screen.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="walkAround" />
+          </label>
+          <label class="row" data-k="sleep idle nap">
+            <div class="text"><span class="label">Sleep when idle</span><span class="help">Dozes off when you stop interacting.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="sleepWhenIdle" />
+          </label>
+          <div class="row" data-k="fall asleep after minutes idle">
+            <div class="text"><span class="label">Fall asleep after</span><span class="help">Minutes without interaction.</span></div>
+            <span class="with-unit"><input type="number" id="idleToSleepMinutes" min="1" max="240" step="1" /> min</span>
+          </div>
+          <label class="row" data-k="chase cursor mouse pointer">
+            <div class="text"><span class="label">Chase the cursor</span><span class="help">Sometimes.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="chaseCursor" />
+          </label>
+          <label class="row" data-k="speech bubbles text lines">
+            <div class="text"><span class="label">Speech bubbles</span><span class="help">Remarks, reactions and replies.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="speechBubbles" />
+          </label>
+          <label class="row" data-k="full-screen fullscreen apps over show" id="fullscreen-row">
+            <div class="text"><span class="label">Show over full-screen apps</span><span class="help">Stays visible above full-screen windows.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="showOverFullscreen" />
+          </label>
+          <label class="row" data-k="paused freeze stop">
+            <div class="text"><span class="label">Paused</span><span class="help">Freezes the pet where it is.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="paused" />
+          </label>
+        </div>
+        <div class="group">
+          <div class="row" data-k="size small normal large huge">
+            <div class="text"><span class="label">Size</span></div>
+            <div id="size" class="seg" role="radiogroup" aria-label="Size"></div>
+          </div>
+          <div class="row" data-k="speed lazy normal zoomy">
+            <div class="text"><span class="label">Speed</span></div>
+            <div id="speed" class="seg" role="radiogroup" aria-label="Speed"></div>
+          </div>
+          <div class="row" data-k="quality low high antialias shadow fps battery">
+            <div class="text"><span class="label">Quality</span><span class="help">Low: no antialiasing or shadow, 24 fps. Easier on a battery.</span></div>
+            <div id="quality" class="seg" role="radiogroup" aria-label="Quality"></div>
+          </div>
+        </div>
+        <div class="group">
+          <label class="row" data-k="kid safe replies children gentle content">
+            <div class="text"><span class="label">Kid-safe replies</span><span class="help">Keeps replies gentle and free of scary, rude or romantic content. Turning it off asks a grown-up.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="kidMode" />
+          </label>
+        </div>
+        <h2>Quiet</h2>
+        <div class="group">
+          <div class="row" data-k="quiet dnd do not disturb silent still 30 min hour tomorrow">
+            <div class="text"><span class="label">Quiet mode</span><span class="help" id="dndStatus"></span></div>
+            <div class="actions">
+              <button class="secondary small" id="dnd30">30 min</button>
+              <button class="secondary small" id="dnd60">1 h</button>
+              <button class="secondary small" id="dndTomorrow">Until tomorrow</button>
+              <button class="secondary small" id="dndOff">Off</button>
+            </div>
+          </div>
+          <label class="row" data-k="quiet hours schedule night">
+            <div class="text"><span class="label">Quiet hours</span><span class="help">Silent and still on a schedule. <kbd>Ctrl+Alt+Q</kbd> toggles Quiet from anywhere.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="quietEnabled" />
+          </label>
+          <div class="row" data-k="quiet hours from to time">
+            <div class="text"><span class="label">From</span></div>
+            <span class="with-unit"><input type="time" id="quietStart" step="60" /> to <input type="time" id="quietEnd" step="60" /></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ About ============ -->
+      <section class="pane" data-pane="about" hidden>
+        <header class="pane-head"><h1>About</h1><p class="blurb"></p></header>
+        <div class="group">
+          <div class="row" data-k="version about perch">
+            <div class="text"><span class="label">Perch</span><span class="help">A small 3D pet that lives on top of your desktop.</span></div>
+            <span class="value" id="aboutVersion"></span>
+          </div>
+          <label class="row" data-k="launch at login startup autostart">
+            <div class="text"><span class="label">Launch at login</span><span class="help" id="loginNote"></span></div>
+            <input type="checkbox" class="switch" role="switch" id="launchAtLogin" />
+          </label>
+          <div class="row" data-k="pets folder path disk">
+            <div class="text"><span class="label">Pets folder</span><span class="help" id="petsDir"></span></div>
+            <button id="open-folder-2" class="secondary small">Open</button>
+          </div>
+        </div>
+        <p class="hint">Settings apply as you change them. There is nothing to save.</p>
+      </section>
+
+      <div id="no-results" class="empty" hidden>
+        <p>No setting matches “<span id="no-results-q"></span>”.</p>
+        <p class="muted">Try another word, or clear the search.</p>
+      </div>
     </main>
 
     <script type="module" src="./main.ts"></script>

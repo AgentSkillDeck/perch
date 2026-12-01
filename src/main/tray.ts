@@ -19,7 +19,8 @@ export interface TrayDeps {
   packs: PackManager;
   pet: PetController;
   iconsDir: string;
-  openSettings(): void;
+  /** open the Settings window, on a pane (src/shared/settings-panes.ts) or the last used one */
+  openSettings(pane?: string): void;
   importPet(): Promise<void>;
   brainStatuses(): ProviderStatus[];
   rescanBrains(): Promise<void>;
@@ -75,6 +76,12 @@ export class PerchTray {
     if (this.tray.isDestroyed()) return; // a late poller/rescan callback after before-quit (review L4)
     const s = this.deps.store.get();
     const set = (partial: Partial<Settings>) => this.deps.store.update(partial);
+    // every submenu ends with a deep link into the matching Settings pane
+    const withLink = (items: MenuItemConstructorOptions[], pane: string): MenuItemConstructorOptions[] => [
+      ...items,
+      { type: 'separator' },
+      { label: 'Settings…', click: () => this.deps.openSettings(pane) },
+    ];
     const pack = this.deps.pet.currentPack;
     const species = this.deps.pet.species();
     const petName = this.deps.pet.petName();
@@ -282,20 +289,20 @@ export class PerchTray {
     const template: MenuItemConstructorOptions[] = [
       { label: 'Perch', enabled: false },
       { type: 'separator' },
-      { label: 'Pet', submenu: petItems },
-      { label: 'Tap does', submenu: tapItems },
-      { label: 'Tricks', submenu: trickItems },
-      { label: 'Stress relief', submenu: reliefItems },
-      { label: 'Size', submenu: sizeItems },
-      { label: 'Speed', submenu: speedItems },
-      { label: 'Quality', submenu: qualityItems },
-      { label: 'Behaviour', submenu: behaviourItems },
-      { label: quietOn ? 'Quiet  ●' : 'Quiet', submenu: quietItems },
-      { label: 'Feed', submenu: foodItems },
-      { label: agentLines.length ? `Agents  (${agentLines.length})` : 'Agents', submenu: agentItems },
-      { label: 'Watch', submenu: watchItems },
-      { label: 'Brain', submenu: brainItems },
-      { label: 'Voice', submenu: voiceItems },
+      { label: 'Pet', submenu: withLink(petItems, 'pet') },
+      { label: 'Tap does', submenu: withLink(tapItems, 'tricks') },
+      { label: 'Tricks', submenu: withLink(trickItems, 'tricks') },
+      { label: 'Stress relief', submenu: withLink(reliefItems, 'relief') },
+      { label: 'Size', submenu: withLink(sizeItems, 'behaviour') },
+      { label: 'Speed', submenu: withLink(speedItems, 'behaviour') },
+      { label: 'Quality', submenu: withLink(qualityItems, 'behaviour') },
+      { label: 'Behaviour', submenu: withLink(behaviourItems, 'behaviour') },
+      { label: quietOn ? 'Quiet  ●' : 'Quiet', submenu: withLink(quietItems, 'behaviour') },
+      { label: 'Feed', submenu: withLink(foodItems, 'feeding') },
+      { label: agentLines.length ? `Agents  (${agentLines.length})` : 'Agents', submenu: withLink(agentItems, 'agents') },
+      { label: 'Watch', submenu: withLink(watchItems, 'privacy') },
+      { label: 'Brain', submenu: withLink(brainItems, 'brain') },
+      { label: 'Voice', submenu: withLink(voiceItems, 'chat') },
       { type: 'separator' },
       { label: `Talk to ${petName}…`, click: () => this.deps.pet.handleGesture({ type: 'chatOpen', x: 0, y: 0 }) },
       { label: s.paused ? 'Resume' : 'Pause', click: () => set({ paused: !s.paused }) },

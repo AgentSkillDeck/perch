@@ -1,6 +1,13 @@
+/**
+ * Settings window: a System Settings style shell. The sidebar lists the panes (src/shared/settings-panes.ts),
+ * one pane shows at a time, only the pane scrolls. Every control applies on change (no Save). The search
+ * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
+ */
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
 import {
   BRAIN_PROVIDERS,
+  CHAT_OPENS_WITH,
+  QUALITIES,
   REDUCED_MOTION,
   SIZE_LABELS,
   SIZES,
@@ -8,17 +15,20 @@ import {
   SPEEDS,
   VOICE_MODES,
   WHISPER_MODELS,
-  CHAT_OPENS_WITH,
   isHHMM,
   sanitizePetName,
   type BrainProviderChoice,
+  type ChatOpensWith,
   type PetSize,
+  type Quality,
   type ReducedMotion,
   type Settings,
   type Speed,
   type VoiceMode,
-  type ChatOpensWith,
 } from '../../shared/settings.js';
+import { DEFAULT_PANE, SETTINGS_PANES, isSettingsPane } from '../../shared/settings-panes.js';
+import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS, type WatchSettings } from '../../shared/watch/settings.js';
+import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watch/types.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName } from '../../shared/species/index.js';
 import { Pet3D } from '../overlay/pet3d.js';
@@ -39,7 +49,157 @@ function speciesOf(pack: PackInfo): string {
   return m.type === 'procedural' ? (m.model ?? m.id) : m.id;
 }
 
-// ---------- pet preview: sprite sheet loop, or a live 3D rig ----------
+// ============================================================================
+// Sidebar: panes, search, keyboard
+// ============================================================================
+
+const ICONS: Record<string, { bg: string; svg: string }> = {
+  pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
+  tricks: { bg: '#ffb224', svg: '<path d="M7 1l1.6 3.6L12.5 5l-2.8 2.6.8 3.9L7 9.6l-3.5 1.9.8-3.9L1.5 5l3.9-.4z" fill="currentColor"/>' },
+  relief: { bg: '#ff8296', svg: '<path d="M7 12.5S1.5 9 1.5 5.2A2.8 2.8 0 0 1 7 4a2.8 2.8 0 0 1 5.5 1.2C12.5 9 7 12.5 7 12.5z" fill="currentColor"/>' },
+  feeding: { bg: '#e2672b', svg: '<path d="M3 8a4 4 0 0 1 8 0v1H3z M2 10h10v1.5H2z" fill="currentColor"/>' },
+  chat: { bg: '#4b3a8f', svg: '<path d="M2 3h10v6H6l-3 2.5V9H2z" fill="currentColor"/>' },
+  brain: { bg: '#2a1f61', svg: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/>' },
+  agents: { bg: '#0f766e', svg: '<path d="M2 3h10v8H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 6l2 1.5L4 9M7 9h3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
+  privacy: { bg: '#be3455', svg: '<path d="M7 1.5l4.5 1.8v3.4c0 2.8-1.9 5-4.5 5.8-2.6-.8-4.5-3-4.5-5.8V3.3z" fill="currentColor"/>' },
+  sounds: { bg: '#c2410c', svg: '<path d="M2 5.5h2.5L8 2.5v9L4.5 8.5H2z" fill="currentColor"/><path d="M9.5 5a2.5 2.5 0 0 1 0 4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
+  behaviour: { bg: '#2f3f68', svg: '<circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
+  about: { bg: '#5f6572', svg: '<circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 6.2v3.5M7 4.4v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
+};
+
+const nav = $('nav');
+let activePane = DEFAULT_PANE;
+
+function buildNav(): void {
+  nav.replaceChildren(
+    ...SETTINGS_PANES.map((p) => {
+      const b = document.createElement('button');
+      b.className = 'nav-item';
+      b.type = 'button';
+      b.role = 'option';
+      b.dataset.pane = p.id;
+      b.tabIndex = -1;
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.style.background = ICONS[p.id]?.bg ?? '#888';
+      icon.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[p.id]?.svg ?? ''}</svg>`;
+      const label = document.createElement('span');
+      label.className = 'nav-label';
+      label.textContent = p.label;
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.hidden = true;
+      b.append(icon, label, count);
+      b.addEventListener('click', () => showPane(p.id, true));
+      return b;
+    }),
+  );
+  nav.tabIndex = 0;
+  for (const p of SETTINGS_PANES) {
+    const head = document.querySelector<HTMLElement>(`.pane[data-pane="${p.id}"] .blurb`);
+    if (head) head.textContent = p.blurb;
+  }
+}
+
+function showPane(id: string, remember = false): void {
+  if (!isSettingsPane(id)) id = DEFAULT_PANE;
+  activePane = id;
+  for (const el of document.querySelectorAll<HTMLElement>('.pane')) el.hidden = el.dataset.pane !== id;
+  for (const b of nav.querySelectorAll<HTMLButtonElement>('.nav-item')) b.setAttribute('aria-selected', String(b.dataset.pane === id));
+  $('panes').scrollTop = 0;
+  if (remember) api.setPane(id);
+}
+
+/** Rows (and card grid / hints) carry data-k keywords; label and help text count too. */
+function rowText(el: HTMLElement): string {
+  return `${el.dataset.k ?? ''} ${el.textContent ?? ''}`.toLowerCase();
+}
+
+function applySearch(q: string): void {
+  const query = q.trim().toLowerCase();
+  const counts = new Map<string, number>();
+  for (const pane of document.querySelectorAll<HTMLElement>('.pane')) {
+    const id = pane.dataset.pane!;
+    let n = 0;
+    const items = pane.querySelectorAll<HTMLElement>('.row, .row-plain, .hint');
+    for (const el of items) {
+      const hit = !query || rowText(el).includes(query);
+      el.classList.toggle('hidden-by-search', !hit);
+      if (hit && query && el.classList.contains('row')) n++;
+      if (hit && query && el.classList.contains('row-plain')) n++;
+    }
+    // groups and headings with nothing left are hidden too
+    for (const g of pane.querySelectorAll<HTMLElement>('.group')) {
+      const any = [...g.querySelectorAll<HTMLElement>('.row')].some((r) => !r.classList.contains('hidden-by-search'));
+      g.classList.toggle('hidden-by-search', !!query && !any);
+    }
+    for (const h of pane.querySelectorAll<HTMLElement>('h2')) {
+      let next = h.nextElementSibling as HTMLElement | null;
+      const vis = next && !next.classList.contains('hidden-by-search');
+      h.classList.toggle('hidden-by-search', !!query && !vis);
+    }
+    const petTop = pane.querySelector<HTMLElement>('.pet-top');
+    if (petTop) petTop.hidden = !!query && ![...petTop.querySelectorAll('.row')].some((r) => !r.classList.contains('hidden-by-search'));
+    counts.set(id, n);
+  }
+  let total = 0;
+  for (const b of nav.querySelectorAll<HTMLButtonElement>('.nav-item')) {
+    const n = counts.get(b.dataset.pane!) ?? 0;
+    total += n;
+    const c = b.querySelector<HTMLElement>('.count')!;
+    c.hidden = !query || n === 0;
+    c.textContent = String(n);
+    b.classList.toggle('dim', !!query && n === 0);
+  }
+  const none = $('no-results');
+  none.hidden = !query || total > 0;
+  $('no-results-q').textContent = q.trim();
+  if (query && total > 0 && (counts.get(activePane) ?? 0) === 0) {
+    const first = SETTINGS_PANES.find((p) => (counts.get(p.id) ?? 0) > 0);
+    if (first) showPane(first.id);
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('.pane')) el.hidden = el.dataset.pane !== activePane || (!!query && total === 0);
+}
+
+const search = $<HTMLInputElement>('search');
+search.addEventListener('input', () => applySearch(search.value));
+search.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    search.value = '';
+    applySearch('');
+  }
+  if (e.key === 'ArrowDown') {
+    nav.focus();
+    e.preventDefault();
+  }
+});
+nav.addEventListener('keydown', (e) => {
+  const ids = SETTINGS_PANES.map((p) => p.id);
+  const i = ids.indexOf(activePane);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const j = e.key === 'ArrowDown' ? Math.min(ids.length - 1, i + 1) : Math.max(0, i - 1);
+    showPane(ids[j], true);
+    e.preventDefault();
+  } else if (e.key === 'Home' || e.key === 'End') {
+    showPane(e.key === 'Home' ? ids[0] : ids[ids.length - 1], true);
+    e.preventDefault();
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    const first = document.querySelector<HTMLElement>(`.pane[data-pane="${activePane}"] input, .pane[data-pane="${activePane}"] button, .pane[data-pane="${activePane}"] select`);
+    first?.focus();
+    e.preventDefault();
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+    search.focus();
+    search.select();
+    e.preventDefault();
+  }
+});
+
+// ============================================================================
+// Pet preview: sprite sheet loop, or a live 3D rig
+// ============================================================================
 
 const previewCanvas = $<HTMLCanvasElement>('preview');
 const previewCtx = previewCanvas.getContext('2d')!;
@@ -50,13 +210,16 @@ let previewColor: string | undefined;
 let previewFrame = 0;
 let previewTimer: number | null = null;
 
-// 3D: one Pet3D reused across packs; idle anim at ~20 fps, paused while the window is hidden.
 const PREVIEW_FPS = 20;
 let pet3d: Pet3D | null = null;
 let pet3dTimer: number | null = null;
 let pet3dLast = 0;
 const pose3d: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: { x: 0, y: 0 }, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: [] };
 let blinkAt = 0;
+
+function previewSize(): number {
+  return window.innerWidth <= 760 ? 160 : 200;
+}
 
 function stop3d(): void {
   if (pet3dTimer !== null) clearTimeout(pet3dTimer);
@@ -66,12 +229,11 @@ function stop3d(): void {
 
 function tick3d(): void {
   pet3dTimer = null;
-  if (!pet3d || document.hidden || previewCanvas.hidden === false) return;
+  if (!pet3d || document.hidden || previewCanvas.hidden === false || activePane !== 'pet') return;
   const now = performance.now();
   const dt = pet3dLast ? Math.min(0.1, (now - pet3dLast) / 1000) : 1 / PREVIEW_FPS;
   pet3dLast = now;
   const t = now / 1000;
-  // a lazy look around and the occasional blink so the preview reads as alive
   pose3d.glance = { x: Math.sin(t * 0.6) * 0.5, y: Math.cos(t * 0.45) * 0.25 };
   pose3d.micro = [];
   if (now >= blinkAt) {
@@ -89,12 +251,17 @@ function start3d(): void {
 
 function load3d(pack: PackInfo, color: string | undefined): void {
   if (!pet3d) {
-    pet3d = new Pet3D(preview3dCanvas, 'high');
-    pet3d.setSize(128, 128);
+    try {
+      pet3d = new Pet3D(preview3dCanvas, 'high');
+    } catch {
+      preview3dCanvas.hidden = true; // no WebGL: the card thumbnails still show the pet
+      return;
+    }
+    pet3d.setSize(previewSize(), previewSize());
   }
   const p = pet3d;
   void p.load(pack, color).then(() => {
-    if (previewPack !== pack) return; // superseded while loading
+    if (previewPack !== pack) return;
     renderColors();
     start3d();
   });
@@ -115,12 +282,9 @@ function loadPreview(pack: PackInfo, color: string | undefined): void {
     if (samePack && pet3d) {
       pet3d.setColor(color ?? pet3d.colors()[0]?.id ?? 'default');
       renderColors();
-    } else {
-      load3d(pack, color);
-    }
+    } else load3d(pack, color);
     return;
   }
-  // sprite pack
   stop3d();
   preview3dCanvas.hidden = true;
   previewCanvas.hidden = false;
@@ -142,7 +306,7 @@ function drawPreview(): void {
   previewTimer = null;
   const pack = previewPack;
   const img = previewImg;
-  if (!pack || !img || document.hidden) return;
+  if (!pack || !img || document.hidden || activePane !== 'pet') return;
   const m = pack.manifest;
   const a = m.animations?.idle;
   if (!a) return;
@@ -157,26 +321,27 @@ function drawPreview(): void {
   previewTimer = window.setTimeout(drawPreview, 1000 / a.fps);
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
+function resumePreview(): void {
+  if (document.hidden || activePane !== 'pet') {
     stop3d();
     if (previewTimer !== null) clearTimeout(previewTimer);
     previewTimer = null;
-  } else if (previewPack?.manifest.type === 'sprite') {
-    drawPreview();
-  } else {
-    start3d();
-  }
-});
+  } else if (previewPack?.manifest.type === 'sprite') drawPreview();
+  else start3d();
+}
+document.addEventListener('visibilitychange', resumePreview);
+window.addEventListener('resize', () => pet3d?.setSize(previewSize(), previewSize()));
 
-/** Colour-preset swatches for the selected pet (from the loaded rig, else the shared table). */
+/** Round colour chips under the preview (from the loaded rig, else the shared table). */
 function renderColors(): void {
   const root = $('colors');
   const s = snap?.settings;
   const pack = previewPack;
+  const colorRow = $('colorName').closest('.row') as HTMLElement;
   if (!s || !pack || pack.manifest.type === 'sprite') {
     root.replaceChildren();
     root.hidden = true;
+    colorRow.hidden = true;
     return;
   }
   const fromRig = pet3d?.colors() ?? [];
@@ -184,77 +349,112 @@ function renderColors(): void {
   if (presets.length <= 1) {
     root.replaceChildren();
     root.hidden = true;
+    colorRow.hidden = true;
     return;
   }
   root.hidden = false;
+  colorRow.hidden = false;
   const current = s.petColors[pack.manifest.id] ?? presets[0].id;
+  $('colorName').textContent = presets.find((c) => c.id === current)?.name ?? current;
   root.replaceChildren(
     ...presets.map((c) => {
-      const l = document.createElement('label');
-      l.className = 'swatch';
-      l.title = c.name;
-      const r = document.createElement('input');
-      r.type = 'radio';
-      r.name = 'color';
-      r.value = c.id;
-      r.checked = c.id === current;
-      r.addEventListener('change', () => set({ petColors: { ...s.petColors, [pack.manifest.id]: c.id } }));
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.dataset.color = c.id;
-      chip.textContent = c.name;
-      l.append(r, chip);
-      return l;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.role = 'radio';
+      b.title = c.name;
+      b.setAttribute('aria-label', c.name);
+      b.setAttribute('aria-checked', String(c.id === current));
+      b.style.background = chipColor(speciesOf(pack), c.id, c.name);
+      b.addEventListener('click', () => set({ petColors: { ...s.petColors, [pack.manifest.id]: c.id } }));
+      return b;
     }),
   );
 }
 
-// ---------- rendering ----------
-
-function set(partial: Partial<Settings>): void {
-  void api.set(partial).then(render);
+/** A representative swatch colour for a preset: the table's hex when it has one, else a hue from the name. */
+function chipColor(species: string, id: string, name: string): string {
+  const entry = (PET_COLORS[species] ?? []).find((c) => c.id === id) as { hex?: string; swatch?: string } | undefined;
+  if (entry?.swatch) return entry.swatch;
+  if (entry?.hex) return entry.hex;
+  const known: Record<string, string> = {
+    orange: '#ff9446', ginger: '#ff9446', apricot: '#ff9446', black: '#2a2a2e', white: '#f3f4f6', cream: '#fff1de', grey: '#8d939e', gray: '#8d939e',
+    brown: '#8a5a3a', tan: '#c9a06a', green: '#5faa5a', blue: '#4a79d9', pink: '#ff8296', purple: '#8a62d9', yellow: '#ffb224', red: '#d8433a',
+    teal: '#0f766e', lilac: '#b79be0', mint: '#7fd3b5', sand: '#e9be8e', silver: '#c4c8d2', gold: '#e0a925', calico: '#e9b06a', tabby: '#b9834a',
+  };
+  const low = `${id} ${name}`.toLowerCase();
+  for (const [k, v] of Object.entries(known)) if (low.includes(k)) return v;
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `hsl(${h} 55% 55%)`;
 }
 
-function render(next: SettingsSnapshot): void {
-  snap = next;
-  const s = next.settings;
-  $('version').textContent = `v${next.version}`;
+// ============================================================================
+// Rendering
+// ============================================================================
 
-  // pets
-  const list = $('pets');
-  list.replaceChildren(
+function set(partial: Partial<Settings>): void {
+  void api.set(partial).then((next) => next && render(next));
+}
+function setWatch(patch: Partial<WatchSettings>): void {
+  const s = snap?.settings;
+  if (s) set({ watch: { ...s.watch, ...patch } });
+}
+
+function renderPets(next: SettingsSnapshot): void {
+  const s = next.settings;
+  const grid = $('pets');
+  grid.replaceChildren(
     ...next.packs.map((p) => {
-      const li = document.createElement('li');
-      li.classList.toggle('selected', p.manifest.id === s.petId);
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'pet';
-      radio.checked = p.manifest.id === s.petId;
-      radio.addEventListener('change', () => set({ petId: p.manifest.id }));
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.role = 'radio';
+      card.tabIndex = 0;
+      card.setAttribute('aria-checked', String(p.manifest.id === s.petId));
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      if (p.portraitUrl) {
+        const img = document.createElement('img');
+        img.src = p.portraitUrl;
+        img.alt = '';
+        img.decoding = 'async';
+        thumb.append(img);
+      } else if (p.manifest.type === 'sprite' && p.sheetUrl) {
+        thumb.append(spriteThumb(p));
+      } else {
+        thumb.innerHTML = '<svg class="placeholder" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/></svg>';
+      }
       const name = document.createElement('span');
       name.className = 'name';
-      const custom = s.petNames[p.manifest.id];
-      name.textContent = custom ? `${custom} (${p.manifest.name})` : p.manifest.name;
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = p.builtIn ? 'built-in' : `imported${p.manifest.author ? ` · ${p.manifest.author}` : ''}`;
-      li.append(radio, name, tag);
+      name.textContent = s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p));
+      const species = document.createElement('span');
+      species.className = 'species';
+      const kind = p.manifest.type === 'sprite' ? '2D' : '3D';
+      species.textContent = p.builtIn ? `${speciesOf(p)} · ${kind}` : `imported · ${kind}`;
+      card.title = p.manifest.name;
+      card.append(thumb, name, species);
       if (!p.builtIn) {
         const rm = document.createElement('button');
-        rm.className = 'danger';
+        rm.className = 'danger remove';
+        rm.type = 'button';
         rm.textContent = 'Remove';
-        rm.addEventListener('click', () => {
-          if (confirm(`Remove "${p.manifest.name}"? This deletes its folder from the pets directory.`)) {
-            void api.removePack(p.manifest.id).then(render);
-          }
+        rm.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm(`Remove "${p.manifest.name}"? This deletes its folder from the pets directory.`)) void api.removePack(p.manifest.id).then((r) => r && render(r));
         });
-        li.append(rm);
+        card.append(rm);
       }
-      li.addEventListener('click', (e) => {
-        if ((e.target as HTMLElement).tagName === 'BUTTON') return;
+      const pick = () => {
         if (p.manifest.id !== s.petId) set({ petId: p.manifest.id });
+      };
+      card.addEventListener('click', pick);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          pick();
+          e.preventDefault();
+        }
       });
-      return li;
+      return card;
     }),
   );
   const current = next.packs.find((p) => p.manifest.id === s.petId) ?? next.packs[0];
@@ -264,20 +464,64 @@ function render(next: SettingsSnapshot): void {
     const nameInput = $<HTMLInputElement>('petName');
     if (document.activeElement !== nameInput) nameInput.value = s.petNames[current.manifest.id] ?? '';
     nameInput.placeholder = defaultPetName(speciesOf(current));
+    $('petHint').textContent = `${s.petNames[current.manifest.id] ?? defaultPetName(speciesOf(current))} is ${current.manifest.type === 'sprite' ? 'a 2D sprite pet' : `a 3D ${speciesOf(current)}`}${current.builtIn ? '' : ' you imported'}.`;
   }
+}
 
-  // tap does
+/** The idle frame of a sprite sheet, as a small canvas (for 2D pets without a rendered portrait). */
+function spriteThumb(p: PackInfo): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  const m = p.manifest;
+  const fw = m.frameWidth ?? 64;
+  const fh = m.frameHeight ?? 64;
+  c.width = fw;
+  c.height = fh;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    const a = m.animations?.idle;
+    ctx.drawImage(img, 0, (a?.row ?? 0) * fh, fw, fh, 0, 0, fw, fh);
+  };
+  img.src = p.sheetUrl;
+  return c;
+}
+
+function render(next: SettingsSnapshot): void {
+  const first = snap === null;
+  snap = next;
+  const s = next.settings;
+  document.body.dataset.platform = next.platform;
+  $('version').textContent = `v${next.version}`;
+  $('aboutVersion').textContent = `Version ${next.version}`;
+  if (first) showPane(next.pane);
+
+  renderPets(next);
+
+  // tricks & tap
   const tap = $<HTMLSelectElement>('tapDoes');
   tap.replaceChildren(new Option('Random trick', 'random'), ...next.tricks.map((t) => new Option(t.name, t.id)));
   tap.value = s.tapDoes;
-
-  // tricks
   const tricks = $('tricks');
   tricks.replaceChildren(
     ...next.tricks.map((t) => {
-      const label = document.createElement('label');
+      const l = document.createElement('label');
+      l.className = 'row';
+      l.dataset.k = `trick ${t.id}`;
+      const text = document.createElement('div');
+      text.className = 'text';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = t.name;
+      const help = document.createElement('span');
+      help.className = 'help';
+      help.textContent = t.description;
+      text.append(label, help);
       const cb = document.createElement('input');
       cb.type = 'checkbox';
+      cb.className = 'switch';
+      cb.role = 'switch';
       cb.checked = !s.disabledTricks.includes(t.id);
       cb.addEventListener('change', () => {
         const off = new Set(s.disabledTricks);
@@ -285,34 +529,35 @@ function render(next: SettingsSnapshot): void {
         else off.add(t.id);
         set({ disabledTricks: [...off] });
       });
-      const text = document.createElement('span');
-      text.textContent = t.name;
-      const desc = document.createElement('span');
-      desc.className = 'desc';
-      desc.textContent = `— ${t.description}`;
-      label.append(cb, text, desc);
-      return label;
+      l.append(text, cb);
+      return l;
     }),
   );
 
-  // size / speed
-  renderRadios($('size'), 'size', SIZES, (v) => `${SIZE_LABELS[v]} (${v}x)`, s.size, (v) => set({ size: v as PetSize }));
-  renderRadios($('speed'), 'speed', SPEEDS, (v) => SPEED_LABELS[v], s.speed, (v) => set({ speed: v as Speed }));
-
-  // behaviour
+  // switches
   for (const key of BOOL_KEYS) $<HTMLInputElement>(key).checked = s[key];
   $('fullscreen-row').hidden = next.platform !== 'darwin';
   $<HTMLInputElement>('idleToSleepMinutes').value = String(s.idleToSleepMinutes);
+  $<HTMLInputElement>('stretchIntervalMinutes').value = String(s.stretchIntervalMinutes);
+  $<HTMLInputElement>('stretchIntervalMinutes').disabled = !s.stretchReminders;
   const quips = $<HTMLTextAreaElement>('quips');
   if (document.activeElement !== quips) quips.value = s.quips.join('\n');
 
-  // quiet (DND) + quiet hours + motion
+  // segmented controls
+  renderSeg($('size'), SIZES, (v) => SIZE_LABELS[v], s.size, (v) => set({ size: v as PetSize }));
+  renderSeg($('speed'), SPEEDS, (v) => SPEED_LABELS[v], s.speed, (v) => set({ speed: v as Speed }));
+  renderSeg($('quality'), QUALITIES, (v) => QUALITY_LABELS[v], s.quality, (v) => set({ quality: v as Quality }));
+  renderSeg($('reducedMotion'), REDUCED_MOTION, (v) => REDUCED_MOTION_LABELS[v], s.reducedMotion, (v) => set({ reducedMotion: v as ReducedMotion }));
+  renderSeg($('voiceMode'), VOICE_MODES, (v) => VOICE_MODE_LABELS[v], s.voiceMode, (v) => set({ voiceMode: v as VoiceMode }));
+  renderSeg($('chatOpensWith'), CHAT_OPENS_WITH, (v) => CHAT_OPENS_WITH_LABELS[v], s.chatOpensWith, (v) => set({ chatOpensWith: v as ChatOpensWith }), () => !s.micEnabled);
+  renderSeg($('w-btwFrequency'), BTW_FREQUENCIES, (v) => BTW_FREQUENCY_LABELS[v], s.watch.btwFrequency, (v) => setWatch({ btwFrequency: v as BtwFrequency }));
+
+  // quiet (DND) + quiet hours
   const now = Date.now();
   const quietOn = s.dndUntil !== null && s.dndUntil > now;
   $('dndStatus').textContent = quietOn
-    ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-    : 'Not quiet';
-  $('dndStatus').classList.toggle('on', quietOn);
+    ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Silent and still unless you touch it.`
+    : 'Not quiet right now. Silent and still unless you touch it.';
   $<HTMLButtonElement>('dndOff').disabled = !quietOn;
   $<HTMLInputElement>('quietEnabled').checked = s.quietHours.enabled;
   for (const [id, v] of [
@@ -323,11 +568,8 @@ function render(next: SettingsSnapshot): void {
     if (document.activeElement !== el) el.value = v;
     el.disabled = !s.quietHours.enabled;
   }
-  renderRadios($('reducedMotion'), 'reducedMotion', REDUCED_MOTION, (v) => REDUCED_MOTION_LABELS[v], s.reducedMotion, (v) =>
-    set({ reducedMotion: v as ReducedMotion }),
-  );
 
-  // smart replies
+  // AI brain
   const brains = next.brains;
   const available = brains.filter((b) => b.available);
   const providerLabel = (id: string): string => {
@@ -336,27 +578,35 @@ function render(next: SettingsSnapshot): void {
     if (!b) return `${id} (not found)`;
     return b.available ? `${b.name}${b.detail ? ` — ${b.detail}` : ''}` : `${b.name} (not found)`;
   };
-  renderRadios(
-    $('brainProvider'),
-    'brainProvider',
-    BRAIN_PROVIDERS,
-    providerLabel,
-    s.brainProvider,
-    (v) => set({ brainProvider: v as BrainProviderChoice }),
-    (id) => id !== 'auto' && !brains.some((b) => b.id === id && b.available),
+  const prov = $<HTMLSelectElement>('brainProvider');
+  prov.replaceChildren(
+    ...BRAIN_PROVIDERS.map((id) => {
+      const o = new Option(providerLabel(id), id);
+      o.disabled = id !== 'auto' && !brains.some((b) => b.id === id && b.available);
+      return o;
+    }),
   );
+  prov.value = s.brainProvider;
   const models = $('brainModels');
   models.replaceChildren(
     ...brains.map((b) => {
-      const l = document.createElement('label');
-      l.className = 'model';
-      const name = document.createElement('span');
-      name.textContent = b.name;
+      const row = document.createElement('div');
+      row.className = 'row model-row';
+      row.dataset.k = `model ${b.id} ${b.name}`;
+      const text = document.createElement('div');
+      text.className = 'text';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = b.name;
+      const help = document.createElement('span');
+      help.className = 'help';
+      help.textContent = b.available ? (b.models?.[0] ? `Default: ${b.models[0]}` : 'Default model') : 'Not found on this computer';
+      text.append(label, help);
       const input = document.createElement('input');
       input.type = 'text';
       input.autocomplete = 'off';
       input.spellcheck = false;
-      input.placeholder = b.models?.[0] ? `default (${b.models[0]})` : 'default';
+      input.placeholder = 'default';
       input.value = s.brainModels[b.id] ?? '';
       input.disabled = !b.available;
       if (b.models?.length) {
@@ -364,30 +614,29 @@ function render(next: SettingsSnapshot): void {
         dl.id = `models-${b.id}`;
         dl.replaceChildren(...b.models.map((m) => new Option(m)));
         input.setAttribute('list', dl.id);
-        l.append(dl);
+        row.append(dl);
       }
       input.addEventListener('change', () => {
         const v = input.value.trim().slice(0, 80);
-        const next = { ...s.brainModels };
-        if (v) next[b.id] = v;
-        else delete next[b.id];
-        set({ brainModels: next });
+        const nextModels = { ...s.brainModels };
+        if (v) nextModels[b.id] = v;
+        else delete nextModels[b.id];
+        set({ brainModels: nextModels });
       });
-      l.append(name, input);
-      return l;
+      row.append(text, input);
+      return row;
     }),
   );
   $<HTMLInputElement>('brainMaxPerHour').value = String(s.brainMaxPerHour);
   $('brainStatus').textContent = !s.smartReplies
-    ? 'Off: the pet uses its own built-in lines.'
+    ? 'Off. The pet uses its own built-in lines.'
     : available.length
-      ? `On: ${s.brainProvider === 'auto' ? available[0].name : (brains.find((b) => b.id === s.brainProvider)?.name ?? s.brainProvider)}${
-          s.brainProvider !== 'auto' && !brains.find((b) => b.id === s.brainProvider)?.available ? ' is not available, falling back to built-in lines' : ''
-        }. ${s.kidMode ? 'Kid-safe filter on.' : ''}`
-      : 'On, but no AI tool was found on this computer (claude, codex, gemini or ollama). Using built-in lines.';
+      ? `On, through ${s.brainProvider === 'auto' ? available[0].name : (brains.find((b) => b.id === s.brainProvider)?.name ?? s.brainProvider)}${
+          s.brainProvider !== 'auto' && !brains.find((b) => b.id === s.brainProvider)?.available ? ' (not available, so built-in lines for now)' : ''
+        }.${s.kidMode ? ' Kid-safe filter on.' : ''}`
+      : 'On, but no AI tool was found (claude, codex, gemini or ollama). Built-in lines for now.';
 
-  // voice
-  renderRadios($('voiceMode'), 'voiceMode', VOICE_MODES, (v) => VOICE_MODE_LABELS[v], s.voiceMode, (v) => set({ voiceMode: v as VoiceMode }));
+  // chat & voice
   $<HTMLInputElement>('micEnabled').checked = s.micEnabled;
   $('micShortcut').textContent = s.micShortcut;
   const whisper = $<HTMLSelectElement>('whisperModel');
@@ -397,80 +646,124 @@ function render(next: SettingsSnapshot): void {
   whisper.disabled = !s.micEnabled;
   $<HTMLInputElement>('conversationMode').checked = s.conversationMode;
   $<HTMLInputElement>('conversationMode').disabled = !s.micEnabled;
-  const opensWith = $<HTMLSelectElement>('chatOpensWith');
-  opensWith.replaceChildren(...CHAT_OPENS_WITH.map((v) => new Option(CHAT_OPENS_WITH_LABELS[v], v)));
-  opensWith.value = s.chatOpensWith;
-  opensWith.disabled = !s.micEnabled;
 
-  // system
+  // privacy & btw
+  for (const k of WATCH_BOOL_KEYS) $<HTMLInputElement>(`w-${k}`).checked = s.watch[k];
+  const btw = $('w-btw');
+  btw.replaceChildren(
+    ...BTW_KINDS.map((k) => {
+      const l = document.createElement('label');
+      l.className = 'row';
+      l.dataset.k = `btw ${k} ${BTW_KIND_LABELS[k]}`;
+      const text = document.createElement('div');
+      text.className = 'text';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = BTW_KIND_LABELS[k];
+      text.append(label);
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'switch';
+      cb.role = 'switch';
+      cb.checked = s.watch.btw[k];
+      cb.disabled = s.watch.btwFrequency === 'off';
+      cb.addEventListener('change', () => setWatch({ btw: { ...s.watch.btw, [k]: cb.checked } }));
+      l.append(text, cb);
+      return l;
+    }),
+  );
+  for (const [id, v] of [
+    ['w-workdayStart', s.watch.workdayStart],
+    ['w-workdayEnd', s.watch.workdayEnd],
+  ] as const) {
+    const el = $<HTMLInputElement>(id);
+    if (document.activeElement !== el) el.value = v;
+  }
+
+  // about
   const login = $<HTMLInputElement>('launchAtLogin');
   login.checked = s.launchAtLogin;
   login.disabled = !next.launchAtLoginSupported;
   $('loginNote').textContent = !next.launchAtLoginSupported
-    ? 'Available in the packaged app (macOS/Windows login item, Linux XDG autostart).'
+    ? 'Available in the packaged app (macOS and Windows login item, Linux XDG autostart).'
     : next.platform === 'linux'
-      ? `Writes ~/.config/autostart/perch.desktop. Pets folder: ${next.userPetsDir}`
-      : `Pets folder: ${next.userPetsDir}`;
+      ? 'Writes ~/.config/autostart/perch.desktop.'
+      : 'Starts Perch when you sign in.';
+  $('petsDir').textContent = next.userPetsDir;
+
+  applySearch(search.value);
+  resumePreview();
 }
 
-const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify'] as const;
-const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'Follow the system', on: 'Reduced motion', off: 'Full motion' };
-const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish blips', speak: 'Speak (system voice)' };
-const CHAT_OPENS_WITH_LABELS: Record<ChatOpensWith, string> = { voice: 'Voice (starts listening)', keyboard: 'Keyboard' };
+const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'stretchReminders'] as const;
+const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
+const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
+const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish', speak: 'Speak' };
+const CHAT_OPENS_WITH_LABELS: Record<ChatOpensWith, string> = { voice: 'Voice', keyboard: 'Keyboard' };
+const QUALITY_LABELS: Record<Quality, string> = { low: 'Low', high: 'High' };
 const WHISPER_LABELS: Record<string, string> = {
   'onnx-community/whisper-tiny.en': 'Tiny (fastest, ~40 MB)',
   'onnx-community/whisper-base.en': 'Base (more accurate, ~80 MB)',
 };
 
-function renderRadios<T extends string | number>(
-  root: HTMLElement,
-  name: string,
-  values: readonly T[],
-  label: (v: T) => string,
-  current: T,
-  onChange: (v: T) => void,
-  disabled?: (v: T) => boolean,
-): void {
+function renderSeg<T extends string | number>(root: HTMLElement, values: readonly T[], label: (v: T) => string, current: T, onChange: (v: T) => void, disabled?: (v: T) => boolean): void {
   root.replaceChildren(
     ...values.map((v) => {
-      const l = document.createElement('label');
-      const r = document.createElement('input');
-      r.type = 'radio';
-      r.name = name;
-      r.checked = v === current;
-      r.disabled = disabled?.(v) ?? false;
-      if (r.disabled) l.classList.add('disabled');
-      r.addEventListener('change', () => onChange(v));
-      l.append(r, document.createTextNode(label(v)));
-      return l;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.role = 'radio';
+      b.setAttribute('aria-checked', String(v === current));
+      b.textContent = label(v);
+      b.disabled = disabled?.(v) ?? false;
+      b.addEventListener('click', () => {
+        if (v !== current) onChange(v);
+      });
+      return b;
     }),
   );
 }
 
-// ---------- static handlers ----------
+// ============================================================================
+// Static handlers
+// ============================================================================
 
 $<HTMLSelectElement>('tapDoes').addEventListener('change', (e) => set({ tapDoes: (e.target as HTMLSelectElement).value }));
+$<HTMLSelectElement>('brainProvider').addEventListener('change', (e) => set({ brainProvider: (e.target as HTMLSelectElement).value as BrainProviderChoice }));
 for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode'] as const) {
   $<HTMLInputElement>(key).addEventListener('change', (e) => set({ [key]: (e.target as HTMLInputElement).checked } as Partial<Settings>));
 }
-$<HTMLInputElement>('idleToSleepMinutes').addEventListener('change', (e) => {
-  const v = Number((e.target as HTMLInputElement).value);
-  if (Number.isFinite(v)) set({ idleToSleepMinutes: v });
-});
-$<HTMLInputElement>('brainMaxPerHour').addEventListener('change', (e) => {
-  const v = Math.round(Number((e.target as HTMLInputElement).value));
-  if (Number.isFinite(v) && v >= 1) set({ brainMaxPerHour: v });
-});
+for (const k of WATCH_BOOL_KEYS) $<HTMLInputElement>(`w-${k}`).addEventListener('change', (e) => setWatch({ [k]: (e.target as HTMLInputElement).checked }));
+for (const [id, key] of [
+  ['w-workdayStart', 'workdayStart'],
+  ['w-workdayEnd', 'workdayEnd'],
+] as const) {
+  $<HTMLInputElement>(id).addEventListener('change', (e) => {
+    const v = (e.target as HTMLInputElement).value;
+    if (isHHMM(v)) setWatch({ [key]: v });
+  });
+}
+for (const [id, key, min] of [
+  ['idleToSleepMinutes', 'idleToSleepMinutes', 1],
+  ['stretchIntervalMinutes', 'stretchIntervalMinutes', 10],
+  ['brainMaxPerHour', 'brainMaxPerHour', 1],
+] as const) {
+  $<HTMLInputElement>(id).addEventListener('change', (e) => {
+    const v = Math.round(Number((e.target as HTMLInputElement).value));
+    if (Number.isFinite(v) && v >= min) set({ [key]: v } as Partial<Settings>);
+  });
+}
 $('rescanBrains').addEventListener('click', () => {
   const b = $<HTMLButtonElement>('rescanBrains');
   b.disabled = true;
   $('brainStatus').textContent = 'Scanning…';
-  void api.rescanBrains().then(render).finally(() => {
-    b.disabled = false;
-  });
+  void api
+    .rescanBrains()
+    .then((r) => r && render(r))
+    .finally(() => {
+      b.disabled = false;
+    });
 });
 $<HTMLSelectElement>('whisperModel').addEventListener('change', (e) => set({ whisperModel: (e.target as HTMLSelectElement).value }));
-$<HTMLSelectElement>('chatOpensWith').addEventListener('change', (e) => set({ chatOpensWith: (e.target as HTMLSelectElement).value as ChatOpensWith }));
 
 // pet name (sanitised; empty removes the override)
 let nameTimer: number | null = null;
@@ -502,8 +795,6 @@ $('dnd30').addEventListener('click', () => set({ dndUntil: Date.now() + 30 * 60_
 $('dnd60').addEventListener('click', () => set({ dndUntil: Date.now() + 60 * 60_000 }));
 $('dndTomorrow').addEventListener('click', () => set({ dndUntil: tomorrow8() }));
 $('dndOff').addEventListener('click', () => set({ dndUntil: null }));
-
-// quiet hours
 $<HTMLInputElement>('quietEnabled').addEventListener('change', (e) => {
   const s = snap?.settings;
   if (s) set({ quietHours: { ...s.quietHours, enabled: (e.target as HTMLInputElement).checked } });
@@ -531,14 +822,24 @@ $<HTMLTextAreaElement>('quips').addEventListener('input', (e) => {
   }, 400);
 });
 $('import').addEventListener('click', () => {
-  void api.importPack().then(() => api.get().then(render));
+  void api.importPack().then(() => api.get().then((r) => r && render(r)));
 });
 $('open-folder').addEventListener('click', () => void api.openPetsFolder());
+$('open-folder-2').addEventListener('click', () => void api.openPetsFolder());
+$('docs-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  api.openDocs('pet-format');
+});
 
 // refresh the "Quiet until" line once a minute so it expires on screen
 window.setInterval(() => {
   if (snap && !document.hidden) render(snap);
 }, 60_000);
 
+buildNav();
 api.onChanged(render);
-void api.get().then(render);
+api.onShowPane((pane) => showPane(pane));
+void api.get().then((r) => r && render(r));
+
+// capture harness hook (scripts/capture): switch panes from outside
+(window as unknown as { __perchShowPane?: (id: string) => void }).__perchShowPane = (id) => showPane(id);

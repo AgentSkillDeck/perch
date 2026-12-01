@@ -15,6 +15,8 @@ export interface PackInfo {
   /** perch-pet://<id>/<model> ('' unless type is gltf) */
   modelUrl: string;
   builtIn: boolean;
+  /** perch-pet://portrait/<species>.png (rendered gallery portrait) or '' */
+  portraitUrl: string;
 }
 
 export interface TrickInfo {
@@ -205,6 +207,8 @@ export interface SettingsSnapshot {
   userPetsDir: string;
   launchAtLoginSupported: boolean;
   brains: ProviderStatus[];
+  /** the pane to show first (the tray's deep link, else the last used one) */
+  pane: string;
 }
 
 export type ImportResult = { ok: true; id: string; name: string } | { ok: false; error: string } | { ok: false; cancelled: true };
@@ -219,6 +223,12 @@ export interface SettingsApi {
   /** Re-detect AI CLIs / Ollama (same as the tray's "Rescan brains"). */
   rescanBrains(): Promise<SettingsSnapshot>;
   onChanged(cb: (snap: SettingsSnapshot) => void): void;
+  /** the tray asked for a pane while the window was already open */
+  onShowPane(cb: (pane: string) => void): void;
+  /** remember the pane the user is on (reopened there next time) */
+  setPane(pane: string): void;
+  /** open a bundled doc on GitHub (main holds the URL table; the page only names the doc) */
+  openDocs(doc: 'pet-format'): void;
 }
 
 export const CH = {

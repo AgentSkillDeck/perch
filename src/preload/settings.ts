@@ -13,6 +13,11 @@ const api: SettingsApi = {
   onChanged(cb) {
     ipcRenderer.on('settings:changed', (_e, snap: SettingsSnapshot) => cb(snap));
   },
+  onShowPane(cb) {
+    ipcRenderer.on('settings:show-pane', (_e, pane: string) => cb(String(pane)));
+  },
+  setPane: (pane: string) => ipcRenderer.send('settings:pane', String(pane).slice(0, 32)),
+  openDocs: (doc) => ipcRenderer.send('settings:open-docs', String(doc).slice(0, 32)),
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);

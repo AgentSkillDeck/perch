@@ -10,8 +10,11 @@ const S = Number(process.env.CAP_SCALE || 2); // offscreen paints at 1x, so 2x =
 const TMP = '/tmp/perch-capture';
 const data = JSON.parse(fs.readFileSync(path.join(TMP, 'data.json'), 'utf8'));
 const PETS_DIR = path.resolve(__dirname, '..', '..', 'resources', 'pets');
+const PORTRAITS_DIR = path.resolve(__dirname, '..', '..', 'docs', 'screenshots', 'pets');
 app.whenReady().then(() => protocol.handle('perch-pet', (req) => {
   const u = new URL(req.url);
+  // perch-pet://portrait/<species>.png: the Settings pet cards (src/main/packs.ts serves resources/portraits in the app)
+  if (u.hostname === 'portrait') return net.fetch('file://' + path.join(PORTRAITS_DIR, path.basename(decodeURIComponent(u.pathname))));
   return net.fetch('file://' + path.join(PETS_DIR, u.hostname, decodeURIComponent(u.pathname)));
 }));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

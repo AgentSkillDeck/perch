@@ -208,11 +208,15 @@ Light and dark. The reply is the fake brain's canned line with a sparkle emoji; 
 
 ## App windows
 
-| Light | Dark |
-|---|---|
-| ![](screenshots/app/settings-light.png) | ![](screenshots/app/settings-dark.png) |
+The Settings window is a System Settings style shell: a sidebar with search and eleven sections, one pane at a time, only the pane scrolls. 860x600 by default (shown here at 2x), resizable down to 720x480; `scripts/capture/run.sh settings min` writes the 720x480 set to `/tmp/perch-capture/settings-min` for checking that nothing is cut off.
 
-*The real settings page (780x720). Brain providers show only "Built-in lines": the AI CLIs were not probed.* Full-page versions: [light](screenshots/app/settings-light-full.png), [dark](screenshots/app/settings-dark-full.png).
+| Pane | Light | Dark |
+|---|---|---|
+| Pet | ![](screenshots/app/settings-pet-light.png) | ![](screenshots/app/settings-pet-dark.png) |
+| Behaviour & Quiet hours | ![](screenshots/app/settings-behaviour-light.png) | ![](screenshots/app/settings-behaviour-dark.png) |
+| Privacy & btw | ![](screenshots/app/settings-privacy-light.png) | ![](screenshots/app/settings-privacy-dark.png) |
+
+The other panes: [Tricks & Tap](screenshots/app/settings-tricks-light.png), [Stress relief](screenshots/app/settings-relief-light.png), [Feeding](screenshots/app/settings-feeding-light.png), [Chat & Voice](screenshots/app/settings-chat-light.png), [AI brain](screenshots/app/settings-brain-light.png), [Coding agents](screenshots/app/settings-agents-light.png), [Sounds](screenshots/app/settings-sounds-light.png), [About](screenshots/app/settings-about-light.png) (each also as `-dark`). *Brain providers show only "Built-in lines": the AI CLIs were not probed.*
 
 ## Not captured
 

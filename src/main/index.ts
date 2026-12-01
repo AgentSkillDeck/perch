@@ -415,7 +415,7 @@ function main(): void {
         console.log('[perch] demo events:', demoEvents.join(', '));
       }
 
-      const openSettings = () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml);
+      const openSettings = (pane?: string) => openSettingsWindow(paths.settingsPreload, paths.settingsHtml, pane);
       const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));

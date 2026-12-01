@@ -18,7 +18,7 @@ for (const id of readdirSync(petsDir)) {
   }
 }
 const species = Object.fromEntries(allSpecies().map((s) => [s.id, { colors: s.colors, defaultColor: s.defaultColor, name: s.name, defaultName: s.defaultName }]));
-const tricks = ALL_TRICKS.map((t) => ({ id: t.id, name: t.name, motion: t.motion, holdMs: t.holdMs, anim: t.anim, hidden: !!t.hidden, relief: !!t.relief }));
+const tricks = ALL_TRICKS.map((t) => ({ id: t.id, name: t.name, description: t.description, motion: t.motion, holdMs: t.holdMs, anim: t.anim, hidden: !!t.hidden, relief: !!t.relief }));
 mkdirSync('/tmp/perch-capture', { recursive: true });
 writeFileSync('/tmp/perch-capture/data.json', JSON.stringify({ settings: defaultSettings(), manifests, species, tricks }, null, 1));
 console.log('wrote /tmp/perch-capture/data.json', Object.keys(manifests).join(' '), tricks.map((t) => t.id).join(' '));

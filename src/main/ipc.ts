@@ -2,12 +2,14 @@ import { app, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
 import { pickIpcWritable } from '../shared/settings.js';
 import { TRICKS } from '../shared/tricks/index.js';
+import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { launchAtLoginSupported, isLaunchAtLoginEnabled, setLaunchAtLogin } from './login-item.js';
 import type { OverlayManager } from './overlay-manager.js';
 import { PackError, type PackManager } from './packs.js';
 import type { PetController } from './pet-controller.js';
 import type { SettingsStore } from './settings-store.js';
-import { settingsWindow } from './settings-window.js';
+import { lastPane, rememberPane, settingsWindow } from './settings-window.js';
+import { isSettingsPane } from '../shared/settings-panes.js';
 import type { Brain } from './brain/index.js';
 
 export interface IpcDeps {
@@ -23,7 +25,7 @@ export interface IpcDeps {
   /** e.g. rebuild the tray after a rescan */
   onBrainsChanged?: () => void;
   /** the overlay's "Enable" action on the mic-off note */
-  openSettings?: () => void;
+  openSettings?: (pane?: string) => void;
 }
 
 function topFrame(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
@@ -55,8 +57,14 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
     userPetsDir: deps.packs.userDir,
     launchAtLoginSupported: launchAtLoginSupported() && (app.isPackaged || process.platform === 'linux'),
     brains: deps.brain.statuses(),
+    pane: lastPane(),
   };
 }
+
+/** Bundled docs the Settings page may ask to open (GitHub, allow-listed host). */
+const DOC_URLS: Record<string, string> = {
+  'pet-format': 'https://github.com/JKL404/perch/blob/main/docs/PET_FORMAT.md',
+};
 
 export function pushSettingsChanged(deps: IpcDeps): void {
   const w = settingsWindow();
@@ -109,7 +117,7 @@ export function registerIpc(deps: IpcDeps): void {
   // every overlay channel checks that the sender is one of our overlay windows' top frames
   const displayOf = (e: IpcMainEvent): number | null => (topFrame(e) ? overlays.displayIdFor(e.sender.id) : null);
   // settings:* and packs:* answer only the settings window's top frame (review M5)
-  const fromSettings = (e: IpcMainInvokeEvent): boolean => topFrame(e) && settingsWindow()?.webContents === e.sender;
+  const fromSettings = (e: IpcMainInvokeEvent | IpcMainEvent): boolean => topFrame(e) && settingsWindow()?.webContents === e.sender;
 
   // ---- overlay → main ----
   ipcMain.on('overlay:set-interactive', (e, interactive: unknown) => {
@@ -225,6 +233,16 @@ export function registerIpc(deps: IpcDeps): void {
     const snap = snapshotFor(deps);
     pushSettingsChanged(deps);
     return snap;
+  });
+
+  ipcMain.on('settings:pane', (e, pane: unknown) => {
+    if (fromSettings(e) && isSettingsPane(pane)) rememberPane(pane);
+  });
+
+  ipcMain.on('settings:open-docs', (e, doc: unknown) => {
+    if (!fromSettings(e) || typeof doc !== 'string') return;
+    const url = DOC_URLS[doc];
+    if (url && isAllowedExternalUrl(url)) void shell.openExternal(url);
   });
 
   ipcMain.handle('settings:rescan-brains', async (e) => {

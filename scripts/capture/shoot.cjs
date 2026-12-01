@@ -228,38 +228,49 @@ groups.agents = async () => {
   await s.close();
 };
 // ---- settings window: the real settings renderer, fed by a stand-in for src/main/ipc.ts snapshotFor() ----
-groups.settings = async () => {
-  const { BrowserWindow, ipcMain, nativeTheme, S } = require('./lib.cjs');
+groups.settings = async (filter) => {
+  // The real settings renderer (sidebar + panes), fed by a stand-in for src/main/ipc.ts snapshotFor(). Every pane in
+  // light and dark at the default window size goes to docs/screenshots/app; the minimum size (720x480) set goes to
+  // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
+  const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
+  const PANES = ['pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'about'];
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
-    packs: ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'].map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true })),
-    tricks: data.tricks.filter((t) => !t.hidden).map((t) => ({ id: t.id, name: t.name, description: t.name })),
+    packs: ids.filter((id) => data.manifests[id]).map((id) => ({
+      manifest: data.manifests[id], sheetUrl: data.manifests[id].sheet ? `perch-pet://${id}/${encodeURIComponent(data.manifests[id].sheet)}` : '', modelUrl: '', builtIn: true,
+      portraitUrl: fs.existsSync(path.resolve(__dirname, '..', '..', 'docs', 'screenshots', 'pets', `${id}.png`)) ? `perch-pet://portrait/${id}.png` : '',
+    })),
+    tricks: data.tricks.filter((t) => !t.hidden).map((t) => ({ id: t.id, name: t.name, description: t.description || t.name })),
     platform: 'darwin', version: '0.1.0', userPetsDir: '~/Library/Application Support/Perch/pets', launchAtLoginSupported: true,
     // no AI CLIs are probed here: the screenshot shows the built-in lines only
     brains: [{ id: 'local', name: 'Built-in lines', available: true, detail: 'bundled' }],
+    pane: 'pet',
   });
   ipcMain.handle('settings:get', snapshot);
   ipcMain.handle('settings:set', snapshot);
-  const W = 780, H = 720;
-  const win = new BrowserWindow({ width: W * S, height: H * S, useContentSize: true, show: false, webPreferences: { offscreen: true, preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
-  let latest = null; win.webContents.on('paint', (_e, _d, img) => { latest = img; }); win.webContents.setFrameRate(10);
-  win.webContents.on('console-message', (e) => { const l = e.level ?? 0; if (l === 'error' || l >= 3) console.log('[settings page]', (e.message || '').slice(0, 200)); });
-  await win.loadFile(path.join(TMP, 'renderer', 'settings', 'index.html'));
-  win.webContents.setZoomFactor(S);
-  for (const t of ['light', 'dark']) {
-    nativeTheme.themeSource = t; // this app only, same as PERCH_THEME; never the OS
-    await sleep(1500);
-    const f = path.join(OUT, 'app', `settings-${t}.png`);
-    fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
+  const sizes = filter === 'min' ? [[720, 480]] : [[860, 600], [720, 480]];
+  const panes = PANES.includes(filter) ? [filter] : PANES;
+  for (const [W, H] of sizes) {
+    const scale = W === 860 ? 2 : 1;
+    const win = new BrowserWindow({ width: W * scale, height: H * scale, useContentSize: true, show: false, webPreferences: { offscreen: true, preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+    let latest = null; win.webContents.on('paint', (_e, _d, img) => { latest = img; }); win.webContents.setFrameRate(10);
+    win.webContents.on('console-message', (e) => { const l = e.level ?? 0; if (l === 'error' || l >= 3) console.log('[settings page]', (e.message || '').slice(0, 200)); });
+    for (let i = 0; ; i++) { try { await win.loadFile(path.join(TMP, 'renderer', 'settings', 'index.html')); break; } catch (e) { if (i >= 3) throw e; await sleep(500); } }
+    win.webContents.setZoomFactor(scale);
+    await sleep(1200);
+    for (const t of ['light', 'dark']) {
+      nativeTheme.themeSource = t; // this app only, same as PERCH_THEME; never the OS
+      for (const p of panes) {
+        await win.webContents.executeJavaScript(`window.__perchShowPane(${JSON.stringify(p)}); true`);
+        await sleep(p === 'pet' ? 1400 : 500);
+        const dir = W === 860 ? path.join(OUT, 'app') : path.join(TMP, 'settings-min');
+        const f = path.join(dir, `settings-${p}-${t}${W === 860 ? '' : `-${W}x${H}`}.png`);
+        fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
+      }
+    }
+    win.destroy();
   }
-  // full-page variants: grow the window to the page's scroll height
-  const full = await win.webContents.executeJavaScript('document.documentElement.scrollHeight');
-  win.setContentSize(W * S, full * S); await sleep(800);
-  for (const t of ['dark', 'light']) {
-    nativeTheme.themeSource = t; await sleep(1500);
-    const f = path.join(OUT, 'app', `settings-${t}-full.png`); fs.writeFileSync(f, latest.toPNG()); note(f, fs.statSync(f).size);
-  }
-  win.destroy();
 };
 // ---- hero banner: each pet recorded alone on a transparent window, then composited over a desk with ffmpeg ----
 groups.hero = async () => {

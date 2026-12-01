@@ -8,4 +8,7 @@ contextBridge.exposeInMainWorld('perchSettings', {
   openPetsFolder: () => Promise.resolve(),
   rescanBrains: () => ipcRenderer.invoke('settings:get'),
   onChanged: (cb) => ipcRenderer.on('settings:changed', (_e, s) => cb(s)),
+  onShowPane: (cb) => ipcRenderer.on('settings:show-pane', (_e, p) => cb(p)),
+  setPane: () => undefined,
+  openDocs: () => undefined,
 });
