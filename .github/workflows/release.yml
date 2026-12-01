@@ -84,8 +84,11 @@ jobs:
       - name: Collect installers
         run: |
           mkdir release-assets
-          # Installers only: no blockmaps, no latest*.yml (there is no auto-update).
-          find release-out -maxdepth 1 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) -exec cp {} release-assets/ \;
+          # Installers, plus the auto-update feed (latest*.yml) and blockmaps for electron-updater. The AppImage
+          # embeds its blockmap. Windows writes latest.yml for either arch, so it is renamed per job here and the
+          # release job merges the two (scripts/release/update-info.mjs merge).
+          find release-out -maxdepth 1 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.blockmap' -o -name 'latest-linux*.yml' \) -exec cp {} release-assets/ \;
+          if [ -f release-out/latest.yml ]; then cp release-out/latest.yml "release-assets/latest.${{ matrix.name }}.part.yml"; fi
           ls -l release-assets
           [ -n "$(ls release-assets)" ]
       - uses: actions/upload-artifact@v4
@@ -115,12 +118,27 @@ jobs:
           path: assets
           pattern: installers-*
           merge-multiple: true
-      - name: Check required installers exist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # js-yaml and app-builder-lib for scripts/release/update-info.mjs; no install scripts (no Electron download)
+      - run: npm ci --ignore-scripts
+      - name: Merge the Windows update feeds into latest.yml
+        run: |
+          shopt -s nullglob
+          parts=(assets/latest.*.part.yml)
+          [ ${#parts[@]} -gt 0 ] || { echo "::error::no Windows latest.yml was built"; exit 1; }
+          node scripts/release/update-info.mjs merge --out assets/latest.yml "${parts[@]}"
+          rm -f "${parts[@]}"
+          cat assets/latest.yml
+      - name: Check required installers and update feeds exist
         run: |
           VERSION="${TAG#v}"
           ls -l assets
-          for f in "Perch-$VERSION-win-x64.exe" "Perch-$VERSION-linux-x86_64.AppImage" "Perch-$VERSION-linux-amd64.deb"; do
-            [ -f "assets/$f" ] || { echo "::error::missing required installer $f"; exit 1; }
+          for f in "Perch-$VERSION-win-x64.exe" "Perch-$VERSION-win-x64.exe.blockmap" latest.yml \
+                   "Perch-$VERSION-linux-x86_64.AppImage" "Perch-$VERSION-linux-amd64.deb" latest-linux.yml; do
+            [ -f "assets/$f" ] || { echo "::error::missing required asset $f"; exit 1; }
           done
       - name: Create the draft release if missing
         run: |
@@ -135,7 +153,7 @@ jobs:
           fi
           # Never touch a release that is already public.
           [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$TAG is already published"; exit 1; }
-      - name: Upload installers
+      - name: Upload installers and update feeds
         run: gh release upload "$TAG" assets/* --clobber
       - name: Merge SHA256SUMS
         run: |

@@ -6,6 +6,7 @@
   "main": "out/main/index.js",
   "private": true,
   "author": "JKL404 <68042165+JKL404@users.noreply.github.com>",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/AgentSkillDeck/perch",
   "engines": {
     "node": ">=22"
@@ -39,5 +40,7 @@
     "vite": "^7.3.8",
     "vitest": "~4.0.18"
   },
-  "dependencies": {}
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
 }

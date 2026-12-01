@@ -32,20 +32,13 @@ names="$(jq -r '.assets[].name' <<<"$info")"
 has() { grep -qxF "$1" <<<"$names"; }
 
 missing=()
-need() { has "$1" || missing+=("$1"); }
-# macOS: universal, or both single-arch builds.
-if has "Perch-$VERSION-mac-universal.dmg"; then need "Perch-$VERSION-mac-universal.zip"
-else need "Perch-$VERSION-mac-arm64.dmg"; need "Perch-$VERSION-mac-x64.dmg"; need "Perch-$VERSION-mac-arm64.zip"; need "Perch-$VERSION-mac-x64.zip"; fi
-need "Perch-$VERSION-win-x64.exe"
-need "Perch-$VERSION-linux-x86_64.AppImage"
-need "Perch-$VERSION-linux-amd64.deb"
-need "SHA256SUMS"
+# macOS: split arm64 + x64 (the default of mac.sh), or one universal build (mac.sh --universal).
+layout=split; has "Perch-$VERSION-mac-universal.dmg" && layout=universal
+while IFS= read -r f; do has "$f" || missing+=("$f"); done < <(required_assets "$VERSION" "$layout")
 if [ ${#missing[@]} -gt 0 ]; then printf 'missing asset: %s\n' "${missing[@]}" >&2; die "release $TAG is incomplete"; fi
 
 # Optional arm64 builds: warn only.
-for f in "Perch-$VERSION-win-arm64.exe" "Perch-$VERSION-linux-arm64.AppImage" "Perch-$VERSION-linux-arm64.deb"; do
-  has "$f" || echo "note: optional asset not attached: $f" >&2
-done
+while IFS= read -r f; do has "$f" || echo "note: optional asset not attached: $f" >&2; done < <(optional_assets "$VERSION")
 # Every asset (except the sums file) must be listed in SHA256SUMS.
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 gh release download "$TAG" -R "$REPO" -p SHA256SUMS -D "$work"
@@ -53,6 +46,16 @@ while IFS= read -r n; do
   [ "$n" = SHA256SUMS ] && continue
   grep -qF "  $n" "$work/SHA256SUMS" || die "$n is not listed in SHA256SUMS (rerun the sums merge)"
 done <<<"$names"
+
+# The auto-update feeds must point at files that are attached (electron-updater downloads them by name).
+for y in latest-mac.yml latest.yml latest-linux.yml latest-linux-arm64.yml; do
+  has "$y" || continue
+  gh release download "$TAG" -R "$REPO" -p "$y" -D "$work" --clobber
+  grep -q "^version: $VERSION\$" "$work/$y" || die "$y is not for version $VERSION"
+  while IFS= read -r u; do
+    has "$u" || die "$y lists $u, which is not attached"
+  done < <(sed -n 's/^ *- url: *//p' "$work/$y")
+done
 
 if [ "$DRY" = 1 ]; then note "all assets present for $TAG (dry run, not publishing)"; exit 0; fi
 note "publishing $TAG"

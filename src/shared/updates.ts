@@ -1,0 +1,327 @@
+/**
+ * Auto-update: the typed state shared by main and the renderers (Den "About" pane, popover banner), plus the pure
+ * policy pieces main uses (channel, skip conditions, schedule, release-note sanitizing, URL allow-list, platform
+ * mode). No Electron imports, so all of it is unit-tested (tests/updates.test.ts).
+ *
+ * Integration notes: docs/integration/autoupdate.md.
+ */
+
+export const UPDATE_CHANNELS = ['stable', 'beta'] as const;
+export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
+export const UPDATE_CHANNEL_LABELS: Record<UpdateChannel, string> = { stable: 'Stable', beta: 'Beta' };
+
+export const UPDATE_OWNER = 'AgentSkillDeck';
+export const UPDATE_REPO = 'perch';
+export const RELEASES_URL = `https://github.com/${UPDATE_OWNER}/${UPDATE_REPO}/releases`;
+
+/** First automatic check this long after launch. */
+export const FIRST_CHECK_DELAY_MS = 30_000;
+/** Then every 6 h, plus or minus up to 30 min of jitter so many installs don't hit GitHub at the same second. */
+export const CHECK_INTERVAL_MS = 6 * 60 * 60_000;
+export const CHECK_JITTER_MS = 30 * 60_000;
+/** A check skipped for battery / Low Power / quiet / shy is retried this much later instead of waiting 6 h. */
+export const SKIPPED_RETRY_MS = 30 * 60_000;
+/** Battery below this percentage (while on battery power) skips automatic checks. */
+export const LOW_BATTERY_PERCENT = 20;
+
+/** The one-time pet bubble when an update is ready. */
+export const UPDATE_BUBBLE_TEXT = 'psst, I learned new tricks. restart me later? ✨';
+
+/**
+ * - auto: electron-updater downloads and installs (macOS signed builds, Windows NSIS, Linux AppImage).
+ * - notify: check only; the UI offers "Download", which opens the release page (Linux .deb and other non-AppImage).
+ * - disabled: dev builds, unsigned macOS builds, or a platform the updater does not support.
+ */
+export type UpdateMode = 'auto' | 'notify' | 'disabled';
+
+export type UpdateStatus =
+  | 'disabled' // the updater cannot run here (see `disabledReason`)
+  | 'idle' // nothing checked yet in this session
+  | 'checking'
+  | 'up-to-date'
+  | 'available' // a newer version exists; notify mode, or auto mode with auto-download off
+  | 'downloading'
+  | 'ready' // downloaded and verified; installs on quit or on "Restart now"
+  | 'error';
+
+/** Everything a renderer needs to draw the Den's update row and the popover banner. Sent over `updates:state`. */
+export interface UpdateState {
+  status: UpdateStatus;
+  mode: UpdateMode;
+  /** Why the updater is off, when mode is 'disabled' (plain text, safe to show). */
+  disabledReason: string | null;
+  currentVersion: string;
+  channel: UpdateChannel;
+  /** The newer version found, if any ('0.1.1'). */
+  availableVersion: string | null;
+  /** 0..100 while downloading, else null. */
+  progress: number | null;
+  /** Release notes as sanitized plain text (a few short lines), or null. Never HTML. */
+  releaseNotes: string | null;
+  /** The github.com release page for `availableVersion` ("What's new" link, and "Download" in notify mode). */
+  releaseUrl: string | null;
+  /** Error text for status 'error' (short, plain). */
+  error: string | null;
+  /** ms epoch of the last finished check, or null. */
+  lastCheckedAt: number | null;
+  /** One human-readable line for the About pane ("Checking…", "Perch 0.1.1 is ready.", …). */
+  message: string;
+}
+
+/** Preload API (window.perchUpdates) for any window main allows: the Den and the popover. */
+export interface UpdatesApi {
+  state(): Promise<UpdateState | null>;
+  /** User-initiated check: ignores the battery/quiet skip rules. Resolves with the state after the check. */
+  check(): Promise<UpdateState | null>;
+  /** "Restart now": quits and installs when status is 'ready'. */
+  restart(): void;
+  /** "What's new" / "Download": opens the release page in the browser (main owns the URL). */
+  openRelease(): void;
+  onChanged(cb: (state: UpdateState) => void): void;
+}
+
+export const UPDATES_CH = {
+  state: 'updates:state',
+  check: 'updates:check',
+  restart: 'updates:restart',
+  openRelease: 'updates:open-release',
+  changed: 'updates:changed',
+} as const;
+
+/**
+ * The popover banner's slice of the state (feat/menu-den's `MenuState.update`). The popover is push-only: main
+ * fills this in buildMenuState and calls menu.refresh() from the updater's onState hook. undefined = no banner:
+ * nothing new, or the user pressed "Later" for this version (`dismissedVersion`).
+ */
+export interface MenuUpdate {
+  version: string;
+  /** sanitized plain text, or null */
+  notes: string | null;
+  /** true: "Restart now"; false (notify mode, Linux .deb): "Download" */
+  ready: boolean;
+}
+
+export function menuUpdateFrom(s: UpdateState, dismissedVersion: string | null): MenuUpdate | undefined {
+  if (!s.availableVersion || s.availableVersion === dismissedVersion) return undefined;
+  if (s.status === 'ready') return { version: s.availableVersion, notes: s.releaseNotes, ready: true };
+  if (s.mode === 'notify' && s.status === 'available') return { version: s.availableVersion, notes: s.releaseNotes, ready: false };
+  return undefined;
+}
+
+/** The stable channel only sees full releases; beta also takes pre-releases (0.1.0-beta.2). */
+export function allowPrereleaseFor(channel: UpdateChannel): boolean {
+  return channel === 'beta';
+}
+
+export interface SkipContext {
+  /** Running on battery power (not charging). */
+  onBattery: boolean;
+  /** 0..100 or null when unknown (desktop, or the query failed). */
+  batteryPercent: number | null;
+  /** macOS Low Power Mode. */
+  lowPowerMode: boolean;
+  /** Manual Quiet (DND). */
+  dnd: boolean;
+  /** Shy mode (camera or screen share). */
+  shy: boolean;
+}
+
+export type SkipReason = 'low-battery' | 'low-power-mode' | 'quiet' | 'shy';
+
+/** Why an automatic check should not run right now, or null to go ahead. User-initiated checks never skip. */
+export function checkSkipReason(c: SkipContext): SkipReason | null {
+  if (c.shy) return 'shy';
+  if (c.dnd) return 'quiet';
+  if (c.lowPowerMode) return 'low-power-mode';
+  if (c.onBattery && c.batteryPercent !== null && c.batteryPercent < LOW_BATTERY_PERCENT) return 'low-battery';
+  return null;
+}
+
+/** Delay until the next periodic check: 6 h ± 30 min. `rand` is in [0, 1). */
+export function nextCheckDelay(rand: number): number {
+  const r = Number.isFinite(rand) ? Math.min(1, Math.max(0, rand)) : 0.5;
+  return Math.round(CHECK_INTERVAL_MS + (r * 2 - 1) * CHECK_JITTER_MS);
+}
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
+
+function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8}|#39);/gi, (m, e: string) => {
+    const k = e.toLowerCase();
+    if (k in ENTITIES) return ENTITIES[k];
+    let code = NaN;
+    if (k.startsWith('#x')) code = parseInt(k.slice(2), 16);
+    else if (k.startsWith('#')) code = parseInt(k.slice(1), 10);
+    if (Number.isFinite(code) && code > 31 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)) return String.fromCodePoint(code);
+    return m;
+  });
+}
+
+export interface NotesOptions {
+  maxLines?: number;
+  maxChars?: number;
+}
+
+/**
+ * GitHub release notes (electron-updater gives the release body as HTML from the Atom feed, a markdown string, or
+ * a list of `{version, note}`) → a few lines of plain text. Tags, scripts, styles, links' URLs, markdown markup,
+ * control and bidi characters are removed; the result is meant for `textContent`, never `innerHTML`.
+ */
+export function sanitizeReleaseNotes(raw: unknown, opts: NotesOptions = {}): string | null {
+  const maxLines = opts.maxLines ?? 6;
+  const maxChars = opts.maxChars ?? 600;
+  let text: string;
+  if (typeof raw === 'string') text = raw;
+  else if (Array.isArray(raw)) {
+    text = raw
+      .map((n) => (n && typeof n === 'object' && typeof (n as { note?: unknown }).note === 'string' ? (n as { note: string }).note : ''))
+      .filter(Boolean)
+      .join('\n');
+  } else return null;
+  if (text.length > 200_000) text = text.slice(0, 200_000);
+
+  text = text
+    .replace(/<(script|style|iframe|object|svg)[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    // block-level tags become line breaks, list items become bullets
+    .replace(/<li[^>]*>/gi, '\n• ')
+    .replace(/<\/?(p|div|br|h[1-6]|ul|ol|li|tr|table|blockquote|pre|hr)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, '');
+  text = decodeEntities(text);
+  // a second pass: decoded "&lt;script&gt;" must not survive as markup either
+  text = text.replace(/<[^>]*>/g, '');
+  text = text
+    // markdown: images and links keep their text only, never the URL
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*+]\s+/gm, '• ')
+    .replace(/(\*\*|__|`+)/g, '')
+    // bare URLs are dropped; the banner has its own "What's new" link to the release page
+    .replace(/\b(?:https?|ftp|file|javascript|data):\/?\/?[^\s)]*/gi, '')
+    // control characters (keeping \n) and bidi overrides
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/g, '');
+
+  const lines = text
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter((l) => l.length > 0 && l !== '•');
+  if (lines.length === 0) return null;
+  const kept = lines.slice(0, maxLines);
+  let out = kept.join('\n');
+  if (out.length > maxChars) out = out.slice(0, maxChars - 1).trimEnd() + '…';
+  else if (lines.length > maxLines) out += '\n…';
+  return out;
+}
+
+/**
+ * Hosts the updater may contact. github.com serves the Atom feed, `releases/latest` and the asset redirects;
+ * objects.githubusercontent.com and release-assets.githubusercontent.com serve the files (GitHub moved release
+ * downloads to release-assets in 2025; Keepwatch's updater allows it too). Loopback only for the local fake-server
+ * test in a dev build.
+ */
+export const UPDATE_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'] as const;
+
+export function isAllowedUpdateUrl(url: string, opts: { allowLoopback?: boolean } = {}): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.username || u.password) return false;
+  if (u.protocol === 'https:' && (UPDATE_HOSTS as readonly string[]).includes(u.hostname) && (u.port === '' || u.port === '443')) return true;
+  if (opts.allowLoopback && u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) return true;
+  return false;
+}
+
+/** github.com release page for a version. Only semver-ish versions, so a tampered feed can't build another URL. */
+export function releasePageUrl(version: string | null): string {
+  if (version && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(version)) return `${RELEASES_URL}/tag/v${version}`;
+  return RELEASES_URL;
+}
+
+/** `codesign -dv` output (stderr) → the TeamIdentifier, or null for ad-hoc / unsigned / "not set". */
+export function parseCodesignTeam(text: string): string | null {
+  const m = /^TeamIdentifier=(\S+)\s*$/m.exec(text);
+  if (!m || m[1] === 'not' || /not set/i.test(m[0])) return null;
+  return /^[A-Z0-9]{10}$/.test(m[1]) ? m[1] : null;
+}
+
+/** `pmset -g batt` → percent and whether it runs on battery. Desktops (no battery line) give percent null. */
+export function parsePmsetBatt(text: string): { onBattery: boolean; percent: number | null } {
+  const onBattery = /drawing from 'Battery Power'/.test(text);
+  const m = /\t(\d{1,3})%;/.exec(text) ?? /\s(\d{1,3})%;/.exec(text);
+  const percent = m ? Math.min(100, Number(m[1])) : null;
+  return { onBattery, percent };
+}
+
+/**
+ * `pmset -g` → Low Power Mode on? Most Macs print "lowpowermode 1"; some Apple-silicon laptops print "powermode 1"
+ * (0 automatic, 1 low power, 2 high power). Older macOS prints neither.
+ */
+export function parsePmsetLowPower(text: string): boolean {
+  return /^\s*(?:lowpowermode|powermode)\s+1\s*$/m.test(text);
+}
+
+export interface ModeInput {
+  platform: string;
+  packaged: boolean;
+  /** process.env.APPIMAGE is set (running from an AppImage). */
+  appImage: boolean;
+  /** macOS: the running app's TeamIdentifier (null when unsigned or ad-hoc). */
+  macTeamId: string | null;
+  /** The local fake-server test (dev builds only). */
+  testFeed: boolean;
+}
+
+export const PERCH_TEAM_ID = 'S99G3X6RPM';
+
+/** How the updater runs on this install, and why not when it doesn't. */
+export function updateModeFor(i: ModeInput): { mode: UpdateMode; reason: string | null } {
+  if (!i.packaged && !i.testFeed) return { mode: 'disabled', reason: 'Updates are off in development builds.' };
+  if (i.platform === 'darwin') {
+    if (i.testFeed) return { mode: 'auto', reason: null };
+    if (i.macTeamId !== PERCH_TEAM_ID) return { mode: 'disabled', reason: 'This copy of Perch is not signed by its developer, so it cannot update itself. Download new versions from GitHub.' };
+    return { mode: 'auto', reason: null };
+  }
+  if (i.platform === 'win32') return { mode: 'auto', reason: null };
+  if (i.platform === 'linux') return i.appImage ? { mode: 'auto', reason: null } : { mode: 'notify', reason: null };
+  return { mode: 'disabled', reason: 'Updates are not supported on this system.' };
+}
+
+/** The About pane's status line for a state. */
+export function updateMessage(s: Pick<UpdateState, 'status' | 'availableVersion' | 'progress' | 'error' | 'disabledReason' | 'currentVersion' | 'mode'>): string {
+  const v = s.availableVersion ?? '';
+  switch (s.status) {
+    case 'disabled':
+      return s.disabledReason ?? 'Updates are off.';
+    case 'idle':
+      return `Perch ${s.currentVersion}`;
+    case 'checking':
+      return 'Checking for updates…';
+    case 'up-to-date':
+      return `You have the latest version (${s.currentVersion}).`;
+    case 'available':
+      return s.mode === 'notify' ? `Perch ${v} is available.` : `Perch ${v} is available. Check for updates to download it.`;
+    case 'downloading':
+      return `Downloading Perch ${v}… ${s.progress === null ? '' : `${Math.round(s.progress)}%`}`.trim();
+    case 'ready':
+      return `Perch ${v} is ready. It installs when Perch quits.`;
+    case 'error':
+      return s.error ? `Couldn't update: ${s.error}` : "Couldn't reach GitHub. Try again later.";
+  }
+}
+
+/** Library errors → one short line. Raw messages can hold URLs, stack traces and feed XML. */
+export function friendlyUpdateError(err: unknown): string {
+  const code = typeof err === 'object' && err !== null ? String((err as { code?: unknown }).code ?? '') : '';
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  if (code === 'ERR_UPDATER_LATEST_VERSION_NOT_FOUND' || /No published versions/i.test(msg)) return 'No release on this channel yet.';
+  if (code === 'ERR_UPDATER_ZIP_FILE_NOT_FOUND') return 'This release has no download for this Mac.';
+  if (/sha512 checksum mismatch/i.test(msg)) return "The download doesn't match the release's checksum.";
+  if (/blocked host|ERR_BLOCKED_BY_CLIENT/i.test(msg)) return 'The update server is not on the allow-list.';
+  if (/net::ERR_INTERNET_DISCONNECTED|ENOTFOUND|ERR_NAME_NOT_RESOLVED|ETIMEDOUT|ECONNREFUSED|ERR_CONNECTION/i.test(msg)) return "Couldn't reach GitHub. Try again later.";
+  if (/code signature|not signed|signature/i.test(msg)) return 'The new version is not signed by Perch\'s developer.';
+  return "Couldn't reach GitHub. Try again later.";
+}

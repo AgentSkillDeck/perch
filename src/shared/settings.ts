@@ -5,8 +5,9 @@
 import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from './watch/settings.js';
 import { DEFAULT_MENU_SECTIONS, menuSelection, type MenuSectionId } from './menu-sections.js';
 import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColorChoice } from './pet-palette.js';
+import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 
-export const SETTINGS_VERSION = 7;
+export const SETTINGS_VERSION = 8;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
 export const DEFAULT_SOUND_VOLUME = 0.6;
 export const VOLUME_STEPS = [0.25, 0.5, 0.75, 1] as const;
@@ -125,15 +126,26 @@ export interface Settings {
   watch: WatchSettings;
   /** Popover sections the user chose (src/shared/menu-sections.ts): canonical order, may be empty. */
   menuSections: MenuSectionId[];
+  /** Auto-update channel. 'beta' also takes pre-releases (allowPrerelease follows it). Default beta while only betas exist. */
+  updateChannel: UpdateChannel;
+  /** Check GitHub for a new version 30 s after launch and every ~6 h. Default on. */
+  autoCheckUpdates: boolean;
+  /** Download a found update in the background (installs on quit). Default on. */
+  autoDownloadUpdates: boolean;
+  /** Also raise a system notification when an update is ready. Default off. */
+  updateNotify: boolean;
+  /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
+  updateBubbleShownFor: string | null;
 }
 
 /**
  * Settings a renderer may write over IPC. Never: `version` (migration bookkeeping), `petPosition` (the controller
  * owns it), `brainConsentShown` (the consent dialog in main sets it; a page must not be able to skip it) and the
- * sound bookkeeping flags (`soundsTouched`, `soundHintShown`; the store and the controller set them).
+ * sound bookkeeping flags (`soundsTouched`, `soundHintShown`; the store and the controller set them) and the updater's
+ * `updateBubbleShownFor` (main sets it when the bubble shows).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -196,6 +208,11 @@ export function defaultSettings(): Settings {
     watch: defaultWatchSettings(),
     chatOpensWith: 'keyboard',
     menuSections: [...DEFAULT_MENU_SECTIONS],
+    updateChannel: 'beta',
+    autoCheckUpdates: true,
+    autoDownloadUpdates: true,
+    updateNotify: false,
+    updateBubbleShownFor: null,
   };
 }
 
@@ -338,6 +355,12 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (typeof r.chatOpensWith === 'string' && (CHAT_OPENS_WITH as readonly string[]).includes(r.chatOpensWith)) out.chatOpensWith = r.chatOpensWith as ChatOpensWith;
   else if (r.chatOpensWith === undefined) out.chatOpensWith = out.micEnabled ? 'voice' : 'keyboard';
   if (Array.isArray(r.menuSections)) out.menuSections = menuSelection(r.menuSections);
+  if (typeof r.updateChannel === 'string' && (UPDATE_CHANNELS as readonly string[]).includes(r.updateChannel)) out.updateChannel = r.updateChannel as UpdateChannel;
+  out.autoCheckUpdates = bool(r.autoCheckUpdates, out.autoCheckUpdates);
+  out.autoDownloadUpdates = bool(r.autoDownloadUpdates, out.autoDownloadUpdates);
+  out.updateNotify = bool(r.updateNotify, out.updateNotify);
+  if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
+  else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
   return out;
 }
 
@@ -351,8 +374,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 4: agents / watch sections added.
  * - version 5: sounds off by default, no volume.
  * - version 6: sounds on by default at soundVolume 0.6.
- * - version 7: current. `menuSections` (the popover's sections; missing means the defaults), custom pet colours
+ * - version 7: `menuSections` (the popover's sections; missing means the defaults), custom pet colours
  *   (`petColors` values may be `{ custom }`) and `savedColors`. Old preset ids stay valid as they are.
+ * - version 8: current. Auto-update settings (channel, auto check, auto download, notification, bubble bookkeeping).
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -367,6 +391,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 4) data = migrateV4toV5(data);
   if (version <= 5) data = migrateV5toV6(data);
   if (version <= 6) data = migrateV6toV7(data);
+  if (version <= 7) data = migrateV7toV8(data);
 
   return sanitizeSettings(data);
 }
@@ -440,6 +465,21 @@ function migrateV6toV7(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 7 };
   if (!Array.isArray(d.menuSections)) out.menuSections = [...DEFAULT_MENU_SECTIONS];
   if (!isRecord(d.savedColors)) out.savedColors = {};
+  return out;
+}
+
+/**
+ * Version 8 adds the updater settings. Nobody had them before, so every install starts on the defaults: the beta
+ * channel (only pre-releases exist so far), automatic checks and downloads on, the notification off. A stray value
+ * from a hand-edited file is still read (sanitizeSettings validates it).
+ */
+function migrateV7toV8(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, version: 8 };
+  if (out.updateChannel === undefined) out.updateChannel = 'beta';
+  if (out.autoCheckUpdates === undefined) out.autoCheckUpdates = true;
+  if (out.autoDownloadUpdates === undefined) out.autoDownloadUpdates = true;
+  if (out.updateNotify === undefined) out.updateNotify = false;
+  out.updateBubbleShownFor = null;
   return out;
 }
 
