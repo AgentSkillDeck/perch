@@ -212,7 +212,8 @@ export interface MenuState {
   sound: { on: boolean; volume: number; shy: boolean; shyAvailable: boolean; quietUntil: number | null; quietLabel: string };
   replies: { on: boolean; provider: string };
   agents: { enabled: boolean; rows: MenuAgentRow[]; more: number };
-  privacy: { alerts: boolean; mic: boolean; camera: boolean; note: string };
+  /** note: why mic / camera state is unavailable ('' when fine); keepwatch: offer "Install Keepwatch…" (macOS) */
+  privacy: { alerts: boolean; mic: boolean; camera: boolean; note: string; keepwatch: boolean };
 }
 
 /** The Den's Home pane: the popover state plus needs, today's numbers and the last lines. */
@@ -247,6 +248,9 @@ export function needBars(n: { tiredness: number; affection: number; curiosity: n
 // ---------------------------------------------------------------------------------------------------------------
 
 export const QUIET_CHOICES = ['30m', '1h', 'tomorrow', 'off'] as const;
+/** OS privacy settings pages, or the Keepwatch download (main holds the URLs; a page only names the target) */
+export const PRIVACY_TARGETS = ['microphone', 'camera', 'keepwatch'] as const;
+export type PrivacyTarget = (typeof PRIVACY_TARGETS)[number];
 export type QuietChoice = (typeof QUIET_CHOICES)[number];
 
 export type MenuAction =
@@ -261,6 +265,7 @@ export type MenuAction =
   | { type: 'customColor'; custom: CustomColor }
   | { type: 'saveColor'; custom: CustomColor }
   | { type: 'removeSaved'; index: number }
+  | { type: 'openPrivacy'; target: PrivacyTarget }
   | { type: 'sounds'; on: boolean }
   | { type: 'volume'; value: number }
   | { type: 'shy'; on: boolean }
@@ -274,12 +279,12 @@ export type MenuAction =
   | { type: 'close' };
 
 export const MENU_ACTION_TYPES = [
-  'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
+  'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
   'openDen', 'website', 'quit', 'close',
 ] as const satisfies readonly MenuAction['type'][];
 
-/** Den quick actions: the play subset only (no quit, no settings writes). */
-export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere'] as const satisfies readonly MenuAction['type'][];
+/** Den actions: the play subset plus the privacy links (no quit, no settings writes). */
+export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy'] as const satisfies readonly MenuAction['type'][];
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
@@ -320,6 +325,8 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
       const c = sanitizeCustomColor(r.custom);
       return c ? { type: t, custom: c } : null;
     }
+    case 'openPrivacy':
+      return typeof r.target === 'string' && (PRIVACY_TARGETS as readonly string[]).includes(r.target) ? { type: 'openPrivacy', target: r.target as PrivacyTarget } : null;
     case 'removeSaved': {
       const i = r.index;
       return typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < MAX_SAVED_COLORS ? { type: 'removeSaved', index: i } : null;

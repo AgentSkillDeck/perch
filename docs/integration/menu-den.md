@@ -26,7 +26,7 @@ All handlers check the sender (top frame of the right window) and validate paylo
 | `popover:act` | popover → main | `MenuAction` (full list: `MENU_ACTION_TYPES`) |
 | `popover:height` | popover → main | measured content height, clamped 160–900 |
 | `den:home` | Den → main (invoke) | returns `HomeState` (needs, today's stats, recent lines, the menu state) |
-| `den:act` | Den → main | `MenuAction`, play subset only (`HOME_ACTION_TYPES`) |
+| `den:act` | Den → main | `MenuAction`: the play subset plus `openPrivacy` (`HOME_ACTION_TYPES`) |
 
 Nothing in the popover polls. The Den's Home pane refreshes every 5 s, and only while Home is the visible pane and the window is visible.
 
@@ -66,6 +66,11 @@ You'll need to add your channels (`updates:state`, `updates:check`, `updates:res
   - `PERCH_SHOW_POPOVER=once` opens it once and lets it behave normally.
 - **Day stats.** These are kept in `userData/day-stats.json`. Counting uses one optional hook on the controller, `pet.onStat`. Agent time is accumulated from the poller's existing events, and no timer was added.
 - **Menu icons.** `scripts/gen-menu-icons.ts` (part of `npm run build`) writes `resources/icons/menu/`. That folder is gitignored and shipped by the existing `resources/icons → icons` extraResource, so `electron-builder.yml` is untouched. It needs `sharp`; without it the build logs a warning and the menu has no icons.
+- **Privacy links.** The old Watch ▸ submenu's status line, "Open mic/camera privacy settings" and "Install Keepwatch…" now live in two places: the popover's Privacy section (links under the tiles) and the Den's Privacy pane (a Status row). Both use one action, `openPrivacy {target: 'microphone' | 'camera' | 'keepwatch'}`. Main resolves the URL, gates it with `isAllowedExternalUrl`, and rescans the watch after the Keepwatch link.
+- **Random tricks.** The popover's ✨ and the tray's "Random trick" call the new `pet.randomTrick()`, which uses the same pool as a tap (`disabledForRandom()`: reduced motion and the speech-bubble switch). "Take a nap" is in Trick ▸.
+- **macOS app menu.** While the Den makes Perch a regular app, the menu bar shows a short App / Edit / Window menu (`Menu.setApplicationMenu`, set once in `settings-window.ts`), so copy and paste work in the Den's fields and Electron's default View/Help menus never show.
+- **Linux.** The popover window is not created on Linux, where tray clicks never arrive, so it costs nothing there.
+- **For the perf owner.** On macOS and Windows the popover is one always-resident hidden renderer, created at startup so it opens at once. It does no work while hidden: no timers, and pushes return early. The Den's Home 3D preview runs at 24 fps only while Home is visible.
 - **Removed from the tray** (all are in the Den): Size, Speed, Quality, Behaviour, Watch, Brain, Voice, Tap does, Stress relief (now inside Trick ▸), Import pet, Open pets folder, the About dialog and "Add another pet".
 
 ## Custom colours (extra item)
@@ -85,10 +90,10 @@ You'll need to add your channels (`updates:state`, `updates:check`, `updates:res
 
 | File | Why | How to resolve |
 |---|---|---|
-| `src/main/index.ts` | About 40 lines, all small: the popover paths, `let menu`, the `openDen` helper on `second-instance` and the new `activate`, `menu?.destroy()` in `before-quit`, `menu?.onAgents(...)` in the poller event, `menu?.refresh()` on `privacyStatus`, the `openSettings` wrapper hiding the popover, the `installMenu({...})` block after `registerIpc`, and `onClick` / `onDoubleClick` in `new PerchTray`. | Keep both sides. If the power/poller branch moved the poller wiring, re-attach `menu?.onAgents(workingCount)` to wherever agent events land. |
+| `src/main/index.ts` | About 40 lines, all small: the popover paths, `let menu`, the `openDen` helper on `second-instance` and the new `activate`, `menu?.destroy()` in `before-quit`, `menu?.onAgents(...)` in the poller event, `menu?.refresh()` on `privacyStatus`, the `privacy()` / `rescanWatch` deps, the `openSettings` wrapper hiding the popover, the `installMenu({...})` block after `registerIpc`, and `onClick` / `onDoubleClick` in `new PerchTray`. | Keep both sides. If the power/poller branch moved the poller wiring, re-attach `menu?.onAgents(workingCount)` to wherever agent events land. |
 | `src/shared/settings.ts` | `SETTINGS_VERSION = 7`, `menuSections` (field, default, sanitize line, `migrateV6toV7`). The updater adds v8 on top. | Keep the v6→v7 step from here, then their v7→v8. |
 | `src/main/tray.ts` | `rebuild()` was rewritten, and the long submenus are gone. | Take this side. Re-add any new item another branch put in the old menu only if it belongs in the short list; otherwise it goes in the Den. |
-| `src/main/pet-controller.ts` | 19 added lines: the `onStat` field, three `this.onStat?.(...)` calls (tap, trick/breath in `startTrick`, treat in `feed`), and `needsView()`, `mode()` and `recentLines()` getters. | Keep both sides. |
+| `src/main/pet-controller.ts` | About 25 added lines: the `onStat` field, three `this.onStat?.(...)` calls (tap, trick/breath in `startTrick`, treat in `feed`), the `needsView()`, `mode()` and `recentLines()` getters, and `randomTrick()`. | Keep both sides. |
 | `src/renderer/settings/*`, `src/shared/settings-panes.ts` | Home and Menu bar panes, the `#updates-row`, the title. | Keep both sides; pane ids are unchanged. |
 | `tests/sound-map.test.ts`, `tests/review-fixes.test.ts`, `tests/settings-panes.test.ts` | Version pin loosened; the tray kid-mode check now asserts the tray never writes `kidMode`; the tray deep-link regex changed. | Keep this side. |
 | `src/renderer/overlay/pet3d.ts` | Custom colours: `applyColorChoice()` helper, `setColor(choice)`, `load(pack, choice)`, `customColor` / `lastPack` fields (about 25 lines). | Keep both sides; the overlay agent edits this file heavily. |

@@ -24,7 +24,7 @@ export interface StateDeps {
   pet: PetController;
   brainStatuses(): ProviderStatus[];
   /** privacy watch: mic / camera live, availability note */
-  privacy(): { mic: boolean; camera: boolean; note: string };
+  privacy(): { mic: boolean; camera: boolean; note: string; keepwatch: boolean };
   stats(): DayStats;
 }
 
@@ -128,7 +128,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
       rows: sessions.slice(0, 4).map((x) => ({ agent: x.agent, state: x.state === 'working' ? 'working' : x.state === 'quiet' ? 'waiting' : 'starting', where: x.cwd ? shortenPath(x.cwd, home) : '' })),
       more: Math.max(0, sessions.length - 4),
     },
-    privacy: { alerts: s.watch.privacy, mic: privacy.mic, camera: privacy.camera, note: privacy.note },
+    privacy: { alerts: s.watch.privacy, mic: privacy.mic, camera: privacy.camera, note: privacy.note, keepwatch: privacy.keepwatch },
   };
 }
 

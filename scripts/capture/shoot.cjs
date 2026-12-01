@@ -235,7 +235,7 @@ const homeState = () => ({
     sections: ['play', 'pet', 'sound', 'agents'], paused: false,
     play: { favourite: { id: 'fish', emoji: '🐟', name: 'Fish' }, foods: [], tricks: [] }, pets: [], colors: [],
     sound: { on: true, volume: 0.6, shy: true, shyAvailable: true, quietUntil: null, quietLabel: 'Not quiet' },
-    replies: { on: false, provider: 'Auto · built-in lines' }, agents: { enabled: true, rows: [], more: 0 }, privacy: { alerts: true, mic: false, camera: false, note: '' },
+    replies: { on: false, provider: 'Auto · built-in lines' }, agents: { enabled: true, rows: [], more: 0 }, privacy: { alerts: true, mic: false, camera: false, note: '', keepwatch: false },
   },
   needs: { energy: 0.72, affection: 0.55, curiosity: 0.38 },
   stats: { day: '2026-12-01', taps: 23, treats: 3, tricks: 7, breaths: 2, agentMs: 47 * 60_000 },

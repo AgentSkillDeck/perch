@@ -1,7 +1,7 @@
 import { app, dialog, Menu, nativeImage, nativeTheme, Tray, type MenuItemConstructorOptions, type NativeImage } from 'electron';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { RELIEF_TRICKS, TRICKS, pickTrick } from '../shared/tricks/index.js';
+import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
 import { foodsFor } from '../shared/food.js';
 import type { WatchSnapshot } from './watch/index.js';
 import { PET_COLORS } from '../shared/pet-colors.js';
@@ -136,18 +136,13 @@ export class PerchTray {
 
     // Trick ▸: random, every tap trick, then the stress-relief ones
     const trickItems: MenuItemConstructorOptions[] = [
-      {
-        label: 'Random trick',
-        click: () => {
-          const t = pickTrick('random', s.disabledTricks);
-          if (t) pet.startTrick(t.id);
-        },
-      },
+      { label: 'Random trick', click: () => pet.randomTrick() },
       { type: 'separator' },
       ...TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => pet.startTrick(t.id) })),
       { type: 'separator' },
       ...RELIEF_TRICKS.map<MenuItemConstructorOptions>((t) => ({ label: t.name, click: () => pet.startTrick(t.id) })),
       { label: 'Bring pet here', click: () => pet.bringHere() },
+      { label: 'Take a nap', click: () => pet.nap() },
       ...inDen('tricks'),
     ];
 

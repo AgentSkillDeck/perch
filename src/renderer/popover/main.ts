@@ -343,6 +343,17 @@ function privacySection(s: MenuState): HTMLElement[] {
   tiles.append(tile('🎙️', 'Mic', p.alerts && p.mic), tile('📷', 'Camera', p.alerts && p.camera));
   const out = [...heading('privacy', toggle), tiles];
   if (p.note) out.push(el('div', 'empty', p.note));
+  // the OS privacy pages (and Keepwatch on macOS when it is missing): main resolves the URLs
+  const links = el('div', 'plinks');
+  const link = (label: string, target: 'microphone' | 'camera' | 'keepwatch') => {
+    const b = el('button', 'link-btn', label);
+    b.type = 'button';
+    b.addEventListener('click', () => act({ type: 'openPrivacy', target }));
+    return b;
+  };
+  if (p.keepwatch) links.append(link('Install Keepwatch…', 'keepwatch'));
+  links.append(link('Mic settings', 'microphone'), link('Camera settings', 'camera'));
+  out.push(links);
   return out;
 }
 

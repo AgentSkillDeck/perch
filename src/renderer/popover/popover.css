@@ -513,6 +513,13 @@ input:focus-visible {
 .agent .state.working {
   color: var(--accent);
 }
+.plinks {
+  display: flex;
+  gap: 14px;
+}
+.plinks .link-btn:hover {
+  color: var(--fg);
+}
 .empty {
   font-size: 11.5px;
   color: var(--muted);

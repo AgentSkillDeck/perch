@@ -115,6 +115,18 @@ function showPane(id: string, remember = false): void {
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
   home?.sync();
+  if (id === 'privacy') void refreshPrivacyStatus();
+}
+
+/** Privacy pane: whether the watch can see the mic and camera (from the same state the popover shows). */
+async function refreshPrivacyStatus(): Promise<void> {
+  const h = await api.home().catch(() => null);
+  const p = h?.menu.privacy;
+  if (!p) return;
+  $('privacyStatus').textContent = !p.alerts
+    ? 'Off. Turn on mic and camera alerts above.'
+    : p.note || `Watching, on this computer only. Mic ${p.mic ? 'live' : 'off'}, camera ${p.camera ? 'live' : 'off'}.`;
+  $('privacyKeepwatch').hidden = !p.keepwatch;
 }
 
 /** Rows (and card grid / hints) carry data-k keywords; label and help text count too. */
@@ -806,7 +818,9 @@ function renderMenuSections(s: Settings): void {
     }),
   );
   $('menuHint').textContent = chosen.length
-    ? `${snap?.platform === 'linux' ? 'The tray menu has everything; the popover opens where the desktop supports a click.' : 'Click the pet in the menu bar to open the popover. Right-click it for the full menu.'}`
+    ? snap?.platform === 'linux'
+      ? 'The popover is for macOS and Windows. On Linux the tray menu has the same actions.'
+      : 'Click the pet in the menu bar to open the popover. Right-click it for the full menu.'
     : 'Nothing chosen: the popover shows the status and the footer only.';
 }
 
@@ -946,6 +960,12 @@ $('import').addEventListener('click', () => {
   void api.importPack().then(() => api.get().then((r) => r && render(r)));
 });
 $('open-folder').addEventListener('click', () => void api.openPetsFolder());
+$('privacyKeepwatch').addEventListener('click', () => {
+  api.act({ type: 'openPrivacy', target: 'keepwatch' });
+  window.setTimeout(() => void refreshPrivacyStatus(), 3000);
+});
+$('privacyMic').addEventListener('click', () => api.act({ type: 'openPrivacy', target: 'microphone' }));
+$('privacyCamera').addEventListener('click', () => api.act({ type: 'openPrivacy', target: 'camera' }));
 $('open-folder-2').addEventListener('click', () => void api.openPetsFolder());
 $('docs-link').addEventListener('click', (e) => {
   e.preventDefault();

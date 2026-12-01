@@ -441,8 +441,10 @@ function main(): void {
         privacy: () => {
           const w = watch.snapshot();
           const a = w.availability;
-          return { mic: !!w.privacy?.micInUse, camera: !!w.privacy?.cameraInUse, note: privacyNote(a && a.kind !== 'ok' ? a.reason : null) };
+          const reason = a && a.kind !== 'ok' ? a.reason : null;
+          return { mic: !!w.privacy?.micInUse, camera: !!w.privacy?.cameraInUse, note: privacyNote(reason), keepwatch: reason === 'no-keepwatch' };
         },
+        rescanWatch: () => watch.rescan(),
         enableSmartReplies,
         setQuiet,
         statsFile: DEMO ? undefined : path.join(app.getPath('userData'), 'day-stats.json'),

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, Menu, screen } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_PANE, isSettingsPane, paneForDeepLink } from '../shared/settings-panes.js';
@@ -84,11 +84,23 @@ export function rememberPane(pane: string): void {
  */
 async function showInDock(): Promise<void> {
   if (process.platform !== 'darwin' || !app.dock) return;
+  ensureAppMenu();
   try {
     await app.dock.show();
   } catch {
     /* best effort */
   }
+}
+
+/**
+ * While the Den is open on macOS Perch is a regular app with a menu bar: give it a short one (App, Edit, Window) so
+ * copy and paste work in the Den's text fields, instead of Electron's default menu (Reload, DevTools, Help links).
+ */
+let appMenuSet = false;
+function ensureAppMenu(): void {
+  if (appMenuSet || process.platform !== 'darwin') return;
+  appMenuSet = true;
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
 }
 
 function hideFromDock(): void {

@@ -132,7 +132,7 @@ describe('popover action allow-list', () => {
   it('accepts every known action shape', () => {
     const ok: unknown[] = [
       { type: 'talk' }, { type: 'feed' }, { type: 'feed', food: 'fish' }, { type: 'trick' }, { type: 'trick', id: 'backflip' }, { type: 'breathe' },
-      { type: 'party' }, { type: 'bringHere' }, { type: 'pet', id: 'dog' }, { type: 'color', id: 'grey' }, { type: 'customColor', custom: { body: '#123456' } }, { type: 'saveColor', custom: { body: '#123456' } }, { type: 'removeSaved', index: 0 }, { type: 'sounds', on: false },
+      { type: 'party' }, { type: 'bringHere' }, { type: 'pet', id: 'dog' }, { type: 'color', id: 'grey' }, { type: 'customColor', custom: { body: '#123456' } }, { type: 'saveColor', custom: { body: '#123456' } }, { type: 'removeSaved', index: 0 }, { type: 'openPrivacy', target: 'camera' }, { type: 'sounds', on: false },
       { type: 'volume', value: 0.45 }, { type: 'shy', on: true }, { type: 'quiet', choice: 'tomorrow' }, { type: 'replies', on: true },
       { type: 'alerts', on: false }, { type: 'pause', on: true }, { type: 'openDen' }, { type: 'openDen', pane: 'sounds' }, { type: 'website' },
       { type: 'quit' }, { type: 'close' },
@@ -150,6 +150,12 @@ describe('popover action allow-list', () => {
     for (const a of bad) expect(parseMenuAction(a), JSON.stringify(a)).toBeNull();
     expect(parseMenuAction({ type: 'website', url: 'https://evil.example' })).toEqual({ type: 'website' });
     expect(parseMenuAction({ type: 'volume', value: 7 })).toEqual({ type: 'volume', value: 1 });
+  });
+  it('privacy links name a target only; main holds the URLs', () => {
+    expect(parseMenuAction({ type: 'openPrivacy', target: 'keepwatch' })).toEqual({ type: 'openPrivacy', target: 'keepwatch' });
+    for (const t of ['https://evil.example', 'x-apple.systempreferences:', '', undefined]) expect(parseMenuAction({ type: 'openPrivacy', target: t }), String(t)).toBeNull();
+    const main = readFileSync(join(ROOT, 'src/main/menu/index.ts'), 'utf8');
+    expect(main).toMatch(/if \(isAllowedExternalUrl\(url\)\) void shell\.openExternal\(url\)/);
   });
   it('the Den may only use the play subset', () => {
     expect(parseMenuAction({ type: 'feed' }, HOME_ACTION_TYPES)).toEqual({ type: 'feed' });

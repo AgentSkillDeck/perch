@@ -960,6 +960,12 @@ export class PetController {
     return off;
   }
 
+  /** A random trick from the same pool a tap uses (reduced motion and the speech-bubble switch respected). */
+  randomTrick(): boolean {
+    const t = pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId);
+    return t ? this.startTrick(t.id) : false;
+  }
+
   /** Run a trick by id: state machine first, then the overlay effect. */
   startTrick(id: string): boolean {
     if (isAction(id)) id = mapActionForReducedMotion(id, this.reducedMotion());

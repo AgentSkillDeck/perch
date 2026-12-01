@@ -14,8 +14,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path';
 import { addAgentTime, bumpStat, emptyStats, localDayKey, parseStats, rollStats, type StatKind } from '../../shared/day-stats.js';
 import { HOME_ACTION_TYPES, POPOVER_CH, WEBSITE_URL, parseMenuAction, quietUntilFor, type Box, type DayStats, type MenuAction } from '../../shared/popover.js';
-import { pickTrick } from '../../shared/tricks/index.js';
 import { addSavedColor, removeSavedColor } from '../../shared/pet-palette.js';
+import { KEEPWATCH_URL, isAllowedExternalUrl, privacySettingsUrl } from '../../shared/watch/settings-urls.js';
 import type { ProviderStatus } from '../../shared/brain-types.js';
 import type { PackManager } from '../packs.js';
 import type { PetController } from '../pet-controller.js';
@@ -35,7 +35,9 @@ export interface MenuDeps {
   /** opens the Den (the settings window), optionally on a pane */
   openDen(pane?: string): void;
   brainStatuses(): ProviderStatus[];
-  privacy(): { mic: boolean; camera: boolean; note: string };
+  privacy(): { mic: boolean; camera: boolean; note: string; keepwatch: boolean };
+  /** re-check the privacy watch (after "Install Keepwatch…") */
+  rescanWatch?(): void;
   enableSmartReplies(on: boolean): Promise<void>;
   setQuiet(untilMs: number | null): void;
   /** where today's numbers are kept between launches (undefined: memory only, e.g. demo mode) */
@@ -109,7 +111,8 @@ export function installMenu(d: MenuDeps): MenuHandle {
   const pinned = process.env.PERCH_SHOW_POPOVER === '1';
   const showAtStart = pinned || process.env.PERCH_SHOW_POPOVER === 'once';
   const popover = new Popover({ preloadPath: d.popoverPreload, htmlPath: d.popoverHtml, getState: () => buildMenuState(stateDeps), pinned });
-  popover.create();
+  // Linux trays (AppIndicator) send no clicks, so the popover never opens there: no resident renderer for it
+  if (process.platform !== 'linux') popover.create();
   if (showAtStart) setTimeout(() => popover.show(null), 1500);
   const offStore = d.store.onChange(() => popover.push());
 
@@ -124,9 +127,16 @@ export function installMenu(d: MenuDeps): MenuHandle {
       case 'feed':
         pet.feed(a.food);
         break;
-      case 'trick': {
-        const id = a.id ?? pickTrick('random', s.disabledTricks)?.id;
-        if (id) pet.startTrick(id);
+      case 'trick':
+        if (a.id) pet.startTrick(a.id);
+        else pet.randomTrick(); // honours reduced motion and the speech-bubble switch
+        break;
+      case 'openPrivacy': {
+        popover.hide();
+        const platform = process.platform === 'win32' ? 'win32' : process.platform === 'linux' ? 'linux' : 'darwin';
+        const url = a.target === 'keepwatch' ? KEEPWATCH_URL : privacySettingsUrl(platform, a.target);
+        if (isAllowedExternalUrl(url)) void shell.openExternal(url);
+        if (a.target === 'keepwatch') d.rescanWatch?.();
         break;
       }
       case 'breathe':
