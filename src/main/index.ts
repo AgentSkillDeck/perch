@@ -93,6 +93,8 @@ function main(): void {
 
   let tray: PerchTray | null = null;
   let overlays: OverlayManager | null = null;
+  /** Native dialogs while the overlay may be interactive: the overlay steps aside (src/main/dialog-yield.ts). */
+  const yieldDialog = <T,>(fn: () => T | Promise<T>): Promise<T> => (overlays ? overlays.yieldForDialog(fn) : Promise.resolve(fn()));
   let pet: PetController | null = null;
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
@@ -212,7 +214,7 @@ function main(): void {
           s.update({ kidMode: on });
           return;
         }
-        const g = await dialog.showMessageBox({
+        const g = await yieldDialog(() => dialog.showMessageBox({
           type: 'warning',
           title: 'Grown-up check',
           message: 'Turn kid-safe replies off?',
@@ -220,7 +222,7 @@ function main(): void {
           buttons: ['Yes, a grown-up agrees', 'Keep kid-safe on'],
           defaultId: 1,
           cancelId: 1,
-        });
+        }));
         if (g.response === 0) s.update({ kidMode: false });
       };
       const enableSmartReplies = async (on: boolean): Promise<void> => {
@@ -234,7 +236,7 @@ function main(): void {
         const chosen = choice === 'auto' ? order.find((id) => statuses.find((x) => x.id === id)?.available) ?? 'local' : choice;
         if (s.get().kidMode) {
           // Kid-safe replies are on: a grown-up confirms before any text goes to an AI account.
-          const g = await dialog.showMessageBox({
+          const g = await yieldDialog(() => dialog.showMessageBox({
             type: 'warning',
             title: 'Grown-up check',
             message: 'Kid-safe replies are on. Is a grown-up turning this on?',
@@ -242,7 +244,7 @@ function main(): void {
             buttons: ['Yes, a grown-up agrees', 'Cancel'],
             defaultId: 1,
             cancelId: 1,
-          });
+          }));
           if (g.response !== 0) {
             s.update({ smartReplies: false });
             return;
@@ -250,7 +252,7 @@ function main(): void {
         }
         if (!s.get().brainConsentShown) {
           const name = PROVIDER_NAMES[chosen] ?? chosen;
-          const r = await dialog.showMessageBox({
+          const r = await yieldDialog(() => dialog.showMessageBox({
             type: 'question',
             title: 'Smart replies',
             message: `Use ${name} for smart replies?`,
@@ -278,7 +280,7 @@ function main(): void {
             buttons: ['Turn on', 'Cancel'],
             defaultId: 0,
             cancelId: 1,
-          });
+          }));
           if (r.response !== 0) {
             s.update({ smartReplies: false });
             return;
@@ -295,14 +297,14 @@ function main(): void {
           return;
         }
         if (process.platform === 'darwin') {
-          const ok = await systemPreferences.askForMediaAccess('microphone').catch(() => false);
+          const ok = await yieldDialog(() => systemPreferences.askForMediaAccess('microphone')).catch(() => false);
           if (!ok) {
-            dialog.showErrorBox('Microphone', 'Perch was not allowed to use the microphone. You can change that in System Settings › Privacy & Security › Microphone.');
+            void yieldDialog(() => dialog.showErrorBox('Microphone', 'Perch was not allowed to use the microphone. You can change that in System Settings › Privacy & Security › Microphone.'));
             s.update({ micEnabled: false });
             return;
           }
         }
-        const r = await dialog.showMessageBox({
+        const r = await yieldDialog(() => dialog.showMessageBox({
           type: 'info',
           title: 'Voice commands',
           message: 'Push-to-talk voice commands',
@@ -316,7 +318,7 @@ function main(): void {
           buttons: ['Turn on', 'Cancel'],
           defaultId: 0,
           cancelId: 1,
-        });
+        }));
         if (r.response !== 0) {
           s.update({ micEnabled: false });
           return;

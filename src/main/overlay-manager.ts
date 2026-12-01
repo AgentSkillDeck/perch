@@ -1,3 +1,4 @@
+import { yieldForDialog } from './dialog-yield.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
@@ -325,6 +326,32 @@ export class OverlayManager {
 
   clearEffects(): void {
     for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:clear-effects');
+  }
+
+  /**
+   * Run a native dialog with every overlay out of its way (src/main/dialog-yield.ts): click-through, below modal
+   * panels, compose closed, app focused; restored afterwards and the renderer re-runs its hit test.
+   */
+  yieldForDialog<T>(fn: () => Promise<T> | T): Promise<T> {
+    const live = () => [...this.overlays.values()].filter((o) => !o.win.isDestroyed());
+    return yieldForDialog(() => live().map((o) => o.win), fn, {
+      before: () => {
+        for (const o of live()) {
+          o.interactive = false;
+          if (o.ready) o.win.webContents.send('overlay:dialog', true);
+        }
+      },
+      focusApp: () => {
+        if (process.platform === 'darwin') app.focus({ steal: true });
+      },
+      after: () => {
+        for (const o of live()) {
+          o.interactive = false;
+          if (process.platform === 'linux') this.applyLinuxShape(o);
+          if (o.ready) o.win.webContents.send('overlay:dialog', false);
+        }
+      },
+    });
   }
 
   /** mac/win: renderer reports whether the cursor is over something clickable. */

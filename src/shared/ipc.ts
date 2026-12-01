@@ -213,6 +213,8 @@ export interface OverlayApi {
   onChatOpen(cb: () => void): void;
   onListen(cb: (msg: ListenMessage) => void): void;
   onSfx(cb: (id: string) => void): void;
+  /** a native dialog opened (true) or closed (false): close the compose, re-run the hit test after */
+  onDialog(cb: (open: boolean) => void): void;
   /** slime tint after a treat (hex) or null to clear */
   onTint(cb: (hex: string | null) => void): void;
   /** distress path "Find help": main opens the helpline site from its own data (never a renderer URL) */

@@ -67,6 +67,9 @@ const api: OverlayApi = {
   onSfx(cb) {
     ipcRenderer.on('overlay:sfx', (_e, id: string) => cb(id));
   },
+  onDialog(cb) {
+    ipcRenderer.on('overlay:dialog', (_e, open: unknown) => cb(open === true));
+  },
   onTint(cb) {
     ipcRenderer.on('overlay:tint', (_e, hex: string | null) => cb(typeof hex === 'string' ? hex : null));
   },

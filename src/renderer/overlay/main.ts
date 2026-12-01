@@ -1849,6 +1849,17 @@ perch.onListen((msg) => {
   else cancelListening();
 });
 perch.onSfx((id) => playSound(id));
+// a native dialog is up (src/main/dialog-yield.ts): main made the window click-through; close the compose and the mic
+// note so nothing takes focus back, and when it closes re-run the hit test so clicks come back only over the pet
+perch.onDialog((open) => {
+  if (open) {
+    if (chatOpen) closeChat();
+    hideChatNote();
+    interactive = false;
+  } else {
+    updateHover(lastPointer.x, lastPointer.y);
+  }
+});
 
 sprite.setFrameListener(() => {
   if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);

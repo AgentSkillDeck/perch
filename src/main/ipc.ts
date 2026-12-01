@@ -78,7 +78,7 @@ export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult>
   // make .zip import unreachable (review M1), so they ask first.
   let properties: ('openFile' | 'openDirectory')[] = ['openFile', 'openDirectory'];
   if (process.platform !== 'darwin') {
-    const q = await dialog.showMessageBox({
+    const q = await deps.overlays.yieldForDialog(() => dialog.showMessageBox({
       type: 'question',
       title: 'Import a pet',
       message: 'Import a pet from a .zip file or from a folder?',
@@ -86,7 +86,7 @@ export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult>
       buttons: ['Zip file…', 'Folder…', 'Cancel'],
       defaultId: 0,
       cancelId: 2,
-    });
+    }));
     if (q.response === 2) return { ok: false, cancelled: true };
     properties = q.response === 0 ? ['openFile'] : ['openDirectory'];
   }
@@ -107,7 +107,7 @@ export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult>
     return { ok: true, id: pack.manifest.id, name: pack.manifest.name };
   } catch (err) {
     const message = err instanceof PackError ? err.message : `Import failed: ${(err as Error).message}`;
-    dialog.showErrorBox('Could not import pet', message);
+    void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Could not import pet', message));
     return { ok: false, error: message };
   }
 }
@@ -235,7 +235,7 @@ export function registerIpc(deps: IpcDeps): void {
           await setLaunchAtLogin(p.launchAtLogin);
           p.launchAtLogin = app.isPackaged || process.platform === 'linux' ? isLaunchAtLoginEnabled() : p.launchAtLogin;
         } catch (err) {
-          dialog.showErrorBox('Launch at login', String((err as Error).message ?? err));
+          void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Launch at login', String((err as Error).message ?? err)));
           delete p.launchAtLogin;
         }
       }
@@ -275,7 +275,7 @@ export function registerIpc(deps: IpcDeps): void {
         if (store.get().petId === id) store.update({ petId: 'cat' });
         pet.refreshPack();
       } catch (err) {
-        dialog.showErrorBox('Could not remove pet', String((err as Error).message ?? err));
+        void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Could not remove pet', String((err as Error).message ?? err)));
       }
     }
     const snap = snapshotFor(deps);
