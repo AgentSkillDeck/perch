@@ -105,7 +105,10 @@ preload to that test.
 
 ## Wiring the Den's About pane (`#updates-row`)
 
-The spec: current version, a "Check for updates" button with status, the toggles, and the channel picker.
+The spec: current version, a "Check for updates" button with status, the toggles, and the channel picker. The hooks
+from feat/menu-den (docs/integration/menu-den.md there) are `#updates-row`, `#updates-status`, `#updates-check` and
+`#updates-version`. In the sketch below, `statusEl = #updates-status`, `checkBtn = #updates-check`, and
+`#updates-version` shows `s.currentVersion`. The Restart, Download and What's new buttons are additions to that row.
 
 ```ts
 const row = document.querySelector('#updates-row')!;
@@ -137,7 +140,7 @@ schedules a check in 30 s. When `mode === 'disabled'`, show `s.message` (the rea
 
 ## Wiring the popover banner
 
-Show it when `status === 'ready'` (or `mode === 'notify' && status === 'available'`). Keepwatch-style copy:
+feat/menu-den provides `<div id="update-banner" hidden>`. Show it when `status === 'ready'` (or `mode === 'notify' && status === 'available'`). Keepwatch-style copy:
 
 > **Perch 0.1.1 is ready.** [Restart now] [Later]
 > *first lines of `releaseNotes`* · What's new
@@ -150,26 +153,23 @@ Show it when `status === 'ready'` (or `mode === 'notify' && status === 'availabl
 - "What's new" → `perchUpdates.openRelease()`.
 - The popover must not poll. `updates:changed` pushes are enough, and it reads `state()` once when it opens.
 
-## Tray: "Check for updates…" (diff for the integrator; tray.ts was not edited here)
+## Tray: "Check for updates…"
 
-One item line plus an import. `checkForUpdatesFromMenu()` (src/main/updater.ts) opens the Den's About pane, where
-the status shows, and starts a user check (no skip rules). Before startup it does nothing. In dev or unsigned builds
-it only opens the pane, which shows the "disabled" reason.
+feat/menu-den already declares `TrayDeps.checkForUpdates?()` and the menu item. The wiring is one line in `index.ts`:
 
 ```diff
---- a/src/main/tray.ts
-+++ b/src/main/tray.ts
-@@
-+import { checkForUpdatesFromMenu } from './updater.js';
-@@ const template: MenuItemConstructorOptions[] = [
-       { label: 'About Perch', click: () => this.about() },
-       { type: 'separator' },
-+      { label: 'Check for updates…', click: checkForUpdatesFromMenu },
-       { label: 'Quit Perch', click: () => app.quit() },
+--- a/src/main/index.ts
++++ b/src/main/index.ts
+-import { registerUpdatesIpc, Updater } from './updater.js';
++import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
+@@       tray = new PerchTray({
++        checkForUpdates: checkForUpdatesFromMenu,
 ```
 
-The handoff's new native menu order is `Pause · Check for updates… · Quit`. Put the item there if feat/menu-den
-rebuilt the menu.
+`checkForUpdatesFromMenu()` (src/main/updater.ts) opens the Den's About pane, where the status shows, and starts a
+user check (no skip rules). Before startup it does nothing. In dev or unsigned builds it only opens the pane, which
+shows the "disabled" reason. If the menu item isn't on that branch, add
+`{ label: 'Check for updates…', click: () => this.deps.checkForUpdates?.() }` between Pause and Quit.
 
 ## Behaviour summary
 
@@ -273,8 +273,10 @@ Not exercised: the Squirrel.Mac install itself (needs a signed build and a real 
 
 - **`src/shared/settings.ts`** (feat/menu-den). Both branches bump `SETTINGS_VERSION` and add fields, defaults,
   sanitize lines and a migration. Agreed by message with `opus-menu-den`: they take **v7** (popover sections) and
-  this branch takes **v8**. Keep their `migrateV6toV7` body in place of the placeholder here, keep `migrateV7toV8`,
-  and `SETTINGS_VERSION = 8`. Union the `Settings` fields, `defaultSettings()` and `sanitizeSettings()` lines. If
+  this branch takes **v8**. They confirmed it. Their v7 also adds custom pet colours (`petColors[id]` may be
+  `{ custom: {...} }`, validated in src/shared/pet-palette.ts) and `savedColors[id]`. Their `migrateV6toV7` body
+  (menuSections and savedColors defaults) replaces the placeholder here; keep `migrateV7toV8` after it and
+  `SETTINGS_VERSION = 8`. Union the `Settings` fields, `defaultSettings()` and `sanitizeSettings()` lines. If
   they also extended `IPC_READONLY_KEYS`, union it.
 - **`src/main/index.ts`** (feat/menu-den, feat/perf-main). This branch changed:
   - the electron import (`ipcMain`) and an `updater.js` import;
