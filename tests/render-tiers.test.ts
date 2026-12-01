@@ -53,5 +53,6 @@ describe('main tick', () => {
     expect(tickInterval({ paused: false, shy: true, asleep: false, active: false })).toBe(1000);
     expect(tickInterval({ paused: false, shy: false, asleep: false, active: false })).toBe(250);
     expect(tickInterval({ paused: false, shy: false, asleep: false, active: true })).toBeLessThan(50);
+    expect(tickInterval({ paused: true, shy: false, asleep: false, active: true })).toBe(1000); // hidden, even mid-fall
   });
 });

@@ -52,8 +52,10 @@ export const QUIET_TICK_MS = 1000;
 
 /** The main loop's next tick: 30 Hz while the pet moves, 4 Hz awake, 1 Hz asleep, paused or shy. */
 export function tickInterval(s: { paused: boolean; shy: boolean; asleep: boolean; active: boolean }): number {
+  // paused or shy first: the pet is hidden, so a body still mid-fall does not need 30 Hz
+  if (s.paused || s.shy) return QUIET_TICK_MS;
   if (s.active) return FAST_TICK_MS;
-  if (s.paused || s.shy || s.asleep) return QUIET_TICK_MS;
+  if (s.asleep) return QUIET_TICK_MS;
   return SLOW_TICK_MS;
 }
 const DEMO_INTERVAL_MS = 3000;

@@ -244,9 +244,9 @@ export class OverlayManager {
   private lastPet: PetSnapshot | null = null;
 
   /**
-   * Move, resize, show or hide one overlay for the current pet (src/main/overlay-frame.ts): pet-sized and following
-   * the pet, the whole display while effects run, hidden when there is nothing to draw on this display (shy, paused,
-   * the pet is on another screen). Returns the window rect, display-local (null = hidden).
+   * Show or hide one overlay for the current pet (src/main/overlay-frame.ts): the whole display while there is
+   * something to draw on it, hidden otherwise (shy, paused, the pet is on another screen); with PERCH_OVERLAY_COMPACT=1
+   * a pet-sized window that follows the pet. Returns the window rect, display-local (null = hidden).
    */
   private place(o: Overlay): Rect | null {
     if (o.win.isDestroyed()) return null;
@@ -256,6 +256,7 @@ export class OverlayManager {
       pet: { x: pet.x, y: pet.y, width: pet.width, height: pet.height, visible: pet.visible, paused: pet.paused },
       display: b,
       full: o.effectsActive,
+      compact: process.env.PERCH_OVERLAY_COMPACT === '1',
       extents: o.extents,
     });
     if (!f || !o.ready) {

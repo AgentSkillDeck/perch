@@ -1,7 +1,14 @@
 /**
- * Where each overlay window sits (pure, unit-tested). perf/REPORT.md offender 1: a display-sized transparent window
- * presenting every frame cost 4-8 % of a core in GPU and WindowServer time whatever the pet did. The overlay is now a
- * pet-sized window that follows the pet, and only grows to the whole display while effects run.
+ * Where each overlay window sits (pure, unit-tested).
+ *
+ * Default: the whole display, shown only when there is something to draw there (the pet is on it, visible and not
+ * paused, or a bubble / effects are up); hidden otherwise, so shy and paused cost nothing.
+ *
+ * Opt-in compact mode (PERCH_OVERLAY_COMPACT=1): a pet-sized window that follows the pet and grows to the display only
+ * while effects run. perf/REPORT.md offender 1 expected the display-sized window to be the main cost; measured on the
+ * M3 in Low Power Mode it was not: renderer and GPU cost per frame were the same at 450x342 and at full size, and
+ * moving the window every tick added ~7 points of main-process CPU while walking (25-27 % compact vs 15-17 % full).
+ * Compact layout rules, kept for window managers or machines where the window size does matter:
  *
  * Layout rules that keep the pet steady:
  * - The window's left and top edges sit a FIXED distance from the pet box (the bubble reserve), so while the pet walks
@@ -67,6 +74,8 @@ export function clipToDisplay(r: Rect, display: Rect): Rect | null {
 
 export interface FrameInput {
   pet: PetBox & { visible: boolean; paused: boolean };
+  /** pet-sized window that follows the pet (PERCH_OVERLAY_COMPACT=1) instead of the whole display */
+  compact?: boolean;
   /** display bounds, global */
   display: Rect;
   /** effects, bubble wrap or the help panel are up: the whole display */
@@ -77,9 +86,12 @@ export interface FrameInput {
 
 /** The window rect for one display, display-local; null = hide the window (nothing to show there). */
 export function overlayFrame(i: FrameInput): Rect | null {
-  if (i.full) return { x: 0, y: 0, width: i.display.width, height: i.display.height };
+  const whole = { x: 0, y: 0, width: i.display.width, height: i.display.height };
+  if (i.full) return whole;
   if ((!i.pet.visible || i.pet.paused) && !i.extents) return null;
-  return clipToDisplay(compactRect(i.pet, i.extents ?? NO_EXTENTS), i.display);
+  const compact = clipToDisplay(compactRect(i.pet, i.extents ?? NO_EXTENTS), i.display);
+  if (!compact) return null; // the pet (and its bubble) is on another display
+  return i.compact ? compact : whole;
 }
 
 /** Sanitise renderer-reported extents (IPC input): finite, 0..4096 px. */

@@ -114,7 +114,7 @@ async function waitReady(timeoutMs = 30000) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
     try {
-      const v = await evalMain(`return !!(perf.pc && perf.marks.overlayShown)`, 1000);
+      const v = await evalMain(`return !!(perf.pc && (perf.marks.overlayShown || perf.marks.overlayDidFinishLoad))`, 1000); // paused starts hidden
       if (v) return true;
     } catch {
       /* not up yet */
