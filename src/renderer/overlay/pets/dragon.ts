@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
 import {
+  aliasAnim,
+  applyComa,
   approach,
   bump,
   capsule,
+  chompDip,
   clamp01,
   cone,
   disposeGroup,
@@ -31,6 +34,7 @@ const COLORS = [
 ];
 
 const TAU = Math.PI * 2;
+const OWN_FOOD_ANIMS = ['chomp', 'coma'] as const;
 
 export function createDragon(): PetRig {
   const root = new THREE.Group();
@@ -202,6 +206,7 @@ export function createDragon(): PetRig {
   let smokeT = -1;
   let lastKick = '';
   let lastSmoke = '';
+  let comaK = 0; // feeding: on its back, very full
   const spring = new SquashSpring();
   const tw = new MicroTwitch();
   /** one impulse per unique key (key should include the anim start / loop index) */
@@ -228,10 +233,14 @@ export function createDragon(): PetRig {
   function update(p: PetPose, dt: number) {
     const time = p.time * p.tempo;
     const t = p.t * p.tempo;
-    const anim = p.anim;
+    const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
     tw.fire(p.micro, time);
     if (p.micro.includes('blink')) eyes.blink();
     spring.step(dt);
+    // feeding: chomp = three head dips at the treat (a little puff of smoke on the last one)
+    const chomp = anim === 'chomp';
+    const chompK = chomp ? chompDip(t) : 0;
+    comaK = approach(comaK, anim === 'coma' ? 1 : 0, 5, dt);
     if (smokeT >= 0) {
       smokeT += dt;
       if (smokeT > 0.6) smokeT = -1;
@@ -299,7 +308,7 @@ export function createDragon(): PetRig {
     const tailFlick = tw.k('tailTwitch', 0.25);
 
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
-    if (anim === 'faint') sitTarget = 0;
+    if (anim === 'faint' || comaK > 0.01) sitTarget = 0;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, sleepTarget, 4, dt);
@@ -316,6 +325,7 @@ export function createDragon(): PetRig {
     const breathAmp = anim === 'breathe' ? 0.16 : anim === 'sleep' ? 0.05 : 0.03;
     const chest = (1 + 0.05 * perchK) * (1 + 0.1 * heroK) * (1 + 0.06 * huff);
     belly.scale.set(1 + breathAmp * breath, 1.02 + breathAmp * 0.7 * breath, (0.95 + breathAmp * breath) * chest);
+    if (comaK > 0) belly.scale.multiplyScalar(1 + 0.15 * comaK); // rounder belly
     plate.scale.set(0.8 + breathAmp * breath, 1, 0.55 * chest);
 
     // hop-walk: both feet together, crouch then stretch
@@ -478,6 +488,10 @@ export function createDragon(): PetRig {
       if (anim === 'dance') rx = Math.sin(time * 7 + i * Math.PI) * 0.6;
       if (flapAir > 0) rx = -0.8 * flapAir;
       if (heroK > 0) rz = s * 0.3 * heroK;
+      if (comaK > 0) {
+        rx = lerp(rx, -0.9 + 0.2 * Math.sin(time * 1.5 + i), comaK); // feet in the air
+        rz = lerp(rz, s * 0.4, comaK);
+      }
       feet[i].rotation.x = approach(feet[i].rotation.x, rx, 16, dt);
       feet[i].rotation.z = approach(feet[i].rotation.z, rz, 16, dt);
       feet[i].position.y = fy;
@@ -565,6 +579,10 @@ export function createDragon(): PetRig {
       headPitch += -0.4 * yawnK + 0.1 * wingStretch;
       headRoll = side * 0.1 * wingStretch;
     }
+    if (chomp) {
+      headPitch += 0.35 + 0.3 * chompK; // nose down to the treat, three dips
+      if (t > 1.0) puffSmoke(`chomp-${animStart}`);
+    }
     head.rotation.y = approach(head.rotation.y, headYaw, headRate, dt);
     head.rotation.x = approach(head.rotation.x, headPitch, headRate, dt);
     head.rotation.z = approach(head.rotation.z, headRoll, headRate, dt);
@@ -578,8 +596,8 @@ export function createDragon(): PetRig {
 
     // eyes
     let eyeState: EyeState = 'open';
-    if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
-    else if (pleased || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
+    if (anim === 'sleep' || anim === 'faint' || comaK > 0.5) eyeState = 'closed';
+    else if (pleased || anim === 'dance' || anim === 'breathe' || (chomp && t > 1.2)) eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25) eyeState = 'squint';
@@ -595,6 +613,7 @@ export function createDragon(): PetRig {
     if (yawnK > 0) mouthY = 0.5 + 1.7 * yawnK; // yawn wide
     if (puffSnap > 0) mouthY = 0.5 + 1.2 * puffSnap;
     if (heroK > 0) mouthY = lerp(mouthY, 1.1, heroK);
+    if (chompK > 0) mouthY = 0.5 + 1.8 * chompK;
     mouthLine.scale.y = mouthY;
     mouthLine.scale.x = anim === 'fall' ? 0.6 : 1;
 
@@ -643,6 +662,7 @@ export function createDragon(): PetRig {
     root.rotation.x = pitch;
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.3 * (faintRoll / (Math.PI / 2));
+    applyComa(root, comaK, 1.1);
 
     // squash & stretch + squish (all volume preserving)
     const sq = squishScale(p.squish, 0.85);

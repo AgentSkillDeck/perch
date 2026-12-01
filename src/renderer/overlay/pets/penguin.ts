@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import {
+  aliasAnim,
   anticipate,
+  applyComa,
   approach,
   bump,
+  chompDip,
   cone,
   disposeGroup,
   Eyes,
@@ -27,6 +30,7 @@ const COLORS = [
 ];
 
 const TAU = Math.PI * 2;
+const OWN_FOOD_ANIMS = ['chomp', 'coma'] as const;
 
 export function createPenguin(): PetRig {
   const root = new THREE.Group();
@@ -142,6 +146,7 @@ export function createPenguin(): PetRig {
   let puffK = 0; // shiverHuddle feather puff
   let tumbleA = 0; // accumulated end-over-end angle
   let backYaw = 0; // offended: turns its back
+  let comaK = 0; // feeding: on its back, very full
   let prevT = 0;
 
   function setColor(id: string) {
@@ -159,9 +164,13 @@ export function createPenguin(): PetRig {
   function update(p: PetPose, dt: number) {
     const time = p.time * p.tempo;
     const t = p.t * p.tempo;
-    const anim = p.anim;
+    const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
     tw.fire(p.micro, time);
     if (p.micro.includes('blink')) eyes.blink(0.16);
+    // feeding: chomp = three beak dips at the treat
+    const chomp = anim === 'chomp';
+    const chompK = chomp ? chompDip(t) : 0;
+    comaK = approach(comaK, anim === 'coma' ? 1 : 0, 5, dt);
     /** true on the frame `t` passes `at` (once, or every `loop` seconds) */
     const crossed = (at: number, loop = 0): boolean =>
       loop > 0 ? Math.floor((t - at) / loop) > Math.floor((prevT - at) / loop) : prevT < at && t >= at;
@@ -183,7 +192,7 @@ export function createPenguin(): PetRig {
     spring.step(dt);
     slideK = approach(slideK, sliding || bellySlide ? 1 : 0, bellySlide ? 14 : 6, dt);
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'think' ? 1 : 0;
-    if (anim === 'faint') sitTarget = 0;
+    if (anim === 'faint' || comaK > 0.01) sitTarget = 0;
     sitK = approach(sitK, sitTarget, 6, dt);
     sleepK = approach(sleepK, anim === 'sleep' ? 1 : 0, 4, dt);
     puffK = approach(puffK, anim === 'shiver' ? 1 : 0, 8, dt);
@@ -218,6 +227,7 @@ export function createPenguin(): PetRig {
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.4 : 2.2));
     const breathAmp = anim === 'breathe' ? 0.12 : anim === 'sleep' ? 0.035 : 0.018;
     torso.scale.set(1 + breathAmp * breath, 1.25 + breathAmp * 0.6 * breath, 0.95 + breathAmp * breath);
+    if (comaK > 0) torso.scale.multiplyScalar(1 + 0.15 * comaK); // rounder belly
 
     // feet: tiny shuffle, tuck when sliding / sitting, dangle when dragged, splay when falling
     for (let i = 0; i < 2; i++) {
@@ -248,6 +258,10 @@ export function createPenguin(): PetRig {
       }
       rx = lerp(rx, 1.2, slideK);
       rx = lerp(rx, 0.9, sitK);
+      if (comaK > 0) {
+        rx = lerp(rx, -0.7 + 0.25 * Math.sin(time * 1.5 + i), comaK); // feet in the air
+        rz = lerp(rz, (i === 0 ? -1 : 1) * 0.4, comaK);
+      }
       leg.rotation.x = approach(leg.rotation.x, rx, 16, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 16, dt);
       leg.position.y = ly;
@@ -410,6 +424,7 @@ export function createPenguin(): PetRig {
       headPitch += -0.25 * p.pet;
       headRoll += Math.sin(time * 6) * 0.15 * p.pet;
     }
+    if (chomp) headPitch += 0.5 + 0.35 * chompK; // beak down to the treat, three dips
     headPitch = lerp(headPitch, -1.15 + Math.sin(time * 6) * 0.05, slideK);
     headPitch = lerp(headPitch, -0.3, sitK);
     headPitch = lerp(headPitch, 0.22, sleepK);
@@ -421,8 +436,8 @@ export function createPenguin(): PetRig {
 
     // eyes + beak
     let eyeState: Parameters<Eyes['update']>[2] = 'open';
-    if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
-    else if (happy || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
+    if (anim === 'sleep' || anim === 'faint' || comaK > 0.5) eyeState = 'closed';
+    else if (happy || anim === 'dance' || anim === 'breathe' || (chomp && t > 1.2)) eyeState = 'happy';
     else if (panic || anim === 'listen' || anim === 'tumble') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (anim === 'shiver' || sq > 0.25) eyeState = 'squint';
@@ -438,7 +453,8 @@ export function createPenguin(): PetRig {
     else if (anim === 'groom') openTarget = 0.25 * nibble;
     else if (anim === 'tumble') openTarget = 0.3;
     else if (anim === 'stretch' && t > 0.5 && t < 1.3) openTarget = 0.35; // yawns into the stretch
-    beakOpen = approach(beakOpen, openTarget, anim === 'groom' ? 30 : 14, dt);
+    if (chompK > 0) openTarget = 0.5 * chompK;
+    beakOpen = approach(beakOpen, openTarget, anim === 'groom' || chomp ? 30 : 14, dt);
     lowerBeak.rotation.x = Math.PI / 2 + beakOpen;
 
     // whole-body motion
@@ -502,6 +518,7 @@ export function createPenguin(): PetRig {
     pivot.rotation.x = tumbleA;
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.3 * (faintRoll / (Math.PI / 2));
+    applyComa(root, comaK, 1.05);
 
     // squish (volume preserving) + landing spring + air stretch
     const ss = squishScale(sq, 0.85);

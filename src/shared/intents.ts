@@ -6,6 +6,8 @@
  * `{ kind: 'chat' }` so the AI brain can handle it.
  */
 
+import { allFoodEmoji, foodById, foodIdForEmoji, FOOD_WORDS } from './food.js';
+
 export type TrickId =
   | 'dance'
   | 'backflip'
@@ -35,6 +37,8 @@ export type Intent =
   | { kind: 'pause' }
   | { kind: 'resume' }
   | { kind: 'size'; delta: 1 | -1 }
+  /** feed a treat; `food` is a food id from src/shared/food.ts, undefined = the species favourite */
+  | { kind: 'feed'; food?: string }
   | { kind: 'chat'; text: string };
 
 // ---------------------------------------------------------------------------
@@ -153,6 +157,14 @@ const PET_ALIASES: Record<string, PetId> = {
 
 const PET_WORDS = Object.keys(PET_ALIASES).join('|');
 
+/** Food words, longest first so "bubble tea" wins over "tea"-like prefixes. */
+const FOOD_WORD_LIST = Object.keys(FOOD_WORDS).sort((a, b) => b.length - a.length);
+const FOOD = `(${FOOD_WORD_LIST.join('|')})`;
+const FOOD_EMOJI = allFoodEmoji();
+/** who gets fed: "him", "the cat", "my dog", "yourself" */
+const WHOM = `(?:(?:him|her|them|it|you|yourself|(?:the |my |our )?(?:${PET_WORDS})) )?`;
+const SOME = '(?:a |an |some |the |one |another |a little |a bit of |this |your )?';
+
 // Optional article / adjective between verb and species: "a", "the", "a cute little".
 const ART = '(?:(?:a|an|the|into a|into the|to a|to the|a cute|a little|a cute little|a big|a tiny) )?';
 
@@ -162,6 +174,11 @@ type Rule = { re: RegExp; make: (m: RegExpMatchArray) => Intent };
 const r = (src: string, make: (m: RegExpMatchArray) => Intent): Rule => ({ re: new RegExp(`^(?:${src})$`), make }); // eslint-disable-line
 
 const trick = (id: TrickId) => (): Intent => ({ kind: 'trick', id });
+const feed = (m: RegExpMatchArray): Intent => {
+  const word = m.slice(1).find((g) => g !== undefined);
+  const food = word ? FOOD_WORDS[word] : undefined;
+  return food ? { kind: 'feed', food } : { kind: 'feed' };
+};
 const simple = (kind: 'sit' | 'sleep' | 'wake' | 'come' | 'mute' | 'unmute' | 'pause' | 'resume') => (): Intent => ({ kind });
 
 const DO_A = '(?:do|give me|show me|perform|try|lets see|let me see|lets do|lets have) (?:a|the|your|some|me a|me your|another|one more|us a)? ?(?:little |quick |cute |big |nice |tiny |silly )?';
@@ -185,6 +202,23 @@ const RULES: Rule[] = [
   r(`breathe|breathe with me|breath with me|lets breathe|lets breathe together|breathing|breathing exercise|${DO_A}breathing exercise|breathing time|help me breathe|help me (?:to )?(?:relax|calm down|chill|unwind|de stress|destress)|calm me down|calm down with me|i need to calm down|i need to relax|take a breath|take a deep breath|take a deep breath with me|deep breath|deep breaths|deep breathing|box breathing|meditate|meditate with me|lets meditate|relax with me|relaxation|im stressed|i feel anxious|im anxious|im panicking`, trick('breathe')),
   r(`bubble ?wrap|bubbles|pop (?:some |the |a few |me some )?bubbles|pop (?:some |the )?bubble ?wrap|bubble ?wrap time|give me (?:some )?bubble ?wrap|lets pop (?:some )?bubbles|i want (?:to pop )?(?:some )?bubbles|popping bubbles|bubble time|pop pop|pop some bubble wrap|pop bubbles with me`, trick('bubblewrap')),
   r(`party|party time|party mode|lets party|its party time|time to party|throw a party|start the party|start a party|party hard|party on|party party|turn up|lets get this party started|get this party started|celebrate party|rave|dance party time`, trick('party')),
+
+  // ----- feeding (with a named food first, so the food id is captured) -----
+  r(
+    `(?:feed|give|offer|hand|toss|throw|bring|get|fetch) ${WHOM}${SOME}${FOOD}(?: please| now| to eat)?` +
+      `|(?:heres?|here is|have|take|try|eat|enjoy|want|wanna|would you like|do you want|do you like|how about|fancy|time for|i (?:got|brought|made|found) you) ${SOME}${FOOD}(?: for you| time| treat| snack)?` +
+      `|${SOME}${FOOD}(?: for you| time| treat| snack)?` +
+      `|(?:treat|snack|feed|feeding) ${SOME}${FOOD}`,
+    feed,
+  ),
+  r(
+    `feed ${WHOM}(?:a |some |your )?(?:treat|snack|treats|snacks|food|dinner|lunch|breakfast)?|feeding time|feed time` +
+      `|(?:give|offer|hand|toss|throw|bring|get) ${WHOM}${SOME}(?:treat|treats|snack|snacks|food|something to eat|nibble|nibbles)` +
+      `|(?:a |some )?(?:treat|treats|snack|snacks|nibbles)(?: time| for you| please)?|treat time|snack time|snackies|snacc|snacks?` +
+      `|(?:do you |you )?(?:want|wanna|like) ${SOME}(?:treat|snack|food|something to eat|some food|bite)(?: to eat)?|hungry|are you hungry|you hungry|are you peckish` +
+      `|(?:time to |lets |let us )?eat|eat up|eat something|eat this|dinner|dinner time|dinnertime|lunch|lunch time|lunchtime|breakfast|breakfast time|supper|nom|nom nom|nom noms|yum time|munch|munchies`,
+    feed,
+  ),
 
   // ----- posture / movement -----
   r('sit|sit down|sit sit|have a seat|take a seat|sit still|sit there|sit here|sit for me|sit pretty|sit tight|park it|stay|stay there|stay put|stay here|sit and stay', simple('sit')),
@@ -235,6 +269,7 @@ const KEYWORDS: [RegExp, () => Intent][] = [
   [/\b(?:breathe|breathing|breath|meditate|calm me)\b/, trick('breathe')],
   [/\bbubble ?wrap\b|\bbubbles\b/, trick('bubblewrap')],
   [/\bparty\b/, trick('party')],
+  [/\b(?:feed|treat|treats|snack|snacks|snackies|hungry|nom)\b/, () => ({ kind: 'feed' })],
   [/\bsit\b/, simple('sit')],
   [/\b(?:sleep|nap|bedtime|snooze)\b/, simple('sleep')],
   [/\b(?:wake|get up)\b/, simple('wake')],
@@ -265,14 +300,23 @@ export function parseIntent(text: string): Intent {
   const chat = (): Intent => ({ kind: 'chat', text: original });
   if (!original) return chat();
 
+  // a food emoji anywhere ("🍪", "here 🐟", "want a 🦴?") is an offer, unless the sentence is narrative / negated
+  const foodEmoji = FOOD_EMOJI.find((e) => original.includes(e.replace(/\uFE0F/g, '')) || original.includes(e));
+  const emojiFood = foodEmoji ? foodIdForEmoji(foodEmoji) : undefined;
+
   const norm = normalise(original);
+  if (!norm && emojiFood) return { kind: 'feed', food: emojiFood };
   if (!norm) return chat();
   const phrase = stripFillers(norm);
+  if (!phrase && emojiFood) return { kind: 'feed', food: emojiFood };
   if (!phrase) return chat();
   const words = phrase.split(' ');
 
   // Narrative sentences are never commands.
   if (NARRATIVE.test(phrase)) return chat();
+
+  // A short, un-negated phrase with a food emoji is an offer ("here 🐟", "want a 🦴?").
+  if (emojiFood && words.length <= 5 && !NEGATION.test(phrase) && !EMBEDDED_NEGATION.test(phrase)) return { kind: 'feed', food: emojiFood };
 
   // Exact phrase table (handles "stop sleeping" → wake etc. before negation).
   for (const rule of RULES) {
@@ -337,6 +381,11 @@ export function describeIntent(i: Intent): string {
       return "I'm back";
     case 'size':
       return i.delta > 0 ? 'Bigger!' : 'Smaller!';
+    case 'feed': {
+      const f = i.food ? foodById(i.food) : undefined;
+      if (!f) return 'Treat time!';
+      return `${f.emoji} ${f.name.charAt(0).toUpperCase()}${f.name.slice(1)}!`;
+    }
     case 'chat':
       return 'Thinking...';
   }

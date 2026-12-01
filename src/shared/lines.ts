@@ -17,7 +17,7 @@ export interface Line {
   mood: Mood;
   action: Action;
   say: string;
-  /** bonk level 1..5; only meaningful for trigger 'bonk' */
+  /** bonk level 1..5; foodComa 1 = coma, 2 = polite decline; absent for other triggers */
   level?: number;
   source: 'seed' | 'gen';
   usedCount: number;
@@ -26,11 +26,13 @@ export interface Line {
   emoji?: string[];
 }
 
-/** Slot values substituted into `{name}` `{tap_count}` `{time_of_day}`. */
+/** Slot values substituted into `{name}` `{tap_count}` `{time_of_day}` `{agent}`. */
 export interface Slots {
   name: string;
   tap_count: number;
   time_of_day: string;
+  /** display name of the coding agent (agent triggers only) */
+  agent?: string;
 }
 
 export interface LineQuery {
@@ -88,7 +90,8 @@ export function fillSlots(say: string, slots: Slots): string {
 export function pickLine(pool: Line[], q: LineQuery, recent: string[], slots: Slots, rng: Rng): Line | null {
   const banned = new Set(recent.slice(-RECENT_EXCLUDE));
   let candidates = pool.filter((l) => l.trigger === q.trigger && !banned.has(l.id));
-  if (q.trigger === 'bonk' && q.level !== undefined) {
+  // a level filter applies to any trigger that asks for one (bonk 1..5, foodComa 1 = coma, 2 = polite decline)
+  if (q.level !== undefined) {
     candidates = candidates.filter((l) => l.level === q.level);
   }
   if (q.kidMode) candidates = candidates.filter((l) => wordCount(l.say) <= KID_MAX_WORDS);

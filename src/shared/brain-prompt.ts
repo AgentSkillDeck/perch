@@ -340,6 +340,10 @@ export const TRIGGER_DESC: Record<BatchTrigger, string> = {
   agentQuiet: 'the AI coding agent ({agent}) just went quiet, it is probably finished or waiting for your person',
   agentLong: 'the agent has been working for over half an hour',
   agentsDone: 'every coding agent has exited, the terminals are quiet',
+  treatFav: 'your person just gave you your favourite food',
+  treatOk: 'your person gave you a snack you\'re fine with',
+  treatDislike: 'your person offered a food you dislike',
+  foodComa: 'you ate four treats in half an hour and are lying on your back, very full',
 };
 
 export const BONK_LEVEL_HINT =
@@ -381,7 +385,7 @@ export function renderBatchPrompt(ctx: BatchPromptContext): string {
     `- Mix the lengths: about a third at 3 to 6 words, a third at 7 to 12, and a third at 13 to 18.\n` +
     `- Use these angles for at least half of the lines:\n` +
     `${angles}\n` +
-    `- Lines may use these slots, which the app fills in: {name} (your own name), {tap_count} (taps today), {time_of_day}. Use slots in at most 3 lines.\n` +
+    `- Lines may use these slots, which the app fills in: {name} (your own name), {tap_count} (taps today), {time_of_day}, {agent} (the coding agent's name, agent triggers only). Use slots in at most 3 lines.\n` +
     `</variety>\n` +
     `<avoid>\n` +
     `Do not reuse these lines, their openers or their structure:\n` +

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
-import { approach, box, bump, capsule, cone, disposeGroup, Eyes, glanceAtUser, lerp, mat, MicroTwitch, phase, smooth, sphere, squishScale, torus, type EyeState } from './rig-utils.js';
+import { aliasAnim, applyComa, approach, box, bump, capsule, chompDip, cone, disposeGroup, Eyes, glanceAtUser, lerp, mat, MicroTwitch, phase, smooth, sphere, squishScale, torus, type EyeState } from './rig-utils.js';
+
+const OWN_FOOD_ANIMS = ['chomp', 'coma', 'refusePush'] as const;
 
 const COLORS = [
   { id: 'orange', name: 'Orange tabby', body: 0xf0953c, belly: 0xfbe2bd, stripe: 0xc56a1f, ear: 0xf7b6a3 },
@@ -26,13 +28,13 @@ export function createCat(): PetRig {
   const belly = sphere(0.26, bellyM, 1, 0.6, 0.9);
   belly.position.set(0, 0.28, 0.1);
   body.add(torso, belly);
-  // stripes on the back: three thin rings
+  // stripes on the back: three short arcs over the spine (120° each, centred on top). They used to be horizontal
+  // half-rings at belly height, which read as an inflatable ring around the middle.
   for (let i = -1; i <= 1; i++) {
-    const ring = torus(0.3, 0.035, stripeM, Math.PI);
-    ring.rotation.x = Math.PI / 2;
-    ring.rotation.z = 0;
-    ring.position.set(0, 0.44, i * 0.17);
-    ring.scale.set(1, 1.1, 0.75);
+    const ring = torus(0.29, 0.03, stripeM, (Math.PI * 2) / 3);
+    ring.rotation.z = Math.PI / 6; // arc spans 30°..150°: the top of the back
+    ring.position.set(0, 0.36, i * 0.17);
+    ring.scale.set(1, 0.92, 1);
     body.add(ring);
   }
 
@@ -132,6 +134,7 @@ export function createCat(): PetRig {
   let loafK = 0;
   let backTurn = 0; // 0..1 → turned away from the camera (offended)
   let hopSquash = 0;
+  let comaK = 0; // feeding: on its back, very full
   const tw = new MicroTwitch();
 
   function setColor(id: string) {
@@ -145,7 +148,7 @@ export function createCat(): PetRig {
   function update(p: PetPose, dt: number) {
     const t = p.t * p.tempo;
     const time = p.time * p.tempo;
-    const anim = p.anim;
+    const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
     const moving = anim === 'walk' || anim === 'run';
     const legFreq = anim === 'run' ? 11 : 6.5;
     const legAmp = anim === 'run' ? 0.9 : 0.55;
@@ -168,11 +171,19 @@ export function createCat(): PetRig {
     const offended = anim === 'offended';
     const shrug = anim === 'shrug';
     const knead = anim === 'knead';
+    // feeding: chomp = three head dips at the treat; refusePush = a paw shoves the food sideways, then it sits
+    const chomp = anim === 'chomp';
+    const chompK = chomp ? chompDip(t) : 0;
+    const refusing = anim === 'refusePush';
+    const pushK = refusing ? chompDip(t) : 0;
+    comaK = approach(comaK, anim === 'coma' ? 1 : 0, 5, dt);
 
     // targets
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' || stare || offended ? 1 : 0;
     if (shrug && t > 0.9) sitTarget = 1;
     if (groom) sitTarget = 1;
+    if (refusing && t > 1.2) sitTarget = 1;
+    if (comaK > 0.01) sitTarget = 0;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     if (anim === 'faint') sitTarget = 0;
     sitK = approach(sitK, sitTarget, 8, dt);
@@ -201,6 +212,7 @@ export function createCat(): PetRig {
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.6 : 2.4));
     const breathAmp = stare ? 0 : anim === 'breathe' ? 0.16 : anim === 'sleep' ? 0.04 : 0.025;
     torso.scale.set(1 + breathAmp * breath, 0.82 + breathAmp * 0.8 * breath, 1.12 + breathAmp * breath);
+    if (comaK > 0) torso.scale.multiplyScalar(1 + 0.15 * comaK); // rounder belly
     // knead: body bobs 2% per press
     const kneadPh = knead ? (t % 0.7) / 0.7 : -1;
     if (knead) torso.scale.y += 0.02 * Math.abs(Math.sin(kneadPh * Math.PI));
@@ -245,6 +257,16 @@ export function createCat(): PetRig {
       }
       // shrug: lick one paw after the landing pause
       if (shrug && t > 1.0 && i === 1) rx = -2.0 + 0.2 * Math.sin(time * 10);
+      // refusePush: the front right paw lifts and swipes sideways three times
+      if (refusing && t <= 1.2 && i === 1) {
+        rx = -1.5;
+        rz = -(0.2 + 0.9 * pushK);
+      }
+      // coma: legs in the air, a lazy wiggle
+      if (comaK > 0) {
+        rx = lerp(rx, (i < 2 ? -0.5 : 0.5) + 0.25 * Math.sin(time * 1.5 + i), comaK);
+        rz = lerp(rz, (i % 2 ? 1 : -1) * 0.35, comaK);
+      }
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
       // loaf: legs visually shortened (folded under)
@@ -286,7 +308,7 @@ export function createCat(): PetRig {
     const perk = anim === 'listen' || (anim === 'happy' && t < 0.4) ? 1 : 0;
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
-      const flat = anim === 'dizzy' || anim === 'faint' || p.squish > 0.3 || offended ? 1 : 0;
+      const flat = anim === 'dizzy' || anim === 'faint' || p.squish > 0.3 || offended || refusing ? 1 : 0;
       // judge stare: one ear rotates 40° back at 60% of the hold; earFlick micro: one ear 25° back and return
       const back = (stare && t > 1.2 && i === 1 ? 0.7 : 0) + (i === 1 ? earFlickK * 0.45 : 0);
       ears[i].rotation.z = approach(ears[i].rotation.z, -s * (0.25 - 0.2 * perk + 0.9 * flat), 10, dt);
@@ -346,14 +368,21 @@ export function createCat(): PetRig {
     }
     // shrug: shake the head after the pause
     if (shrug && t > 0.5 && t < 0.9) headRoll += Math.sin((t - 0.5) * 40) * 0.25 * (1 - (t - 0.5) / 0.4);
+    // chomp: nose down to the treat, three dips; refusePush: looks away from the food
+    if (chomp) headPitch += 0.35 + 0.3 * chompK;
+    if (refusing) {
+      headYaw += -0.5;
+      headPitch += t <= 1.2 ? 0.15 : -0.1;
+    }
     head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
     head.rotation.x = approach(head.rotation.x, headPitch + 0.5 * sleepK, 10, dt);
     head.rotation.z = approach(head.rotation.z, headRoll, 10, dt);
 
     // eyes
     let eyeState: EyeState = 'open';
-    if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
-    else if (anim === 'happy' || p.pet > 0.3 || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
+    if (anim === 'sleep' || anim === 'faint' || comaK > 0.5) eyeState = 'closed';
+    else if (anim === 'happy' || p.pet > 0.3 || anim === 'dance' || anim === 'breathe' || (chomp && t > 1.2)) eyeState = 'happy';
+    else if (refusing) eyeState = 'squint';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25 || yawnK > 0.3 || offended) eyeState = 'squint';
@@ -365,7 +394,7 @@ export function createCat(): PetRig {
       eyes.lidOverride = Math.max(0.08, k);
     } else eyes.lidOverride = -1;
     eyes.update(dt, stare ? { x: 0, y: 0 } : p.glance, eyeState, time);
-    mouth.scale.y = anim === 'happy' || p.pet > 0.3 ? 1.6 : anim === 'fall' ? 1.8 : yawnK > 0 ? 0.6 + 1.6 * yawnK : 0.6;
+    mouth.scale.y = anim === 'happy' || p.pet > 0.3 ? 1.6 : anim === 'fall' ? 1.8 : yawnK > 0 ? 0.6 + 1.6 * yawnK : chompK > 0 ? 0.6 + 1.8 * chompK : 0.6;
     mouth.scale.x = anim === 'fall' ? 0.6 : 1;
 
     // whole-body motion
@@ -416,6 +445,7 @@ export function createCat(): PetRig {
     root.rotation.x = pitch;
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.12 * (faintRoll / (Math.PI / 2));
+    applyComa(root, comaK, 1.05);
 
     // squish: volume-preserving squash under the pointer (max depth 0.85) with a little lean away from it,
     // combined with the hop squash & stretch

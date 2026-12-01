@@ -373,3 +373,35 @@ export function squishScale(squish: number, maxDepth = 0.85): { sxz: number; sy:
   const sy = 1 - 0.5 * maxDepth * clamp01(squish);
   return { sxz: 1 / Math.sqrt(sy), sy };
 }
+
+// ---------------------------------------------------------------------------
+// Feeding anims (src/shared/food.ts)
+// ---------------------------------------------------------------------------
+
+/**
+ * Map a feeding anim a rig has no special part for onto one it has:
+ * refusePush / bury → offended, absorb → chomp. `own` lists the anims the rig implements itself.
+ */
+export function aliasAnim(anim: string, own: readonly string[]): string {
+  if (own.includes(anim)) return anim;
+  if (anim === 'refusePush' || anim === 'bury') return 'offended';
+  if (anim === 'absorb') return 'chomp';
+  return anim;
+}
+
+/** chomp: three head dips over ~1.2 s (0..1, 0 once done); the mouth opens with each dip. */
+export function chompDip(t: number): number {
+  return t < 1.2 ? Math.abs(Math.sin(t * Math.PI * 2.5)) : 0;
+}
+
+/**
+ * coma: the pet lies on its back (flipped about z, belly to the camera) with a rounder torso.
+ * Apply after the rig has set root.rotation.z / root.position.y for the frame.
+ * @param height model height in units (the flipped body is shifted up by this so it rests on the floor)
+ */
+export function applyComa(root: THREE.Object3D, comaK: number, height: number): void {
+  if (comaK <= 0.0005) return;
+  root.rotation.z += Math.PI * comaK;
+  root.rotation.y *= 1 - 0.7 * comaK; // belly turned to the camera
+  root.position.y = lerp(root.position.y, height * 0.92, comaK);
+}

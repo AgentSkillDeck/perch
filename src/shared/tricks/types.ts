@@ -63,7 +63,13 @@ export interface BallSpec {
   radius: number;
   color: string;
   floorY: number;
+  /** 'treat': a small puck with `emoji` printed on both faces; dropped, one bounce, never carried. Default 'ball'. */
+  kind?: 'ball' | 'treat';
+  emoji?: string;
 }
+
+/** How the treat puck leaves the scene (src/shared/food.ts EatAnim + refuse style). */
+export type ConsumeMode = 'eat' | 'absorb' | 'push' | 'bury';
 
 export interface PetTransform {
   dx?: number;
@@ -120,6 +126,16 @@ export interface TrickContext {
   disco(on: boolean): void;
   /** Run another trick's effect (party mode). */
   runTrick(id: string): void;
+  /** Treat trick: what to drop (from TrickMessage.food); undefined = a cookie. */
+  food?: { id: string; emoji: string };
+  /** Treat trick: overlay x to drop from (from TrickMessage.dropX); undefined = just ahead of the pet. */
+  dropX?: number;
+  /**
+   * Remove the current treat puck with an animation (effects.consumeBall). The controller calls this once
+   * the pet reaches the treat. TODO(main.ts owner): makeContext must forward
+   * `consume: (m) => effects.consumeBall(m)` and `food` / `dropX` from the TrickMessage.
+   */
+  consume?(mode: ConsumeMode): void;
 }
 
 export interface Trick {

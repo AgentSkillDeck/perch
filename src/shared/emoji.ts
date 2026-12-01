@@ -5,16 +5,19 @@
  * main, the renderer and tests. Kid mode uses the same list (nothing unsafe in it).
  */
 
-export const SHARED_EMOJI = ['✨', '💖', '🎉', '😴', '😵‍💫', '🤔', '👀', '🙌'] as const;
+export const SHARED_EMOJI = ['✨', '💖', '🎉', '😴', '😵‍💫', '🤔', '👀', '🙌', '😋', '🍪'] as const;
 
 export const SPECIES_EMOJI: Record<string, readonly string[]> = {
-  cat: ['🐟', '😼', '💤', '🧶'],
-  dog: ['🦴', '🎾', '🐾', '💛'],
-  dragon: ['🔥', '💎', '✨', '🐉'],
-  duck: ['🍞', '🦆', '💦'],
-  penguin: ['🐟', '❄️', '🧊'],
-  frog: ['🪰', '🍃', '💚'],
-  slime: ['💧', '🫧', '💚'],
+  cat: ['🐟', '😼', '💤', '🧶', '🥛', '🦴'],
+  dog: ['🦴', '🎾', '🐾', '💛', '🥕', '🥦'],
+  dragon: ['🔥', '💎', '✨', '🐉', '🌶️', '🧊'],
+  duck: ['🍞', '🦆', '💦', '🫐', '🍋'],
+  penguin: ['🐟', '❄️', '🧊', '🦐', '🌶️'],
+  frog: ['🪰', '🍃', '💚', '🐛', '🍋'],
+  slime: ['💧', '🫧', '💚', '🫐', '🌶️', '🍋'],
+  // 🧅 and 🍋 are the foods these two refuse: food item glyphs only, never line emoji. (🍪 is shared: an ok treat for both.)
+  bunny: ['🥕', '🥬', '🐰', '🌸'],
+  hamster: ['🌻', '🥦', '🐹', '💼'],
 };
 
 /** Most emoji a reply may carry, in `emoji` and inside `say` each. */
@@ -169,5 +172,19 @@ what's the meaning of life
 you look different
 </user_message>
 {"say":"I'm a triangle today. Nobody told me. I love it.","action":"happy","mood":"silly","sound":"pop","crisis":false,"emoji":["🫧","✨"]}
+</example>`,
+  bunny: `<example>
+<event>message</event>
+<user_message>
+what are you doing
+</user_message>
+{"say":"Loafing near your window. For support. It's a very important loaf.","action":"sit","mood":"calm","sound":null,"crisis":false,"emoji":["🌸"]}
+</example>`,
+  hamster: `<example>
+<event>message</event>
+<user_message>
+how's it going
+</user_message>
+{"say":"Stash is up three seeds. Wheel is running. Nerves are fine. Mostly.","action":"happy","mood":"proud","sound":null,"crisis":false,"emoji":["💼"]}
 </example>`,
 };

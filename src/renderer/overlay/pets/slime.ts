@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
 import {
+  aliasAnim,
   anticipate,
+  applyComa,
   approach,
   bump,
+  chompDip,
   disposeGroup,
   Eyes,
   glanceAtUser,
@@ -27,6 +30,10 @@ const COLORS = [
   { id: 'purple', name: 'Grape', body: 0xa98cf0, core: 0x6c4fc0 },
   { id: 'lava', name: 'Lava', body: 0xf0783c, core: 0xb83a1f },
 ];
+
+const OWN_FOOD_ANIMS = ['chomp', 'coma', 'absorb'] as const;
+/** food tint fades out over this many seconds */
+const TINT_FADE_S = 10;
 
 export function createSlime(): PetRig {
   const root = new THREE.Group();
@@ -105,16 +112,36 @@ export function createSlime(): PetRig {
   let puffCycle = -1;
   let splitCycle = -1;
   let jiggleArmed = false;
+  let absorbKicked = false;
+  let comaK = 0; // feeding: on its back, very full
+  // feeding tint: the body lerps toward a food colour that fades out over TINT_FADE_S
+  const baseColor = new THREE.Color(COLORS[0].body);
+  const baseCore = new THREE.Color(COLORS[0].core);
+  let tint: THREE.Color | null = null;
+  let tintAge = 0;
   const tw = new MicroTwitch();
 
   function setColor(id: string) {
     const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
+    baseColor.setHex(c.body);
+    baseCore.setHex(c.core);
     bodyM.color.setHex(c.body);
     coreM.color.setHex(c.core);
   }
 
+  function setTint(hex: string | null) {
+    if (!hex) {
+      tint = null;
+      bodyM.color.copy(baseColor);
+      coreM.color.copy(baseCore);
+      return;
+    }
+    tint = new THREE.Color(hex);
+    tintAge = 0;
+  }
+
   function update(p: PetPose, dt: number) {
-    const anim = p.anim;
+    const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
     const time = p.time * p.tempo;
     const t = p.t * p.tempo;
 
@@ -133,8 +160,20 @@ export function createSlime(): PetRig {
       lastAnim = anim;
       reachSnapped = false;
       shrugKicked = false;
+      absorbKicked = false;
       puffCycle = -1;
       splitCycle = -1;
+    }
+    // feeding: absorb = a jelly bulge as the food goes in; chomp = three nods; coma = on its back
+    const absorbing = anim === 'absorb';
+    const chompK = anim === 'chomp' ? chompDip(t) : 0;
+    comaK = approach(comaK, anim === 'coma' ? 1 : 0, 5, dt);
+    if (tint) {
+      tintAge += dt;
+      const k = Math.max(0, 1 - tintAge / TINT_FADE_S);
+      bodyM.color.copy(baseColor).lerp(tint, 0.7 * k);
+      coreM.color.copy(baseCore).lerp(tint, 0.5 * k);
+      if (k <= 0) tint = null;
     }
 
     const moving = anim === 'walk' || anim === 'run';
@@ -274,6 +313,28 @@ export function createSlime(): PetRig {
         puffCycle = cyc;
         wobbleV += 1.6;
       }
+    } else if (absorbing) {
+      // the food slides in: a bulge travels up the body, a wobble kick as it settles, then a grin
+      const bul = bump(phase(t, 0.05, 0.6));
+      sy = 1 + 0.2 * bul;
+      sxz = 1 + 0.08 * bul;
+      dripBulge = bul;
+      if (t >= 0.5 && !absorbKicked) {
+        absorbKicked = true;
+        wobbleV += 1.8;
+      }
+      eyeOverride = t < 0.5 ? 'wide' : 'happy';
+      mouthOverride = t < 0.5 ? { x: 0.9, y: 1.4 } : { x: 1.6, y: 1.2 };
+    } else if (chompK > 0 || anim === 'chomp') {
+      // no mouth to chomp with: three quick nods and squashes
+      sy = 1 - 0.12 * chompK;
+      sxz = 1 / Math.sqrt(sy);
+      mouthOverride = { x: 1, y: 0.5 + 1.2 * chompK };
+      if (t > 1.2) eyeOverride = 'happy';
+    } else if (comaK > 0.01 && anim === 'coma') {
+      sy = 1.1 + 0.05 * comaK; // rounder, belly up
+      sxz = 1.05;
+      eyeOverride = 'closed';
     } else if (anim === 'split') {
       // pinch 1 s → two halves wobble apart, look at each other → slide together → merge with a jiggle (4 s loop)
       const c = t % 4;
@@ -347,6 +408,7 @@ export function createSlime(): PetRig {
     if (moving) lean = (anim === 'run' ? 0.3 : 0.15) * p.facing;
     if (anim === 'dance') lean = Math.sin(time * 5) * 0.25;
     if (anim === 'dizzy') lean = Math.sin(time * 5) * 0.2;
+    if (anim === 'chomp') tilt += 0.35 * chompK; // nods at the treat
     if (anim === 'think') lean = 0.2;
     if (anim === 'listen') lean = -0.2;
     if (p.glance) tilt = -p.glance.y * 0.15 * (1 + glanceK);
@@ -368,6 +430,9 @@ export function createSlime(): PetRig {
     if (anim === 'tailchase') yawTarget = yaw + dt * 6;
     yaw = anim === 'spin' || anim === 'tailchase' ? yawTarget : approach(yaw, yawTarget, 6, dt);
     root.rotation.y = yaw;
+    root.rotation.z = 0;
+    root.position.y = hopY;
+    applyComa(root, comaK, 0.95);
 
     let eyeState: EyeState = 'open';
     if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
@@ -388,6 +453,7 @@ export function createSlime(): PetRig {
     height: 0.95,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
+    setTint,
     update,
     mouth: mouthAnchor,
     dispose: () => disposeGroup(root),

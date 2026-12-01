@@ -3,6 +3,8 @@
  * scripts/gen-species.ts). Pure; usable from main, renderer and tests.
  */
 import { SPECIES, SPECIES_IDS, SEED_PACKS, BIBLES } from './generated.js';
+import { EXTRA_LINES } from './extra-lines.js';
+import { EXTRA_FOOD_LINES } from './extra-food-lines.js';
 import type { SpeciesDef, SeedLine, Bible, ReactionDef, ReactionKey } from './types.js';
 
 export type { SpeciesDef, SeedLine, Bible, BehaviourDef, MicroDef, ReactionDef, ReactionKey, SpeciesColor, VoiceDef, Gate, Curve } from './types.js';
@@ -22,8 +24,13 @@ export function allSpecies(): SpeciesDef[] {
   return SPECIES_IDS.map((id) => SPECIES[id]);
 }
 
+/** Generated seed pack plus the hand-written extras (agent triggers, feeding) for a species. */
 export function getSeedLines(id: string): SeedLine[] {
-  return SEED_PACKS[id] ?? [];
+  const base = SEED_PACKS[id];
+  if (!base) return [];
+  const extra = EXTRA_LINES[id] ?? [];
+  const food = EXTRA_FOOD_LINES[id] ?? [];
+  return extra.length || food.length ? [...base, ...extra, ...food] : base;
 }
 
 export function getBible(id: string): Bible | undefined {

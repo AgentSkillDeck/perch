@@ -1,0 +1,269 @@
+/**
+ * Hand-written seed lines for the feeding triggers (treatFav, treatOk,
+ * treatDislike, foodComa), in each species' voice (design/prompts/bibles/*.md).
+ * Merged into getSeedLines() by src/shared/species/index.ts next to the
+ * generated pack. Rules: kid-safe, at most 16 words, emoji only from the
+ * src/shared/emoji.ts allowlists (species list + shared), actions only from
+ * the species' own action list (none, hearts, sit, sleep, shake are common).
+ *
+ * foodComa carries a level: 1 = lying on its back after the fourth treat,
+ * 2 = the polite decline while it is still full (routeFeed → declined).
+ */
+import type { SeedLine } from './types.js';
+
+type Row = [say: string, mood: SeedLine['mood'], action: SeedLine['action'], emoji?: string];
+interface Pack {
+  treatFav: Row[];
+  treatOk: Row[];
+  treatDislike: Row[];
+  /** level 1 */
+  coma: Row[];
+  /** level 2 */
+  full: Row[];
+}
+
+function pack(species: string, rows: Pack): SeedLine[] {
+  const out: SeedLine[] = [];
+  let n = 0;
+  const push = (trigger: SeedLine['trigger'], level: number | null, list: Row[]) => {
+    for (const [say, mood, action, emoji] of list) {
+      n++;
+      out.push({ id: `${species}-food-${String(n).padStart(2, '0')}`, trigger, mood, action, say, level, emoji: emoji ? [emoji] : [] });
+    }
+  };
+  push('treatFav', null, rows.treatFav);
+  push('treatOk', null, rows.treatOk);
+  push('treatDislike', null, rows.treatDislike);
+  push('foodComa', 1, rows.coma);
+  push('foodComa', 2, rows.full);
+  return out;
+}
+
+const cat = pack('cat', {
+  treatFav: [
+    ['Fish. You finally understand me.', 'happy', 'hearts', '🐟'],
+    ['...fine. This is acceptable. Bring more and we never speak of it.', 'proud', 'none'],
+    ['I was going to ignore you. The fish changed the plan.', 'happy', 'sit', '🐟'],
+  ],
+  treatOk: [
+    ['Milk. Sure. I have had better, but I have also had worse.', 'calm', 'none'],
+    ['A snack. Noted. My opinion of you rises slightly.', 'calm', 'sit'],
+    ['I will eat this. Do not watch me do it.', 'proud', 'none', '😼'],
+  ],
+  treatDislike: [
+    ['That is dog food. I am a cat. Remove it.', 'dramatic', 'none'],
+    ['No. I pushed it. It stays pushed.', 'proud', 'shake', '😼'],
+    ['Kibble. For dogs. I will pretend this never happened.', 'dramatic', 'sit'],
+  ],
+  coma: [
+    ['I regret nothing 😵‍💫', 'silly', 'sleep'],
+    ['Four fish. I am a loaf now. A full loaf.', 'sleepy', 'sleep', '💤'],
+    ['Do not touch the belly. The belly is closed.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['Not now. The fish is still being processed.', 'calm', 'none'],
+    ['Later. I need to lie in a square first.', 'sleepy', 'sit'],
+  ],
+});
+
+const dog = pack('dog', {
+  treatFav: [
+    ['A BONE. Top one. Best bone. Possibly best day.', 'happy', 'hearts', '🦴'],
+    ['You remembered. You always remember. Ranking: number one human.', 'happy', 'hearts'],
+    ['Bone received. Logged. Guarded. Eaten. In that order.', 'proud', 'none', '🦴'],
+  ],
+  treatOk: [
+    ['A carrot. Crunchy. Not a bone, but still top five.', 'happy', 'none'],
+    ['Snack. Good snack. I counted it. One snack.', 'calm', 'sit'],
+    ['Thank you. I will eat this while thinking about bones.', 'happy', 'none', '😋'],
+  ],
+  treatDislike: [
+    ['Broccoli. I will bury it. For safety.', 'dramatic', 'none'],
+    ['A tree? A tiny green tree. I know what to do with trees.', 'silly', 'shake'],
+    ['Buried. Nobody can find it now. You are welcome.', 'proud', 'none'],
+  ],
+  coma: [
+    ['Four treats. Belly up. Still guarding, just horizontally.', 'sleepy', 'sleep'],
+    ['Best day. Worst belly. Worth it.', 'silly', 'sleep', '😵‍💫'],
+    ['I am a rug now. A happy rug.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit. Save it though.", 'calm', 'sit'],
+    ['Not right now. Put it somewhere I can see it.', 'gentle', 'sit'],
+    ['Full. Top three fullest I have ever been.', 'calm', 'none'],
+  ],
+});
+
+const dragon = pack('dragon', {
+  treatFav: [
+    ['A gem. For the hoard. The hoard is now one gem bigger.', 'proud', 'hearts', '💎'],
+    ['You bring tribute. Wise. I shall not burn anything today.', 'proud', 'none'],
+    ['Shiny. Mine. I would roar, but I am chewing.', 'happy', 'none', '💎'],
+  ],
+  treatOk: [
+    ['A chilli. Warm. Like me. Stand back for a moment.', 'silly', 'none'],
+    ['Acceptable tribute. The realm thanks you. Gently.', 'calm', 'sit'],
+    ['I will eat this with enormous dignity.', 'proud', 'none', '😋'],
+  ],
+  treatDislike: [
+    ['Ice. You offer ice to a dragon. Bold.', 'dramatic', 'shake'],
+    ['Cold. No. I decline, royally.', 'dramatic', 'none', '🐉'],
+    ['Take it away before my fire goes out.', 'concerned', 'none'],
+  ],
+  coma: [
+    ['Four treats. The dragon has fallen. Belly first.', 'dramatic', 'sleep'],
+    ['I regret nothing. I regret the fourth gem slightly.', 'silly', 'sleep', '💎'],
+    ['The hoard is inside me now. Guard it quietly.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['The royal belly is at capacity. Return later.', 'proud', 'sit'],
+    ['Not now. Add it to the hoard for later.', 'calm', 'none'],
+  ],
+});
+
+const duck = pack('duck', {
+  treatFav: [
+    ['BREAD. Listen. This is the best thing you have ever done.', 'happy', 'hearts', '🍞'],
+    ['Respectfully, hand it over. All of it. Thank you.', 'proud', 'hearts'],
+    ['A ninja never begs. A ninja accepts bread with honour.', 'proud', 'none', '😋'],
+  ],
+  treatOk: [
+    ['Blueberries. Small. Round. I approve of round things.', 'calm', 'none'],
+    ['A snack. Noted. Not bread, but noted.', 'calm', 'sit'],
+    ['Fine. I will eat this with my eyes on the door.', 'silly', 'none', '👀'],
+  ],
+  treatDislike: [
+    ['Lemon. Respectfully, no. My face will not recover.', 'dramatic', 'shake'],
+    ['That is a yellow trap. I am not falling for it.', 'dramatic', 'none', '🍋'],
+    ['Listen. Bread is yellow too. Try that instead.', 'proud', 'none'],
+  ],
+  coma: [
+    ['Four treats. The ninja is down. Belly up. Training.', 'silly', 'sleep'],
+    ['I regret nothing. This is a stealth position.', 'proud', 'sleep', '🦆'],
+    ['Too full to startle. Finally, peace.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['Respectfully, no more. Keep the bread safe.', 'calm', 'sit'],
+    ['Later. A ninja knows when to stop. Mostly.', 'calm', 'none'],
+  ],
+});
+
+const penguin = pack('penguin', {
+  treatFav: [
+    ['Fish, handled with dignity. The staff is delighted.', 'proud', 'hearts', '🐟'],
+    ['Thank you. This is exactly the correct fish.', 'happy', 'none'],
+    ['An excellent fish. I shall file no complaints today.', 'happy', 'sit', '😋'],
+  ],
+  treatOk: [
+    ['Shrimp. Acceptable. Slightly small, but acceptable.', 'calm', 'none'],
+    ['A snack, served on time. Very proper of you.', 'calm', 'sit'],
+    ['I will eat this neatly. Watch and learn.', 'proud', 'none', '❄️'],
+  ],
+  treatDislike: [
+    ['A chilli. Far too warm. A formal complaint is coming.', 'dramatic', 'shake'],
+    ['No. The staff does not handle spicy items.', 'proud', 'none', '🧊'],
+    ['Please remove the hot thing from the premises.', 'concerned', 'none'],
+  ],
+  coma: [
+    ['Four fish. The staff is lying down. Formally.', 'sleepy', 'sleep'],
+    ['I regret nothing. I regret standing up. So I stopped.', 'silly', 'sleep', '😴'],
+    ['This is an intentional manoeuvre. The belly chose it.', 'proud', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['The kitchen is closed. Please return in ten minutes.', 'calm', 'sit'],
+    ['No thank you. One must keep one\'s figure for sliding.', 'calm', 'none'],
+  ],
+});
+
+const frog = pack('frog', {
+  treatFav: [
+    ['A fly. Gone. That was a one-fly event. Perfect.', 'happy', 'hearts', '🪰'],
+    ['Snap. Thank you. The day is complete.', 'calm', 'none'],
+    ['A fly came by. Then it did not. Good log.', 'happy', 'sit', '😋'],
+  ],
+  treatOk: [
+    ['A worm. Long. Takes a while. That is fine.', 'calm', 'none'],
+    ['A snack. I will think about it while I eat it.', 'calm', 'sit'],
+    ['Not a fly. Still food. Still a good log.', 'calm', 'none'],
+  ],
+  treatDislike: [
+    ['Lemon. That is not a log. That is sour.', 'concerned', 'none'],
+    ['No. My face went inside out a little.', 'silly', 'shake', '🍋'],
+    ['I will sit here until the lemon leaves.', 'calm', 'sit'],
+  ],
+  coma: [
+    ['Four treats. I am a very round log now.', 'sleepy', 'sleep'],
+    ['I regret nothing. I cannot jump. That is also fine.', 'calm', 'sleep', '😵‍💫'],
+    ['Belly up. Watching the ceiling. It is a good ceiling.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['Not now. The last fly is still arriving.', 'calm', 'sit'],
+    ['Later. Stillness first. Snacks second.', 'calm', 'none'],
+  ],
+});
+
+const slime = pack('slime', {
+  treatFav: [
+    ['Bubble tea! Now I have bubbles inside. Again?', 'happy', 'hearts', '🫧'],
+    ['Ooh. It went in. I am a drink now.', 'silly', 'none'],
+    ['Best wobble ever. Thank you, big friendly finger.', 'happy', 'hearts', '😋'],
+  ],
+  treatOk: [
+    ['Snack went in. I am a bit that colour now. Neat.', 'happy', 'none'],
+    ['It is inside me. I like it. We are friends.', 'calm', 'none'],
+    ['Yum. I did not chew. I never chew.', 'silly', 'none', '💧'],
+  ],
+  treatDislike: [
+    ['Hm. I ate it anyway. I eat everything.', 'silly', 'none'],
+    ['It was a funny one. It wobbled me. Okay.', 'calm', 'shake', '🫧'],
+    ['Odd taste. Still friends though.', 'gentle', 'none'],
+  ],
+  coma: [
+    ['Four snacks. I am a puddle. A happy puddle.', 'sleepy', 'sleep'],
+    ['I regret nothing. I am a ball now. Round is nice.', 'silly', 'sleep', '😵‍💫'],
+    ['So full. So wobbly. Going flat for a bit.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['No room. I am all snack inside. Later?', 'calm', 'none'],
+    ['Not yet. Still wobbling the last one down.', 'gentle', 'sit'],
+  ],
+});
+
+/** bunny / hamster: lines and ids from design/species-additions/bunny-hamster.md §5 */
+function fixed(species: string, start: number, rows: [SeedLine['trigger'], number | null, string, SeedLine['mood'], SeedLine['action'], string?][]): SeedLine[] {
+  return rows.map(([trigger, level, say, mood, action, emoji], i) => ({ id: `${species}-${start + i}`, trigger, mood, action, say, level, emoji: emoji ? [emoji] : [] }));
+}
+
+const bunny = fixed('bunny', 41, [
+  ['treatFav', null, 'A carrot! Carrots are a treat, not dinner. That is why they are the best.', 'happy', 'backflip', '🥕'],
+  ['treatFav', null, 'Carrot received. Binky imminent. Please stand back.', 'dramatic', 'happy'],
+  ['treatFav', null, "I ate it in nine bites. I'd like to discuss a tenth.", 'proud', 'sit', '🥕'],
+  ['treatOk', null, "Greens. Very sensible. I'm eating them sensibly, with some drama.", 'calm', 'sit', '🥬'],
+  ['treatOk', null, "A tiny cookie. I'll have a polite nibble. Bunnies keep treats small.", 'gentle', 'happy'],
+  ['treatDislike', null, "No onion, thank you. Bunnies can't eat onions. It's not you, it's my tummy.", 'gentle', 'shake'],
+  ['treatDislike', null, "I've pushed the onion away with my nose. Onions are bad for bunnies.", 'dramatic', 'none'],
+  ['foodComa', 1, "I ate everything. Now I'm flopping. This is a full-body flop.", 'sleepy', 'sleep', '😴'],
+  ['foodComa', 1, "Too many treats. I'm a loaf with extra filling.", 'calm', 'sleep'],
+  ['foodComa', 2, "I'm full. Ask me again in a bit.", 'calm', 'sit'],
+]);
+
+const hamster = fixed('hamster', 41, [
+  ['treatFav', null, 'A sunflower seed! Into the left cheek. For the stash. Thank you, investor.', 'happy', 'happy', '🌻'],
+  ['treatFav', null, "Seed! I'm saving it. I'm eating it. I'm saving the next one.", 'dramatic', 'confetti'],
+  ['treatFav', null, 'Stash report: up one seed. Best day this week.', 'proud', 'sit', '🌻'],
+  ['treatOk', null, "Broccoli. A sensible snack. I'll keep a little floret for emergencies.", 'calm', 'sit', '🥦'],
+  ['treatOk', null, 'A tiny cookie. One nibble now, the rest in the right cheek.', 'happy', 'happy'],
+  ['treatDislike', null, "Lemon? Too sour for hamsters. My tummy says no. I'll pass, thank you.", 'gentle', 'shake'],
+  ['treatDislike', null, "I'm not storing that. Lemons don't go in the stash. Hamster rules.", 'proud', 'none'],
+  ['foodComa', 1, "Cheeks full. Belly full. I can't run the wheel. I can barely sit.", 'sleepy', 'sleep', '😴'],
+  ['foodComa', 1, "I ate my whole stash. All of it. I'm a very round business now.", 'silly', 'sleep'],
+  ['foodComa', 2, "I'm full. Ask me again in a bit.", 'calm', 'sit'],
+]);
+
+export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster };

@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
 import {
+  aliasAnim,
   anticipate,
+  applyComa,
   approach,
   bump,
+  chompDip,
   cone,
   cylinder,
   disposeGroup,
@@ -30,6 +33,7 @@ const COLORS = [
 ];
 
 const TAU = Math.PI * 2;
+const OWN_FOOD_ANIMS = ['chomp', 'coma'] as const;
 
 export function createDuck(): PetRig {
   const root = new THREE.Group();
@@ -151,6 +155,7 @@ export function createDuck(): PetRig {
   let roll = 0;
   let pitch = 0;
   let lastKick = '';
+  let comaK = 0; // feeding: on its back, very full
   const spring = new SquashSpring();
   const tw = new MicroTwitch();
   /** one impulse per unique key (key should include the anim start / loop index) */
@@ -173,8 +178,12 @@ export function createDuck(): PetRig {
   function update(p: PetPose, dt: number) {
     const time = p.time * p.tempo;
     const t = p.t * p.tempo;
-    const anim = p.anim;
+    const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
     const stare = anim === 'stare';
+    // feeding: chomp = three bill dips at the treat
+    const chomp = anim === 'chomp';
+    const chompK = chomp ? chompDip(t) : 0;
+    comaK = approach(comaK, anim === 'coma' ? 1 : 0, 5, dt);
     tw.fire(p.micro, time);
     if (p.micro.includes('blink') && !stare) eyes.blink();
     eyes.blinkEnabled = !stare;
@@ -226,7 +235,7 @@ export function createDuck(): PetRig {
     const feather = tw.k('feather', 0.4);
 
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' ? 1 : 0;
-    if (anim === 'faint') sitTarget = 0;
+    if (anim === 'faint' || comaK > 0.01) sitTarget = 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, anim === 'sleep' ? 1 : 0, 4, dt);
     loafK = approach(loafK, anim === 'loaf' ? 1 : 0, 6, dt);
@@ -259,6 +268,7 @@ export function createDuck(): PetRig {
       const breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : 0.02;
       torso.scale.set(1 + breathAmp * breath, 0.86 + breathAmp * 0.7 * breath, 1.08 + breathAmp * breath);
     }
+    if (comaK > 0) torso.scale.multiplyScalar(1 + 0.15 * comaK); // rounder belly
 
     // legs: waddle alternates feet forward/back; hang when dragged; splay when falling
     for (let i = 0; i < 2; i++) {
@@ -298,6 +308,10 @@ export function createDuck(): PetRig {
       if (loafK > 0.01) {
         rx = lerp(rx, 1.5, loafK);
         ly = lerp(ly, 0.12, loafK);
+      }
+      if (comaK > 0) {
+        rx = lerp(rx, -0.6 + 0.25 * Math.sin(time * 1.5 + i), comaK); // feet in the air
+        rz = lerp(rz, (i === 0 ? -1 : 1) * 0.4, comaK);
       }
       leg.rotation.x = approach(leg.rotation.x, rx, rate, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, rate, dt);
@@ -449,6 +463,7 @@ export function createDuck(): PetRig {
       headPitch = lerp(headPitch, 0.3, untuck);
       headRoll += -0.2 * stretchL + 0.2 * stretchR;
     }
+    if (chomp) headPitch += 0.45 + 0.35 * chompK; // bill down to the treat, three dips
     head.rotation.y = approach(head.rotation.y, headYaw, headRate, dt);
     head.rotation.x = approach(head.rotation.x, headPitch + 0.55 * sleepK, headRate, dt);
     head.rotation.z = approach(head.rotation.z, headRoll, headRate, dt);
@@ -456,8 +471,8 @@ export function createDuck(): PetRig {
 
     // eyes + bill
     let eyeState: EyeState = 'open';
-    if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
-    else if (happy || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
+    if (anim === 'sleep' || anim === 'faint' || comaK > 0.5) eyeState = 'closed';
+    else if (happy || anim === 'dance' || anim === 'breathe' || (chomp && t > 1.2)) eyeState = 'happy';
     else if (panic || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25) eyeState = 'squint';
@@ -487,6 +502,10 @@ export function createDuck(): PetRig {
       billRate = 40;
     }
     if (isStretch && t < 0.5) openTarget = 0.3 * untuck; // yawn
+    if (chompK > 0) {
+      openTarget = 0.55 * chompK;
+      billRate = 30;
+    }
     billOpen = approach(billOpen, openTarget, billRate, dt);
     lowerBill.rotation.x = billOpen;
     smileLine.visible = billOpen < 0.1;
@@ -543,6 +562,7 @@ export function createDuck(): PetRig {
     root.rotation.x = pitch;
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.1 * (faintRoll / (Math.PI / 2));
+    applyComa(root, comaK, 1.08);
 
     // squash & stretch + squish (volume preserving)
     const sq = squishScale(p.squish, 0.85);

@@ -70,6 +70,8 @@ export interface PetSnapshot {
   bonkLevel?: number;
   /** manual quiet / quiet hours: the renderer shows a small badge */
   quiet?: boolean;
+  /** hamster cheek fill 0..3 (design/species-additions §4.1); drives the cheek morph */
+  cheeks?: number;
 }
 
 /**
@@ -117,6 +119,10 @@ export interface GestureMessage {
 export interface TrickMessage {
   id: string;
   seed: number;
+  /** treat trick: what to drop (src/shared/food.ts) */
+  food?: { id: string; emoji: string };
+  /** treat trick: overlay x to drop from; defaults to just ahead of the pet */
+  dropX?: number;
 }
 
 export type ShapeMessage = { full: true } | { full: false; rects: Rect[] };
@@ -178,6 +184,8 @@ export interface OverlayApi {
   onSfx(cb: (id: string) => void): void;
   /** distress path "Find help": main opens the helpline site from its own data (never a renderer URL) */
   openHelp(): void;
+  /** "Enable" on the mic-off note: asks main to open the Settings window */
+  openSettings(): void;
 }
 
 export interface SettingsSnapshot {
@@ -226,6 +234,7 @@ export const CH = {
   overlayListen: 'overlay:listen',
   overlaySfx: 'overlay:sfx',
   overlayOpenHelp: 'overlay:open-help',
+  overlayOpenSettings: 'overlay:open-settings',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

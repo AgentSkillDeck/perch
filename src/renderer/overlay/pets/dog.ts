@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
 import {
+  aliasAnim,
+  applyComa,
   approach,
   bump,
   capsule,
+  chompDip,
   cone,
   disposeGroup,
   Eyes,
@@ -28,6 +31,7 @@ const COLORS = [
 ];
 
 const TAU = Math.PI * 2;
+const OWN_FOOD_ANIMS = ['chomp', 'coma', 'bury'] as const;
 
 export function createDog(): PetRig {
   const root = new THREE.Group();
@@ -160,6 +164,7 @@ export function createDog(): PetRig {
   let wiggleK = 0;
   let flickEar = 0;
   let flickArmed = false;
+  let comaK = 0; // feeding: on its back, very full
   const tw = new MicroTwitch();
 
   function setColor(id: string) {
@@ -179,13 +184,18 @@ export function createDog(): PetRig {
   function update(p: PetPose, dt: number) {
     const t = p.t * p.tempo;
     const time = p.time * p.tempo;
-    const anim = p.anim;
+    const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
 
     // ---- micro-idle layer ----
     tw.fire(p.micro, time);
     if (p.micro.includes('blink')) eyes.blink();
     const glanceK = tw.k('glance', 0.4);
     const earFlickK = tw.k('earFlick', 0.25);
+    // feeding: chomp = three head dips at the treat; bury = digging (front paws alternate fast, nose down)
+    const chomp = anim === 'chomp';
+    const chompK = chomp ? chompDip(t) : 0;
+    const burying = anim === 'bury';
+    comaK = approach(comaK, anim === 'coma' ? 1 : 0, 5, dt);
     if (tw.playing('earFlick', 0.25)) {
       if (!flickArmed) {
         flickArmed = true;
@@ -208,6 +218,7 @@ export function createDog(): PetRig {
       bowK = c < 1.5 ? smooth(c / 0.25) : 1 - overshoot((c - 1.5) / 0.5, 0.12);
       bowHop = bump((c - 1.5) / 0.3) * 0.08;
     }
+    if (burying) bowK = smooth(t / 0.3); // front down, rear up while digging
     // shrug: hop 0-0.3, shake 0.3-0.9, play bow toward the cursor 0.9-1.4, then normal
     let shakeS = -1;
     let shakeDur = 1;
@@ -244,7 +255,7 @@ export function createDog(): PetRig {
     const peek = anim === 'offended' ? Math.max(glanceAtUser(t, 0.6, 0.4), glanceAtUser(t, 1.2, 0.4)) : 0;
 
     let sitTarget = anim === 'sit' || anim === 'breathe' || anim === 'listen' || anim === 'think' || anim === 'offended' || scratching ? 1 : 0;
-    if (anim === 'faint') sitTarget = 0;
+    if (anim === 'faint' || comaK > 0.01) sitTarget = 0;
     const sleepTarget = anim === 'sleep' ? 1 : 0;
     sitK = approach(sitK, sitTarget, 8, dt);
     sleepK = approach(sleepK, sleepTarget, 4, dt);
@@ -262,6 +273,7 @@ export function createDog(): PetRig {
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (anim === 'sleep' ? 1.5 : 2.6));
     const breathAmp = anim === 'breathe' ? 0.14 : anim === 'sleep' ? 0.04 : 0.025;
     torso.scale.set(1 + breathAmp * breath, 0.85 + breathAmp * 0.8 * breath, 1.3 + breathAmp * breath);
+    if (comaK > 0) torso.scale.multiplyScalar(1 + 0.15 * comaK); // rounder belly
     // sploot sigh: chest inflates then drops over the first second
     let sigh = 0;
     if (anim === 'loaf') {
@@ -317,6 +329,13 @@ export function createDog(): PetRig {
         rx = -2.0 + Math.sin(groomC * TAU * 9) * 0.35;
         rz = 0.55;
       }
+      // bury: front paws dig alternately at 5 Hz
+      if (burying && i < 2 && t > 0.3) rx = -1.0 + Math.sin(time * TAU * 5 + (i === 0 ? 0 : Math.PI)) * 0.75;
+      // coma: legs in the air, a lazy wiggle
+      if (comaK > 0) {
+        rx = lerp(rx, (i < 2 ? -0.5 : 0.5) + 0.25 * Math.sin(time * 1.5 + i), comaK);
+        rz = lerp(rz, (i % 2 ? 1 : -1) * 0.4, comaK);
+      }
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
     }
@@ -343,6 +362,9 @@ export function createDog(): PetRig {
       } else if (anim === 'loaf') {
         wag = 1.8;
         amp = 0.3;
+      } else if (burying) {
+        wag = 14; // busy
+        amp = 0.4;
       }
       wag += 12 * glanceK; // glance micro: a short wag burst
       amp += 0.2 * glanceK;
@@ -432,6 +454,9 @@ export function createDog(): PetRig {
     if (anim === 'offended') headYaw = p.facing * 1.1 * peek;
     if (anim === 'loaf') headPitch += 0.12 * loafK;
     headPitch -= 0.4 * bowK + 0.5 * stretchK + 0.35 * yawnK;
+    // chomp: nose down to the treat, three dips; bury: nose to the ground, following the paws
+    if (chomp) headPitch += 0.4 + 0.3 * chompK;
+    if (burying) headPitch += 1.0 + Math.sin(time * TAU * 5) * 0.06;
     head.rotation.y = approach(head.rotation.y, headYaw, 10, dt);
     head.rotation.x = approach(head.rotation.x, headPitch, 10, dt);
     head.rotation.z = approach(head.rotation.z, headRoll, 10, dt) + shakeLag(0.06) * -0.8;
@@ -441,12 +466,12 @@ export function createDog(): PetRig {
 
     // eyes
     let eyeState: EyeState = 'open';
-    if (anim === 'sleep' || anim === 'faint') eyeState = 'closed';
-    else if (pleased || anim === 'dance' || anim === 'breathe') eyeState = 'happy';
+    if (anim === 'sleep' || anim === 'faint' || comaK > 0.5) eyeState = 'closed';
+    else if (pleased || anim === 'dance' || anim === 'breathe' || (chomp && t > 1.2)) eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'listen') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (p.squish > 0.25) eyeState = 'squint';
-    if (scratching || yawnK > 0.3) eyeState = 'squint';
+    if (scratching || yawnK > 0.3 || burying) eyeState = 'squint';
     else if (anim === 'loaf') eyeState = 'half';
     else if (anim === 'bow') eyeState = 'happy';
     const look = anim === 'offended' ? (peek > 0 ? { x: p.facing * 0.8, y: 0 } : { x: -p.facing * 0.4, y: -0.2 }) : p.glance;
@@ -455,6 +480,7 @@ export function createDog(): PetRig {
     if (anim === 'bow') mouthY = 1.3;
     if (anim === 'offended') mouthY = -0.4;
     mouthY = lerp(mouthY, 2.2, yawnK);
+    if (chompK > 0) mouthY = 0.5 + 1.8 * chompK;
     mouthLine.scale.y = mouthY;
 
     // whole-body motion
@@ -496,6 +522,7 @@ export function createDog(): PetRig {
     root.rotation.x = pitch;
     if (anim === 'faint' && t < 0.5) root.position.y = Math.sin(t * Math.PI * 2) * 0.12 + 0.02;
     if (faintRoll > 0.3) root.position.y = 0.17 * (faintRoll / (Math.PI / 2));
+    applyComa(root, comaK, 1.05);
 
     // squish (volume preserving)
     const sq = p.squish;

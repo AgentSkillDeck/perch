@@ -5,7 +5,8 @@ export interface PetPose {
   /**
    * One of ANIMS (src/shared/behaviour/vocab.ts): idle | walk | run | sit | sleep | drag | fall | happy | dizzy | faint |
    * squish | breathe | listen | think | dance | wave | spin | tailchase | loaf | groom | stretch | yawn | stare | sniff |
-   * bow | flap | peck | puff | shiver | hop | slide | tumble | offended | shrug | knead | tongue | gulp | split | melt | reach
+   * bow | flap | peck | puff | shiver | hop | slide | tumble | offended | shrug | knead | tongue | gulp | split | melt | reach |
+   * chomp | coma | absorb | refusePush | bury (feeding; rigs without a part for one alias it, see rig-utils aliasAnim)
    */
   anim: string;
   facing: 1 | -1;
@@ -36,6 +37,8 @@ export interface PetPose {
    * throatPulse | jiggle | smokePuff | feather. Rigs play a short additive twitch and ignore ids they have no part for.
    */
   micro: string[];
+  /** hamster cheek fill 0..3 (PetSnapshot.cheeks); other rigs ignore it */
+  cheeks?: number;
 }
 
 /** A PetPose with every field at rest; spread it and override what you need. */
@@ -58,6 +61,11 @@ export interface PetRig {
   update(pose: PetPose, dt: number): void;
   /** optional anchor for fire / tongue / bubbles, in root space */
   mouth?: THREE.Object3D;
+  /**
+   * Slime only: take on a food colour (hex) that fades out over ~10 s; null clears it.
+   * TODO(main.ts owner): call `rig.setTint?.(out.tint ?? null)` when routeFeed returns a tint.
+   */
+  setTint?(hex: string | null): void;
   dispose(): void;
 }
 

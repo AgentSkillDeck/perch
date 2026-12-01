@@ -65,6 +65,27 @@ const CASES: [string, Intent][] = [
   ['party', trick('party')],
   ["let's party", trick('party')],
   ["it's party time!", trick('party')],
+  // feed (src/shared/food.ts): a food word or emoji resolves to a food id, otherwise the species favourite
+  ['feed', { kind: 'feed' }],
+  ['treat', { kind: 'feed' }],
+  ['snack', { kind: 'feed' }],
+  ['snack time', { kind: 'feed' }],
+  ['feed the cat', { kind: 'feed' }],
+  ['feed him', { kind: 'feed' }],
+  ['are you hungry?', { kind: 'feed' }],
+  ['give him a treat', { kind: 'feed' }],
+  ['give him a fish', { kind: 'feed', food: 'fish' }],
+  ['give her some bread', { kind: 'feed', food: 'bread' }],
+  ["here's a cookie", { kind: 'feed', food: 'cookie' }],
+  ['want a bone?', { kind: 'feed', food: 'bone' }],
+  ['feed the dog a carrot', { kind: 'feed', food: 'carrot' }],
+  ['hey buddy, want some broccoli?', { kind: 'feed', food: 'broccoli' }],
+  ['toss him a shrimp please', { kind: 'feed', food: 'shrimp' }],
+  ['have a gem', { kind: 'feed', food: 'gem' }],
+  ['bubble tea', { kind: 'feed', food: 'bubbletea' }],
+  ['🍪', { kind: 'feed', food: 'cookie' }],
+  ['here 🐟', { kind: 'feed', food: 'fish' }],
+  ['want a 🥕?', { kind: 'feed', food: 'carrot' }],
   // sit
   ['sit', { kind: 'sit' }],
   ['sit down', { kind: 'sit' }],
@@ -152,6 +173,10 @@ const CHAT_FALLBACKS: string[] = [
   'did you sleep well last night?',
   'I love fireworks on new years eve, they are so pretty',
   'how are you doing today',
+  "don't feed him",
+  'I had a cookie yesterday',
+  'stop giving him treats',
+  'why do cats like fish so much anyway',
   'no',
   '',
   '   ',
@@ -223,6 +248,8 @@ describe('describeIntent', () => {
     expect(describeIntent({ kind: 'size', delta: 1 })).toBe('Bigger!');
     expect(describeIntent({ kind: 'size', delta: -1 })).toBe('Smaller!');
     expect(describeIntent({ kind: 'chat', text: 'hi' })).toBe('Thinking...');
+    expect(describeIntent({ kind: 'feed' })).toBe('Treat time!');
+    expect(describeIntent({ kind: 'feed', food: 'bread' })).toBe('🍞 Bread!');
   });
 
   it('falls back to a capitalised id for unknown tricks', () => {
