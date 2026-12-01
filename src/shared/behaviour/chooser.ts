@@ -33,6 +33,11 @@ export interface ChooserCtx {
   gates?: Gates;
   /** override for tests; default dayFlavour(species, today) */
   flavour?: Record<string, number>;
+  /**
+   * Per-behaviour score multipliers from code-side state the JSON cannot see (0 vetoes). The hamster uses it:
+   * `hoard` scores 0 while cheekFill < 2 and is boosted at 3 (design/species-additions §4.1).
+   */
+  scoreMul?: Readonly<Record<string, number>>;
 }
 
 export interface ChooserMemory {
@@ -220,6 +225,8 @@ function scoreWith(b: BehaviourDef, ctx: ChooserCtx, mem: ChooserMemory, flavour
     score *= Math.pow(0.5 + p, exp);
   }
   score *= gateFactor(b, ctx);
+  const mul = ctx.scoreMul?.[b.id];
+  if (mul !== undefined) score *= Math.max(0, mul);
   if (inCooldown(b, mem, ctx.now)) score = 0;
   score *= recencyFactor(b.id, mem.history);
   const last = mem.lastPlayed[b.id];

@@ -4,7 +4,7 @@
  */
 import { getSpecies, type VoiceDef } from '../../shared/species/index.js';
 
-export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog';
+export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog' | 'bunny' | 'hamster';
 
 export interface VoiceProfile {
   /** speechSynthesis pitch 0..2 */
@@ -24,6 +24,8 @@ export const VOICE_PROFILES: Record<string, VoiceProfile> = {
   slime: { pitch: 0.9, rate: 0.95, blipHz: 300, blipPattern: 'slime' },
   penguin: { pitch: 1.2, rate: 1.05, blipHz: 600, blipPattern: 'penguin' },
   frog: { pitch: 0.6, rate: 0.9, blipHz: 180, blipPattern: 'frog' },
+  bunny: { pitch: 1.5, rate: 0.95, blipHz: 640, blipPattern: 'bunny' },
+  hamster: { pitch: 1.9, rate: 1.35, blipHz: 980, blipPattern: 'hamster' },
 };
 
 const DEFAULT_PROFILE: VoiceProfile = { pitch: 1, rate: 1, blipHz: 440 };
@@ -142,6 +144,10 @@ interface PatternSpec {
   alternate?: boolean;
   /** cap on blips per utterance */
   maxSyllables?: number;
+  /** master gain multiplier (1 = default; the bunny is quiet at 0.7) */
+  gain?: number;
+  /** 0..1 band-passed noise mixed under each blip (snuffle air) */
+  breath?: number;
 }
 
 /**
@@ -185,7 +191,26 @@ const PATTERNS: Record<BlipPattern | 'default', PatternSpec> = {
   slime: { type: 'sine', jitter: 4, glide: 0, wobble: 12, wobbleHz: 7, durMs: [60, 70], gapMs: [70, 90] },
   penguin: { type: 'sine', jitter: 5, glide: 2, wobble: 0, wobbleHz: 0, durMs: [40, 55], gapMs: [60, 80] },
   frog: { type: 'triangle', jitter: 2, glide: -3, wobble: 6, wobbleHz: 30, durMs: [55, 70], gapMs: [75, 90] },
+  // soft and breathy; the bounce contour alternates the glide sign per syllable; a little noise for snuffle air; quiet
+  bunny: { type: 'sine', jitter: 2, glide: 2, wobble: 0, wobbleHz: 0, durMs: [60, 75], gapMs: [90, 105], alternate: true, gain: 0.7, breath: 0.1 },
+  // quick, high, squeaky blips that rise at the ends, as if every line were slightly nervous
+  hamster: { type: 'triangle', jitter: 3, glide: 4, wobble: 3, wobbleHz: 40, durMs: [30, 38], gapMs: [45, 52] },
 };
+
+let cachedNoise: AudioBuffer | null = null;
+function noiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (cachedNoise && cachedNoise.sampleRate === ctx.sampleRate) return cachedNoise;
+  const len = Math.floor(ctx.sampleRate * 0.3);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let seed = 7654321;
+  for (let i = 0; i < len; i++) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    d[i] = (seed / 4294967296) * 2 - 1;
+  }
+  cachedNoise = buf;
+  return buf;
+}
 
 /** Animal-Crossing style babble: one short blip per syllable-ish chunk. */
 export function gibberish(text: string, species: string, audioCtx: AudioContext): void {
@@ -198,8 +223,9 @@ export function gibberish(text: string, species: string, audioCtx: AudioContext)
   const spec = specFor(species, profile);
   const limit = Math.min(chunks.length, spec.maxSyllables ?? chunks.length);
   const master = audioCtx.createGain();
-  master.gain.value = 0.35;
+  master.gain.value = 0.35 * (spec.gain ?? 1);
   master.connect(audioCtx.destination);
+  const breathBuf = spec.breath ? noiseBuffer(audioCtx) : null;
 
   const nodes: AudioScheduledSourceNode[] = [];
   const t0 = audioCtx.currentTime + 0.02;
@@ -244,6 +270,24 @@ export function gibberish(text: string, species: string, audioCtx: AudioContext)
     osc.start(t);
     osc.stop(t + dur + 0.01);
     nodes.push(osc);
+
+    if (breathBuf && spec.breath) {
+      // a puff of band-passed noise under the blip: the bunny's snuffle air
+      const n = audioCtx.createBufferSource();
+      n.buffer = breathBuf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2500;
+      bp.Q.value = 3;
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.exponentialRampToValueAtTime(spec.breath, t + 0.01);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      n.connect(bp).connect(ng).connect(master);
+      n.start(t);
+      n.stop(t + dur + 0.01);
+      nodes.push(n);
+    }
 
     // Sentence-ish prosody: slightly longer pause after a chunk ending a word with punctuation.
     t += dur + gap;

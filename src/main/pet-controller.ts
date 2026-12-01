@@ -49,8 +49,18 @@ const HISTORY_MAX_KID = 4;
 const RECENT_LINES = 8;
 
 /** Vocabulary sound id → renderer SFX id. 'call' is the species voice. null = silent. */
-const SPECIES_CALL: Record<string, string> = { cat: 'purr', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire', penguin: 'squeak', slime: 'boing' };
+const SPECIES_CALL: Record<string, string> = {
+  cat: 'purr', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire', penguin: 'squeak', slime: 'boing', bunny: 'snuffle', hamster: 'squeak',
+};
 const SOUND_SFX: Record<Sound, string | null> = { call: null, chirp: 'chime', purr: 'purr', squeak: 'squeak', boop: 'pop', yawn: null, sigh: null, pop: 'pop' };
+/** Per-species override of the vocab sound → sfx map (the JSON uses the vocab placeholders; no new SOUNDS needed). */
+const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string>>> = {
+  bunny: { boop: 'thump', purr: 'brux' },
+  hamster: { chirp: 'wheel' },
+};
+/** Hamster cheek fill: 0..3 (design/species-additions §4.1). */
+export const CHEEK_MAX = 3;
+export const STASH_MAX = 4;
 
 /** Trick ids that are "species flavour" reactions the old ambient() used; kept hidden for the demo. */
 const DEMO_SKIP = new Set(['breathe', 'party']);
@@ -94,6 +104,9 @@ export class PetController {
   private awakeSince = Date.now();
   private lastMorningDay: string | null = null;
   private lastWelcomeBackAt = 0;
+  /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
+  private cheekFill = 0;
+  private stash = 0;
   private curiositySpikeAt = 0;
   private rubActiveSince: number | null = null;
   private quietNapTimer: NodeJS.Timeout | null = null;
@@ -141,6 +154,8 @@ export class PetController {
     if (saved.tapDay === today) this.interactions.tapCount = saved.tapCount;
     this.lastMorningDay = saved.lastMorningDay;
     this.lastWelcomeBackAt = saved.lastWelcomeBackAt;
+    if (typeof saved.cheekFill === 'number') this.cheekFill = Math.max(0, Math.min(CHEEK_MAX, Math.round(saved.cheekFill)));
+    if (typeof saved.stash === 'number') this.stash = Math.max(0, Math.min(STASH_MAX, Math.round(saved.stash)));
     if (saved.budget && typeof saved.budget === 'object') {
       const b = saved.budget as Partial<BudgetState>;
       if (b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(now), ...b, updatedAt: Math.min(b.updatedAt, now) }, now);
@@ -160,6 +175,8 @@ export class PetController {
       tapDay: localDay(now),
       lastMorningDay: this.lastMorningDay,
       lastWelcomeBackAt: this.lastWelcomeBackAt,
+      cheekFill: this.cheekFill,
+      stash: this.stash,
     };
     this.bstore.maybeSave(data, now);
     if (force) this.bstore.flushSync();
@@ -279,6 +296,7 @@ export class PetController {
       bonkLevel: this.interactions.bonkLevel,
       quiet: this.dnd(now) || this.quietHours(now),
     };
+    if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
     return snap;
@@ -340,6 +358,7 @@ export class PetController {
         activity: this.activity.activity,
         budget: this.budget,
         gates: this.gates(now),
+        scoreMul: this.scoreMul(),
       },
       this.memory,
       Math.random,
@@ -538,6 +557,36 @@ export class PetController {
     const played = Math.max(0, now - b.startedAt);
     const frac = b.durationMs > 0 ? Math.min(1, played / b.durationMs) : 1;
     this.needs = applyNeedEffects(this.needs, scaleEffects(def.effects, frac));
+    if (sp?.id === 'hamster' && frac >= 0.5) this.onHamsterBehaviourDone(def.id);
+  }
+
+  /** Hamster cheek/stash bookkeeping (design/species-additions §4.1, §4.3): cheekStuff +1, hoard unloads to the stash. */
+  private onHamsterBehaviourDone(id: string): void {
+    if (id === 'cheekStuff') this.setCheeks(this.cheekFill + 1);
+    else if (id === 'hoard') {
+      if (this.cheekFill > 0) this.stash = Math.min(STASH_MAX, this.stash + 1);
+      this.setCheeks(0);
+    }
+  }
+
+  /** Clamp and publish a cheek-fill change (the renderer animates between levels). */
+  setCheeks(n: number): void {
+    const next = Math.max(0, Math.min(CHEEK_MAX, Math.round(n)));
+    if (next === this.cheekFill) return;
+    this.cheekFill = next;
+    this.publish();
+  }
+
+  cheeks(): number {
+    return this.cheekFill;
+  }
+
+  /** Code-side score multipliers the JSON cannot express: the hamster only hoards with something in its cheeks. */
+  private scoreMul(): Record<string, number> | undefined {
+    if (this.species() !== 'hamster') return undefined;
+    if (this.cheekFill < 2) return { hoard: 0 };
+    if (this.cheekFill >= CHEEK_MAX) return { hoard: 6, cheekStuff: 0.3 };
+    return undefined;
   }
 
   /** Stretch reminders and the "still here" idle line, both budgeted. */
@@ -769,7 +818,8 @@ export class PetController {
   }
 
   private sfx(id: Sound): void {
-    const mapped = id === 'call' ? SPECIES_CALL[this.species()] ?? null : SOUND_SFX[id] ?? null;
+    const species = this.species();
+    const mapped = id === 'call' ? SPECIES_CALL[species] ?? null : SPECIES_SOUND_OVERRIDE[species]?.[id] ?? SOUND_SFX[id] ?? null;
     if (mapped) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', mapped);
   }
 

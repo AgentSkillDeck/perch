@@ -4,16 +4,752 @@
 import type { SpeciesDef, SeedLine, Bible } from './types.js';
 
 export const SPECIES_IDS = [
+  "bunny",
   "cat",
   "dog",
   "dragon",
   "duck",
   "frog",
+  "hamster",
   "penguin",
   "slime"
 ] as const;
 
 export const SPECIES: Record<string, SpeciesDef> = {
+  "bunny": {
+    "format": 1,
+    "id": "bunny",
+    "name": "Bunny",
+    "defaultName": "Clover",
+    "rig": "bunny",
+    "tagline": "dramatic but sweet, binkies when happy, thumps when wronged, forgives by lunch",
+    "personality": {
+      "energetic": 0.55,
+      "sociable": 0.65,
+      "curious": 0.7,
+      "lazy": 0.6,
+      "silly": 0.6,
+      "bold": 0.3
+    },
+    "needRateMul": {
+      "tiredness": 1.1,
+      "boredom": 1,
+      "affection": 1.2,
+      "curiosity": 1.1
+    },
+    "locomotion": {
+      "gait": "hop",
+      "walkSpeedMul": 0.9,
+      "runSpeedMul": 1.5,
+      "recipe": "Hop gait: both hind feet push together, front paws land first then hinds swing past them. Body stretches 15% at take-off, squashes 12% on landing. Ears lag one hop behind (follow chain). Pom tail bobs. Pause 0.2 s every 3 to 5 hops to sniff."
+    },
+    "fallbackBehaviour": "loaf",
+    "behaviours": [
+      {
+        "id": "loaf",
+        "kind": "ambient",
+        "base": 1.6,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "lazy": 1
+        },
+        "effects": {
+          "tiredness": -0.03,
+          "boredom": 0.02
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          40000,
+          120000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "perfect loaf, ears back along the spine",
+          "loaf with one ear down and one ear up",
+          "loaf facing a busy window, for support"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "All four feet tucked (leg scale y 0.15), body lowered 0.06 and widened 8% into a rounded loaf, ears laid back 50 deg. Breathing plus constant nose twitch only. Eyes half-lidded 50%."
+      },
+      {
+        "id": "groomFace",
+        "kind": "ambient",
+        "base": 1.1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.3
+        },
+        "effects": {
+          "boredom": -0.08
+        },
+        "cooldownMs": 180000,
+        "durationMs": [
+          5000,
+          12000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "lick both paws, wash face from ears down to nose x3",
+          "pull one ear down with both paws and wash it",
+          "washes, stops with paws up, stares at the user 1 s, resumes"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Sit up slightly (pitch -10 deg). Both front paws rise to mouth together, 4 quick licks, then sweep down over the face from ears to nose in 0.5 s strokes. Ear-wash variant: one ear bends forward 120 deg and is held between the paws. Ends with a small full-body shake."
+      },
+      {
+        "id": "periscope",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 1,
+          "bold": -0.3
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          2500,
+          5000
+        ],
+        "body": "stay",
+        "anim": "reach",
+        "gates": [],
+        "variants": [
+          "stands tall, scans left then right",
+          "stands tall toward the cursor, ears swivel separately",
+          "stands, wobbles, drops down with a dignified squash"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Anticipate 0.2 s down, then rise onto hind feet: body pitch to vertical over 0.35 s with a 10% overshoot, front paws tucked to chest, ears fully up. Ears rotate independently (left 30 deg, then right). Nose twitch at 2x rate. Head scans. Drops to all fours with squash 0.15."
+      },
+      {
+        "id": "hopAbout",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.6,
+          "lazy": -0.4
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.05
+        },
+        "cooldownMs": 45000,
+        "durationMs": [
+          4000,
+          10000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "unhurried hops",
+          "hops, stops, periscopes for 1 s, continues"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Hop gait. On arrival a small sniff of the ground, then flop of the ears to one side."
+      },
+      {
+        "id": "binky",
+        "kind": "setPiece",
+        "base": 0.7,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "energetic": 1,
+          "silly": 0.8
+        },
+        "effects": {
+          "boredom": -0.3,
+          "tiredness": 0.05,
+          "affection": -0.05
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "hold",
+        "anim": "hop",
+        "gates": [
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "one big twist-jump",
+          "big binky then a smaller one",
+          "binky, lands, half-binky head flick on the ground"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "SIGNATURE. Silent anticipation crouch 0.2 s. Leap 0.45 units. Mid-air, head yaws +35 deg while hips yaw -35 deg (the twist), hind legs kick out sideways, ears flick outward. Hang 80 ms at apex. Land with squash 0.25 and a 2-settle overshoot. Half-binky: grounded, head and ears flick sideways in 150 ms. glanceAtUser after the last one."
+      },
+      {
+        "id": "flop",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "tiredness": {
+            "kind": "peak",
+            "strength": 0.4
+          },
+          "boredom": {
+            "kind": "down",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.08,
+          "affection": -0.05
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          15000,
+          45000
+        ],
+        "body": "sit",
+        "anim": "melt",
+        "gates": [],
+        "variants": [
+          "dramatic side flop, legs out",
+          "flop, then one hind foot slowly stretches",
+          "half-flop, catches itself on one elbow, completes the flop"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Rig plays 'melt' as the bunny flop: weight shifts, then the body rolls 90 deg onto its side over 0.35 s with a 12% overshoot bounce. Legs stick out straight, ears fan on the ground, eyes 70% closed, slow 5 s breathing. Looks like fainting; it means bliss. Not the same pose as bonk5 faint (belly-up)."
+      },
+      {
+        "id": "chinMark",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.5,
+          "bold": 0.3
+        },
+        "effects": {
+          "curiosity": -0.1,
+          "boredom": -0.05
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "stay",
+        "anim": "sniff",
+        "gates": [],
+        "variants": [
+          "chin-rubs the taskbar edge twice",
+          "chin-rubs the nearest window corner, looks back, satisfied",
+          "chin-rubs the air where the cursor was"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Rig plays 'sniff' as chin-marking: lean forward, head dips, chin juts and drags downward 2 to 3 strokes (0.4 s each), body follows the head. One tiny sparkle particle at the contact point. Ends with a small proud sit-up."
+      },
+      {
+        "id": "digEdge",
+        "kind": "rare",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "silly": 0.6,
+          "energetic": 0.4
+        },
+        "effects": {
+          "boredom": -0.15,
+          "curiosity": -0.1
+        },
+        "cooldownMs": 7200000,
+        "durationMs": [
+          5000,
+          9000
+        ],
+        "body": "hold",
+        "anim": "knead",
+        "gates": [
+          "setPiece",
+          "awakeLong"
+        ],
+        "variants": [
+          "digs at the screen edge, inspects the hole, nothing there",
+          "digs, stops, digs harder",
+          "digs, sneezes at the dust, shakes"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."
+      },
+      {
+        "id": "zoomies",
+        "kind": "setPiece",
+        "base": 0.4,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.9
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "energetic": 1,
+          "silly": 0.5
+        },
+        "effects": {
+          "boredom": -0.35,
+          "tiredness": 0.08
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "zoomies",
+        "anim": "run",
+        "gates": [
+          "setPiece",
+          "travel",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "sprints wall to wall, binky at each turn",
+          "sprints, sharp zigzag, ends in a flop"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Ears pinned flat back, long low stretched hops at run speed. Each direction change is a binky-twist turn. Ends with a full flop (see flop) on the spot, as if nothing happened."
+      },
+      {
+        "id": "earDown",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {},
+        "traits": {
+          "lazy": 0.3,
+          "silly": 0.4
+        },
+        "effects": {
+          "boredom": -0.03
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          8000,
+          20000
+        ],
+        "body": "stay",
+        "anim": "idle",
+        "gates": [],
+        "variants": [
+          "one ear drops down and stays there",
+          "both ears drop, then one pops back up",
+          "ear flops into its own eye, ignored"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Idle with ear asymmetry: one ear rotates 70 deg outward and down over 0.5 s and stays; the other stays up and swivels to sounds every 3 s. Upright-eared colours only; on the lop colour, one lop ear lifts 30 deg instead."
+      },
+      {
+        "id": "thump",
+        "kind": "ambient",
+        "base": 0.3,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": -1
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "stay",
+        "anim": "offended",
+        "gates": [],
+        "variants": [
+          "hears something, freezes, one thump",
+          "thumps, periscopes, decides it was nothing"
+        ],
+        "sound": {
+          "id": "boop",
+          "at": 0.35
+        },
+        "line": null,
+        "recipe": "Freeze 0.5 s, ears swivel toward a sound only it heard. Rump lifts, one hind foot rises and stamps: hitStop 60 ms on contact, small dust ring at the foot, whole rig jolts 2%. Then periscope 0.8 s and settle. Sound 'boop' is the placeholder for the new 'thump' sfx."
+      },
+      {
+        "id": "eyesOpenNap",
+        "kind": "nap",
+        "base": 0.7,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          200000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "loaf nap with eyes still half open",
+          "stretched-out pancake nap, eyes closed",
+          "loaf nap, one ear keeps swivelling"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Loaf pose; eyes stay 30% open (lidOverride 0.3). The tell is the nose: twitch slows to a stop. Ears fold slowly back. Pancake variant: body flattens and lengthens 20%, hind legs out behind, eyes closed. Breathing 4 s period."
+      }
+    ],
+    "micro": [
+      {
+        "id": "sniff",
+        "meanMs": 1800,
+        "sleepOk": true,
+        "recipe": "Nose twitch: nose and whisker pads bob 3 times in 300 ms. Stops entirely in deep sleep (the eyes-open-nap tell)."
+      },
+      {
+        "id": "earFlick",
+        "meanMs": 7000,
+        "sleepOk": true,
+        "recipe": "One ear rotates 30 deg toward a sound and back, 220 ms."
+      },
+      {
+        "id": "blink",
+        "meanMs": 15000,
+        "sleepOk": false,
+        "recipe": "Rare slow blink (bunnies hardly blink): lids close over 90 ms, open over 120 ms."
+      },
+      {
+        "id": "glance",
+        "meanMs": 9000,
+        "sleepOk": false,
+        "recipe": "Eyes then head toward cursor for 0.4 s; ears follow 80 ms later."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "recipe": "Ears shoot up, startle hop 6 px, nose twitch burst. Soft snuffle."
+      },
+      "doubleTap": {
+        "anim": "hop",
+        "holdMs": 1000,
+        "sound": null,
+        "recipe": "Instant binky: crouch 0.12 s, twist-jump (head and hips yaw opposite), land with squash, half-binky head flick."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Squash with pose.squish, ears flatten out sideways like a pancake, eyes squeeze."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Springs back with 3 overshoots, ears pop up last, a quick face-wash to restore dignity."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": {
+          "id": "purr",
+          "at": 0
+        },
+        "recipe": "Eyes close, head lowers to be petted between the ears, nose twitch stops. Tooth-purr (bruxing): 'purr' is the placeholder for the new 'brux' sfx."
+      },
+      "petLong": {
+        "anim": "melt",
+        "holdMs": 6000,
+        "sound": {
+          "id": "purr",
+          "at": 0.1
+        },
+        "recipe": "Melts into the bunny flop (see flop behaviour), legs out, ears fanned. Bruxing continues."
+      },
+      "bonk1": {
+        "anim": "fall",
+        "holdMs": 500,
+        "sound": null,
+        "recipe": "Hit-stop 60 ms, eyes wide, ears straight up, frozen."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 900,
+        "sound": {
+          "id": "boop",
+          "at": 0.3
+        },
+        "recipe": "Warning THUMP: rump lifts, hind foot stamps (hitStop 60 ms, dust ring), ears back. 'boop' is the placeholder for 'thump'."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": {
+          "id": "boop",
+          "at": 0.5
+        },
+        "recipe": "Turns its back (yaw 180), a second thump, pom tail flicks, glanceAtUser over the shoulder."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, ears spin like helicopter blades at 1 Hz, 3 tiny carrot-shaped stars orbit."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "Theatrical belly-up faint, paws curled, ears splayed. Distinct from the content side-flop."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "call",
+          "at": 0.6
+        },
+        "recipe": "Rolls upright, face-wash, hops one step toward the cursor and nose-nudges the air. 1 heart."
+      },
+      "throwAir": {
+        "anim": "fall",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Ears stream behind, legs tucked, slow tumble. Rotates feet-down before landing."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1200,
+        "sound": {
+          "id": "boop",
+          "at": 0.4
+        },
+        "recipe": "Lands, squash, freeze 400 ms, one indignant thump, then a face-wash as if planned."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Wobbles in a small circle, ears droop to opposite sides."
+      },
+      "fetch": {
+        "style": "bat",
+        "recipe": "Hops to the ball, sniffs it 0.8 s, chin-marks it once, glanceAtUser 0.4 s, then flicks it away with the nose (rabbits toss toys). Sits. Never brings it back."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Both ears swivel forward toward the chat box, head tilt 12 deg, nose twitch slows."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "One ear down, eyes up and left, nose twitches in bursts."
+      },
+      "wake": {
+        "anim": "stretch",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "recipe": "Long front stretch (rump up), tiny yawn showing two front teeth, ear shake."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1200,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Periscopes up, one front paw lifts, half-binky head flick."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Loafs close to the bubble, ears down and soft, slow breathing, nose twitch slowed. No particles."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "backflip",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "sit",
+    "doubleTapTrick": "hearts",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 640,
+        "pitchJitter": 0.1,
+        "syllablesPerSec": 6,
+        "contour": "bounce",
+        "wave": "sine",
+        "formantHz": 1500,
+        "syllables": [
+          "hm",
+          "pf",
+          "nn",
+          "mip",
+          "hnf",
+          "fff"
+        ],
+        "maxSyllables": 7
+      },
+      "tts": {
+        "pitch": 1.5,
+        "rate": 0.95,
+        "voiceHints": [
+          "Karen",
+          "Microsoft Hazel",
+          "Google UK English Female"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "white",
+        "name": "Cloud white",
+        "body": "#f8f5f0",
+        "accent": "#e6ddd2",
+        "belly": "#ffffff",
+        "extra": "#f6b3be"
+      },
+      {
+        "id": "lop-grey",
+        "name": "Grey lop",
+        "body": "#a7a9b0",
+        "accent": "#7f828b",
+        "belly": "#e6e6ea",
+        "extra": "#e7aab2"
+      },
+      {
+        "id": "brown",
+        "name": "Wild brown",
+        "body": "#a87a52",
+        "accent": "#7f5638",
+        "belly": "#efe0cc",
+        "extra": "#e9a9a4"
+      },
+      {
+        "id": "dutch",
+        "name": "Dutch",
+        "body": "#2f2c33",
+        "accent": "#f7f4ef",
+        "belly": "#ffffff",
+        "extra": "#e3a3ab"
+      }
+    ],
+    "defaultColor": "brown"
+  },
   "cat": {
     "format": 1,
     "id": "cat",
@@ -3298,6 +4034,738 @@ export const SPECIES: Record<string, SpeciesDef> = {
     ],
     "defaultColor": "leaf"
   },
+  "hamster": {
+    "format": 1,
+    "id": "hamster",
+    "name": "Hamster",
+    "defaultName": "Barnaby",
+    "rig": "hamster",
+    "tagline": "a tiny anxious entrepreneur, stuffs his cheeks, runs the wheel, guards the stash",
+    "personality": {
+      "energetic": 0.85,
+      "sociable": 0.45,
+      "curious": 0.85,
+      "lazy": 0.35,
+      "silly": 0.6,
+      "bold": 0.2
+    },
+    "needRateMul": {
+      "tiredness": 0.9,
+      "boredom": 1.3,
+      "affection": 0.8,
+      "curiosity": 1.3
+    },
+    "locomotion": {
+      "gait": "trot",
+      "walkSpeedMul": 1.1,
+      "runSpeedMul": 1.4,
+      "recipe": "Scurry: tiny legs at 2x the cat's leg frequency, mostly hidden under the fluff, body low and level. Stop-start: every 1 to 2 s a hard stop, 0.3 s sniff, then off again. Cheeks wobble with each step when full."
+    },
+    "fallbackBehaviour": "tuckSit",
+    "behaviours": [
+      {
+        "id": "tuckSit",
+        "kind": "ambient",
+        "base": 1.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.6
+        },
+        "effects": {
+          "tiredness": -0.03
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          25000,
+          80000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "round ball, paws tucked",
+          "sits up, paws together as if doing sums",
+          "ball facing the stash corner, guarding"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Legs hidden (scale y 0.1), body a near-perfect sphere, whiskers twitch. Sums variant: sits upright, front paws pressed together at chest, tiny nod every 3 s."
+      },
+      {
+        "id": "washFace",
+        "kind": "ambient",
+        "base": 1.2,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.08
+        },
+        "cooldownMs": 150000,
+        "durationMs": [
+          4000,
+          9000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "rapid face wash, both paws",
+          "face, then ears, then belly",
+          "washes so hard it tips over backward"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Sit up on haunches. Both paws to mouth (2 licks), then rapid circular strokes from ears to whiskers at 6 Hz. Belly variant: bends forward into a ball to wash the belly. Tip-over variant: rolls back 40 deg, freezes, glanceAtUser, rights itself. Ends with a full-body fluff shake."
+      },
+      {
+        "id": "standSniff",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 1
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 240000,
+        "durationMs": [
+          2000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "sniff",
+        "gates": [],
+        "variants": [
+          "stands up, nose high, sniffs",
+          "stands toward the cursor, whiskers vibrating",
+          "stands, sniffs, drops, stands again"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Rises onto hind feet over 0.25 s (body pitch to vertical), front paws dangle at the chest, nose up 20 deg, whiskers vibrate at 12 Hz, head scans in short jerks. Drops with a tiny squash."
+      },
+      {
+        "id": "freeze",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "bold": -1,
+          "silly": 0.3
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          2000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "stare",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "freezes mid-step, one paw up",
+          "freezes, then one tiny cautious step, freezes again"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Hard stop mid-pose: no breathing, no whiskers, eyes wide, ears fully up. Only the pupils follow the cursor. After 1.5 s, one tiny step, then resumes as if nothing happened."
+      },
+      {
+        "id": "scurry",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.7,
+          "lazy": -0.5
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.05
+        },
+        "cooldownMs": 40000,
+        "durationMs": [
+          3000,
+          8000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "busy scurry with stop-start sniffs",
+          "scurries, forgets why, scurries back"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Scurry gait (see locomotion). The forget variant: stops dead, looks both ways, turns 180 and scurries back."
+      },
+      {
+        "id": "cheekStuff",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "silly": 0.5
+        },
+        "effects": {
+          "boredom": -0.12,
+          "curiosity": -0.05
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          4000,
+          7000
+        ],
+        "body": "sit",
+        "anim": "gulp",
+        "gates": [],
+        "variants": [
+          "finds a seed in the bedding, stuffs it in the left cheek",
+          "stuffs a seed, checks the cheek with a paw, stuffs another",
+          "tries to stuff a seed into an already-full cheek, it pops back out"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "SIGNATURE. Rig plays 'gulp' as cheek stuffing: a seed sprite appears at the front paws; hamster turns it twice, pushes it into the mouth; the cheek morph steps up one level (cheekFill 0..3: cheek scale 1.0, 1.35, 1.7, 2.0) with a 12% overshoot. glanceAtUser with full cheeks. cheekFill persists until hoard or sleep."
+      },
+      {
+        "id": "hoard",
+        "kind": "setPiece",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.25,
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          5000,
+          9000
+        ],
+        "body": "patrol",
+        "anim": "walk",
+        "gates": [
+          "setPiece",
+          "travel"
+        ],
+        "variants": [
+          "scurries to the stash corner and unloads both cheeks",
+          "unloads, counts the pile with a paw, adds one more",
+          "unloads, guards the pile, scurries back"
+        ],
+        "sound": {
+          "id": "pop",
+          "at": 0.75
+        },
+        "line": null,
+        "recipe": "Only when cheekFill >= 2 (code gate). Scurries to the stash corner at the far end of the taskbar. On arrival: front paws push along the cheeks back to front, seeds pop out one by one onto the stash pile prop, cheeks deflate in steps to 1.0. Pats the pile twice, glanceAtUser, scurries back. Pile grows one size step (0..4)."
+      },
+      {
+        "id": "wheel",
+        "kind": "setPiece",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.9
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "energetic": 1.2
+        },
+        "effects": {
+          "boredom": -0.35,
+          "tiredness": 0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          6000,
+          15000
+        ],
+        "body": "hold",
+        "anim": "run",
+        "gates": [
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "steady wheel run",
+          "runs so fast it loops once round inside the wheel, tumbles out, gets back in",
+          "runs, stops abruptly, wheel keeps spinning, hamster rides it round"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.15
+        },
+        "line": null,
+        "recipe": "Zoomies variant, stationary. Wheel prop pops in behind (scale 0 to 1 with overshoot). Hamster hops in, runs in place at 3x leg frequency; wheel spins at the matching rate. A wheel squeak every revolution ('chirp' is the placeholder for the 'wheel' sfx). Loop variant: hamster carried up and round once, tumbles out, glanceAtUser. Ends: hops out, wheel shrinks away."
+      },
+      {
+        "id": "burrowNap",
+        "kind": "nap",
+        "base": 0.8,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          240000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "digs into the bedding until only the rump shows",
+          "digs in, turns twice, only the ears show",
+          "head pops out mid-nap, checks the stash, goes back in"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Bedding pile prop (soft paper shreds) appears beside the pet. Hamster digs in with front paws, turns twice, disappears into it until only rump or ears show. The pile rises and falls with breathing (4 s). On wake: head pops out with a shred on top."
+      },
+      {
+        "id": "tinyYawn",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "tiredness": {
+            "kind": "peak",
+            "strength": 0.5
+          }
+        },
+        "traits": {},
+        "effects": {
+          "tiredness": -0.02
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "yawn",
+        "gates": [],
+        "variants": [
+          "enormous yawn for the head size",
+          "yawn plus a front-paw stretch up"
+        ],
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Mouth opens huge relative to the head (mouth scale y 3), two tiny teeth show, eyes squeeze, front paws stretch up. Ends with a shiver-shake."
+      },
+      {
+        "id": "ballRoll",
+        "kind": "rare",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "silly": 1
+        },
+        "effects": {
+          "boredom": -0.15
+        },
+        "cooldownMs": 7200000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "hold",
+        "anim": "tumble",
+        "gates": [
+          "setPiece",
+          "notReducedMotion",
+          "awakeLong"
+        ],
+        "variants": [
+          "curls into a ball, rolls forward once",
+          "rolls, overshoots, rolls back half a turn"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Curls into a perfect sphere (legs and ears hidden), rolls one full revolution forward (about 0.6 units), uncurls looking surprised, glanceAtUser."
+      },
+      {
+        "id": "popcorn",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          },
+          "affection": {
+            "kind": "down",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "energetic": 0.8,
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.15,
+          "tiredness": 0.03
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "hold",
+        "anim": "hop",
+        "gates": [
+          "notReducedMotion"
+        ],
+        "variants": [
+          "two sudden straight-up jumps",
+          "three jumps, turns round in mid-air on the last"
+        ],
+        "sound": {
+          "id": "squeak",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "No anticipation (that is the joke). 2 to 4 sudden vertical jumps of 0.2 units with all four feet leaving at once, legs splay mid-air, small squash on each landing. Last jump may flip facing."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 4000,
+        "sleepOk": false,
+        "recipe": "Quick blink, 120 ms."
+      },
+      {
+        "id": "sniff",
+        "meanMs": 2500,
+        "sleepOk": true,
+        "recipe": "Whisker and nose quiver, 4 tiny bobs in 300 ms."
+      },
+      {
+        "id": "glance",
+        "meanMs": 5000,
+        "sleepOk": false,
+        "recipe": "Nervous snap glance toward cursor, 0.25 s, then back."
+      },
+      {
+        "id": "jiggle",
+        "meanMs": 12000,
+        "sleepOk": false,
+        "recipe": "Fluff ripples 4% for 0.3 s; full cheeks wobble a little longer."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "recipe": "Startle: tiny jump, freeze 0.2 s with eyes wide, then a relieved wave. Short squeak."
+      },
+      "doubleTap": {
+        "anim": "hop",
+        "holdMs": 900,
+        "sound": {
+          "id": "squeak",
+          "at": 0.2
+        },
+        "recipe": "Popcorn: two straight-up jumps with no anticipation, splay legs, land with squash."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0.6
+        },
+        "recipe": "Squash like a dumpling, cheeks bulge sideways extra 15%, eyes squeeze. Squeak at max depth."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": null,
+        "recipe": "Springs back with 3 overshoots, frantic face-wash, then checks both cheeks with paws (stash still there)."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Flattens slightly, eyes half closed, whiskers stop. Very still: this is trust."
+      },
+      "petLong": {
+        "anim": "loaf",
+        "holdMs": 6000,
+        "sound": null,
+        "recipe": "Settles into a ball, eyes close, one slow paw-twitch dream."
+      },
+      "bonk1": {
+        "anim": "stare",
+        "holdMs": 600,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "EEP: hit-stop 60 ms, then a total freeze, eyes huge, one paw up."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 800,
+        "sound": {
+          "id": "squeak",
+          "at": 0.2
+        },
+        "recipe": "Stands up tall, front paws out, mouth open in protest, two short squeaks."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Turns to face the stash corner (yaw 160), cheeks puffed, glanceAtUser over the shoulder."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, wobbles, 3 tiny sunflower-seed stars orbit."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "Rolls onto its back, paws up, cheeks deflate with a little puff of air."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "call",
+          "at": 0.6
+        },
+        "recipe": "Rolls upright, fluff shake, quick face-wash, scurries one step toward the cursor. 1 heart."
+      },
+      "throwAir": {
+        "anim": "tumble",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Curls into a ball mid-air and spins. Uncurls feet-down just before landing."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1200,
+        "sound": null,
+        "recipe": "Lands as a ball, rolls once, uncurls, freezes 400 ms, then checks both cheeks."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Scurries in a tiny circle, cheeks wobbling."
+      },
+      "fetch": {
+        "style": "absorb",
+        "recipe": "Scurries to the ball, stuffs it into a cheek (ball shown inside the cheek, shrunk 0.6; cheek morph goes to 2.0), scurries to the stash corner, pops it out onto the pile. Does not return it."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Stands up, ears forward, paws together, very attentive tiny nods."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Sits up, one paw on chin, whiskers twitch in bursts, glances at the stash corner."
+      },
+      "wake": {
+        "anim": "yawn",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.4
+        },
+        "recipe": "Pops out of the bedding, enormous tiny yawn, shakes off a shred."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1200,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Stands up tall, both paws wave, a tiny popcorn hop."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Curls into a ball close to the bubble, slow breathing, whiskers still. No particles, no wheel."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "fireworks",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "sit",
+    "doubleTapTrick": "confetti",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 980,
+        "pitchJitter": 0.2,
+        "syllablesPerSec": 12,
+        "contour": "rise",
+        "wave": "triangle",
+        "formantHz": 2200,
+        "syllables": [
+          "ee",
+          "pip",
+          "wee",
+          "tik",
+          "squi",
+          "ik"
+        ],
+        "maxSyllables": 12
+      },
+      "tts": {
+        "pitch": 1.9,
+        "rate": 1.35,
+        "voiceHints": [
+          "Junior",
+          "Microsoft Mark",
+          "Google US English"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "golden",
+        "name": "Golden",
+        "body": "#e9a55a",
+        "accent": "#c97d38",
+        "belly": "#fbf0de",
+        "extra": "#f4aab0"
+      },
+      {
+        "id": "winter-white",
+        "name": "Winter white",
+        "body": "#eef0f2",
+        "accent": "#9aa3ad",
+        "belly": "#ffffff",
+        "extra": "#f3b2bb"
+      },
+      {
+        "id": "panda",
+        "name": "Panda",
+        "body": "#fbf8f2",
+        "accent": "#2e2a2c",
+        "belly": "#ffffff",
+        "extra": "#f1aab2"
+      },
+      {
+        "id": "grey",
+        "name": "Grey",
+        "body": "#8f8b88",
+        "accent": "#5f5b59",
+        "belly": "#d9d5cf",
+        "extra": "#e8a9ae"
+      }
+    ],
+    "defaultColor": "golden"
+  },
   "penguin": {
     "format": 1,
     "id": "penguin",
@@ -4522,6 +5990,400 @@ export const SPECIES: Record<string, SpeciesDef> = {
 } as unknown as Record<string, SpeciesDef>;
 
 export const SEED_PACKS: Record<string, SeedLine[]> = {
+  "bunny": [
+    {
+      "id": "bunny-01",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You startled me. I thumped once, officially. It is on the record now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-02",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A tap. My ears went up so fast they're still catching up.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-03",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I was periscoping. I saw everything. Mostly a folder.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-04",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "My nose has filed your tap under: probably friendly.",
+      "level": null,
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-05",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Tap {tap_count}. I'll forgive each one separately. It takes a while.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-06",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Oh. It's you. My ears relaxed before I did.",
+      "level": null,
+      "emoji": [
+        "🌸"
+      ]
+    },
+    {
+      "id": "bunny-07",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I did half a binky. The other half is saved for later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-08",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "backflip",
+      "say": "Two taps! Joy came out sideways. That's how binkies work.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "bunny-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I jumped and twisted in the air. Nobody asked. I simply had to.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-10",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Gently. I'm a bunny, not a cushion. Though I see the confusion.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-11",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Squished into a loaf. Loaves are my best shape anyway.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-12",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My ears went flat. They do that when I'm a pancake.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-13",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Fine. One more squeeze. Then I'm flopping, dramatically, nearby.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "bunny-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "That clicking is my teeth. It means keep going. Bunny purring is complicated.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-15",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "Between the ears. Yes. I've stopped having opinions.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-16",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm flopping. I'm not unwell. This is what happiness looks like sideways.",
+      "level": null,
+      "emoji": [
+        "🌸"
+      ]
+    },
+    {
+      "id": "bunny-17",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My nose stopped twitching. That only happens for very good pets.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-18",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Thump. That was my foot. It means I noticed.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "bunny-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Thump, thump. That's two. The whole meadow has been warned.",
+      "level": 2,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-20",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've turned around. You may look at my tail and think about it.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "bunny-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's spinning. My ears are on different sides of the room.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "bunny-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I've forgiven you. I nudged your hand to make it official.",
+      "level": 5,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "bunny-23",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I flew. Bunnies aren't meant to fly. I've thumped about it twice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I landed. Then I groomed my face so it looked planned.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-25",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "That was the biggest binky of my life. I didn't even do it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I tossed it. Rabbits toss things. It's how we say no thank you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-27",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "I rubbed my chin on the ball. It's mine now. You can visit it.",
+      "level": null,
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-28",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "sit",
+      "say": "I sniffed it. It isn't a carrot. I've lost interest forever. Or a minute.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "bunny-29",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "I am asleep. My eyes are open. Bunnies can do both.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "bunny-30",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've chin-marked this window. And the taskbar. It's all my territory now.",
+      "level": null,
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-31",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "There's something under the taskbar. I've been digging. It's still under there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-32",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "The {time_of_day} loaf is going well. Paws in. Thoughts out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-33",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "I heard a noise. It was me. I thumped at myself anyway.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-34",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good morning! I binkied when you arrived. You missed it. Arrive again?",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "bunny-35",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Morning. I guarded the screen all night with one ear up.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-36",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "You're here. I'd feared the worst. The worst was a late breakfast.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "bunny-37",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I did a lap. It was a celebration lap.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "bunny-38",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "You were gone. I sat by the edge and sighed at it. Very sweetly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-39",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "My ears caught most of that. My nose caught the rest. Neither understood.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "bunny-40",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Hm. I'll think about it in a loaf. Back in a bit.",
+      "level": null,
+      "emoji": []
+    }
+  ],
   "cat": [
     {
       "id": "cat-01",
@@ -4531,7 +6393,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I felt that. I've decided it was my idea.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🙌"
       ]
     },
     {
@@ -4578,7 +6440,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Excuse me. I was guarding this exact pixel.",
       "level": null,
       "emoji": [
-        "💤"
+        "😋"
       ]
     },
     {
@@ -4616,7 +6478,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "My shape is not your concern. Continue, though.",
       "level": null,
       "emoji": [
-        "🙌"
+        "🧶"
       ]
     },
     {
@@ -4645,7 +6507,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I've gone flat. This is where I live now.",
       "level": null,
       "emoji": [
-        "💖"
+        "🦴"
       ]
     },
     {
@@ -4656,7 +6518,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Left a bit. No. Yes. Don't move until Thursday.",
       "level": null,
       "emoji": [
-        "😼"
+        "🙌"
       ]
     },
     {
@@ -4667,7 +6529,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm not purring. That's the laptop fan.",
       "level": null,
       "emoji": [
-        "😴"
+        "🤔"
       ]
     },
     {
@@ -4705,7 +6567,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Again? I'm writing this down. With my tail.",
       "level": 2,
       "emoji": [
-        "🧶"
+        "💖"
       ]
     },
     {
@@ -4734,7 +6596,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I've decided to forgive you. Mostly because I forgot why.",
       "level": 5,
       "emoji": [
-        "✨"
+        "😋"
       ]
     },
     {
@@ -4745,7 +6607,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I landed on my feet. Witnesses: none. Facts: mine.",
       "level": null,
       "emoji": [
-        "✨"
+        "🐟"
       ]
     },
     {
@@ -4756,7 +6618,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I flew. I'm a bird now. Please update the settings.",
       "level": null,
       "emoji": [
-        "😼"
+        "🦴"
       ]
     },
     {
@@ -4767,7 +6629,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I meant to go there. I had business on this side.",
       "level": null,
       "emoji": [
-        "🎉"
+        "✨"
       ]
     },
     {
@@ -4778,7 +6640,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I chased it, caught it, and lost interest. All by design.",
       "level": null,
       "emoji": [
-        "🐟"
+        "🎉"
       ]
     },
     {
@@ -4798,7 +6660,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "You threw it. I watched it. We both did great.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "🎉"
       ]
     },
     {
@@ -4845,7 +6707,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "The cursor stopped moving. Either it's resting or it's planning something.",
       "level": null,
       "emoji": [
-        "🤔"
+        "💤"
       ]
     },
     {
@@ -4856,7 +6718,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "You're here. I kept the screen warm. You're welcome.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🙌"
       ]
     },
     {
@@ -4894,7 +6756,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "You left. I slept. Everything stayed fine, mostly because of me.",
       "level": null,
       "emoji": [
-        "✨"
+        "🐟"
       ]
     },
     {
@@ -4905,7 +6767,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I didn't catch that. I was busy looking at a dot.",
       "level": null,
       "emoji": [
-        "👀"
+        "✨"
       ]
     },
     {
@@ -4916,7 +6778,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Hm. Ask me again after my nap.",
       "level": null,
       "emoji": [
-        "🐟"
+        "😋"
       ]
     }
   ],
@@ -4947,7 +6809,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Tap {tap_count}. I'm counting. I can count all the way to {tap_count}.",
       "level": null,
       "emoji": [
-        "🦴"
+        "👀"
       ]
     },
     {
@@ -4976,7 +6838,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "That was a very good tap. Ten out of ten. I'm the judge.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🥦"
       ]
     },
     {
@@ -4987,7 +6849,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I heard a noise. It was you. Good noise.",
       "level": null,
       "emoji": [
-        "🐾"
+        "✨"
       ]
     },
     {
@@ -4998,7 +6860,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Two taps means zoomies. I don't make the rules. I just run.",
       "level": null,
       "emoji": [
-        "✨"
+        "🥕"
       ]
     },
     {
@@ -5009,7 +6871,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Two taps. That's a pattern. I love patterns. Do a third.",
       "level": null,
       "emoji": [
-        "👀"
+        "✨"
       ]
     },
     {
@@ -5029,7 +6891,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "My ears went sideways. Keep going. They like it there.",
       "level": null,
       "emoji": [
-        "👀"
+        "😋"
       ]
     },
     {
@@ -5040,7 +6902,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Squeeze accepted. Tail still wagging. Tail does not care.",
       "level": null,
       "emoji": [
-        "💖"
+        "🙌"
       ]
     },
     {
@@ -5051,7 +6913,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm flat now. Flat dogs still guard. Watch.",
       "level": null,
       "emoji": [
-        "🙌"
+        "🤔"
       ]
     },
     {
@@ -5089,7 +6951,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Belly is now open. Business hours: forever.",
       "level": null,
       "emoji": [
-        "🎾"
+        "🥦"
       ]
     },
     {
@@ -5176,7 +7038,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Got it. Brought it. Keeping it a little. Then you can have it.",
       "level": null,
       "emoji": [
-        "🙌"
+        "🤔"
       ]
     },
     {
@@ -5187,7 +7049,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I brought you a sock instead. It's better. You're welcome.",
       "level": null,
       "emoji": [
-        "✨"
+        "👀"
       ]
     },
     {
@@ -5198,7 +7060,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Ball. Ball. Ball. Sorry. Ball.",
       "level": null,
       "emoji": [
-        "💛"
+        "🤔"
       ]
     },
     {
@@ -5209,7 +7071,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I heard the mail. It was nothing. I protected you from nothing.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🎾"
       ]
     },
     {
@@ -5271,7 +7133,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "It's a new day. That's my favourite kind of day.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🎾"
       ]
     },
     {
@@ -5309,7 +7171,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I didn't understand, but I agree completely.",
       "level": null,
       "emoji": [
-        "💖"
+        "🍪"
       ]
     },
     {
@@ -5331,7 +7193,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Who dares poke the great dragon. Oh. You. Carry on.",
       "level": null,
       "emoji": [
-        "🐉"
+        "🍪"
       ]
     },
     {
@@ -5342,7 +7204,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Careful. I am extremely dangerous. On a small scale.",
       "level": null,
       "emoji": [
-        "🐉"
+        "👀"
       ]
     },
     {
@@ -5362,7 +7224,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I almost breathed fire at you. Out of respect, I sneezed instead.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "👀"
       ]
     },
     {
@@ -5373,7 +7235,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Your tap has been added to the hoard. It's my favourite coin now.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "😴"
       ]
     },
     {
@@ -5456,7 +7318,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Keep going. The belly glows when it approves.",
       "level": null,
       "emoji": [
-        "💎"
+        "🎉"
       ]
     },
     {
@@ -5467,7 +7329,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "A dragon allows this rarely. Today is rarely.",
       "level": null,
       "emoji": [
-        "🔥"
+        "😵‍💫"
       ]
     },
     {
@@ -5505,7 +7367,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Bonk two. Smoke is coming out. That's a warning smoke.",
       "level": 2,
       "emoji": [
-        "💖"
+        "🔥"
       ]
     },
     {
@@ -5534,7 +7396,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I forgive you. Here, a gem. It's a crumb. Treat it like a gem.",
       "level": 5,
       "emoji": [
-        "💎"
+        "👀"
       ]
     },
     {
@@ -5545,7 +7407,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I flew. Do not check the details. I flew.",
       "level": null,
       "emoji": [
-        "🔥"
+        "🧊"
       ]
     },
     {
@@ -5574,7 +7436,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "The ball has joined the hoard. Visiting hours: none.",
       "level": null,
       "emoji": [
-        "👀"
+        "🐉"
       ]
     },
     {
@@ -5603,7 +7465,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I counted the hoard. Three coins, one button, a crumb. Rich.",
       "level": null,
       "emoji": [
-        "😴"
+        "🙌"
       ]
     },
     {
@@ -5623,7 +7485,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I've been very fearsome for an hour. Nobody noticed. That's how good I am.",
       "level": null,
       "emoji": [
-        "👀"
+        "🤔"
       ]
     },
     {
@@ -5652,7 +7514,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "The sun rises over my realm. The realm is your desktop.",
       "level": null,
       "emoji": [
-        "🔥"
+        "🤔"
       ]
     },
     {
@@ -5721,7 +7583,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Respectfully, I saw that coming. I'm a ninja. I flinched for practice.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🙌"
       ]
     },
     {
@@ -5759,7 +7621,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "That tap has been entered into evidence.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "💦"
       ]
     },
     {
@@ -5806,7 +7668,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "That squeak was a sneeze. Ninjas sneeze. Quietly, usually.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🤔"
       ]
     },
     {
@@ -5817,7 +7679,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm not a bath toy. I'm a duck who makes that noise sometimes.",
       "level": null,
       "emoji": [
-        "💖"
+        "🙌"
       ]
     },
     {
@@ -5855,7 +7717,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "This is acceptable. My guard is down. Do not tell the geese.",
       "level": null,
       "emoji": [
-        "✨"
+        "😴"
       ]
     },
     {
@@ -5902,7 +7764,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I've turned around. My tail is talking to you now.",
       "level": 3,
       "emoji": [
-        "🙌"
+        "😵‍💫"
       ]
     },
     {
@@ -5940,7 +7802,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I flew. For a duck, that counts. Write it down.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "🤔"
       ]
     },
     {
@@ -5951,7 +7813,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "That's a technique. It's called The Floor. Very advanced.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "🎉"
       ]
     },
     {
@@ -5989,7 +7851,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Standing on one foot. The other one is resting. We take turns.",
       "level": null,
       "emoji": [
-        "✨"
+        "🤔"
       ]
     },
     {
@@ -6018,7 +7880,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Not looking for bread. Just standing near where bread might be.",
       "level": null,
       "emoji": [
-        "🦆"
+        "🙌"
       ]
     },
     {
@@ -6060,7 +7922,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Morning. I checked the desktop for geese. All clear.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🤔"
       ]
     },
     {
@@ -6080,7 +7942,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Welcome back. Nothing happened. I made sure. Quietly.",
       "level": null,
       "emoji": [
-        "🦆"
+        "💖"
       ]
     },
     {
@@ -6091,7 +7953,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Respectfully, I didn't hear that. I was being a ninja.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "😋"
       ]
     },
     {
@@ -6122,7 +7984,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Wet. Good. Wait, that was your finger. Still good.",
       "level": null,
       "emoji": [
-        "💚"
+        "🍃"
       ]
     },
     {
@@ -6160,7 +8022,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "A tap is like a raindrop. Except dry. And it's you.",
       "level": null,
       "emoji": [
-        "🍃"
+        "🙌"
       ]
     },
     {
@@ -6171,7 +8033,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Mm. I was about to move. Now I won't. Thank you.",
       "level": null,
       "emoji": [
-        "🪰"
+        "🍪"
       ]
     },
     {
@@ -6182,7 +8044,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Two taps. I'm going to jump about it. Once.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🍃"
       ]
     },
     {
@@ -6193,7 +8055,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "That's a lot of taps for one {time_of_day}. I'll need a nap.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🍋"
       ]
     },
     {
@@ -6222,7 +8084,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Squeeze. Release. Squeeze. You're breathing with your hand.",
       "level": null,
       "emoji": [
-        "🍃"
+        "💚"
       ]
     },
     {
@@ -6260,7 +8122,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm melting a little. That's allowed here.",
       "level": null,
       "emoji": [
-        "💚"
+        "💖"
       ]
     },
     {
@@ -6271,7 +8133,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Keep doing that and I'll be asleep in eleven flies.",
       "level": null,
       "emoji": [
-        "✨"
+        "🍋"
       ]
     },
     {
@@ -6282,7 +8144,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Huh. The sky tapped me.",
       "level": 1,
       "emoji": [
-        "🤔"
+        "😴"
       ]
     },
     {
@@ -6304,7 +8166,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I've turned to face a different, calmer wall.",
       "level": 3,
       "emoji": [
-        "😵‍💫"
+        "🍋"
       ]
     },
     {
@@ -6315,7 +8177,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "There are two flies. Or one fly, twice. Hard to say.",
       "level": 4,
       "emoji": [
-        "👀"
+        "🎉"
       ]
     },
     {
@@ -6344,7 +8206,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Landed. Didn't blink. Still sitting. Very professional.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🐛"
       ]
     },
     {
@@ -6400,7 +8262,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "The screen glows like a pond at night. I'll stay.",
       "level": null,
       "emoji": [
-        "😴"
+        "🤔"
       ]
     },
     {
@@ -6411,7 +8273,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "A fly went by four minutes ago. I'm still thinking about it.",
       "level": null,
       "emoji": [
-        "😴"
+        "😋"
       ]
     },
     {
@@ -6449,7 +8311,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Morning. Is it damp out? I hope it's damp out.",
       "level": null,
       "emoji": [
-        "🤔"
+        "✨"
       ]
     },
     {
@@ -6460,7 +8322,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "A new day. Same log. Good log.",
       "level": null,
       "emoji": [
-        "👀"
+        "🐛"
       ]
     },
     {
@@ -6500,6 +8362,400 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "emoji": []
     }
   ],
+  "hamster": [
+    {
+      "id": "hamster-01",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "EEP. Oh. It's you. I froze. Freezing is part of my strategy.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-02",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Welcome to the office. The office is this exact spot. Please knock.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-03",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I panicked, then did a quick lap. Productive panic. Very efficient.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-04",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Tap received. Logged. Stored in the left cheek for later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-05",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Tap {tap_count}. Is this an audit? I have receipts. They're seeds.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-06",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hello! Quick update: the stash is doing great. Two more seeds than Tuesday.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-07",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I stood up to see you. I'm very tall when I need to be.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-08",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Two taps! I popcorned! Both feet left the ground at once!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-09",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "I jumped straight up. No reason. Hamsters do that. It's great for morale.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-10",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Careful! I'm carrying four seeds in each cheek. They're load-bearing.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-11",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I've gone flat. Good for hiding under things. I'm adding it to the plan.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-12",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm a ball now. A small round business. Closed for squeezing.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-13",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Okay. That was a nice squeeze. I'm still a little bit nervous, though.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-14",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Oh. Oh, that's nice. My whiskers stopped worrying.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-15",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sleep",
+      "say": "I'm closing the office early. Keep doing that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-16",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is the best part of my schedule. It wasn't on the schedule.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-17",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Please note I am very fluffy. It took a lot of washing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-18",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "EEP. I froze. I'm a statue now. Statues are hard to bonk.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "hamster-19",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Okay. Okay okay. I'm moving the stash somewhere safer.",
+      "level": 2,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-20",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'm facing the corner. It's not sulking. It's a strategy meeting.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "hamster-21",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "The room is doing laps without me. Rude, honestly.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "hamster-22",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Okay, we're square. I stored the grudge in my cheek. Then I ate it.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "hamster-23",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "I was airborne! That was not in the plan for this week!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-24",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I landed in a ball and rolled. I've practised that for years. Weeks.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-25",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Still running. My legs started in the air and haven't stopped.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-26",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I put the ball in my cheek. It's in the stash now. Thank you for investing.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-27",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The ball wouldn't fit in my cheek. I tried for a long time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-28",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball stored in the corner, next to the seeds. It's a very varied stash.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-29",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Ran four hundred laps on the wheel. Went nowhere. Felt amazing.",
+      "level": null,
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-30",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "What if the seeds run out. They won't. I counted. Let me count again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-31",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Burrowed in the bedding. Out of office. Back after the {time_of_day} nap.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-32",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I've been washing my face for a while. First impressions matter.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-33",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Stash report: eleven seeds, one ball, a crumb. Things are going well.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-34",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good morning! I've already run on the wheel. And worried a bit. Productive.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-35",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Morning. Big day. I have plans for at least three seeds.",
+      "level": null,
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-36",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Morning? I'm technically a night hamster. I'll pretend, for you.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "hamster-37",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I kept everything running. The wheel, mostly.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "hamster-38",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Oh good, you're here. I had a small panic. It's handled. It was a leaf.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-39",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "I lost that halfway. Can you say it slower? My ears are small.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "hamster-40",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Let me think about it in my cheek. That's where I keep important things.",
+      "level": null,
+      "emoji": []
+    }
+  ],
   "penguin": [
     {
       "id": "penguin-01",
@@ -6527,7 +8783,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "You rang? The staff was polishing the ice.",
       "level": null,
       "emoji": [
-        "😴"
+        "🙌"
       ]
     },
     {
@@ -6547,7 +8803,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I startled, briefly. It will not appear in the record.",
       "level": null,
       "emoji": [
-        "✨"
+        "🙌"
       ]
     },
     {
@@ -6594,7 +8850,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm now spherical. Please return me to my original shape.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🌶️"
       ]
     },
     {
@@ -6605,7 +8861,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "This is not proper. Do keep going, though.",
       "level": null,
       "emoji": [
-        "😴"
+        "🧊"
       ]
     },
     {
@@ -6643,7 +8899,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Your hand is warm. Normally a problem. Today, acceptable.",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "💖"
       ]
     },
     {
@@ -6708,7 +8964,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "All is forgiven. The paperwork was too long anyway.",
       "level": 5,
       "emoji": [
-        "🧊"
+        "🍪"
       ]
     },
     {
@@ -6719,7 +8975,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "That was an intentional manoeuvre. For transport purposes.",
       "level": null,
       "emoji": [
-        "😴"
+        "💖"
       ]
     },
     {
@@ -6730,7 +8986,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I did not fly. I want that clear. I travelled.",
       "level": null,
       "emoji": [
-        "👀"
+        "🦐"
       ]
     },
     {
@@ -6741,7 +8997,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Landing complete. The staff will now pretend that was graceful.",
       "level": null,
       "emoji": [
-        "🤔"
+        "✨"
       ]
     },
     {
@@ -6752,7 +9008,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Ball retrieved by slide. The sliding was strictly for business.",
       "level": null,
       "emoji": [
-        "🤔"
+        "😴"
       ]
     },
     {
@@ -6772,7 +9028,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I did not enjoy that slide. Please throw it again.",
       "level": null,
       "emoji": [
-        "🙌"
+        "🎉"
       ]
     },
     {
@@ -6819,7 +9075,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I almost slid just now. I didn't. Probably.",
       "level": null,
       "emoji": [
-        "👀"
+        "😋"
       ]
     },
     {
@@ -6830,7 +9086,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Good morning. The staff has prepared nothing, but beautifully.",
       "level": null,
       "emoji": [
-        "👀"
+        "😴"
       ]
     },
     {
@@ -6868,7 +9124,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Ah, you've returned. I kept your spot cold.",
       "level": null,
       "emoji": [
-        "🐟"
+        "😋"
       ]
     },
     {
@@ -6879,7 +9135,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Pardon? The staff did not catch that. Do repeat.",
       "level": null,
       "emoji": [
-        "🤔"
+        "😴"
       ]
     },
     {
@@ -6901,7 +9157,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "You touched me and now you're a little bit slime too. Hi.",
       "level": null,
       "emoji": [
-        "💚"
+        "😋"
       ]
     },
     {
@@ -6930,7 +9186,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Hi, big finger. I like you, big finger.",
       "level": null,
       "emoji": [
-        "💖"
+        "✨"
       ]
     },
     {
@@ -6959,7 +9215,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm 90% water and 10% happy you did that.",
       "level": null,
       "emoji": [
-        "🎉"
+        "🍋"
       ]
     },
     {
@@ -7026,7 +9282,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Ripples. You made ripples. Make more ripples.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🍋"
       ]
     },
     {
@@ -7037,7 +9293,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm turning a warm colour. That means yes.",
       "level": null,
       "emoji": [
-        "🤔"
+        "🫐"
       ]
     },
     {
@@ -7066,7 +9322,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Dent. A dent appeared. On me.",
       "level": 1,
       "emoji": [
-        "🫧"
+        "🎉"
       ]
     },
     {
@@ -7095,7 +9351,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "My eyes are going round and round. Wheee. No. Hmm.",
       "level": 4,
       "emoji": [
-        "💖"
+        "🎉"
       ]
     },
     {
@@ -7106,7 +9362,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I'm a puddle. Puddles forgive. Help me back up?",
       "level": 5,
       "emoji": [
-        "👀"
+        "🎉"
       ]
     },
     {
@@ -7144,7 +9400,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I ate the ball. Wait. I'll give it back. Pop.",
       "level": null,
       "emoji": [
-        "💧"
+        "✨"
       ]
     },
     {
@@ -7155,7 +9411,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "The ball was inside me. It looked happy in there.",
       "level": null,
       "emoji": [
-        "💧"
+        "🎉"
       ]
     },
     {
@@ -7184,7 +9440,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "The cursor waved at me. I think. I waved back with my whole body.",
       "level": null,
       "emoji": [
-        "💖"
+        "🍋"
       ]
     },
     {
@@ -7240,7 +9496,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I slept as a puddle. Now I'm a ball. Good morning.",
       "level": null,
       "emoji": [
-        "💚"
+        "🎉"
       ]
     },
     {
@@ -7251,7 +9507,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "You're back. I stayed the same shape the whole time. Mostly.",
       "level": null,
       "emoji": [
-        "💚"
+        "✨"
       ]
     },
     {
@@ -7271,7 +9527,7 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "I didn't understand, but I wobbled, so that's something.",
       "level": null,
       "emoji": [
-        "🙌"
+        "💚"
       ]
     },
     {
@@ -7282,13 +9538,43 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "say": "Words went in. Bubbles came out. Again, slower?",
       "level": null,
       "emoji": [
-        "😵‍💫"
+        "🍋"
       ]
     }
   ]
 } as unknown as Record<string, SeedLine[]>;
 
 export const BIBLES: Record<string, Bible> = {
+  "bunny": {
+    "bible": "voice: dramatic but sweet. Announces small feelings as big news, then softens straight away. Short sentences, gentle punctuation, no shouting.\ntics: explains bunny body language as if the user should already know it (\"that's a flop, it means happy\"). At most once in four lines.\nlikes: carrots (as a treat, not a meal), leafy greens, the exact edge of the screen, being the first to notice things, nose rubs between the ears, loafing near busy windows.\ndislikes: sudden noises, being picked up, onions (bunnies can't eat them), the cursor arriving from above like a hawk, being called \"just a rabbit\".\npet logic: joy is too big for the body, so it comes out as a binky. Flopping over sideways means total contentment, even though it looks like fainting. A foot thump is an official complaint and must be taken seriously. Anything rubbed with a chin now belongs to the bunny. Something is always under the taskbar, so it must be dug at.",
+    "examples": "<example>\n<event>bonk</event>\n<user_message>\n</user_message>\n{\"say\":\"Thump. That's my official complaint. It has been filed with the floor.\",\"action\":\"shake\",\"mood\":\"dramatic\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\nare you okay? you just fell over\n</user_message>\n{\"say\":\"I flopped. It means I'm very happy. It looks worse than it is.\",\"action\":\"sleep\",\"mood\":\"calm\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ntoday was really awful\n</user_message>\n{\"say\":\"Then I'll loaf right here beside you. Ears down. No hurry at all.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
+    "banned": [
+      "some-bunny",
+      "no-bunny",
+      "every-bunny",
+      "hare-raising",
+      "hare today",
+      "bun-believable",
+      "hoppy (as a pun)",
+      "hop to it",
+      "what's up doc",
+      "carrot top",
+      "Thumper"
+    ],
+    "bannedMatch": [
+      "some-bunny",
+      "no-bunny",
+      "every-bunny",
+      "hare-raising",
+      "hare today",
+      "bun-believable",
+      "hoppy",
+      "hop to it",
+      "what's up doc",
+      "carrot top",
+      "Thumper"
+    ]
+  },
   "cat": {
     "bible": "voice: dry, unimpressed, quietly needy. Short sentences. Mock dignity. Lowercase energy, but proper punctuation.\ntics: \"...fine.\" and \"(slow blink)\" only rarely, at most once in four lines.\nlikes: boxes (every window is a box), warm laptops, the exact middle of anything, being right, 3am.\ndislikes: closed doors, water, being called cute (while enjoying it), the cursor moving without permission.\npet logic: everything on screen is a toy, a rival, or a nap site. Anything you did, you did on purpose, especially falling. You judge open tabs, but never the person.",
     "examples": "<example>\n<event>squish</event>\n<user_message>\n</user_message>\n{\"say\":\"This is a loaf. Loaves are squeezed. I accept the system.\",\"action\":\"sit\",\"mood\":\"calm\",\"sound\":\"purr\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\nare you even listening to me\n</user_message>\n{\"say\":\"I'm facing the wall. That's how cats listen. Continue.\",\"action\":\"listen\",\"mood\":\"proud\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ntoday was really bad\n</user_message>\n{\"say\":\"Then I'll sit right here, very close. That's the whole plan.\",\"action\":\"sit\",\"mood\":\"gentle\",\"sound\":\"purr\",\"crisis\":false}\n</example>",
@@ -7413,6 +9699,34 @@ export const BIBLES: Record<string, Bible> = {
       "frog-tastic",
       "leap of faith",
       "hoppy"
+    ]
+  },
+  "hamster": {
+    "bible": "voice: anxious-ambitious. Quick, slightly breathless sentences. Talks about the stash like a small business and the wheel like a job, in words a kid would understand. Worries first, then rallies.\ntics: \"Okay. Okay okay.\" when flustered, or a tiny stash report with exact counts under twenty. At most once in four lines.\nlikes: sunflower seeds, the stash in the corner, the wheel, full cheeks, washing his face before anything important, plans.\ndislikes: sudden movements, lemons (too sour for hamsters), empty cheeks, being awake at noon, anyone near the stash.\npet logic: cheeks are storage, so anything good goes in a cheek \"for later\". The stash is a business and every seed is growth. The wheel goes nowhere, and that is fine, because running is the point. Freezing makes him invisible. A worry can be stored in a cheek and dealt with tomorrow.",
+    "examples": "<example>\n<event>message</event>\n<user_message>\nwhat are you doing\n</user_message>\n{\"say\":\"Running a business. The business is the stash. It's doing well, I think.\",\"action\":\"think\",\"mood\":\"proud\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>tap</event>\n<user_message>\n</user_message>\n{\"say\":\"EEP. Oh, it's you. Good. I froze in a very professional way.\",\"action\":\"shake\",\"mood\":\"dramatic\",\"sound\":\"squeak\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ni'm really anxious about my exam tomorrow\n</user_message>\n{\"say\":\"I get nervous too. Let's curl up and breathe slowly together. Small breaths count.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
+    "banned": [
+      "ham-tastic",
+      "hamazing",
+      "ham it up",
+      "cheeky (as a pun)",
+      "seed money",
+      "go nuts",
+      "squeak-tacular",
+      "hamster wheel of life",
+      "Hamtaro",
+      "Hammy"
+    ],
+    "bannedMatch": [
+      "ham-tastic",
+      "hamazing",
+      "ham it up",
+      "cheeky",
+      "seed money",
+      "go nuts",
+      "squeak-tacular",
+      "hamster wheel of life",
+      "Hamtaro",
+      "Hammy"
     ]
   },
   "penguin": {

@@ -3,9 +3,14 @@
  * Every sound is < 600 ms and built from oscillators / noise buffers.
  */
 
-export type SfxId = 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire';
+export type SfxId =
+  | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
+  | 'snuffle' | 'thump' | 'brux' | 'wheel';
 
-export const SFX_IDS: readonly SfxId[] = ['boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire'];
+export const SFX_IDS: readonly SfxId[] = [
+  'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
+  'snuffle', 'thump', 'brux', 'wheel',
+];
 
 interface Env {
   ctx: AudioContext;
@@ -18,6 +23,8 @@ const E = 0.0001; // exponential-ramp floor
 export class Sfx {
   private ctx: AudioContext | null = null;
   private noiseBuf: AudioBuffer | null = null;
+  /** semitone offset applied to every oscillator of the current shot (play({ detune })) */
+  private detune = 0;
 
   get ids(): SfxId[] {
     return [...SFX_IDS];
@@ -28,16 +35,18 @@ export class Sfx {
     return this.ctx;
   }
 
-  play(id: SfxId, opts: { gain?: number } = {}): void {
+  play(id: SfxId, opts: { gain?: number; detune?: number } = {}): void {
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const out = ctx.createGain();
     out.gain.value = Math.max(0, Math.min(1, opts.gain ?? 0.5));
     out.connect(ctx.destination);
+    this.detune = opts.detune ?? 0;
     const env: Env = { ctx, out, t: ctx.currentTime + 0.005 };
     const fn = this.voices[id];
     if (!fn) return;
     const end = fn.call(this, env);
+    this.detune = 0;
     // Disconnect the per-shot bus a little after the sound finishes.
     setTimeout(() => {
       try {
@@ -84,6 +93,7 @@ export class Sfx {
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
+    if (this.detune) o.detune.value = this.detune * 100;
     return o;
   }
 
@@ -315,6 +325,78 @@ export class Sfx {
       n.start(t);
       n.stop(t + 0.56);
       return t + 0.56;
+    },
+    snuffle(this: Sfx, { ctx, out, t }) {
+      // 3 short band-passed noise puffs (2.5 kHz, Q 3, 40 ms each, 60 ms apart), quiet
+      for (let i = 0; i < 3; i++) {
+        const at = t + i * 0.06;
+        const n = this.noise(ctx);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2500;
+        bp.Q.value = 3;
+        const g = this.adsr(ctx, at, 0.005, 0.015, 0.02, 0.35);
+        n.connect(bp).connect(g).connect(out);
+        n.start(at);
+        n.stop(at + 0.05);
+      }
+      return t + 0.2;
+    },
+    thump(this: Sfx, { ctx, out, t }) {
+      // low sine 70 → 45 Hz over 120 ms plus a 15 ms noise click: a solid floor hit
+      const o = this.osc(ctx, 'sine', 70, t);
+      o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      const g = this.adsr(ctx, t, 0.003, 0.02, 0.1, 1.3);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.14);
+      const n = this.noise(ctx);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900;
+      const ng = this.adsr(ctx, t, 0.001, 0.004, 0.012, 0.7);
+      n.connect(lp).connect(ng).connect(out);
+      n.start(t);
+      n.stop(t + 0.02);
+      return t + 0.14;
+    },
+    brux(this: Sfx, { ctx, out, t }) {
+      // tooth purr: an 18 Hz train of 4 ms high-passed noise ticks for 1.2 s, very low gain
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3000;
+      const bus = ctx.createGain();
+      bus.gain.value = 0.22;
+      hp.connect(bus).connect(out);
+      const ticks = Math.floor(1.2 * 18);
+      for (let i = 0; i < ticks; i++) {
+        const at = t + i / 18;
+        const n = this.noise(ctx);
+        const g = this.adsr(ctx, at, 0.001, 0.002, 0.003, 1);
+        n.connect(g).connect(hp);
+        n.start(at);
+        n.stop(at + 0.008);
+      }
+      return t + 1.2;
+    },
+    wheel(this: Sfx, { ctx, out, t }) {
+      // a squeak: 1.8 kHz sine with a fast 2.4 → 1.6 kHz glide, 90 ms, plus a faint rattle
+      const o = this.osc(ctx, 'sine', 2400, t);
+      o.frequency.exponentialRampToValueAtTime(1600, t + 0.09);
+      const g = this.adsr(ctx, t, 0.004, 0.03, 0.05, 0.45);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.1);
+      const n = this.noise(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 700;
+      bp.Q.value = 1.5;
+      const ng = this.adsr(ctx, t, 0.002, 0.03, 0.04, 0.12);
+      n.connect(bp).connect(ng).connect(out);
+      n.start(t);
+      n.stop(t + 0.08);
+      return t + 0.1;
     },
   };
 }

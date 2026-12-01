@@ -77,10 +77,10 @@
       "recipe": "Rig plays 'sniff' as chin-marking: lean forward, head dips, chin juts and drags downward 2 to 3 strokes (0.4 s each), body follows the head. One tiny sparkle particle at the contact point. Ends with a small proud sit-up."
     },
     {
-      "id": "digEdge", "kind": "ambient", "base": 0.5,
+      "id": "digEdge", "kind": "rare", "base": 0.5,
       "needs": { "boredom": { "kind": "up", "strength": 0.6 }, "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 0.6, "energetic": 0.4 },
       "effects": { "boredom": -0.15, "curiosity": -0.1 },
-      "cooldownMs": 1200000, "durationMs": [4000, 8000], "body": "hold", "anim": "knead", "gates": [],
+      "cooldownMs": 7200000, "durationMs": [5000, 9000], "body": "hold", "anim": "knead", "gates": ["setPiece", "awakeLong"],
       "variants": ["digs at the screen edge, inspects the hole, nothing there", "digs, stops, digs harder", "digs, sneezes at the dust, shakes"],
       "sound": null, "line": null,
       "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."

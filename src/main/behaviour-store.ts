@@ -18,6 +18,9 @@ export interface BehaviourPersist {
   tapDay: string;
   lastMorningDay: string | null;
   lastWelcomeBackAt: number;
+  /** hamster cheek fill 0..3 and stash pile 0..4 (kept through sleep; reset by hoard / food coma) */
+  cheekFill?: number;
+  stash?: number;
 }
 
 export const SAVE_INTERVAL_MS = 60_000;

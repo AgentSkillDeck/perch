@@ -58,7 +58,14 @@ export function readInputs(root: string): SpeciesInputs {
     species[id] = sp;
     const seedFile = JSON.parse(readFileSync(join(seedDir, `${id}.json`), 'utf8')) as { lines: Record<string, unknown>[] };
     // Emoji are a generated layer: design/ stays untouched; ~40% of lines get one from the species allowlist.
-    seeds[id] = seedFile.lines.map((l) => ({ ...l, emoji: emojiForSeed(String(l.id), id, String(l.trigger)) }));
+    // A pack may hand-pick `emoji` per line (bunny, hamster). Such a pack is treated as fully curated: explicit arrays
+    // are kept and the other lines get none, so the designer's 40% stays 40%. Packs without any `emoji` field keep the
+    // hash assignment, byte-identical to before.
+    const curated = seedFile.lines.some((l) => Array.isArray(l.emoji));
+    seeds[id] = seedFile.lines.map((l) => ({
+      ...l,
+      emoji: Array.isArray(l.emoji) ? l.emoji : curated ? [] : emojiForSeed(String(l.id), id, String(l.trigger)),
+    }));
     bibles[id] = parseBible(readFileSync(join(bibleDir, `${id}.md`), 'utf8'));
   }
   return { species, seeds, bibles };

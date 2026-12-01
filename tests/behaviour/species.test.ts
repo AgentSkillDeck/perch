@@ -26,7 +26,7 @@ describe('species data pipeline', () => {
       const ok = validate(data);
       expect(ok, `${f}: ${ajv.errorsText(validate.errors)}`).toBe(true);
     }
-    expect(speciesFiles().length).toBe(7);
+    expect(speciesFiles().length).toBe(SPECIES_IDS.length);
   });
 
   it('38. anims are in ANIMS, actions in ACTIONS, fallbackBehaviour exists', () => {

@@ -102,10 +102,10 @@
       "recipe": "Mouth opens huge relative to the head (mouth scale y 3), two tiny teeth show, eyes squeeze, front paws stretch up. Ends with a shiver-shake."
     },
     {
-      "id": "ballRoll", "kind": "ambient", "base": 0.4,
+      "id": "ballRoll", "kind": "rare", "base": 0.5,
       "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "silly": 1 },
       "effects": { "boredom": -0.15 },
-      "cooldownMs": 1200000, "durationMs": [2500, 4000], "body": "hold", "anim": "tumble", "gates": ["notReducedMotion"],
+      "cooldownMs": 7200000, "durationMs": [2500, 4000], "body": "hold", "anim": "tumble", "gates": ["setPiece", "notReducedMotion", "awakeLong"],
       "variants": ["curls into a ball, rolls forward once", "rolls, overshoots, rolls back half a turn"],
       "sound": null, "line": null,
       "recipe": "Curls into a perfect sphere (legs and ears hidden), rolls one full revolution forward (about 0.6 units), uncurls looking surprised, glanceAtUser."

@@ -54,6 +54,18 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'poison', name: 'Poison blue' },
     { id: 'moss', name: 'Moss' },
   ],
+  bunny: [
+    { id: 'white', name: 'Cloud white' },
+    { id: 'lop-grey', name: 'Grey lop' },
+    { id: 'brown', name: 'Wild brown' },
+    { id: 'dutch', name: 'Dutch' },
+  ],
+  hamster: [
+    { id: 'golden', name: 'Golden' },
+    { id: 'winter-white', name: 'Winter white' },
+    { id: 'panda', name: 'Panda' },
+    { id: 'grey', name: 'Grey' },
+  ],
 };
 
 /**
