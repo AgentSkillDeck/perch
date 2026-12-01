@@ -1,0 +1,152 @@
+# Builds the Windows and Linux installers and attaches them to a DRAFT release.
+# macOS is NOT built here: it is signed and notarized on the maintainer's Mac with scripts/release/mac.sh,
+# which uploads to the same draft. Nothing in this workflow publishes; the draft is published in the evening
+# with scripts/release/publish.sh.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, for example v0.1.0-beta.1"
+        required: true
+        type: string
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  check:
+    name: typecheck and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate tag name
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "bad tag: $TAG"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    name: build ${{ matrix.name }}
+    needs: check
+    runs-on: ${{ matrix.os }}
+    # arm64 builds are cross-built on x64 runners and have never been run on real hardware.
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: win-x64, os: windows-latest, args: "--win nsis --x64", optional: false }
+          - { name: win-arm64, os: windows-latest, args: "--win nsis --arm64", optional: true }
+          - { name: linux-x64, os: ubuntu-24.04, args: "--linux AppImage deb --x64", optional: false }
+          - { name: linux-arm64, os: ubuntu-24.04, args: "--linux AppImage deb --arm64", optional: true }
+    defaults:
+      run:
+        shell: bash
+    env:
+      # No code-signing certificate exists for Windows, so the installer is unsigned (SmartScreen warns).
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Package (unsigned)
+        run: |
+          VERSION="${TAG#v}"
+          npx electron-builder ${{ matrix.args }} --publish never \
+            -c.directories.output=release-out \
+            -c.extraMetadata.version="$VERSION" \
+            -c.artifactName='Perch-${version}-${os}-${arch}.${ext}'
+      - name: Collect installers
+        run: |
+          mkdir release-assets
+          # Installers only: no blockmaps, no latest*.yml (there is no auto-update).
+          find release-out -maxdepth 1 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) -exec cp {} release-assets/ \;
+          ls -l release-assets
+          [ -n "$(ls release-assets)" ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: attach to draft release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PERCH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          pattern: installers-*
+          merge-multiple: true
+      - name: Check required installers exist
+        run: |
+          VERSION="${TAG#v}"
+          ls -l assets
+          for f in "Perch-$VERSION-win-x64.exe" "Perch-$VERSION-linux-x86_64.AppImage" "Perch-$VERSION-linux-amd64.deb"; do
+            [ -f "assets/$f" ] || { echo "::error::missing required installer $f"; exit 1; }
+          done
+      - name: Create the draft release if missing
+        run: |
+          VERSION="${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists"
+          else
+            args=(--draft --verify-tag --title "Perch $VERSION")
+            [[ "$VERSION" == *-* ]] && args+=(--prerelease)
+            if [ -f "docs/release-notes/$TAG.md" ]; then args+=(--notes-file "docs/release-notes/$TAG.md"); else args+=(--notes "Draft. Fill in the notes before publishing."); fi
+            gh release create "$TAG" "${args[@]}"
+          fi
+          # Never touch a release that is already public.
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$TAG is already published"; exit 1; }
+      - name: Upload installers
+        run: gh release upload "$TAG" assets/* --clobber
+      - name: Merge SHA256SUMS
+        run: |
+          # The macOS lines are added by scripts/release/mac.sh; keep whatever is already listed.
+          source scripts/release/lib.sh
+          merge_sums "$TAG" assets $(cd assets && ls)
+      - name: Note about macOS
+        run: |
+          {
+            echo "### macOS is built locally"
+            echo "This workflow attached the Windows and Linux installers to the **draft** release \`$TAG\`."
+            echo "macOS is signed and notarized on the maintainer's Mac: run \`scripts/release/mac.sh ${TAG#v}\`,"
+            echo "then publish in the evening with \`scripts/release/publish.sh $TAG\`."
+          } >> "$GITHUB_STEP_SUMMARY"
