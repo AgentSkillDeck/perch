@@ -567,3 +567,34 @@ describe('batch scheduler (§7.6)', () => {
     expect(brain.quickLine('cat', 'tap')).not.toBeNull();
   });
 });
+
+describe('review M6: every model call counts against the hourly cap', () => {
+  const prose = async () => 'Sure! Here is a cheerful line for your cat.';
+  it('no retry when the cap has no room left: the unparseable first reply falls back', async () => {
+    let calls = 0;
+    const { brain } = makeBrain([fakeProvider('claude', true, async () => (calls++, prose()))], { brainMaxPerHour: 1 });
+    await brain.rescan();
+    expect(await brain.askLive(live)).toMatchObject({ provider: 'fallback' });
+    expect(calls).toBe(1);
+  });
+  it('the retry takes the second slot, so a second chat in the same hour is refused', async () => {
+    let calls = 0;
+    const { brain } = makeBrain([fakeProvider('claude', true, async () => (calls++, prose()))], { brainMaxPerHour: 2 });
+    await brain.rescan();
+    await brain.askLive(live);
+    expect(calls).toBe(2);
+    expect(await brain.askLive({ ...live, text: 'again' })).toBeNull();
+    expect(calls).toBe(2);
+  });
+  it('a provider ladder step asks extraCall() first and stops when it says no', async () => {
+    let seen: (() => boolean) | undefined;
+    const p = fakeProvider('claude', true);
+    const inner = p.ask.bind(p);
+    p.ask = async (pr, opts) => ((seen = opts.extraCall), inner(pr, opts));
+    const { brain } = makeBrain([p], { brainMaxPerHour: 1 });
+    await brain.rescan();
+    await brain.askLive(live);
+    expect(typeof seen).toBe('function');
+    expect(seen!()).toBe(false); // the one slot went to the first call
+  });
+});

@@ -38,6 +38,10 @@ if (!app.requestSingleInstanceLock()) {
   main();
 }
 
+/** Log instead of Electron's modal "A JavaScript error occurred in the main process" (review M8). */
+process.on('unhandledRejection', (reason) => console.error('[perch] unhandled rejection:', reason));
+process.on('uncaughtException', (err) => console.error('[perch] uncaught exception:', err));
+
 function main(): void {
   // ONE call for every custom scheme: Electron hands the privileged list to child processes as a switch, so a second
   // registerSchemesAsPrivileged call replaces the first. corsEnabled is required because the pages are file:// and

@@ -546,7 +546,17 @@ export class PetController {
     this.timer = setTimeout(() => this.tick(), ms);
   }
 
+  /** One scheduler step. A throw anywhere inside must not stop the loop (review M8): log, reschedule slowly. */
   private tick(): void {
+    try {
+      this.tickInner();
+    } catch (err) {
+      console.error('[perch] tick failed:', err);
+      this.schedule(SLOW_TICK_MS);
+    }
+  }
+
+  private tickInner(): void {
     const now = Date.now();
     const dt = Math.min(250, now - this.lastTick);
     this.lastTick = now;

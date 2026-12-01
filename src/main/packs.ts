@@ -220,12 +220,15 @@ type PackFiles = Map<string, Uint8Array>;
 async function readFolderPack(dir: string): Promise<PackFiles> {
   const files: PackFiles = new Map();
   const entries = await fs.readdir(dir, { withFileTypes: true });
+  let total = 0;
   for (const e of entries) {
     if (!e.isFile()) continue;
     const ext = path.extname(e.name).toLowerCase();
     if (!PACK_FILE_EXTENSIONS.includes(ext)) continue;
     const st = await fs.stat(path.join(dir, e.name));
     if (st.size > MAX_SHEET_BYTES) continue;
+    total += st.size;
+    if (total > MAX_PACK_BYTES) throw new PackError(`The pack is too large (max ${MAX_PACK_BYTES / 1024 / 1024} MB).`);
     files.set(e.name, new Uint8Array(await fs.readFile(path.join(dir, e.name))));
   }
   if (!files.has('pet.json')) {
@@ -234,9 +237,15 @@ async function readFolderPack(dir: string): Promise<PackFiles> {
   return files;
 }
 
+/** Whole-pack cap (zip file on disk, and the extracted bytes of a zip or a folder) (review M2). */
+export const MAX_PACK_BYTES = 64 * 1024 * 1024;
+
 async function readZipPack(zipPath: string): Promise<PackFiles> {
   if (!zipPath.toLowerCase().endsWith('.zip')) throw new PackError('Choose a folder or a .zip file that contains pet.json.');
+  const st = await fs.stat(zipPath);
+  if (st.size > MAX_PACK_BYTES) throw new PackError(`The pack is too large (max ${MAX_PACK_BYTES / 1024 / 1024} MB).`);
   const buf = new Uint8Array(await fs.readFile(zipPath));
+  let total = 0;
   let entries;
   try {
     entries = listZipEntries(buf);
@@ -253,8 +262,10 @@ async function readZipPack(zipPath: string): Promise<PackFiles> {
     const ext = path.extname(rel).toLowerCase();
     if (!PACK_FILE_EXTENSIONS.includes(ext)) continue;
     if (e.size > MAX_SHEET_BYTES) continue;
+    total += e.size;
+    if (total > MAX_PACK_BYTES) throw new PackError(`The pack is too large (max ${MAX_PACK_BYTES / 1024 / 1024} MB).`);
     try {
-      files.set(rel, readZipEntry(buf, e, (d) => new Uint8Array(inflateRawSync(d))));
+      files.set(rel, readZipEntry(buf, e, (d, maxOut) => new Uint8Array(inflateRawSync(d, { maxOutputLength: Math.max(1, maxOut) }))));
     } catch (err) {
       throw new PackError(`Could not extract ${rel}: ${(err as Error).message}`);
     }

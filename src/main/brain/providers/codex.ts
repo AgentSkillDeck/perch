@@ -191,6 +191,7 @@ export class CodexProvider implements BrainProvider {
       const ladder: (CodexEffort | undefined)[] = effort === 'low' ? [undefined] : ['low', undefined];
       let lastErr: unknown = err;
       for (const e of ladder) {
+        if (opts.extraCall && !opts.extraCall()) break; // the hourly cap counts model calls, not chats (review M6)
         try {
           const text = await this.runOnce(exe, prompt, opts, model, e);
           this.effortOverride = e;

@@ -18,6 +18,11 @@ export interface AskOptions {
    * chat turns (BRAIN_CALLS §4). Other providers ignore it.
    */
   fewShot?: { system: string; messages: ChatMessage[] };
+  /**
+   * Called before any model call beyond the first within one `ask` (codex effort self-heal ladder). Returns false
+   * when the hourly budget has no room: the provider then stops and rethrows the last error (review M6).
+   */
+  extraCall?: () => boolean;
 }
 
 export interface BrainProvider {

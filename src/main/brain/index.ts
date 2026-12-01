@@ -461,11 +461,13 @@ export class Brain {
           schema: replySchema(species),
           kind: 'live',
           fewShot: provider.id === 'ollama' ? { system: renderSystemPromptWithoutExamples(species, { petName: name, kidMode }), messages: fewShotMessages(species) } : undefined,
+          extraCall: () => this.liveLimiter.take(),
         };
         const prompt: Prompt = { system, user: rendered.text };
         const raw = await withTimeout(provider.ask(prompt, askOpts), timeoutMs + 1000);
         reply = validateReply(parseObjectWith(raw, 'say'), species);
-        if (!reply && this.now() - started < LIVE_RETRY_WINDOW_MS) {
+        // the "Return ONLY the JSON" retry is a second model call: it takes from the same hourly budget (review M6)
+        if (!reply && this.now() - started < LIVE_RETRY_WINDOW_MS && this.liveLimiter.take()) {
           const raw2 = await withTimeout(provider.ask({ system, user: `${rendered.text}\n${RETRY_SUFFIX}` }, askOpts), timeoutMs + 1000);
           reply = validateReply(parseObjectWith(raw2, 'say'), species);
         }

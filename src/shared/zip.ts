@@ -12,7 +12,8 @@ export interface ZipEntry {
   isDirectory: boolean;
 }
 
-export type InflateRaw = (data: Uint8Array) => Uint8Array;
+/** `maxOut` is the declared uncompressed size: never produce more than that. */
+export type InflateRaw = (data: Uint8Array, maxOut: number) => Uint8Array;
 
 const SIG_EOCD = 0x06054b50;
 const SIG_CENTRAL = 0x02014b50;
@@ -71,10 +72,16 @@ export function readZipEntry(buf: Uint8Array, entry: ZipEntry, inflateRaw: Infla
   const extraLen = dv.getUint16(p + 28, true);
   const start = p + 30 + nameLen + extraLen;
   if (entry.size > ZIP_MAX_ENTRY_BYTES) throw new Error(`${entry.name} is too large (${entry.size} bytes)`);
+  if (start + entry.compressedSize > buf.length) throw new Error(`${entry.name}: data runs past the end of the archive`);
   const data = buf.subarray(start, start + entry.compressedSize);
-  if (entry.method === 0) return data;
+  if (entry.method === 0) {
+    if (data.length !== entry.size) throw new Error(`${entry.name}: size mismatch`);
+    return data;
+  }
   if (entry.method === 8) {
-    const out = inflateRaw(data);
+    // the caller's inflate must cap its output at entry.size (zlib maxOutputLength): the declared size is untrusted
+    // and a few KB can inflate to gigabytes otherwise (review M2)
+    const out = inflateRaw(data, entry.size);
     if (out.length !== entry.size) throw new Error(`${entry.name}: size mismatch after inflate`);
     return out;
   }

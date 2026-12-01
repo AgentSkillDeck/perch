@@ -65,10 +65,26 @@ export function pushSettingsChanged(deps: IpcDeps): void {
 
 /** "Import pet…" from the tray or the settings window. */
 export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult> {
+  // Only macOS can show one dialog for both files and folders; Windows and Linux would show a folder picker and
+  // make .zip import unreachable (review M1), so they ask first.
+  let properties: ('openFile' | 'openDirectory')[] = ['openFile', 'openDirectory'];
+  if (process.platform !== 'darwin') {
+    const q = await dialog.showMessageBox({
+      type: 'question',
+      title: 'Import a pet',
+      message: 'Import a pet from a .zip file or from a folder?',
+      detail: 'Either way it must contain a pet.json.',
+      buttons: ['Zip file…', 'Folder…', 'Cancel'],
+      defaultId: 0,
+      cancelId: 2,
+    });
+    if (q.response === 2) return { ok: false, cancelled: true };
+    properties = q.response === 0 ? ['openFile'] : ['openDirectory'];
+  }
   const result = await dialog.showOpenDialog({
     title: 'Import a pet (folder or .zip containing pet.json)',
-    properties: ['openFile', 'openDirectory'],
-    filters: [{ name: 'Pet pack', extensions: ['zip', 'json'] }],
+    properties,
+    filters: properties[0] === 'openFile' ? [{ name: 'Pet pack', extensions: ['zip', 'json'] }] : [],
     buttonLabel: 'Import',
   });
   if (result.canceled || result.filePaths.length === 0) return { ok: false, cancelled: true };

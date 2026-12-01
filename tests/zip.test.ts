@@ -95,3 +95,26 @@ describe('zip reader', () => {
     expect(isSafeZipPath('')).toBe(false);
   });
 });
+
+describe('review M2: zip limits', () => {
+  it('passes the declared size to inflate as the output cap and rejects a mismatch', () => {
+    const data = Buffer.alloc(4096, 7);
+    const zip = makeZip([{ name: 'pet.json', data, deflate: true }]);
+    const [e] = listZipEntries(new Uint8Array(zip));
+    let capSeen = -1;
+    const out = readZipEntry(new Uint8Array(zip), e, (d, maxOut) => {
+      capSeen = maxOut;
+      return new Uint8Array(inflateRawSync(d, { maxOutputLength: maxOut }));
+    });
+    expect(capSeen).toBe(4096);
+    expect(out.length).toBe(4096);
+    // a lying central directory (declares 1 KB, inflates to 4 KB): the capped inflate throws, nothing is allocated
+    const lying = { ...e, size: 1024 };
+    expect(() => readZipEntry(new Uint8Array(zip), lying, (d, maxOut) => new Uint8Array(inflateRawSync(d, { maxOutputLength: maxOut })))).toThrow();
+  });
+  it('rejects an entry whose data runs past the end of the archive', () => {
+    const zip = makeZip([{ name: 'pet.json', data: Buffer.from('{}') }]);
+    const [e] = listZipEntries(new Uint8Array(zip));
+    expect(() => readZipEntry(new Uint8Array(zip), { ...e, compressedSize: zip.length + 10, size: zip.length + 10 }, (d) => d)).toThrow(/past the end/);
+  });
+});
