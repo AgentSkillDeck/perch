@@ -25,6 +25,7 @@ import {
   FIRST_CHECK_DELAY_MS,
   friendlyUpdateError,
   isAllowedUpdateUrl,
+  menuUpdateFrom,
   nextCheckDelay,
   parseCodesignTeam,
   parsePmsetBatt,
@@ -36,6 +37,7 @@ import {
   updateMessage,
   updateModeFor,
   UPDATES_CH,
+  type MenuUpdate,
   type SkipContext,
   type UpdateMode,
   type UpdateState,
@@ -126,6 +128,8 @@ export class Updater {
   private testFeed: string | null = null;
   private readonly windows = new Set<WebContents>();
   private state: UpdateState;
+  /** "Later" on the popover banner hides it for this version, for this session (installs on quit anyway). */
+  private dismissedVersion: string | null = null;
 
   constructor(private readonly deps: UpdaterDeps) {
     current = this;
@@ -242,6 +246,17 @@ export class Updater {
       this.userAsked = false;
     }
     return this.snapshot();
+  }
+
+  /** feat/menu-den: MenuState.update for the popover banner (push-only popover; no updates:* IPC there). */
+  menuUpdate(): MenuUpdate | undefined {
+    return menuUpdateFrom(this.state, this.dismissedVersion);
+  }
+
+  /** Popover "Later": hide the banner for this version. The update still installs on quit. */
+  later(): void {
+    this.dismissedVersion = this.state.availableVersion;
+    this.deps.onState?.(this.snapshot());
   }
 
   openAboutPane(): void {

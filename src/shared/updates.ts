@@ -88,6 +88,26 @@ export const UPDATES_CH = {
   changed: 'updates:changed',
 } as const;
 
+/**
+ * The popover banner's slice of the state (feat/menu-den's `MenuState.update`). The popover is push-only: main
+ * fills this in buildMenuState and calls menu.refresh() from the updater's onState hook. undefined = no banner:
+ * nothing new, or the user pressed "Later" for this version (`dismissedVersion`).
+ */
+export interface MenuUpdate {
+  version: string;
+  /** sanitized plain text, or null */
+  notes: string | null;
+  /** true: "Restart now"; false (notify mode, Linux .deb): "Download" */
+  ready: boolean;
+}
+
+export function menuUpdateFrom(s: UpdateState, dismissedVersion: string | null): MenuUpdate | undefined {
+  if (!s.availableVersion || s.availableVersion === dismissedVersion) return undefined;
+  if (s.status === 'ready') return { version: s.availableVersion, notes: s.releaseNotes, ready: true };
+  if (s.mode === 'notify' && s.status === 'available') return { version: s.availableVersion, notes: s.releaseNotes, ready: false };
+  return undefined;
+}
+
 /** The stable channel only sees full releases; beta also takes pre-releases (0.1.0-beta.2). */
 export function allowPrereleaseFor(channel: UpdateChannel): boolean {
   return channel === 'beta';

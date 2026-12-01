@@ -77,16 +77,11 @@ interface UpdateState {
 ```
 
 **Sender rule.** Handlers answer only top-frame senders registered with `updater.addWindow(win)`. `index.ts` does
-this for every Settings/Den window it opens (`openSettingsWin`). **The popover must be registered too**, where it is
-created:
+this for every Settings/Den window it opens (`openSettingsWin`). The popover does **not** use this IPC (see "Wiring
+the popover banner").
 
-```ts
-// src/main/index.ts, after the popover BrowserWindow exists (feat/menu-den)
-updater?.addWindow(popoverWindow);
-```
-
-**Preload.** Sandboxed preloads cannot import `../shared`, so copy this block into the popover preload. The Den
-already gets it if it keeps `src/preload/settings.ts`; if the Den gets its own preload, move the block there.
+**Preload.** Sandboxed preloads cannot import `../shared`. The Den gets this block from `src/preload/settings.ts`; if
+the Den gets its own preload, move the block there.
 
 ```ts
 import type { UpdatesApi, UpdateState } from '../shared/updates.js';
@@ -100,8 +95,7 @@ const updates: UpdatesApi = {
 contextBridge.exposeInMainWorld('perchUpdates', updates);
 ```
 
-`tests/updates.test.ts` checks that `src/preload/settings.ts` contains every `UPDATES_CH` name. Add the popover
-preload to that test.
+`tests/updates.test.ts` checks that `src/preload/settings.ts` contains every `UPDATES_CH` name.
 
 ## Wiring the Den's About pane (`#updates-row`)
 
@@ -138,20 +132,30 @@ The toggles are ordinary settings through `perchSettings.set(...)`:
 Main reacts to changes live: the channel and auto-download apply to the next check, and turning auto-check on
 schedules a check in 30 s. When `mode === 'disabled'`, show `s.message` (the reason) and disable the controls.
 
-## Wiring the popover banner
+## Wiring the popover banner (through main; the popover gets no updates IPC)
 
-feat/menu-den provides `<div id="update-banner" hidden>`. Show it when `status === 'ready'` (or `mode === 'notify' && status === 'available'`). Keepwatch-style copy:
+Agreed with feat/menu-den: the popover is push-only, and its preload has exactly three channels, pinned by a test. So
+it gets **no** `perchUpdates` block and **no** `updater.addWindow(popover)`. Main feeds the banner through
+`MenuState` instead (src/main/menu/ on that branch; details in its docs/integration/menu-den.md):
 
-> **Perch 0.1.1 is ready.** [Restart now] [Later]
-> *first lines of `releaseNotes`* · What's new
+1. `MenuState.update?: { version: string; notes: string | null; ready: boolean }` is exactly `MenuUpdate` from
+   src/shared/updates.ts. In `buildMenuState` set `update: updater?.menuUpdate()`. It returns undefined when there
+   is nothing to show or after "Later" for that version. `ready: true` means "Restart now"; `ready: false` is notify
+   mode (Linux .deb), so "Download".
+2. Refresh on change. Pass `onState: () => menu?.refresh()` in `new Updater({...})` in index.ts. `refresh()` is a no-op
+   while the popover is closed, so nothing polls.
+3. Add `updateRestart` / `updateLater` / `updateNotes` to `MenuAction` and `parseMenuAction`, and handle them in
+   `runAction`:
+   - `updateRestart` → `updater?.menuUpdate()?.ready ? updater.restart() : updater?.openRelease()`
+   - `updateLater` → `updater?.later()` (hides the banner for this version; the update still installs on quit)
+   - `updateNotes` → `updater?.openRelease()` ("What's new")
 
-- `[Restart now]` → `perchUpdates.restart()`. In notify mode the primary button is `[Download]` →
-  `perchUpdates.openRelease()`.
-- `[Later]` only hides the banner for this popover session. The update still installs on quit.
-- Render `releaseNotes` with `textContent` and `white-space: pre-line`. It is plain text already; never use
-  `innerHTML`.
-- "What's new" → `perchUpdates.openRelease()`.
-- The popover must not poll. `updates:changed` pushes are enough, and it reads `state()` once when it opens.
+Banner copy (Keepwatch style): **"Perch {version} is ready." [Restart now] [Later]**, then the first lines of `notes`
+(plain text: use `textContent` with `white-space: pre-line`) and a "What's new" link. In notify mode:
+"Perch {version} is available." with [Download] [Later]. Element: `<div id="update-banner" hidden>`.
+
+The Den keeps the IPC route: the `perchUpdates` block in src/preload/settings.ts and `addWindow` for the Settings/Den
+window (index.ts already does this through `openSettingsWin`).
 
 ## Tray: "Check for updates…"
 
@@ -286,7 +290,8 @@ Not exercised: the Squirrel.Mac install itself (needs a signed build and a real 
   - the updater block just before `registerIpc(deps)`.
 
   If the Den replaces `openSettingsWindow`, keep the `updater?.addWindow(w)` call in whatever opens it. Also add
-  `updater?.addWindow(popover)`.
+  `onState: () => menu?.refresh()` to the Updater deps, and the three menu actions (see the popover section).
+  Do not add `addWindow(popover)`.
 - **`src/preload/settings.ts`**: an appended `perchUpdates` block. If the Den has a new preload, move it there.
 - **`src/renderer/global.d.ts`**: one import and one field.
 - **`electron-builder.yml`** (this branch owns it). `files` dropped `"!node_modules/**"` and added `!**/*.d.ts` and

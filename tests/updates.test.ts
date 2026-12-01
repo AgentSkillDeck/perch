@@ -7,6 +7,7 @@ import {
   CHECK_JITTER_MS,
   friendlyUpdateError,
   isAllowedUpdateUrl,
+  menuUpdateFrom,
   nextCheckDelay,
   parseCodesignTeam,
   parsePmsetBatt,
@@ -17,6 +18,7 @@ import {
   updateModeFor,
   UPDATES_CH,
   type SkipContext,
+  type UpdateState,
 } from '../src/shared/updates.js';
 import { defaultSettings, migrate, pickIpcWritable, sanitizeSettings, SETTINGS_VERSION } from '../src/shared/settings.js';
 
@@ -221,5 +223,23 @@ describe('preload channel names', () => {
   it('the settings preload uses the UPDATES_CH names (sandboxed preloads cannot import them)', () => {
     const src = readFileSync('src/preload/settings.ts', 'utf8');
     for (const ch of Object.values(UPDATES_CH)) expect(src).toContain(`'${ch}'`);
+  });
+});
+
+describe('popover banner slice', () => {
+  const st: UpdateState = {
+    status: 'ready', mode: 'auto', disabledReason: null, currentVersion: '0.1.0', channel: 'beta', availableVersion: '0.1.1',
+    progress: null, releaseNotes: 'Cats purr', releaseUrl: null, error: null, lastCheckedAt: 1, message: '',
+  };
+  it('shows Restart when ready, Download in notify mode, nothing otherwise', () => {
+    expect(menuUpdateFrom(st, null)).toEqual({ version: '0.1.1', notes: 'Cats purr', ready: true });
+    expect(menuUpdateFrom({ ...st, status: 'available', mode: 'notify' }, null)).toEqual({ version: '0.1.1', notes: 'Cats purr', ready: false });
+    expect(menuUpdateFrom({ ...st, status: 'downloading' }, null)).toBeUndefined();
+    expect(menuUpdateFrom({ ...st, status: 'available', mode: 'auto' }, null)).toBeUndefined();
+    expect(menuUpdateFrom({ ...st, status: 'up-to-date', availableVersion: null }, null)).toBeUndefined();
+  });
+  it('"Later" hides it for that version only', () => {
+    expect(menuUpdateFrom(st, '0.1.1')).toBeUndefined();
+    expect(menuUpdateFrom({ ...st, availableVersion: '0.1.2' }, '0.1.1')).toBeDefined();
   });
 });
