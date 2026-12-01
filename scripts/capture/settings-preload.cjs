@@ -14,3 +14,15 @@ contextBridge.exposeInMainWorld('perchSettings', {
   home: () => ipcRenderer.invoke('den:home'),
   act: () => undefined,
 });
+// window.perchUpdates stand-in: an up-to-date install on the beta channel (src/shared/updates.ts UpdateState)
+const updateState = {
+  status: 'up-to-date', mode: 'auto', disabledReason: null, currentVersion: '0.1.0', channel: 'beta', availableVersion: null,
+  progress: null, releaseNotes: null, releaseUrl: null, error: null, lastCheckedAt: Date.now(), message: 'Perch 0.1.0 is up to date.',
+};
+contextBridge.exposeInMainWorld('perchUpdates', {
+  state: () => Promise.resolve(updateState),
+  check: () => Promise.resolve(updateState),
+  restart: () => undefined,
+  openRelease: () => undefined,
+  onChanged: () => undefined,
+});
