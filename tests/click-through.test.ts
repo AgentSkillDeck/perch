@@ -226,9 +226,11 @@ describe.skipIf(process.platform === 'linux')('OverlayManager click-through (mac
     let during: unknown = null;
     await om.yieldForDialog(async () => {
       om.setInteractive(1, true); // queued before the dialog opened
-      during = { interactive: om.isInteractive(1), ignore: win.ignore, focused: win.focused, focusable: win.focusable };
+      during = { interactive: om.isInteractive(1), ignore: win.ignore, forward: win.forward, focused: win.focused, focusable: win.focusable };
     });
-    expect(during).toEqual({ interactive: false, ignore: true, focused: false, focusable: false });
+    // no forwarding during the dialog (the renderer must not see moves and re-ask), and the renderer was told
+    expect(during).toEqual({ interactive: false, ignore: true, forward: false, focused: false, focusable: false });
+    expect(win.sent.filter((m) => m[0] === 'overlay:force-ignore').length).toBeGreaterThan(0);
     expect(om.isInteractive(1)).toBe(false);
     expect([win.ignore, win.forward]).toEqual([true, true]);
     om.destroy();

@@ -379,7 +379,7 @@ export class OverlayManager {
     if (!o || o.win.isDestroyed() || process.platform === 'linux') return;
     // a request queued before a native dialog opened must not take clicks over the dialog
     if (interactive && dialogActive()) {
-      this.forceIgnore(o);
+      this.forceIgnore(o, true);
       return;
     }
     if (o.interactive === interactive) return;
@@ -395,13 +395,15 @@ export class OverlayManager {
    * mac/win: back to click-through-with-forwarding and tell the renderer, so its own `interactive` flag cannot stay
    * true (it would then never ask again). The renderer re-runs its hit test on the next mousemove.
    */
-  private forceIgnore(o: Overlay): void {
+  private forceIgnore(o: Overlay, notify = false): void {
     o.outsideSince = null;
     if (process.platform === 'linux' || o.win.isDestroyed()) return;
     const was = o.interactive;
     o.interactive = false;
-    o.win.setIgnoreMouseEvents(true, { forward: true });
-    if (was && o.ready) o.win.webContents.send('overlay:force-ignore');
+    // while a native dialog is up the yield's no-forward state stands (dialog-yield.ts restores forwarding after)
+    if (dialogActive()) o.win.setIgnoreMouseEvents(true);
+    else o.win.setIgnoreMouseEvents(true, { forward: true });
+    if ((was || notify) && o.ready) o.win.webContents.send('overlay:force-ignore');
   }
 
   /** Is this overlay taking mouse input right now? (tests / the CDP check) */

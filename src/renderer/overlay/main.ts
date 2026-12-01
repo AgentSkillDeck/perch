@@ -1676,6 +1676,10 @@ chatInput.addEventListener('keydown', (e) => {
   }
 });
 chatInput.addEventListener('input', syncChatButtons);
+// a click into a field opened unfocused (voice mode) switches to typing: the window must become key for that
+chatInput.addEventListener('pointerdown', () => {
+  if (chatOpen) perch.setCompose(true, true);
+});
 chatForm.addEventListener('submit', (e) => {
   e.preventDefault();
   submitChat();

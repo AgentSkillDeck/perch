@@ -626,7 +626,9 @@ export class PetController {
     const today = localDay(now);
     if (this.memory.day !== today) this.memory = { ...this.memory, playsToday: {}, day: today };
 
-    const env = this.env(undefined, now);
+    const displays = this.overlays.displays();
+    this.reconcileLayout(displays);
+    const env = this.env(displays, now);
     const before = this.state;
     const { state, events } = step(this.state, dt, env);
     this.state = state;
@@ -1383,8 +1385,18 @@ export class PetController {
    * neither move the pet nor make it curious.
    */
   onDisplaysChanged(): void {
-    const displays = this.overlays.displays();
+    this.reconcileLayout(this.overlays.displays());
+    this.publish(true);
+  }
+
+  /**
+   * Apply a layout change once, the first time it is seen: from the tick (before step(), so the state machine never
+   * clamps or hands off against the new geometry with the pet's old global coordinates) or from onDisplaysChanged.
+   */
+  private reconcileLayout(displays: DisplayInfo[]): void {
+    const key = (l: DisplayInfo[]) => JSON.stringify(l.map((d) => [d.id, d.bounds, d.workArea]));
     const prev = this.lastDisplays;
+    if (key(prev) === key(displays)) return;
     this.lastDisplays = displays;
     let primaryId: number | undefined;
     try {
@@ -1399,7 +1411,6 @@ export class PetController {
       this.curiositySpikeAt = now;
       this.needs = applyNeedEffects(this.needs, { curiosity: 0.15 });
     }
-    this.publish(true);
   }
 
   private onSettingsChanged(settings: Settings, keys: (keyof Settings)[]): void {
