@@ -134,6 +134,9 @@ export interface NotifyPayload {
 export interface ExecResult {
   stdout: string;
   stderr: string;
+  /** exit code; null when the tool is missing or the run was killed (see `timedOut`) */
   code: number | null;
+  /** the run hit its timeout and was killed: a slow tool, not a missing one (review M20) */
+  timedOut?: boolean;
 }
 export type Exec = (cmd: string, args: string[], opts: { timeoutMs: number; env?: Record<string, string | undefined> }) => Promise<ExecResult>;

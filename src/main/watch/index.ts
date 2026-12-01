@@ -73,6 +73,8 @@ export const AGENTS_POLL_MS = 60_000;
 export const SECURITY_CHECK_MS = 6 * 3_600_000;
 export const SECURITY_NUDGE_GAP_MS = 7 * 24 * 3_600_000;
 export const RUNNING_APPS_TTL_MS = 30_000;
+/** probes with no state before stale privacy state is reset (3 × 4 s) */
+export const NO_STATE_RESET_AFTER = 3;
 /** Facts wait this multiple of the btw gap after the last btw before one is queued. */
 export const FACT_GAP_MUL = 1.5;
 /** Per 30-s tick, once eligible. ~1 in 20 ticks → about 10 min on average. */
@@ -120,6 +122,8 @@ export class Watch {
   private shy: ShyState = defaultShy();
   private recordingLight = false;
   private runningApps: { at: number; apps: string[] | null } | null = null;
+  /** consecutive probes without a state (tool gone, timeouts): after a few, stale edges / shy / light are dropped (review M20) */
+  private noStateStreak = 0;
   private lastStatusBattery: { at: number; battery: BatteryInfo | null } | null = null;
 
   private activity: ActivityState;
@@ -302,7 +306,11 @@ export class Watch {
         this.deps.patchWatchSettings?.({ keepwatchTipShown: true });
       }
     }
-    if (!sample.state) return;
+    if (!sample.state) {
+      if (++this.noStateStreak >= NO_STATE_RESET_AFTER && (this.edges.mic || this.edges.camera || isShy(this.shy) || this.recordingLight)) this.resetPrivacy(now);
+      return;
+    }
+    this.noStateStreak = 0;
     this.privacy = sample.state;
 
     const { state, edges } = diffPrivacy(this.edges, sample.state, now);

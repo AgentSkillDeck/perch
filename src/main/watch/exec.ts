@@ -18,7 +18,7 @@ export const defaultExec: Exec = (cmd, args, opts) =>
         (err, stdout, stderr) => {
           const e = err as (NodeJS.ErrnoException & { code?: number | string; killed?: boolean }) | null;
           const code = e ? (typeof e.code === 'number' ? e.code : null) : 0;
-          resolve({ stdout: String(stdout ?? ''), stderr: String(stderr ?? ''), code });
+          resolve({ stdout: String(stdout ?? ''), stderr: String(stderr ?? ''), code, timedOut: !!e?.killed });
         },
       );
     } catch {

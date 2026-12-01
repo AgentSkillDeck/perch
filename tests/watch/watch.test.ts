@@ -138,6 +138,29 @@ describe('Watch: privacy events', () => {
     w.stop();
   });
 
+  it('review M20: three probes without a state drop stale mic/camera edges and the recording light', async () => {
+    const { w, events, provider, setNow, types } = make();
+    // an edge needs two consistent samples (debounce), as in the micOn test above
+    await poll(w, provider, setNow, priv(true, false, T0), T0);
+    await poll(w, provider, setNow, priv(true, false, T0), T0 + 4000);
+    expect(types()).toContain('micOn');
+    expect(events.some((e) => e.type === 'recordingLight' && e.on)).toBe(true);
+    provider.sample = { state: null, availability: { kind: 'unavailable', reason: 'error', detail: 'timed out' } };
+    for (let i = 2; i <= 3; i++) {
+      setNow(T0 + i * 4000);
+      await w.pollPrivacy();
+    }
+    expect(events.filter((e) => e.type === 'recordingLight').map((e) => (e as { on: boolean }).on)).toEqual([true]);
+    setNow(T0 + 4 * 4000);
+    await w.pollPrivacy();
+    expect(events.filter((e) => e.type === 'recordingLight').map((e) => (e as { on: boolean }).on)).toEqual([true, false]);
+    // a later real sample with the mic still on is a fresh edge again
+    await poll(w, provider, setNow, priv(true, false, T0 + 40_000), T0 + 40_000);
+    await poll(w, provider, setNow, priv(true, false, T0 + 40_000), T0 + 44_000);
+    expect(types().filter((t) => t === 'micOn')).toHaveLength(2);
+    w.stop();
+  });
+
   it('no keepwatch on mac: one-time tip and "unavailable" status', async () => {
     const patches: unknown[] = [];
     const { w, events, provider, setNow } = make({ patchWatchSettings: (p) => patches.push(p) });

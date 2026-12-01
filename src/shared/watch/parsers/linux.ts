@@ -7,6 +7,23 @@ import { dedupeUsers } from '../app-names.js';
 import type { DeviceUser } from '../types.js';
 
 export const PACTL_ARGS = ['list', 'source-outputs'] as const;
+export const PACTL_SOURCES_ARGS = ['list', 'short', 'sources'] as const;
+/** pactl output labels are gettext-translated: always run it with this environment (review M21). */
+export const PACTL_ENV = { LC_ALL: 'C', LANG: 'C' } as const;
+
+/** `pactl list short sources`: "<index>\t<name>\t<driver>\t<format>\t<state>" → index → name. */
+export function parseShortSources(stdout: string): Map<number, string> {
+  const map = new Map<number, string>();
+  for (const raw of stdout.split(/\r?\n/)) {
+    const m = /^(\d+)\t(\S+)/.exec(raw);
+    if (m) map.set(Number(m[1]), m[2]);
+  }
+  return map;
+}
+
+/** Streams that are level meters, not recordings: pavucontrol / the GNOME input level use media.name "Peak detect". */
+const METER_MEDIA_RE = /^peak detect$/i;
+const METER_APPS = new Set(['pavucontrol', 'pulseaudio volume control', 'gnome-control-center', 'gnome settings']);
 
 export interface SourceOutput {
   index: number;
@@ -51,16 +68,25 @@ export function parseSourceOutputs(stdout: string): SourceOutput[] {
   return out;
 }
 
-/** Monitor streams (recording the speakers, e.g. a visualiser) do not count as mic use. */
-function isMonitor(o: SourceOutput): boolean {
-  return /\.monitor\b/i.test(o.source ?? '') || /monitor/i.test(o.mediaName ?? '') && !o.appName;
+/**
+ * Monitor streams (recording the speakers: visualisers, desktop-audio capture) do not count as mic use. Real pactl
+ * prints `Source: <index>`, so the index is resolved through `sources` (pactl list short sources) when given.
+ */
+function isMonitor(o: SourceOutput, sources: ReadonlyMap<number, string>): boolean {
+  const src = o.source ?? '';
+  const name = /^\d+$/.test(src) ? (sources.get(Number(src)) ?? '') : src;
+  return /\.monitor\b/i.test(name) || (/monitor/i.test(o.mediaName ?? '') && !o.appName);
 }
 
-/** Apps recording from a microphone right now (uncorked, not a monitor stream). */
-export function micUsersFromPactl(stdout: string): DeviceUser[] {
+function isMeter(o: SourceOutput): boolean {
+  return METER_MEDIA_RE.test(o.mediaName ?? '') || METER_APPS.has((o.appName ?? '').toLowerCase());
+}
+
+/** Apps recording from a microphone right now (uncorked, not a monitor stream, not a level meter). */
+export function micUsersFromPactl(stdout: string, sources: ReadonlyMap<number, string> = new Map()): DeviceUser[] {
   const ids: string[] = [];
   for (const o of parseSourceOutputs(stdout)) {
-    if (o.corked || isMonitor(o)) continue;
+    if (o.corked || isMonitor(o, sources) || isMeter(o)) continue;
     const id = o.appName ?? o.binary;
     if (id) ids.push(id);
   }
