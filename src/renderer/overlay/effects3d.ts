@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { placeMini, wrapMini } from './mini-rig.js';
 import type { BallSpec, ConsumeMode, ParticleSpec, PetTransform, StickerSpec } from '../../shared/tricks/types.js';
 import type { Rect } from '../../shared/ipc.js';
 import { idlePose, type PetRig } from './pets/index.js';
@@ -8,8 +9,9 @@ interface Particle extends ParticleSpec {
   rot: number;
   rotX: number;
   started: boolean;
-  /** for sprite copies */
+  /** for sprite copies (pet rain): the rig animates inside `holder`, the loop places the holder (mini-rig.ts) */
   rig?: PetRig;
+  holder?: THREE.Group;
   landed?: boolean;
 }
 
@@ -242,9 +244,9 @@ export class Effects3D {
       if (this.miniCount >= 14) return;
       const rig = this.makeMini();
       if (!rig) return;
-      rig.root.visible = false;
-      this.scene.add(rig.root);
       part.rig = rig;
+      part.holder = wrapMini(rig);
+      this.scene.add(part.holder);
       this.miniCount++;
     }
     this.particles.push(part);
@@ -394,7 +396,11 @@ export class Effects3D {
   }
 
   clear(): void {
-    for (const p of this.particles) if (p.rig) this.scene.remove(p.rig.root);
+    for (const p of this.particles) {
+      if (!p.rig) continue;
+      this.scene.remove(p.holder ?? p.rig.root);
+      p.rig.dispose(); // pet-rain copies own their geometry / materials (review M12)
+    }
     this.miniCount = 0;
     this.particles = [];
     for (const s of this.stickers) s.el.remove();
@@ -518,7 +524,7 @@ export class Effects3D {
       }
       if (p.age >= p.ttlMs) {
         if (p.rig) {
-          this.scene.remove(p.rig.root);
+          this.scene.remove(p.holder ?? p.rig.root);
           p.rig.dispose();
           this.miniCount--;
         }
@@ -551,7 +557,7 @@ export class Effects3D {
       }
       if (p.y > this.height + 100 || p.x < -200 || p.x > this.width + 200) {
         if (p.rig) {
-          this.scene.remove(p.rig.root);
+          this.scene.remove(p.holder ?? p.rig.root);
           p.rig.dispose();
           this.miniCount--;
         }
@@ -769,16 +775,12 @@ export class Effects3D {
       const wobble = p.wobble ? Math.sin(p.age / 180) * p.wobble : 0;
       if (p.kind === 'sprite') {
         const rig = p.rig;
-        if (!rig) continue;
-        rig.root.visible = true;
-        const s = p.size / rig.height;
-        rig.root.position.set(p.x + wobble, -(p.y + p.size / 2), 20);
-        rig.root.scale.setScalar(s * Math.max(0.05, fade));
+        if (!rig || !p.holder) continue;
+        placeMini(p.holder, rig, p, wobble, fade);
         rig.update(
           { ...idlePose(), anim: p.landed ? 'happy' : 'fall', facing: p.vx >= 0 ? 1 : -1, t: p.age / 1000, time: performance.now() / 1000 },
           1 / 60,
         );
-        rig.root.rotation.z = p.landed ? 0 : p.rot;
         continue;
       }
       const kind = (p.kind === 'emoji' ? 'star' : p.kind) as InstKind;

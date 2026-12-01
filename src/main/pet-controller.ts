@@ -1111,10 +1111,10 @@ export class PetController {
   // ---- coding agents (src/main/agents; read-only process poll) ----
 
   /** Called by the poller on every classifier event. Lines go through the bubble budget, DND and quiet hours. */
-  onAgentEvent(ev: AgentEvent, sessions: AgentSession[]): void {
+  onAgentEvent(ev: AgentEvent, sessions: AgentSession[], force = false): void {
     this.agentSessions = sessions;
     const s = this.store.get();
-    if (!s.agentsEnabled || this.demo) return;
+    if (!s.agentsEnabled || (this.demo && !force)) return;
     const now = Date.now();
     const slots = { agent: ev.session.agent };
     switch (ev.type) {
@@ -1144,6 +1144,61 @@ export class PetController {
 
   agents(): AgentSession[] {
     return this.agentSessions;
+  }
+
+  /**
+   * Demo-mode test hook (PERCH_DEMO_EVENTS, docs/GALLERY.md): plays one agent or privacy reaction as if the poller
+   * or the watch had fired it, with a made-up "Claude" session / "Zoom" app. Unknown names are ignored.
+   */
+  demoEvent(name: string, pick: (trigger: 'micOn' | 'cameraOn') => PetMessage | null): void {
+    const session: AgentSession = {
+      key: 'demo:1',
+      pid: 1,
+      agent: 'Claude',
+      cwd: undefined,
+      startedAt: Date.now() - 60_000,
+      state: name === 'agentQuiet' ? 'quiet' : 'working',
+      workingSince: null,
+      totalWorkingMs: 60_000,
+      lastCpuAt: Date.now(),
+      cpuWindow: [],
+      alerted: false,
+    };
+    const agent = (type: AgentEvent['type'], sessions: AgentSession[] = [session]) => {
+      this.agentLineAt = 0; // the 10-min cooldown would swallow a scripted sequence
+      this.onAgentEvent({ type, session }, sessions, true);
+    };
+    switch (name) {
+      case 'agentStarted':
+        agent('agentStarted');
+        break;
+      case 'agentWorking':
+        agent('agentWorking');
+        break;
+      case 'agentQuiet':
+        agent('agentQuiet');
+        break;
+      case 'agentLong':
+      case 'agentLongRun':
+        agent('agentLongRun');
+        break;
+      case 'agentsDone':
+        this.agentsSeen = true;
+        agent('agentExited', []);
+        break;
+      case 'micOn':
+      case 'cameraOn': {
+        const m = pick(name);
+        if (m) this.watchAlert(name === 'micOn' ? 'mic' : 'camera', m);
+        break;
+      }
+      case 'recording':
+        this.setRecordingLight(true);
+        break;
+      case 'recordingOff':
+        this.setRecordingLight(false);
+        break;
+    }
   }
 
   agentSummary(): string[] {

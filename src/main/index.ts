@@ -23,6 +23,7 @@ import { PET_SCHEME, SOUND_SCHEME } from '../shared/ipc.js';
 import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { installWebContentsGuards } from './web-security.js';
+import { pickWatchLine } from '../shared/watch/lines.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -359,6 +360,18 @@ function main(): void {
       watch.on('error', (e) => console.warn('[perch:watch]', e.scope, e.message));
       if (!DEMO) watch.start();
       app.on('before-quit', () => watch.stop());
+
+      // Demo-mode test hook (docs/GALLERY.md): PERCH_DEMO_EVENTS=agentQuiet,micOn,recording plays those reactions
+      // 2 s after start and again every 15 s, 2.5 s apart, as if the poller / watch had fired them.
+      const demoEvents = DEMO ? (process.env.PERCH_DEMO_EVENTS ?? '').split(',').map((x) => x.trim()).filter(Boolean) : [];
+      if (demoEvents.length) {
+        const pickDemoLine = (trigger: 'micOn' | 'cameraOn') =>
+          pickWatchLine(trigger, s.get().petId, [], { app: 'Zoom', name: pet0.petName() }, Math.random);
+        const play = () => demoEvents.forEach((name, i) => setTimeout(() => pet0.demoEvent(name, pickDemoLine), i * 2500));
+        setTimeout(play, 2000);
+        setInterval(play, 15_000).unref();
+        console.log('[perch] demo events:', demoEvents.join(', '));
+      }
 
       const openSettings = () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml);
       const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };

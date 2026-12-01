@@ -9,6 +9,7 @@ import { GestureTracker, LONG_PRESS_MS } from './gestures.js';
 import { Pet3D } from './pet3d.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
+import { spriteMiniRig } from './sprite-mini.js';
 import { Sfx } from '../voice/sfx.js';
 import { ClipPlayer } from '../voice/clips.js';
 import { cancelSpeech, gibberish, speak } from '../voice/tts.js';
@@ -96,7 +97,8 @@ function reducedMotion(): boolean {
   return config?.reducedMotion ?? motionQuery.matches;
 }
 
-const effects = new Effects3D(fxCanvas, stickersEl, () => pet3d?.makeCopy() ?? null, true);
+// pet rain copies: a fresh rig for 3D pets, a textured plane of the idle frame for 2D ones (gallery issue 3)
+const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), true);
 
 // ---------- helpers ----------
 
@@ -289,6 +291,8 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
     is3d = true;
     petCanvas.hidden = true;
     pet3dCanvas.hidden = false;
+    // the first snapshot can arrive while the rig is still loading (is3d false then), so size once it is in
+    if (pet) pet3d.setSize(pet.width, pet.height);
     if (pet) pet3d.setPose({ anim: pet.anim, facing: pet.facing });
     applyMotionPrefs();
   } else {

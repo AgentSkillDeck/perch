@@ -32,6 +32,7 @@ const cat = pack('cat', {
     ["Don't look at me, look at {agent}. It's busy. I'm decorative.", 'calm', 'none', '👀'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. I'd go. It's been very patient. Unlike me.", 'calm', 'think', '👀'],
     ["{agent} went quiet. It's waiting for you. I was waiting first.", 'proud', 'sit', '👀'],
     ['The typing stopped. Go check on {agent}. Then come back.', 'calm', 'think'],
     ['{agent} finished, probably. I take partial credit.', 'proud', 'happy', '✨'],
@@ -59,6 +60,7 @@ const dog = pack('dog', {
     ['Lots of typing from {agent}. I counted forty. Maybe more.', 'silly', 'think'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you! Go go go. I'll be right here. Wagging.", 'happy', 'wave', '👀'],
     ["{agent} stopped. It's waiting for you. I'll wait too.", 'calm', 'sit', '👀'],
     ['The typing stopped. {agent} needs you. This is a job for you.', 'happy', 'wave'],
     ["{agent} finished something. I'm proud. I helped by watching.", 'proud', 'happy', '🎉'],
@@ -86,6 +88,7 @@ const dragon = pack('dragon', {
     ['Behold, {agent} is busy. I will not sneeze near it. Probably.', 'dramatic', 'think'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. Even dragons answer a patient knock.", 'calm', 'think', '👀'],
     ['{agent} has fallen silent. It awaits your royal decree.', 'proud', 'wave', '👀'],
     ["The labour has stopped. {agent} wants you. Go. I'll guard the hoard.", 'calm', 'sit'],
     ['{agent} finished. I declare it treasure. Add it to the pile.', 'proud', 'happy', '✨'],
@@ -113,6 +116,7 @@ const duck = pack('duck', {
     ["The terminal is active. I'm supervising. This counts as training.", 'proud', 'listen'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. I'm telling you as a courtesy. And a ninja.", 'silly', 'think', '👀'],
     ["{agent} stopped. It's waiting for you. Legally, you must respond.", 'silly', 'wave'],
     ['Quiet terminal. {agent} needs a decision. I vote bread.', 'silly', 'think', '🍞'],
     ["{agent} finished. Nobody saw me help. That's the ninja way.", 'proud', 'happy', '🎉'],
@@ -140,6 +144,7 @@ const penguin = pack('penguin', {
     ['Work is underway. The staff stands ready. Slightly to the left.', 'calm', 'sit', '❄️'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. The staff recommends a prompt reply.", 'calm', 'think', '👀'],
     ['{agent} has gone quiet. It awaits your instruction, sir or madam.', 'calm', 'wave', '👀'],
     ['The terminal is silent. {agent} requires you. Do proceed.', 'calm', 'sit'],
     ['{agent} has finished. The staff offers formal congratulations.', 'proud', 'happy', '🎉'],
@@ -167,6 +172,7 @@ const frog = pack('frog', {
     ["Work is happening. I noticed. That's a two-fly notice.", 'calm', 'think'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. Still. Like a good frog.", 'calm', 'think', '👀'],
     ["{agent} went quiet. It's waiting for you. Waiting is a skill.", 'calm', 'sit', '👀'],
     ['The typing stopped. {agent} needs you. No rush. Some rush.', 'calm', 'listen'],
     ['{agent} finished. A four-fly job, done. Good.', 'proud', 'happy', '🪰'],
@@ -194,6 +200,7 @@ const slime = pack('slime', {
     ["So much typing. I'm a flat helper now.", 'silly', 'none'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you! I'm an arrow shape pointing at it.", 'happy', 'think', '👀'],
     ["{agent} went quiet. It's waiting for you. Me too!", 'happy', 'happy', '👀'],
     ["The typing stopped. Go see {agent}. I'll be a puddle here.", 'calm', 'sit', '💧'],
     ["{agent} finished! I'm a star shape about it.", 'happy', 'happy', '✨'],
@@ -222,6 +229,7 @@ const bunny = pack('bunny', {
     ["{agent} is busy. I'm being busy next to it. Loafing counts.", 'proud', 'sit', '🌸'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. Both ears up. That's the signal.", 'calm', 'listen', '👀'],
     ["Your helper went quiet. I think it's waiting for you.", 'calm', 'think'],
     ["It's very still in there. I periscoped. It might have a question for you.", 'dramatic', 'think', '👀'],
     ['{agent} stopped. Both ears say it wants you. My ears are rarely wrong.', 'calm', 'listen'],
@@ -249,6 +257,7 @@ const hamster = pack('hamster', {
     ["{agent} is busy. I stuffed a seed for luck. It's in the left cheek.", 'happy', 'happy', '🌻'],
   ],
   agentQuiet: [
+    ["{agent}'s waiting for you. I checked from the top of the wheel.", 'dramatic', 'think', '👀'],
     ["It went quiet over there. It might need you. I'd check, but I'm small.", 'dramatic', 'think', '👀'],
     ['Quiet window. Probably waiting on you. I know that feeling.', 'calm', 'think'],
     ['{agent} stopped. I froze too, just in case. Go look.', 'dramatic', 'listen'],

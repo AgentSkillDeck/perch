@@ -1,0 +1,44 @@
+/**
+ * A PetRig stand-in for 2D (sprite-sheet) pets, so pet rain works for them too: one textured plane showing the
+ * idle frame, feet at y = 0, one unit tall, facing flips the plane.
+ */
+import * as THREE from 'three';
+import type { PetPose, PetRig } from './pets/types.js';
+import type { Sprite } from './sprite.js';
+
+export function spriteMiniRig(sprite: Sprite): PetRig | null {
+  if (!sprite.ready) return null;
+  const fw = sprite.frameWidth;
+  const fh = sprite.frameHeight;
+  const c = document.createElement('canvas');
+  c.width = fw;
+  c.height = fh;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  ctx.imageSmoothingEnabled = false;
+  sprite.drawFrameTo(ctx, 'idle', 0, 0, 0, fw, fh);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  const geo = new THREE.PlaneGeometry(fw / fh, 1);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = 0.5;
+  const root = new THREE.Group();
+  root.add(mesh);
+  return {
+    root,
+    height: 1,
+    colors: [],
+    setColor: () => undefined,
+    update: (p: PetPose) => {
+      mesh.scale.x = p.facing === -1 ? -1 : 1;
+    },
+    dispose: () => {
+      geo.dispose();
+      mat.dispose();
+      tex.dispose();
+    },
+  };
+}
