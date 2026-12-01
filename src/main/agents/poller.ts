@@ -63,7 +63,7 @@ export class AgentPoller extends EventEmitter {
   private readonly cwdPending = new Set<string>();
   /** windows: cumulative CPU seconds per pid from the previous tick */
   private prevCpu = new Map<number, number>();
-  private prevAt = 0;
+  private prevAt: number | null = null;
 
   private readonly intervalMs: number;
   private readonly platform: NodeJS.Platform;
@@ -166,7 +166,7 @@ export class AgentPoller extends EventEmitter {
     const [procs, cpu] = await Promise.all([this.exec('powershell.exe', a.procs, EXEC_TIMEOUT_MS * 2), this.exec('powershell.exe', a.cpu, EXEC_TIMEOUT_MS * 2)]);
     const raw = parseWindowsOutput(procs, cpu);
     const now = this.now();
-    const dt = this.prevAt ? now - this.prevAt : 0;
+    const dt = this.prevAt === null ? 0 : now - this.prevAt;
     const next = new Map<number, number>();
     for (const s of raw) {
       const seconds = s.cpu;

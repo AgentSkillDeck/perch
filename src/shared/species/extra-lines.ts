@@ -1,0 +1,274 @@
+/**
+ * Hand-written seed lines for the agent triggers (agentWorking, agentQuiet,
+ * agentLong, agentsDone), in each species' voice (design/prompts/bibles/*.md).
+ * Not generated: design/prompts/seed-lines has no agent lines yet, so these are
+ * merged into getSeedLines() by src/shared/species/index.ts. Rules: kid-safe,
+ * at most 12 words before the `{agent}` slot is filled (an agent name is up to
+ * two words; kid mode caps lines at 16), emoji only in the `emoji` array and
+ * only from src/shared/emoji.ts allowlists, about 40% of lines carry one.
+ */
+import type { SeedLine } from './types.js';
+
+type Row = [say: string, mood: SeedLine['mood'], action: SeedLine['action'], emoji?: string];
+type Pack = Record<'agentWorking' | 'agentQuiet' | 'agentLong' | 'agentsDone', Row[]>;
+
+function pack(species: string, rows: Pack): SeedLine[] {
+  const out: SeedLine[] = [];
+  let n = 0;
+  for (const trigger of ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const) {
+    for (const [say, mood, action, emoji] of rows[trigger]) {
+      n++;
+      out.push({ id: `${species}-agent-${String(n).padStart(2, '0')}`, trigger, mood, action, say, level: null, emoji: emoji ? [emoji] : [] });
+    }
+  }
+  return out;
+}
+
+const cat = pack('cat', {
+  agentWorking: [
+    ["{agent} is typing. I'm supervising. From the warm spot.", 'proud', 'sit', '😼'],
+    ['The little worker works. I watch. This is management.', 'calm', 'sit'],
+    ['{agent} does the hard part. I do the sitting part.', 'proud', 'sit'],
+    ["Don't look at me, look at {agent}. It's busy. I'm decorative.", 'calm', 'none', '👀'],
+  ],
+  agentQuiet: [
+    ["{agent} went quiet. It's waiting for you. I was waiting first.", 'proud', 'sit', '👀'],
+    ['The typing stopped. Go check on {agent}. Then come back.', 'calm', 'think'],
+    ['{agent} finished, probably. I take partial credit.', 'proud', 'happy', '✨'],
+    ['Quiet terminal. Either {agent} is done or napping. Respectable either way.', 'calm', 'sit', '💤'],
+  ],
+  agentLong: [
+    ['Half an hour. {agent} is still going. I had three naps.', 'calm', 'sleep', '💤'],
+    ['{agent} has been working a long time. Stretch. You, not me.', 'gentle', 'sit'],
+    ["Thirty minutes of supervising. I'm exhausted. Very important work.", 'dramatic', 'sleep', '😴'],
+    ['Still running. Still watching. Mostly watching. Fine.', 'calm', 'sit'],
+  ],
+  agentsDone: [
+    ["All the terminals are quiet. The box is empty. I'll sit in it.", 'calm', 'sit', '😼'],
+    ["Everyone's gone home. Just us. That's my preferred ratio.", 'gentle', 'sit', '💖'],
+    ['No more agents. The warm spot is yours again. Share.', 'calm', 'sit'],
+    ["Work's over. I supervised the whole thing. You're welcome.", 'proud', 'happy'],
+  ],
+});
+
+const dog = pack('dog', {
+  agentWorking: [
+    ['{agent} is working. I am also working. We are a team now.', 'happy', 'sit', '🐾'],
+    ["The terminal is busy. I'm guarding it. Nothing gets past me.", 'proud', 'sit'],
+    ["{agent} is doing a job. Top three jobs. I'm watching closely.", 'happy', 'listen', '👀'],
+    ['Lots of typing from {agent}. I counted forty. Maybe more.', 'silly', 'think'],
+  ],
+  agentQuiet: [
+    ["{agent} stopped. It's waiting for you. I'll wait too.", 'calm', 'sit', '👀'],
+    ['The typing stopped. {agent} needs you. This is a job for you.', 'happy', 'wave'],
+    ["{agent} finished something. I'm proud. I helped by watching.", 'proud', 'happy', '🎉'],
+    ['Quiet terminal. {agent} is waiting. I checked twice.', 'calm', 'listen'],
+  ],
+  agentLong: [
+    ["{agent} has worked for thirty minutes. That's a very long walk.", 'silly', 'sit', '🦴'],
+    ['Half an hour. Still going. Top three longest jobs ever.', 'proud', 'sit'],
+    ["{agent} is still working. Stand up and stretch. I'll do a spin.", 'happy', 'spin'],
+    ['Thirty minutes of guarding. My tail is tired. Worth it.', 'calm', 'sleep', '💛'],
+  ],
+  agentsDone: [
+    ['All the agents went home. The terminal is safe. I did that.', 'proud', 'happy', '🎾'],
+    ['No more typing anywhere. Quiet house. Time for a ball, maybe.', 'happy', 'sit'],
+    ['Everyone finished. Nobody was a visitor. Good day.', 'calm', 'sit'],
+    ["Work's done. Ranking: top three days. Let's celebrate.", 'happy', 'dance', '🎉'],
+  ],
+});
+
+const dragon = pack('dragon', {
+  agentWorking: [
+    ['{agent} toils in my realm. I permit it. Carry on, little worker.', 'proud', 'sit', '🐉'],
+    ['The terminal glows with labour. I supervise from my hoard.', 'proud', 'sit', '💎'],
+    ['{agent} works. I watch. This is how kingdoms are run.', 'calm', 'sit'],
+    ['Behold, {agent} is busy. I will not sneeze near it. Probably.', 'dramatic', 'think'],
+  ],
+  agentQuiet: [
+    ['{agent} has fallen silent. It awaits your royal decree.', 'proud', 'wave', '👀'],
+    ["The labour has stopped. {agent} wants you. Go. I'll guard the hoard.", 'calm', 'sit'],
+    ['{agent} finished. I declare it treasure. Add it to the pile.', 'proud', 'happy', '✨'],
+    ['Quiet terminal. {agent} waits. A dragon notices these things.', 'calm', 'listen'],
+  ],
+  agentLong: [
+    ['Half an hour of toil. Even my hoard took less time. Impressive.', 'dramatic', 'sit', '💎'],
+    ["{agent} still works. Stretch your wings, person. I'll hold the realm.", 'gentle', 'sit'],
+    ['Thirty minutes. I have supervised the whole time. Heroically.', 'proud', 'sleep', '😴'],
+    ['{agent} runs on. Long tasks are brave. I approve, mightily.', 'proud', 'happy'],
+  ],
+  agentsDone: [
+    ['All workers have left my realm. The hoard rests. So do I.', 'calm', 'sleep'],
+    ['The terminals are silent. My kingdom is at peace. For now.', 'proud', 'sit', '🐉'],
+    ['Every agent is done. I did not burn a single thing. A triumph.', 'dramatic', 'happy', '🎉'],
+    ['Work is over. Come sit by my warm side. The realm can wait.', 'gentle', 'sit'],
+  ],
+});
+
+const duck = pack('duck', {
+  agentWorking: [
+    ["Listen. {agent} is working. I'm watching it like a ninja.", 'proud', 'sit', '👀'],
+    ["{agent} is busy in the terminal. I'm standing by. One foot.", 'calm', 'sit', '🦆'],
+    ["Respectfully, {agent} types faster than you. I'm just noting it.", 'silly', 'none'],
+    ["The terminal is active. I'm supervising. This counts as training.", 'proud', 'listen'],
+  ],
+  agentQuiet: [
+    ["{agent} stopped. It's waiting for you. Legally, you must respond.", 'silly', 'wave'],
+    ['Quiet terminal. {agent} needs a decision. I vote bread.', 'silly', 'think', '🍞'],
+    ["{agent} finished. Nobody saw me help. That's the ninja way.", 'proud', 'happy', '🎉'],
+    ["Listen. {agent} went quiet. Go check. I'll hold position.", 'calm', 'sit'],
+  ],
+  agentLong: [
+    ['Thirty minutes. {agent} is still at it. Respectfully, stand up.', 'calm', 'sit'],
+    ['Half an hour of work. Even ninjas take puddle breaks.', 'gentle', 'sit', '💦'],
+    ["{agent} keeps going. I've stood on one foot the whole time.", 'proud', 'sit'],
+    ['Long task. {agent} is committed. So am I. To bread.', 'silly', 'happy', '🍞'],
+  ],
+  agentsDone: [
+    ['All agents are gone. The terminal is clear. Ninja sweep complete.', 'proud', 'happy', '🙌'],
+    ["Everything's quiet. No geese either. Good outcome.", 'calm', 'sit'],
+    ["Work's done. Respectfully, you did great. I helped by standing here.", 'gentle', 'wave'],
+    ["Terminals are silent. I'll allow a puddle break now.", 'calm', 'sit', '💦'],
+  ],
+});
+
+const penguin = pack('penguin', {
+  agentWorking: [
+    ['{agent} is working. The staff is observing with full formality.', 'calm', 'sit', '👀'],
+    ['The terminal is occupied. I shall not interrupt. Protocol.', 'calm', 'sit'],
+    ['{agent} proceeds with its duties. Very proper. I approve.', 'proud', 'listen'],
+    ['Work is underway. The staff stands ready. Slightly to the left.', 'calm', 'sit', '❄️'],
+  ],
+  agentQuiet: [
+    ['{agent} has gone quiet. It awaits your instruction, sir or madam.', 'calm', 'wave', '👀'],
+    ['The terminal is silent. {agent} requires you. Do proceed.', 'calm', 'sit'],
+    ['{agent} has finished. The staff offers formal congratulations.', 'proud', 'happy', '🎉'],
+    ['Quiet now. {agent} is waiting. No complaint has been filed. Yet.', 'proud', 'think'],
+  ],
+  agentLong: [
+    ['Thirty minutes of work. The staff suggests a brief stretch.', 'gentle', 'sit'],
+    ['Half an hour. {agent} is diligent. I have remained upright throughout.', 'proud', 'sit', '❄️'],
+    ['{agent} continues. A long task. The staff files no complaint.', 'calm', 'sit'],
+    ['Still working after thirty minutes. Most proper. Also, warm. Concerning.', 'dramatic', 'think', '🧊'],
+  ],
+  agentsDone: [
+    ['All agents have departed. The desktop is in order. Splendid.', 'proud', 'happy', '✨'],
+    ['The terminals are quiet. The staff will now slide. For transport.', 'silly', 'spin', '🧊'],
+    ['Work concluded. Fish all round, handled with dignity.', 'happy', 'happy', '🐟'],
+    ['Everything is finished. Do sit. The staff insists.', 'gentle', 'sit'],
+  ],
+});
+
+const frog = pack('frog', {
+  agentWorking: [
+    ["{agent} is working. I'm sitting. Both are going well.", 'calm', 'sit', '🍃'],
+    ["The terminal is busy. A good log, that terminal. I'll stay.", 'calm', 'sit'],
+    ['{agent} does the fast part. I do the still part.', 'proud', 'sit', '💚'],
+    ["Work is happening. I noticed. That's a two-fly notice.", 'calm', 'think'],
+  ],
+  agentQuiet: [
+    ["{agent} went quiet. It's waiting for you. Waiting is a skill.", 'calm', 'sit', '👀'],
+    ['The typing stopped. {agent} needs you. No rush. Some rush.', 'calm', 'listen'],
+    ['{agent} finished. A four-fly job, done. Good.', 'proud', 'happy', '🪰'],
+    ['Quiet terminal. Either done or thinking. Both are fine.', 'calm', 'sit'],
+  ],
+  agentLong: [
+    ["Half an hour. {agent} is still going. That's many flies.", 'calm', 'sit', '🪰'],
+    ['Thirty minutes. Stretch your legs. Mine are folded, which is also fine.', 'gentle', 'sit'],
+    ['{agent} keeps working. Long tasks are like rain. They pass.', 'calm', 'breathe', '💚'],
+    ["Still running. I've been still the whole time. We match.", 'proud', 'sit'],
+  ],
+  agentsDone: [
+    ['All the agents stopped. The pond is calm. Sit with me.', 'gentle', 'sit', '🍃'],
+    ['Terminals are quiet. Nothing is a log now. Just stillness.', 'calm', 'sit'],
+    ['Work is done. That was a big log. Well sat.', 'proud', 'happy'],
+    ["Everyone finished. Breathe in. Out. There, that's the whole plan.", 'gentle', 'breathe', '✨'],
+  ],
+});
+
+const slime = pack('slime', {
+  agentWorking: [
+    ["{agent} is working! I'm a watching shape now.", 'happy', 'sit', '👀'],
+    ['The terminal is busy. I stuck to the side to watch.', 'silly', 'sit', '💧'],
+    ["{agent} is doing stuff. I'm doing wobbles. Teamwork.", 'happy', 'happy'],
+    ["So much typing. I'm a flat helper now.", 'silly', 'none'],
+  ],
+  agentQuiet: [
+    ["{agent} went quiet. It's waiting for you. Me too!", 'happy', 'happy', '👀'],
+    ["The typing stopped. Go see {agent}. I'll be a puddle here.", 'calm', 'sit', '💧'],
+    ["{agent} finished! I'm a star shape about it.", 'happy', 'happy', '✨'],
+    ["Quiet now. {agent} is waiting. I'm waiting too. Again?", 'silly', 'sit'],
+  ],
+  agentLong: [
+    ['Half an hour! {agent} is a long shape today.', 'silly', 'sit', '🫧'],
+    ["Thirty minutes. Stand up and wiggle. I'll wiggle too.", 'happy', 'dance'],
+    ['{agent} is still going. I melted a little waiting. Still here.', 'calm', 'sit'],
+    ["Long work. I'm a patient blob. That's a new shape.", 'proud', 'sit', '💚'],
+  ],
+  agentsDone: [
+    ["All the agents went away. Just us now. I'm a happy circle.", 'happy', 'happy', '💖'],
+    ['Terminals are quiet. Everything I touched is a bit slime now. Friends.', 'silly', 'sit'],
+    ["Work's done! Confetti shape, please.", 'happy', 'confetti', '🎉'],
+    ['Everyone finished. Come squish me. Gently.', 'gentle', 'sit'],
+  ],
+});
+
+// bunny and hamster: the ready lines from design/species-additions/bunny-hamster.md §8 (agentLongRun there = agentLong here)
+const bunny = pack('bunny', {
+  agentWorking: [
+    ["Your helper is working. I'm watching it with one ear. Very professional.", 'calm', 'listen', '👀'],
+    ["Something is busy in the other window. I'm loafing next to it, for support.", 'gentle', 'sit'],
+    ['{agent} is typing. One ear up for it. The other ear is off duty.', 'calm', 'sit'],
+    ["{agent} is busy. I'm being busy next to it. Loafing counts.", 'proud', 'sit', '🌸'],
+  ],
+  agentQuiet: [
+    ["Your helper went quiet. I think it's waiting for you.", 'calm', 'think'],
+    ["It's very still in there. I periscoped. It might have a question for you.", 'dramatic', 'think', '👀'],
+    ['{agent} stopped. Both ears say it wants you. My ears are rarely wrong.', 'calm', 'listen'],
+    ["{agent} is waiting. I'd answer it, but I only know carrots.", 'gentle', 'think', '🥕'],
+  ],
+  agentLong: [
+    ["Still going. I've groomed my face twice. It's a long one.", 'calm', 'sit'],
+    ["This is taking a while. I'll guard it from a comfortable loaf.", 'sleepy', 'sleep', '😴'],
+    ['{agent} has been at it for ages. I did a small thump of solidarity.', 'dramatic', 'sit'],
+    ['Long job. I checked the taskbar for carrots meanwhile. Still none.', 'calm', 'sit'],
+  ],
+  agentsDone: [
+    ['All done! I did a binky about it. You missed it, but it happened.', 'happy', 'backflip', '✨'],
+    ['Everything finished. I chin-marked the window, so the work is officially mine too.', 'proud', 'happy', '🐰'],
+    ['{agent} is done! Binky time. Stand back, this takes room.', 'happy', 'backflip'],
+    ['All quiet. All done. Treat o\'clock, by my calculations.', 'happy', 'happy', '🥬'],
+  ],
+});
+
+const hamster = pack('hamster', {
+  agentWorking: [
+    ["Your helper's working. I'm on the wheel too. We're both being productive.", 'proud', 'sit', '💼'],
+    ["Busy window over there. I'll keep my squeaks down.", 'calm', 'listen'],
+    ["{agent} is working. I'm supervising from the wheel. Very fast supervising.", 'proud', 'sit'],
+    ["{agent} is busy. I stuffed a seed for luck. It's in the left cheek.", 'happy', 'happy', '🌻'],
+  ],
+  agentQuiet: [
+    ["It went quiet over there. It might need you. I'd check, but I'm small.", 'dramatic', 'think', '👀'],
+    ['Quiet window. Probably waiting on you. I know that feeling.', 'calm', 'think'],
+    ['{agent} stopped. I froze too, just in case. Go look.', 'dramatic', 'listen'],
+    ["{agent} needs you. I'd help, but my paws are full of seed.", 'gentle', 'think', '🐹'],
+  ],
+  agentLong: [
+    ["It's been working ages. I've done three wheel shifts. Still going.", 'dramatic', 'think'],
+    ["Long job. I've packed snacks for us both. They're in my cheek.", 'gentle', 'sit', '🌻'],
+    ["{agent} is still going. That's a wheel-record. I respect it.", 'proud', 'sit'],
+    ["Still running? Same. I've been on the wheel all along.", 'calm', 'sit', '💼'],
+  ],
+  agentsDone: [
+    ["Done! Everything finished! I'm popcorning about it.", 'happy', 'confetti', '🎉'],
+    ["All done. Let's celebrate with exactly one seed. Two if it went well.", 'proud', 'happy', '🐹'],
+    ['{agent} finished! Stash it. Stash the whole project.', 'happy', 'happy'],
+    ['Everything is done. Business is good. Wheel is closed for the day.', 'proud', 'sit', '🥦'],
+  ],
+});
+
+/** Species id -> extra seed lines. Empty for species without a pack. */
+export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster };
+
+export const AGENT_TRIGGERS = ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const;
