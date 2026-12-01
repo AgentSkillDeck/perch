@@ -141,7 +141,9 @@ Contact sheet of all nine:
 
 *Mochi, party mode with disco lights, notes and confetti.*
 
-Pet rain is missing, see Not captured.
+![pet rain](screenshots/tricks/petrain.gif)
+
+*Pet rain: a dozen mini Mochis fall and bounce (captured after the renderer fix below).*
 
 ## Stress relief
 
@@ -216,14 +218,13 @@ Light and dark. The reply is the fake brain's canned line with a sparkle emoji; 
 
 - **Tray menu**: a native macOS menu cannot be captured headlessly. TODO: with a person at the machine, open the tray menu and take `screencapture -i -w` (window mode) on a clean menu bar, or `-R` of the menu rectangle. Nothing was mocked.
 - **About dialog**: it is a native `dialog.showMessageBox` opened from the tray (`src/main/tray.ts about()`). Same TODO as the tray menu. The text is "Perch 0.1.0 / A small 3D pet that lives on top of your desktop. / Electron, Chromium, Node versions / settings and pets paths", which includes the user's home path, so crop or use a throwaway `--user-data-dir`.
-- **Pet rain GIF**: the trick ran (the `sprite` particles spawn and the overlay raised no error) but no mini pets rendered in the harness, for both the 3D cat and the 2D pixel cat. Cause not found in the time available; worth checking `Effects3D.makeMini` / the `sprite` branch of the render loop. Possible real bug, not just a harness gap.
 - **Real-app whole-desktop shots** (overlay over a desktop, real tray): not taken, by design, to avoid any private content. The offscreen harness covers the same renderer code.
 - **Hamster `wheel` and cat `knockOff`**: wheel is captured; knockOff has no visible prop (cat `stare` anim with body `hold`), so slowBlink stands in.
 - **Real voice listening**: forced class only (see Chat).
 
 ## Known rendering issues seen while capturing (for the rig / renderer owners)
 
-These come from the app's own renderer, not the harness:
+These came from the app's own renderer, not the harness. All five were fixed in commit `a2d36cc` (camera fit from the rig's rest-pose box, canvas widening for wide poses, pet-rain minis in holder groups plus a 2D mini, size applied once the rig loads, and the `PERCH_DEMO_EVENTS` hook); the affected captures were re-taken. Kept for the record:
 
 1. **Bunny ears are clipped flat at the top of the pet canvas** in every pose I tried (idle, sit, loaf, stretch). The camera fits `rig.height = 1.0` but the ears reach above it. Visible in `pets/bunny.png` and `bunny-binky.gif`.
 2. **Lying poses clip at the canvas edge**: the penguin's belly slide cuts the head off on the right, and the cat's faint pose is cut on the left. The pose is wider than the canvas (the camera frames by height only).

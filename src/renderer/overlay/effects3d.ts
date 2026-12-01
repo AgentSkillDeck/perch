@@ -4,6 +4,12 @@ import type { BallSpec, ConsumeMode, ParticleSpec, PetTransform, StickerSpec } f
 import type { Rect } from '../../shared/ipc.js';
 import { idlePose, type PetRig } from './pets/index.js';
 
+/** `rgba(r, g, b, a)` → `rgb(r, g, b)` (pure). */
+export function rgbaToRgb(c: string): string {
+  const m = /^rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,/.exec(c);
+  return m ? `rgb(${m[1]}, ${m[2]}, ${m[3]})` : c;
+}
+
 interface Particle extends ParticleSpec {
   age: number;
   rot: number;
@@ -241,6 +247,8 @@ export class Effects3D {
   spawn(p: ParticleSpec): void {
     if (this.particles.length >= this.particleCap) return;
     const part: Particle = { ...p, age: -(p.delayMs ?? 0), rot: p.rotation ?? 0, rotX: Math.random() * Math.PI * 2, started: false };
+    // THREE.Color ignores (and warns about) an rgba() alpha on every frame; particles fade by life instead
+    if (part.color?.startsWith('rgba')) part.color = rgbaToRgb(part.color);
     if (p.kind === 'sprite') {
       if (this.miniCount >= 14) return;
       const rig = this.makeMini();

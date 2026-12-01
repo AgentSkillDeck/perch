@@ -83,3 +83,11 @@ describe('N1 / N2: ids and model names', () => {
     expect(s.brainModels).toEqual({ codex: 'gpt-5' });
   });
 });
+
+describe('effects colours', () => {
+  it('rgba particle colours lose their alpha before THREE.Color sees them', async () => {
+    const { rgbaToRgb } = await import('../src/renderer/overlay/effects3d.js');
+    expect(rgbaToRgb('rgba(255,255,255,0.85)')).toBe('rgb(255, 255, 255)');
+    expect(rgbaToRgb('#ffcc00')).toBe('#ffcc00');
+  });
+});
