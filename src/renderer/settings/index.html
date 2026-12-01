@@ -136,6 +136,11 @@
         <div id="voiceMode" class="radios inline-radios"></div>
         <label class="inline"><input type="checkbox" id="micEnabled" /> Push-to-talk microphone <span class="desc">— local Whisper, nothing leaves this computer</span></label>
         <p class="muted small">Hold <code id="micShortcut"></code> or Alt-click the pet, then speak.</p>
+        <label class="inline"><input type="checkbox" id="conversationMode" /> Conversation mode <span class="desc">— after a spoken reply, listen 6 s for a follow-up</span></label>
+        <label class="inline">
+          Open chat with
+          <select id="chatOpensWith"></select>
+        </label>
         <label class="inline">
           Speech model
           <select id="whisperModel"></select>

@@ -8,6 +8,7 @@ import {
   SPEEDS,
   VOICE_MODES,
   WHISPER_MODELS,
+  CHAT_OPENS_WITH,
   isHHMM,
   sanitizePetName,
   type BrainProviderChoice,
@@ -16,6 +17,7 @@ import {
   type Settings,
   type Speed,
   type VoiceMode,
+  type ChatOpensWith,
 } from '../../shared/settings.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName } from '../../shared/species/index.js';
@@ -393,6 +395,12 @@ function render(next: SettingsSnapshot): void {
   if (!WHISPER_MODELS.includes(s.whisperModel as (typeof WHISPER_MODELS)[number])) whisper.append(new Option(s.whisperModel, s.whisperModel));
   whisper.value = s.whisperModel;
   whisper.disabled = !s.micEnabled;
+  $<HTMLInputElement>('conversationMode').checked = s.conversationMode;
+  $<HTMLInputElement>('conversationMode').disabled = !s.micEnabled;
+  const opensWith = $<HTMLSelectElement>('chatOpensWith');
+  opensWith.replaceChildren(...CHAT_OPENS_WITH.map((v) => new Option(CHAT_OPENS_WITH_LABELS[v], v)));
+  opensWith.value = s.chatOpensWith;
+  opensWith.disabled = !s.micEnabled;
 
   // system
   const login = $<HTMLInputElement>('launchAtLogin');
@@ -408,6 +416,7 @@ function render(next: SettingsSnapshot): void {
 const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'Follow the system', on: 'Reduced motion', off: 'Full motion' };
 const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish blips', speak: 'Speak (system voice)' };
+const CHAT_OPENS_WITH_LABELS: Record<ChatOpensWith, string> = { voice: 'Voice (starts listening)', keyboard: 'Keyboard' };
 const WHISPER_LABELS: Record<string, string> = {
   'onnx-community/whisper-tiny.en': 'Tiny (fastest, ~40 MB)',
   'onnx-community/whisper-base.en': 'Base (more accurate, ~80 MB)',
@@ -441,7 +450,7 @@ function renderRadios<T extends string | number>(
 // ---------- static handlers ----------
 
 $<HTMLSelectElement>('tapDoes').addEventListener('change', (e) => set({ tapDoes: (e.target as HTMLSelectElement).value }));
-for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled'] as const) {
+for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode'] as const) {
   $<HTMLInputElement>(key).addEventListener('change', (e) => set({ [key]: (e.target as HTMLInputElement).checked } as Partial<Settings>));
 }
 $<HTMLInputElement>('idleToSleepMinutes').addEventListener('change', (e) => {
@@ -461,6 +470,7 @@ $('rescanBrains').addEventListener('click', () => {
   });
 });
 $<HTMLSelectElement>('whisperModel').addEventListener('change', (e) => set({ whisperModel: (e.target as HTMLSelectElement).value }));
+$<HTMLSelectElement>('chatOpensWith').addEventListener('change', (e) => set({ chatOpensWith: (e.target as HTMLSelectElement).value as ChatOpensWith }));
 
 // pet name (sanitised; empty removes the override)
 let nameTimer: number | null = null;

@@ -64,6 +64,9 @@ const api: OverlayApi = {
   openHelp() {
     ipcRenderer.send('overlay:open-help');
   },
+  openSettings() {
+    ipcRenderer.send('overlay:open-settings');
+  },
 };
 
 contextBridge.exposeInMainWorld('perch', api);

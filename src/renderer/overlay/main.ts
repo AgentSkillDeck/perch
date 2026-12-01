@@ -33,13 +33,27 @@ const petCanvas = $<HTMLCanvasElement>('pet');
 const pet3dCanvas = $<HTMLCanvasElement>('pet3d');
 const fxCanvas = $<HTMLCanvasElement>('fx');
 const bubbleEl = $('bubble');
+const threadEl = $('thread');
+const msgUserEl = $('msg-user');
+const msgPetEl = $('msg-pet');
+const bubbleUserEl = $('bubble-user');
+const senderDot = $('sender-dot');
+const senderName = $('sender-name');
 const zzzEl = $('zzz');
 const stickersEl = $('stickers');
 const wrapEl = $('bubblewrap');
 const captionEl = $('caption');
 const chatEl = $('chat');
 const chatInput = $<HTMLInputElement>('chat-input');
-const chatMeter = $('chat-meter');
+const chatForm = $<HTMLFormElement>('chat-form');
+const chatMic = $<HTMLButtonElement>('chat-mic');
+const chatSend = $<HTMLButtonElement>('chat-send');
+const chatCancel = $<HTMLButtonElement>('chat-cancel');
+const chatWave = $('chat-wave');
+const chatListenLabel = $('chat-listen-label');
+const chatNote = $('chat-note');
+const chatNoteText = $('chat-note-text');
+const chatNoteAction = $<HTMLButtonElement>('chat-note-action');
 
 const sprite = new Sprite(petCanvas);
 const sfx = new Sfx();
@@ -52,8 +66,6 @@ let pet: PetSnapshot | null = null;
 let petRect: Rect = { x: 0, y: 0, width: 64, height: 64 };
 let petVisible = false;
 let interactive = false;
-let bubbleTimer: number | null = null;
-let bubbleVisible = false;
 let shapeTimer: number | null = null;
 let lastShapeJson = '';
 let grabOffset = { dx: 0, dy: 0 };
@@ -188,7 +200,8 @@ function applyPet(snap: PetSnapshot): void {
     if (Math.abs(tumble % 360) > 20) playSound('thud');
   }
 
-  positionBubble();
+  if (!petVisible && !threadEl.hidden) hideThread(true);
+  positionThread();
   positionChat();
   scheduleShape();
   scheduleRender();
@@ -205,6 +218,16 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   const color = cfg.settings.petColors[m.id];
   const packChanged = prevPack !== m.id;
   const qualityChanged = prevQuality !== undefined && prevQuality !== cfg.settings.quality;
+
+  // bubble theme follows the OS (main resolves nativeTheme; the CSS media query is the fallback)
+  if (cfg.darkTheme === undefined) delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = cfg.darkTheme ? 'dark' : 'light';
+  document.body.classList.toggle('rm', reducedMotion());
+  if (!threadEl.hidden) {
+    refreshSender();
+    measureThread();
+    positionThread();
+  }
 
   if (want3d) {
     if (!pet3d || qualityChanged) {
@@ -233,7 +256,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
     effects.clear();
     hideWrap();
   }
-  if (!cfg.settings.speechBubbles) hideBubble();
+  if (!cfg.settings.speechBubbles && !userTurnOpen && !thinking) hideThread();
   scheduleRender();
 }
 
@@ -309,7 +332,7 @@ function tick3d(): void {
 }
 
 const glanceOut = { x: 0, y: 0 };
-const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0 };
+const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0, cheeks: 0 };
 let gait = 0;
 let petSpeed = 0;
 let lastSnapAt = 0;
@@ -391,16 +414,20 @@ function frame3d(dt: number, now: number): void {
   poseOut.tempo = (pet as PetSnapshot & { tempo?: number }).tempo ?? 1;
   poseOut.gait = gait;
   poseOut.speed = petSpeed;
+  poseOut.cheeks = pet.cheeks ?? 0;
   pet3d.setPose(poseOut);
   if (Math.abs(tumble) > 0.5 && !activeTransform) pet3d.setTransform({ rotate: tumble });
   else if (!activeTransform) pet3d.setTransform(null);
   pet3d.frame(dt);
   frameSeq++;
+  // the tail tracks the projected head through hops, flips and walks
+  if (!threadEl.hidden) positionThread();
 }
 
 /** Push reduced-motion to the 3D layers (squash ×0.5 and no spins happen in the rigs; particles cap at 3). */
 function applyMotionPrefs(): void {
   const rm = reducedMotion();
+  document.body.classList.toggle('rm', rm);
   pet3d?.setReducedMotion(rm);
   effects.setParticleCap(rm ? 3 : Infinity);
 }
@@ -410,38 +437,256 @@ let breatheStart = 0;
 let thinking = false;
 let activeTransform: PetTransform | null = null;
 
-// ---------- speech bubble / caption ----------
+// ---------- chat thread: optional "sent" bubble + the pet's reply ----------
+//
+// One thread at a time. The pet bubble carries an iMessage-style tail whose tip
+// sits at the pet's head anchor; the whole thread is clamped inside the work area.
 
-function positionBubble(): void {
-  if (!bubbleVisible) return;
-  const cx = petRect.x + petRect.width / 2;
-  const top = petRect.y - 10;
-  const bw = bubbleEl.offsetWidth || 120;
-  const x = Math.min(window.innerWidth - bw / 2 - 6, Math.max(bw / 2 + 6, cx));
-  bubbleEl.style.left = `${x}px`;
-  bubbleEl.style.top = `${Math.max(bubbleEl.offsetHeight + 12, top)}px`;
+type Tail = 'bl' | 'br' | 'tl' | 'tr';
+const BUBBLE_MARGIN = 8;
+const TAIL_TIP = 7; // the tail tip sticks this far out of the bubble edge
+const HEAD_GAP = 10; // tail tip to head anchor
+let threadTimer: number | null = null;
+let threadLeaveTimer: number | null = null;
+let threadHover = false;
+let threadDeadline = 0;
+let threadRemainingMs = 0;
+let threadSize = { w: 0, h: 0 };
+let threadTail: Tail = 'bl';
+/** a sent bubble is waiting for the pet's reply */
+let userTurnOpen = false;
+/** that open turn came from the mic (drives conversation mode) */
+let userTurnVoice = false;
+
+function displayMs(text: string): number {
+  return Math.min(7000, Math.max(2500, 1500 + 60 * text.length));
 }
 
+function petName(): string {
+  const id = config?.pack.manifest.id ?? '';
+  return config?.settings.petNames[id] ?? getSpecies(species())?.defaultName ?? config?.pack.manifest.name ?? 'Pet';
+}
+
+function petColour(): string {
+  const sp = getSpecies(species());
+  const id = config?.pack.manifest.id ?? '';
+  const preset = config?.settings.petColors[id] ?? sp?.defaultColor;
+  const cols = sp?.colors ?? [];
+  return (cols.find((c) => c.id === preset) ?? cols[0])?.body ?? '#9a9a9a';
+}
+
+function refreshSender(): void {
+  senderDot.style.background = petColour();
+  senderName.textContent = petName();
+}
+
+/** Head anchor in window CSS px: the rig's projected head for 3D pets, the top-centre of the box for sprites. */
+function headAnchor(): { x: number; y: number } {
+  if (is3d && pet3d) {
+    const a = pet3d.headAnchor();
+    return { x: petRect.x + a.x, y: petRect.y + a.y };
+  }
+  return { x: petRect.x + petRect.width / 2, y: petRect.y };
+}
+
+/** Work-area box in window coordinates (the window covers the whole display, incl. the menu bar). */
+function workBox(): { left: number; top: number; right: number; bottom: number } {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  if (!init) return { left: 0, top: 0, right: W, bottom: H };
+  const ox = init.workArea.x - init.bounds.x;
+  const oy = init.workArea.y - init.bounds.y;
+  return { left: Math.max(0, ox), top: Math.max(0, oy), right: Math.min(W, ox + init.workArea.width), bottom: Math.min(H, oy + init.workArea.height) };
+}
+
+/** Measure the thread at its natural width, then pin the width so clamping near an edge never re-wraps the text. */
+function measureThread(): void {
+  threadEl.style.width = '';
+  threadEl.style.left = '0px';
+  threadEl.style.top = '0px';
+  // offsetWidth is rounded down; +1 keeps a max-content line from re-wrapping once the width is pinned
+  const w = threadEl.offsetWidth + 1;
+  threadEl.style.width = `${w}px`;
+  threadSize = { w, h: threadEl.offsetHeight };
+}
+
+function setTail(t: Tail): void {
+  if (threadTail === t && threadEl.classList.contains(`tail-${t}`)) return;
+  threadEl.classList.remove('tail-bl', 'tail-br', 'tail-tl', 'tail-tr');
+  threadEl.classList.add(`tail-${t}`);
+  threadTail = t;
+}
+
+function positionThread(): void {
+  if (threadEl.hidden || !threadSize.w) return;
+  const box = workBox();
+  const leftMin = box.left + BUBBLE_MARGIN;
+  const rightMax = box.right - BUBBLE_MARGIN;
+  const topMin = box.top + BUBBLE_MARGIN;
+  const bottomMax = box.bottom - BUBBLE_MARGIN;
+  const head = headAnchor();
+  const { w, h } = threadSize;
+  // the bubble grows away from the nearer screen edge; the tail is on the corner nearest the pet
+  const toLeft = head.x > window.innerWidth / 2;
+  let left = toLeft ? head.x + TAIL_TIP - w : head.x - TAIL_TIP;
+  let top = head.y - HEAD_GAP - h;
+  let tail: Tail = toLeft ? 'br' : 'bl';
+  if (top < topMin) {
+    // no room above: beside the pet with the bottom corner at head height, else below with a top tail
+    const sideLeft = toLeft ? petRect.x - 4 - w : petRect.x + petRect.width + 4;
+    if (sideLeft >= leftMin && sideLeft + w <= rightMax) {
+      left = sideLeft;
+      top = head.y + 10 - h;
+    } else {
+      top = petRect.y + petRect.height + HEAD_GAP;
+      tail = toLeft ? 'tr' : 'tl';
+    }
+  }
+  left = Math.round(Math.min(rightMax - w, Math.max(leftMin, left)));
+  top = Math.round(Math.min(bottomMax - h, Math.max(topMin, top)));
+  setTail(tail);
+  threadEl.style.left = `${left}px`;
+  threadEl.style.top = `${top}px`;
+}
+
+function presentThread(): void {
+  if (threadLeaveTimer !== null) {
+    clearTimeout(threadLeaveTimer);
+    threadLeaveTimer = null;
+  }
+  const entering = threadEl.hidden || threadEl.classList.contains('leave');
+  threadEl.classList.remove('leave');
+  threadEl.hidden = false;
+  measureThread();
+  positionThread();
+  if (entering) {
+    threadEl.classList.remove('show');
+    void threadEl.offsetWidth; // restart the spring
+    threadEl.classList.add('show');
+  }
+  scheduleShape();
+}
+
+function armThreadTimer(ms: number): void {
+  if (threadTimer !== null) clearTimeout(threadTimer);
+  threadTimer = null;
+  threadRemainingMs = ms;
+  threadDeadline = performance.now() + ms;
+  if (!threadHover) threadTimer = window.setTimeout(onThreadTimeout, ms);
+}
+
+function onThreadTimeout(): void {
+  threadTimer = null;
+  if (threadHover) return;
+  hideThread();
+}
+
+function finishHideThread(): void {
+  threadLeaveTimer = null;
+  threadEl.hidden = true;
+  threadEl.classList.remove('leave', 'show');
+  msgUserEl.hidden = true;
+  msgPetEl.hidden = true;
+  bubbleEl.textContent = '';
+  bubbleEl.classList.remove('typing', 'swap');
+  bubbleUserEl.classList.remove('listening');
+  scheduleShape();
+  if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);
+}
+
+function hideThread(immediate = false): void {
+  if (threadTimer !== null) clearTimeout(threadTimer);
+  threadTimer = null;
+  userTurnOpen = false;
+  if (threadEl.hidden) return;
+  if (immediate || threadEl.classList.contains('leave')) {
+    if (threadLeaveTimer !== null) clearTimeout(threadLeaveTimer);
+    finishHideThread();
+    return;
+  }
+  threadEl.classList.remove('show');
+  threadEl.classList.add('leave');
+  threadLeaveTimer = window.setTimeout(finishHideThread, 220);
+}
+
+function typingDots(): HTMLElement {
+  const d = document.createElement('span');
+  d.className = 'dots';
+  for (let i = 0; i < 3; i++) d.appendChild(document.createElement('i'));
+  return d;
+}
+
+/** The pet's bubble: text or the typing indicator. Replaces any current pet bubble with a quick crossfade. */
+function showPetMessage(text: string, ms: number, typing = false): void {
+  refreshSender();
+  const replacing = !threadEl.hidden && !threadEl.classList.contains('leave') && !msgPetEl.hidden;
+  if (typing) {
+    bubbleEl.replaceChildren(typingDots());
+    bubbleEl.classList.add('typing');
+  } else {
+    bubbleEl.textContent = text;
+    bubbleEl.classList.remove('typing');
+    // a reply closes the open turn but keeps the sent bubble on screen; an unrelated line drops a stale one
+    if (!userTurnOpen) msgUserEl.hidden = true;
+    userTurnOpen = false;
+  }
+  msgPetEl.hidden = false;
+  if (replacing) {
+    bubbleEl.classList.remove('swap');
+    void bubbleEl.offsetWidth;
+    bubbleEl.classList.add('swap');
+  }
+  presentThread();
+  armThreadTimer(ms);
+}
+
+/** The user's "sent" bubble (typed or spoken). Starts a new turn: the previous reply goes away. */
+function showUserMessage(text: string, voice: boolean, listeningState = false): void {
+  bubbleUserEl.replaceChildren();
+  if (voice) {
+    const m = document.createElement('span');
+    m.className = 'mic';
+    m.textContent = '🎤';
+    bubbleUserEl.appendChild(m);
+  }
+  bubbleUserEl.appendChild(document.createTextNode(text));
+  bubbleUserEl.classList.toggle('listening', listeningState);
+  msgUserEl.hidden = false;
+  msgPetEl.hidden = true;
+  bubbleEl.classList.remove('typing');
+  userTurnOpen = !listeningState;
+  userTurnVoice = voice;
+  presentThread();
+  // safety net if no reply ever arrives
+  armThreadTimer(listeningState ? 20000 : 12000);
+}
+
+/** Trick / local lines: a plain pet bubble (respects the speech-bubbles setting unless forced). */
 function showBubble(text: string, ms: number, force = false): void {
   if (!force && !config?.settings.speechBubbles) return;
-  bubbleEl.textContent = text;
-  bubbleEl.hidden = false;
-  bubbleVisible = true;
-  positionBubble();
-  requestAnimationFrame(() => bubbleEl.classList.add('show'));
-  if (bubbleTimer !== null) clearTimeout(bubbleTimer);
-  bubbleTimer = window.setTimeout(hideBubble, ms);
-  scheduleShape();
+  showPetMessage(text, ms);
 }
 
-function hideBubble(): void {
-  bubbleVisible = false;
-  bubbleEl.classList.remove('show', 'thinking');
-  bubbleEl.hidden = true;
-  if (bubbleTimer !== null) clearTimeout(bubbleTimer);
-  bubbleTimer = null;
-  scheduleShape();
+function threadHit(x: number, y: number): boolean {
+  if (threadEl.hidden || threadEl.classList.contains('leave')) return false;
+  const r = threadEl.getBoundingClientRect();
+  return x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4;
 }
+
+threadEl.addEventListener('mouseenter', () => {
+  threadHover = true;
+  if (threadTimer !== null) {
+    clearTimeout(threadTimer);
+    threadTimer = null;
+    threadRemainingMs = Math.max(900, threadDeadline - performance.now());
+  }
+});
+threadEl.addEventListener('mouseleave', () => {
+  threadHover = false;
+  if (threadEl.hidden || threadTimer !== null || threadRemainingMs <= 0) return;
+  threadDeadline = performance.now() + threadRemainingMs;
+  threadTimer = window.setTimeout(onThreadTimeout, threadRemainingMs);
+});
 
 let captionTimer: number | null = null;
 function showCaption(text: string, ms = 2500): void {
@@ -460,8 +705,9 @@ function showCaption(text: string, ms = 2500): void {
 const floatersEl = $('emoji-floaters');
 function floatEmoji(list: string[]): void {
   if (reducedMotion() || !petVisible) return;
-  const cx = petRect.x + petRect.width / 2;
-  const top = petRect.y - 6;
+  const head = headAnchor();
+  const cx = head.x;
+  const top = head.y - 14;
   list.slice(0, 2).forEach((e, i) => {
     const el = document.createElement('span');
     el.className = 'emoji-float';
@@ -482,7 +728,7 @@ const helpText = $('help-text');
 const helpLines = $('help-lines');
 
 function showHelp(msg: SayMessage): void {
-  hideBubble();
+  hideThread(true);
   helpText.textContent = msg.text;
   helpLines.textContent = '';
   const h = msg.help!;
@@ -501,10 +747,11 @@ function showHelp(msg: SayMessage): void {
   li.textContent = 'In danger right now: your local emergency number.';
   helpLines.appendChild(li);
   helpEl.hidden = false;
-  const cx = petRect.x + petRect.width / 2;
-  const x = Math.min(window.innerWidth - 140, Math.max(140, cx));
+  const box = workBox();
+  const half = helpEl.offsetWidth / 2 + BUBBLE_MARGIN;
+  const x = Math.min(box.right - half, Math.max(box.left + half, headAnchor().x));
   helpEl.style.left = `${x}px`;
-  helpEl.style.top = `${Math.max(helpEl.offsetHeight + 12, petRect.y - 10)}px`;
+  helpEl.style.top = `${Math.min(box.bottom - BUBBLE_MARGIN, Math.max(box.top + BUBBLE_MARGIN + helpEl.offsetHeight, headAnchor().y - HEAD_GAP))}px`;
   setInteractive(true);
   scheduleShape();
 }
@@ -527,25 +774,27 @@ function say(msg: SayMessage): void {
   thinking = !!msg.thinking;
   if (msg.help) {
     thinking = false;
-    bubbleEl.classList.remove('thinking');
     showHelp(msg);
     scheduleRender();
     return;
   }
   if (msg.thinking) {
-    showBubble('…', 8000, true);
-    bubbleEl.classList.add('thinking');
+    showPetMessage('', 10000, true);
     scheduleRender();
     return;
   }
-  bubbleEl.classList.remove('thinking');
   const text = msg.text.trim();
   if (text) {
-    showBubble(text, Math.min(9000, 1800 + text.length * 60), true);
+    // conversation mode: a reply to a spoken turn re-opens the mic for one short follow-up window
+    const spokenTurn = userTurnOpen && userTurnVoice;
+    showPetMessage(text, displayMs(text));
     if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
     if (mode === 'speak') speak(text, species());
     else if (mode === 'gibberish') gibberish(text, species(), audioContext());
+    if (spokenTurn) maybeFollowUp();
+  } else if (bubbleEl.classList.contains('typing')) {
+    hideThread();
   }
   if (msg.sound) playSound(msg.sound);
   if (msg.action && msg.action !== 'none') {
@@ -692,6 +941,7 @@ function overPet(x: number, y: number): boolean {
 }
 
 function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
+  if (threadHit(x, y)) return 'ui';
   if (!helpEl.hidden) {
     const r = helpEl.getBoundingClientRect();
     if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
@@ -782,7 +1032,7 @@ function scheduleShape(): void {
       const pad = 8;
       rects.push({ x: petRect.x - pad, y: petRect.y - pad - 48, width: petRect.width + pad * 2, height: petRect.height + pad * 2 + 72 });
     }
-    for (const el of [bubbleEl, wrapEl, chatEl, captionEl, helpEl]) {
+    for (const el of [threadEl, wrapEl, chatEl, captionEl, helpEl]) {
       if (el.hidden) continue;
       const r = el.getBoundingClientRect();
       rects.push({ x: r.left - 4, y: r.top - 4, width: r.width + 8, height: r.height + 16 });
@@ -859,7 +1109,7 @@ const gestures = new GestureTracker({
   },
   onDragStart(x, y) {
     petWrap.classList.add('grabbing');
-    hideBubble();
+    hideThread();
     const g = toGlobal(x + grabOffset.dx, y + grabOffset.dy);
     perch.gesture({ type: 'dragStart', x: g.x, y: g.y });
     perch.gesture({ type: 'dragMove', x: g.x, y: g.y });
@@ -901,6 +1151,16 @@ window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const x = e.clientX;
   const y = e.clientY;
+  if (threadHit(x, y)) {
+    // the bubble is a message: tap to dismiss and answer
+    e.preventDefault();
+    hideThread();
+    if (!chatOpen) openChat();
+    else chatInput.focus();
+    return;
+  }
+  // a conversation-mode follow-up window closes on a click anywhere else
+  if (listening && followUp && !overPet(x, y) && hitTest(x, y) !== 'ui') cancelListening();
   if (chatOpen && hitTest(x, y) === 'ui') return;
   if (wrapHit(x, y)) return;
   const obj = effects.hitObject(x, y);
@@ -943,104 +1203,321 @@ window.addEventListener('blur', () => {
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('visibilitychange', () => scheduleRender());
 
-// ---------- chat ----------
+// ---------- chat: voice-first compose field ----------
+//
+// Empty field → mic button (tap: listen until 1.5 s of silence or a second tap;
+// hold: push-to-talk, slide left to cancel). With text → send arrow. While
+// listening the field becomes a strip with live level bars, "Listening…" and ✕.
+
+/** the field was opened only to listen (shortcut / conversation-mode follow-up) and closes once the capture ends */
+let chatForVoice = false;
 
 function positionChat(): void {
-  if (!chatOpen) return;
-  const cx = petRect.x + petRect.width / 2;
-  const x = Math.min(window.innerWidth - 140, Math.max(140, cx));
+  if (chatEl.hidden) return;
+  const box = workBox();
+  const half = chatEl.offsetWidth / 2 || 120;
+  const x = Math.min(box.right - half - BUBBLE_MARGIN, Math.max(box.left + half + BUBBLE_MARGIN, petRect.x + petRect.width / 2));
+  const h = chatEl.offsetHeight || 40;
+  let top = petRect.y + petRect.height + 10;
+  if (top + h > box.bottom - BUBBLE_MARGIN) top = Math.max(box.top + BUBBLE_MARGIN, petRect.y - h - 10);
   chatEl.style.left = `${x}px`;
-  chatEl.style.top = `${Math.min(window.innerHeight - 60, petRect.y + petRect.height + 10)}px`;
+  chatEl.style.top = `${top}px`;
 }
 
-function openChat(): void {
+function syncChatButtons(): void {
+  const empty = !chatInput.value.trim();
+  chatForm.classList.toggle('empty', empty);
+  chatSend.disabled = empty;
+}
+
+function submitChat(): void {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = '';
+  syncChatButtons();
+  hideChatNote();
+  showUserMessage(text, false);
+  perch.chat(text);
+}
+
+/** Show the field. `focus` = keyboard mode; otherwise it stays unfocused (listening). */
+function openChat(focus = true): void {
   if (!petVisible) return;
   chatOpen = true;
   chatEl.hidden = false;
+  chatInput.value = '';
+  syncChatButtons();
+  hideChatNote();
   positionChat();
   setInteractive(true);
-  chatInput.value = '';
-  chatInput.focus();
+  if (focus) chatInput.focus();
   scheduleShape();
   scheduleRender();
 }
 
 function closeChat(): void {
+  if (listening) cancelListening();
   chatOpen = false;
+  chatForVoice = false;
   chatEl.hidden = true;
-  chatMeter.hidden = true;
+  hideChatNote();
   updateHover(lastPointer.x, lastPointer.y);
   scheduleShape();
 }
+
+/** Tray "Talk to…" / double-tap-hold: keyboard, or straight into listening per the chatOpensWith setting. */
+function toggleChat(): void {
+  if (chatOpen) {
+    closeChat();
+    return;
+  }
+  const voice = config?.settings.chatOpensWith === 'voice' && !!config.settings.micEnabled;
+  openChat(!voice);
+  if (voice) void startListening();
+}
+
+function showChatNote(text: string, action: string | null, onAction: (() => void) | null): void {
+  chatNoteText.textContent = text;
+  chatNoteAction.hidden = !action;
+  chatNoteAction.textContent = action ?? '';
+  chatNoteHandler = onAction;
+  chatNote.hidden = false;
+  positionChat();
+  scheduleShape();
+}
+let chatNoteHandler: (() => void) | null = null;
+function hideChatNote(): void {
+  if (chatNote.hidden) return;
+  chatNote.hidden = true;
+  chatNoteHandler = null;
+  scheduleShape();
+}
+chatNoteAction.addEventListener('click', () => {
+  const fn = chatNoteHandler;
+  hideChatNote();
+  fn?.();
+});
+
+/** The field's listening state (strip + stop button). */
+function setFieldListening(on: boolean): void {
+  chatForm.classList.toggle('listening', on);
+  if (!on) {
+    chatForm.classList.remove('ptt', 'slide-cancel');
+    chatListenLabel.textContent = 'Listening…';
+    for (const bar of waveBars) bar.style.transform = 'scaleY(0.15)';
+  }
+  scheduleShape();
+}
+
+// level bars: a short history of mic levels, newest on the right
+const waveBars = Array.from(chatWave.children) as HTMLElement[];
+const waveHistory = new Array<number>(waveBars.length).fill(0);
+function pushLevel(lvl: number): void {
+  waveHistory.shift();
+  waveHistory.push(lvl);
+  for (let i = 0; i < waveBars.length; i++) waveBars[i].style.transform = `scaleY(${(0.15 + waveHistory[i] * 0.85).toFixed(3)})`;
+}
+
+/** Tap on the mic: start listening (or explain why it can't). */
+function tapMic(): void {
+  if (listening) {
+    void stopListening();
+    return;
+  }
+  if (!config?.settings.micEnabled) {
+    showChatNote('The microphone is off in Perch settings.', 'Enable', () => perch.openSettings());
+    return;
+  }
+  void startListening();
+}
+
+// mic button: tap vs hold (push-to-talk), slide left while holding to cancel
+const HOLD_MS = 350;
+const SLIDE_CANCEL_PX = 56;
+let micHoldTimer: number | null = null;
+let micPtt = false;
+let micDownX = 0;
+let micPointerId = -1;
+chatMic.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  micDownX = e.clientX;
+  micPointerId = e.pointerId;
+  micPtt = false;
+  try {
+    chatMic.setPointerCapture(e.pointerId);
+  } catch {
+    /* synthetic events have no capturable pointer */
+  }
+  if (micHoldTimer !== null) clearTimeout(micHoldTimer);
+  micHoldTimer = window.setTimeout(() => {
+    micHoldTimer = null;
+    if (listening || !config?.settings.micEnabled) return;
+    micPtt = true;
+    chatForm.classList.add('ptt');
+    chatListenLabel.textContent = 'Listening… release to send';
+    void startListening({ maxMs: 20000, silenceMs: 60000 });
+  }, HOLD_MS);
+});
+chatMic.addEventListener('pointermove', (e) => {
+  if (!micPtt || e.pointerId !== micPointerId) return;
+  chatForm.classList.toggle('slide-cancel', e.clientX < micDownX - SLIDE_CANCEL_PX);
+});
+chatMic.addEventListener('pointerup', (e) => {
+  if (e.pointerId !== micPointerId) return;
+  if (micHoldTimer !== null) {
+    clearTimeout(micHoldTimer);
+    micHoldTimer = null;
+    tapMic();
+    return;
+  }
+  if (micPtt) {
+    micPtt = false;
+    if (chatForm.classList.contains('slide-cancel')) cancelListening();
+    else void stopListening();
+  }
+});
+chatMic.addEventListener('pointercancel', () => {
+  if (micHoldTimer !== null) clearTimeout(micHoldTimer);
+  micHoldTimer = null;
+  if (micPtt) {
+    micPtt = false;
+    cancelListening();
+  }
+});
+chatCancel.addEventListener('click', () => cancelListening());
 
 chatInput.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault();
     closeChat();
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    const text = chatInput.value.trim();
-    if (!text) return;
-    chatInput.value = '';
-    perch.chat(text);
   }
 });
+chatInput.addEventListener('input', syncChatButtons);
+chatForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  submitChat();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && listening && e.target !== chatInput) cancelListening();
+});
 
-// ---------- voice (push-to-talk, local Whisper) ----------
+// ---------- voice (local Whisper) ----------
 
-async function startListening(): Promise<void> {
+/** Conversation mode: after a reply to a spoken turn the mic re-opens for at most this long. */
+const FOLLOW_UP_MS = 6000;
+/** the current capture is a conversation-mode follow-up window */
+let followUp = false;
+let followUpTimer: number | null = null;
+
+async function startListening(limits: { maxMs?: number; silenceMs?: number } = {}): Promise<void> {
   if (listening || !config?.settings.micEnabled) return;
+  if (!chatOpen) {
+    chatForVoice = true;
+    openChat(false);
+  }
+  hideChatNote();
   try {
     if (!stt) {
       stt = new Stt({
         model: config.settings.whisperModel,
         onProgress: (p) => perch.sttProgress(p),
-        onLevel: (lvl) => {
-          const bar = chatMeter.querySelector('i') as HTMLElement | null;
-          if (bar) bar.style.width = `${Math.round(lvl * 100)}%`;
-        },
+        onLevel: pushLevel,
         onAutoStop: (text) => finishListening(text),
       });
-      showCaption('loading speech model…', 4000);
+      chatListenLabel.textContent = 'Loading speech model…';
+      setFieldListening(true);
       await stt.preload();
+      chatListenLabel.textContent = 'Listening…';
     }
     listening = true;
-    chatMeter.hidden = false;
-    if (!chatOpen) {
-      chatEl.hidden = false;
-      chatInput.hidden = true;
-      positionChat();
+    setFieldListening(true);
+    if (followUp) {
+      // the reply stays on screen; the glow says "still listening"
+      petWrap.classList.add('listening-glow');
+      if (followUpTimer !== null) clearTimeout(followUpTimer);
+      followUpTimer = window.setTimeout(() => void stopListening(), FOLLOW_UP_MS);
     }
-    showBubble('🎤 listening…', 15000, true);
-    await stt.start();
+    await stt.start(limits);
     scheduleRender();
   } catch (err) {
     listening = false;
-    showCaption(`mic: ${(err as Error).message}`, 3000);
+    endFollowUp();
+    setFieldListening(false);
+    const name = (err as Error).name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      showChatNote('Mic access was denied. Allow Perch under System Settings → Privacy & Security → Microphone.', 'Retry', () => void startListening());
+    } else if (name === 'NotFoundError') {
+      showChatNote('No microphone found.', null, null);
+    } else {
+      showChatNote(`Mic: ${(err as Error).message}`, 'Retry', () => void startListening());
+    }
     perch.log(`stt start failed: ${(err as Error).message}`);
   }
 }
 
+function maybeFollowUp(): void {
+  if (!config?.settings.micEnabled || !config.settings.conversationMode || listening || (chatOpen && !chatForVoice)) return;
+  followUp = true;
+  void startListening({ maxMs: FOLLOW_UP_MS, silenceMs: 1200 });
+}
+
+function endFollowUp(): void {
+  followUp = false;
+  if (followUpTimer !== null) clearTimeout(followUpTimer);
+  followUpTimer = null;
+  petWrap.classList.remove('listening-glow');
+}
+
 async function stopListening(): Promise<void> {
   if (!listening || !stt) return;
+  chatListenLabel.textContent = 'Transcribing…';
   const text = await stt.stop();
   finishListening(text);
+}
+
+/** Capture ended: the field returns to keyboard mode, or closes if it was opened only to listen. */
+function settleField(): void {
+  setFieldListening(false);
+  if (chatForVoice) {
+    chatForVoice = false;
+    chatOpen = false;
+    chatEl.hidden = true;
+    hideChatNote();
+    updateHover(lastPointer.x, lastPointer.y);
+    scheduleShape();
+  }
 }
 
 function finishListening(text: string): void {
   if (!listening) return;
   listening = false;
-  chatMeter.hidden = true;
-  if (!chatOpen) chatEl.hidden = true;
-  chatInput.hidden = false;
-  hideBubble();
+  const wasFollowUp = followUp;
+  endFollowUp();
   const t = text.trim();
   if (t) {
-    showCaption(`“${t}”`, 3000);
+    // the transcript becomes the sent bubble right away; the pet's dots and reply follow
+    showUserMessage(t, true);
     perch.voiceText(t);
+    settleField();
+  } else if (wasFollowUp) {
+    // a silent follow-up ends the chain; the reply keeps its own timer
+    settleField();
   } else {
-    showCaption("(didn't catch that)", 1800);
+    setFieldListening(false);
+    showChatNote("Didn't catch that.", 'Try again', () => void startListening());
+    if (chatForVoice) chatInput.focus();
   }
+  scheduleRender();
+}
+
+/** Abandon the current capture (Esc, ✕, slide-cancel, click elsewhere, main's cancel): nothing is sent. */
+function cancelListening(): void {
+  if (!listening || !stt) return;
+  listening = false;
+  endFollowUp();
+  void stt.stop();
+  settleField();
   scheduleRender();
 }
 
@@ -1058,21 +1535,18 @@ perch.onPet((snap) => applyPet(snap));
 perch.onTrick(({ id, seed }) => runTrick(id, seed));
 perch.onClearEffects(() => {
   effects.clear();
-  hideBubble();
+  hideThread();
   hideWrap();
   cancelSpeech();
 });
 perch.onSay((msg) => say(msg));
-perch.onChatOpen(() => (chatOpen ? closeChat() : openChat()));
+perch.onChatOpen(toggleChat);
 perch.onListen((msg) => {
-  if (msg.op === 'start') void startListening();
-  else if (msg.op === 'stop') void stopListening();
-  else if (listening && stt) {
-    listening = false;
-    void stt.stop();
-    chatMeter.hidden = true;
-    hideBubble();
-  }
+  if (msg.op === 'start') {
+    if (listening && followUp) endFollowUp(); // the shortcut takes over a follow-up window
+    else void startListening();
+  } else if (msg.op === 'stop') void stopListening();
+  else cancelListening();
 });
 perch.onSfx((id) => playSound(id));
 

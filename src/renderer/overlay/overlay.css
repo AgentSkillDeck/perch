@@ -126,69 +126,309 @@ body {
   100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
 }
 
-#bubble {
+/* ---- theme (follows the OS; main sends darkTheme, prefers-color-scheme is the fallback) ---- */
+:root {
+  --ui-font: -apple-system, 'Segoe UI', system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --bubble-bg: #e9e9eb;
+  --bubble-fg: #111;
+  --bubble-muted: rgba(60, 60, 67, 0.6);
+  --bubble-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --sent-bg: #0a84ff;
+  --sent-fg: #fff;
+  --field-bg: #ffffff;
+  --field-border: rgba(0, 0, 0, 0.14);
+  --dots: rgba(60, 60, 67, 0.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bubble-bg: #26252a;
+    --bubble-fg: #fff;
+    --bubble-muted: rgba(235, 235, 245, 0.6);
+    --bubble-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --field-bg: #1c1c1e;
+    --field-border: #2c2c2e;
+    --dots: rgba(235, 235, 245, 0.6);
+  }
+}
+:root[data-theme='light'] {
+  --bubble-bg: #e9e9eb;
+  --bubble-fg: #111;
+  --bubble-muted: rgba(60, 60, 67, 0.6);
+  --bubble-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --field-bg: #ffffff;
+  --field-border: rgba(0, 0, 0, 0.14);
+  --dots: rgba(60, 60, 67, 0.55);
+}
+:root[data-theme='dark'] {
+  --bubble-bg: #26252a;
+  --bubble-fg: #fff;
+  --bubble-muted: rgba(235, 235, 245, 0.6);
+  --bubble-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --field-bg: #1c1c1e;
+  --field-border: #2c2c2e;
+  --dots: rgba(235, 235, 245, 0.6);
+}
+
+/* ---- chat thread: an optional "sent" bubble above the pet's reply ---- */
+#thread {
   position: absolute;
-  max-width: 220px;
-  padding: 7px 11px;
-  border-radius: 12px;
-  background: #fffdf7;
-  color: #2b2b2b;
-  border: 2px solid #2b2b2b;
-  font: 500 13px/1.3 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
-  white-space: pre-wrap;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-  transform: translate(-50%, -100%);
-  pointer-events: none;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: 240px;
+  font: 400 14px/1.3 var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+  pointer-events: auto;
   opacity: 0;
-  transition: opacity 120ms ease-out;
+  will-change: transform, opacity;
 }
-#bubble.show {
-  opacity: 1;
-}
-#bubble[hidden] {
+#thread[hidden] {
   display: none;
 }
-#bubble::after {
+#thread .msg[hidden] {
+  display: none;
+}
+#thread .msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 240px;
+}
+#thread .msg.user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+#thread .msg.pet {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+#thread.tail-br .msg.pet,
+#thread.tail-tr .msg.pet {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+/* enter: spring scale-in from the tail; leave: fade + slide. Reduced motion: fade only. */
+#thread.show {
+  opacity: 1;
+  animation: thread-in 320ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+#thread.leave {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in;
+  pointer-events: none;
+}
+#thread.tail-bl { transform-origin: 0 100%; }
+#thread.tail-br { transform-origin: 100% 100%; }
+#thread.tail-tl { transform-origin: 0 0; }
+#thread.tail-tr { transform-origin: 100% 0; }
+@keyframes thread-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+body.rm #thread.show {
+  animation: thread-fade 160ms ease-out both;
+}
+body.rm #thread.leave {
+  transform: none;
+}
+@keyframes thread-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.bubble {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: var(--bubble-bg);
+  color: var(--bubble-fg);
+  box-shadow: var(--bubble-shadow);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bubble.swap {
+  animation: bubble-swap 160ms ease-out both;
+}
+@keyframes bubble-swap {
+  0% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+.msg.user .bubble {
+  background: var(--sent-bg);
+  color: var(--sent-fg);
+}
+.msg.user .bubble .mic {
+  font-size: 12px;
+  margin-right: 4px;
+  opacity: 0.9;
+}
+.msg.user .bubble.listening {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* iMessage tail: a 20×10 box of the bubble's own colour, masked by a circle so the curve
+   sweeps out of the bottom corner. No borders, so it needs no page colour behind it. */
+.bubble::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: -9px;
-  width: 12px;
-  height: 12px;
-  background: #fffdf7;
-  border-right: 2px solid #2b2b2b;
-  border-bottom: 2px solid #2b2b2b;
-  transform: translateX(-50%) rotate(45deg);
+  width: 20px;
+  height: 10px;
+  background: inherit;
+  pointer-events: none;
+}
+#thread.tail-bl .msg.pet .bubble::before,
+#thread.tail-tl .msg.pet .bubble::before,
+#thread.tail-br .msg.user .bubble::before,
+#thread.tail-tr .msg.user .bubble::before {
+  left: -7px;
+  bottom: 0;
+  border-bottom-right-radius: 10px;
+  -webkit-mask: radial-gradient(10px circle at -3px 0, transparent 9.5px, #000 10.5px);
+  mask: radial-gradient(10px circle at -3px 0, transparent 9.5px, #000 10.5px);
+}
+#thread.tail-br .msg.pet .bubble::before,
+#thread.tail-tr .msg.pet .bubble::before,
+#thread.tail-bl .msg.user .bubble::before,
+#thread.tail-tl .msg.user .bubble::before {
+  right: -7px;
+  bottom: 0;
+  border-bottom-left-radius: 10px;
+  -webkit-mask: radial-gradient(10px circle at 23px 0, transparent 9.5px, #000 10.5px);
+  mask: radial-gradient(10px circle at 23px 0, transparent 9.5px, #000 10.5px);
+}
+/* thread below the pet: the pet bubble's tail flips to its top corner */
+#thread.tail-tl .msg.pet .bubble::before {
+  bottom: auto;
+  top: 0;
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 10px;
+  -webkit-mask: radial-gradient(10px circle at -3px 10px, transparent 9.5px, #000 10.5px);
+  mask: radial-gradient(10px circle at -3px 10px, transparent 9.5px, #000 10.5px);
+}
+#thread.tail-tr .msg.pet .bubble::before {
+  bottom: auto;
+  top: 0;
+  border-bottom-left-radius: 0;
+  border-top-left-radius: 10px;
+  -webkit-mask: radial-gradient(10px circle at 23px 10px, transparent 9.5px, #000 10.5px);
+  mask: radial-gradient(10px circle at 23px 10px, transparent 9.5px, #000 10.5px);
+}
+
+/* sender label: colour dot + name + "now", on a small pill so it reads over any desktop */
+.sender {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 8px 3px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: var(--bubble-bg);
+  font: 500 11px/1.2 var(--ui-font);
+  color: var(--bubble-muted);
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.sender .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #999;
+  flex: none;
+}
+.sender .when {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* typing indicator */
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 18px;
+  padding: 0 2px;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dots);
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+body.rm .dots i {
+  animation: dot-pulse 1.2s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* conversation-mode follow-up: a soft listening glow around the pet */
+#pet-wrap.listening-glow::after {
+  content: '';
+  position: absolute;
+  inset: 6% -4% 2%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.45);
+  animation: listen-pulse 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes listen-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(10, 132, 255, 0); }
+}
+body.rm #pet-wrap.listening-glow::after {
+  animation: none;
+  box-shadow: 0 0 0 6px rgba(10, 132, 255, 0.25);
 }
 
 /* ---- distress resources panel ---- */
 #help {
   position: absolute;
-  width: 260px;
+  box-sizing: border-box;
+  width: 272px;
   padding: 12px 14px;
-  border-radius: 14px;
-  background: #fffdf7;
-  color: #2b2b2b;
-  border: 2px solid #2b2b2b;
-  font: 500 13px/1.35 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  border-radius: 18px;
+  background: var(--bubble-bg);
+  color: var(--bubble-fg);
+  font: 400 13px/1.35 var(--ui-font);
+  box-shadow: var(--bubble-shadow);
   transform: translate(-50%, -100%);
   pointer-events: auto;
 }
 #help[hidden] { display: none; }
 #help p { margin: 0 0 8px; }
-#help ul { margin: 0 0 8px; padding: 0 0 0 16px; }
+#help ul { margin: 0 0 10px; padding: 0 0 0 16px; }
 #help li { margin: 2px 0; }
 #help .help-actions { display: flex; gap: 8px; justify-content: flex-end; }
 #help button {
-  font: inherit;
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 2px solid #2b2b2b;
-  background: #fff;
+  font: 500 13px/1.2 var(--ui-font);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--field-border);
+  background: var(--field-bg);
+  color: var(--bubble-fg);
   cursor: pointer;
 }
-#help button#help-find { background: #ffe8a3; }
+#help button#help-find {
+  background: var(--sent-bg);
+  color: var(--sent-fg);
+  border-color: transparent;
+}
 
 /* ---- 3D pet ---- */
 #pet3d {
@@ -249,18 +489,19 @@ body {
   transform: scale(0.92);
 }
 
-/* ---- caption (what the mic heard) ---- */
+/* ---- caption (notices: model loading, mic errors) ---- */
 #caption {
   position: absolute;
   left: 50%;
   top: 100%;
   transform: translateX(-50%);
   margin-top: 6px;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(30, 30, 30, 0.8);
-  color: #fff;
-  font: 500 12px/1.3 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: var(--bubble-bg);
+  color: var(--bubble-fg);
+  box-shadow: var(--bubble-shadow);
+  font: 500 12px/1.3 var(--ui-font);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -268,45 +509,193 @@ body {
   display: none;
 }
 
-/* ---- chat input ---- */
+/* ---- chat input: voice-first compose field (mic when empty, send arrow with text) ---- */
 #chat {
   position: absolute;
-  width: 260px;
+  width: 240px;
   transform: translate(-50%, 0);
   display: grid;
-  gap: 4px;
+  gap: 5px;
+  font: 400 14px/1.3 var(--ui-font);
 }
 #chat[hidden] {
   display: none;
 }
-#chat-input {
-  width: 100%;
+#chat-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 3px 3px 3px 12px;
+  min-height: 34px;
   box-sizing: border-box;
-  padding: 8px 12px;
-  border-radius: 14px;
-  border: 2px solid #2b2b2b;
-  background: #fffdf7;
-  color: #2b2b2b;
-  font: 500 13px/1.3 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
+  border-radius: 999px;
+  border: 1px solid var(--field-border);
+  background: var(--field-bg);
+  box-shadow: var(--bubble-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+#chat-form:focus-within {
+  border-color: rgba(10, 132, 255, 0.7);
+}
+#chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--bubble-fg);
+  font: inherit;
   outline: none;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
 }
-#chat-meter {
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.25);
-  overflow: hidden;
+#chat-input::placeholder {
+  color: var(--bubble-muted);
 }
-#chat-meter[hidden] {
+#chat-form.listening #chat-input {
   display: none;
 }
-#chat-meter i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: #ff6b6b;
-  transition: width 60ms linear;
+/* round action buttons: the send arrow (#0A84FF) and the mic */
+#chat-send,
+#chat-mic,
+#chat-cancel {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: opacity 120ms, transform 120ms, background 120ms;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
 }
-#bubble.thinking::before {
-  content: '';
+#chat-send:active,
+#chat-mic:active {
+  transform: scale(0.92);
+}
+#chat-send {
+  background: #0a84ff;
+  color: #fff;
+}
+#chat-send:disabled {
+  background: #8e8e93;
+  cursor: default;
+}
+#chat-mic {
+  background: transparent;
+  color: var(--bubble-muted);
+}
+#chat-mic:hover {
+  color: var(--bubble-fg);
+}
+#chat-mic .ic-stop {
+  display: none;
+}
+/* state: empty → mic; text → send; listening → stop square on a blue mic button */
+#chat-form:not(.empty) #chat-mic,
+#chat-form.empty #chat-send,
+#chat-form.listening #chat-send {
+  display: none;
+}
+#chat-form.listening #chat-mic {
+  display: grid;
+  background: #0a84ff;
+  color: #fff;
+}
+#chat-form.listening #chat-mic .ic-mic {
+  display: none;
+}
+#chat-form.listening #chat-mic .ic-stop {
+  display: block;
+}
+#chat-form.ptt #chat-mic {
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.25);
+}
+#chat-form.slide-cancel #chat-mic {
+  background: #8e8e93;
+  box-shadow: none;
+}
+
+/* listening strip: live level bars + label + cancel */
+#chat-listen {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--bubble-fg);
+}
+#chat-form.listening #chat-listen {
+  display: flex;
+}
+#chat-form.slide-cancel #chat-listen-label::after {
+  content: ' release to cancel';
+  color: var(--bubble-muted);
+}
+#chat-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  flex: none;
+}
+#chat-wave i {
+  display: block;
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: #0a84ff;
+  transform: scaleY(0.15);
+  transform-origin: 50% 50%;
+  transition: transform 70ms linear;
+}
+#chat-listen-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--bubble-muted);
+}
+#chat-cancel {
+  width: 22px;
+  height: 22px;
+  background: var(--field-border);
+  color: var(--bubble-fg);
+}
+
+/* note under the field: mic off / permission denied, with an action */
+#chat-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 6px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 14px;
+  background: var(--bubble-bg);
+  color: var(--bubble-fg);
+  box-shadow: var(--bubble-shadow);
+  font-size: 12px;
+  line-height: 1.3;
+}
+#chat-note[hidden] {
+  display: none;
+}
+#chat-note-text {
+  flex: 1;
+  min-width: 0;
+}
+#chat-note-action {
+  flex: none;
+  font: 600 12px/1 var(--ui-font);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #0a84ff;
+  color: #fff;
+  cursor: pointer;
 }

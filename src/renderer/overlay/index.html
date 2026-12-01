@@ -25,15 +25,37 @@
         <div id="caption" hidden></div>
       </div>
       <div id="emoji-floaters"></div>
-      <div id="bubble" hidden></div>
+      <div id="thread" hidden>
+        <div id="msg-user" class="msg user" hidden><div id="bubble-user" class="bubble"></div></div>
+        <div id="msg-pet" class="msg pet" hidden>
+          <div class="sender"><i id="sender-dot" class="dot"></i><span id="sender-name"></span><span class="when">now</span></div>
+          <div id="bubble" class="bubble"></div>
+        </div>
+      </div>
       <div id="help" hidden>
         <p id="help-text"></p>
         <ul id="help-lines"></ul>
         <div class="help-actions"><button id="help-find" type="button">Find help</button><button id="help-ok" type="button">Okay</button></div>
       </div>
       <div id="chat" hidden>
-        <input id="chat-input" type="text" maxlength="300" placeholder="say something… (Esc to close)" autocomplete="off" spellcheck="false" />
-        <div id="chat-meter" hidden><i></i></div>
+        <form id="chat-form" class="empty" autocomplete="off">
+          <input id="chat-input" type="text" maxlength="300" placeholder="Message…" autocomplete="off" spellcheck="false" />
+          <div id="chat-listen">
+            <span id="chat-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="chat-listen-label">Listening…</span>
+            <button id="chat-cancel" type="button" aria-label="Cancel">
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <button id="chat-send" type="submit" aria-label="Send">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="chat-mic" type="button" aria-label="Talk (tap to start, hold to talk)">
+            <svg class="ic-mic" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg class="ic-stop" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/></svg>
+          </button>
+        </form>
+        <div id="chat-note" hidden><span id="chat-note-text"></span><button id="chat-note-action" type="button">Enable</button></div>
       </div>
     </div>
     <script type="module" src="./main.ts"></script>

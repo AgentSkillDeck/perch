@@ -161,18 +161,40 @@ function hasWebGpu(): boolean {
   return typeof navigator !== 'undefined' && 'gpu' in navigator && !!(navigator as unknown as { gpu?: unknown }).gpu;
 }
 
+/**
+ * The model/dtype options the app passes to `pipeline('automatic-speech-recognition', …)`.
+ * Exported so scripts/stt-check.ts runs the exact same configuration outside the renderer.
+ * WebGPU: fp32 encoder for accuracy on the GPU, q8 decoder keeps the download small.
+ * CPU (wasm in the renderer, onnxruntime-node in Node): everything int8 (~40 MB for tiny.en).
+ */
+export function asrPipelineOptions(webgpu: boolean): { device: 'webgpu' | 'wasm'; dtype: 'q8' | { encoder_model: 'fp32'; decoder_model_merged: 'q8' } } {
+  return {
+    device: webgpu ? 'webgpu' : 'wasm',
+    dtype: webgpu ? { encoder_model: 'fp32', decoder_model_merged: 'q8' } : 'q8',
+  };
+}
+
+/** Generation options for one clip (the app never asks for timestamps; clips are ≤ 12 s). */
+export const ASR_CALL_OPTIONS = { chunk_length_s: 30, return_timestamps: false } as const;
+
+/**
+ * Pure transcription step shared by the renderer and scripts/stt-check.ts:
+ * 16 kHz mono Float32 samples in, cleaned transcript out.
+ */
+export async function transcribeSamples(pipe: AsrPipeline, samples: Float32Array): Promise<string> {
+  const out = await pipe(samples, { ...ASR_CALL_OPTIONS });
+  const text = Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text;
+  return cleanTranscript(text ?? '');
+}
+
 function getPipeline(model: string, onProgress?: (p: SttProgress) => void, wasmBaseUrl?: string): Promise<AsrPipeline> {
   let p = pipelines.get(model);
   if (p) return p;
   p = (async () => {
     const tf = await loadTransformers();
     configureEnv(tf, wasmBaseUrl);
-    const webgpu = hasWebGpu();
     const pipe = (await tf.pipeline('automatic-speech-recognition', model, {
-      device: webgpu ? 'webgpu' : 'wasm',
-      // WebGPU: fp32 encoder for accuracy on the GPU, q8 decoder keeps the download small.
-      // WASM: everything int8 (fastest on CPU, ~40 MB for tiny.en).
-      dtype: webgpu ? { encoder_model: 'fp32', decoder_model_merged: 'q8' } : 'q8',
+      ...asrPipelineOptions(hasWebGpu()),
       progress_callback: (info: unknown) => {
         const i = info as { status?: string; file?: string; progress?: number };
         onProgress?.({ status: i.status ?? 'unknown', file: i.file, progress: i.progress });
@@ -234,7 +256,7 @@ function rmsOf(buf: Float32Array): number {
   return Math.sqrt(s / Math.max(1, buf.length));
 }
 
-function cleanTranscript(raw: string): string {
+export function cleanTranscript(raw: string): string {
   return raw
     .replace(/\[[^\]]*\]/g, ' ') // [BLANK_AUDIO], [MUSIC]
     .replace(/\([^)]*\)/g, ' ') // (silence), (laughs)
@@ -267,6 +289,7 @@ export class Stt {
   private _listening = false;
   private stopping: Promise<string> | null = null;
   private disposed = false;
+  private limits: { silenceMs?: number; maxMs?: number } = {};
 
   constructor(opts: SttOptions) {
     this.opts = { ...opts, model: opts.model || DEFAULT_STT_MODEL };
@@ -286,10 +309,12 @@ export class Stt {
     await getPipeline(this.opts.model, this.opts.onProgress, this.opts.wasmBaseUrl);
   }
 
-  async start(): Promise<void> {
+  /** `limits` override silenceMs / maxMs for this capture only (conversation-mode follow-up window). */
+  async start(limits: { silenceMs?: number; maxMs?: number } = {}): Promise<void> {
     if (this.disposed) throw new Error('Stt disposed');
     if (this._listening) return;
     if (this.stopping) await this.stopping.catch(() => undefined);
+    this.limits = limits;
 
     // Kick off the model load in parallel with the mic prompt; stop() awaits it.
     void this.preload().catch(() => undefined);
@@ -338,7 +363,7 @@ export class Stt {
         this.lastVoiceAt = performance.now();
       } else if (rms > SILENCE_RMS && this.heardVoice) {
         // still trailing off, keep the clock running but don't count as hard silence
-        this.lastVoiceAt = Math.max(this.lastVoiceAt, performance.now() - (this.opts.silenceMs ?? 1500) / 2);
+        this.lastVoiceAt = Math.max(this.lastVoiceAt, performance.now() - (this.limits.silenceMs ?? this.opts.silenceMs ?? 1500) / 2);
       }
     };
 
@@ -378,9 +403,9 @@ export class Stt {
       this.opts.onLevel?.(this.smoothedLevel);
     }, LEVEL_INTERVAL_MS);
 
-    const silenceMs = this.opts.silenceMs ?? 1500;
-    const maxMs = this.opts.maxMs ?? 12000;
-    const noSpeechMs = Math.max(silenceMs * 2, 3000);
+    const silenceMs = this.limits.silenceMs ?? this.opts.silenceMs ?? 1500;
+    const maxMs = this.limits.maxMs ?? this.opts.maxMs ?? 12000;
+    const noSpeechMs = Math.min(maxMs, Math.max(silenceMs * 2, 3000));
     this.watchdog = setInterval(() => {
       if (!this._listening) return;
       const now = performance.now();
@@ -417,9 +442,7 @@ export class Stt {
     if (durationMs < MIN_CLIP_MS) return '';
     const pipe = await getPipeline(this.opts.model, this.opts.onProgress, this.opts.wasmBaseUrl);
     if (this.disposed) return '';
-    const out = await pipe(audio, { chunk_length_s: 30, return_timestamps: false });
-    const text = Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text;
-    return cleanTranscript(text ?? '');
+    return transcribeSamples(pipe, audio);
   }
 
   /** Synchronously releases mic + audio graph and returns the captured 16 kHz mono clip. */
