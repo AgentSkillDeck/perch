@@ -20,13 +20,15 @@ export function defaultSession(now: number): SessionState {
 }
 
 /** Feed idle seconds; returns the state and whether a nudge is due now. */
-export function stepSession(prev: SessionState, idleSec: number, now: number): { state: SessionState; nudge: boolean } {
-  if (idleSec >= BREAK_IDLE_SEC) return { state: { startedAt: now - idleSec * 1000 + idleSec * 1000, lastNudgeAt: prev.lastNudgeAt }, nudge: false };
+export function stepSession(prev: SessionState, idleSec: number, now: number): { state: SessionState; nudge: boolean; lengthMs: number } {
+  // a break: the session restarts now (review N11: the old expression reduced to `now`)
+  if (idleSec >= BREAK_IDLE_SEC) return { state: { startedAt: now, lastNudgeAt: prev.lastNudgeAt }, nudge: false, lengthMs: 0 };
   const elapsed = now - prev.startedAt;
   if (elapsed >= LONG_SESSION_MS && now - prev.lastNudgeAt >= RENUDGE_MS) {
-    return { state: { startedAt: now, lastNudgeAt: now }, nudge: true };
+    // the nudge reports the length that triggered it (review L24); the count restarts for the next one
+    return { state: { startedAt: now, lastNudgeAt: now }, nudge: true, lengthMs: elapsed };
   }
-  return { state: prev, nudge: false };
+  return { state: prev, nudge: false, lengthMs: elapsed };
 }
 
 export function formatDuration(ms: number): string {

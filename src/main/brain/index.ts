@@ -472,7 +472,8 @@ export class Brain {
           reply = validateReply(parseObjectWith(raw2, 'say'), species);
         }
         if (!reply) {
-          this.warn(`${provider.id} returned unparseable reply: ${String(raw).slice(0, 120)}`);
+          // never the text itself: replies echo what the user said (review L14)
+          this.warn(`${provider.id} returned an unparseable reply (${String(raw).length} chars)`);
           return this.fallbackLine(species, req, started);
         }
         this.recordLatency(provider.id, this.now() - started);

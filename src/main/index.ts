@@ -38,6 +38,15 @@ if (!app.requestSingleInstanceLock()) {
   main();
 }
 
+/** Electron notifications must stay referenced until closed, or their click handlers can be collected (review L10). */
+const liveNotifications = new Set<Notification>();
+export function retainNotification(n: Notification): void {
+  liveNotifications.add(n);
+  const drop = () => liveNotifications.delete(n);
+  n.on('close', drop);
+  n.on('click', drop);
+}
+
 /** Log instead of Electron's modal "A JavaScript error occurred in the main process" (review M8). */
 process.on('unhandledRejection', (reason) => console.error('[perch] unhandled rejection:', reason));
 process.on('uncaughtException', (err) => console.error('[perch] uncaught exception:', err));
@@ -67,17 +76,29 @@ function main(): void {
   let brain: Brain | null = null;
 
   installWebContentsGuards();
-  app.on('second-instance', () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml));
+  // Windows toasts need the AppUserModelId (the appId in electron-builder.yml) (review L23)
+  app.setAppUserModelId('dev.jkl404.perch');
+  // a second launch during startup must not open Settings before the IPC handlers exist (review L26)
+  let markStarted: () => void = () => undefined;
+  const started = new Promise<void>((resolve) => (markStarted = resolve));
+  app.on('second-instance', () => void started.then(() => openSettingsWindow(paths.settingsPreload, paths.settingsHtml)));
   app.on('window-all-closed', () => {
     /* tray app: keep running */
   });
   app.on('will-quit', () => globalShortcut.unregisterAll());
-  app.on('before-quit', () => {
+  let quitting = false;
+  app.on('before-quit', (e) => {
     pet?.stop();
     store?.flushSync();
-    void brain?.flushCache();
     overlays?.destroy();
     tray?.destroy();
+    tray = null; // nothing may rebuild it after this (review L4)
+    // the line cache and batch usage are written asynchronously: wait for them once, then really quit (review L3)
+    if (!quitting && brain) {
+      quitting = true;
+      e.preventDefault();
+      void Promise.race([brain.flushCache(), new Promise((r) => setTimeout(r, 1500))]).finally(() => app.quit());
+    }
   });
 
   app
@@ -130,6 +151,13 @@ function main(): void {
         getSnapshot: () => controller!.snapshot(),
         getPetGlobalRect: () => controller?.petGlobalRect() ?? null,
         onDisplaysChanged: () => controller?.onDisplaysChanged(),
+        onRepeatedCrash: () => {
+          if (s.get().petId !== 'cat') {
+            console.error('[perch] switching to the built-in cat after repeated overlay crashes');
+            s.update({ petId: 'cat' });
+            controller?.refreshPack();
+          }
+        },
       });
       controller = new PetController(s, packs, overlays, theBrain, DEMO, {
         behaviourFile: DEMO ? undefined : path.join(app.getPath('userData'), 'behaviour-state.json'),
@@ -199,9 +227,9 @@ function main(): void {
               'What is sent: the pet name and species, the time of day, the event (tap, squish, bonk, message…), and the text you type or say. Never the screen, files, window titles or clipboard.',
               '',
               chosen === 'codex'
-                ? 'Codex cannot turn tools off entirely; Perch runs it in a read-only sandbox inside an empty temporary folder.'
+                ? 'Codex cannot turn tools off entirely; Perch runs it in a read-only sandbox inside an empty temporary folder. It can still read files it is told to, so the prompt tells it not to.'
                 : chosen === 'gemini'
-                  ? 'Gemini CLI runs with approval mode "plan" (no actions) inside an empty temporary folder.'
+                  ? 'Gemini CLI runs with approval mode "plan" (no actions) inside an empty temporary folder. It can still read files; the prompt tells it not to.'
                   : chosen === 'claude'
                     ? 'Claude Code runs with all tools disabled, inside an empty temporary folder.'
                     : '',
@@ -261,11 +289,13 @@ function main(): void {
       };
 
       let listeningToggle = false;
+      let listeningReset: NodeJS.Timeout | null = null; // review L2: one reset timer at a time
       const listen = () => {
         if (!s.get().micEnabled || !controller) return;
         listeningToggle = !listeningToggle;
         ov.sendToPetDisplay(controller.snapshot().displayId, 'overlay:listen', { op: listeningToggle ? 'start' : 'stop' });
-        if (listeningToggle) setTimeout(() => (listeningToggle = false), 15_000);
+        if (listeningReset) clearTimeout(listeningReset);
+        listeningReset = listeningToggle ? setTimeout(() => (listeningToggle = false), 15_000) : null;
       };
       let micShortcutRegistered: string | null = null;
       const registerMicShortcut = (on: boolean) => {
@@ -347,16 +377,24 @@ function main(): void {
           note.on('click', () => {
             if (isAllowedExternalUrl(n.settingsUrl)) void shell.openExternal(n.settingsUrl);
           });
+          retainNotification(note);
           note.show();
         },
       });
       watch.on('micOn', (e) => pet0.watchAlert('mic', e.message));
       watch.on('cameraOn', (e) => pet0.watchAlert('camera', e.message));
       watch.on('recordingLight', (e) => pet0.setRecordingLight(e.on));
+      let shyTimer: NodeJS.Timeout | null = null; // review L1: a quick on→off must not hide the pet afterwards
       watch.on('shy', (e) => {
-        // the cameraOn bubble shows for a moment before the pet leaves
-        if (e.on) setTimeout(() => pet0.hideShy(e.reason), 2500);
-        else pet0.returnFromShy();
+        if (shyTimer) clearTimeout(shyTimer);
+        shyTimer = null;
+        if (e.on) {
+          // the cameraOn bubble shows for a moment before the pet leaves
+          shyTimer = setTimeout(() => {
+            shyTimer = null;
+            if (watch.snapshot().shy) pet0.hideShy(e.reason);
+          }, 2500);
+        } else pet0.returnFromShy();
       });
       watch.on('btw', (e) => pet0.btw(e));
       watch.on('tip', (e) => pet0.say({ text: e.message.text, emoji: e.message.emoji }));
@@ -425,6 +463,7 @@ function main(): void {
       if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
 
       if (DEMO) console.log('[perch] demo mode: cycling every trick every 3 s' + (theBrain ? ' (fake brain)' : ''));
+      markStarted();
     })
     .catch((err) => {
       console.error('[perch] failed to start:', err);

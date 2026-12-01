@@ -1,6 +1,19 @@
 import { promises as fs, existsSync, readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings, parseSettingsFile, sanitizeSettings, type Settings } from '../shared/settings.js';
+import { defaultSettings, parseSettingsFile, sanitizeSettings, SETTINGS_VERSION, type Settings } from '../shared/settings.js';
+
+/** `settings.json.bad-<ts>` for unparsable text, `.newer-<ts>` for a file written by a newer Perch, else null. */
+export function backupNameFor(text: string, file: string, now = Date.now()): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return `${file}.bad-${now}`;
+  }
+  const v = typeof parsed === 'object' && parsed !== null ? (parsed as { version?: unknown }).version : undefined;
+  if (typeof v === 'number' && v > SETTINGS_VERSION) return `${file}.newer-${now}`;
+  return null;
+}
 
 export type SettingsListener = (settings: Settings, changedKeys: (keyof Settings)[]) => void;
 
@@ -16,11 +29,24 @@ export class SettingsStore {
   constructor(private readonly file: string) {
     this.settings = defaultSettings();
     if (existsSync(file)) {
+      let text = '';
       try {
-        this.settings = parseSettingsFile(readFileSync(file, 'utf8'));
+        text = readFileSync(file, 'utf8');
       } catch (err) {
         console.error('[perch] could not read settings, using defaults:', err);
+        return;
       }
+      // a corrupt file or one from a newer Perch is kept next to the new one instead of being overwritten (review L15)
+      const backup = backupNameFor(text, file);
+      if (backup) {
+        try {
+          renameSync(file, backup);
+          console.warn(`[perch] settings kept as ${path.basename(backup)}; starting from defaults`);
+        } catch (err) {
+          console.error('[perch] could not back up settings:', err);
+        }
+      }
+      this.settings = parseSettingsFile(text);
     }
   }
 
@@ -36,6 +62,9 @@ export class SettingsStore {
     if (changed.length === 0) return this.settings;
     this.settings = next;
     this.scheduleSave();
+    // the pet's resting position changes every few seconds: it is saved, but no tray rebuild or settings-page
+    // push follows it (review L5)
+    if (changed.length === 1 && changed[0] === 'petPosition') return next;
     for (const l of this.listeners) l(next, changed);
     return next;
   }

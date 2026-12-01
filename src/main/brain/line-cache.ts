@@ -9,7 +9,7 @@
  * one of the last 8 served, LRU. A generated line used 3+ times is retired once a fresh one
  * exists. At the cap (60) the most-used generated lines go first.
  */
-import { readFile as fsReadFile, writeFile as fsWriteFile, mkdir } from 'node:fs/promises';
+import { readFile as fsReadFile, writeFile as fsWriteFile, mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { MOODS, isAction, isMood, isTrigger, type BodyMood, type Mood, type Trigger } from '../../shared/behaviour/vocab.js';
 import { linesForSpecies, pickLine, type Line, type Slots } from '../../shared/lines.js';
@@ -113,7 +113,10 @@ export class LineCache {
       opts.writeFile ??
       (async (f, text) => {
         await mkdir(dirname(f), { recursive: true }).catch(() => undefined);
-        await fsWriteFile(f, text, 'utf8');
+        // tmp + rename: a crash mid-write must not leave a truncated cache (review L3)
+        const tmp = `${f}.${process.pid}.tmp`;
+        await fsWriteFile(tmp, text, 'utf8');
+        await rename(tmp, f);
       });
     this.rng = opts.rng ?? Math.random;
     this.now = opts.now ?? (() => Date.now());

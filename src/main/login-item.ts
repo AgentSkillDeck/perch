@@ -29,8 +29,9 @@ export function isLaunchAtLoginEnabled(): boolean {
 }
 
 function quoteExec(p: string): string {
-  // Desktop-entry Exec quoting: wrap in double quotes, escape embedded quotes/backslashes.
-  return `"${p.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  // Desktop-entry Exec quoting (spec: backslash, quote, dollar and backtick are escaped inside the quotes, and a
+  // literal % is doubled so it is not read as a field code) (review N3)
+  return `"${p.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\$/g, '\\$').replace(/`/g, '\\`').replace(/%/g, '%%')}"`;
 }
 
 export async function setLaunchAtLogin(enabled: boolean): Promise<void> {

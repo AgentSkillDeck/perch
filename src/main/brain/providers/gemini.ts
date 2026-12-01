@@ -10,7 +10,7 @@
  * limit; both are a failed call. cwd is an empty temp dir so no GEMINI.md is loaded.
  */
 import { findExecutable } from '../detect.js';
-import { runCli, CliError } from '../cli.js';
+import { runCli, stderrSummary, CliError } from '../cli.js';
 import type { ProviderStatus } from '../../../shared/brain-types.js';
 import { firstJsonObject, isRecord } from '../../../shared/brain-schema.js';
 import type { AskOptions, BrainProvider, Prompt } from './types.js';
@@ -79,7 +79,7 @@ export class GeminiProvider implements BrainProvider {
     const out = r.stdout.trim();
     if (!out) {
       if (notLoggedIn(r.stderr)) throw new ProviderUnavailable('not logged in');
-      throw new CliError(`gemini exited ${r.code} with no output: ${r.stderr.slice(0, 200)}`, r);
+      throw new CliError(`gemini exited ${r.code} with no output: ${stderrSummary(r.stderr)}`, r);
     }
     if (r.code === 42 || r.code === 53) throw new CliError(`gemini exited ${r.code}`, r);
     const parsed = parseGeminiOutput(out);

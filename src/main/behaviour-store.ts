@@ -25,6 +25,42 @@ export interface BehaviourPersist {
 
 export const SAVE_INTERVAL_MS = 60_000;
 
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/** Chooser memory, field by field: a hand-edited file must not feed non-strings or NaN into the chooser (review L12). */
+export function loadMemory(raw: unknown): BehaviourPersist['memory'] {
+  if (!isRecord(raw) || !Array.isArray(raw.history)) return null;
+  const nums = (o: unknown): Record<string, number> => {
+    const out: Record<string, number> = {};
+    if (isRecord(o)) for (const [k, v] of Object.entries(o)) if (finite(v)) out[k] = v;
+    return out;
+  };
+  return {
+    history: raw.history.filter((h): h is string => typeof h === 'string').slice(-64),
+    lastPlayed: nums(raw.lastPlayed),
+    playsToday: nums(raw.playsToday),
+    day: typeof raw.day === 'string' ? raw.day : '',
+  };
+}
+
+/** Budget tokens must be finite numbers; anything else means "no saved budget" (fresh default) (review L12). */
+export function loadBudget(raw: unknown): BehaviourPersist['budget'] {
+  if (!isRecord(raw) || !isRecord(raw.tokens) || !finite(raw.updatedAt)) return null;
+  const tokens: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw.tokens)) {
+    if (!finite(v)) return null;
+    tokens[k] = v;
+  }
+  return {
+    ...raw,
+    tokens,
+    updatedAt: raw.updatedAt,
+    silentUntil: finite(raw.silentUntil) ? raw.silentUntil : 0,
+    declines: finite(raw.declines) ? raw.declines : 0,
+    invitePausedUntil: finite(raw.invitePausedUntil) ? raw.invitePausedUntil : 0,
+  } as BehaviourPersist['budget'];
+}
+
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -47,9 +83,11 @@ export class BehaviourStore {
         savedAt: typeof raw.savedAt === 'number' ? raw.savedAt : 0,
         needs,
         ruffle: typeof raw.ruffle === 'number' ? Math.min(1, Math.max(0, raw.ruffle)) : 0,
-        memory: isRecord(raw.memory) && Array.isArray(raw.memory.history) ? (raw.memory as BehaviourPersist['memory']) : null,
+        memory: loadMemory(raw.memory),
         faintTimes: Array.isArray(raw.faintTimes) ? raw.faintTimes.filter((t): t is number => typeof t === 'number') : [],
-        budget: raw.budget ?? null,
+        budget: loadBudget(raw.budget),
+        cheekFill: typeof raw.cheekFill === 'number' && Number.isFinite(raw.cheekFill) ? raw.cheekFill : undefined,
+        stash: typeof raw.stash === 'number' && Number.isFinite(raw.stash) ? raw.stash : undefined,
         tapCount: typeof raw.tapCount === 'number' ? raw.tapCount : 0,
         tapDay: typeof raw.tapDay === 'string' ? raw.tapDay : '',
         lastMorningDay: typeof raw.lastMorningDay === 'string' ? raw.lastMorningDay : null,

@@ -171,6 +171,16 @@ export class Pet3D {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    // while the GPU context is gone the pet is still there for the user: hit-test by rect, not pixels (review L17)
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.contextLost = true;
+      window.perch?.log('3D pet: WebGL context lost');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      window.perch?.log('3D pet: WebGL context restored');
+    });
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x7f8a99, 0.85);
     this.key = new THREE.DirectionalLight(0xfff1dc, 1.5);
@@ -498,6 +508,19 @@ export class Pet3D {
   }
 
   private readonly hitBuf = new Uint8Array(4 * 9);
+  private contextLost = false;
+
+  get isContextLost(): boolean {
+    return this.contextLost;
+  }
+
+  /** The display's scale changed (overlay:init after a move between screens): re-rasterise at the new ratio (review L18). */
+  setPixelRatio(ratio: number): void {
+    const r = Math.min(2, Math.max(1, ratio || 1));
+    if (r === this.renderer.getPixelRatio()) return;
+    this.renderer.setPixelRatio(r);
+    this.applyCanvasSize();
+  }
 
   /**
    * Pixel-ish hit test: reads the alpha of the rendered pixel (CSS px coords within the pet box). With
@@ -510,6 +533,7 @@ export class Pet3D {
     const px = Math.floor((x + this.sideOffset) * dpr);
     const py = Math.floor((this.height - y) * dpr);
     if (px < 0 || py < 0 || px >= this.width * dpr || py >= this.height * dpr) return false;
+    if (this.contextLost) return true; // the rect is the best we have (review L17)
     const buf = this.hitBuf;
     try {
       if (rerender) this.renderer.render(this.scene, this.camera);

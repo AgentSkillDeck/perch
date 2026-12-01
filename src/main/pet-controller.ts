@@ -141,6 +141,7 @@ export class PetController {
   private feedState: FeedState = initialFeedState();
   private pendingFeed: FeedOutcome | null = null;
   private agentSessions: AgentSession[] = [];
+  private readonly liveNotes = new Set<Notification>();
   private agentLineAt = 0;
   private agentsSeen = false;
   /** privacy watch: hidden and silent while on camera / sharing the screen */
@@ -1137,7 +1138,10 @@ export class PetController {
       case 'agentQuiet':
         if (this.agentLine('agentQuiet', slots, now)) this.playReaction('think', now, true);
         if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
-          new Notification({ title: `${ev.session.agent} is waiting`, body: `${this.petName()} says it went quiet — it probably needs you.`, silent: true }).show();
+          const note = new Notification({ title: `${ev.session.agent} is waiting`, body: `${this.petName()} says it went quiet — it probably needs you.`, silent: true });
+          this.liveNotes.add(note); // review L10: keep it referenced until it closes
+          note.on('close', () => this.liveNotes.delete(note));
+          note.show();
         }
         break;
       case 'agentLongRun':

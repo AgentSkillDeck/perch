@@ -23,7 +23,12 @@ export interface OverlayManagerDeps {
   /** linux cursor polling needs the pet's global rect */
   getPetGlobalRect(): Rect | null;
   onDisplaysChanged(): void;
+  /** an overlay renderer died more than CRASH_LIMIT times within CRASH_WINDOW_MS (review L9) */
+  onRepeatedCrash?(): void;
 }
+
+export const CRASH_LIMIT = 3;
+export const CRASH_WINDOW_MS = 60_000;
 
 export function toDisplayInfo(d: Display): DisplayInfo {
   return { id: d.id, bounds: { ...d.bounds }, workArea: { ...d.workArea } };
@@ -168,6 +173,7 @@ export class OverlayManager {
       win.setVisibleOnAllWorkspaces(true);
     }
 
+    let crashes: number[] = [];
     const overlay: Overlay = {
       win,
       display: d,
@@ -191,7 +197,17 @@ export class OverlayManager {
     });
     win.webContents.on('render-process-gone', (_e, details) => {
       console.error('[perch] overlay renderer gone:', details.reason);
-      if (!this.destroyed && this.overlays.get(d.id) === overlay) win.webContents.reload();
+      if (this.destroyed || this.overlays.get(d.id) !== overlay) return;
+      // a renderer that keeps dying (a broken pack, a GPU problem) is not reloaded forever (review L9)
+      const now = Date.now();
+      crashes = crashes.filter((t) => now - t < CRASH_WINDOW_MS);
+      crashes.push(now);
+      if (crashes.length > CRASH_LIMIT) {
+        console.error(`[perch] overlay crashed ${crashes.length} times in a minute; giving up on this display`);
+        this.deps.onRepeatedCrash?.();
+        return;
+      }
+      win.webContents.reload();
     });
     win.on('closed', () => {
       if (this.overlays.get(d.id) === overlay) this.overlays.delete(d.id);
@@ -307,7 +323,7 @@ export class OverlayManager {
     }
   }
 
-  /** Reload every overlay renderer (used after a pack change in dev). */
+  /** Open detached DevTools on every overlay (dev builds). */
   openDevTools(): void {
     for (const o of this.overlays.values()) o.win.webContents.openDevTools({ mode: 'detach' });
   }

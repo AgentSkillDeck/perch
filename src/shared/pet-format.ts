@@ -68,7 +68,8 @@ export const DEFAULT_3D_SIZE = 96;
 
 export type ValidationResult = { ok: true; manifest: PetManifest } | { ok: false; errors: string[] };
 
-export const PET_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+/** a leading letter: an all-digit id would parse as an IPv4 host under perch-pet:// (review N2) */
+export const PET_ID_RE = /^[a-z][a-z0-9_-]{0,63}$/;
 export const SHEET_EXTENSIONS = ['.png', '.webp'];
 export const MAX_FRAME_SIZE = 1024;
 export const MIN_FRAME_SIZE = 8;

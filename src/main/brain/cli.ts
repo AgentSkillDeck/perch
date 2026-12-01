@@ -132,6 +132,12 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
   });
 }
 
+/** stderr for an error message: its size and the first line's first 80 chars, which is where CLIs put the reason (review L14). */
+export function stderrSummary(stderr: string): string {
+  const first = stderr.split(/\r?\n/).find((l) => l.trim()) ?? '';
+  return `${stderr.length} bytes of stderr${first ? `: ${first.trim().slice(0, 80)}` : ''}`;
+}
+
 /** Last non-empty line of a text block. */
 export function lastLine(text: string): string {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);

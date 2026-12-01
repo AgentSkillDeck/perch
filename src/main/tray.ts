@@ -72,6 +72,7 @@ export class PerchTray {
   }
 
   rebuild(): void {
+    if (this.tray.isDestroyed()) return; // a late poller/rescan callback after before-quit (review L4)
     const s = this.deps.store.get();
     const set = (partial: Partial<Settings>) => this.deps.store.update(partial);
     const pack = this.deps.pet.currentPack;

@@ -88,7 +88,8 @@ export class PackManager {
         const packDir = path.join(dir, name);
         try {
           const manifest = await readManifest(packDir);
-          if (found.has(manifest.id) && found.get(manifest.id)!.builtIn === builtIn) {
+          // built-ins are scanned first: a user pack never shadows one, the same rule import applies (review L7)
+          if (found.has(manifest.id)) {
             console.warn(`[perch] duplicate pet id "${manifest.id}" in ${packDir}; ignoring`);
             continue;
           }

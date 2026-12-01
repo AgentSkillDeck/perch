@@ -254,7 +254,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (isRecord(r.brainModels)) {
     const models: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.brainModels)) {
-      if (/^[a-z]{1,16}$/.test(k) && typeof v === 'string' && /^[A-Za-z0-9._:/-]{1,80}$/.test(v)) models[k] = v;
+      if (/^[a-z]{1,16}$/.test(k) && typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$/.test(v)) models[k] = v;
     }
     out.brainModels = models;
   }
@@ -309,7 +309,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 1: `enabledTricks: string[]` (allow-list) instead of `disabledTricks`; no `showOverFullscreen`.
  * - version 2: no 3D fields (petColors, quality, sounds, stretch reminders).
  * - version 3: no behaviour fields (quiet hours, DND, reduced motion, gentle, mischief, kid mode, pet names); has brainTapRatio.
- * - version 4: current.
+ * - version 4: agents / watch sections added.
+ * - version 5: current.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {

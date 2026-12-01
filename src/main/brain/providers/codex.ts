@@ -22,7 +22,7 @@ import { readFile as fsReadFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { findExecutable } from '../detect.js';
-import { runCli, CliError } from '../cli.js';
+import { runCli, stderrSummary, CliError } from '../cli.js';
 import type { ProviderStatus } from '../../../shared/brain-types.js';
 import type { AskOptions, BrainProvider, Prompt } from './types.js';
 import { ProviderUnavailable } from './types.js';
@@ -167,7 +167,7 @@ export class CodexProvider implements BrainProvider {
     const text = last.trim();
     if (!text) {
       if (notLoggedIn(r.stdout + r.stderr)) throw new ProviderUnavailable('not logged in');
-      throw new CliError(`codex exited ${r.code} without writing a last message: ${r.stderr.slice(0, 200)}`, r);
+      throw new CliError(`codex exited ${r.code} without writing a last message: ${stderrSummary(r.stderr)}`, r);
     }
     return text;
   }

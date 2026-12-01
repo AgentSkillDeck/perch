@@ -1634,6 +1634,7 @@ function cancelListening(): void {
 perch.onInit((i, cfg, snap) => {
   init = i;
   effects.resize();
+  pet3d?.setPixelRatio(window.devicePixelRatio || 1);
   void applyConfig(cfg).then(() => applyPet(snap));
   applyPet(snap);
   if (i.demo) perch.log(`overlay ready on display ${i.displayId} (${i.bounds.width}x${i.bounds.height})`);

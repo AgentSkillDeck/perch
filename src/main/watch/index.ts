@@ -19,6 +19,7 @@ import { factsFor, perchTips, type Fact } from '../../shared/watch/facts-data.js
 import { pickWatchLine, type WatchSlots } from '../../shared/watch/lines.js';
 import { screenShareLikely } from '../../shared/watch/meeting.js';
 import { defaultEdgeState, diffPrivacy, type EdgeState } from '../../shared/watch/privacy-diff.js';
+import type { DeviceUser } from '../../shared/watch/types.js';
 import { defaultSession, formatDuration, stepSession, type SessionState } from '../../shared/watch/session.js';
 import { sanitizeWatchSettings, type WatchHostSettings, type WatchSettings } from '../../shared/watch/settings.js';
 import { KEEPWATCH_URL } from '../../shared/watch/settings-urls.js';
@@ -37,6 +38,8 @@ export type { WatchEvent, WatchEventType } from '../../shared/watch/types.js';
 export type { WatchSettings, WatchHostSettings } from '../../shared/watch/settings.js';
 
 export interface WatchDeps {
+  /** app names / ids of this process, dropped from mic and camera users (default: perch, electron) */
+  selfNames?: readonly string[];
   getSettings: () => WatchHostSettings;
   now?: () => number;
   exec?: Exec;
@@ -73,6 +76,17 @@ export const AGENTS_POLL_MS = 60_000;
 export const SECURITY_CHECK_MS = 6 * 3_600_000;
 export const SECURITY_NUDGE_GAP_MS = 7 * 24 * 3_600_000;
 export const RUNNING_APPS_TTL_MS = 30_000;
+/** Drop this app's own entries from a privacy state (pure, review L25). */
+export function withoutSelf(state: PrivacyState | null, selfNames: readonly string[]): PrivacyState | null {
+  if (!state) return state;
+  const names = selfNames.map((n) => n.toLowerCase());
+  const mine = (u: DeviceUser) => names.some((n) => u.name.toLowerCase() === n || u.id.toLowerCase().includes(n));
+  const micUsers = state.micUsers.filter((u) => !mine(u));
+  const cameraUsers = state.cameraUsers.filter((u) => !mine(u));
+  if (micUsers.length === state.micUsers.length && cameraUsers.length === state.cameraUsers.length) return state;
+  return { ...state, micUsers, cameraUsers, micInUse: micUsers.length > 0, cameraInUse: cameraUsers.length > 0 };
+}
+
 /** probes with no state before stale privacy state is reset (3 × 4 s) */
 export const NO_STATE_RESET_AFTER = 3;
 /** Facts wait this multiple of the btw gap after the last btw before one is queued. */
@@ -122,6 +136,8 @@ export class Watch {
   private shy: ShyState = defaultShy();
   private recordingLight = false;
   private runningApps: { at: number; apps: string[] | null } | null = null;
+  /** names this process shows up as in the device lists (review L25) */
+  private readonly selfNames: readonly string[];
   /** consecutive probes without a state (tool gone, timeouts): after a few, stale edges / shy / light are dropped (review M20) */
   private noStateStreak = 0;
   private lastStatusBattery: { at: number; battery: BatteryInfo | null } | null = null;
@@ -139,6 +155,7 @@ export class Watch {
   private recentLines: string[] = [];
 
   constructor(deps: WatchDeps) {
+    this.selfNames = deps.selfNames ?? ['perch', 'electron'];
     this.deps = deps;
     this.now = deps.now ?? (() => Date.now());
     this.exec = deps.exec ?? defaultExec;
@@ -294,7 +311,8 @@ export class Watch {
   }
 
   /** Apply a provider sample. Public for tests (feed fixtures without a provider). */
-  applySample(sample: PrivacySample, settings: WatchSettings, now: number): void {
+  applySample(sampleIn: PrivacySample, settings: WatchSettings, now: number): void {
+    let sample = sampleIn;
     if (sample.battery !== undefined) this.lastStatusBattery = { at: now, battery: sample.battery };
 
     const prevAvail = this.availability;
@@ -306,6 +324,8 @@ export class Watch {
         this.deps.patchWatchSettings?.({ keepwatchTipShown: true });
       }
     }
+    // Perch's own voice feature must not read as "Perch is using your mic" (review L25)
+    sample = { ...sample, state: withoutSelf(sample.state, this.selfNames) };
     if (!sample.state) {
       if (++this.noStateStreak >= NO_STATE_RESET_AFTER && (this.edges.mic || this.edges.camera || isShy(this.shy) || this.recordingLight)) this.resetPrivacy(now);
       return;
@@ -396,7 +416,7 @@ export class Watch {
       if (settings.btw.longSession && !host.stretchReminders) {
         const r = stepSession(this.session, idle, now);
         this.session = r.state;
-        if (r.nudge) this.queue('longSession', 'longSession', { duration: formatDuration(this.sessionLength(now)) }, now);
+        if (r.nudge) this.queue('longSession', 'longSession', { duration: formatDuration(r.lengthMs) }, now);
       } else {
         this.session = defaultSession(now);
       }
@@ -421,11 +441,6 @@ export class Watch {
     } finally {
       this.ticking = false;
     }
-  }
-
-  private sessionLength(now: number): number {
-    // stepSession resets startedAt on nudge; the nudge reports the length that triggered it.
-    return Math.max(now - this.session.startedAt, 90 * 60_000);
   }
 
   private queue(kind: BtwCandidate['kind'], trigger: WatchTrigger, slots: WatchSlots, now: number, opts: { urgent?: boolean; url?: string; key?: string; ttlMs?: number } = {}): void {

@@ -217,6 +217,7 @@ export class Effects3D {
   resize(): void {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
+    this.renderer?.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); // display scale can change (review L18)
     this.camera.left = 0;
     this.camera.right = this.width;
     this.camera.top = 0;
