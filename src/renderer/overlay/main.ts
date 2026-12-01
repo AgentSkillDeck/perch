@@ -20,6 +20,8 @@ import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroState } from '.
 import { getSpecies } from '../../shared/species/index.js';
 import { approach } from './pets/rig-utils.js';
 import { nextDelay, targetFps as tierFps } from './render-tiers.js';
+import { capFps, effectiveQuality } from '../../shared/power.js';
+import { derivePalette } from '../../shared/pet-palette.js';
 
 const perch = window.perch;
 
@@ -191,11 +193,9 @@ function petInfo(): PetRectInfo {
     facing: pet?.facing ?? 1,
   };
 }
-let fallbackAudio: AudioContext | null = null;
+/** The one shared AudioContext (sfx.ts): created lazily and closed 30 s after the last sound with no tracked source. */
 function audioContext(): AudioContext {
-  if (sfx.context) return sfx.context;
-  fallbackAudio ??= new AudioContext();
-  return fallbackAudio;
+  return sfx.context as AudioContext;
 }
 function soundsOn(): boolean {
   return !!config?.settings.sounds;
@@ -314,14 +314,16 @@ function applyPet(snap: PetSnapshot): void {
 
 async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   const prevPack = config?.pack.manifest.id;
-  const prevQuality = config?.settings.quality;
+  // the EFFECTIVE quality: the power profile (battery, Low Power Mode) may render Low without touching settings
+  const prevQuality = config ? effectiveQuality(config.settings.quality, config.powerProfile) : undefined;
+  const quality = effectiveQuality(cfg.settings.quality, cfg.powerProfile);
   const prevColor = config ? config.settings.petColors[config.pack.manifest.id] : undefined;
   config = cfg;
   const m = cfg.pack.manifest;
   const want3d = m.type !== 'sprite';
   const color = cfg.settings.petColors[m.id];
   const packChanged = prevPack !== m.id;
-  const qualityChanged = prevQuality !== undefined && prevQuality !== cfg.settings.quality;
+  const qualityChanged = prevQuality !== undefined && prevQuality !== quality;
   if (!cfg.settings.sounds) clips.stopAll(); // sounds off ends any loop at once (review M11)
   if (micEnablePending && cfg.settings.micEnabled) {
     // "Turn on mic" went through: drop the note and start listening if the compose field is still open
@@ -353,7 +355,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
           pet3dCanvas.replaceWith(fresh);
           pet3dCanvas = fresh;
         }
-        pet3d = new Pet3D(pet3dCanvas, cfg.settings.quality);
+        pet3d = new Pet3D(pet3dCanvas, quality);
         if (pet) pet3d.setSize(pet.width, pet.height);
         await pet3d.load(cfg.pack, color);
       } else if (packChanged || !pet3d.currentRig) {
@@ -406,10 +408,10 @@ let frameSeq = 0; // increments per rendered frame (hit-test cache key)
 
 function targetFps(now: number): number {
   if (!pet) return 0;
-  return tierFps({
+  const fps = tierFps({
     visible: petVisible && is3d && !document.hidden,
     paused: pet.paused,
-    low: config?.settings.quality === 'low',
+    low: effectiveQuality(config?.settings.quality ?? 'high', config?.powerProfile) === 'low',
     mode: pet.mode,
     anim: pet.anim,
     moving: (petSpeed > 0 && now - lastSnapAt < 250) || gaitShown < gait, // any translation gets the full rate
@@ -427,6 +429,8 @@ function targetFps(now: number): number {
     microBusy: now < microBusyUntil,
     settled: pet3d?.settled ?? true,
   });
+  // battery / Low Power Mode cap every non-zero tier (src/shared/power.ts); 0 stays 0
+  return capFps(fps, config?.powerProfile);
 }
 
 /** Wake the loop. `urgent` renders right now (press ack within one frame). */
@@ -627,7 +631,10 @@ function petName(): string {
 function petColour(): string {
   const sp = getSpecies(species());
   const id = config?.pack.manifest.id ?? '';
-  const preset = config?.settings.petColors[id] ?? sp?.defaultColor;
+  const choice = config?.settings.petColors[id];
+  // a custom colour (menu-den) shows its derived body colour, as the rig does
+  if (choice && typeof choice === 'object' && 'custom' in choice) return derivePalette(species(), choice.custom).base;
+  const preset = choice ?? sp?.defaultColor;
   const cols = sp?.colors ?? [];
   return (cols.find((c) => c.id === preset) ?? cols[0])?.body ?? '#9a9a9a';
 }
