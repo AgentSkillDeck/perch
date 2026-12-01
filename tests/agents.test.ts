@@ -8,6 +8,9 @@ import {
   matchAgent,
   parsePsOutput,
   parseWindowsOutput,
+  parseProcStat,
+  isDesktopApp,
+  AMBIGUOUS_AGENTS,
   splitCommandLine,
   stepAgents,
   summarizeAgents,
@@ -45,15 +48,48 @@ function runTrace(cpus: number[], extra: (i: number) => ProcSample[] = () => [],
 }
 
 describe('matchAgent', () => {
-  it('matches the executable basename, case-insensitively, never arguments', () => {
+  it('matches the executable basename (case-sensitive on posix, insensitive on windows), never arguments', () => {
     expect(matchAgent('/opt/homebrew/bin/claude', ['--resume'])).toBe('Claude Code');
-    expect(matchAgent('CLAUDE', [])).toBe('Claude Code');
-    expect(matchAgent('C:\\Users\\x\\codex.exe', ['exec'])).toBe('Codex');
+    expect(matchAgent('CLAUDE', [])).toBeNull();
+    expect(matchAgent('CLAUDE', [], 'win32')).toBe('Claude Code');
+    expect(matchAgent('C:\\Users\\x\\codex.exe', ['exec'], 'win32')).toBe('Codex');
     expect(matchAgent('cursor-agent', [])).toBe('Cursor Agent');
     expect(matchAgent('node', ['/usr/local/bin/claude'])).toBeNull();
     expect(matchAgent('zsh', ['-c', 'claude'])).toBeNull();
     expect(matchAgent('claude-helper', [])).toBeNull();
-    for (const k of Object.keys(AGENT_NAMES)) expect(matchAgent(k, [])).toBe(AGENT_NAMES[k]);
+    for (const k of Object.keys(AGENT_NAMES)) {
+      // ambiguous names need an install path or argv shape; the rest match bare
+      const expected = AMBIGUOUS_AGENTS.has(k) ? null : AGENT_NAMES[k];
+      expect(matchAgent(k, []), k).toBe(expected);
+      expect(matchAgent(`/Users/me/.local/bin/${k}`, []), k).toBe(AGENT_NAMES[k]);
+    }
+  });
+
+  it('H6: desktop apps and Electron helpers are not CLI sessions', () => {
+    expect(matchAgent('/Applications/Claude.app/Contents/MacOS/Claude', [])).toBeNull();
+    expect(matchAgent('/Applications/Claude.app/Contents/MacOS/Claude', [], 'win32')).toBeNull();
+    expect(matchAgent('/Applications/Codex.app/Contents/MacOS/Codex', ['--type=renderer'])).toBeNull();
+    expect(matchAgent('C:\\Users\\x\\AppData\\Local\\AnthropicClaude\\claude.exe', [], 'win32')).toBeNull();
+    expect(matchAgent('C:\\Users\\x\\AppData\\Roaming\\npm\\node_modules\\.bin\\claude.exe', ['--resume'], 'win32')).toBe('Claude Code');
+    expect(matchAgent('/usr/local/bin/claude', ['--type=utility'])).toBeNull();
+    expect(isDesktopApp('/Applications/Goose.app/Contents/MacOS/Goose', [])).toBe(true);
+    // goose the migration tool vs Goose the agent
+    expect(matchAgent('/usr/bin/goose', ['up'])).toBeNull();
+    expect(matchAgent('/usr/bin/goose', ['session'])).toBe('Goose');
+    expect(matchAgent('/Users/me/.local/bin/goose', [])).toBe('Goose');
+    expect(matchAgent('/usr/bin/amp', [])).toBeNull();
+    expect(matchAgent('/usr/bin/amp', ['-x'])).toBeNull();
+    expect(matchAgent('/usr/bin/amp', ['threads'])).toBe('Amp');
+  });
+
+  it('H7: parseProcStat reads pid, ppid, comm and cumulative CPU seconds from /proc', () => {
+    const stat = '1234 (claude code) S 1 1234 1234 0 -1 4194560 100 0 0 0 250 50 0 0 20 0 1 0 1000 1 2 3';
+    const p = parseProcStat(stat, '/opt/claude/bin/claude\0--resume\0a b\0');
+    expect(p).toMatchObject({ pid: 1234, ppid: 1, comm: '/opt/claude/bin/claude', args: ['--resume', 'a b'] });
+    expect(p!.cpuSeconds).toBeCloseTo(3); // (250 + 50) / 100
+    // no cmdline (kernel thread): the stat comm is used
+    expect(parseProcStat('2 (kthreadd) S 0 0 0 0 -1 0 0 0 0 0 0 0 0 0', '')).toMatchObject({ pid: 2, comm: 'kthreadd', args: [] });
+    expect(parseProcStat('garbage', '')).toBeNull();
   });
 
   it('ignores idle helpers and supervisors', () => {
@@ -97,37 +133,32 @@ describe('parsePsOutput', () => {
 });
 
 describe('windows', () => {
-  it('windowsArgs are exact execFile arrays, no shell strings', async () => {
+  it('windowsArgs is one exact execFile array (M18), UTF-8 output (M19), no shell strings', async () => {
     const { windowsArgs } = await import('../src/shared/agents.js');
     const a = windowsArgs();
     expect(a.procs.slice(0, 3)).toEqual(['-NoProfile', '-NonInteractive', '-Command']);
-    expect(a.cpu.slice(0, 3)).toEqual(['-NoProfile', '-NonInteractive', '-Command']);
     expect(a.procs).toHaveLength(4);
-    expect(a.cpu).toHaveLength(4);
-    expect(a.procs[3]).toBe('Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine | ConvertTo-Json -Compress');
-    expect(a.cpu[3]).toBe('Get-Process | Select-Object Id,CPU | ConvertTo-Json -Compress');
-    for (const arg of [...a.procs, ...a.cpu]) expect(arg).not.toMatch(/powershell|cmd\.exe|&&/i);
+    expect(a.procs[3]).toMatch(/^\[Console\]::OutputEncoding=\[Text\.Encoding\]::UTF8; Get-CimInstance Win32_Process/);
+    expect(a.procs[3]).toContain('UserModeTime,KernelModeTime');
+    expect(a.procs[3]).not.toContain('Get-Process');
+    for (const arg of a.procs) expect(arg).not.toMatch(/powershell|cmd\.exe|&&/i);
   });
 
-  it('parseWindowsOutput joins processes and cumulative CPU', () => {
+  it('parseWindowsOutput reads processes with cumulative CPU from Win32_Process; bad JSON is null (M17)', () => {
     const procs = JSON.stringify([
-      { ProcessId: 10, ParentProcessId: 4, Name: 'claude.exe', CommandLine: '"C:\\Program Files\\claude\\claude.exe" --resume "a b"' },
-      { ProcessId: 11, ParentProcessId: 10, Name: 'node.exe', CommandLine: 'node.exe server.js' },
+      { ProcessId: 10, ParentProcessId: 4, Name: 'claude.exe', CommandLine: '"C:\\Program Files\\claude\\claude.exe" --resume "a b"', UserModeTime: 100_000_000, KernelModeTime: 25_000_000 },
+      { ProcessId: 11, ParentProcessId: 10, Name: 'node.exe', CommandLine: 'node.exe server.js', UserModeTime: null },
       { ProcessId: 12, ParentProcessId: 4, Name: 'codex.exe', CommandLine: null },
     ]);
-    const cpu = JSON.stringify([
-      { Id: 10, CPU: 12.5 },
-      { Id: 11, CPU: null },
-    ]);
-    const rows = parseWindowsOutput(procs, cpu);
+    const rows = parseWindowsOutput(procs)!;
     expect(rows).toHaveLength(3);
     expect(rows[0]).toMatchObject({ pid: 10, ppid: 4, cpu: 12.5, comm: 'C:\\Program Files\\claude\\claude.exe', args: ['--resume', 'a b'] });
-    expect(matchAgent(rows[0].comm, rows[0].args)).toBe('Claude Code');
+    expect(matchAgent(rows[0].comm, rows[0].args, 'win32')).toBe('Claude Code');
     expect(rows[1]).toMatchObject({ pid: 11, cpu: 0, comm: 'node.exe', args: ['server.js'] });
     expect(rows[2]).toMatchObject({ pid: 12, cpu: 0, comm: 'codex.exe', args: [] });
     // a single object (PowerShell drops the array for one row) and a BOM are fine
-    expect(parseWindowsOutput('\uFEFF' + JSON.stringify({ ProcessId: 1, ParentProcessId: 0, Name: 'x' }), '')).toHaveLength(1);
-    expect(parseWindowsOutput('not json', 'nope')).toEqual([]);
+    expect(parseWindowsOutput('\uFEFF' + JSON.stringify({ ProcessId: 1, ParentProcessId: 0, Name: 'x' }))).toHaveLength(1);
+    expect(parseWindowsOutput('not json')).toBeNull();
     expect(splitCommandLine('a "b c" d')).toEqual(['a', 'b c', 'd']);
   });
 
@@ -274,28 +305,35 @@ describe('AgentPoller', () => {
     expect(events.at(-1)?.type).toBe('agentExited');
     expect(poller.sessions()).toEqual([]);
     const warnings: string[] = [];
-    const broken = new AgentPoller({ platform: 'linux', exec: async () => { throw new Error('no ps'); }, warn: (m) => warnings.push(m) });
+    const broken = new AgentPoller({ platform: 'darwin', exec: async () => { throw new Error('no ps'); }, warn: (m) => warnings.push(m) });
     await expect(broken.tick()).resolves.toBeUndefined();
     expect(warnings[0]).toMatch(/no ps/);
     expect(parseLsofCwd('p1\nfcwd\nn/tmp/x\n')).toBe('/tmp/x');
     expect(parseLsofCwd('')).toBeNull();
   });
 
-  it('on windows converts cumulative CPU seconds to percent between ticks', async () => {
+  it('on windows converts cumulative CPU seconds to percent between ticks, with one PowerShell call per tick', async () => {
     let t = 0;
     let cpuSeconds = 10;
-    const procs = JSON.stringify([{ ProcessId: 7, ParentProcessId: 1, Name: 'claude.exe', CommandLine: 'claude.exe' }]);
+    let calls = 0;
+    const procs = () =>
+      JSON.stringify([
+        { ProcessId: 500, ParentProcessId: 1, Name: 'Perch.exe', CommandLine: 'Perch.exe' },
+        { ProcessId: 7, ParentProcessId: 1, Name: 'claude.exe', CommandLine: 'claude.exe', UserModeTime: cpuSeconds * 1e7, KernelModeTime: 0 },
+      ]);
     const poller = new AgentPoller({
       platform: 'win32',
       selfPid: 500,
       now: () => t,
       exec: async (file, args) => {
+        calls++;
         expect(file).toBe('powershell.exe');
         expect(args[0]).toBe('-NoProfile');
-        return args[3].startsWith('Get-Process') ? JSON.stringify([{ Id: 7, CPU: cpuSeconds }]) : procs;
+        return procs();
       },
     });
     await poller.tick();
+    expect(calls).toBe(1);
     expect(poller.sessions()[0].cpuWindow.at(-1)?.cpu).toBe(0);
     for (let i = 0; i < 3; i++) {
       t += 5000;
@@ -306,6 +344,73 @@ describe('AgentPoller', () => {
     expect(win.every((w) => Math.abs(w.cpu - 50) < 1e-6)).toBe(true);
     expect(poller.sessions()[0].state).toBe('working');
     expect(poller.sessions()[0].cwd).toBeUndefined();
+  });
+
+  it('H7: on linux samples /proc and turns cumulative seconds into percent', async () => {
+    let t = 0;
+    let ticks = 0;
+    const stat = (pid: number, ppid: number, name: string, cpu: number) => `${pid} (${name}) S ${ppid} 0 0 0 -1 0 0 0 0 0 ${cpu} 0 0 0 20 0 1 0 0 0 0`;
+    const poller = new AgentPoller({
+      platform: 'linux',
+      selfPid: 500,
+      now: () => t,
+      readLink: async () => '/home/me/proj',
+      readProc: async () => [
+        { stat: stat(500, 1, 'perch', 0), cmdline: '/opt/perch\0' },
+        { stat: stat(600, 1, 'claude', 2000 + ticks * 250), cmdline: '/home/me/.local/bin/claude\0--resume\0' }, // 250 ticks / 5 s = 50 %
+      ],
+    });
+    await poller.tick();
+    expect(poller.sessions()).toHaveLength(1);
+    expect(poller.sessions()[0].cpuWindow.at(-1)?.cpu).toBe(0);
+    for (let i = 0; i < 3; i++) {
+      t += 5000;
+      ticks++;
+      await poller.tick();
+    }
+    expect(poller.sessions()[0].cpuWindow.every((w) => Math.abs(w.cpu - 50) < 1e-6)).toBe(true);
+    expect(poller.sessions()[0].state).toBe('working');
+  });
+
+  it('M17: a partial or empty sample is skipped, never read as "everyone exited"', async () => {
+    let out = PS;
+    const warnings: string[] = [];
+    const events: AgentEvent[] = [];
+    const poller = new AgentPoller({ platform: 'darwin', selfPid: 500, exec: async () => out, warn: (m) => warnings.push(m) });
+    poller.on('event', (e: AgentEvent) => events.push(e));
+    await poller.tick();
+    expect(poller.sessions()).toHaveLength(1);
+    out = '  PID  PPID  %CPU COMM ARGS\n  600     1  40.0 /opt/homebrew/bin/claude /opt/homebrew/bin/claude\n'; // our own pid missing: truncated
+    await poller.tick();
+    expect(poller.sessions()).toHaveLength(1);
+    expect(warnings.at(-1)).toMatch(/partial/);
+    out = '';
+    await poller.tick();
+    expect(poller.sessions()).toHaveLength(1);
+    expect(events.filter((e) => e.type === 'agentExited')).toHaveLength(0);
+  });
+
+  it('M16: stop() ends every session with agentExited and forgets them', async () => {
+    const events: AgentEvent[] = [];
+    const poller = new AgentPoller({ platform: 'darwin', selfPid: 500, exec: async () => PS });
+    poller.on('event', (e: AgentEvent) => events.push(e));
+    await poller.tick();
+    expect(poller.sessions()).toHaveLength(1);
+    poller.stop();
+    expect(poller.sessions()).toEqual([]);
+    expect(events.at(-1)?.type).toBe('agentExited');
+  });
+
+  it('L22: a gap longer than maxDtMs (sleep) is a break, not working time', () => {
+    const roots = [proc(1, 0, 0, '/sbin/launchd'), proc(2, 1, 50, '/opt/homebrew/bin/claude', ['--resume'])];
+    const o = { ...OPTS, selfPid: 999 };
+    let st = stepAgents([], roots, 0, o).sessions;
+    for (const t of [5000, 10000]) st = stepAgents(st, roots, t, o).sessions;
+    expect(st[0].state).toBe('working');
+    const before = st[0].totalWorkingMs;
+    st = stepAgents(st, roots, 10000 + 3_600_000, { ...o, maxDtMs: 15_000 }).sessions;
+    expect(st[0].totalWorkingMs).toBe(before);
+    expect(st[0].workingSince).toBe(10000 + 3_600_000);
   });
 });
 

@@ -4,9 +4,10 @@
  * fails (ps missing, PowerShell slow, parse error) is skipped silently; the
  * poller never throws out of a timer.
  *
- *  - macOS / Linux: `ps -axo pid,ppid,pcpu,comm,args`
- *  - Windows: PowerShell Get-CimInstance Win32_Process + Get-Process (cumulative
- *    CPU seconds, converted to percent per tick)
+ *  - macOS: `ps -axo pid,ppid,pcpu,comm,args` (pcpu is a decaying ~1 min average there)
+ *  - Linux: /proc/<pid>/stat + cmdline (cumulative CPU seconds → percent per tick; procps pcpu is a
+ *    lifetime average, review H7)
+ *  - Windows: one PowerShell Get-CimInstance Win32_Process call (User+KernelModeTime → percent per tick)
  *  - cwd: resolved lazily once per new session (`lsof -a -p <pid> -d cwd -Fn` on
  *    macOS, readlink /proc/<pid>/cwd on Linux, unavailable on Windows)
  *
@@ -14,9 +15,10 @@
  */
 import { EventEmitter } from 'node:events';
 import { execFile as nodeExecFile } from 'node:child_process';
-import { readlink } from 'node:fs/promises';
+import { readdir, readFile, readlink } from 'node:fs/promises';
 import {
   cpuPercentFromCumulative,
+  parseProcStat,
   parsePsOutput,
   parseWindowsOutput,
   stepAgents,
@@ -31,6 +33,8 @@ export const EXEC_TIMEOUT_MS = 4000;
 const MAX_BUFFER = 16 * 1024 * 1024;
 
 export type ExecFn = (file: string, args: string[], timeoutMs: number) => Promise<string>;
+/** linux: the /proc reader (injectable); returns `{ stat, cmdline }` per pid */
+export type ProcReader = () => Promise<{ stat: string; cmdline: string }[]>;
 
 export interface AgentPollerOptions {
   intervalMs?: number;
@@ -40,18 +44,45 @@ export interface AgentPollerOptions {
   exec?: ExecFn;
   /** injectable for tests; defaults to fs.readlink (linux cwd) */
   readLink?: (path: string) => Promise<string>;
+  /** injectable for tests; defaults to reading /proc (linux samples) */
+  readProc?: ProcReader;
   now?: () => number;
   warn?: (msg: string) => void;
 }
 
-/** Promise wrapper over execFile: no shell, capped output, killed on timeout. Rejects on any failure. */
+/**
+ * Promise wrapper over execFile: no shell, capped output, killed on timeout. Rejects on any failure, including a
+ * timeout with partial output: a truncated process list must never read as "every agent exited" (review M17).
+ */
 export function execCapture(file: string, args: string[], timeoutMs: number): Promise<string> {
   return new Promise((resolve, reject) => {
     nodeExecFile(file, args, { timeout: timeoutMs, maxBuffer: MAX_BUFFER, windowsHide: true, encoding: 'utf8' }, (err, stdout) => {
-      if (err && !stdout) reject(err);
+      if (err) reject(err);
       else resolve(String(stdout ?? ''));
     });
   });
+}
+
+/** Reads every numeric /proc/<pid>/{stat,cmdline}; unreadable entries (races, permissions) are skipped. */
+export async function readProcDefault(): Promise<{ stat: string; cmdline: string }[]> {
+  const names = (await readdir('/proc')).filter((n) => /^\d+$/.test(n));
+  const out: { stat: string; cmdline: string }[] = [];
+  const CONCURRENCY = 32;
+  for (let i = 0; i < names.length; i += CONCURRENCY) {
+    const slice = names.slice(i, i + CONCURRENCY);
+    const rows = await Promise.all(
+      slice.map(async (n) => {
+        try {
+          const [stat, cmdline] = await Promise.all([readFile(`/proc/${n}/stat`, 'utf8'), readFile(`/proc/${n}/cmdline`, 'utf8').catch(() => '')]);
+          return { stat, cmdline };
+        } catch {
+          return null;
+        }
+      }),
+    );
+    for (const r of rows) if (r) out.push(r);
+  }
+  return out;
 }
 
 export class AgentPoller extends EventEmitter {
@@ -70,6 +101,7 @@ export class AgentPoller extends EventEmitter {
   private readonly selfPid: number;
   private readonly exec: ExecFn;
   private readonly readLink: (path: string) => Promise<string>;
+  private readonly readProc: ProcReader;
   private readonly now: () => number;
   private readonly warn: (msg: string) => void;
 
@@ -80,6 +112,7 @@ export class AgentPoller extends EventEmitter {
     this.selfPid = opts.selfPid ?? process.pid;
     this.exec = opts.exec ?? execCapture;
     this.readLink = opts.readLink ?? ((p) => readlink(p));
+    this.readProc = opts.readProc ?? readProcDefault;
     this.now = opts.now ?? Date.now;
     this.warn = opts.warn ?? (() => undefined);
   }
@@ -91,9 +124,18 @@ export class AgentPoller extends EventEmitter {
     this.timer.unref?.();
   }
 
+  /** Stops polling and forgets every session: each one gets an `agentExited` so listeners don't keep stale time (review M16). */
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    const gone = this.state;
+    this.state = [];
+    this.prevCpu = new Map();
+    this.prevAt = null;
+    this.cwdCache.clear();
+    this.cwdPending.clear();
+    for (const s of gone) this.safeEmit('event', { type: 'agentExited', session: s } satisfies AgentEvent);
+    if (gone.length) this.safeEmit('update', []);
   }
 
   get running(): boolean {
@@ -123,9 +165,20 @@ export class AgentPoller extends EventEmitter {
     this.inFlight = true;
     try {
       const samples = await this.sample();
-      if (!samples) return;
+      if (!samples || samples.length === 0) return;
+      // a sample without our own pid is partial (a slow or truncated list): skip the tick rather than
+      // declaring every agent gone (review M17)
+      if (!samples.some((s) => s.pid === this.selfPid)) {
+        this.warn('agent poll skipped: partial process list');
+        return;
+      }
       const now = this.now();
-      const { sessions, events } = stepAgents(this.state, samples, now, { excludePids: this.excluded, selfPid: this.selfPid });
+      const { sessions, events } = stepAgents(this.state, samples, now, {
+        excludePids: this.excluded,
+        selfPid: this.selfPid,
+        platform: this.platform === 'win32' ? 'win32' : 'posix',
+        maxDtMs: this.intervalMs * 3,
+      });
       for (const s of sessions) {
         const cwd = this.cwdCache.get(s.key);
         if (cwd && !s.cwd) s.cwd = cwd;
@@ -157,14 +210,13 @@ export class AgentPoller extends EventEmitter {
 
   private async sample(): Promise<ProcSample[] | null> {
     if (this.platform === 'win32') return this.sampleWindows();
+    if (this.platform === 'linux') return this.sampleLinux();
     const out = await this.exec('ps', ['-axo', 'pid,ppid,pcpu,comm,args'], EXEC_TIMEOUT_MS);
     return parsePsOutput(out);
   }
 
-  private async sampleWindows(): Promise<ProcSample[] | null> {
-    const a = windowsArgs();
-    const [procs, cpu] = await Promise.all([this.exec('powershell.exe', a.procs, EXEC_TIMEOUT_MS * 2), this.exec('powershell.exe', a.cpu, EXEC_TIMEOUT_MS * 2)]);
-    const raw = parseWindowsOutput(procs, cpu);
+  /** Cumulative CPU seconds per pid → percent of one core since the previous tick (windows and linux). */
+  private toPercent(raw: ProcSample[]): ProcSample[] {
     const now = this.now();
     const dt = this.prevAt === null ? 0 : now - this.prevAt;
     const next = new Map<number, number>();
@@ -177,6 +229,22 @@ export class AgentPoller extends EventEmitter {
     this.prevCpu = next;
     this.prevAt = now;
     return raw;
+  }
+
+  private async sampleWindows(): Promise<ProcSample[] | null> {
+    const procs = await this.exec('powershell.exe', windowsArgs().procs, EXEC_TIMEOUT_MS * 2);
+    const raw = parseWindowsOutput(procs);
+    return raw ? this.toPercent(raw) : null;
+  }
+
+  private async sampleLinux(): Promise<ProcSample[] | null> {
+    const rows = await this.readProc();
+    const raw: ProcSample[] = [];
+    for (const r of rows) {
+      const p = parseProcStat(r.stat, r.cmdline);
+      if (p) raw.push({ pid: p.pid, ppid: p.ppid, cpu: p.cpuSeconds, comm: p.comm, args: p.args });
+    }
+    return this.toPercent(raw);
   }
 
   private resolveCwd(session: AgentSession): void {

@@ -40,17 +40,68 @@ export function exeBasename(comm: string): string {
 }
 
 /**
+ * Names that collide with unrelated tools (`goose` the migration tool, `amp`, `crush`): only a known install
+ * location or argv shape counts (review H6).
+ */
+export const AMBIGUOUS_AGENTS: ReadonlySet<string> = new Set(['goose', 'amp', 'crush']);
+const AGENT_INSTALL_DIR = /(^|[\/\\])(node_modules|\.local|\.cargo|\.npm-global|\.bun|homebrew|\.goose|\.amp|\.crush|\.block)([\/\\]|$)/i;
+const GOOSE_SUBCOMMANDS: ReadonlySet<string> = new Set(['session', 'run', 'web', 'acp', 'mcp']);
+
+/** GUI apps (Claude Desktop, Codex.app, Goose.app) and their Electron helpers are not CLI sessions (review H6). */
+export function isDesktopApp(comm: string, args: readonly string[]): boolean {
+  const c = String(comm ?? '');
+  if (/\.app[\/\\]Contents[\/\\]MacOS[\/\\]/.test(c)) return true;
+  if (/[\\/](AnthropicClaude|Claude|Codex|Goose)[\\/][^\\/]*\.exe$/.test(c) && !/node_modules/i.test(c)) return true; // installer dirs, case-sensitive
+  for (const a of args ?? []) if (a.startsWith('--type=')) return true; // an Electron child process
+  return false;
+}
+
+/**
  * Display name of the agent this process is a session of, or null. `args` is
  * argv[1...] (argv[0] excluded). Helpers (`--bg-spare`, `/spare/`,
- * `--bg-pty-host`) and supervisors (`daemon` as first arg) are not sessions.
+ * `--bg-pty-host`), supervisors (`daemon` as first arg), desktop apps and
+ * ambiguous names without a known install path or argv are not sessions.
+ * The basename is matched case-sensitively on posix (`Claude` is the desktop app).
  */
-export function matchAgent(comm: string, args: readonly string[]): string | null {
-  const agent = AGENT_NAMES[exeBasename(comm).toLowerCase()];
+export function matchAgent(comm: string, args: readonly string[], platform: 'posix' | 'win32' = 'posix'): string | null {
+  const base = exeBasename(comm);
+  const key = platform === 'win32' ? base.toLowerCase() : base;
+  const agent = AGENT_NAMES[key];
   if (!agent) return null;
   const list = args ?? [];
+  if (isDesktopApp(comm, list)) return null;
   if (SUPERVISOR_SUBCOMMANDS.has(list[0] ?? '')) return null;
   for (const a of list) for (const m of IDLE_HELPER_MARKERS) if (a.includes(m)) return null;
+  if (AMBIGUOUS_AGENTS.has(key)) {
+    const dir = String(comm ?? '').slice(0, Math.max(String(comm ?? '').lastIndexOf('/'), String(comm ?? '').lastIndexOf('\\')) + 1);
+    const knownDir = AGENT_INSTALL_DIR.test(dir);
+    const knownArgs = key === 'goose' ? GOOSE_SUBCOMMANDS.has(list[0] ?? '') : list.length > 0 && !list[0].startsWith('-');
+    if (!knownDir && !knownArgs) return null;
+  }
   return agent;
+}
+
+/**
+ * Linux: one `/proc/<pid>/stat` line plus the NUL-separated `cmdline`, to a sample with cumulative CPU seconds
+ * (utime+stime over CLK_TCK). procps `%cpu` is a lifetime average and useless for working/quiet detection
+ * (review H7); the poller turns these seconds into a per-tick percent with `cpuPercentFromCumulative`.
+ */
+export function parseProcStat(stat: string, cmdline: string, clkTck = 100): { pid: number; ppid: number; comm: string; cpuSeconds: number; args: string[] } | null {
+  const s = String(stat ?? '');
+  const open = s.indexOf('(');
+  const close = s.lastIndexOf(')');
+  if (open < 0 || close < open) return null;
+  const pid = Number(s.slice(0, open).trim());
+  const name = s.slice(open + 1, close);
+  const rest = s.slice(close + 2).split(/\s+/);
+  // fields after the comm: state(0) ppid(1) pgrp sess tty tpgid flags minflt cminflt majflt cmajflt utime(11) stime(12)
+  const ppid = Number(rest[1]);
+  const utime = Number(rest[11]);
+  const stime = Number(rest[12]);
+  if (!Number.isFinite(pid) || !Number.isFinite(ppid)) return null;
+  const argv = String(cmdline ?? '').split('\0').filter((x, i, arr) => x.length > 0 || i < arr.length - 1);
+  const comm = argv[0] && argv[0].length > 0 ? argv[0] : name;
+  return { pid, ppid, comm, cpuSeconds: ((Number.isFinite(utime) ? utime : 0) + (Number.isFinite(stime) ? stime : 0)) / clkTck, args: argv.length > 1 ? argv.slice(1) : [] };
 }
 
 // ---------------------------------------------------------------------------
@@ -99,15 +150,16 @@ export function parsePsOutput(text: string): ProcSample[] {
   return out;
 }
 
-const PS_SCRIPT_PROCS = 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine | ConvertTo-Json -Compress';
-const PS_SCRIPT_CPU = 'Get-Process | Select-Object Id,CPU | ConvertTo-Json -Compress';
+/**
+ * One PowerShell call per tick (review M18): Win32_Process already carries UserModeTime/KernelModeTime (100-ns
+ * units), so Get-Process is not needed. UTF-8 output so non-ASCII paths parse (review M19).
+ */
+const PS_SCRIPT_PROCS =
+  '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,UserModeTime,KernelModeTime | ConvertTo-Json -Compress';
 
 /** execFile argument arrays for PowerShell on Windows (never shell strings). */
-export function windowsArgs(): { procs: string[]; cpu: string[] } {
-  return {
-    procs: ['-NoProfile', '-NonInteractive', '-Command', PS_SCRIPT_PROCS],
-    cpu: ['-NoProfile', '-NonInteractive', '-Command', PS_SCRIPT_CPU],
-  };
+export function windowsArgs(): { procs: string[] } {
+  return { procs: ['-NoProfile', '-NonInteractive', '-Command', PS_SCRIPT_PROCS] };
 }
 
 /** Split a Windows command line into argv, honouring double quotes. */
@@ -148,26 +200,25 @@ function parseJsonLoose(text: string): unknown {
 }
 
 /**
- * Combine the two PowerShell outputs. `cpu` is the cumulative processor seconds
- * (Get-Process CPU) for the pid; the poller turns it into a percent with
- * `cpuPercentFromCumulative` using the previous tick. Missing CPU -> 0.
+ * The Win32_Process JSON to samples. `cpu` is the cumulative processor seconds (UserModeTime + KernelModeTime,
+ * 100-ns units); the poller turns it into a percent with `cpuPercentFromCumulative` using the previous tick.
+ * Returns null (not an empty list) when the JSON is unusable, so a bad sample is skipped (review M17).
  */
-export function parseWindowsOutput(procJson: string, cpuJson: string): ProcSample[] {
-  const cpuBy = new Map<number, number>();
-  for (const row of asArray(parseJsonLoose(cpuJson))) {
-    const id = Number(row.Id);
-    const cpu = Number(row.CPU);
-    if (Number.isFinite(id)) cpuBy.set(id, Number.isFinite(cpu) ? cpu : 0);
-  }
+export function parseWindowsOutput(procJson: string): ProcSample[] | null {
+  const parsed = parseJsonLoose(procJson);
+  if (parsed === null) return null;
   const out: ProcSample[] = [];
-  for (const row of asArray(parseJsonLoose(procJson))) {
+  for (const row of asArray(parsed)) {
     const pid = Number(row.ProcessId);
     if (!Number.isFinite(pid)) continue;
     const ppid = Number(row.ParentProcessId);
     const name = typeof row.Name === 'string' ? row.Name : '';
     const argv = typeof row.CommandLine === 'string' ? splitCommandLine(row.CommandLine) : [];
     const comm = argv[0] && exeBasename(argv[0]).toLowerCase() === exeBasename(name).toLowerCase() ? argv[0] : name;
-    out.push({ pid, ppid: Number.isFinite(ppid) ? ppid : 0, cpu: cpuBy.get(pid) ?? 0, comm, args: argv.length ? argv.slice(1) : [] });
+    const user = Number(row.UserModeTime);
+    const kernel = Number(row.KernelModeTime);
+    const cpu = ((Number.isFinite(user) ? user : 0) + (Number.isFinite(kernel) ? kernel : 0)) / 1e7;
+    out.push({ pid, ppid: Number.isFinite(ppid) ? ppid : 0, cpu, comm, args: argv.length ? argv.slice(1) : [] });
   }
   return out;
 }
@@ -215,7 +266,13 @@ export interface StepOptions {
   excludePids: ReadonlySet<number>;
   /** Perch itself; its whole subtree is ignored */
   selfPid: number;
+  /** windows: lower-case basename matching */
+  platform?: 'posix' | 'win32';
+  /** longest gap credited as working time; a sleep/resume gap beyond this counts as a break (review L22) */
+  maxDtMs?: number;
 }
+
+export const MAX_STEP_DT_MS = 15_000;
 
 export const CPU_WINDOW = 3;
 export const WORKING_CPU_PCT = 8;
@@ -251,7 +308,7 @@ export function findAgentRoots(samples: readonly ProcSample[], opts: StepOptions
   const matched = new Map<number, string>();
   for (const s of samples) {
     if (excluded.has(s.pid)) continue;
-    const agent = matchAgent(s.comm, s.args);
+    const agent = matchAgent(s.comm, s.args, opts.platform ?? 'posix');
     if (agent) matched.set(s.pid, agent);
   }
   const roots: { sample: ProcSample; agent: string; cpu: number }[] = [];
@@ -313,9 +370,13 @@ export function stepAgents(prev: readonly AgentSession[], samples: readonly Proc
 
     const s: AgentSession = { ...old, cpuWindow: [...old.cpuWindow, { at: now, cpu: r.cpu }].slice(-CPU_WINDOW) };
     if (!s.cwd && r.sample.cwd) s.cwd = r.sample.cwd;
-    const dt = Math.max(0, now - old.lastCpuAt);
+    const rawDt = Math.max(0, now - old.lastCpuAt);
+    const maxDt = opts.maxDtMs ?? MAX_STEP_DT_MS;
+    const slept = rawDt > maxDt;
+    const dt = slept ? 0 : rawDt;
     const prevTotal = s.totalWorkingMs;
     if (old.state === 'working') s.totalWorkingMs += dt;
+    if (slept && s.workingSince !== null) s.workingSince = now; // a break resets the long-run clock
     s.lastCpuAt = now;
 
     const win = s.cpuWindow;

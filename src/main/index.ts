@@ -311,7 +311,9 @@ function main(): void {
         getSettings: () => s.get(),
         idleSeconds: () => powerMonitor.getSystemIdleTime(),
         agents: async () =>
-          poller.sessions().map((a) => ({ agent: a.agent, pid: a.pid, activity: a.state === 'working' ? ('working' as const) : ('idle' as const) })),
+          poller.running
+            ? poller.sessions().map((a) => ({ agent: a.agent, pid: a.pid, activity: a.state === 'working' ? ('working' as const) : ('idle' as const) }))
+            : [],
         gate: () => pet0.btwAllowed(),
         userDataDir: app.getPath('userData'),
         patchWatchSettings: (patch) => s.update({ watch: { ...s.get().watch, ...patch } }),
