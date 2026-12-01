@@ -1,0 +1,7 @@
+{
+"n": 20,
+"ps -axo pid,ppid,pcpu,comm,args (agents poller, 5 s)": {"cpuMsPerSpawn": 59.5, "wallMsPerSpawn": 60.6},
+"keepwatch status --json (privacy poll, 4 s)": {"cpuMsPerSpawn": 45.9, "wallMsPerSpawn": 173.9},
+"/bin/ps -axo comm= (runningApps, only while mic/camera on)": {"cpuMsPerSpawn": 42.8, "wallMsPerSpawn": 44.2},
+"zsh -lc 'command -v keepwatch' (once at start)": {"cpuMsPerSpawn": 19.1, "wallMsPerSpawn": 24.7}
+}

@@ -1,0 +1,370 @@
+# Perch performance report (macOS, Apple M3)
+
+Harness: `scripts/perf/` (run.sh, driver.mjs, hook.cjs, inject.js, summarize.mjs, budget.json, budget-check.sh).
+Raw data: `perf/data/runs/*.json`. Summary: `perf/data/summary.{json,md}`. Per-spawn cost: `perf/data/spawn-cost.json`.
+
+## How it was measured
+
+- **Machine:** MacBook Air M3 (8 cores), 2560x1664 Retina. The overlay is 1470x956 CSS px at devicePixelRatio 2, on one display.
+- **Power:** every run was **on battery with Low Power Mode ON** (`pmset`, logged each minute). That is the user's setting and was not changed. Low Power Mode lowers clocks, so the same work shows a higher CPU %. The verdicts don't depend on this: every failing state is 3-60x over its budget.
+- **Builds:** `c01de81` (plus the coder's uncommitted src at that time) and `9b66cca` (`out:bc7b6834de64`). Neither touched the overlay renderer, pet-controller, watch or agents code, so their runs are pooled. Every JSON records its build.
+  - The app is frozen to `/tmp/perch-perf/app` before a matrix, so a rebuild of `out/` mid-run can't change what is measured.
+  - Not measured: the coder's current uncommitted gait changes in `src/renderer/overlay/*`.
+- **Launch:** dev Electron with `--user-data-dir=/tmp/perch-perf/ud-*` and `PERCH_FAKE_BRAIN=1`. `settings.json` and `behaviour-state.json` are seeded per state, with the morning greet already marked done. The walking state uses `PERCH_DEBUG_WALK=1`.
+- **Driving states:** `scripts/perf/hook.cjs` is loaded with `NODE_OPTIONS=--require`. It wraps `PetController.prototype.start`, which gives the harness the live controller (`startTrick`, `say`, `hideShy`) without touching src/. It also counts every child-process spawn (`ChildProcess.prototype.spawn`).
+- **State checks:** the state is asserted every 5 s. Runs whose state drifted are dropped: asleep run 2 woke into a trick.
+- **Pollers:** the pet states run with the watch and agents pollers OFF, because this Mac runs many agent CLIs and their reactions would pollute the pet numbers. The pollers are measured separately: "pollers" is idle plus the default pollers, and "defaults" is everything as shipped with quiet hours off.
+- **CPU mean:** exact, from `ps` cputime deltas per process per second, summed over the app tree (main, renderer, GPU, utility). Each run is a 15 s settle then 60 s of sampling.
+- **CPU p95, energy and wakeups:** per second from `top -l -s 1 -stats pid,cpu,idlew,power`. Energy impact is the POWER column.
+- **Child-process CPU:** this is not in the app's own process times. It is added as spawns x measured CPU per spawn (`run.sh spawncost`, n=20).
+- **Run count:** two session restarts cut the matrix short, so most states have **1-2 valid runs, not 3** (listed in the table). run.sh is resumable and skips runs it already has.
+
+## 1. Results against budget (total app CPU, % of one core)
+
+| State | Target | App procs | + spawned children | **Total** | p95 (1 s) | Energy impact avg | Valid runs | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Asleep | <= 0.3 | 8.30 | 0 | **8.30** | 11.4 | 8.2 (target < 1) | 1 | **FAIL** |
+| Awake idle (micro-idles; includes a self-chosen nap) | <= 1.5 | 8.66 | 0 | **8.66** | 18.7 | 8.9 (target < 1) | 2 | **FAIL** |
+| Walking (continuous, PERCH_DEBUG_WALK) | <= 4 | 18.87 | 0 | **18.87** | 25.4 | 19.8 | 2 | **FAIL** |
+| Effect bursts (confetti/fireworks every 4 s) | <= 12 | 19.05 | 0 | **19.05** | 26.9 | 19.1 | 2 | **FAIL** |
+| Chat bubble showing | <= 4 | 7.94 | 0 | **7.94** | 15.3 | 7.8 | 1 | **FAIL** |
+| Paused | ~0 (<= 0.1) | 0.40 | 0 | **0.40** | 1.1 | 0.4 | 1 | **FAIL** (close; energy PASS) |
+| Hidden (shy, pet off-screen) | ~0 (<= 0.1) | 6.59 | 0 | **6.59** | 12.0 | 6.4 | 1 | **FAIL** |
+| Do Not Disturb / Quiet | <= 1.5 | 7.28 | 0 | **7.28** | 12.6 | 7.7 | 1 | **FAIL** |
+| Smart replies on, batch refill idle | <= 1.5 | 6.89 | 0 | **6.89** | 23.3 | 8.9 | 1 | **FAIL** |
+| Idle + watch & agents pollers (defaults) | <= 1.5 | 17.82 | 2.49 | **20.31** | 33.9 | 19.3 | 1 | **FAIL** |
+| As shipped (all defaults, awake) | <= 1.5 | 11.43 | 2.59 | **14.02** | 21.5 | 10.6 | 1 | **FAIL** |
+
+Per process (mean CPU %, median of runs):
+
+| State | main | overlay renderer | GPU | network | WindowServer (baseline 23.2 with app off) |
+|---|---|---|---|---|---|
+| Asleep | 0.42 | 3.26 | 4.61 | 0 | 29.0 |
+| Idle | 1.03 | 3.32 | 4.30 | 0.01 | 26.9 |
+| Walking | 2.03 | 9.41 | 7.43 | 0 | 31.5 |
+| Effects | 2.21 | 7.81 | 8.71 | 0.01 | 36.3 |
+| Paused | 0.33 | 0.07 | 0 | 0 | 23.1 |
+| Hidden | 0.45 | 2.45 | 3.68 | 0 | 24.8 |
+| Pollers | 4.22 | 5.95 | 7.65 | 0 | 26.4 |
+
+**WindowServer:** whenever Perch draws anything, WindowServer adds about 3-13 points over the app-off baseline. This is noisy because the user was active. The cost falls outside Perch's own processes and comes from compositing a full-screen transparent window.
+
+**Memory: total tree RSS is 432-603 MB against the <= 300 MB target: FAIL.**
+- main: ~180-200 MB
+- overlay renderer: 113-227 MB. It rises after the first effect creates the full-screen effects WebGL context.
+- GPU: 91-114 MB
+- network service: 47 MB
+- audio utility: 46 MB, from the first sound played
+
+RSS double-counts shared framework pages, so the physical footprint is lower. The renderer's +100 MB step is still real (offender 4).
+
+### Instrumented observations (inject.js counters, smoke runs on the same build)
+
+| State | pet canvas WebGL fps | RAF/s | renderer setTimeout/s | running CSS animations | main timers/s |
+|---|---|---|---|---|---|
+| Asleep | **5.05** (documented: 3) | 0 | 5.1 | **3 (`zzz`, infinite)** | 5.2 (pet-controller 250 ms tick) |
+| Idle (sitting, kneading) | **19.8** | 0 | 19.8 | 0 | ~4 |
+| Paused | 0 | 0 | 0 | 0 | ~2 |
+
+- **Effects canvas `#fx`:** it is a full-window element (1470x956 CSS) even when idle. It has no context until the first effect (backing 300x150), which is good. After that it stays at 2940x1912 with MSAA (antialias is hard-coded `true`).
+- **Pet canvas:** 220x220 backing at dpr 2, which is fine.
+- **No long tasks** over 50 ms in idle or asleep.
+- **The hit-test cache works:** readPixels only runs inside the pet rect.
+
+## 2. Top offenders (ranked by measured impact)
+
+1. **Every rendered frame composites a full-screen transparent window.**
+   - The GPU process and WindowServer pay for this at any frame rate. Asleep at ~5 fps still costs renderer 3.3 + GPU 4.6 = 7.9 %, and WindowServer rises ~6 points. Paused, with no frames, is 0.4 %.
+   - So frames are cheap to draw (a 220x220 canvas) but expensive to present, because the overlay is a `transparent: true` window the size of the display (`overlay-manager.ts:133`).
+   - This is the root cause of every idle-ish failure.
+2. **The pollers cost ~5.7 % of a core at idle.**
+   - The agents poller runs `ps -axo ...args` every 5 s: 12 spawns/min at **59.5 ms CPU each**, on this Mac's long process list.
+   - The privacy poll runs `keepwatch status --json` every 4 s: 17/min at **45.9 ms each**.
+   - Together that is 2.5 % in child processes, plus ~3.2 % in Electron main, which spawns them and parses ~1000-line `ps` output (main is 4.22 % with pollers vs 1.03 % idle).
+   - With the pollers on, the pet also reacts to agent events, which raises renderer and GPU from 3.3/4.3 to 5.9/7.7.
+3. **Idle renders at 15-20 fps most of the time.**
+   - Stationary ambient anims (knead, groom, stare, stretch) get the 20 fps tier (`main.ts:366`). Micro twitches and spring settling get 15 fps (`main.ts:362`). Only a fully still pose drops to 6.
+   - A cat at rest is in an ambient anim most of the time, so idle sits near 20 fps.
+4. **The effects canvas is full-screen at dpr 2, with MSAA forced on, and it is kept forever.**
+   - `new Effects3D(..., true)` (`main.ts:101`) ignores Low quality.
+   - `setPixelRatio(Math.min(2, dpr))` (`effects3d.ts:197`, `:226`) means a 2940x1912 multisampled target.
+   - After a burst, `frame()` only calls `renderer.clear()` (`effects3d.ts:547`). The context and its buffers stay resident: ~+100 MB renderer RSS from the first effect on, plus GPU memory.
+   - Effects runs measured 17-21 % against a 12 % budget.
+5. **Asleep is not "3 fps + a compositor-only Zzz".**
+   - (a) `tick3d` shortens its delay for every micro in `micro.next` (`main.ts:397`), including those `dueMicros` suppresses while asleep. The loop therefore wakes and renders for timers that never fire: measured 5.05 fps, not 3.
+   - (b) The `#zzz` spans run an infinite CSS animation (`overlay.css:86`). Being "compositor only" doesn't make it free: it keeps the compositor and GPU producing frames at display rate for the whole sleep.
+6. **Hidden (shy) still costs 6.6 %, although the pet is off-screen and `targetFps()` returns 0.**
+   - Only the renderer and GPU are busy (2.45 / 3.68), most likely a compositor animation or layer that isn't stopped along with the pet. To confirm, run `driver.mjs state hidden 1 --instrument`, which lists running animations and per-canvas fps.
+   - Whatever the cause, hidden should cost what paused does (0.4 %). The robust fix is to hide the window itself (fix 5).
+7. **The main process ticks at 4 Hz in every awake or asleep state** (`pet-controller.ts:621`, `SLOW_TICK_MS = 250`).
+   - Each tick samples the cursor (every 500 ms), steps the state machine and `JSON.stringify`s the snapshot.
+   - That is 0.4 % asleep and ~1 % idle: small, but it is the whole asleep budget.
+8. **There is no power awareness.**
+   - powerMonitor is only used for idle time, suspend and lock, plus one `isOnBatteryPower()` gate on the brain batch (`pet-controller.ts:696`).
+   - Nothing reacts to `on-battery`/`on-ac`, `thermal-state-change` or `speed-limit-change`.
+   - Low Power Mode is never read, although `keepwatch status --json`, which Perch already polls every 4 s, reports `power.lowPowerMode` and `power.thermal`.
+9. **Memory is over budget at startup:** 432 MB RSS before any effect.
+   - main ~180 MB
+   - a separate 47 MB network service, for an app that only serves custom protocols
+   - a 46 MB audio service that stays alive after the first sound
+
+## 3. Recommended fixes (ranked by expected gain)
+
+The expected gains are estimates scaled from the measured per-process numbers above. All changes are in src/ for the coder; line numbers are at HEAD `9b66cca`.
+
+### Fix 1: Stop presenting a full-screen window every frame (biggest gain, all states)
+
+**Option A (recommended): a pet-sized overlay window that moves with the pet.**
+- Main already knows the pet rect (`petGlobalRect()`).
+- Keep the full-screen window only while effects are alive. The `overlay:effects-active` message already exists for Linux (`main.ts:990`).
+- Otherwise `setBounds()` the window to the pet box plus a margin for the bubble, at most ~20 Hz while walking.
+
+**Option B (smaller): keep the full-screen window, but present only when something changed** (fixes 3 and 5). Also hide the full-screen `#fx` canvas while no effect is alive, so the compositor doesn't carry a full-screen layer:
+
+```diff
+--- a/src/renderer/overlay/main.ts
++++ b/src/renderer/overlay/main.ts
+@@ effects.onAliveChange = (alive) => {
+ effects.onAliveChange = (alive) => {
++  fxCanvas.style.display = alive ? '' : 'none'; // no full-screen layer in the compositor while idle
+   if (init?.platform === 'linux') perch.effectsActive(alive);
+```
+
+**Expected gain:** GPU process plus WindowServer, ~4-8 points of a core in idle, asleep and walking. This is the fix that decides whether the idle budget is reachable at all.
+
+### Fix 2: Adaptive pollers, no double spawning (-4 to -5 % at idle)
+
+```diff
+--- a/src/main/agents/poller.ts
++++ b/src/main/agents/poller.ts
+@@ -31 +31,2 @@
+-export const POLL_INTERVAL_MS = 5000;
++export const POLL_INTERVAL_MS = 5000; // while any agent session is working
++export const POLL_IDLE_MS = 30_000;   // no session, or all idle
+@@ start(): void {
+-    void this.tick();
+-    this.timer = setInterval(() => void this.tick(), this.intervalMs);
+-    this.timer.unref?.();
++    const loop = async () => {
++      await this.tick();
++      if (!this.timer) return;
++      const working = this.state.some((s) => s.state === 'working');
++      this.timer = setTimeout(loop, working ? this.intervalMs : this.state.length ? POLL_IDLE_MS / 2 : POLL_IDLE_MS);
++      this.timer.unref?.();
++    };
++    this.timer = setTimeout(loop, 0);
+```
+
+Follow-ups for this change:
+- `stop()` must use `clearTimeout`.
+- `maxDtMs` becomes `POLL_IDLE_MS * 3`.
+- Narrow the poll to `ps -axo pid=,ppid=,pcpu=,comm=` (no `args`). Fetch `args` only for pids whose `comm` matches the agent list. Most of the 59.5 ms goes to formatting and parsing ~1000 full command lines.
+
+```diff
+--- a/src/main/watch/index.ts
++++ b/src/main/watch/index.ts
+@@ -73 +73,3 @@
+-export const PRIVACY_POLL_MS = 4000;
++export const PRIVACY_POLL_MS = 4000;        // while mic/camera in use, or changed in the last 2 min
++export const PRIVACY_POLL_QUIET_MS = 12_000; // nothing in use, nothing changed for 2 min
++export const PRIVACY_POLL_AWAY_MS = 30_000;  // system idle > 5 min
+```
+
+- Replace the `setInterval` at `watch/index.ts:187` with a `setTimeout` loop that chooses its interval from `this.edges.mic || this.edges.camera`, the time of the last edge, and `idleSeconds()`.
+- Keep the 4 s interval whenever anything is in use, so the shy hide and return stay fast. The worst-case camera-on latency becomes 12 s, and only after 2 quiet minutes.
+- On macOS, when Keepwatch is present, the agents poller can read the `agents` block of the same `keepwatch status --json`, so one spawn serves both pollers.
+
+**Expected gain:**
+- Spawns drop from 29/min to ~7/min, so child CPU drops from 2.5 % to ~0.6 %.
+- Main's spawn and parse overhead drops from ~3.2 % to ~0.8 %.
+- In total, about 4.3 % of a core saved at idle, or about 5 % with the `args` narrowing.
+
+### Fix 3: Lower idle frame-rate tiers (idle ~-4 %)
+
+```diff
+--- a/src/renderer/overlay/main.ts
++++ b/src/renderer/overlay/main.ts
+@@ -362 +362 @@
+-  if (!busy && (now < microBusyUntil || !(pet3d?.settled ?? true))) return 15;
++  if (!busy && (now < microBusyUntil || !(pet3d?.settled ?? true))) return 12;
+@@ -366 +366 @@
+-    if (stationaryAnim) return 20;
++    if (stationaryAnim) return low ? 8 : 12; // knead/groom/stare read fine at 12
+@@ -369 +369 @@
+-  return m === 'sleep' ? 3 : 6;
++  return m === 'sleep' ? 2 : 5;
+```
+
+**Expected gain:** idle falls from ~20 to ~10 fps on average, and renderer plus GPU from ~7.6 % to ~4 % before fix 1. Combined with fix 1, idle reaches the budget.
+
+### Fix 4: Effects canvas honours quality, caps dpr, and is released after the burst (effects -6 to -9 %, renderer ~-100 MB)
+
+```diff
+--- a/src/renderer/overlay/main.ts
++++ b/src/renderer/overlay/main.ts
+@@ -101 +101 @@
+-const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), true);
++const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), false);
+--- a/src/renderer/overlay/effects3d.ts
++++ b/src/renderer/overlay/effects3d.ts
+@@ -197 +197 @@
+-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
++    r.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1)); // full-screen particles: 1-1.25x is plenty
+@@ -226 +226 @@
+-    this.renderer?.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); // display scale can change (review L18)
++    this.renderer?.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1)); // display scale can change (review L18)
+@@ -547 +547,3 @@
+-      this.renderer?.clear();
++      this.renderer?.clear();
++      // drop the full-screen GL context 10 s after the last effect; ensureRenderer() recreates it on demand
++      this.releaseTimer = window.setTimeout(() => this.releaseRenderer(), 10_000);
+```
+
+`releaseRenderer()` needs to do the following:
+- Dispose the instanced meshes.
+- Call `renderer.dispose(); renderer.forceContextLoss()`.
+- Swap `this.canvas` for a fresh `<canvas id="fx">`, because a lost context can't be recreated on the same element.
+- Set `renderer = null`.
+- `wake()` clears `releaseTimer`.
+
+Turning MSAA off and capping dpr at 1.25 (a 1838x1195 target) cuts per-frame fill about 10x.
+
+**Expected gain:** effects drop from ~19 % to ~10-12 % (PASS), and the renderer loses ~100 MB RSS once the context is released.
+
+### Fix 5: Hidden and paused cost nothing because the window is hidden (hidden -6.5 %, paused -0.3 %)
+
+```diff
+--- a/src/main/overlay-manager.ts
++++ b/src/main/overlay-manager.ts
+@@ broadcastPet(pet: PetSnapshot): void {
+-    for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:pet', pet);
++    const show = pet.visible && !pet.paused;
++    for (const o of this.overlays.values()) {
++      if (!o.ready || o.win.isDestroyed()) continue;
++      o.win.webContents.send('overlay:pet', pet);
++      if (show && !o.win.isVisible()) o.win.showInactive();
++      else if (!show && o.win.isVisible()) o.win.hide(); // not composited at all; document.hidden stops the loop (main.ts:344)
++    }
+```
+
+- Don't hide while a chat or bubble is open on that display.
+- In main, slow `tickInner` to 1 Hz while paused (`pet-controller.ts:621`: `env.paused ? 1000 : ...`).
+
+### Fix 6: Asleep runs at a true 3 fps, with no infinite CSS animation and a 1 Hz main tick (asleep from 8.3 % to under 1 %, together with fix 1)
+
+```diff
+--- a/src/renderer/overlay/main.ts
++++ b/src/renderer/overlay/main.ts
+@@ -397 +397,7 @@
+-  for (const id in micro.next) delay = Math.min(delay, Math.max(16, micro.next[id] - after));
++  // wake early only for micros that can fire now (asleep: sleepOk only); suppressed ones are rescheduled
++  const asleepNow = pet?.mode === 'sleep';
++  for (const d of getSpecies(species())?.micro ?? DEFAULT_MICROS) {
++    if (asleepNow && !d.sleepOk) continue;
++    const due = micro.next[d.id];
++    if (due !== undefined) delay = Math.min(delay, Math.max(16, due - after));
++  }
+--- a/src/renderer/overlay/overlay.css
++++ b/src/renderer/overlay/overlay.css
+@@ -86 +86 @@
+-  animation: zzz 3.6s ease-out infinite;
++  animation: zzz 3.6s ease-out 3; /* three drifts, then still; restarted by frame3d every ~30 s while asleep */
+```
+
+- Better still: drive the three spans from the 3 fps sleep tick by setting transform and opacity in `frame3d` while `pet.mode === 'sleep'`. That adds no frames.
+- `pet-controller.ts:621`: use `this.state.mode === 'sleep' ? 1000 : SLOW_TICK_MS`.
+
+### Fix 7: Power awareness
+
+In `src/main/index.ts`, next to `powerMonitor.on('suspend', ...)` (`:447`):
+
+```ts
+const applyPower = () => controller?.setPowerSaving({
+  onBattery: powerMonitor.isOnBatteryPower(),
+  thermal: powerMonitor.getCurrentThermalState(),        // 'nominal' | 'fair' | 'serious' | 'critical'
+  lowPowerMode: watch.snapshot().lowPowerMode ?? false,  // keepwatch status power.lowPowerMode (already polled)
+});
+for (const ev of ['on-battery', 'on-ac', 'thermal-state-change', 'speed-limit-change'] as const) powerMonitor.on(ev as 'on-ac', applyPower);
+applyPower();
+```
+
+Add `powerSaving: 'off' | 'battery' | 'low'` to RuntimeConfig, with these levels:
+- **battery:** `targetFps` capped at 20 for motion and 8 for ambient, quality treated as `low` (no MSAA, no shadow), the effects particle cap halved, and poller intervals doubled.
+- **low** (Low Power Mode, or thermal `serious`/`critical`): 12 fps for motion, 5 for ambient and 1 asleep. No unprompted set-pieces or effects. The agents poller runs every 60 s and the privacy poll every 12 s.
+
+Electron 45 has no Low Power Mode API (checked against `electron.d.ts`). Keepwatch already returns `power.lowPowerMode`, so this costs no extra spawn.
+
+### Fix 8: Memory
+
+- Release the effects context (fix 4).
+- Close the sfx `AudioContext` 30 s after the last clip (`src/renderer/voice/sfx.ts`). That ends the 46 MB audio utility process; recreate the context on the next sound.
+- Try `app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2')` to fold the 47 MB network service into main. Measure before shipping.
+- Take a heap snapshot of main (~180 MB RSS).
+- `run.sh soak` records, every minute for 30 min: main heap, renderer heap after GC, live GL objects, DOM nodes and listeners.
+
+### Fix 9: Bundle (288 MB app)
+
+What's in the bundle:
+
+| Part | Size | Notes |
+|---|---|---|
+| Electron Framework binary | 198 MB | |
+| Framework Resources | 34 MB | 8.7 MB of it is 220 `.lproj` locale folders |
+| libvk_swiftshader | 16 MB | software GL fallback; keep |
+| app.asar | 28 MB | 26.9 MB of it is `ort-wasm-simd-threaded.asyncify.wasm` |
+
+Changes:
+- **Safe:** add `electronLanguages: [en]` to `electron-builder.yml`, saving ~8.5 MB.
+- **Worth doing:** download the ORT wasm on first voice use, as is already done for the Whisper model. That takes 27 MB off the download.
+  - The 14 MB non-asyncify build is *not* a drop-in replacement, because STT uses WebGPU when it's available.
+- Nothing else is large: three.js plus the app is 0.9 MB, transformers.js 0.6 MB.
+
+### Startup
+
+- **Already lazy:** STT/ORT (`transformers.web-*.js` and the wasm) sits behind `import()` (`stt.ts:126`) and only loads on first listen. Brain detection runs as `void theBrain.rescan()` and doesn't block the overlay.
+- **Startup spawn:** the watch resolves Keepwatch with a login shell (`$SHELL -lc 'command -v keepwatch'`, 19 ms CPU, once per launch). Probing `KEEPWATCH_DIRS` first would avoid that spawn.
+- **Not yet measured:** first-frame timings. The `startup` stage (cold and warm launch to first pet frame, main event-loop blocking in the first 5 s, spawns in the first 10 s) was cut by the restarts.
+
+### Hit-testing and input
+
+- From the code: mousemove goes through `updateHover` to `overPet`, which checks the rect first. Only inside the pet rect does `hitPixel` re-render and call `readPixels` (a GPU sync), cached per frame and per 12 px. Outside the pet the cost is a few comparisons per event.
+- `driver.mjs input` measures this. It sweeps synthetic mouse moves across the overlay, through the pet, at 60 Hz for 10 s, and compares against a control with the same 60 Hz main timer sending nothing.
+- Caveat: this synthetic input bypasses the OS path that forwards mouse events (`setIgnoreMouseEvents(true, {forward: true})`).
+
+## 4. Perf budget (automated)
+
+`scripts/perf/budget.json` holds the budget and `scripts/perf/budget-check.sh` enforces it.
+- It launches the built `out/` in each listed state: by default asleep, idle, paused, hidden and pollers, 30 s each, with its own `/tmp` profile.
+- It exits 1 when total CPU (app processes plus measured child-process CPU), energy impact or total RSS is over budget, or when the state drifted.
+
+```
+npm run build && scripts/perf/budget-check.sh
+STATES="asleep idle" SECS=20 SLACK=1.2 scripts/perf/budget-check.sh   # noisier machines
+```
+
+| Budget item | Limit |
+|---|---|
+| Asleep | <= 0.3 % CPU, energy < 1 |
+| Idle, DND, smart replies, pollers, as shipped | <= 1.5 %, energy < 1 |
+| Walking | <= 4 % |
+| Chat bubble | <= 4 % |
+| Effects burst | <= 12 % |
+| Paused, hidden | <= 0.1 % |
+| Total RSS | <= 300 MB |
+| Startup | cold <= 1.5 s, warm <= 0.8 s |
+| Effects frames | p95 <= 16.7 ms, no long task > 50 ms |
+
+Unit-testable rules that need no app launch:
+- `targetFps()` returns 0 when hidden or paused, <= 3 asleep, and <= 12 for a stationary ambient anim.
+- The `tick3d` delay is >= 300 ms asleep unless a `sleepOk` micro is due.
+- The agents poller interval is >= 30 s when no session is working.
+- The privacy interval is >= 12 s after 2 quiet minutes.
+- The Effects3D renderer is null 15 s after the last effect.
+
+## Gaps
+
+Fill these with `scripts/perf/run.sh states instr whatif input startup soak`, which resumes and skips runs it already has:
+- 3 runs per state.
+- `instr` for every state: RAF and timer rates, per-canvas fps, frame-time p95 during effects, long tasks and GL object counts.
+- `whatif`: asleep with the zzz animation off or stepped, to split offender 5b from offender 1.
+- `startup`, `input` and the 30 min `soak`.

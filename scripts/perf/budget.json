@@ -1,0 +1,19 @@
+{
+  "_doc": "Perch perf budget (perf/REPORT.md). cpuMax = whole app, all Electron processes, % of one core, 60 s mean. includeChildren adds the measured CPU of spawned ps/keepwatch/lsof (scripts/perf/run.sh spawncost). energyMax = top POWER column average. budget-check.sh enforces the quick subset.",
+  "states": {
+    "asleep": { "label": "Asleep", "cpuMax": 0.3, "energyMax": 1.0, "includeChildren": true },
+    "idle": { "label": "Awake idle (micro-idles)", "cpuMax": 1.5, "energyMax": 1.0, "includeChildren": true },
+    "walking": { "label": "Walking / wandering", "cpuMax": 4, "includeChildren": true },
+    "effects": { "label": "Effect bursts (confetti/fireworks every 4 s)", "cpuMax": 12, "includeChildren": true },
+    "chat": { "label": "Chat bubble showing", "cpuMax": 4, "includeChildren": true },
+    "paused": { "label": "Paused", "cpuMax": 0.1, "energyMax": 1.0, "includeChildren": true },
+    "hidden": { "label": "Hidden (shy)", "cpuMax": 0.1, "energyMax": 1.0, "includeChildren": true },
+    "dnd": { "label": "Do Not Disturb (Quiet)", "cpuMax": 1.5, "energyMax": 1.0, "includeChildren": true },
+    "smart": { "label": "Smart replies on, batch refill idle", "cpuMax": 1.5, "energyMax": 1.0, "includeChildren": true },
+    "pollers": { "label": "Idle + watch & agents pollers (defaults)", "cpuMax": 1.5, "energyMax": 1.0, "includeChildren": true },
+    "defaults": { "label": "As shipped (all defaults, awake)", "cpuMax": 1.5, "energyMax": 1.0, "includeChildren": true }
+  },
+  "rssTotalMaxMB": 300,
+  "startup": { "coldMs": 1500, "warmMs": 800 },
+  "frames": { "p95FrameMs": 16.7, "longTaskMs": 50 }
+}

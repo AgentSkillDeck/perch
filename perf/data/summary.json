@@ -1,0 +1,582 @@
+{
+ "generatedAt": "2026-12-01T08:55:07.595Z",
+ "states": {
+  "asleep": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 8.3,
+   "cpuMeanRuns": [
+    8.3
+   ],
+   "cpuP95": 11.4,
+   "cpuP95ps": 12.94,
+   "childCpu": 0,
+   "cpuWithChildren": 8.3,
+   "byKind": {
+    "main": 0.42,
+    "renderer": 3.26,
+    "utility:network": 0,
+    "gpu": 4.61
+   },
+   "energy": 8.18,
+   "energyP95": 11.4,
+   "idleWakeupsPerSec": 1.4,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 29.02,
+   "rssTotalMB": 453.8,
+   "rssMB": {
+    "main": 181.9,
+    "renderer": 131.5,
+    "utility:network": 47.4,
+    "gpu": 93.1
+   }
+  },
+  "chat": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 7.94,
+   "cpuMeanRuns": [
+    7.94
+   ],
+   "cpuP95": 15.3,
+   "cpuP95ps": 13.99,
+   "childCpu": 0,
+   "cpuWithChildren": 7.94,
+   "byKind": {
+    "main": 0.48,
+    "renderer": 3,
+    "utility:network": 0,
+    "gpu": 4.46
+   },
+   "energy": 7.78,
+   "energyP95": 15.3,
+   "idleWakeupsPerSec": 3.03,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 25.74,
+   "rssTotalMB": 469,
+   "rssMB": {
+    "main": 181.9,
+    "renderer": 133.2,
+    "utility:network": 47.4,
+    "gpu": 106.5
+   }
+  },
+  "defaults": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 11.43,
+   "cpuMeanRuns": [
+    11.43
+   ],
+   "cpuP95": 21.5,
+   "cpuP95ps": 20.96,
+   "childCpu": 2.59,
+   "cpuWithChildren": 14.02,
+   "byKind": {
+    "main": 3.12,
+    "renderer": 3.79,
+    "utility:network": 0,
+    "gpu": 4.35,
+    "utility:audio": 0.17
+   },
+   "energy": 10.58,
+   "energyP95": 21.8,
+   "idleWakeupsPerSec": 3.22,
+   "spawnsPerMin": 30,
+   "spawnsByCmd": {
+    "ps -axo pid,ppid,pcpu,comm,args": 13,
+    "keepwatch status --json": 17
+   },
+   "windowServerCpu": 29.7,
+   "rssTotalMB": 552.5,
+   "rssMB": {
+    "main": 200.7,
+    "utility:audio": 46,
+    "renderer": 151.8,
+    "utility:network": 47.2,
+    "gpu": 106.9
+   }
+  },
+  "dnd": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 7.28,
+   "cpuMeanRuns": [
+    7.28
+   ],
+   "cpuP95": 12.6,
+   "cpuP95ps": 11.04,
+   "childCpu": 0,
+   "cpuWithChildren": 7.28,
+   "byKind": {
+    "main": 0.45,
+    "renderer": 2.82,
+    "utility:network": 0,
+    "gpu": 4.01
+   },
+   "energy": 7.71,
+   "energyP95": 12.8,
+   "idleWakeupsPerSec": 2.52,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 26.7,
+   "rssTotalMB": 448,
+   "rssMB": {
+    "main": 182.3,
+    "renderer": 126.3,
+    "utility:network": 47.3,
+    "gpu": 92.2
+   }
+  },
+  "effects": {
+   "runs": 2,
+   "drift": [
+    0,
+    0
+   ],
+   "cpuMean": 19.05,
+   "cpuMeanRuns": [
+    17.42,
+    20.68
+   ],
+   "cpuP95": 26.9,
+   "cpuP95ps": 27.42,
+   "childCpu": 0,
+   "cpuWithChildren": 19.05,
+   "byKind": {
+    "main": 2.21,
+    "renderer": 7.81,
+    "utility:network": 0.01,
+    "gpu": 8.71,
+    "utility:audio": 0.31
+   },
+   "energy": 19.13,
+   "energyP95": 27.15,
+   "idleWakeupsPerSec": 4.2,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 36.28,
+   "rssTotalMB": 603.3,
+   "rssMB": {
+    "main": 191.7,
+    "renderer": 226.7,
+    "utility:network": 47.35,
+    "gpu": 114.4,
+    "utility:audio": 46.2
+   }
+  },
+  "hidden": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 6.59,
+   "cpuMeanRuns": [
+    6.59
+   ],
+   "cpuP95": 12,
+   "cpuP95ps": 13.08,
+   "childCpu": 0,
+   "cpuWithChildren": 6.59,
+   "byKind": {
+    "main": 0.45,
+    "renderer": 2.45,
+    "utility:network": 0,
+    "gpu": 3.68
+   },
+   "energy": 6.43,
+   "energyP95": 12.2,
+   "idleWakeupsPerSec": 2.82,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 24.78,
+   "rssTotalMB": 446.9,
+   "rssMB": {
+    "main": 181.5,
+    "renderer": 125.9,
+    "utility:network": 47.4,
+    "gpu": 92.2
+   }
+  },
+  "idle": {
+   "runs": 2,
+   "drift": [
+    5,
+    0
+   ],
+   "cpuMean": 8.66,
+   "cpuMeanRuns": [
+    8.95,
+    8.38
+   ],
+   "cpuP95": 18.65,
+   "cpuP95ps": 20.79,
+   "childCpu": 0,
+   "cpuWithChildren": 8.66,
+   "byKind": {
+    "main": 1.03,
+    "renderer": 3.32,
+    "utility:network": 0.01,
+    "gpu": 4.3
+   },
+   "energy": 8.85,
+   "energyP95": 18.85,
+   "idleWakeupsPerSec": 1.97,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 26.91,
+   "rssTotalMB": 556.5,
+   "rssMB": {
+    "main": 189.6,
+    "renderer": 210.7,
+    "utility:network": 47.3,
+    "gpu": 108.85
+   }
+  },
+  "paused": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 0.4,
+   "cpuMeanRuns": [
+    0.4
+   ],
+   "cpuP95": 1.1,
+   "cpuP95ps": 1.99,
+   "childCpu": 0,
+   "cpuWithChildren": 0.4,
+   "byKind": {
+    "main": 0.33,
+    "renderer": 0.07,
+    "utility:network": 0,
+    "gpu": 0
+   },
+   "energy": 0.38,
+   "energyP95": 1.2,
+   "idleWakeupsPerSec": 1.32,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 23.13,
+   "rssTotalMB": 432,
+   "rssMB": {
+    "main": 180.2,
+    "renderer": 112.9,
+    "utility:network": 47.4,
+    "gpu": 91.5
+   }
+  },
+  "pollers": {
+   "runs": 1,
+   "drift": [
+    1
+   ],
+   "cpuMean": 17.82,
+   "cpuMeanRuns": [
+    17.82
+   ],
+   "cpuP95": 33.9,
+   "cpuP95ps": 28,
+   "childCpu": 2.49,
+   "cpuWithChildren": 20.31,
+   "byKind": {
+    "main": 4.22,
+    "renderer": 5.95,
+    "utility:network": 0,
+    "gpu": 7.65
+   },
+   "energy": 19.34,
+   "energyP95": 34.4,
+   "idleWakeupsPerSec": 5.32,
+   "spawnsPerMin": 29,
+   "spawnsByCmd": {
+    "ps -axo pid,ppid,pcpu,comm,args": 12,
+    "keepwatch status --json": 17
+   },
+   "windowServerCpu": 26.36,
+   "rssTotalMB": 515.2,
+   "rssMB": {
+    "main": 206.1,
+    "renderer": 149.2,
+    "utility:network": 47.2,
+    "gpu": 112.7
+   }
+  },
+  "smart": {
+   "runs": 1,
+   "drift": [
+    0
+   ],
+   "cpuMean": 6.89,
+   "cpuMeanRuns": [
+    6.89
+   ],
+   "cpuP95": 23.3,
+   "cpuP95ps": 14.1,
+   "childCpu": 0,
+   "cpuWithChildren": 6.89,
+   "byKind": {
+    "main": 1.21,
+    "renderer": 2.54,
+    "utility:network": 0,
+    "gpu": 3.15
+   },
+   "energy": 8.88,
+   "energyP95": 23.3,
+   "idleWakeupsPerSec": 0.02,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 31.77,
+   "rssTotalMB": 445.5,
+   "rssMB": {
+    "main": 180.6,
+    "renderer": 126.6,
+    "utility:network": 47.2,
+    "gpu": 91.2
+   }
+  },
+  "walking": {
+   "runs": 2,
+   "drift": [
+    0,
+    0
+   ],
+   "cpuMean": 18.87,
+   "cpuMeanRuns": [
+    22.61,
+    15.13
+   ],
+   "cpuP95": 25.35,
+   "cpuP95ps": 25.03,
+   "childCpu": 0,
+   "cpuWithChildren": 18.87,
+   "byKind": {
+    "main": 2.03,
+    "renderer": 9.41,
+    "utility:network": 0,
+    "gpu": 7.43
+   },
+   "energy": 19.76,
+   "energyP95": 25.75,
+   "idleWakeupsPerSec": 5.09,
+   "spawnsPerMin": 0,
+   "spawnsByCmd": {},
+   "windowServerCpu": 31.45,
+   "rssTotalMB": 474.35,
+   "rssMB": {
+    "main": 196.15,
+    "renderer": 138.8,
+    "utility:network": 47.3,
+    "gpu": 92.1
+   }
+  }
+ },
+ "instr": {},
+ "control": {},
+ "whatif": {},
+ "input": null,
+ "startup": null,
+ "soak": null,
+ "baseline": {
+  "rev": "c01de81",
+  "appBuild": "c01de81+dirty out:1fbcb488f488",
+  "at": "2026-12-01T06:11:24.899Z",
+  "mode": "baseline",
+  "secs": 60,
+  "wsCpuMean": 23.17
+ },
+ "dropped": [
+  "asleep run 2 (drift 10)"
+ ],
+ "table": [
+  {
+   "state": "asleep",
+   "label": "Asleep",
+   "target": 0.3,
+   "cpu": 8.3,
+   "child": 0,
+   "total": 8.3,
+   "p95": 11.4,
+   "energy": 8.18,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    0
+   ]
+  },
+  {
+   "state": "idle",
+   "label": "Awake idle (micro-idles)",
+   "target": 1.5,
+   "cpu": 8.66,
+   "child": 0,
+   "total": 8.66,
+   "p95": 18.65,
+   "energy": 8.85,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    5,
+    0
+   ]
+  },
+  {
+   "state": "walking",
+   "label": "Walking / wandering",
+   "target": 4,
+   "cpu": 18.87,
+   "child": 0,
+   "total": 18.87,
+   "p95": 25.35,
+   "energy": 19.76,
+   "energyMax": null,
+   "verdict": "FAIL",
+   "energyVerdict": "-",
+   "drift": [
+    0,
+    0
+   ]
+  },
+  {
+   "state": "effects",
+   "label": "Effect bursts (confetti/fireworks every 4 s)",
+   "target": 12,
+   "cpu": 19.05,
+   "child": 0,
+   "total": 19.05,
+   "p95": 26.9,
+   "energy": 19.13,
+   "energyMax": null,
+   "verdict": "FAIL",
+   "energyVerdict": "-",
+   "drift": [
+    0,
+    0
+   ]
+  },
+  {
+   "state": "chat",
+   "label": "Chat bubble showing",
+   "target": 4,
+   "cpu": 7.94,
+   "child": 0,
+   "total": 7.94,
+   "p95": 15.3,
+   "energy": 7.78,
+   "energyMax": null,
+   "verdict": "FAIL",
+   "energyVerdict": "-",
+   "drift": [
+    0
+   ]
+  },
+  {
+   "state": "paused",
+   "label": "Paused",
+   "target": 0.1,
+   "cpu": 0.4,
+   "child": 0,
+   "total": 0.4,
+   "p95": 1.1,
+   "energy": 0.38,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "PASS",
+   "drift": [
+    0
+   ]
+  },
+  {
+   "state": "hidden",
+   "label": "Hidden (shy)",
+   "target": 0.1,
+   "cpu": 6.59,
+   "child": 0,
+   "total": 6.59,
+   "p95": 12,
+   "energy": 6.43,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    0
+   ]
+  },
+  {
+   "state": "dnd",
+   "label": "Do Not Disturb (Quiet)",
+   "target": 1.5,
+   "cpu": 7.28,
+   "child": 0,
+   "total": 7.28,
+   "p95": 12.6,
+   "energy": 7.71,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    0
+   ]
+  },
+  {
+   "state": "smart",
+   "label": "Smart replies on, batch refill idle",
+   "target": 1.5,
+   "cpu": 6.89,
+   "child": 0,
+   "total": 6.89,
+   "p95": 23.3,
+   "energy": 8.88,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    0
+   ]
+  },
+  {
+   "state": "pollers",
+   "label": "Idle + watch & agents pollers (defaults)",
+   "target": 1.5,
+   "cpu": 17.82,
+   "child": 2.49,
+   "total": 20.31,
+   "p95": 33.9,
+   "energy": 19.34,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    1
+   ]
+  },
+  {
+   "state": "defaults",
+   "label": "As shipped (all defaults, awake)",
+   "target": 1.5,
+   "cpu": 11.43,
+   "child": 2.59,
+   "total": 14.02,
+   "p95": 21.5,
+   "energy": 10.58,
+   "energyMax": 1,
+   "verdict": "FAIL",
+   "energyVerdict": "FAIL",
+   "drift": [
+    0
+   ]
+  }
+ ]
+}
