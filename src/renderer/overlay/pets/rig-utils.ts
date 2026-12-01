@@ -198,12 +198,19 @@ export function smile(width: number, material: THREE.Material, open = false): TH
   return m;
 }
 
+const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'bumpMap', 'displacementMap', 'envMap', 'lightMap', 'specularMap'] as const;
+
+/** Free every geometry, material and texture under `g` (glTF textures included, review M12). */
 export function disposeGroup(g: THREE.Object3D): void {
   g.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.geometry) m.geometry.dispose();
     const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
-    for (const x of mats) x.dispose();
+    for (const x of mats) {
+      const slots = x as unknown as Record<string, { dispose?: () => void } | null | undefined>;
+      for (const k of TEXTURE_SLOTS) slots[k]?.dispose?.();
+      x.dispose();
+    }
   });
 }
 

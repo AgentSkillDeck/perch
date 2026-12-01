@@ -176,6 +176,17 @@ export function registerIpc(deps: IpcDeps): void {
     deps.openSettings?.();
   });
 
+  ipcMain.on('overlay:webgl-failed', (e, detail: unknown) => {
+    if (displayOf(e) === null) return;
+    console.error('[perch] WebGL unavailable in the overlay:', typeof detail === 'string' ? detail : '');
+    const cur = store.get().petId;
+    const sprite = packs.list().find((p) => p.manifest.id === 'pixel-cat') ?? packs.list().find((p) => p.manifest.type === 'sprite');
+    if (!sprite || cur === sprite.manifest.id) return;
+    console.error(`[perch] switching from ${cur} to the 2D pet ${sprite.manifest.id}`);
+    store.update({ petId: sprite.manifest.id });
+    pet.refreshPack();
+  });
+
   ipcMain.on('overlay:log', (_e, message: unknown) => {
     if (typeof message === 'string') console.log('[overlay]', message);
   });

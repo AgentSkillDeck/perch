@@ -250,6 +250,7 @@ export class Effects3D {
       this.miniCount++;
     }
     this.particles.push(part);
+    this.dirty = true;
     this.wake();
   }
 
@@ -292,6 +293,7 @@ export class Effects3D {
       g.add(puckBase, puck);
       disposables.push(face, back, side, top, bottom, puckBase.geometry, puck.geometry);
       for (const m of puckBase.material as THREE.Material[]) disposables.push(m);
+      disposables.push((puck.material as THREE.Material[])[0]); // the invisible side band (review M12)
     } else {
       const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 18, 14), new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4 }));
       const stripe = new THREE.Mesh(new THREE.TorusGeometry(b.radius * 0.98, b.radius * 0.1, 6, 24), new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 }));
@@ -472,6 +474,27 @@ export class Effects3D {
     return this.particles.length > 0 || this.stickers.length > 0 || this.ball !== null || this.timers.length > 0 || this.transform !== null || now < this.shakeUntil;
   }
 
+  /** something was added or removed since the last draw */
+  private dirty = true;
+  private lastDrawAt = 0;
+  /** the GPU canvas is redrawn at most this often; DOM stickers and timers never need it (review M14) */
+  static readonly DRAW_MIN_GAP_MS = 30;
+
+  /**
+   * Does the WebGL picture change this frame? Not while every particle rests before its fade, the ball sits still
+   * and nothing is spinning: a treat left on the floor used to cost a full-screen render per refresh (review M14).
+   */
+  private needsDraw(now: number): boolean {
+    if (this.dirty || this.transform !== null || now < this.shakeUntil) return true;
+    const b = this.ball;
+    if (b && (!b.landed || b.carried || b.consume !== null || b.fadeAge !== null)) return true;
+    for (const p of this.particles) {
+      if (p.age < 0) continue;
+      if (!p.landed || p.rig || (p.fade !== false && p.age >= p.ttlMs * 0.7)) return true;
+    }
+    return false;
+  }
+
   private frame(now: number): void {
     this.raf = null;
     const dtMs = Math.min(50, now - this.lastFrame);
@@ -503,7 +526,11 @@ export class Effects3D {
     }
     this.onFrame?.(pt, shake);
 
-    this.draw();
+    if (this.needsDraw(now) && now - this.lastDrawAt >= Effects3D.DRAW_MIN_GAP_MS) {
+      this.draw();
+      this.lastDrawAt = now;
+      this.dirty = false;
+    }
 
     if (this.hasWork(now)) {
       this.raf = requestAnimationFrame((t) => this.frame(t));
@@ -565,6 +592,7 @@ export class Effects3D {
       }
       keep.push(p);
     }
+    if (keep.length !== this.particles.length) this.dirty = true;
     this.particles = keep;
   }
 

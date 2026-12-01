@@ -70,6 +70,9 @@ const api: OverlayApi = {
   openSettings() {
     ipcRenderer.send('overlay:open-settings');
   },
+  webglFailed(detail) {
+    ipcRenderer.send('overlay:webgl-failed', String(detail).slice(0, 500));
+  },
 };
 
 contextBridge.exposeInMainWorld('perch', api);

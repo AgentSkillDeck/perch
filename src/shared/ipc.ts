@@ -192,6 +192,8 @@ export interface OverlayApi {
   openHelp(): void;
   /** "Enable" on the mic-off note: asks main to open the Settings window */
   openSettings(): void;
+  /** WebGL could not start (blocklisted GPU, broken driver): main switches to a 2D pack (review M13) */
+  webglFailed(detail: string): void;
 }
 
 export interface SettingsSnapshot {

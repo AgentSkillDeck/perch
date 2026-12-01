@@ -32,7 +32,7 @@ const petWrap = $('pet-wrap');
 const petAnim = $('pet-anim');
 const petFlip = $('pet-flip');
 const petCanvas = $<HTMLCanvasElement>('pet');
-const pet3dCanvas = $<HTMLCanvasElement>('pet3d');
+let pet3dCanvas = $<HTMLCanvasElement>('pet3d');
 const fxCanvas = $<HTMLCanvasElement>('fx');
 const bubbleEl = $('bubble');
 const threadEl = $('thread');
@@ -277,16 +277,34 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   }
 
   if (want3d) {
-    if (!pet3d || qualityChanged) {
-      pet3d?.dispose();
-      pet3d = new Pet3D(pet3dCanvas, cfg.settings.quality);
-      if (pet) pet3d.setSize(pet.width, pet.height);
-      await pet3d.load(cfg.pack, color);
-    } else if (packChanged || !pet3d.currentRig) {
-      await pet3d.load(cfg.pack, color);
-      if (pet) pet3d.setSize(pet.width, pet.height);
-    } else if (color !== prevColor) {
-      pet3d.setColor(color ?? getRig(m.model ?? '')?.defaultColor ?? 'default');
+    try {
+      if (!pet3d || qualityChanged) {
+        if (pet3d) {
+          // antialias is fixed at context creation: a new Pet3D needs a new <canvas>, and the old context is
+          // released with it (review M12)
+          pet3d.dispose();
+          const fresh = pet3dCanvas.cloneNode(false) as HTMLCanvasElement;
+          pet3dCanvas.replaceWith(fresh);
+          pet3dCanvas = fresh;
+        }
+        pet3d = new Pet3D(pet3dCanvas, cfg.settings.quality);
+        if (pet) pet3d.setSize(pet.width, pet.height);
+        await pet3d.load(cfg.pack, color);
+      } else if (packChanged || !pet3d.currentRig) {
+        await pet3d.load(cfg.pack, color);
+        if (pet) pet3d.setSize(pet.width, pet.height);
+      } else if (color !== prevColor) {
+        pet3d.setColor(color ?? getRig(m.model ?? '')?.defaultColor ?? 'default');
+      }
+    } catch (err) {
+      // no WebGL (blocklisted GPU, VM without a software renderer): say so and let main switch to a 2D pet (review M13)
+      const detail = (err as Error)?.message ?? String(err);
+      window.perch?.log(`3D pet unavailable: ${detail}`);
+      window.perch?.webglFailed(detail);
+      pet3d = null;
+      is3d = false;
+      pet3dCanvas.hidden = true;
+      return;
     }
     is3d = true;
     petCanvas.hidden = true;
@@ -469,6 +487,16 @@ function frame3d(dt: number, now: number): void {
   else if (!activeTransform) pet3d.setTransform(null);
   pet3d.frame(dt);
   frameSeq++;
+  // hover hit test right after the render, while the buffer is still valid: one readPixels per frame at most, and
+  // only when the pointer is over the pet box (review M15)
+  const lx = lastPointer.x - petRect.x;
+  const ly = lastPointer.y - petRect.y;
+  if (!gestures.isDown && lx >= -3 && ly >= -3 && lx <= petRect.width + 3 && ly <= petRect.height + 3) {
+    hitCache.x = lastPointer.x;
+    hitCache.y = lastPointer.y;
+    hitCache.seq = frameSeq;
+    hitCache.hit = pet3d.hitPixel(lx, ly, false);
+  }
   // the tail tracks the projected head through hops, flips and walks
   if (!threadEl.hidden) positionThread();
 }
@@ -977,7 +1005,8 @@ function overPet(x: number, y: number): boolean {
   if (x < petRect.x - pad || x > petRect.x + petRect.width + pad || y < petRect.y - pad || y > petRect.y + petRect.height + pad) return false;
   if (is3d) {
     if (!pet3d) return true;
-    if (hitCache.seq === frameSeq && Math.abs(hitCache.x - x) < 3 && Math.abs(hitCache.y - y) < 3) return hitCache.hit;
+    // same frame and the pointer barely moved: the per-frame sample is good enough (≤ 33 ms old)
+    if (hitCache.seq === frameSeq && Math.abs(hitCache.x - x) < 12 && Math.abs(hitCache.y - y) < 12) return hitCache.hit;
     const hit = pet3d.hitPixel(x - petRect.x, y - petRect.y);
     hitCache.x = x;
     hitCache.y = y;
@@ -1643,3 +1672,7 @@ perch.onSfx((id) => playSound(id));
 sprite.setFrameListener(() => {
   if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);
 });
+
+// nothing in the overlay should fail silently (review M13)
+window.addEventListener('unhandledrejection', (e) => window.perch?.log(`unhandled rejection: ${(e.reason as Error)?.stack ?? String(e.reason)}`));
+window.addEventListener('error', (e) => window.perch?.log(`error: ${e.message} (${e.filename}:${e.lineno})`));

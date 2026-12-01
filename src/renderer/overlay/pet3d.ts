@@ -6,7 +6,7 @@ import { resolveClip } from '../../shared/pet-format.js';
 import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
 import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
-import { approach, SquashSpring, squishScale } from './pets/rig-utils.js';
+import { approach, disposeGroup, SquashSpring, squishScale } from './pets/rig-utils.js';
 import { fitHeightFor, wideStepFor } from './pets/fit.js';
 
 export type EyeLook = { x: number; y: number } | null;
@@ -22,13 +22,16 @@ class GltfRig implements PetRig {
   private currentName = '';
   private yaw = 0;
   private faint = 0;
+  /** pet-rain copies share geometry / materials / textures with the source scene and must not free them */
+  private readonly owns: boolean;
 
   constructor(
-    scene: THREE.Object3D,
+    private readonly scene: THREE.Object3D,
     clips: THREE.AnimationClip[],
     private readonly clipMap: Record<string, string>,
-    opts: { offset?: { x: number; y: number; z: number }; rotation?: { x: number; y: number; z: number } },
+    opts: { offset?: { x: number; y: number; z: number }; rotation?: { x: number; y: number; z: number }; owns?: boolean },
   ) {
+    this.owns = opts.owns ?? true;
     // Normalise: feet at y=0, centred, 1 unit tall.
     const box = new THREE.Box3().setFromObject(scene);
     const size = new THREE.Vector3();
@@ -83,6 +86,8 @@ class GltfRig implements PetRig {
 
   dispose(): void {
     this.mixer?.stopAllAction();
+    this.mixer?.uncacheRoot(this.scene);
+    if (this.owns) disposeGroup(this.scene);
   }
 }
 
@@ -225,9 +230,12 @@ export class Pet3D {
       const loader = new GLTFLoader(manager);
       try {
         const gltf = await loader.loadAsync(pack.modelUrl);
-        if (token !== this.loadToken) return;
+        if (token !== this.loadToken) {
+          disposeGroup(gltf.scene); // lost the race to a newer load: free it instead of leaking it (review M12)
+          return;
+        }
         this.gltfSource = { scene: gltf.scene, clips: gltf.animations, map: m.clips ?? { idle: 'idle', walk: 'walk' } };
-        const rig = new GltfRig(gltf.scene, gltf.animations, this.gltfSource.map, { offset: m.offset, rotation: m.rotation });
+        const rig = new GltfRig(gltf.scene, gltf.animations, this.gltfSource.map, { offset: m.offset, rotation: m.rotation, owns: true });
         this.attach(rig, 'gltf:' + m.id);
       } catch (err) {
         if (token !== this.loadToken) return; // a late failure must not attach a second fallback rig (review M12)
@@ -264,7 +272,7 @@ export class Pet3D {
     if (!this.rig) return null;
     if (this.gltfSource) {
       const scene = skeletonClone(this.gltfSource.scene);
-      return new GltfRig(scene, this.gltfSource.clips, this.gltfSource.map, {});
+      return new GltfRig(scene, this.gltfSource.clips, this.gltfSource.map, { owns: false });
     }
     const def = getRig(this.rigId);
     if (!def) return null;
@@ -489,16 +497,22 @@ export class Pet3D {
     return { x: clamp(x, 0, this.baseWidth), y: clamp(y, 0, this.height) };
   }
 
-  /** Pixel-ish hit test: reads the alpha of the rendered pixel (CSS px coords within the canvas). */
-  hitPixel(x: number, y: number): boolean {
+  private readonly hitBuf = new Uint8Array(4 * 9);
+
+  /**
+   * Pixel-ish hit test: reads the alpha of the rendered pixel (CSS px coords within the pet box). With
+   * `rerender` false the caller promises the frame was just rendered in this task (the buffer is still valid,
+   * no second render, review M15).
+   */
+  hitPixel(x: number, y: number, rerender = true): boolean {
     const gl = this.renderer.getContext();
     const dpr = this.renderer.getPixelRatio();
     const px = Math.floor((x + this.sideOffset) * dpr);
     const py = Math.floor((this.height - y) * dpr);
     if (px < 0 || py < 0 || px >= this.width * dpr || py >= this.height * dpr) return false;
-    const buf = new Uint8Array(4 * 9);
+    const buf = this.hitBuf;
     try {
-      this.renderer.render(this.scene, this.camera);
+      if (rerender) this.renderer.render(this.scene, this.camera);
       gl.readPixels(Math.max(0, px - 1), Math.max(0, py - 1), 3, 3, gl.RGBA, gl.UNSIGNED_BYTE, buf);
     } catch {
       return true;
@@ -509,6 +523,11 @@ export class Pet3D {
 
   dispose(): void {
     this.clearRig();
+    this.shadow.geometry.dispose();
+    const sm = this.shadow.material as THREE.MeshBasicMaterial;
+    sm.map?.dispose();
+    sm.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // the caller swaps in a fresh canvas; let the GPU drop this context now
   }
 }
