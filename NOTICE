@@ -1,0 +1,9 @@
+Perch
+Copyright 2026 agentskilldeck contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The pet models, app icon and logo are original work (src/renderer/overlay/pets/, assets/brand/).
+Third-party npm packages keep their own licences (see package.json and node_modules).
+The sound clips are CC0, public domain or generated with ElevenLabs. One clip is CC BY 3.0 and is credited.
+Per-file credits are in resources/sounds/CREDITS.md.
