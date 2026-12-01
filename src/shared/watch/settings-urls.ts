@@ -22,7 +22,10 @@ export function privacySettingsUrl(platform: WatchPlatform, device: PrivacyDevic
   }
 }
 
-/** Only these schemes may be handed to shell.openExternal. */
+/**
+ * Only these may be handed to shell.openExternal: the OS privacy panes, github.com (project pages) and the two
+ * helpline sites the crisis flow links to. Everything a renderer or a model could produce is dropped (review M4/L8).
+ */
 export function isAllowedExternalUrl(url: string): boolean {
-  return /^(x-apple\.systempreferences:|ms-settings:|https:\/\/github\.com\/)/.test(url);
+  return /^(x-apple\.systempreferences:|ms-settings:|https:\/\/(github\.com|findahelpline\.com|988lifeline\.org)\/)/.test(url);
 }

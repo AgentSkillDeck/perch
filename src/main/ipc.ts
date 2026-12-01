@@ -1,6 +1,6 @@
-import { app, dialog, ipcMain, shell, type IpcMainEvent } from 'electron';
+import { app, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
-import type { Settings } from '../shared/settings.js';
+import { pickIpcWritable } from '../shared/settings.js';
 import { TRICKS } from '../shared/tricks/index.js';
 import { launchAtLoginSupported, isLaunchAtLoginEnabled, setLaunchAtLogin } from './login-item.js';
 import type { OverlayManager } from './overlay-manager.js';
@@ -18,10 +18,16 @@ export interface IpcDeps {
   brain: Brain;
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
+  /** kid-safe off goes through the grown-up dialog in main (review M5) */
+  setKidMode(on: boolean): Promise<void>;
   /** e.g. rebuild the tray after a rescan */
   onBrainsChanged?: () => void;
   /** the overlay's "Enable" action on the mic-off note */
   openSettings?: () => void;
+}
+
+function topFrame(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
+  return !!e.senderFrame && e.senderFrame === e.sender.mainFrame && !e.sender.isDestroyed();
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -84,7 +90,10 @@ export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult>
 export function registerIpc(deps: IpcDeps): void {
   const { overlays, pet, store, packs } = deps;
 
-  const displayOf = (e: IpcMainEvent): number | null => overlays.displayIdFor(e.sender.id);
+  // every overlay channel checks that the sender is one of our overlay windows' top frames
+  const displayOf = (e: IpcMainEvent): number | null => (topFrame(e) ? overlays.displayIdFor(e.sender.id) : null);
+  // settings:* and packs:* answer only the settings window's top frame (review M5)
+  const fromSettings = (e: IpcMainInvokeEvent): boolean => topFrame(e) && settingsWindow()?.webContents === e.sender;
 
   // ---- overlay → main ----
   ipcMain.on('overlay:set-interactive', (e, interactive: unknown) => {
@@ -156,11 +165,17 @@ export function registerIpc(deps: IpcDeps): void {
   });
 
   // ---- settings window ↔ main ----
-  ipcMain.handle('settings:get', () => snapshotFor(deps));
+  ipcMain.handle('settings:get', (e) => (fromSettings(e) ? snapshotFor(deps) : null));
 
-  ipcMain.handle('settings:set', async (_e, partial: unknown) => {
+  ipcMain.handle('settings:set', async (e, partial: unknown) => {
+    if (!fromSettings(e)) return null;
     if (isRecord(partial)) {
-      const p = partial as Partial<Settings>;
+      // known, writable keys only: version / petPosition / brainConsentShown never come from a page (review M5)
+      const p = pickIpcWritable(partial);
+      if (p.kidMode === false && store.get().kidMode) {
+        await deps.setKidMode(false);
+        delete p.kidMode;
+      }
       if (typeof p.smartReplies === 'boolean' && p.smartReplies !== store.get().smartReplies) {
         await deps.enableSmartReplies(p.smartReplies);
         delete p.smartReplies;
@@ -185,7 +200,8 @@ export function registerIpc(deps: IpcDeps): void {
     return snap;
   });
 
-  ipcMain.handle('settings:rescan-brains', async () => {
+  ipcMain.handle('settings:rescan-brains', async (e) => {
+    if (!fromSettings(e)) return null;
     await deps.brain.rescan();
     deps.onBrainsChanged?.();
     const snap = snapshotFor(deps);
@@ -193,9 +209,10 @@ export function registerIpc(deps: IpcDeps): void {
     return snap;
   });
 
-  ipcMain.handle('packs:import', () => importPetInteractive(deps));
+  ipcMain.handle('packs:import', (e) => (fromSettings(e) ? importPetInteractive(deps) : { ok: false, error: 'not allowed' }));
 
-  ipcMain.handle('packs:remove', async (_e, id: unknown) => {
+  ipcMain.handle('packs:remove', async (e, id: unknown) => {
+    if (!fromSettings(e)) return null;
     if (typeof id === 'string') {
       try {
         await packs.remove(id);
@@ -210,7 +227,8 @@ export function registerIpc(deps: IpcDeps): void {
     return snap;
   });
 
-  ipcMain.handle('packs:open-folder', async () => {
+  ipcMain.handle('packs:open-folder', async (e) => {
+    if (!fromSettings(e)) return;
     await packs.ensureUserDir();
     await shell.openPath(packs.userDir);
   });

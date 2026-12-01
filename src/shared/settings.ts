@@ -107,6 +107,24 @@ export interface Settings {
   watch: WatchSettings;
 }
 
+/**
+ * Settings a renderer may write over IPC. Never: `version` (migration bookkeeping), `petPosition` (the controller
+ * owns it) and `brainConsentShown` (the consent dialog in main sets it; a page must not be able to skip it).
+ * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
+ */
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown'] as const satisfies readonly (keyof Settings)[];
+
+/** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
+export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
+  const known = new Set(Object.keys(defaultSettings()));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(partial)) {
+    if (!known.has(k) || (IPC_READONLY_KEYS as readonly string[]).includes(k)) continue;
+    out[k] = v;
+  }
+  return out as Partial<Settings>;
+}
+
 export function defaultSettings(): Settings {
   return {
     version: SETTINGS_VERSION,

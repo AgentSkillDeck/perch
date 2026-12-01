@@ -81,3 +81,28 @@ describe('M11: sound loops', () => {
     expect(main).toMatch(/perch\.onClearEffects\(\(\) => \{[^}]*clips\.stopAll\(\)/s);
   });
 });
+
+describe('M4/M5/L8: renderer lock-down', () => {
+  it('every window gets the will-navigate / window.open / webview guard from one app-wide hook', () => {
+    const ws = read('src/main/web-security.ts');
+    expect(ws).toContain("app.on('web-contents-created'");
+    expect(ws).toContain("contents.on('will-navigate'");
+    expect(ws).toContain('contents.setWindowOpenHandler(');
+    expect(ws).toContain("contents.on('will-attach-webview'");
+    expect(read('src/main/index.ts')).toContain('installWebContentsGuards();');
+    // the settings window no longer opens arbitrary https:// links
+    expect(read('src/main/settings-window.ts')).not.toContain("startsWith('https://')");
+  });
+  it('settings:* and packs:* handlers check the sender, and settings:set filters keys', () => {
+    const ipc = read('src/main/ipc.ts');
+    for (const ch of ['settings:get', 'settings:set', 'settings:rescan-brains', 'packs:import', 'packs:remove', 'packs:open-folder']) {
+      const at = ipc.indexOf(`'${ch}'`);
+      expect(at, ch).toBeGreaterThan(0);
+      expect(ipc.slice(at, at + 160), ch).toContain('fromSettings(e)');
+    }
+    expect(ipc).toContain('pickIpcWritable(partial)');
+    expect(ipc).toContain('deps.setKidMode(false)');
+    // the tray toggle goes through the same grown-up gate
+    expect(read('src/main/tray.ts')).toContain('this.deps.setKidMode(i.checked)');
+  });
+});

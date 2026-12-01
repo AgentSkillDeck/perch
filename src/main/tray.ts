@@ -25,6 +25,8 @@ export interface TrayDeps {
   rescanBrains(): Promise<void>;
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
+  /** kid-safe off goes through the grown-up dialog in main (review M5) */
+  setKidMode(on: boolean): Promise<void>;
   listen(): void;
   /** Manual "Quiet" (DND): ms epoch to be quiet until, or null to end it. */
   setQuiet(untilMs: number | null): void;
@@ -177,7 +179,7 @@ export class PerchTray {
       { type: 'separator' },
       { label: 'Gentle mode (no dizzy or faint)', type: 'checkbox', checked: s.gentleMode, click: (i) => set({ gentleMode: i.checked }) },
       { label: 'Mischief (knock things off)', type: 'checkbox', checked: s.mischief, click: (i) => set({ mischief: i.checked }) },
-      { label: 'Kid-safe replies', type: 'checkbox', checked: s.kidMode, click: (i) => set({ kidMode: i.checked }) },
+      { label: 'Kid-safe replies', type: 'checkbox', checked: s.kidMode, click: (i) => void this.deps.setKidMode(i.checked) },
       {
         label: 'Reduced motion',
         submenu: [

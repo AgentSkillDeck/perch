@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow } from 'electron';
 
 let win: BrowserWindow | null = null;
 
@@ -26,10 +26,7 @@ export function openSettingsWindow(preloadPath: string, htmlPath: string): Brows
       devTools: !app.isPackaged,
     },
   });
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) void shell.openExternal(url);
-    return { action: 'deny' };
-  });
+  // navigation / window.open policy: src/main/web-security.ts (installed app-wide on web-contents-created)
   win.once('ready-to-show', () => {
     win?.show();
     if (process.platform === 'darwin') app.focus({ steal: true });

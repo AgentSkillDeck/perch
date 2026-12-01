@@ -22,6 +22,7 @@ import { registerSoundProtocol } from './sounds.js';
 import { PET_SCHEME, SOUND_SCHEME } from '../shared/ipc.js';
 import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
+import { installWebContentsGuards } from './web-security.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -60,6 +61,7 @@ function main(): void {
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
 
+  installWebContentsGuards();
   app.on('second-instance', () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml));
   app.on('window-all-closed', () => {
     /* tray app: keep running */
@@ -134,6 +136,23 @@ function main(): void {
       controller.start();
 
       // ---- consent + permission flows ----
+      /** Kid-safe replies can be turned off only through this main-process dialog (review M5). */
+      const setKidMode = async (on: boolean): Promise<void> => {
+        if (on || !s.get().kidMode) {
+          s.update({ kidMode: on });
+          return;
+        }
+        const g = await dialog.showMessageBox({
+          type: 'warning',
+          title: 'Grown-up check',
+          message: 'Turn kid-safe replies off?',
+          detail: 'Is a grown-up making this change? With kid-safe replies off, the pet may use the full set of lines and keeps a longer chat history.',
+          buttons: ['Yes, a grown-up agrees', 'Keep kid-safe on'],
+          defaultId: 1,
+          cancelId: 1,
+        });
+        if (g.response === 0) s.update({ kidMode: false });
+      };
       const enableSmartReplies = async (on: boolean): Promise<void> => {
         if (!on) {
           s.update({ smartReplies: false });
@@ -342,7 +361,7 @@ function main(): void {
       app.on('before-quit', () => watch.stop());
 
       const openSettings = () => openSettingsWindow(paths.settingsPreload, paths.settingsHtml);
-      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, onBrainsChanged: () => tray?.rebuild(), openSettings };
+      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
 
@@ -364,6 +383,7 @@ function main(): void {
         brainStatusLine: () => theBrain.status(),
         enableSmartReplies,
         enableMic,
+        setKidMode,
         listen,
         setQuiet,
         watch: { status: () => watch.snapshot(), rescan: () => watch.rescan() },
