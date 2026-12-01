@@ -1,5 +1,70 @@
 # Perch performance report (macOS, Apple M3)
 
+## Integrator pass (2026-12-01): current numbers and known issues for beta.2
+
+Measured with `scripts/perf/driver.mjs` (frozen app, hook loaded, pollers off), **3 x 60 s per state, median**, on
+battery with **Low Power Mode on** (as found; the profile resolves to `low`: 10 fps cap, Low quality). AC power was not
+available, so nothing here is an AC number. Raw runs: `perf/data/runs-int-before/` (HEAD b6657da, after the three
+merges), `runs-int-after1/`, `runs-int-after2/`. WindowServer CPU per run is in each JSON (`windowServerCpu`); it
+stayed at 0.4-3 % except where noted.
+
+| State | Target | Before (b6657da) | After (3843361) | main / renderer / GPU after | Budget now |
+|---|---|---|---|---|---|
+| Asleep | <= 0.5 | 3.45 | **1.20** (0.95 in one run with the final 0.125 fps tier) | 0.27 / 0.30 / 0.65 | 1.2 |
+| Idle | <= 2 | 5.13 | **3.53** | 0.43 / 0.92 / 2.20 | 4.0 |
+| Walking | <= 8 | 10.98 | **9.06** | 0.77 / 3.12 / 5.18 | 10 |
+| Effects | <= 14 | 12.81 | **13.03** | 0.70 / 4.90 / 7.43 | 14 |
+| Paused | <= 0.2 | 0.37 | **0.27** | 0.20 / 0.05 / 0.02 | 0.35 |
+| Hidden | <= 0.2 | 0.32 | **0.32** | 0.23 / 0.07 / 0.02 | 0.4 |
+
+No network or audio utility processes exist (in-process services); with `PERCH_SPLIT_SERVICES=1` paused was the same
+(0.50 vs 0.47-0.50 total in a side-by-side, utilities ~0). The perf hook itself adds ~0.1 % to main: paused without
+it measured 0.25 / 0.30 (main 0.18).
+
+### Where idle CPU goes: the platform floor
+
+A minimal Electron 45 app (`/tmp/perch-floor`, not in the repo): one display-sized, transparent, frameless,
+always-on-top, click-through `type: 'panel'` window with the overlay's exact options, a 220x220 CSS canvas.
+
+| Variant | Total % (median) |
+|---|---|
+| WebGL clear, 0 fps (no frames at all) | 0.07-0.12 |
+| 0.25 fps | 0.57-0.62 (GPU 0.45) |
+| 1 fps | 0.98-1.64 |
+| 2 fps | 1.66-2.94 |
+| 5 fps | 3.2-5.2 (varies with machine state) |
+| 5 fps, 2D canvas instead of WebGL | 2.95 |
+| 5 fps, no mouse forwarding | 3.17 |
+| 5 fps, `disable-gpu-vsync` / `disable-mac-overlays` / `disable-gpu-compositing` | no gain / no gain / worse |
+| 5 fps, pet-sized window | 1.9-2.5 (but in Perch, compact mode at rest measured the same as full size) |
+| 0 fps + one infinite CSS animation | 5.6-8.2 |
+
+So **every presented frame costs ~0.6-1 % of a core**, mostly in the GPU process, and an isolated frame costs the most
+(~2 %: `sample` shows a CVDisplayLink thread spun up per frame). The renderer's own JS is ~0.3 ms/frame. Frame count is
+the only lever; WebGL vs 2D, forwarding, vsync and compositor flags do not change it.
+
+### What changed (commit 3843361)
+
+- Tiers: rest 2 fps (1 on Low/battery/LPM), ambient 10 (5), micro 10 (6), asleep 0.125 fps with no twitch wake-ups;
+  Zzz is a 24 s ladder stepped by the sleep frame; the micro settle window is 400 ms.
+- The main fast tick follows the power profile's fps cap (no 30 Hz snapshots to a 10 fps overlay); the LPM cap is 10.
+- Paused/shy main tick 5 s (was 1 s); unpause and the shy return reschedule at once.
+- A late sleep-tier timer is brought forward when something changes, so waking never waits 8 s.
+
+### Known issues for beta.2
+
+- **Asleep, idle and walking stay over the targets.** Asleep needs 0 fps (a fully static sleeping pet) to reach
+  0.5 %. Idle needs ~1.5 fps on average while ambient anims and micro twitches want 5-10. Options: render micro
+  twitches as two keyframes instead of a burst, fewer ambient anims under Low Power Mode, merging rig meshes (52 draw
+  calls per frame) to cut GPU time per frame.
+- **Not measured on AC / without Low Power Mode.** Normal-profile tiers are higher (motion 30 fps), so walking will
+  cost more there.
+- Paused/hidden are at the Electron main-process idle floor (~0.2-0.3 %); `sample` shows it spread over Chromium's
+  own threads, no Perch timer behind it.
+- The audio-service stress test (taps, purr/wheel loops, fake mic) was written (`/tmp/perchtools/audio-stress.mjs`)
+  but not run before the release cut; in-process audio stays as merged from feat/perf-main.
+
+
 Harness: `scripts/perf/` (run.sh, driver.mjs, hook.cjs, inject.js, summarize.mjs, budget.json, budget-check.sh).
 Raw data: `perf/data/runs/*.json`. Summary: `perf/data/summary.{json,md}`. Per-spawn cost: `perf/data/spawn-cost.json`.
 
