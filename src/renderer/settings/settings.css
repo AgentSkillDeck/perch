@@ -279,6 +279,9 @@ h2 {
   font-size: 12px;
   line-height: 1.4;
 }
+.row .help.warn {
+  color: var(--danger);
+}
 .row .value {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
