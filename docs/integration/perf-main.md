@@ -67,6 +67,9 @@ Saves about 8.5 MB (220 `.lproj` folders in the Electron framework). Perch's UI 
 +  - en
 ```
 
+Checked against app-builder-lib (`ElectronFramework.js`, `removeUnusedLanguagesIfNeeded`): a bare `en` keeps
+`en.lproj` on macOS and `en-US.pak` / `en-GB.pak` on Windows and Linux (prefix match), so it is safe everywhere.
+
 ## 4. Measurements (MacBook Air M3, on battery, Low Power Mode ON, as the user runs it)
 
 Harness: a copy of `scripts/perf/driver.mjs` with its user-data dirs moved to `/tmp/perch-perfmain/` (the shared
@@ -105,9 +108,24 @@ Child-process CPU, % of one core: before 2.56 %; after #2 1.29 %; after #7 0.40 
 | Mic or camera in use | 27/min | 17-27/min (keepwatch back at 15, ps 2-12) |
 | User away | 27/min | 2.5-4/min (keepwatch 2, ps 0.5-2) |
 
-App-process CPU in the pollers runs is dominated by the pet reacting to agent events (renderer and GPU), so it is
-too noisy to show the poller saving on its own (before 5.2 / 8.6 %, after #2 13.5 / 9.4 %, after #7 11.7 / 8.9 %);
-use the child-process and spawn numbers above.
+App-process CPU in the awake pollers runs is too noisy to isolate the poller (before 5.2 / 8.6 %, after #2
+13.5 / 9.4 %, after #7 11.7 / 8.9 %; the pet's own activity varies run to run). The paused-pet table below is the
+clean comparison.
+
+### Pollers CPU with the pet paused (renderer and GPU idle, so main reflects spawning and parsing)
+
+60 s per run, two runs per build. App-process CPU, % of one core; child-process CPU is extra (see above).
+
+| Build | Spawns/min | main (run 1 / run 2) | Total app (run 1 / run 2) |
+|---|---|---|---|
+| before | 31 / 30 | 0.48 / 1.63 | 0.60 / 3.00 |
+| after #2 | 19 / 19 | 0.68 / 0.40 | 1.12 / 0.47 |
+| after #7 (`low`) | 6 / 6 | 1.05 / 0.35 | 2.31 / 0.44 |
+
+The quiet runs (0.48 -> 0.40 -> 0.35 main) show the trend. One run per build is disturbed by other load on the Mac
+(renderer and GPU wake in those runs), which is the noise floor here. Two idle runs of near-identical builds
+differed by 12.5 vs 4.4 %, so app-CPU deltas under a few points are not meaningful on this machine.
+Adding child CPU (spawns x cost per spawn): before about 3.0 % of a core in total, after #7 about 0.8 %.
 
 ### Memory (idle state, total tree RSS)
 
@@ -121,5 +139,10 @@ use the child-process and spawn numbers above.
   with and without `--audio-service-quit-timeout-ms=5000`. Running the audio service in-process removes it.
 - `NetworkServiceInProcess2` via `app.commandLine.appendSwitch` takes effect (no network utility process) and
   `perch-pet://`, `perch-sound://` and main-process `net.fetch` keep working. Main RSS does not visibly grow.
+- Verified with in-process audio: a clip plays again after the idle close (new context, cached buffer), and mic
+  capture (`getUserMedia` + `MediaStreamSource`, with `--use-fake-device-for-media-stream`) delivers the same
+  non-silent frames as the split build. So push-to-talk keeps working.
+- **Feature switches clobber each other.** `app.commandLine.appendSwitch('enable-features' | 'disable-features', …)`:
+  the last call wins. If any other change adds features, merge them into ONE comma-separated value per switch.
 - Risk of in-process services: a crash in the network or audio service now takes main down with it instead of
   being restarted. Both are macOS-only here; Windows and Linux were not measured and keep the default.
