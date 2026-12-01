@@ -26,7 +26,6 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | Laubfrosch Balzruf.OGG (Wikimedia Commons) | Rabe19 | Public domain | https://commons.wikimedia.org/wiki/File:Laubfrosch_Balzruf.OGG |
 | Little Penguin (Eudyptula minor).ogg (Wikimedia Commons) | Benchill | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Little_Penguin_(Eudyptula_minor).ogg |
 | Maullido de gata hembra joven.ogg (Wikimedia Commons) | George Miquilena | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg |
-| Meow of a Siamese cat - freemaster2.wav (Wikimedia Commons, from Freesound) | freemaster2 | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav |
 | Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone) | AntumDeluge (edit), Bidone (recording) | CC0 1.0 | https://opengameart.org/content/penguin-sounds |
 | PigFrog EvergladesNP.ogg (Wikimedia Commons) | NPS Natural Sounds & Night Skies Division | Public domain (US Government work) | https://commons.wikimedia.org/wiki/File:PigFrog_EvergladesNP.ogg |
 | Rabbit Eating (OpenGameArt) | OpenGameArt contributor (see page) | CC0 1.0 | https://opengameart.org/content/rabbit-eating |
