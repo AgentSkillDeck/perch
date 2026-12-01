@@ -9,6 +9,7 @@
  *   den:act         Den → main       a MenuAction (play subset only: HOME_ACTION_TYPES)
  *   den:home        Den → main       invoke → HomeState
  */
+import type { MenuUpdate } from '../../shared/updates.js';
 import { app, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,6 +43,8 @@ export interface MenuDeps {
   setQuiet(untilMs: number | null): void;
   /** where today's numbers are kept between launches (undefined: memory only, e.g. demo mode) */
   statsFile?: string;
+  /** the auto-updater, for the popover banner (main only; the popover has no updates:* IPC) */
+  updates?: { menuUpdate(): MenuUpdate | undefined; restart(): void; later(): void; openRelease(): void };
 }
 
 export interface MenuHandle {
@@ -105,6 +108,7 @@ export function installMenu(d: MenuDeps): MenuHandle {
     brainStatuses: d.brainStatuses,
     privacy: d.privacy,
     stats: currentStats,
+    update: () => d.updates?.menuUpdate(),
   };
   // PERCH_SHOW_POPOVER=1: open (and keep open) at the top-right of the primary work area, for screenshots and probes
   // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)
@@ -206,6 +210,18 @@ export function installMenu(d: MenuDeps): MenuHandle {
         break;
       case 'close':
         popover.hide();
+        break;
+      case 'updateRestart':
+        popover.hide();
+        if (d.updates?.menuUpdate()?.ready) d.updates.restart();
+        else d.updates?.openRelease();
+        break;
+      case 'updateLater':
+        d.updates?.later();
+        break;
+      case 'updateNotes':
+        popover.hide();
+        d.updates?.openRelease();
         break;
     }
     popover.push();

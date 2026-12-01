@@ -28,6 +28,7 @@ import {
 } from '../../shared/settings.js';
 import { DEFAULT_PANE, SETTINGS_PANES, isSettingsPane } from '../../shared/settings-panes.js';
 import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS, type WatchSettings } from '../../shared/watch/settings.js';
+import { UPDATE_CHANNELS, UPDATE_CHANNEL_LABELS, type UpdateChannel, type UpdateState } from '../../shared/updates.js';
 import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watch/types.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName } from '../../shared/species/index.js';
@@ -583,6 +584,9 @@ function render(next: SettingsSnapshot): void {
   $('version').textContent = `v${next.version}`;
   $('aboutVersion').textContent = `Version ${next.version}`;
   $('updates-version').textContent = next.version;
+  const ch = $<HTMLSelectElement>('updateChannel');
+  if (!ch.options.length) ch.append(...UPDATE_CHANNELS.map((c) => new Option(UPDATE_CHANNEL_LABELS[c], c)));
+  ch.value = s.updateChannel;
   if (first) showPane(next.pane);
 
   renderPets(next);
@@ -824,7 +828,7 @@ function renderMenuSections(s: Settings): void {
     : 'Nothing chosen: the popover shows the status and the footer only.';
 }
 
-const BOOL_KEYS = ['walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'stretchReminders'] as const;
+const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'stretchReminders'] as const;
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
 const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish', speak: 'Speak' };
@@ -856,6 +860,7 @@ function renderSeg<T extends string | number>(root: HTMLElement, values: readonl
 // Static handlers
 // ============================================================================
 
+$<HTMLSelectElement>('updateChannel').addEventListener('change', (e) => set({ updateChannel: (e.target as HTMLSelectElement).value as UpdateChannel }));
 $<HTMLSelectElement>('tapDoes').addEventListener('change', (e) => set({ tapDoes: (e.target as HTMLSelectElement).value }));
 $<HTMLSelectElement>('brainProvider').addEventListener('change', (e) => set({ brainProvider: (e.target as HTMLSelectElement).value as BrainProviderChoice }));
 for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode'] as const) {
@@ -985,3 +990,26 @@ void api.get().then((r) => r && render(r));
 
 // capture harness hook (scripts/capture): switch panes from outside
 (window as unknown as { __perchShowPane?: (id: string) => void }).__perchShowPane = (id) => showPane(id);
+
+// ============================================================================
+// Updates (About pane): window.perchUpdates, pushed by src/main/updater.ts
+// ============================================================================
+
+function renderUpdates(u: UpdateState): void {
+  $('updates-status').textContent = u.message;
+  const check = $<HTMLButtonElement>('updates-check');
+  check.disabled = u.status === 'checking' || u.status === 'downloading' || u.mode === 'disabled';
+  $('updates-restart').hidden = u.status !== 'ready' || u.mode !== 'auto';
+  $('updates-download').hidden = !(u.mode === 'notify' && u.status === 'available');
+  $('updates-notes').hidden = !u.releaseUrl || !u.availableVersion;
+  const off = u.mode === 'disabled';
+  for (const id of ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'updateChannel']) $<HTMLInputElement>(id).disabled = off;
+  if (u.mode === 'notify') $<HTMLInputElement>('autoDownloadUpdates').disabled = true;
+}
+if (window.perchUpdates) {
+  void window.perchUpdates.state().then((u) => u && renderUpdates(u));
+  window.perchUpdates.onChanged(renderUpdates);
+  $('updates-check').addEventListener('click', () => void window.perchUpdates.check().then((u) => u && renderUpdates(u)));
+  $('updates-restart').addEventListener('click', () => window.perchUpdates.restart());
+  for (const id of ['updates-download', 'updates-notes']) $(id).addEventListener('click', () => window.perchUpdates.openRelease());
+}

@@ -597,3 +597,45 @@ input:focus-visible {
     transition: none !important;
   }
 }
+
+/* ---------- update banner (src/renderer/popover/main.ts renderBanner) ---------- */
+#update-banner {
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+#update-banner[hidden] {
+  display: none;
+}
+.banner-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.banner-line {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.banner-buttons {
+  display: flex;
+  gap: 6px;
+}
+.chip.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.banner-notes {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: pre-line;
+  max-height: 4.6em;
+  overflow: hidden;
+}

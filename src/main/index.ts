@@ -495,6 +495,12 @@ function main(): void {
         enableSmartReplies,
         setQuiet,
         statsFile: DEMO ? undefined : path.join(app.getPath('userData'), 'day-stats.json'),
+        updates: {
+          menuUpdate: () => updater?.menuUpdate(),
+          restart: () => updater?.restart(),
+          later: () => updater?.later(),
+          openRelease: () => updater?.openRelease(),
+        },
       });
       const theMenu = menu;
 

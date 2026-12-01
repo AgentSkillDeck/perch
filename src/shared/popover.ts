@@ -2,6 +2,7 @@
  * The menu-bar popover: placement, the status header text, the pushed state shape and the action allow-list.
  * Pure (no Electron), shared by main, the popover renderer and the Den's Home pane.
  */
+import type { MenuUpdate } from './updates.js';
 import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
 
@@ -214,6 +215,8 @@ export interface MenuState {
   agents: { enabled: boolean; rows: MenuAgentRow[]; more: number };
   /** note: why mic / camera state is unavailable ('' when fine); keepwatch: offer "Install Keepwatch…" (macOS) */
   privacy: { alerts: boolean; mic: boolean; camera: boolean; note: string; keepwatch: boolean };
+  /** the update banner (src/shared/updates.ts menuUpdateFrom); absent = no banner */
+  update?: MenuUpdate;
 }
 
 /** The Den's Home pane: the popover state plus needs, today's numbers and the last lines. */
@@ -276,11 +279,14 @@ export type MenuAction =
   | { type: 'openDen'; pane?: string }
   | { type: 'website' }
   | { type: 'quit' }
-  | { type: 'close' };
+  | { type: 'close' }
+  | { type: 'updateRestart' }
+  | { type: 'updateLater' }
+  | { type: 'updateNotes' };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
-  'openDen', 'website', 'quit', 'close',
+  'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset plus the privacy links (no quit, no settings writes). */
@@ -304,6 +310,9 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'website':
     case 'quit':
     case 'close':
+    case 'updateRestart':
+    case 'updateLater':
+    case 'updateNotes':
       return { type: t };
     case 'feed': {
       if (r.food === undefined) return { type: 'feed' };

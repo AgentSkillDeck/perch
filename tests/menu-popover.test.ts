@@ -135,7 +135,7 @@ describe('popover action allow-list', () => {
       { type: 'party' }, { type: 'bringHere' }, { type: 'pet', id: 'dog' }, { type: 'color', id: 'grey' }, { type: 'customColor', custom: { body: '#123456' } }, { type: 'saveColor', custom: { body: '#123456' } }, { type: 'removeSaved', index: 0 }, { type: 'openPrivacy', target: 'camera' }, { type: 'sounds', on: false },
       { type: 'volume', value: 0.45 }, { type: 'shy', on: true }, { type: 'quiet', choice: 'tomorrow' }, { type: 'replies', on: true },
       { type: 'alerts', on: false }, { type: 'pause', on: true }, { type: 'openDen' }, { type: 'openDen', pane: 'sounds' }, { type: 'website' },
-      { type: 'quit' }, { type: 'close' },
+      { type: 'quit' }, { type: 'close' }, { type: 'updateRestart' }, { type: 'updateLater' }, { type: 'updateNotes' },
     ];
     for (const a of ok) expect(parseMenuAction(a), JSON.stringify(a)).not.toBeNull();
     const types = new Set(ok.map((a) => (a as { type: string }).type));
@@ -159,7 +159,7 @@ describe('popover action allow-list', () => {
   });
   it('the Den may only use the play subset', () => {
     expect(parseMenuAction({ type: 'feed' }, HOME_ACTION_TYPES)).toEqual({ type: 'feed' });
-    for (const t of ['quit', 'sounds', 'pet', 'openDen', 'website', 'pause']) expect(parseMenuAction({ type: t, on: true, id: 'cat' }, HOME_ACTION_TYPES), t).toBeNull();
+    for (const t of ['quit', 'sounds', 'pet', 'openDen', 'website', 'pause', 'updateRestart', 'updateLater', 'updateNotes']) expect(parseMenuAction({ type: t, on: true, id: 'cat' }, HOME_ACTION_TYPES), t).toBeNull();
   });
   it('the popover preload uses exactly the channels main registers, and nothing else', () => {
     const preload = readFileSync(join(ROOT, 'src/preload/popover.ts'), 'utf8');

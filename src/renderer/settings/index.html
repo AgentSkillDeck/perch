@@ -391,10 +391,31 @@
             <div class="text"><span class="label">Perch</span><span class="help">A small 3D pet that lives on top of your desktop.</span></div>
             <span class="value" id="aboutVersion"></span>
           </div>
-          <!-- Filled by the auto-update feature (docs/integration/menu-den.md): keep the ids stable. -->
+          <!-- Auto-update (src/main/updater.ts, window.perchUpdates). Keep the ids stable. -->
           <div class="row" id="updates-row" data-k="updates update check version new release">
-            <div class="text"><span class="label">Updates</span><span class="help" id="updates-status">Version <span id="updates-version"></span>. Update checks arrive with the next release.</span></div>
-            <button id="updates-check" class="secondary small" disabled>Check for updates</button>
+            <div class="text"><span class="label">Updates</span><span class="help"><span id="updates-status">Checking the update status…</span> <span class="muted">(version <span id="updates-version"></span>)</span></span></div>
+            <span class="with-unit">
+              <button id="updates-restart" class="small" hidden>Restart now</button>
+              <button id="updates-download" class="secondary small" hidden>Download</button>
+              <button id="updates-notes" class="secondary small" hidden>What’s new</button>
+              <button id="updates-check" class="secondary small" disabled>Check for updates</button>
+            </span>
+          </div>
+          <label class="row" data-k="updates automatic check github">
+            <div class="text"><span class="label">Check for updates automatically</span><span class="help">Asks github.com after launch and about every 6 hours.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="autoCheckUpdates" />
+          </label>
+          <label class="row" data-k="updates automatic download install quit">
+            <div class="text"><span class="label">Download updates automatically</span><span class="help">A downloaded update installs when Perch quits.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="autoDownloadUpdates" />
+          </label>
+          <label class="row" data-k="updates notification notify ready">
+            <div class="text"><span class="label">Notify me when an update is ready</span></div>
+            <input type="checkbox" class="switch" role="switch" id="updateNotify" />
+          </label>
+          <div class="row" data-k="updates channel beta stable prerelease">
+            <div class="text"><span class="label">Update channel</span><span class="help">Beta also gets pre-releases.</span></div>
+            <select id="updateChannel"></select>
           </div>
           <label class="row" data-k="launch at login startup autostart">
             <div class="text"><span class="label">Launch at login</span><span class="help" id="loginNote"></span></div>

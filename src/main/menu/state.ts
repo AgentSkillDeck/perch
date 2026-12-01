@@ -2,6 +2,7 @@
  * Builds the popover's MenuState and the Den's HomeState from live objects. Called only when the popover is about
  * to show or is visible, and when the Den's Home pane asks: nothing here runs on a timer.
  */
+import type { MenuUpdate } from '../../shared/updates.js';
 import { app } from 'electron';
 import { shortenPath, type AgentSession } from '../../shared/agents.js';
 import type { ProviderStatus } from '../../shared/brain-types.js';
@@ -26,6 +27,8 @@ export interface StateDeps {
   /** privacy watch: mic / camera live, availability note */
   privacy(): { mic: boolean; camera: boolean; note: string; keepwatch: boolean };
   stats(): DayStats;
+  /** the update banner, if any (Updater.menuUpdate) */
+  update?(): MenuUpdate | undefined;
 }
 
 /** A swatch colour for a preset: the species body colour, else a hue from the id. */
@@ -57,6 +60,7 @@ function providerName(s: Settings, statuses: ProviderStatus[]): string {
 
 export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   const s = d.settings();
+  const update = d.update?.();
   const pet = d.pet;
   const pack = pet.currentPack;
   const species = pet.species();
@@ -129,6 +133,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
       more: Math.max(0, sessions.length - 4),
     },
     privacy: { alerts: s.watch.privacy, mic: privacy.mic, camera: privacy.camera, note: privacy.note, keepwatch: privacy.keepwatch },
+    ...(update ? { update } : {}),
   };
 }
 

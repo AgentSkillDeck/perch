@@ -366,6 +366,35 @@ const BUILDERS: Record<MenuSectionId, (s: MenuState) => HTMLElement[]> = {
   privacy: privacySection,
 };
 
+// ---------- update banner (Keepwatch BannerView: tinted box, one line, two small buttons) ----------
+
+function renderBanner(s: MenuState): void {
+  const box = $('update-banner');
+  const u = s.update;
+  if (!u) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const line = el('div', 'banner-line', u.ready ? `Perch ${u.version} is ready.` : `Perch ${u.version} is available.`);
+  const buttons = el('div', 'banner-buttons');
+  const primary = el('button', 'chip primary', u.ready ? 'Restart now' : 'Download');
+  primary.addEventListener('click', () => act({ type: 'updateRestart' }));
+  const later = el('button', 'chip', 'Later');
+  later.addEventListener('click', () => act({ type: 'updateLater' }));
+  buttons.append(primary, later);
+  const top = el('div', 'banner-top');
+  top.append(line, buttons);
+  const nodes: HTMLElement[] = [top];
+  // sanitized plain text from main; textContent only
+  if (u.notes) nodes.push(el('div', 'banner-notes', u.notes));
+  const more = el('button', 'link-btn on', 'What’s new');
+  more.addEventListener('click', () => act({ type: 'updateNotes' }));
+  nodes.push(more);
+  box.replaceChildren(...nodes);
+  box.hidden = false;
+}
+
 // ---------- render ----------
 
 function render(): void {
@@ -388,6 +417,7 @@ function render(): void {
   pause.textContent = s.paused ? '▶︎' : '⏸';
   pause.title = s.paused ? 'Resume' : 'Pause';
   pause.setAttribute('aria-label', pause.title);
+  renderBanner(s);
 
   // keep the volume slider / colour picker under the pointer while it is dragged or typed in
   if (draggingVolume || picker2?.busy()) return;
