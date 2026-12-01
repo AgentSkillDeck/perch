@@ -10,7 +10,8 @@
 import { BROWSERS, MEETING_APPS } from './app-names.js';
 import type { DeviceUser, PrivacyState } from './types.js';
 
-const MEETING_SITE_RE = /\b(meet\.google|google meet|teams\.microsoft|teams\.live|zoom\.us|webex|whereby|around\.co|discord\.com|slack\.com\/huddle)\b/i;
+/** Window titles: "Meet - abc-defg-hij", "Standup | Microsoft Teams", "teams.microsoft.com", "Zoom Meeting", Webex, Whereby… */
+const MEETING_SITE_RE = /(^|\s)meet\s*[-–—]|\b(meet\.google|google meet|microsoft teams|teams\.microsoft|teams\.live|zoom\.us|zoom meeting|webex|whereby|around\.co|discord\.com|huddle)\b/i;
 
 export interface MeetingVerdict {
   likely: boolean;

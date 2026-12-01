@@ -1,0 +1,453 @@
+{
+  "$comment": "Watch seed lines (privacy alerts and btw infos). Generated from src/shared/watch/lines-data.ts; tests/watch/lines.test.ts keeps them in sync. Slots {app} {name} {percent} {duration} {recap} {fact} {time} are filled locally by fillWatchSlots(). species \"any\" is the shared fallback; per-species variants win half the time. cameraOnKid is the kinder camera line used when kidMode is on.",
+  "version": 1,
+  "triggers": [
+    "micOn",
+    "micOff",
+    "cameraOn",
+    "cameraOnKid",
+    "screenShare",
+    "battery20",
+    "battery10",
+    "batteryFull",
+    "thermal",
+    "longSession",
+    "agentRecap",
+    "securityFirewall",
+    "securityFileVault",
+    "morning",
+    "wrapUp",
+    "perchTip",
+    "fact",
+    "keepwatchTip"
+  ],
+  "lines": [
+    {
+      "id": "w-mic-01",
+      "trigger": "micOn",
+      "species": "any",
+      "say": "🎤 {app} is using your mic",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-02",
+      "trigger": "micOn",
+      "species": "any",
+      "say": "{app} is listening. I'm not. 🎤",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-03",
+      "trigger": "micOn",
+      "species": "any",
+      "say": "mic's live. {app} has it. 🎤",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-cat",
+      "trigger": "micOn",
+      "species": "cat",
+      "say": "🎤 {app} has your mic. I'll cover my ears. politely.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-dog",
+      "trigger": "micOn",
+      "species": "dog",
+      "say": "🎤 {app} is on your mic. I heard nothing. I hear everything.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-dragon",
+      "trigger": "micOn",
+      "species": "dragon",
+      "say": "🎤 {app} is on the mic. shall I breathe quietly?",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-duck",
+      "trigger": "micOn",
+      "species": "duck",
+      "say": "🎤 {app}'s got the mic. no quacking. from me.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-penguin",
+      "trigger": "micOn",
+      "species": "penguin",
+      "say": "🎤 {app} is on the mic. flippers over ears.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-frog",
+      "trigger": "micOn",
+      "species": "frog",
+      "say": "🎤 {app} has the mic. ribbit withheld.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-slime",
+      "trigger": "micOn",
+      "species": "slime",
+      "say": "🎤 {app} is using the mic. I'll stay goo-iet.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-bunny",
+      "trigger": "micOn",
+      "species": "bunny",
+      "say": "🎤 {app} is on the mic. ears down.",
+      "action": "listen"
+    },
+    {
+      "id": "w-mic-hamster",
+      "trigger": "micOn",
+      "species": "hamster",
+      "say": "🎤 {app} has the mic. pausing the wheel.",
+      "action": "listen"
+    },
+    {
+      "id": "w-micoff-01",
+      "trigger": "micOff",
+      "species": "any",
+      "say": "mic's off 🎤"
+    },
+    {
+      "id": "w-micoff-02",
+      "trigger": "micOff",
+      "species": "any",
+      "say": "🎤 off. you may now say the thing you were holding in."
+    },
+    {
+      "id": "w-cam-01",
+      "trigger": "cameraOn",
+      "species": "any",
+      "say": "📷 Camera's on in {app}. Fix your hair? 💇"
+    },
+    {
+      "id": "w-cam-02",
+      "trigger": "cameraOn",
+      "species": "any",
+      "say": "📷 {app} can see you. sitting up straight is free."
+    },
+    {
+      "id": "w-cam-03",
+      "trigger": "cameraOn",
+      "species": "any",
+      "say": "📷 camera's live in {app}. I'll stay out of frame."
+    },
+    {
+      "id": "w-cam-cat",
+      "trigger": "cameraOn",
+      "species": "cat",
+      "say": "📷 {app} has the camera. I'm not photogenic before noon."
+    },
+    {
+      "id": "w-cam-dog",
+      "trigger": "cameraOn",
+      "species": "dog",
+      "say": "📷 camera's on in {app}. everyone can see you. say hi for me!",
+      "action": "wave"
+    },
+    {
+      "id": "w-cam-dragon",
+      "trigger": "cameraOn",
+      "species": "dragon",
+      "say": "📷 {app} is filming. I look better in firelight."
+    },
+    {
+      "id": "w-cam-duck",
+      "trigger": "cameraOn",
+      "species": "duck",
+      "say": "📷 camera on in {app}. wet feathers, bad angle, I'm out."
+    },
+    {
+      "id": "w-cam-penguin",
+      "trigger": "cameraOn",
+      "species": "penguin",
+      "say": "📷 {app} sees you. formal wear, as always."
+    },
+    {
+      "id": "w-cam-frog",
+      "trigger": "cameraOn",
+      "species": "frog",
+      "say": "📷 {app}'s camera is on. I'd blink but I don't have to."
+    },
+    {
+      "id": "w-cam-slime",
+      "trigger": "cameraOn",
+      "species": "slime",
+      "say": "📷 camera's on in {app}. I don't have a good side. I'm a circle."
+    },
+    {
+      "id": "w-cam-bunny",
+      "trigger": "cameraOn",
+      "species": "bunny",
+      "say": "📷 {app} is watching. ears up, chin up."
+    },
+    {
+      "id": "w-cam-hamster",
+      "trigger": "cameraOn",
+      "species": "hamster",
+      "say": "📷 camera's on in {app}. cheeks: full. not ready."
+    },
+    {
+      "id": "w-camkid-01",
+      "trigger": "cameraOnKid",
+      "species": "any",
+      "say": "📷 camera's on in {app}! big smile 😊"
+    },
+    {
+      "id": "w-camkid-02",
+      "trigger": "cameraOnKid",
+      "species": "any",
+      "say": "📷 {app} turned the camera on. wave! 👋",
+      "action": "wave"
+    },
+    {
+      "id": "w-camkid-dog",
+      "trigger": "cameraOnKid",
+      "species": "dog",
+      "say": "📷 camera's on in {app}! say hi for me 👋",
+      "action": "wave"
+    },
+    {
+      "id": "w-share-01",
+      "trigger": "screenShare",
+      "species": "any",
+      "say": "sharing your screen? I'll go. I don't want to be a meme."
+    },
+    {
+      "id": "w-share-02",
+      "trigger": "screenShare",
+      "species": "any",
+      "say": "meeting time. I'll be behind the dock."
+    },
+    {
+      "id": "w-share-cat",
+      "trigger": "screenShare",
+      "species": "cat",
+      "say": "screen share? I know when I'm not wanted. (I'm always wanted.)"
+    },
+    {
+      "id": "w-share-slime",
+      "trigger": "screenShare",
+      "species": "slime",
+      "say": "screen share? I can go flat. nobody will see me. probably."
+    },
+    {
+      "id": "w-bat20-01",
+      "trigger": "battery20",
+      "species": "any",
+      "say": "btw battery's at {percent}% 🔋. I'm not saying panic. Gerald is panicking."
+    },
+    {
+      "id": "w-bat20-02",
+      "trigger": "battery20",
+      "species": "any",
+      "say": "btw {percent}% battery 🔋. a charger would be a kindness."
+    },
+    {
+      "id": "w-bat20-dog",
+      "trigger": "battery20",
+      "species": "dog",
+      "say": "btw battery's at {percent}% 🔋. I fetched this news for you."
+    },
+    {
+      "id": "w-bat20-hamster",
+      "trigger": "battery20",
+      "species": "hamster",
+      "say": "battery's at {percent}% 🔋. I could run the wheel? no? okay."
+    },
+    {
+      "id": "w-bat10-01",
+      "trigger": "battery10",
+      "species": "any",
+      "say": "{percent}% battery 🔋. okay. now panicking. a bit."
+    },
+    {
+      "id": "w-bat10-02",
+      "trigger": "battery10",
+      "species": "any",
+      "say": "battery {percent}% 🔋. plug in, or we both nap."
+    },
+    {
+      "id": "w-bat10-cat",
+      "trigger": "battery10",
+      "species": "cat",
+      "say": "{percent}% 🔋. I'd help but I have no thumbs. plug in."
+    },
+    {
+      "id": "w-batfull-01",
+      "trigger": "batteryFull",
+      "species": "any",
+      "say": "fully charged, you can unplug ⚡"
+    },
+    {
+      "id": "w-batfull-02",
+      "trigger": "batteryFull",
+      "species": "any",
+      "say": "100% ⚡. unplug it. let it live a little."
+    },
+    {
+      "id": "w-batfull-dragon",
+      "trigger": "batteryFull",
+      "species": "dragon",
+      "say": "fully charged ⚡. I could have done that faster. with fire."
+    },
+    {
+      "id": "w-hot-01",
+      "trigger": "thermal",
+      "species": "any",
+      "say": "it's getting toasty in here 🔥. close a tab or twelve?"
+    },
+    {
+      "id": "w-hot-dragon",
+      "trigger": "thermal",
+      "species": "dragon",
+      "say": "it's getting toasty in here 🔥. and that's coming from me."
+    },
+    {
+      "id": "w-hot-dragon-2",
+      "trigger": "thermal",
+      "species": "dragon",
+      "say": "🔥 your laptop is hotter than my breath right now. impressive. concerning."
+    },
+    {
+      "id": "w-hot-penguin",
+      "trigger": "thermal",
+      "species": "penguin",
+      "say": "it's getting toasty 🔥. not a penguin climate. close something?"
+    },
+    {
+      "id": "w-hot-slime",
+      "trigger": "thermal",
+      "species": "slime",
+      "say": "it's getting toasty 🔥. I'm melting a little. close a tab?"
+    },
+    {
+      "id": "w-long-01",
+      "trigger": "longSession",
+      "species": "any",
+      "say": "btw you've been at it {duration}. water? window? 20 s of staring at nothing?",
+      "action": "stretch"
+    },
+    {
+      "id": "w-long-02",
+      "trigger": "longSession",
+      "species": "any",
+      "say": "{duration} straight. stretch break: shoulders down, jaw loose, look far away.",
+      "action": "stretch"
+    },
+    {
+      "id": "w-long-cat",
+      "trigger": "longSession",
+      "species": "cat",
+      "say": "{duration} of typing. I've stretched four times. your turn.",
+      "action": "stretch"
+    },
+    {
+      "id": "w-long-frog",
+      "trigger": "longSession",
+      "species": "frog",
+      "say": "{duration} at the desk. hop up. hop down. hop up.",
+      "action": "stretch"
+    },
+    {
+      "id": "w-recap-01",
+      "trigger": "agentRecap",
+      "species": "any",
+      "say": "{recap}"
+    },
+    {
+      "id": "w-recap-02",
+      "trigger": "agentRecap",
+      "species": "any",
+      "say": "btw {recap}. go you."
+    },
+    {
+      "id": "w-recap-dog",
+      "trigger": "agentRecap",
+      "species": "dog",
+      "say": "{recap} good human. good agent."
+    },
+    {
+      "id": "w-sec-fw-01",
+      "trigger": "securityFirewall",
+      "species": "any",
+      "say": "btw your firewall is off. not my business. but I live here 🏠"
+    },
+    {
+      "id": "w-sec-fv-01",
+      "trigger": "securityFileVault",
+      "species": "any",
+      "say": "btw FileVault is off, so the disk is not encrypted. not nagging. mentioning. once a week. 🏠"
+    },
+    {
+      "id": "w-morning-01",
+      "trigger": "morning",
+      "species": "any",
+      "say": "morning ☀️. coffee first, then world."
+    },
+    {
+      "id": "w-morning-02",
+      "trigger": "morning",
+      "species": "any",
+      "say": "morning! the cursor's where you left it."
+    },
+    {
+      "id": "w-morning-duck",
+      "trigger": "morning",
+      "species": "duck",
+      "say": "morning ☀️. the pond is open."
+    },
+    {
+      "id": "w-wrap-01",
+      "trigger": "wrapUp",
+      "species": "any",
+      "say": "wrap up? 🌇"
+    },
+    {
+      "id": "w-wrap-02",
+      "trigger": "wrapUp",
+      "species": "any",
+      "say": "it's past {time}. wrap up? 🌇 it'll still be there tomorrow."
+    },
+    {
+      "id": "w-wrap-cat",
+      "trigger": "wrapUp",
+      "species": "cat",
+      "say": "past {time}. wrap up? 🌇 the keyboard is mine after dark."
+    },
+    {
+      "id": "w-fact-01",
+      "trigger": "fact",
+      "species": "any",
+      "say": "btw {fact}"
+    },
+    {
+      "id": "w-fact-02",
+      "trigger": "fact",
+      "species": "any",
+      "say": "did you know? {fact}"
+    },
+    {
+      "id": "w-fact-03",
+      "trigger": "fact",
+      "species": "any",
+      "say": "fun fact: {fact} 🧠"
+    },
+    {
+      "id": "w-tip-01",
+      "trigger": "perchTip",
+      "species": "any",
+      "say": "{fact}"
+    },
+    {
+      "id": "w-kw-01",
+      "trigger": "keepwatchTip",
+      "species": "any",
+      "say": "Install Keepwatch for mic/camera alerts. free, local, no permissions."
+    }
+  ]
+}

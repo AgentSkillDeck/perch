@@ -33,6 +33,7 @@ const NAME_RULES: ReadonlyArray<[pattern: string, name: string]> = [
   ['com.apple.facetime', 'FaceTime'],
   ['facetime', 'FaceTime'],
   ['com.cisco.webex', 'Webex'],
+  ['cisco-systems.spark', 'Webex'],
   ['webex', 'Webex'],
   ['com.skype', 'Skype'],
   ['skype', 'Skype'],

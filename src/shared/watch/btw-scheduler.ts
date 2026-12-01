@@ -21,6 +21,8 @@ export interface BtwCandidate {
   /** de-dupe key: a second candidate with the same key replaces the first */
   key: string;
   queuedAt: number;
+  /** how long it may wait for a quiet moment; default QUEUE_TTL_MS (facts use FACT_TTL_MS) */
+  ttlMs?: number;
 }
 
 export interface SchedulerState {
@@ -36,8 +38,15 @@ export interface SchedulerGates {
   speechBubbles: boolean;
 }
 
-export const QUEUE_TTL_MS = 15 * 60_000;
+/** Useful btws (battery, session, recap, security) wait up to an hour for a quiet moment. */
+export const QUEUE_TTL_MS = 60 * 60_000;
+/** Fillers (facts, tips, time of day) are dropped sooner. */
+export const FACT_TTL_MS = 15 * 60_000;
 export const QUEUE_MAX = 6;
+
+function ttlOf(c: BtwCandidate): number {
+  return c.ttlMs ?? QUEUE_TTL_MS;
+}
 
 export function defaultScheduler(): SchedulerState {
   return { lastBtwAt: 0, queue: [] };
@@ -66,7 +75,7 @@ export function gatesAllow(g: SchedulerGates): boolean {
  * on success, calls `markShown`.
  */
 export function next(s: SchedulerState, settings: WatchSettings, gates: SchedulerGates, now: number): { state: SchedulerState; candidate: BtwCandidate | null } {
-  const queue = s.queue.filter((q) => now - q.queuedAt <= QUEUE_TTL_MS && settings.btw[q.kind]);
+  const queue = s.queue.filter((q) => now - q.queuedAt <= ttlOf(q) && settings.btw[q.kind]);
   const pruned: SchedulerState = { ...s, queue };
   if (settings.btwFrequency === 'off' || queue.length === 0 || !gatesAllow(gates)) return { state: pruned, candidate: null };
   const gap = BTW_GAP_MS[settings.btwFrequency];
