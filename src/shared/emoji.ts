@@ -5,7 +5,7 @@
  * main, the renderer and tests. Kid mode uses the same list (nothing unsafe in it).
  */
 
-export const SHARED_EMOJI = ['✨', '💖', '🎉', '😴', '😵‍💫', '🤔', '👀', '🙌', '😋', '🍪'] as const;
+export const SHARED_EMOJI = ['✨', '💖', '🎉', '😴', '😵‍💫', '🤔', '👀', '🙌', '😋', '🍪', '💧'] as const;
 
 export const SPECIES_EMOJI: Record<string, readonly string[]> = {
   cat: ['🐟', '😼', '💤', '🧶', '🥛', '🦴'],
