@@ -12,7 +12,8 @@ export const FADE_MS = 400;
 
 export interface ShyExit {
   petId: string;
-  edge: 'left' | 'right';
+  /** 'fade': both walls of this display are shared, so walking off would draw the pet on a neighbour */
+  edge: 'left' | 'right' | 'fade';
   /** walk (run) here: the box fully past the edge */
   exitX: number;
   delayMs: number;
@@ -26,9 +27,16 @@ export function planShyExit(pets: readonly WorldPet[], floors: Record<number, Fl
   for (const [displayId, group] of byDisplay) {
     const f = floors[displayId];
     if (!f) continue;
-    const dist = (p: WorldPet) => Math.min(p.x - f.left, f.right - p.x);
+    const walls: ('left' | 'right')[] = [];
+    if (!f.sharedLeft) walls.push('left');
+    if (!f.sharedRight) walls.push('right');
+    if (walls.length === 0) {
+      for (const p of group) out.push({ petId: p.id, edge: 'fade', exitX: p.x, delayMs: 0, leader: false });
+      continue;
+    }
+    const dist = (p: WorldPet) => Math.min(...walls.map((w) => (w === 'left' ? p.x - f.left : f.right - p.x)));
     const leader = [...group].sort((a, b) => dist(a) - dist(b))[0];
-    const edge: 'left' | 'right' = leader.x - f.left <= f.right - leader.x ? 'left' : 'right';
+    const edge: 'left' | 'right' = walls.length === 1 ? walls[0] : leader.x - f.left <= f.right - leader.x ? 'left' : 'right';
     const order = [leader, ...group.filter((p) => p !== leader).sort((a, b) => (edge === 'left' ? a.x - b.x : b.x - a.x))];
     order.forEach((p, i) => {
       out.push({ petId: p.id, edge, exitX: edge === 'left' ? f.left - p.width / 2 - 2 : f.right + p.width / 2 + 2, delayMs: i * SHY_STAGGER_MS, leader: i === 0 });
@@ -39,6 +47,7 @@ export function planShyExit(pets: readonly WorldPet[], floors: Record<number, Fl
 
 /** Hide a pet's part of the overlay only once its whole box has passed the edge. */
 export function pastEdge(p: Pick<WorldPet, 'x' | 'width'>, exit: Pick<ShyExit, 'edge'>, f: Floor): boolean {
+  if (exit.edge === 'fade') return true;
   return exit.edge === 'left' ? p.x + p.width / 2 <= f.left : p.x - p.width / 2 >= f.right;
 }
 

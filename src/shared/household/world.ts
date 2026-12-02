@@ -27,6 +27,9 @@ export interface Floor {
   left: number;
   right: number;
   y: number;
+  /** another display touches this wall (bottoms overlapping): anything past it would be drawn over there */
+  sharedLeft?: boolean;
+  sharedRight?: boolean;
 }
 
 export interface World {

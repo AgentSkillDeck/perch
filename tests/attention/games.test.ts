@@ -202,7 +202,7 @@ describe('tug (SPEC §2.3)', () => {
 describe('hide and seek (SPEC §2.4)', () => {
   it('hides at the nearer edge of its own display with 40 % visible; a tap finds it', () => {
     const pet = gpet({ x: 1300 });
-    const spot = hideSpot(pet, FLOOR);
+    const spot = hideSpot(pet, FLOOR)!;
     expect(spot.edge).toBe('right');
     expect(FLOOR.right - (spot.x - pet.width / 2)).toBeCloseTo(0.4 * pet.width);
     const body = new Body(pet);

@@ -6,6 +6,7 @@
  * response delights; an ignored ladder sulks briefly, forgives, and cools down. Gates closing pause it without a
  * sulk. Chill stops at step 2 and ends quietly.
  */
+import type { Activity } from '../behaviour/activity.js';
 import { can, spend, type BudgetState, type Gates } from '../behaviour/budget.js';
 import type { BodyMood, Needs } from '../behaviour/vocab.js';
 import type { AttentionLevel } from '../settings.js';
@@ -52,8 +53,10 @@ export interface LadderInput {
   pets: readonly SeekerPet[];
   /** ms since the user last touched ANY pet */
   sinceInteractionMs: number;
-  /** mayInterrupt() for unprompted moments */
+  /** hardGatesOpen(): DND, quiet hours, silence, shy, meeting, fullscreen, paused. Closed = pause. */
   gatesOpen: boolean;
+  /** the user's activity: a step only fires while `present` (never while typing, never to an empty room); otherwise it waits */
+  activity: Activity;
   budget: BudgetState;
   budgetGates: Gates;
   sounds: boolean;
@@ -168,7 +171,7 @@ export function stepLadder(s: LadderState, inp: LadderInput, rng: Rng): LadderRe
   }
 
   if (s.phase === 'idle') {
-    if (!inp.gatesOpen || inp.sinceInteractionMs < L.ignoreMs) return done(s);
+    if (!inp.gatesOpen || inp.activity !== 'present' || inp.sinceInteractionMs < L.ignoreMs) return done(s);
     const seeker = pickSeeker(inp.pets);
     if (!seeker) return done(s);
     s = { ...s, phase: 'climbing', seeker: seeker.id, step: 0, stepAt: now, nextAt: now, pausedSince: null };
@@ -181,7 +184,8 @@ export function stepLadder(s: LadderState, inp: LadderInput, rng: Rng): LadderRe
     if (s.seeker) effects.push({ type: 'end', petId: s.seeker, quiet: true });
     return done(cool(s, now + L.respondCooldownMs));
   }
-  if (!inp.gatesOpen || !pet.available) {
+  if (!inp.gatesOpen) {
+    // a hard gate (meeting, DND, shy…): pause
     return done(s.pausedSince === null ? { ...s, pausedSince: now } : s);
   }
   if (s.pausedSince !== null) {
@@ -189,6 +193,8 @@ export function stepLadder(s: LadderState, inp: LadderInput, rng: Rng): LadderRe
     return done({ ...s, pausedSince: null, nextAt: Math.max(s.nextAt, now + L.stepGapMs) });
   }
   if (now < s.nextAt) return done(s);
+  // due: wait (without resetting the gap) for a quiet moment and for the seeker to be free
+  if (inp.activity !== 'present' || !pet.available) return done(s);
 
   if (s.phase === 'waiting') {
     // ignored to the end

@@ -17,7 +17,7 @@ function pet(over: Partial<SeekerPet> = {}): SeekerPet {
 }
 
 function input(now: number, over: Partial<LadderInput> = {}): LadderInput {
-  return { now, level: 'normal', pets: [pet()], sinceInteractionMs: 60 * MIN, gatesOpen: true, budget: defaultBudget(0), budgetGates: GATES, sounds: true, reducedMotion: false, cursor: { x: 900, displayId: 1 }, floors: FLOORS, ...over };
+  return { now, level: 'normal', pets: [pet()], sinceInteractionMs: 60 * MIN, gatesOpen: true, activity: 'present', budget: defaultBudget(0), budgetGates: GATES, sounds: true, reducedMotion: false, cursor: { x: 900, displayId: 1 }, floors: FLOORS, ...over };
 }
 
 /** Drive the ladder at 1 s ticks for `ms`, budget refilling. Returns every effect with its time. */

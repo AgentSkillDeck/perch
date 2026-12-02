@@ -38,3 +38,13 @@ export function interruptBlock(c: InterruptCtx): InterruptBlock | null {
 export function mayInterrupt(c: InterruptCtx): boolean {
   return interruptBlock(c) === null;
 }
+
+/**
+ * The hard gates only (everything but activity). A closed hard gate PAUSES the ladder (it resumes a full step gap
+ * after reopening); activity (typing, away) only DEFERS a due step to the next quiet tick, so ordinary input every
+ * minute or so never resets the climb.
+ */
+export function hardGatesOpen(c: InterruptCtx): boolean {
+  const b = interruptBlock(c);
+  return b === null || b === 'typing' || b === 'away';
+}

@@ -289,16 +289,27 @@ export interface HideGame {
   hideX: number;
 }
 
-/** The hiding spot at the nearer edge of the pet's OWN display (never crosses). */
-export function hideSpot(pet: GamePet, floor: ToyFloor): { edge: 'left' | 'right'; x: number } {
-  const edge = pet.x - floor.left <= floor.right - pet.x ? 'left' : 'right';
+/**
+ * The hiding spot at the nearer OUTER edge of the pet's own display: an edge another display touches is skipped, so
+ * the hidden part is never drawn on the neighbour. Null when both walls are shared (hide in place instead).
+ */
+export function hideSpot(pet: GamePet, floor: ToyFloor): { edge: 'left' | 'right'; x: number } | null {
+  const options: ('left' | 'right')[] = [];
+  if (!floor.sharedLeft) options.push('left');
+  if (!floor.sharedRight) options.push('right');
+  if (options.length === 0) return null;
+  const nearer = pet.x - floor.left <= floor.right - pet.x ? 'left' : 'right';
+  const edge = options.includes(nearer) ? nearer : options[0];
   const visible = G.hideSeek.visibleFraction * pet.width;
   const x = edge === 'left' ? floor.left + visible - pet.width / 2 : floor.right - visible + pet.width / 2;
   return { edge, x };
 }
 
-export function startHide(pet: GamePet, floor: ToyFloor, now: number, reducedMotion: boolean): GameStep<HideGame> {
-  const spot = hideSpot(pet, floor);
+export function startHide(pet: GamePet, floor: ToyFloor, now: number, reducedMotionPref: boolean): GameStep<HideGame> {
+  const found = hideSpot(pet, floor);
+  // reduced motion, or a display with neighbours on both sides: hide in place (paws over the eyes)
+  const reducedMotion = reducedMotionPref || found === null;
+  const spot = found ?? { edge: 'left' as const, x: pet.x };
   const g: HideGame = { kind: 'hide', petId: pet.id, startedAt: now, phase: reducedMotion ? 'peek' : 'walk', phaseAt: now, edge: spot.edge, hideX: reducedMotion ? pet.x : spot.x };
   const actions: GameAction[] = reducedMotion ? [{ type: 'anim', anim: 'coverEyes', holdMs: G.hideSeek.findWithinMs }] : [{ type: 'goTo', x: spot.x, speed: 'walk' }];
   return { game: g, actions, end: null };

@@ -94,7 +94,12 @@ Nothing unprompted (ladder steps, refresh offers) while any of:
 - `activity === 'active'` (input in the last 10 s: fast typing, dragging) or `away`;
 - the app paused, the pet asleep, held, eating, chatting, or in a joint behaviour or game.
 
-A gate closing mid-ladder **pauses** it (no sulk); a gate open again resumes the same step after `stepGapMs`.
+A hard gate (DND, quiet hours, silence, shy, meeting, fullscreen, paused) closing mid-ladder **pauses** it (no sulk);
+open again, it resumes the same step after `stepGapMs`. Activity is softer: typing or away only **defers** a due step
+to the next `present` tick (and the seeker being busy defers it too), without resetting the gap, so ordinary input
+every minute or so never stops the climb (`tests/attention/real-activity.test.ts`). Hide and seek and the multi-pet
+shy exit use an **outer** display edge only (a wall another display touches would draw the pet on the neighbour);
+with neighbours on both sides they hide in place or fade.
 Kid mode changes nothing except the lines' kid filter.
 
 ---

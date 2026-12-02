@@ -27,6 +27,9 @@ export interface ToyFloor {
   right: number;
   /** floor line (feet y) */
   y: number;
+  /** another display touches this wall: hiding past it would draw the pet on the neighbour */
+  sharedLeft?: boolean;
+  sharedRight?: boolean;
 }
 
 const F = ATTENTION.games.fetch;
