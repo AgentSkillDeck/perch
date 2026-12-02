@@ -187,6 +187,12 @@ export const ATTENTION: AttentionData = {
       "anim": "squish",
       "then": "happy",
       "sound": "boop"
+    },
+    "guineapig": {
+      "desc": "a popcorn, then a wheek up at the cursor",
+      "anim": "hop",
+      "then": "reach",
+      "sound": "call"
     }
   },
   "toys": {
@@ -247,7 +253,8 @@ export const ATTENTION: AttentionData = {
         "hamster": "absorb",
         "penguin": "slide",
         "dragon": "hoard",
-        "duck": "peck"
+        "duck": "peck",
+        "guineapig": "bat"
       }
     },
     "laser": {
@@ -3308,6 +3315,496 @@ export const PLAY_LINES: Record<string, PlayLineFile> = {
         "mood": "gentle",
         "action": "sit",
         "say": "Other screen. Bring me over? Slowly.",
+        "emoji": []
+      }
+    ]
+  },
+  "guineapig": {
+    "species": "guineapig",
+    "version": 1,
+    "lines": [
+      {
+        "id": "guineapig-play-001",
+        "trigger": "ladder1",
+        "mood": "concerned",
+        "action": "none",
+        "say": "Little look up from the hay. You're there. Good.",
+        "emoji": [
+          "👀"
+        ]
+      },
+      {
+        "id": "guineapig-play-002",
+        "trigger": "ladder1",
+        "mood": "calm",
+        "action": "listen",
+        "say": "Nose up. Checked on you. Back to chewing.",
+        "emoji": [
+          "🌿"
+        ]
+      },
+      {
+        "id": "guineapig-play-003",
+        "trigger": "ladder1",
+        "mood": "silly",
+        "action": "none",
+        "say": "Peeked out of the hideout. Peeked back in.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-004",
+        "trigger": "ladder2",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Trotted a bit closer. Herd members stick together.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-005",
+        "trigger": "ladder2",
+        "mood": "happy",
+        "action": "none",
+        "say": "Closer now. Chut, chut. That's my happy walking noise.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-006",
+        "trigger": "ladder2",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Loafing nearer your cursor. Very round. Very casual.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-007",
+        "trigger": "ladder3",
+        "mood": "silly",
+        "action": "listen",
+        "say": "WHEEK! Oh, sorry. Thought you had a bag of salad.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-008",
+        "trigger": "ladder3",
+        "mood": "gentle",
+        "action": "listen",
+        "say": "A small purr. That's hello in guinea pig.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-009",
+        "trigger": "ladder3",
+        "mood": "happy",
+        "action": "listen",
+        "say": "Hey! Down here! The round one!",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-010",
+        "trigger": "ladder4",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Popcorn! That little jump means let's play.",
+        "emoji": [
+          "🍿"
+        ]
+      },
+      {
+        "id": "guineapig-play-011",
+        "trigger": "ladder4",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Watch my rumblestrut. Very fancy. Very play-ish.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-012",
+        "trigger": "ladder4",
+        "mood": "silly",
+        "action": "dance",
+        "say": "Popcorned twice already. Imagine if we played!",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-013",
+        "trigger": "ladder5",
+        "mood": "proud",
+        "action": "none",
+        "say": "Pushed the ball over with my nose. Long trip.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-014",
+        "trigger": "ladder5",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Brought you a ball. It smells a bit like hay.",
+        "emoji": [
+          "🌿"
+        ]
+      },
+      {
+        "id": "guineapig-play-015",
+        "trigger": "ladder5",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Here's the ball. Throw it soft, please. I spook.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-016",
+        "trigger": "ladder6",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Sitting right here. Whiskers on. Waiting.",
+        "emoji": [
+          "👀"
+        ]
+      },
+      {
+        "id": "guineapig-play-017",
+        "trigger": "ladder6",
+        "mood": "dramatic",
+        "action": "sit",
+        "say": "A whole herd member is waiting. That's me.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-018",
+        "trigger": "ladder6",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Still here. Still round. Still hoping.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-019",
+        "trigger": "delighted",
+        "mood": "happy",
+        "action": "happy",
+        "say": "WHEEK! You came! Best thing since bell pepper!",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "guineapig-play-020",
+        "trigger": "delighted",
+        "mood": "silly",
+        "action": "dance",
+        "say": "Popcorn, popcorn! Sorry, joy got too big.",
+        "emoji": [
+          "🍿"
+        ]
+      },
+      {
+        "id": "guineapig-play-021",
+        "trigger": "delighted",
+        "mood": "happy",
+        "action": "hearts",
+        "say": "My herd is back together. Hello, hello!",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-022",
+        "trigger": "sulk",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Going in my hideout. It has a door. Sort of.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-023",
+        "trigger": "sulk",
+        "mood": "proud",
+        "action": "none",
+        "say": "Teeth chattering. That's my grumpy noise.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-024",
+        "trigger": "sulk",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Fine. The hay listens to me.",
+        "emoji": [
+          "🌿"
+        ]
+      },
+      {
+        "id": "guineapig-play-025",
+        "trigger": "forgive",
+        "mood": "gentle",
+        "action": "happy",
+        "say": "Okay. Out of the hideout. Friends again.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-026",
+        "trigger": "forgive",
+        "mood": "calm",
+        "action": "happy",
+        "say": "Sulk's over. A herd can't stay grumpy long.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-027",
+        "trigger": "forgive",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Forgiven! Got any cucumber? Just asking.",
+        "emoji": [
+          "🥒"
+        ]
+      },
+      {
+        "id": "guineapig-play-028",
+        "trigger": "fetchDone",
+        "mood": "sleepy",
+        "action": "sit",
+        "say": "Fetched it. Now I'm flopping flat. Happy flat.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-029",
+        "trigger": "fetchDone",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Nosed it back every time! Snack-worthy, surely.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-030",
+        "trigger": "fetchDone",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Great game. I popcorned once by accident.",
+        "emoji": [
+          "🍿"
+        ]
+      },
+      {
+        "id": "guineapig-play-031",
+        "trigger": "hideFound",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Found me! I was frozen still. Totally invisible.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-032",
+        "trigger": "hideFound",
+        "mood": "happy",
+        "action": "happy",
+        "say": "You spotted me! A hay strand gave me away.",
+        "emoji": [
+          "🌿"
+        ]
+      },
+      {
+        "id": "guineapig-play-033",
+        "trigger": "hideFound",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Caught! Good eyes. Best seeker in the herd.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-034",
+        "trigger": "hideTimeout",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Came out myself. It got lonely in there.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-035",
+        "trigger": "hideTimeout",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Heard a rustle. Had to check if it was lettuce.",
+        "emoji": [
+          "🥬"
+        ]
+      },
+      {
+        "id": "guineapig-play-036",
+        "trigger": "hideTimeout",
+        "mood": "sleepy",
+        "action": "sit",
+        "say": "Done hiding. I may have napped on the hay.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-037",
+        "trigger": "refreshStretch",
+        "mood": "happy",
+        "action": "wave",
+        "say": "Stretch with me? I go long and low. Like a loaf.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-038",
+        "trigger": "refreshStretch",
+        "mood": "gentle",
+        "action": "wave",
+        "say": "Shoulders tight? Big stretch together. Herd stretch.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-039",
+        "trigger": "refreshStretch",
+        "mood": "proud",
+        "action": "wave",
+        "say": "Quick stretch? I'll show you my full potato length.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-040",
+        "trigger": "refreshBreathe",
+        "mood": "gentle",
+        "action": "breathe",
+        "say": "Slow breath with me? My nose will slow down too.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-041",
+        "trigger": "refreshBreathe",
+        "mood": "calm",
+        "action": "breathe",
+        "say": "One quiet minute? I'll purr the slow kind.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-042",
+        "trigger": "refreshBreathe",
+        "mood": "calm",
+        "action": "breathe",
+        "say": "In, and out. Cozy as a hideout.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-043",
+        "trigger": "refreshPlay",
+        "mood": "silly",
+        "action": "zoomies",
+        "say": "Thirty seconds of zoomies? I'll do the laps.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-044",
+        "trigger": "refreshPlay",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Quick game? I've got a popcorn ready.",
+        "emoji": [
+          "🍿"
+        ]
+      },
+      {
+        "id": "guineapig-play-045",
+        "trigger": "refreshPlay",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Play break! Short one. Then back to hay.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-046",
+        "trigger": "refreshWater",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "Water break? I'll sip from my bottle too.",
+        "emoji": [
+          "💧"
+        ]
+      },
+      {
+        "id": "guineapig-play-047",
+        "trigger": "refreshWater",
+        "mood": "calm",
+        "action": "sit",
+        "say": "A drink of water? Hay makes us thirsty.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-048",
+        "trigger": "refreshWater",
+        "mood": "concerned",
+        "action": "sit",
+        "say": "Sip some water, please? Herd members look after each other.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-049",
+        "trigger": "refreshAccept",
+        "mood": "happy",
+        "action": "happy",
+        "say": "WHEEK! Great choice. The herd approves.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-050",
+        "trigger": "refreshAccept",
+        "mood": "proud",
+        "action": "hearts",
+        "say": "Good! Doing it together. That's how herds work.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-051",
+        "trigger": "refreshAccept",
+        "mood": "gentle",
+        "action": "happy",
+        "say": "Yay. Tiny popcorn of pride for you.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-052",
+        "trigger": "refreshDecline",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Later, then. I'll keep the hay warm.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-053",
+        "trigger": "refreshDecline",
+        "mood": "silly",
+        "action": "sit",
+        "say": "No problem. Back to listening for the fridge.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-054",
+        "trigger": "refreshDecline",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "Okay. I'll be right here. Herd stays close.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-055",
+        "trigger": "playApart",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "You're on the other screen. Too far for little legs.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-056",
+        "trigger": "playApart",
+        "mood": "concerned",
+        "action": "sit",
+        "say": "Can't reach you over there. Herds stay together. Bring me?",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-play-057",
+        "trigger": "playApart",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Other display? That's a lot of trotting for a potato.",
         "emoji": []
       }
     ]

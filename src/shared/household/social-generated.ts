@@ -188,6 +188,11 @@ export const SOCIAL: SocialData = {
       "anim": "shiver",
       "then": "sniff",
       "recipe": "Freezes 0.5 s (invisible, obviously), then a careful sniff with whiskers going."
+    },
+    "guineapig": {
+      "anim": "reach",
+      "then": "sniff",
+      "recipe": "Stretches up and wheeks at the new arrival (is it carrying food?), then a careful nose-to-nose sniff and a small chut."
     }
   },
   "defaultNames": {
@@ -235,6 +240,11 @@ export const SOCIAL: SocialData = {
       "Barnaby",
       "Peanut",
       "Hazel"
+    ],
+    "guineapig": [
+      "Nugget",
+      "Sprout",
+      "Bean"
     ]
   },
   "behaviours": [
@@ -1415,6 +1425,67 @@ export const SOCIAL: SocialData = {
         "pop: both spring back, both happy"
       ],
       "banter": "special"
+    },
+    {
+      "id": "popcornBinkyParty",
+      "phase": 1,
+      "species": [
+        "bunny",
+        "guineapig"
+      ],
+      "base": "copycat",
+      "chance": 0.8,
+      "roles": {
+        "guineapig": "performer",
+        "bunny": "mimic"
+      },
+      "beats": [
+        "best friends: the guinea pig popcorns (anim hop) once, the bunny answers with a binky (anim hop) 0.4 s later",
+        "they alternate 3 times, each jump a little higher, landing side by side",
+        "end: both flop (anim melt) touching shoulders; banter (special: popcornBinkyParty)",
+        "reduced motion: no jumps, both loaf side by side with a nose twitch each"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "notTheSame",
+      "phase": 1,
+      "species": [
+        "guineapig",
+        "hamster"
+      ],
+      "base": "stareContest",
+      "chance": 0.7,
+      "roles": {
+        "hamster": "challenger",
+        "guineapig": "defender"
+      },
+      "beats": [
+        "they sit side by side facing the user, the long guinea pig next to the round hamster: the size gag is the point",
+        "hamster stuffs its cheeks (anim gulp, cheekFill +1); guinea pig answers with a loud wheek (anim reach)",
+        "hamster freezes (anim stare); the guinea pig freezes too, longer, then chews a hay strand (anim gulp) as if nothing happened",
+        "banter (special: notTheSame); always ends friendly: the hamster loafs against the guinea pig's side"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "herdTrain",
+      "phase": 2,
+      "species": [
+        "guineapig",
+        "*"
+      ],
+      "base": "followLeader",
+      "chance": 0.6,
+      "roles": {
+        "guineapig": "follower"
+      },
+      "beats": [
+        "herd animal: the guinea pig falls in nose-to-rump behind whoever is walking and trots after it, chutting (sound chirp: a short purr burst until a chut clip exists)",
+        "when the leader stops, the guinea pig bumps into it (squash), freezes, then a small popcorn",
+        "with two guinea pigs (or a guinea pig and a bunny) the train is two long, both chutting"
+      ],
+      "banter": "play"
     }
   ],
   "userTriggered": {
@@ -1552,7 +1623,11 @@ export const SOCIAL: SocialData = {
     "dragon-hamster",
     "frog-slime",
     "penguin-slime",
-    "dragon-slime"
+    "dragon-slime",
+    "bunny-guineapig",
+    "guineapig-hamster",
+    "cat-guineapig",
+    "dog-guineapig"
   ]
 } as unknown as SocialData;
 
@@ -2420,6 +2495,202 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "emoji": [
               "🥕"
             ]
+          }
+        ]
+      }
+    ]
+  },
+  "bunny-guineapig": {
+    "a": "bunny",
+    "b": "guineapig",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "bunny-guineapig-01",
+        "context": "special",
+        "special": "popcornBinkyParty",
+        "turns": [
+          {
+            "by": "b",
+            "say": "Popcorn! Popcorn! Your turn!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Binky! With a twist!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Best friends jump together.",
+            "action": "hearts",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-02",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Wheek! Big ears! Are you a cousin?",
+            "action": "wave",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Bunny. But I like your nose twitch.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-03",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Loaf next to me. Loaves are safe.",
+            "action": "sit",
+            "mood": "gentle"
+          },
+          {
+            "by": "b",
+            "say": "Two loaves. One bakery. Perfect.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-04",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "You take the carrot. I want the lettuce.",
+            "action": "think",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Deal. Best trade all week.",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-05",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "You run so fast for no legs.",
+            "action": "think",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "They're in there. Somewhere. Probably.",
+            "action": "shake",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-06",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Did you hear that rustle?",
+            "action": "listen",
+            "mood": "dramatic"
+          },
+          {
+            "by": "a",
+            "say": "Both ears say it was nothing.",
+            "action": "listen",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Okay. Freezing just in case. Together.",
+            "action": "sit",
+            "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-07",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Ear contest. Mine almost reach the ceiling.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Mine are tiny. They still hear the fridge.",
+            "action": "listen",
+            "mood": "proud",
+            "emoji": [
+              "🫑"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-08",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Watch. Zoomies, then a big flop.",
+            "action": "zoomies",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Copying! Zoom, zoom, flop!",
+            "action": "zoomies",
+            "mood": "silly",
+            "emoji": [
+              "🌸"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bunny-guineapig-09",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Wheek? Pets over there? Herd pets, please!",
+            "action": "shake",
+            "mood": "concerned"
+          },
+          {
+            "by": "a",
+            "say": "Scoot in. The hand fits two heads.",
+            "action": "hearts",
+            "mood": "gentle"
           }
         ]
       }
@@ -4138,6 +4409,180 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Also not looking at it. Mouth slightly open.",
             "action": "breathe",
             "mood": "calm"
+          }
+        ]
+      }
+    ]
+  },
+  "cat-guineapig": {
+    "a": "cat",
+    "b": "guineapig",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "cat-guineapig-01",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Eep! A cat! Freezing!",
+            "action": "shake",
+            "mood": "dramatic"
+          },
+          {
+            "by": "a",
+            "say": "Relax. I only stare at things I like.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "You like me? Wheek!",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-02",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "You wheek every time the fridge hums.",
+            "action": "think",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "It might be lettuce. You never know.",
+            "action": "listen",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-03",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Share my warm spot. Briefly.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "So warm. I am melting into a flop.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-04",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Want some cucumber?",
+            "action": "happy",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "I would rather nap on the keyboard.",
+            "action": "sit",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-05",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Staring contest. Go.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "I froze first. Does that count?",
+            "action": "think",
+            "mood": "dramatic"
+          },
+          {
+            "by": "a",
+            "say": "Frozen counts. Very well played.",
+            "action": "sit",
+            "mood": "calm"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-06",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Those were my pets.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Herd rules. Pets are shared.",
+            "action": "hearts",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-07",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Yarn ball. Bat it over here.",
+            "action": "happy",
+            "mood": "silly",
+            "emoji": [
+              "🧶"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Pushed it with my nose! Popcorned twice!",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cat-guineapig-08",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Watch me flop. Total melt.",
+            "action": "sleep",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Flopped. Mine is more elegant.",
+            "action": "sleep",
+            "mood": "proud"
           }
         ]
       }
@@ -6006,6 +6451,183 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Thank you. You're a very good log.",
             "action": "happy",
             "mood": "gentle"
+          }
+        ]
+      }
+    ]
+  },
+  "dog-guineapig": {
+    "a": "dog",
+    "b": "guineapig",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "dog-guineapig-01",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "A friend! A small potato friend!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Big friend! Please sniff gently.",
+            "action": "shake",
+            "mood": "dramatic"
+          },
+          {
+            "by": "a",
+            "say": "Gentle sniff. Gentlest sniff ever.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-02",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "You did a jump! Can I do one?",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "It is called popcorn. Bounce for joy.",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-03",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Bell pepper? Too crunchy for you?",
+            "action": "think",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Nothing is too crunchy. But it is yours.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-04",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "I will guard your nap. Very serious job.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Best guard. Flopping now.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-05",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Wheek! Did you hear a bag?",
+            "action": "listen",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "I always hear a bag. It is my gift.",
+            "action": "listen",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-06",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "My turn for pets, please.",
+            "action": "hearts",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "Okay. You can have half the hand.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-07",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Loudest hello contest. Woof!",
+            "action": "happy",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Wheek! Wheek! Did that win?",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Ears ringing. Tiny potato wins.",
+            "action": "shake",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "dog-guineapig-08",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Popcorn! Now you. Jump and wiggle.",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🍿"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Jump! Wiggle! Fell over. Again!",
+            "action": "zoomies",
+            "mood": "silly",
+            "emoji": [
+              "🐾"
+            ]
           }
         ]
       }
@@ -8259,6 +8881,205 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Rock. It is always rock.",
             "action": "listen",
             "mood": "calm"
+          }
+        ]
+      }
+    ]
+  },
+  "guineapig-hamster": {
+    "a": "guineapig",
+    "b": "hamster",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "guineapig-hamster-01",
+        "context": "special",
+        "special": "notTheSame",
+        "turns": [
+          {
+            "by": "b",
+            "say": "Hello, big hamster. Where do you keep your snacks?",
+            "action": "wave",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Guinea pig. We are not the same. Snacks go in my tummy.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "The tummy? Not the cheeks? Wild.",
+            "action": "think",
+            "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-02",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Wheek! A tiny round friend!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "EEP. Okay. Hi. You are very loud.",
+            "action": "shake",
+            "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-03",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Can I store your pepper? For later?",
+            "action": "think",
+            "mood": "dramatic"
+          },
+          {
+            "by": "a",
+            "say": "No. Pepper is for now. Always now.",
+            "action": "shake",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-04",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Want a turn on my wheel?",
+            "action": "happy",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "I popcorn instead. No wheel needed.",
+            "action": "happy",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-05",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Nap near me. I make a good wall.",
+            "action": "sit",
+            "mood": "gentle"
+          },
+          {
+            "by": "b",
+            "say": "Business closed. Napping by the wall.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-06",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Staring contest. I never blink.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Me neither. I sleep with my eyes open.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Okay. Okay okay. You win.",
+            "action": "shake",
+            "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-07",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Cheek stuffing! Watch. Now you try.",
+            "action": "happy",
+            "mood": "proud",
+            "emoji": [
+              "🌻"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Puffed my cheeks. Nothing went in.",
+            "action": "think",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-08",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Rumblestrut! That was my pat.",
+            "action": "dance",
+            "mood": "dramatic"
+          },
+          {
+            "by": "b",
+            "say": "Sorry. Here, have a pat-shaped seed.",
+            "action": "hearts",
+            "mood": "gentle",
+            "emoji": [
+              "🌻"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "guineapig-hamster-09",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Counting my stash. Ninety-one. Ninety-two.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "I'm counting hay. Just one piece. Very long.",
+            "action": "sit",
+            "mood": "calm",
+            "emoji": [
+              "🌿"
+            ]
           }
         ]
       }

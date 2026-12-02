@@ -128,3 +128,26 @@ describe('household script actions on the state machine', () => {
     expect(apply(held, { type: 'goTo', x: 900 }, env()).state.mode).toBe('drag');
   });
 });
+
+describe('the guinea pig in the household (design/multi-pet/guineapig-pairs.md)', () => {
+  it('has a greet style, names, a ladder invite (popcorn then wheek), a fetch style and play lines', async () => {
+    const { SOCIAL, PAIR_LINES } = await import('../../src/shared/household/social-generated.js');
+    const { ATTENTION, PLAY_LINES } = await import('../../src/shared/attention/generated.js');
+    expect(SOCIAL.greetStyles.guineapig.anim).toBe('reach');
+    expect(SOCIAL.defaultNames.guineapig[0]).toBe('Nugget');
+    expect(ATTENTION.invites.guineapig).toMatchObject({ anim: 'hop', then: 'reach', sound: 'call' });
+    expect(ATTENTION.games.fetch.styles.guineapig).toBe('bat');
+    expect(Object.keys(PLAY_LINES)).toContain('guineapig');
+    for (const p of ['bunny-guineapig', 'guineapig-hamster', 'cat-guineapig', 'dog-guineapig']) expect(Object.keys(PAIR_LINES)).toContain(p);
+  });
+  it('the Phase 1 specials fire on Phase 1 bases: popcornBinkyParty on copycat, notTheSame on stareContest', async () => {
+    const { SOCIAL } = await import('../../src/shared/household/social-generated.js');
+    const { jointDef, ENABLED_PHASE } = await import('../../src/shared/household/director.js');
+    for (const id of ['popcornBinkyParty', 'notTheSame']) {
+      const sp = SOCIAL.specials.find((s) => s.id === id)!;
+      expect(sp.phase).toBeLessThanOrEqual(ENABLED_PHASE);
+      expect(jointDef(sp.base!)!.phase).toBeLessThanOrEqual(ENABLED_PHASE);
+    }
+    expect(SOCIAL.specials.find((s) => s.id === 'herdTrain')!.phase).toBe(2);
+  });
+});

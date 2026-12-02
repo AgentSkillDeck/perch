@@ -196,7 +196,7 @@ const out = (petId: string, action: JointAction): PetActionOut => ({ petId, acti
 // ---------------------------------------------------------------------------
 
 /** What a partner does in reply to the penguin's bow (social.json penguinBow). */
-const BOW_REPLY: Record<string, string> = { duck: 'peck', slime: 'squish', dog: 'bow', cat: 'stare', frog: 'idle', dragon: 'flap', bunny: 'loaf', hamster: 'shiver', penguin: 'bow' };
+const BOW_REPLY: Record<string, string> = { duck: 'peck', slime: 'squish', dog: 'bow', cat: 'stare', frog: 'idle', dragon: 'flap', bunny: 'loaf', hamster: 'shiver', penguin: 'bow', guineapig: 'hop' };
 
 function stepGreet(run: JointRun, w: World, now: number, rng: Rng): StepResult {
   const [aId] = roleOf(run, 'approacher');
@@ -476,7 +476,9 @@ function stepCopycat(run: JointRun, w: World, now: number, rng: Rng): StepResult
     case 'start': {
       const def = jointDef('copycat')!;
       const pool = (run.reducedMotion ? POSE_MOVES : def.moves ?? POSE_MOVES).filter((m) => hasMove(pet(w, performer).species, m));
-      const move = pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : 'stretch';
+      let move = pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : 'stretch';
+      // popcornBinkyParty (guinea pig + bunny): the guinea pig popcorns, the bunny answers with a binky (its hop)
+      if (run.special === 'popcornBinkyParty' && !run.reducedMotion && hasMove(pet(w, performer).species, 'hop')) move = 'hop';
       return { run: to(run, 'perform', now, { move }), actions: [out(mimic, { type: 'lookAt', target: performer }), out(performer, { type: 'anim', anim: move, holdMs: 1500 })], banter: false, end: null };
     }
     case 'perform': {

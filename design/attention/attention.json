@@ -42,7 +42,8 @@
     "penguin": { "desc": "formal bow", "anim": "bow", "then": "idle", "sound": null },
     "frog": { "desc": "leap toward the cursor", "anim": "hop", "then": "sit", "sound": "call" },
     "dragon": { "desc": "smoke puff", "anim": "puff", "then": "happy", "sound": "pop" },
-    "slime": { "desc": "wobble", "anim": "squish", "then": "happy", "sound": "boop" }
+    "slime": { "desc": "wobble", "anim": "squish", "then": "happy", "sound": "boop" },
+    "guineapig": { "desc": "a popcorn, then a wheek up at the cursor", "anim": "hop", "then": "reach", "sound": "call" }
   },
 
   "toys": {
@@ -71,7 +72,7 @@
       "pickupMs": 500,
       "dropMs": 400,
       "tongueReachPx": 300,
-      "styles": { "dog": "retrieve", "cat": "bat", "bunny": "bat", "frog": "tongue", "slime": "absorb", "hamster": "absorb", "penguin": "slide", "dragon": "hoard", "duck": "peck" }
+      "styles": { "dog": "retrieve", "cat": "bat", "bunny": "bat", "frog": "tongue", "slime": "absorb", "hamster": "absorb", "penguin": "slide", "dragon": "hoard", "duck": "peck", "guineapig": "bat" }
     },
     "laser": {
       "species": ["cat"],

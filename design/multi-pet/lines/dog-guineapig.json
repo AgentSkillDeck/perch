@@ -1,0 +1,178 @@
+{
+  "$comment": "Pair banter seed lines (dog + guineapig), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (guineapig). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-guineapig.json.",
+  "a": "dog",
+  "b": "guineapig",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-guineapig-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "A friend! A small potato friend!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Big friend! Please sniff gently.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Gentle sniff. Gentlest sniff ever.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You did a jump! Can I do one?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "It is called popcorn. Bounce for joy.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Bell pepper? Too crunchy for you?",
+          "action": "think",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Nothing is too crunchy. But it is yours.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I will guard your nap. Very serious job.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Best guard. Flopping now.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-05",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Wheek! Did you hear a bag?",
+          "action": "listen",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "I always hear a bag. It is my gift.",
+          "action": "listen",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "My turn for pets, please.",
+          "action": "hearts",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Okay. You can have half the hand.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-07",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Loudest hello contest. Woof!",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Wheek! Wheek! Did that win?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Ears ringing. Tiny potato wins.",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-guineapig-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Popcorn! Now you. Jump and wiggle.",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🍿"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Jump! Wiggle! Fell over. Again!",
+          "action": "zoomies",
+          "mood": "silly",
+          "emoji": [
+            "🐾"
+          ]
+        }
+      ]
+    }
+  ]
+}

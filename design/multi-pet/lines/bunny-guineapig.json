@@ -1,0 +1,197 @@
+{
+  "$comment": "Pair banter seed lines (bunny + guineapig), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (guineapig). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-guineapig.json.",
+  "a": "bunny",
+  "b": "guineapig",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "bunny-guineapig-01",
+      "context": "special",
+      "special": "popcornBinkyParty",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Popcorn! Popcorn! Your turn!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Binky! With a twist!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Best friends jump together.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Wheek! Big ears! Are you a cousin?",
+          "action": "wave",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Bunny. But I like your nose twitch.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Loaf next to me. Loaves are safe.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Two loaves. One bakery. Perfect.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-04",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You take the carrot. I want the lettuce.",
+          "action": "think",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Deal. Best trade all week.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-05",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You run so fast for no legs.",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "They're in there. Somewhere. Probably.",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-06",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Did you hear that rustle?",
+          "action": "listen",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Both ears say it was nothing.",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Okay. Freezing just in case. Together.",
+          "action": "sit",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-07",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Ear contest. Mine almost reach the ceiling.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Mine are tiny. They still hear the fridge.",
+          "action": "listen",
+          "mood": "proud",
+          "emoji": [
+            "🫑"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Watch. Zoomies, then a big flop.",
+          "action": "zoomies",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Copying! Zoom, zoom, flop!",
+          "action": "zoomies",
+          "mood": "silly",
+          "emoji": [
+            "🌸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-guineapig-09",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Wheek? Pets over there? Herd pets, please!",
+          "action": "shake",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Scoot in. The hand fits two heads.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    }
+  ]
+}
