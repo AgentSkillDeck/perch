@@ -25,8 +25,8 @@ export const SOUND_SFX: Record<Sound, string | null> = {
 /** Per-species replacements for a generic sound id: a bunny thumps instead of the generic boop. */
 export const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string>>> = {
   bunny: { boop: 'thump', purr: 'brux' },
-  // guinea pig: squeaks are wheeks, happy chirps are short purr bursts (no chut recording yet), the generic boop is a teeth chatter
-  guineapig: { squeak: 'wheek', chirp: 'bubble', boop: 'chatter' },
+  // guinea pig: squeaks are wheeks, happy chirps are chuts, the generic boop is a teeth chatter
+  guineapig: { squeak: 'wheek', chirp: 'chut', boop: 'chatter' },
 };
 
 /**
@@ -43,7 +43,7 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
   frog: { doubleTap: 'croak', squish: 'grunt', squishRelease: 'croak', bonk1: 'grunt' },
   slime: { bonk1: 'pop' },
   bunny: { bonk2: 'thump', bonk3: 'thump' },
-  guineapig: { doubleTap: 'bubble', squishRelease: 'bubble', recover: 'bubble', bonk2: 'chatter', bonk3: 'rumble' },
+  guineapig: { doubleTap: 'chut', squishRelease: 'bubble', recover: 'bubble', bonk2: 'chatter', bonk3: 'rumble' },
 };
 
 /** The sfx id for the "offended" animation outside the bonk ladder (a refused treat, a camera stare). */
@@ -63,7 +63,7 @@ export const CLIP_FOR: Record<string, Record<string, string[]>> = {
   slime: { boing: ['slime/bloop'], pop: ['slime/squelch1', 'slime/squelch2'] },
   bunny: { snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'], brux: ['bunny/tooth_purr'] },
   hamster: { squeak: ['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3'], chime: ['hamster/chitter'] },
-  guineapig: { wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'] },
+  guineapig: { wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chut: ['guineapig/chut1', 'guineapig/chut2'], chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'] },
 };
 
 /** A looping clip while a behaviour runs (the hamster's wheel). */

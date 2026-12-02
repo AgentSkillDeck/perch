@@ -111,5 +111,6 @@ These clips were generated with ElevenLabs Sound Effects (`eleven_text_to_sound_
 | hamster/wheel (loop) | spinning-wheel whirr |
 | bunny/thump1–2 | generic thuds |
 | treats/slurp | wet impact |
+| guineapig/chut1–2 | purr bursts (no CC0 or public domain chut existed); added 2026-12-03 |
 
 Unpicked takes are kept in `_candidates/elevenlabs/` for auditioning. They aren't bundled.
