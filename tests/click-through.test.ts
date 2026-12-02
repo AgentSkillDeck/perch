@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+import { holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
   const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
@@ -234,5 +234,38 @@ describe.skipIf(process.platform === 'linux')('OverlayManager click-through (mac
     expect(om.isInteractive(1)).toBe(false);
     expect([win.ignore, win.forward]).toEqual([true, true]);
     om.destroy();
+  });
+});
+
+describe('holdStep (a lost release never disables the watchdog for good)', () => {
+  it('a fresh hold counts, an old one does not', () => {
+    let h = holdStep(true, null, 1000);
+    expect(h).toEqual({ since: 1000, held: true });
+    h = holdStep(true, h.since, 1000 + MAX_HOLD_MS);
+    expect(h.held).toBe(true);
+    h = holdStep(true, h.since, 1000 + MAX_HOLD_MS + 1);
+    expect(h.held).toBe(false);
+    expect(holdStep(false, h.since, 99_999)).toEqual({ since: null, held: false });
+  });
+  it('a pet stuck in drag for over 20 s: the watchdog forces click-through again', () => {
+    const since = 0;
+    const now = MAX_HOLD_MS + 5000;
+    const held = holdStep(true, since, now).held;
+    const r1 = watchdogStep({ now, interactive: true, cursor: { x: 900, y: 900 }, regions: [{ x: 0, y: 0, width: 10, height: 10 }], pointerHeld: held, outsideSince: null });
+    const r2 = watchdogStep({ now: now + 1500, interactive: true, cursor: { x: 900, y: 900 }, regions: [{ x: 0, y: 0, width: 10, height: 10 }], pointerHeld: held, outsideSince: r1.outsideSince });
+    expect(r2.force).toBe(true);
+  });
+});
+
+describe('renderer: a lost release never glues the pet to the cursor', () => {
+  const src = readFileSync(join(process.cwd(), 'src/renderer/overlay/main.ts'), 'utf8');
+  it('a buttonless mouse move while a gesture is held drops every gesture', () => {
+    expect(src).toMatch(/e\.pointerType === 'mouse' && \(e\.buttons & 1\) === 0 && anyGestureDown\(\)\) \{\n    cancelAllGestures\(\);/);
+  });
+  it('forced click-through, a dialog, blur and pointercancel all drop held gestures (lead, companion and toy)', () => {
+    expect(src).toMatch(/perch\.onForceIgnore\(\(\) => \{\n  interactive = false;\n[^]*?cancelAllGestures\(\);/);
+    expect(src).toMatch(/if \(open\) \{\n    cancelAllGestures\(\);/);
+    expect(src).toMatch(/addEventListener\('pointercancel', \(\) => cancelAllGestures\(\)\)/);
+    expect(src).toMatch(/function cancelAllGestures[^]*?toyDown = null;[^]*?companionDown = null;[^]*?gestures\.cancel\(\)/);
   });
 });

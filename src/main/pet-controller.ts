@@ -54,6 +54,8 @@ import type { Household } from './household.js';
 import type { VoicePriority } from '../shared/household/voice-lane.js';
 
 const FAST_TICK_MS = 33;
+/** A drag that hears nothing for this long lost its release: drop the pet where it is so it never stays glued to the cursor. */
+export const DRAG_STALE_MS = 20_000;
 /** Feeding: eat where the pet stands if it has not reached the treat by now (the treat trick holds 5 s). */
 const TREAT_FALLBACK_MS = 6000;
 const SLOW_TICK_MS = 250;
@@ -179,6 +181,10 @@ export class PetController {
   private activeLoop: string | null = null;
   /** when the last one-shot sfx went out: rapid taps never machine-gun clips (MIN_SFX_GAP_MS) */
   private lastSfxAt = 0;
+  /** last dragStart/dragMove from the overlay: a drag with no word for DRAG_STALE_MS is dropped (lost release) */
+  private lastDragAt = 0;
+  /** between a dragStart and its dragEnd: a stray dragMove outside one must not re-grab the pet */
+  private dragging = false;
   /** this pet's vocal clip waiting for its turn in the household voice lane */
   private queuedVocal: NodeJS.Timeout | null = null;
   private feedState: FeedState = initialFeedState();
@@ -719,6 +725,10 @@ export class PetController {
     const dt = Math.min(250, raw);
     const driftDt = Math.min(HIDDEN_TICK_MS * 1.5, raw);
     this.lastTick = now;
+    if (this.state.mode === 'drag' && now - this.lastDragAt > DRAG_STALE_MS) {
+      console.warn('[perch] drag lost its release; dropping the pet');
+      this.handleGesture({ type: 'dragEnd', x: this.state.x, y: this.state.y, vx: 0, vy: 0 });
+    }
     const s = this.store.get();
     this.sampleCursor(now);
     if (!this.demo && this.isLead()) this.pollActivity(now);
@@ -939,13 +949,18 @@ export class PetController {
         // The renderer already squashed 6% within a frame; nothing to do in main.
         break;
       case 'dragStart':
+        this.dragging = true;
+        this.lastDragAt = now;
         this.act({ type: 'dragStart' });
         this.currentReaction = null;
         break;
       case 'dragMove':
+        if (!this.dragging) break; // a late move after the drop (or a lost dragStart): never glue the pet back on
+        this.lastDragAt = now;
         this.act({ type: 'dragMove', x: g.x, y: g.y });
         break;
       case 'dragEnd': {
+        this.dragging = false;
         this.act({ type: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 });
         const out = this.routeInteraction({ kind: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 }, now);
         if (out.reaction === 'throwAir') {

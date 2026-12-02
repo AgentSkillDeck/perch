@@ -1,5 +1,5 @@
 import { dialogActive, yieldForDialog } from './dialog-yield.js';
-import { regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { holdStep, regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
@@ -495,6 +495,9 @@ export class OverlayManager {
     }
   }
 
+  /** when the current drag or squish began (watchdog: a hold older than MAX_HOLD_MS counts as a lost release) */
+  private heldSince: number | null = null;
+
   private watchdogTick(): void {
     if (this.destroyed) return;
     let cursor: { x: number; y: number };
@@ -504,8 +507,10 @@ export class OverlayManager {
       return;
     }
     const pet = this.lastPet ?? this.deps.getSnapshot();
-    const pointerHeld = pet.mode === 'drag' || pet.anim === 'squish';
     const now = Date.now();
+    const hold = holdStep(pet.mode === 'drag' || pet.anim === 'squish', this.heldSince, now);
+    this.heldSince = hold.since;
+    const pointerHeld = hold.held;
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
       const r = watchdogStep({

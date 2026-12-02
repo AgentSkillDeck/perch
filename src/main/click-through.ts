@@ -27,6 +27,20 @@ export function pointInRegions(p: { x: number; y: number }, regions: readonly Re
   return regions.some((r) => p.x >= r.x - pad && p.x <= r.x + r.width + pad && p.y >= r.y - pad && p.y <= r.y + r.height + pad);
 }
 
+/**
+ * A drag or squish switches the watchdog off, because the cursor may legitimately be anywhere. A hold this long is
+ * treated as a lost release instead: the watchdog works again, so a pet stuck in "held" can never leave the overlay
+ * swallowing every click (users saw the pet follow the cursor and could not click or close anything).
+ */
+export const MAX_HOLD_MS = 20_000;
+
+/** Track how long the pointer has been held; `held` is false once the hold is older than `maxMs`. */
+export function holdStep(rawHeld: boolean, since: number | null, now: number, maxMs = MAX_HOLD_MS): { since: number | null; held: boolean } {
+  if (!rawHeld) return { since: null, held: false };
+  const s = since ?? now;
+  return { since: s, held: now - s <= maxMs };
+}
+
 export interface WatchdogInput {
   now: number;
   /** is the overlay currently taking mouse input? */

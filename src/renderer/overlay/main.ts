@@ -1805,7 +1805,35 @@ window.addEventListener('pointerdown', (e) => {
   gestures.pointerDown(x, y);
 });
 
+/**
+ * Drop every gesture in progress: the lead's, a companion's and a held toy. Called whenever the release can no longer
+ * reach this window (main forced click-through, a dialog, blur, a cancelled pointer). Without it a missed pointerup
+ * left the pet glued to the cursor, and because the pet was always under the pointer the window kept taking clicks.
+ */
+function cancelAllGestures(): void {
+  if (toyDown) {
+    const last = toyDown.samples[toyDown.samples.length - 1];
+    perch.toy({ type: 'release', x: last.x, y: last.y, vx: 0, vy: 0 });
+    toyDown = null;
+  }
+  if (companionDown) {
+    companionDown.gestures.cancel();
+    companionDown = null;
+  }
+  if (gestures.isDown) gestures.cancel();
+  petWrap.classList.remove('grabbing');
+}
+
+/** A gesture is held but no button is down: the release happened where this window could not see it. */
+function anyGestureDown(): boolean {
+  return !!toyDown || !!companionDown || gestures.isDown;
+}
+
 window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' && (e.buttons & 1) === 0 && anyGestureDown()) {
+    cancelAllGestures();
+    return;
+  }
   if (toyDown) {
     const g = toGlobal(ptX(e), ptY(e));
     toyDown.samples.push({ x: g.x, y: g.y, t: performance.now() });
@@ -1847,9 +1875,12 @@ window.addEventListener('pointerup', (e) => {
   if (gestures.isDown) gestures.pointerUp(ptX(e), ptY(e));
 });
 
-window.addEventListener('pointercancel', () => gestures.cancel());
+window.addEventListener('pointercancel', () => cancelAllGestures());
 window.addEventListener('blur', () => {
-  if (gestures.isDragging || gestures.isLongPressed) gestures.cancel();
+  if (gestures.isDragging || gestures.isLongPressed || toyDown || companionDown) cancelAllGestures();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelAllGestures();
 });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 // shown again (unpaused, back from shy, a display wake): draw at once, the last frame may be gone
@@ -2349,10 +2380,13 @@ perch.onSfx((id) => playSound(id));
 // main forced click-through (watchdog, display change, compose closed away from the pet): the next mousemove re-tests
 perch.onForceIgnore(() => {
   interactive = false;
+  // the window is click-through now: a release can never arrive, so drop whatever is held
+  cancelAllGestures();
   petWrap.classList.remove('grab');
 });
 perch.onDialog((open) => {
   if (open) {
+    cancelAllGestures();
     if (chatOpen) closeChat();
     hideChatNote();
     interactive = false;
