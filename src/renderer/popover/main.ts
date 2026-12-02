@@ -131,7 +131,8 @@ function playSection(s: MenuState): HTMLElement[] {
       b.addEventListener('pointerleave', clear);
       b.addEventListener('click', (e) => {
         if (long) return;
-        if ((e.target as HTMLElement).classList.contains('more')) {
+        // Feed always opens the food list (pick what to drop); Trick does a random trick unless ▾ is pressed
+        if (more === 'feed' || (e.target as HTMLElement).classList.contains('more')) {
           picker = picker === more ? null : more;
           render();
           return;
@@ -142,7 +143,7 @@ function playSection(s: MenuState): HTMLElement[] {
     tiles.append(b);
   };
   tile('🎤', 'Talk', `Talk to ${s.name}`, () => act({ type: 'talk' }));
-  tile('🍖', 'Feed', `Feed ${s.play.favourite.emoji} ${s.play.favourite.name} (hold or ▾ for more)`, () => act({ type: 'feed' }), 'feed');
+  tile(s.play.favourite.emoji || '🍖', 'Feed', `Choose a food for ${s.name}`, () => act({ type: 'feed' }), 'feed');
   tile('✨', 'Trick', 'A random trick (▾ to choose)', () => act({ type: 'trick' }), 'trick');
   tile('🫧', 'Breathe', 'Breathe along for a minute', () => act({ type: 'breathe' }));
   tile('🎉', 'Party', 'Party!', () => act({ type: 'party' }));
@@ -150,7 +151,7 @@ function playSection(s: MenuState): HTMLElement[] {
   const out = [...heading('play'), tiles];
   if (picker === 'feed') {
     const p = el('div', 'picker');
-    for (const f of s.play.foods) p.append(chip(`${f.emoji} ${f.name}`, false, () => ((picker = null), act({ type: 'feed', food: f.id })), f.kind === 'fav' ? 'Favourite' : f.kind === 'dislike' ? 'Not a fan' : undefined));
+    for (const f of s.play.foods) p.append(chip(`${f.emoji} ${f.name}${f.kind === 'fav' ? ' ⭐' : ''}`, false, () => ((picker = null), act({ type: 'feed', food: f.id })), f.kind === 'fav' ? 'Favourite' : f.kind === 'dislike' ? 'Not a fan' : undefined));
     out.push(p);
   } else if (picker === 'trick') {
     const p = el('div', 'picker');
