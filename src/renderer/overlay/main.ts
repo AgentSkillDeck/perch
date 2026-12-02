@@ -398,7 +398,7 @@ function applyPet(snap: PetSnapshot): void {
     sprite.setPaused(snap.paused || !petVisible);
   }
   const zzzWasHidden = zzzEl.hidden;
-  zzzEl.hidden = snap.mode !== 'sleep' || snap.paused;
+  zzzEl.hidden = !zzzDue(snap);
   zzzEl.classList.toggle('css-anim', !is3d);
   if (zzzWasHidden && !zzzEl.hidden) setZzzLadder();
 
@@ -465,6 +465,22 @@ function applyPetWrap(): void {
  * settling into its sleep curl then), so it costs no extra frame.
  */
 let zzzCss = '';
+/**
+ * The Zzz is for real sleep only: the idle timer ran out, a "nap" / quiet-hours sleep (no behaviour), or a
+ * behaviour nap (catnap, flop, eyes-open nap) that has lasted ZZZ_AFTER_MS. Short naps and dozes stay quiet.
+ */
+const ZZZ_AFTER_MS = 90_000;
+let sleepSince = 0;
+function zzzDue(snap: { mode: string; paused: boolean; behaviourId?: string }): boolean {
+  if (snap.mode !== 'sleep' || snap.paused) {
+    sleepSince = 0;
+    return false;
+  }
+  const now = performance.now();
+  if (!sleepSince) sleepSince = now;
+  return !snap.behaviourId || now - sleepSince >= ZZZ_AFTER_MS;
+}
+
 function setZzzLadder(): void {
   if (!is3d || !pet3d || !pet) {
     // 2D sprite pets keep the CSS position and drift (.css-anim): they animate anyway
