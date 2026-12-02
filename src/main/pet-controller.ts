@@ -54,6 +54,8 @@ import type { Household } from './household.js';
 import type { VoicePriority } from '../shared/household/voice-lane.js';
 
 const FAST_TICK_MS = 33;
+/** Feeding: eat where the pet stands if it has not reached the treat by now (the treat trick holds 5 s). */
+const TREAT_FALLBACK_MS = 6000;
 const SLOW_TICK_MS = 250;
 /** asleep, paused or shy: nothing moves, so main ticks once a second (perf/REPORT.md offender 7) */
 export const QUIET_TICK_MS = 1000;
@@ -1262,10 +1264,11 @@ export class PetController {
     this.sendTrick({ id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
     if (species === 'guineapig' && this.soundsAllowed(now)) this.sfx('call'); // it hears food: a wheek
     this.onStat?.('treat');
-    // the fetch motion waits for the overlay's fetchTarget; if nothing lands in 6 s, eat where we stand
+    // the fetch motion waits for the overlay's fetchTarget; if the pet never got there (no target, or the treat
+    // trick's 5 s hold ran out first), eat where it stands rather than leave the food on the floor
     setTimeout(() => {
-      if (this.pendingFeed === out && this.state.trick?.id === 'treat' && this.state.trick.phase === 0) this.onTreatReached(Date.now());
-    }, 6000);
+      if (this.pendingFeed === out) this.onTreatReached(Date.now());
+    }, TREAT_FALLBACK_MS);
   }
 
   private onTreatReached(now: number): void {

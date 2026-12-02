@@ -248,7 +248,8 @@ export interface OverlayApi {
   /** clickable rects, window-local: Linux window shape, mac/win click-through watchdog */
   setShape(shape: ShapeMessage): void;
   gesture(g: GestureMessage): void;
-  fetchTarget(x: number): void;
+  /** a ball or treat landed at global x; petId = which pet runs for it (multi-pet; absent = the lead) */
+  fetchTarget(x: number, petId?: string): void;
   effectsActive(active: boolean): void;
   trickDone(id: string): void;
   log(message: string): void;

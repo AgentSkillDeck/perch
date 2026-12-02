@@ -197,8 +197,11 @@ export function registerIpc(deps: IpcDeps): void {
     }
   });
 
-  ipcMain.on('overlay:fetch-target', (e, x: unknown) => {
-    if (displayOf(e) !== null && typeof x === 'number') pet.fetchTarget(x);
+  ipcMain.on('overlay:fetch-target', (e, x: unknown, petId: unknown) => {
+    if (displayOf(e) === null || typeof x !== 'number') return;
+    // multi-pet: the treat or ball belongs to the pet whose trick dropped it, not always the lead
+    const target = isPetId(petId) ? deps.household?.pet(petId) ?? null : pet;
+    target?.fetchTarget(x);
   });
 
   ipcMain.on('overlay:trick-done', (e, id: unknown) => {

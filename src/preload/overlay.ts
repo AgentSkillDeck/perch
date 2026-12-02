@@ -40,8 +40,8 @@ const api: OverlayApi = {
   gesture(g: GestureMessage) {
     ipcRenderer.send('overlay:gesture', g);
   },
-  fetchTarget(x: number) {
-    ipcRenderer.send('overlay:fetch-target', Number(x));
+  fetchTarget(x: number, petId?: string) {
+    ipcRenderer.send('overlay:fetch-target', Number(x), typeof petId === 'string' ? petId : undefined);
   },
   effectsActive(active: boolean) {
     ipcRenderer.send('overlay:effects-active', Boolean(active));

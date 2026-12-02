@@ -1365,7 +1365,7 @@ function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?:
     petTransform: (ms, fn) => (who ? who.impulse(0.08) : effects.petTransform(ms, fn)),
     shake: (ms, amp) => effects.shake(ms, amp),
     after: (ms, fn) => effects.after(ms, fn),
-    fetchTarget: (x) => perch.fetchTarget(toGlobal(x, 0).x),
+    fetchTarget: (x) => perch.fetchTarget(toGlobal(x, 0).x, who?.info.petId),
     sound: (id) => playSound(id),
     bubbleWrap: (spec) => showWrap(spec),
     disco: (on) => (who ? undefined : pet3d?.setDisco(on)),
@@ -1477,9 +1477,17 @@ function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
   return null;
 }
 
+/** The pointer reached a pet: open the audio output and decode its sounds before the grab, tap or throw. */
+function warmAudio(): void {
+  if (!soundsOn()) return;
+  sfx.warm();
+  clips.preload([species(), ...[...companions.values()].map((c) => c.species), 'land', 'toys']);
+}
+
 function setInteractive(v: boolean): void {
   if (interactive === v) return;
   interactive = v;
+  if (v) warmAudio();
   if (init?.platform === 'linux') return;
   perch.setInteractive(v);
   if (v) {
