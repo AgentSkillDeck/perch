@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (cat + duck), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (duck). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-duck.json.",
+  "$comment": "Pair banter (cat + duck), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (duck). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-duck",
   "a": "cat",
   "b": "duck",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "cat-duck-01",
@@ -11,126 +11,188 @@
       "turns": [
         {
           "by": "b",
-          "say": "Listen. I saw you coming. Ninja training.",
-          "action": "none",
+          "say": "Nod. Long look. One foot up. Hello.",
+          "action": "sit",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "You jumped when I sat down.",
+          "say": "Slow blink. Both feet down. Hi.",
           "action": "sit",
-          "mood": "calm"
+          "mood": "calm",
+          "emoji": [
+            "😼"
+          ]
         },
         {
           "by": "b",
-          "say": "That was a technique.",
-          "action": "shake",
-          "mood": "proud"
+          "say": "Two feet? Bold. Zero stealth.",
+          "action": "think",
+          "mood": "concerned"
         }
       ]
     },
     {
       "id": "cat-duck-02",
-      "context": "contest",
-      "special": null,
+      "context": "special",
+      "special": "duckWaddleLine",
       "turns": [
         {
+          "by": "b",
+          "say": "Follow me. Waddle. Hip, hip.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🦆"
+          ]
+        },
+        {
           "by": "a",
-          "say": "You lost the staring contest.",
-          "action": "sit",
-          "mood": "proud"
+          "say": "Stopped dead. Face in your tail feathers.",
+          "action": "shake",
+          "mood": "dramatic"
         },
         {
           "by": "b",
-          "say": "Respectfully, I was blinking in a stealthy way.",
-          "action": "none",
-          "mood": "dramatic"
+          "say": "Formation braking. Totally planned.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "cat-duck-03",
-      "context": "rest",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "I'll nap on one foot. Fewer feet, more stealth.",
-          "action": "sleep",
-          "mood": "sleepy"
-        },
-        {
-          "by": "a",
-          "say": "I'll nap on all four. I've earned all four.",
-          "action": "sleep",
-          "mood": "sleepy"
-        }
-      ]
-    },
-    {
-      "id": "cat-duck-04",
       "context": "play",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Why are we walking in a line?",
-          "action": "think",
-          "mood": "calm"
+          "say": "Got you! Tail feathers count.",
+          "action": "happy",
+          "mood": "silly"
         },
         {
           "by": "b",
-          "say": "It's a formation. Formations are classified.",
-          "action": "none",
+          "say": "Decoy. You tagged a decoy. Respectfully.",
+          "action": "sit",
           "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Napping on one foot. Ninja sleep.",
+          "action": "sleep",
+          "mood": "calm"
         },
         {
           "by": "a",
-          "say": "Then you stopped and I walked into you.",
-          "action": "sit",
-          "mood": "dramatic"
+          "say": "Curled up on all four. Expert level.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
         }
       ]
     },
     {
       "id": "cat-duck-05",
-      "context": "treat",
+      "context": "contest",
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "Is that bread? Asking legally.",
+          "by": "a",
+          "say": "Flinched! A feather moved. Saw it.",
           "action": "think",
           "mood": "proud"
         },
         {
+          "by": "b",
+          "say": "Startle drill. Scheduled. Passed.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Groomed like you. Feather in my mouth.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
           "by": "a",
-          "say": "Fish. You may smell it from there.",
+          "say": "Spit it out with dignity. Like a hairball.",
           "action": "sit",
           "mood": "calm"
         }
       ]
     },
     {
-      "id": "cat-duck-06",
+      "id": "cat-duck-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Listen. That hand pets ducks too. Legally.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Objection. This hand's been on me for ages.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Overruled! Left hand, duck. Right hand, cat.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🍞"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-08",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "There's a puddle on the desktop.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Puddle on the desktop. Blue one.",
+          "action": "think",
+          "mood": "calm",
+          "emoji": [
+            "👀"
+          ]
         },
         {
           "by": "b",
-          "say": "Where. Show me. I'm going home.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Going home!",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "💦"
+          ]
         },
         {
           "by": "a",
-          "say": "That's the blue folder icon. Sorry.",
+          "say": "Wallpaper. It's the wallpaper.",
           "action": "sit",
           "mood": "gentle"
         }

@@ -1,88 +1,97 @@
 {
-  "$comment": "Pair banter seed lines (bunny + bunny), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (bunny). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-bunny.json.",
+  "$comment": "Pair banter (bunny + bunny), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (bunny) or 'b' (bunny). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts bunny-bunny",
   "a": "bunny",
   "b": "bunny",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "bunny-bunny-01",
-      "context": "special",
-      "special": "bunnySyncBinky",
+      "context": "greet",
+      "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Binky together? On three.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Nose to nose. Hello sent.",
+          "action": "sit",
+          "mood": "gentle",
+          "emoji": [
+            "🐰"
+          ]
         },
         {
           "by": "b",
-          "say": "One, two... I went on two. Sorry. Joy was early.",
-          "action": "spin",
-          "mood": "silly"
+          "say": "Hello received. Both ears say it too.",
+          "action": "happy",
+          "mood": "happy"
         }
       ]
     },
     {
       "id": "bunny-bunny-02",
-      "context": "greet",
-      "special": null,
+      "context": "special",
+      "special": "bunnySyncBinky",
       "turns": [
         {
           "by": "b",
-          "say": "Nose rub. That means hello, and also I like your ears.",
-          "action": "happy",
-          "mood": "gentle"
+          "say": "Binky on three! One!",
+          "action": "zoomies",
+          "mood": "silly"
         },
         {
           "by": "a",
-          "say": "Nose rub back. That means same.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Went on one. Twisted twice. Same thing.",
+          "action": "backflip",
+          "mood": "happy",
+          "emoji": [
+            "🌸"
+          ]
         }
       ]
     },
     {
       "id": "bunny-bunny-03",
-      "context": "rest",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "I'm flopping. Don't panic. It's happy.",
-          "action": "sleep",
-          "mood": "calm"
+          "say": "Race to the dock! Go!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
           "by": "b",
-          "say": "I know. I'm flopping too. We're both very happy and sideways.",
-          "action": "sleep",
-          "mood": "sleepy"
+          "say": "Stopped halfway. Found a smell.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Ooh. Good smell. Race cancelled.",
+          "action": "listen",
+          "mood": "happy"
         }
       ]
     },
     {
       "id": "bunny-bunny-04",
-      "context": "idle",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Something's under the taskbar.",
-          "action": "listen",
-          "mood": "dramatic"
+          "say": "Flopped. Fully sideways. Nobody panic.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         },
         {
           "by": "a",
-          "say": "I've been digging all day. Help?",
-          "action": "think",
-          "mood": "dramatic"
-        },
-        {
-          "by": "b",
-          "say": "Digging together. This is the best news.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Flopped beside you. Two loaves, one blanket.",
+          "action": "sleep",
+          "mood": "calm"
         }
       ]
     },
@@ -93,40 +102,100 @@
       "turns": [
         {
           "by": "a",
-          "say": "One carrot. Two bunnies.",
+          "say": "Parsley? Smells too green today.",
           "action": "think",
-          "mood": "dramatic"
+          "mood": "concerned"
         },
         {
           "by": "b",
-          "say": "You have the top. I'll have the leafy bit.",
-          "action": "happy",
-          "mood": "gentle"
-        },
-        {
-          "by": "a",
-          "say": "Perfect. Nobody's sad. Big triumph.",
+          "say": "Too green? Impossible. Mine now, {other}.",
           "action": "hearts",
-          "mood": "happy"
+          "mood": "happy",
+          "emoji": [
+            "🥬"
+          ]
         }
       ]
     },
     {
       "id": "bunny-bunny-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Thump-off. Loudest foot wins.",
+          "action": "shake",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Thumped so hard my ears flipped.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Flipped ears? Automatic win. Rules.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Watch the nose. Twitch, twitch, twitch.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Twitching! Whiskers joined in! Too fast!",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-08",
       "context": "jealous",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Thump. Small complaint. I'd like petting too.",
+          "say": "Chin rubs over there? Thump.",
           "action": "shake",
-          "mood": "dramatic"
+          "mood": "concerned"
         },
         {
           "by": "a",
-          "say": "Come in. Ears down. There's room.",
-          "action": "breathe",
+          "say": "Scoot in. Your chin fits right here.",
+          "action": "hearts",
           "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-bunny-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Digging under the taskbar. Help?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Dug beside you. Found more taskbar.",
+          "action": "listen",
+          "mood": "silly"
         }
       ]
     }

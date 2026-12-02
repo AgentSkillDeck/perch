@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (cat + dragon), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (dragon). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-dragon.json.",
+  "$comment": "Pair banter (cat + dragon), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (dragon). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-dragon",
   "a": "cat",
   "b": "dragon",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "cat-dragon-01",
@@ -11,128 +11,196 @@
       "turns": [
         {
           "by": "b",
-          "say": "Greetings, small beast. You may enter my realm.",
+          "say": "Behold: a formal wing-bow. And a puff. Oops.",
           "action": "wave",
-          "mood": "proud"
+          "mood": "proud",
+          "emoji": [
+            "🐉"
+          ]
         },
         {
           "by": "a",
-          "say": "I live here. Your realm is my napping spot.",
-          "action": "sit",
+          "say": "Cheek rub on the horn. Shiny. Mine.",
+          "action": "happy",
           "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Shiny is MY department! Rub the other horn too.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "💎"
+          ]
         }
       ]
     },
     {
       "id": "cat-dragon-02",
-      "context": "rest",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "You're warm. I'm napping here. That's not a question.",
-          "action": "sleep",
-          "mood": "sleepy"
-        },
-        {
-          "by": "b",
-          "say": "The dragon permits it. The dragon was also cold.",
-          "action": "sleep",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "cat-dragon-03",
       "context": "special",
       "special": "dragonToast",
       "turns": [
         {
           "by": "b",
-          "say": "I warmed your fish with one tiny puff. Behold. Warm fish.",
-          "action": "happy",
-          "mood": "proud"
+          "say": "Warmed your fish. One gentle puff.",
+          "action": "breathe",
+          "mood": "proud",
+          "emoji": [
+            "🔥"
+          ]
         },
         {
           "by": "a",
-          "say": "Warm fish. Acceptable. You may guard my bowl.",
-          "action": "sit",
-          "mood": "calm"
+          "say": "Warm fish. Who taught you this?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐟"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Nobody. Sneezed on toast once. Genius.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-03",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Pounced on your tail. Very pounceable tail.",
+          "action": "zoomies",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Ow! Mighty tail. Small tail. Both ow.",
+          "action": "shake",
+          "mood": "dramatic"
         }
       ]
     },
     {
       "id": "cat-dragon-04",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "You blinked first.",
-          "action": "sit",
-          "mood": "proud"
+          "say": "Sleeping on your hoard. It's the warm part.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
         },
         {
           "by": "b",
-          "say": "Dragons do not blink. We adjust our eyelids grandly.",
-          "action": "think",
-          "mood": "dramatic"
-        },
-        {
-          "by": "a",
-          "say": "Grandly noted.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Treasure on top of treasure. Excellent hoarding.",
+          "action": "sleep",
+          "mood": "proud",
+          "emoji": [
+            "💎"
+          ]
         }
       ]
     },
     {
       "id": "cat-dragon-05",
-      "context": "play",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "My chase crossed the entire kingdom.",
-          "action": "backflip",
-          "mood": "proud"
+          "say": "Blinked! A smoke ring came out. Different thing.",
+          "action": "shake",
+          "mood": "dramatic"
         },
         {
           "by": "a",
-          "say": "You chased me across the taskbar. Twice.",
+          "say": "Smoke counts. Point to the cat.",
           "action": "sit",
-          "mood": "calm"
-        },
-        {
-          "by": "b",
-          "say": "The taskbar is my kingdom. Twice is an epic.",
-          "action": "happy",
-          "mood": "dramatic"
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "cat-dragon-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Puffed like you. Only a hairball noise.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Fearsome! Small, but fearsome!",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "✨"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Scritches? Over there? Without the dragon?",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Your belly's glowing. Hand's yours for one minute.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "One whole minute! A kingdom's worth!",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-08",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "What's in the hoard today?",
+          "say": "Something shiny under the dock. Not telling.",
           "action": "think",
-          "mood": "calm"
+          "mood": "proud",
+          "emoji": [
+            "👀"
+          ]
         },
         {
           "by": "b",
-          "say": "Three shiny icons and a crumb of toast. Tell no one.",
-          "action": "listen",
-          "mood": "proud"
+          "say": "Told me just now. Mounting an expedition!",
+          "action": "zoomies",
+          "mood": "dramatic"
         },
         {
           "by": "a",
-          "say": "Your secret's safe. I'm taking the crumb.",
-          "action": "none",
-          "mood": "silly"
+          "say": "Expedition over. Paperclip. And it's mine.",
+          "action": "sit",
+          "mood": "calm"
         }
       ]
     }

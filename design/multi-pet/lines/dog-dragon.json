@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dog + dragon), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (dragon). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-dragon.json.",
+  "$comment": "Pair banter (dog + dragon), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (dragon). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-dragon",
   "a": "dog",
   "b": "dragon",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-dragon-01",
@@ -11,21 +11,24 @@
       "turns": [
         {
           "by": "b",
-          "say": "Kneel before {name}, ruler of the taskbar.",
+          "say": "Half wing-spread. Chin up. Small puff. Greetings.",
           "action": "wave",
-          "mood": "proud"
+          "mood": "proud",
+          "emoji": [
+            "🐉"
+          ]
         },
         {
           "by": "a",
-          "say": "Hello. I'm sitting. Is sitting close enough?",
-          "action": "sit",
+          "say": "Sniffed the puff. Smells like toast.",
+          "action": "happy",
           "mood": "happy"
         },
         {
           "by": "b",
-          "say": "Sitting is acceptable. The kingdom is relaxed today.",
+          "say": "Toast is my signature. Well noticed.",
           "action": "happy",
-          "mood": "calm"
+          "mood": "proud"
         }
       ]
     },
@@ -36,15 +39,27 @@
       "turns": [
         {
           "by": "b",
-          "say": "I warmed your bone. One small puff. Behold.",
-          "action": "happy",
-          "mood": "proud"
+          "say": "Your bone. Warmed by dragon breath. Approach.",
+          "action": "breathe",
+          "mood": "proud",
+          "emoji": [
+            "✨"
+          ]
         },
         {
           "by": "a",
-          "say": "Warm bone. This goes straight to number one.",
+          "say": "Warm bone. Didn't know bones came warm.",
           "action": "hearts",
-          "mood": "happy"
+          "mood": "happy",
+          "emoji": [
+            "🦴"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "They do now. Royal decree.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
@@ -55,15 +70,21 @@
       "turns": [
         {
           "by": "a",
-          "say": "Can I chase you? You fly a little.",
+          "say": "Boop. Boop. Your snout is warm.",
           "action": "happy",
-          "mood": "silly"
+          "mood": "happy"
         },
         {
           "by": "b",
-          "say": "I glide. Majestically. About one paw high.",
+          "say": "Booped back. Feel my terrifying strength.",
           "action": "backflip",
           "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Felt it. Very gentle strength. Tumbling!",
+          "action": "spin",
+          "mood": "silly"
         }
       ]
     },
@@ -74,15 +95,18 @@
       "turns": [
         {
           "by": "a",
-          "say": "You're warm. I'll lie right here.",
+          "say": "Curled on your warm side. Good spot.",
           "action": "sleep",
-          "mood": "gentle"
+          "mood": "sleepy"
         },
         {
           "by": "b",
-          "say": "The dragon allows it. Guard my hoard while you snore.",
+          "say": "That's the hoard spot. Fine. You're treasure now.",
           "action": "sleep",
-          "mood": "sleepy"
+          "mood": "gentle",
+          "emoji": [
+            "💎"
+          ]
         }
       ]
     },
@@ -93,34 +117,112 @@
       "turns": [
         {
           "by": "b",
-          "say": "You stared at my hoard for a long time.",
-          "action": "think",
-          "mood": "dramatic"
+          "say": "Dragons never blink. Witness.",
+          "action": "sit",
+          "mood": "proud"
         },
         {
           "by": "a",
-          "say": "It's shiny. I'm guarding it from me.",
-          "action": "sit",
+          "say": "Your nose smoked. You blinked to dodge it.",
+          "action": "happy",
           "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "A tactical blink. Dragons allow one.",
+          "action": "think",
+          "mood": "dramatic"
         }
       ]
     },
     {
       "id": "dog-dragon-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Observe. One small, elegant puff.",
+          "action": "breathe",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Copying the puff. Hff. Hff. Just panting.",
+          "action": "breathe",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Panting is a puff with feelings. Allowed.",
+          "action": "think",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Petting the dog first? {name} was glowing right here.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Glow louder. Scoots over half a scoot.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-08",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Is that smoke?",
-          "action": "listen",
-          "mood": "dramatic"
+          "say": "Scared of the vacuum too? Ears back. Same.",
+          "action": "shake",
+          "mood": "concerned"
         },
         {
           "by": "b",
-          "say": "A sneeze. An accident. Nothing burned. Except a little toast.",
-          "action": "shake",
-          "mood": "dramatic"
+          "say": "The void between monitors. Not that vacuum.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Two vacuums. Neither of us goes near. Deal.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-dragon-09",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Ice. Cold treasure. The dragon declines.",
+          "action": "none",
+          "mood": "proud",
+          "emoji": [
+            "🧊"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Crunchy water? Taking it. Crunch. Crunch.",
+          "action": "happy",
+          "mood": "happy"
         }
       ]
     }

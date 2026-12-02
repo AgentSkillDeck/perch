@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dragon + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (dragon) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dragon-hamster.json.",
+  "$comment": "Pair banter (dragon + hamster), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dragon) or 'b' (hamster). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dragon-hamster",
   "a": "dragon",
   "b": "hamster",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dragon-hamster-01",
@@ -11,121 +11,193 @@
       "turns": [
         {
           "by": "a",
-          "say": "Who approaches the hoard?",
-          "action": "think",
-          "mood": "dramatic"
+          "say": "Wings up. Chin up. Small bow. Behold.",
+          "action": "wave",
+          "mood": "proud",
+          "emoji": [
+            "🐉"
+          ]
         },
         {
           "by": "b",
-          "say": "A business owner. I also have a stash. We should talk.",
-          "action": "wave",
-          "mood": "proud"
+          "say": "Whiskers going. Sniff. Small dragon! Hi!",
+          "action": "shake",
+          "mood": "happy"
         }
       ]
     },
     {
       "id": "dragon-hamster-02",
-      "context": "treat",
-      "special": null,
+      "context": "special",
+      "special": "dragonToast",
       "turns": [
         {
-          "by": "b",
-          "say": "Can I store your gem in my cheek?",
-          "action": "think",
-          "mood": "calm"
+          "by": "a",
+          "say": "Your seed looked cold. Puffed on it.",
+          "action": "breathe",
+          "mood": "gentle",
+          "emoji": [
+            "✨"
+          ]
         },
         {
-          "by": "a",
-          "say": "That is a hoard item. You may hold it briefly.",
-          "action": "none",
-          "mood": "proud"
+          "by": "b",
+          "say": "Toasted seed! Warm cheek! Best day!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🌻"
+          ]
         }
       ]
     },
     {
       "id": "dragon-hamster-03",
-      "context": "idle",
-      "special": null,
+      "context": "special",
+      "special": "hamsterCheekStash",
       "turns": [
         {
+          "by": "b",
+          "say": "Your treat went in my cheek. Reflex.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
           "by": "a",
-          "say": "My hoard is three icons and a crumb.",
+          "say": "A dragon's treat. Taken. Bold.",
           "action": "sit",
-          "mood": "proud"
+          "mood": "dramatic"
         },
         {
           "by": "b",
-          "say": "My stash is twelve seeds. We should merge.",
-          "action": "think",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "A merger. Grand. Small, but grand.",
+          "say": "Refund. One seed. Top quality.",
           "action": "happy",
-          "mood": "dramatic"
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "dragon-hamster-04",
-      "context": "rest",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "You're warm. Can I nap on your tail?",
-          "action": "sleep",
-          "mood": "gentle"
+          "say": "Wheel race! You run, I run!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
           "by": "a",
-          "say": "The tail is a royal pillow. Permitted.",
-          "action": "sleep",
-          "mood": "calm"
+          "say": "Running. Wings keep helping. Is that cheating?",
+          "action": "zoomies",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dragon-hamster-05",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "You stared at my stash.",
-          "action": "shake",
-          "mood": "dramatic"
-        },
-        {
           "by": "a",
-          "say": "I stared with respect. Dragon to dragon.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Curled up. Belly's warm. Climb on.",
+          "action": "sleep",
+          "mood": "calm"
         },
         {
           "by": "b",
-          "say": "I'm a hamster.",
-          "action": "sit",
-          "mood": "calm"
+          "say": "Toasty fluff puddle. Moving never.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
     {
       "id": "dragon-hamster-06",
-      "context": "play",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "I will chase you. Gently. Slowly. With dignity.",
+          "say": "Hoard count. Three coins, one button.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "💎"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Fourteen seeds. Fifteen. One was in my cheek.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Seeds aren't shiny. Still a hoard. Respect.",
+          "action": "think",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Freeze! Hold it! Like me!",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Holding. Tail twitched. Tiny smoke escaped.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Pets for the dragon? Checking stash. Okay. Me too?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Share the hand, {other}. Dragons are generous. Mostly.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dragon-hamster-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Found a shiny pixel. For the hoard.",
           "action": "happy",
           "mood": "proud"
         },
         {
           "by": "b",
-          "say": "Okay okay. Running anyway. It's the job.",
-          "action": "zoomies",
+          "say": "Trade? One seed for half a pixel.",
+          "action": "think",
           "mood": "silly"
         }
       ]

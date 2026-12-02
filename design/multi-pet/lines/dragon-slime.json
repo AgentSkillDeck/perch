@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dragon + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (dragon) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dragon-slime.json.",
+  "$comment": "Pair banter (dragon + slime), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dragon) or 'b' (slime). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dragon-slime",
   "a": "dragon",
   "b": "slime",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dragon-slime-01",
@@ -10,98 +10,110 @@
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "Tremble before the dragon.",
-          "action": "wave",
-          "mood": "proud"
-        },
-        {
           "by": "b",
-          "say": "I'm wobbling! Is that trembling?",
+          "say": "Boop! Nub stuck to your nose!",
           "action": "happy",
-          "mood": "silly"
+          "mood": "silly",
+          "emoji": [
+            "🫧"
+          ]
         },
         {
           "by": "a",
-          "say": "Close enough. Welcome to the realm.",
-          "action": "happy",
-          "mood": "calm"
+          "say": "Behold. A dragon. Wearing a slime.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "dragon-slime-02",
-      "context": "rest",
-      "special": null,
+      "context": "special",
+      "special": "stickyBoop",
       "turns": [
         {
-          "by": "b",
-          "say": "You're warm! I'm melting a little.",
-          "action": "sleep",
-          "mood": "calm"
+          "by": "a",
+          "say": "Booped you back. Claw's still in there.",
+          "action": "shake",
+          "mood": "concerned"
         },
         {
-          "by": "a",
-          "say": "Apologies. I'll be less magnificent.",
-          "action": "sit",
-          "mood": "gentle"
+          "by": "b",
+          "say": "Stretchy! Pop! Ahh. Again?",
+          "action": "happy",
+          "mood": "happy"
         }
       ]
     },
     {
       "id": "dragon-slime-03",
-      "context": "treat",
-      "special": null,
+      "context": "special",
+      "special": "dragonToast",
       "turns": [
         {
           "by": "a",
-          "say": "I warmed a gem for you. Gently.",
-          "action": "happy",
-          "mood": "proud"
+          "say": "Your blueberry. Puffed on it. Warm now.",
+          "action": "breathe",
+          "mood": "gentle",
+          "emoji": [
+            "✨"
+          ]
         },
         {
           "by": "b",
-          "say": "Absorbed! Now I'm shiny inside!",
-          "action": "spin",
-          "mood": "happy"
+          "say": "Warm berry! It's glowing inside me!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🫐"
+          ]
         }
       ]
     },
     {
       "id": "dragon-slime-04",
-      "context": "idle",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Can I be in the hoard?",
-          "action": "think",
-          "mood": "silly"
+          "say": "Chase! I roll, you fly!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
           "by": "a",
-          "say": "You're very shiny when the light hits. Permitted.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Flying low. Very low. Hovering, mostly.",
+          "action": "zoomies",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dragon-slime-05",
-      "context": "play",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Prepare for a chase. Great fury. Gentle fury.",
-          "action": "zoomies",
-          "mood": "dramatic"
+          "say": "Napping on the hoard. Lumpy.",
+          "action": "sleep",
+          "mood": "sleepy"
         },
         {
           "by": "b",
-          "say": "I'm bouncing! Chase me again?",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Sit on me. Beanbag mode.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "😴"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Best pillow in the realm. Squishy and priceless.",
+          "action": "sleep",
+          "mood": "calm"
         }
       ]
     },
@@ -112,14 +124,74 @@
       "turns": [
         {
           "by": "b",
-          "say": "You blinked!",
-          "action": "happy",
-          "mood": "silly"
+          "say": "Who's rounder? Me. Round by default.",
+          "action": "sit",
+          "mood": "proud"
         },
         {
           "by": "a",
-          "say": "I let you win. Dragons are generous. Secretly.",
-          "action": "none",
+          "say": "Puffed my cheeks. Smoke leaked out. Lost.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Wings out. Big shape. Like this.",
+          "action": "wave",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Stretched wide! Pancake with wings!",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Pets? Wobbling closer. Fast wobble.",
+          "action": "zoomies",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Big hand. Fits a dragon and a slime.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dragon-slime-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Dropped a gem. Somewhere in you?",
+          "action": "think",
+          "mood": "concerned",
+          "emoji": [
+            "💎"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Found it. Middle left. Keeping it warm.",
+          "action": "happy",
           "mood": "proud"
         }
       ]

@@ -1,113 +1,122 @@
 {
-  "$comment": "Pair banter seed lines (cat + frog), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (frog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-frog.json.",
+  "$comment": "Pair banter (cat + frog), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (frog). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-frog",
   "a": "cat",
   "b": "frog",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "cat-frog-01",
-      "context": "special",
-      "special": "frogCatchesFly",
-      "turns": [
-        {
-          "by": "a",
-          "say": "I was stalking that fly for six minutes.",
-          "action": "sit",
-          "mood": "dramatic"
-        },
-        {
-          "by": "b",
-          "say": "Yes. It was a beautiful stalk. Excellent fly.",
-          "action": "happy",
-          "mood": "calm"
-        },
-        {
-          "by": "a",
-          "say": "...fine. I meant to share it.",
-          "action": "none",
-          "mood": "proud"
-        }
-      ]
-    },
-    {
-      "id": "cat-frog-02",
       "context": "greet",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Hello. You're a good log.",
-          "action": "none",
+          "say": "Blink. Throat pulse. Greeting complete.",
+          "action": "breathe",
           "mood": "calm"
         },
         {
           "by": "a",
-          "say": "I'm a cat.",
+          "say": "Headbutted you. You didn't move. Rude?",
           "action": "sit",
-          "mood": "proud"
+          "mood": "concerned"
         },
         {
           "by": "b",
-          "say": "A warm log, then. Even better.",
+          "say": "Very polite. Stillness is a hug.",
+          "action": "breathe",
+          "mood": "gentle",
+          "emoji": [
+            "💚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-02",
+      "context": "special",
+      "special": "frogCatchesFly",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Crouched. Wiggled. Fly gone. Explain.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Tongue. Very fast. Sorry. Two-fly day.",
           "action": "happy",
-          "mood": "calm"
+          "mood": "silly",
+          "emoji": [
+            "🪰"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Grooming. Didn't want it. Never wanted it.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "cat-frog-03",
-      "context": "rest",
+      "context": "play",
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "You've been still for an hour. Impressive.",
-          "action": "sit",
+          "by": "b",
+          "say": "Four flies long. Epic chase.",
+          "action": "breathe",
           "mood": "calm"
         },
         {
-          "by": "b",
-          "say": "Two hours. It's going really well.",
-          "action": "breathe",
+          "by": "a",
+          "say": "Counted. One hop from you all game.",
+          "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
       "id": "cat-frog-04",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "Four-fly afternoon. That's how long I can stare.",
-          "action": "none",
-          "mood": "calm"
+          "by": "a",
+          "say": "Napping on you. Cool, like a shady rock.",
+          "action": "sleep",
+          "mood": "sleepy"
         },
         {
-          "by": "a",
-          "say": "I can stare until you move first. Which is never. Hm.",
-          "action": "think",
-          "mood": "proud"
+          "by": "b",
+          "say": "Good log. You're a good log too.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "🍃"
+          ]
         }
       ]
     },
     {
       "id": "cat-frog-05",
-      "context": "idle",
+      "context": "contest",
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "Do you ever get bored?",
-          "action": "think",
-          "mood": "calm"
+          "by": "b",
+          "say": "Staring is my whole job. Paid in flies.",
+          "action": "breathe",
+          "mood": "proud"
         },
         {
-          "by": "b",
-          "say": "Boredom is just stillness that hasn't relaxed yet.",
-          "action": "breathe",
-          "mood": "calm"
+          "by": "a",
+          "say": "Blinked. Lost. Your eyes never dry out.",
+          "action": "shake",
+          "mood": "dramatic"
         }
       ]
     },
@@ -118,14 +127,73 @@
       "turns": [
         {
           "by": "a",
-          "say": "That's my sit. You copied my sit.",
+          "say": "Sitting perfectly still. Like you. Tail won't stop.",
           "action": "sit",
-          "mood": "proud"
+          "mood": "concerned"
         },
         {
           "by": "b",
-          "say": "I've sat like this since the rain started. Before you.",
+          "say": "Tail is a pond ripple. Let it ripple.",
+          "action": "breathe",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Ripple accepted. Still twitching.",
           "action": "sit",
+          "mood": "silly",
+          "emoji": [
+            "😼"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Petting looks warm. Room for a cold frog?",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Cold frog on the warm hand? Gasp.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Too late. Sat. Absorbing calm.",
+          "action": "breathe",
+          "mood": "happy",
+          "emoji": [
+            "💚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-frog-08",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Fly on the monitor. Not looking at it.",
+          "action": "think",
+          "mood": "proud",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Also not looking at it. Mouth slightly open.",
+          "action": "breathe",
           "mood": "calm"
         }
       ]

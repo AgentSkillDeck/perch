@@ -1,126 +1,216 @@
 {
-  "$comment": "Pair banter seed lines (dog + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-slime.json.",
+  "$comment": "Pair banter (dog + slime), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (slime). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-slime",
   "a": "dog",
   "b": "slime",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-slime-01",
-      "context": "special",
-      "special": "slimeAbsorbsBall",
-      "turns": [
-        {
-          "by": "a",
-          "say": "You absorbed my ball.",
-          "action": "sit",
-          "mood": "dramatic"
-        },
-        {
-          "by": "b",
-          "say": "Keeping it safe inside. Here! Pop. Again?",
-          "action": "happy",
-          "mood": "silly"
-        }
-      ]
-    },
-    {
-      "id": "dog-slime-02",
       "context": "greet",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "You're a dog! Can I be a dog shape?",
+          "say": "Nub out. Boop! Your nose is a little bit slime now.",
           "action": "happy",
-          "mood": "silly"
+          "mood": "happy",
+          "emoji": [
+            "💧"
+          ]
         },
         {
           "by": "a",
-          "say": "Yes. You need a tail. And a job.",
-          "action": "happy",
+          "say": "Sniffs it. Smells like me plus a puddle.",
+          "action": "think",
           "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-02",
+      "context": "special",
+      "special": "slimeAbsorbsBall",
+      "turns": [
+        {
+          "by": "a",
+          "say": "My ball is inside you. It's looking at me.",
+          "action": "think",
+          "mood": "concerned",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Kept it safe! Pop! Here. Again?",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🫧"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Fetched it from a friend. First time ever.",
+          "action": "happy",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "dog-slime-03",
-      "context": "play",
-      "special": null,
+      "context": "special",
+      "special": "stickyBoop",
       "turns": [
         {
           "by": "a",
-          "say": "I booped you and my nose stuck.",
+          "say": "Booped you. Nose stuck. Backing up slowly.",
           "action": "shake",
-          "mood": "dramatic"
+          "mood": "concerned"
         },
         {
           "by": "b",
-          "say": "Your nose is a bit slime now. We're related.",
-          "action": "happy",
+          "say": "Stretchy! Look how long I am!",
+          "action": "spin",
           "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Pop. Free. Booping again immediately.",
+          "action": "happy",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dog-slime-04",
-      "context": "rest",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "I'm a pillow now. Lie on me?",
-          "action": "sleep",
-          "mood": "calm"
+          "say": "Dancing! No feet. Watch my middle.",
+          "action": "dance",
+          "mood": "happy"
         },
         {
           "by": "a",
-          "say": "Best pillow. Top one pillow.",
-          "action": "sleep",
-          "mood": "sleepy"
+          "say": "Dancing too. Four feet, wrong order.",
+          "action": "dance",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dog-slime-05",
-      "context": "treat",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Half my cookie. For you.",
-          "action": "happy",
-          "mood": "gentle"
+          "say": "Lying on you. Squishy bed. Ranking: top bed.",
+          "action": "sleep",
+          "mood": "sleepy"
         },
         {
           "by": "b",
-          "say": "I absorbed it! It's still in here. I can see it.",
-          "action": "spin",
-          "mood": "happy"
+          "say": "You're warm. I'm taking your shape.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "😴"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Two dog shapes now. One wobbles.",
+          "action": "sleep",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dog-slime-06",
-      "context": "idle",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Guarding. You guard too.",
+          "say": "First blink was mine. Do you even blink?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Unclear! I'll keep the win to be safe.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Copy me. Sit.",
           "action": "sit",
           "mood": "proud"
         },
         {
           "by": "b",
-          "say": "What are we guarding?",
-          "action": "think",
+          "say": "Sat. Became a puddle. Is puddle sitting?",
+          "action": "sit",
           "mood": "silly"
         },
         {
           "by": "a",
-          "say": "Unknown. Very important.",
+          "say": "Good puddle. Very good sit.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Pet me too! I'll hold the hand. Gently. For ages.",
+          "action": "hearts",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Shares the hand. Watches it for sticking.",
           "action": "sit",
-          "mood": "proud"
+          "mood": "concerned"
+        }
+      ]
+    },
+    {
+      "id": "dog-slime-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Something rustled. Ears up. Nose up. Whole dog up.",
+          "action": "listen",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "It was me. I sneezed a bubble.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🫧"
+          ]
         }
       ]
     }

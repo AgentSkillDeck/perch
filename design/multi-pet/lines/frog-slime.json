@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (frog + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (frog) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/frog-slime.json.",
+  "$comment": "Pair banter (frog + slime), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (frog) or 'b' (slime). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts frog-slime",
   "a": "frog",
   "b": "slime",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "frog-slime-01",
@@ -11,133 +11,184 @@
       "turns": [
         {
           "by": "b",
-          "say": "Hi! You're wet too! We're the same!",
+          "say": "Nose boop! Ooh, yours is wet too!",
           "action": "happy",
-          "mood": "happy"
+          "mood": "silly",
+          "emoji": [
+            "🫧"
+          ]
         },
         {
           "by": "a",
-          "say": "Mostly. You're more of a puddle. I'm more of a log.",
-          "action": "sit",
+          "say": "Slow blink. Damp meets damp. Perfect.",
+          "action": "breathe",
           "mood": "calm"
         }
       ]
     },
     {
       "id": "frog-slime-02",
-      "context": "rest",
-      "special": null,
+      "context": "special",
+      "special": "stickyBoop",
       "turns": [
         {
           "by": "a",
-          "say": "Sit still with me.",
-          "action": "sit",
-          "mood": "calm"
-        },
-        {
-          "by": "b",
-          "say": "I'm so still I'm a pancake.",
-          "action": "sleep",
-          "mood": "silly"
-        },
-        {
-          "by": "a",
-          "say": "Excellent pancake. Very still.",
-          "action": "breathe",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "frog-slime-03",
-      "context": "idle",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "Can I be a lily pad?",
+          "say": "Booped. Finger stuck. Hm. Interesting.",
           "action": "think",
-          "mood": "silly"
-        },
-        {
-          "by": "a",
-          "say": "Try it. I'll sit on you.",
-          "action": "sit",
           "mood": "calm"
         },
         {
           "by": "b",
-          "say": "I'm a lily pad! You're on me! Again?",
+          "say": "Hold on! Hold on! Sproing! Hehe.",
           "action": "happy",
           "mood": "happy"
         }
       ]
     },
     {
-      "id": "frog-slime-04",
+      "id": "frog-slime-03",
       "context": "play",
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "A fly. Watch.",
-          "action": "none",
-          "mood": "calm"
-        },
-        {
           "by": "b",
-          "say": "You caught it! Can I hold a fly too?",
-          "action": "happy",
-          "mood": "silly"
+          "say": "Bounce-off! Highest bounce wins!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
           "by": "a",
-          "say": "Last week you absorbed one. It's still in there.",
-          "action": "think",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "frog-slime-05",
-      "context": "contest",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "You have no eyelids.",
-          "action": "think",
-          "mood": "calm"
-        },
-        {
-          "by": "b",
-          "say": "Is that winning?",
-          "action": "think",
-          "mood": "silly"
-        },
-        {
-          "by": "a",
-          "say": "That's winning. Forever. Congratulations.",
-          "action": "happy",
+          "say": "Leapt. Saw the menu bar. Came back down.",
+          "action": "backflip",
           "mood": "proud"
         }
       ]
     },
     {
+      "id": "frog-slime-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Sitting on you. You're a lily pad now.",
+          "action": "sleep",
+          "mood": "calm",
+          "emoji": [
+            "🍃"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Flattening. Holding very still. Wobbly still.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-05",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "A fly got in me. Buzzy. Tickles.",
+          "action": "shake",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Pass it here. Slowly. Thank you.",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🪰"
+          ]
+        }
+      ]
+    },
+    {
       "id": "frog-slime-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Calmest breather wins. Go.",
+          "action": "breathe",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Breathing! Wait. Do I breathe?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "You wobbled. Still a tie.",
+          "action": "listen",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-07",
       "context": "mimic",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "I bounced. You jumped. Who was higher?",
-          "action": "spin",
+          "say": "Melt into a puddle. Like this!",
+          "action": "sleep",
           "mood": "silly"
         },
         {
           "by": "a",
-          "say": "Higher is a feeling. We both felt it.",
-          "action": "breathe",
+          "say": "Sat very flat. Closest a frog gets.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Petting over there. Ripples reach me.",
+          "action": "listen",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Hop closer! Squish in! Two-pet pond!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "💚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frog-slime-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "New shape. Guess what it is.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Rock. It is always rock.",
+          "action": "listen",
           "mood": "calm"
         }
       ]

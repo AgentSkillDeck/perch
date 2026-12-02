@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (cat + cat), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (cat). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-cat.json.",
+  "$comment": "Pair banter (cat + cat), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (cat). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-cat",
   "a": "cat",
   "b": "cat",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "cat-cat-01",
@@ -11,21 +11,24 @@
       "turns": [
         {
           "by": "a",
-          "say": "That icon. Have you seen it?",
+          "say": "Pixel by the clock. Suspicious.",
           "action": "think",
-          "mood": "proud"
+          "mood": "proud",
+          "emoji": [
+            "👀"
+          ]
         },
         {
           "by": "b",
-          "say": "I've been judging it since lunch.",
+          "say": "Very suspicious. Slow blink on three.",
           "action": "sit",
-          "mood": "proud"
+          "mood": "calm"
         },
         {
           "by": "a",
-          "say": "Same verdict, then. We groom on three.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Tie. Grooming now. Facing away, obviously.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
@@ -36,103 +39,190 @@
       "turns": [
         {
           "by": "a",
-          "say": "You're in my sunbeam.",
-          "action": "sit",
-          "mood": "proud"
+          "say": "Nose. Cheek. Headbutt. Hello, {other}.",
+          "action": "happy",
+          "mood": "gentle"
         },
         {
           "by": "b",
-          "say": "It's a shared sunbeam. I read the rules.",
-          "action": "sit",
-          "mood": "calm"
-        },
-        {
-          "by": "a",
-          "say": "...fine. Rules are rules.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Rubbed you back. Now you smell like me.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "😼"
+          ]
         }
       ]
     },
     {
       "id": "cat-cat-03",
-      "context": "rest",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Nap in a box? This window is a box.",
-          "action": "sleep",
-          "mood": "sleepy"
+          "say": "Chased you to the dock! Forgot why halfway.",
+          "action": "zoomies",
+          "mood": "silly"
         },
         {
           "by": "a",
-          "say": "Agreed. You take a corner. I'll take the middle.",
-          "action": "sleep",
-          "mood": "sleepy"
+          "say": "Whoever sits first wins. Sitting.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Sat before the game even started.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "cat-cat-04",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "That was a tie. I allowed it to be a tie.",
-          "action": "sit",
-          "mood": "proud"
+          "say": "Exact middle of the sunbeam. Taken.",
+          "action": "sleep",
+          "mood": "calm"
         },
         {
           "by": "b",
-          "say": "So did I. Generous of us both.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Lying on top of you. New middle.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Heavy. Warm. Allowed.",
+          "action": "sleep",
+          "mood": "sleepy"
         }
       ]
     },
     {
       "id": "cat-cat-05",
-      "context": "mimic",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "You copied my stretch.",
-          "action": "think",
-          "mood": "proud"
+          "say": "Neither of us blinked. Eyes are very dry.",
+          "action": "shake",
+          "mood": "dramatic"
         },
         {
           "by": "a",
-          "say": "I stretched with more feeling. It's a new move now.",
+          "say": "Rematch at 3am. Bring your eyes.",
+          "action": "think",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Knocked an icon off the dock. Your turn.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Knocked off two. Just to be thorough.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "😼"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Head under the hand. Pushing.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Mid-stroke here. Wait your turn.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Tail in your face. Waiting very nicely.",
           "action": "sit",
           "mood": "silly"
         }
       ]
     },
     {
-      "id": "cat-cat-06",
+      "id": "cat-cat-08",
       "context": "idle",
       "special": null,
       "turns": [
         {
+          "by": "a",
+          "say": "Cursor moved. See it?",
+          "action": "listen",
+          "mood": "calm",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
           "by": "b",
-          "say": "Should we knock something off the taskbar?",
-          "action": "think",
-          "mood": "silly"
+          "say": "Saw it. Pretending not to. Like you.",
+          "action": "listen",
+          "mood": "proud"
         },
         {
           "by": "a",
-          "say": "Later. I'm busy being in the exact middle.",
-          "action": "sit",
+          "say": "Good. It suspects nothing.",
+          "action": "think",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-09",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Watched that agent type for an hour.",
+          "action": "think",
           "mood": "calm"
         },
         {
+          "by": "a",
+          "say": "Catch anything?",
+          "action": "listen",
+          "mood": "silly"
+        },
+        {
           "by": "b",
-          "say": "Then I'll sit beside the middle. Close enough.",
+          "say": "Forty lines. Ate none. Very fast cursor.",
           "action": "sit",
-          "mood": "calm"
+          "mood": "proud"
         }
       ]
     }
