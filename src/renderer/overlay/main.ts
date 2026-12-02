@@ -1481,6 +1481,8 @@ function submitChat(): void {
   hideChatNote();
   showUserMessage(text, false);
   perch.chat(text);
+  // the field closes after a send so it doesn't cover the pet's reply; open it again to keep chatting
+  closeChat();
 }
 
 /** Show the field. `focus` = keyboard mode; otherwise it stays unfocused (listening). */
@@ -1493,6 +1495,7 @@ function openChat(focus = true): void {
   hideChatNote();
   positionChat();
   chatOpenedAt = performance.now();
+  armChatIdle(true);
   if (focus) focusChat();
   else perch.setCompose(true, false);
   updateHover(lastPointer.x, lastPointer.y);
@@ -1510,6 +1513,7 @@ function closeChat(): void {
   if (listening) cancelListening();
   const was = chatOpen;
   chatOpen = false;
+  armChatIdle(false);
   chatForVoice = false;
   chatEl.hidden = true;
   hideChatNote();
@@ -1533,6 +1537,27 @@ window.addEventListener('blur', () => {
   }
   closeChat();
 });
+
+/**
+ * The field never lingers: an empty field closes after 8 s without focus (opened by a tap on a bubble, or the
+ * focus went elsewhere without a blur), or 30 s focused but untouched. Typing, listening or a pending dialog keeps it.
+ */
+const CHAT_IDLE_UNFOCUSED_MS = 8000;
+const CHAT_IDLE_FOCUSED_MS = 30000;
+let chatTouchedAt = 0;
+chatInput.addEventListener('input', () => (chatTouchedAt = performance.now()));
+let chatIdleTimer: ReturnType<typeof setInterval> | null = null;
+/** runs only while the field is open (no idle wakeups otherwise) */
+function armChatIdle(on: boolean): void {
+  if (chatIdleTimer) clearInterval(chatIdleTimer);
+  chatIdleTimer = on ? setInterval(chatIdleCheck, 1000) : null;
+}
+function chatIdleCheck(): void {
+  if (!chatOpen || listening || starting || chatInput.value.trim()) return;
+  const since = performance.now() - Math.max(chatOpenedAt, chatTouchedAt);
+  const focused = document.hasFocus() && document.activeElement === chatInput;
+  if (since > (focused ? CHAT_IDLE_FOCUSED_MS : CHAT_IDLE_UNFOCUSED_MS)) closeChat();
+}
 
 /** Tray "Talk to…" / double-tap-hold: keyboard, or straight into listening per the chatOpensWith setting. */
 function toggleChat(): void {
