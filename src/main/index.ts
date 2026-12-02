@@ -536,6 +536,7 @@ function main(): void {
         setQuiet,
         watch: { status: () => watch.snapshot(), rescan: () => watch.rescan() },
         onClick: (bounds) => theMenu.onTrayClick(bounds),
+        onHover: () => theMenu.onTrayHover(),
         onDoubleClick: () => openSettings('home'),
         checkForUpdates: checkForUpdatesFromMenu,
       });

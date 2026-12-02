@@ -37,6 +37,8 @@ export interface TrayDeps {
   onClick?(bounds: Electron.Rectangle): void;
   /** Windows / Linux double-click: open the Den */
   onDoubleClick?(): void;
+  /** the pointer entered the tray icon (macOS, Windows): pre-warm the popover */
+  onHover?(): void;
   /** "Check for updates…" near Quit; the item shows only when this is set (the auto-update feature sets it) */
   checkForUpdates?(): void;
 }
@@ -65,6 +67,8 @@ export class PerchTray {
     if (this.popoverClicks) {
       // no setContextMenu on macOS / Windows: it would take over the left click
       this.tray.on('click', (_e, bounds) => deps.onClick?.(bounds));
+      // macOS / Windows: the pointer on the icon pre-warms the popover window (it is created on demand)
+      this.tray.on('mouse-enter', () => deps.onHover?.());
       this.tray.on('right-click', () => {
         if (this.menu && !this.tray.isDestroyed()) this.tray.popUpContextMenu(this.menu);
       });
