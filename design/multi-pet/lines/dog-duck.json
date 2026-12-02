@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dog + duck), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (duck). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-duck.json.",
+  "$comment": "Pair banter (dog + duck), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (duck). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-duck",
   "a": "dog",
   "b": "duck",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-duck-01",
@@ -10,16 +10,22 @@
       "special": null,
       "turns": [
         {
+          "by": "b",
+          "say": "Single nod. Then the long look. Foot up.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
           "by": "a",
-          "say": "Hello. Want to be friends? I already decided yes.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Lifts a paw too. Tips over sideways.",
+          "action": "shake",
+          "mood": "silly"
         },
         {
           "by": "b",
-          "say": "Listen. I'll allow it. Under review.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Bold opening. I respect a fall.",
+          "action": "think",
+          "mood": "calm"
         }
       ]
     },
@@ -30,40 +36,46 @@
       "turns": [
         {
           "by": "b",
-          "say": "Follow me. Stealth formation.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Stealth line. Follow me. Match the waddle.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🦆"
+          ]
         },
         {
           "by": "a",
-          "say": "I'm following. Very loudly. Sorry.",
-          "action": "happy",
-          "mood": "silly"
+          "say": "Waddling! The back half has its own ideas!",
+          "action": "dance",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
         },
         {
           "by": "b",
-          "say": "Loud stealth. Advanced technique.",
-          "action": "none",
+          "say": "Stopped dead. You bumped. Planned, obviously.",
+          "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
       "id": "dog-duck-03",
-      "context": "treat",
+      "context": "play",
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "Respectfully, is that bread?",
-          "action": "think",
-          "mood": "calm"
+          "by": "a",
+          "say": "Counting! One, two, ten. Ready or not!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
-          "by": "a",
-          "say": "It's a cookie. Half is yours. I counted.",
-          "action": "happy",
-          "mood": "happy"
+          "by": "b",
+          "say": "AAH! Found me. That scream was training.",
+          "action": "shake",
+          "mood": "dramatic"
         }
       ]
     },
@@ -73,16 +85,25 @@
       "special": null,
       "turns": [
         {
+          "by": "b",
+          "say": "Ninjas nap with one eye open.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
           "by": "a",
-          "say": "I'll guard you while you sleep.",
-          "action": "sit",
+          "say": "Which eye? Taking the guard on the other side.",
+          "action": "listen",
           "mood": "gentle"
         },
         {
           "by": "b",
-          "say": "Ninjas don't sleep. We rest one eye.",
+          "say": "Left. Right. It varies. Cover both.",
           "action": "sleep",
-          "mood": "sleepy"
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
@@ -93,40 +114,230 @@
       "turns": [
         {
           "by": "a",
-          "say": "I lost the staring contest.",
-          "action": "sit",
-          "mood": "calm"
+          "say": "Stare-off. Locked in. A leaf moved. Blinked.",
+          "action": "shake",
+          "mood": "dramatic"
         },
         {
           "by": "b",
-          "say": "Losing to a ninja is basically winning.",
-          "action": "none",
+          "say": "Eyes rest upright here. Undefeated.",
+          "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
       "id": "dog-duck-06",
-      "context": "idle",
+      "context": "mimic",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Was that a goose?",
+          "say": "Ninja stance. One foot. Perfectly still.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Three feet up, one foot down. Wobbling hard.",
           "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Wrong way round. Somehow steadier.",
+          "action": "think",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Respectfully, that petting was on my schedule.",
+          "action": "think",
           "mood": "dramatic"
         },
         {
           "by": "a",
-          "say": "That was a cloud icon.",
+          "say": "What's a schedule? Is it food?",
+          "action": "think",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "It's when I get petted. Like now. Move.",
+          "action": "shake",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-08",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Mail icon. Should I bark? Barking.",
+          "action": "shake",
+          "mood": "dramatic",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Good. It had goose energy. Won't elaborate.",
+          "action": "think",
+          "mood": "concerned"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-09",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "That agent's typed since breakfast. No walk once.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Explain its bug to me. Slowly. Bugs leave.",
+          "action": "listen",
+          "mood": "calm",
+          "emoji": [
+            "🤔"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Tap tap tap. Tap. Then one very long tap.",
+          "action": "sit",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "{other}! Hi! Can I sniff your tail?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Permission granted. Brief sniff.",
           "action": "sit",
           "mood": "calm"
         },
         {
+          "by": "a",
+          "say": "Brief! Done! Smells like pond!",
+          "action": "zoomies",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
           "by": "b",
-          "say": "I won't elaborate on geese.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Bread toss. I throw, you catch. Go.",
+          "action": "wave",
+          "mood": "proud",
+          "emoji": [
+            "🍞"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Caught it! Ate it! Again?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "That was the only bread. Game over.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Head under the wing. Do it with me.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "No wing. Head under paw. Close enough?",
+          "action": "sleep",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Close enough. Goodnight, wingless one.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Rain on the window. Hear it?",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Duck weather. Opening the window. In my mind.",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "💦"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Dog weather too. The muddy kind.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🐾"
+          ]
         }
       ]
     }

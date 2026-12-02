@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (bunny + dog), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (dog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-dog.json.",
+  "$comment": "Pair banter (bunny + dog), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (bunny) or 'b' (dog). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts bunny-dog",
   "a": "bunny",
   "b": "dog",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "bunny-dog-01",
@@ -11,15 +11,27 @@
       "turns": [
         {
           "by": "b",
-          "say": "Hello. You have big ears. Top three ears I've met.",
+          "say": "Nose to nose. Yours goes so fast.",
           "action": "happy",
-          "mood": "happy"
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
         },
         {
           "by": "a",
-          "say": "Thank you. They're up, which means I like you.",
-          "action": "happy",
-          "mood": "gentle"
+          "say": "Twitching means hello. Fast means very hello.",
+          "action": "sit",
+          "mood": "gentle",
+          "emoji": [
+            "🐰"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Mine's twitching too. On the inside.",
+          "action": "sit",
+          "mood": "silly"
         }
       ]
     },
@@ -29,16 +41,22 @@
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "Great chase. You go sideways in the air?",
-          "action": "happy",
+          "by": "a",
+          "say": "Binky! Twisted mid-air. Tag, you're it.",
+          "action": "backflip",
           "mood": "happy"
         },
         {
-          "by": "a",
-          "say": "That's a binky. It's joy leaking out.",
-          "action": "spin",
+          "by": "b",
+          "say": "Jumped. Twisted. Landed on my own ear.",
+          "action": "shake",
           "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Six out of ten. Strong ear work.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
@@ -49,78 +67,277 @@
       "turns": [
         {
           "by": "a",
-          "say": "Could you nap a bit quieter? Your tail thumps.",
+          "say": "Sideways flop. That means happy, not fainted.",
           "action": "sleep",
-          "mood": "gentle"
+          "mood": "calm"
         },
         {
           "by": "b",
-          "say": "My tail is happy. I'll tell it. It won't listen.",
+          "say": "Checking on you every minute. Just to be sure.",
+          "action": "listen",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Every minute? Fine. Check very quietly.",
           "action": "sleep",
-          "mood": "silly"
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
     {
       "id": "bunny-dog-04",
-      "context": "treat",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "A carrot. Not my top one. Is it yours?",
-          "action": "think",
-          "mood": "calm"
+          "say": "Staring. Not blinking. Your nose is distracting.",
+          "action": "sit",
+          "mood": "proud"
         },
         {
           "by": "a",
-          "say": "My top one! Thank you. That's a very big gift.",
+          "say": "Noses don't count. Rules are rules.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Lost. Blinked at a nose.",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-05",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Copying your loaf. Paws in. Chin down.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "One back leg is still sticking out.",
+          "action": "think",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "That leg is on guard duty. It stays out.",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Thump. Formal complaint. Those pets were heading my way.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Splits the hand. You get the slow half.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-07",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Found a sock. Brought it over. Treasure.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Chin-rubbed it. Sorry. It's mine now.",
+          "action": "think",
+          "mood": "gentle",
+          "emoji": [
+            "🌸"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Half yours, then. Sock has two homes.",
           "action": "hearts",
           "mood": "happy"
         }
       ]
     },
     {
-      "id": "bunny-dog-05",
-      "context": "contest",
+      "id": "bunny-dog-08",
+      "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "You blinked!",
-          "action": "happy",
-          "mood": "dramatic"
+          "say": "Hawk shape! Top left! Freeze!",
+          "action": "shake",
+          "mood": "dramatic",
+          "emoji": [
+            "👀"
+          ]
         },
         {
           "by": "b",
-          "say": "I was counting your whiskers. Twelve. Then I blinked.",
+          "say": "That's the cursor. Barked at it twice for you.",
           "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
-      "id": "bunny-dog-06",
+      "id": "bunny-dog-09",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "That agent hasn't stopped once. Not even to sniff.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Busy little thing. I'll loaf near it. Moral support.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hopped over. Sat. Nudged your paw.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Nudge back! Is it a game? Is it hello?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "It's hello. You can stop wagging.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Brought the ball. Dropped it. Your turn!",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Pushed it with my nose. Six whole inches.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Huge throw! Getting it!",
+          "action": "zoomies",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Big dog pillow. Open for bunnies.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Loafing on your side. It goes up and down.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Breathing slower. Just for you.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-13",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "A noise! Did you hear it?",
-          "action": "listen",
-          "mood": "dramatic"
-        },
-        {
-          "by": "b",
-          "say": "I'll guard. What am I guarding?",
-          "action": "sit",
+          "say": "Tidied the desktop. Every icon in one pile.",
+          "action": "think",
           "mood": "proud"
         },
         {
+          "by": "b",
+          "say": "Messed it up! Sorry! Tail did it!",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
           "by": "a",
-          "say": "Me. And the edge of the screen.",
-          "action": "sit",
-          "mood": "gentle"
+          "say": "Rearranging again. Happily.",
+          "action": "happy",
+          "mood": "calm",
+          "emoji": [
+            "🥕"
+          ]
         }
       ]
     }

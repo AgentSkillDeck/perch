@@ -1,0 +1,175 @@
+{
+  "$comment": "Pair banter seed lines (cat + guineapig), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (guineapig). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-guineapig.json.",
+  "a": "cat",
+  "b": "guineapig",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-guineapig-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Eep! A cat! Freezing!",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Relax. I only stare at things I like.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "You like me? Wheek!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-02",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You wheek every time the fridge hums.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "It might be lettuce. You never know.",
+          "action": "listen",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Share my warm spot. Briefly.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "So warm. I am melting into a flop.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-04",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Want some cucumber?",
+          "action": "happy",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "I would rather nap on the keyboard.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Staring contest. Go.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "I froze first. Does that count?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Frozen counts. Very well played.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Those were my pets.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Herd rules. Pets are shared.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-07",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Yarn ball. Bat it over here.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🧶"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Pushed it with my nose! Popcorned twice!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-guineapig-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Watch me flop. Total melt.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Flopped. Mine is more elegant.",
+          "action": "sleep",
+          "mood": "proud"
+        }
+      ]
+    }
+  ]
+}

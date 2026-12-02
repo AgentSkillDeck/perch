@@ -1,7 +1,7 @@
 // Preload for the overlay window. Runs sandboxed: only `electron` may be required,
 // so keep this file self-contained (type-only imports are erased).
 import { contextBridge, ipcRenderer } from 'electron';
-import type { GestureMessage, ListenMessage, OverlayApi, OverlayExtents, OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, TrickMessage } from '../shared/ipc.js';
+import type { GestureMessage, ListenMessage, OverlayApi, OverlayExtents, OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, ToyMessage, TrickMessage } from '../shared/ipc.js';
 
 const api: OverlayApi = {
   onInit(cb) {
@@ -90,6 +90,19 @@ const api: OverlayApi = {
   },
   webglFailed(detail) {
     ipcRenderer.send('overlay:webgl-failed', String(detail).slice(0, 500));
+  },
+  onCompanion(cb) {
+    ipcRenderer.on('overlay:companion', (_e, pet: PetSnapshot) => cb(pet));
+  },
+  onPlay(cb) {
+    ipcRenderer.on('overlay:play', (_e, play: PlayView | null) => cb(play ?? null));
+  },
+  toy(msg: ToyMessage) {
+    const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    ipcRenderer.send('overlay:toy', { type: String(msg.type), x: n(msg.x), y: n(msg.y), vx: n(msg.vx), vy: n(msg.vy) });
+  },
+  choice(id: string) {
+    ipcRenderer.send('overlay:choice', String(id).slice(0, 40));
   },
 };
 

@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (duck + penguin), design/multi-pet/SPEC.md §4. 'by' is 'a' (duck) or 'b' (penguin). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/duck-penguin.json.",
+  "$comment": "Pair banter (duck + penguin), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (duck) or 'b' (penguin). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts duck-penguin",
   "a": "duck",
   "b": "penguin",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "duck-penguin-01",
@@ -11,14 +11,14 @@
       "turns": [
         {
           "by": "b",
-          "say": "Good afternoon. The staff bows.",
+          "say": "Formal bow. Waist bent. Good day.",
           "action": "none",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "Listen. I nod. Nodding is a bow for ninjas.",
-          "action": "none",
+          "say": "Nodded. That's a ninja bow.",
+          "action": "sit",
           "mood": "proud"
         }
       ]
@@ -26,63 +26,75 @@
     {
       "id": "duck-penguin-02",
       "context": "special",
-      "special": "penguinSlideTrain",
+      "special": "duckWaddleLine",
       "turns": [
         {
+          "by": "a",
+          "say": "Follow the leader. Leader is me.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🦆"
+          ]
+        },
+        {
           "by": "b",
-          "say": "Transport is departing. Belly slide.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Following. Excellent posture, mind.",
+          "action": "dance",
+          "mood": "calm"
         },
         {
           "by": "a",
-          "say": "I'm sliding behind you. Purely tactical.",
-          "action": "happy",
+          "say": "Brakes! Bump! Planned that. All planned.",
+          "action": "shake",
           "mood": "silly"
         }
       ]
     },
     {
       "id": "duck-penguin-03",
-      "context": "contest",
-      "special": null,
+      "context": "special",
+      "special": "penguinSlideTrain",
       "turns": [
         {
+          "by": "b",
+          "say": "Belly slide. For transport purposes only.",
+          "action": "zoomies",
+          "mood": "proud",
+          "emoji": [
+            "❄️"
+          ]
+        },
+        {
           "by": "a",
-          "say": "Respectfully, you blinked.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Sliding behind! Wheee! Feet up!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
           "by": "b",
-          "say": "The staff will review that. The staff has reviewed it. No.",
-          "action": "think",
-          "mood": "dramatic"
+          "say": "Arrived. Adjusting bow tie. Lovely trip.",
+          "action": "sit",
+          "mood": "calm"
         }
       ]
     },
     {
       "id": "duck-penguin-04",
-      "context": "idle",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "You can't fly either.",
-          "action": "think",
-          "mood": "calm"
+          "say": "Tag! Catch a ninja if you can!",
+          "action": "zoomies",
+          "mood": "silly"
         },
         {
           "by": "b",
-          "say": "Next question.",
-          "action": "none",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "Agreed. We never speak of it.",
-          "action": "sit",
-          "mood": "calm"
+          "say": "Waddling at top speed. Please wait.",
+          "action": "zoomies",
+          "mood": "concerned"
         }
       ]
     },
@@ -93,15 +105,18 @@
       "turns": [
         {
           "by": "b",
-          "say": "I'll stand guard while you rest.",
-          "action": "sit",
-          "mood": "gentle"
+          "say": "Standing nap. Huddle in, it's policy.",
+          "action": "sleep",
+          "mood": "calm"
         },
         {
           "by": "a",
-          "say": "Ninjas rest standing up. On one foot.",
+          "say": "Huddled. One foot up. Toasty.",
           "action": "sleep",
-          "mood": "sleepy"
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
@@ -112,20 +127,93 @@
       "turns": [
         {
           "by": "a",
-          "say": "Is that bread?",
+          "say": "Shrimp? Too wiggly. Not for me.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Shrimp! Served with dignity. Into me.",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🦐"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duck-penguin-07",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Neatest feathers wins. Inspection now.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Ruffled one on purpose. Style.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "duck-penguin-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "One foot up. Hold it. Like me.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Lifted. Toppled. Recovered with dignity.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "duck-penguin-09",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Petting in progress? Kindly join the queue.",
+          "action": "sit",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Queue? Ducks cut queues. Kidding. Behind you.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "duck-penguin-10",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Flying lessons later?",
           "action": "think",
           "mood": "calm"
         },
         {
           "by": "b",
-          "say": "Shrimp. Served with dignity.",
-          "action": "wave",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "I'll allow shrimp. Under protest.",
-          "action": "happy",
+          "say": "Agenda item declined. Sliding lessons instead.",
+          "action": "none",
           "mood": "proud"
         }
       ]

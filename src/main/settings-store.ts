@@ -1,6 +1,6 @@
 import { promises as fs, existsSync, readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings, parseSettingsFile, sanitizeSettings, SETTINGS_VERSION, type Settings } from '../shared/settings.js';
+import { defaultSettings, legacyToLead, onlyPositionsChanged, parseSettingsFile, sanitizeSettings, SETTINGS_VERSION, type Settings } from '../shared/settings.js';
 
 /** `settings.json.bad-<ts>` for unparsable text, `.newer-<ts>` for a file written by a newer Perch, else null. */
 export function backupNameFor(text: string, file: string, now = Date.now()): string | null {
@@ -57,16 +57,18 @@ export class SettingsStore {
   update(partial: Partial<Settings>): Settings {
     // switching Sounds on or off is an explicit choice: record it so no later default change overrides it
     if (partial.sounds !== undefined && partial.sounds !== this.settings.sounds) partial = { ...partial, soundsTouched: true };
-    const next = sanitizeSettings({ ...this.settings, ...partial }, this.settings);
+    // a legacy single-pet write (petId, petColors, petNames, petPosition) reaches the lead pet (pets[0])
+    const next = legacyToLead(this.settings, partial, sanitizeSettings({ ...this.settings, ...partial }, this.settings));
     const changed = (Object.keys(next) as (keyof Settings)[]).filter(
       (k) => JSON.stringify(next[k]) !== JSON.stringify(this.settings[k]),
     );
     if (changed.length === 0) return this.settings;
-    this.settings = next;
     this.scheduleSave();
     // the pet's resting position changes every few seconds: it is saved, but no tray rebuild or settings-page
     // push follows it (review L5)
-    if (changed.length === 1 && changed[0] === 'petPosition') return next;
+    const quiet = changed.every((k) => k === 'petPosition' || (k === 'pets' && onlyPositionsChanged(this.settings.pets, next.pets)));
+    this.settings = next;
+    if (quiet) return next;
     for (const l of this.listeners) l(next, changed);
     return next;
   }

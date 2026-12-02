@@ -92,7 +92,8 @@ describe('settings migration', () => {
 
   it('keeps a current file intact', () => {
     const d = { ...defaultSettings(), petId: 'duck', quips: ['hi'], petPosition: { x: 10, y: 20, displayId: 3 } };
-    expect(migrate(d)).toEqual(d);
+    // beta.4: the household's lead pet follows the legacy single-pet fields when they disagree
+    expect(migrate(d)).toEqual({ ...d, pets: [{ ...d.pets[0], species: 'duck', position: d.petPosition }] });
   });
 
   it('is tolerant of a newer version', () => {

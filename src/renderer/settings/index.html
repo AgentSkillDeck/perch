@@ -105,6 +105,32 @@
       </section>
 
       <!-- ============ Stress relief ============ -->
+      <!-- ============ Pets (the household) ============ -->
+      <section class="pane" data-pane="pets" hidden>
+        <header class="pane-head"><h1>Pets</h1><p class="blurb"></p></header>
+        <div class="group" id="hh-list"></div>
+        <div class="group">
+          <div class="row" data-k="add pet second household">
+            <div class="text"><span class="label">Add a pet</span><span class="help" id="hh-add-help">Pick who joins. Two pets is the most for now.</span></div>
+            <span class="hh-add"><select id="hh-add-species" aria-label="Species"></select><button type="button" id="hh-add">Add</button></span>
+          </div>
+        </div>
+        <div class="group" id="hh-away-group" hidden>
+          <div class="row"><div class="text"><span class="label">Bring back</span><span class="help">Pets you sent home keep their name and colour.</span></div></div>
+          <div id="hh-away"></div>
+        </div>
+        <div class="group">
+          <label class="row" data-k="together social play joint">
+            <div class="text"><span class="label">Play together</span><span class="help">The pets greet, chase, nap near each other and chat now and then.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="socialEnabled" />
+          </label>
+          <label class="row" data-k="banter talk each other lines">
+            <div class="text"><span class="label">Banter</span><span class="help">Short exchanges between the pets. They share one speech budget, so two pets never chat more than one would.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="socialBanter" />
+          </label>
+        </div>
+      </section>
+
       <section class="pane" data-pane="relief" hidden>
         <header class="pane-head"><h1>Stress relief</h1><p class="blurb"></p></header>
         <div class="group">
@@ -118,12 +144,12 @@
           </label>
         </div>
         <div class="group">
-          <label class="row" data-k="stretch reminders break">
-            <div class="text"><span class="label">Stretch reminders</span><span class="help">A nudge to stand up now and then.</span></div>
-            <input type="checkbox" class="switch" role="switch" id="stretchReminders" />
+          <label class="row" data-k="break reminders stretch water breathe refresh">
+            <div class="text"><span class="label">Break reminders</span><span class="help">After a long stretch of work, one tap: stretch, breathe, play or water 💧. Never while you type, in a meeting or a full-screen app.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="breakReminders" />
           </label>
-          <div class="row" data-k="stretch interval minutes">
-            <div class="text"><span class="label">Every</span><span class="help">Minutes between reminders.</span></div>
+          <div class="row" data-k="break interval minutes stretch">
+            <div class="text"><span class="label">Every</span><span class="help">Minutes of activity between offers. "Not now" doubles it.</span></div>
             <span class="with-unit"><input type="number" id="stretchIntervalMinutes" min="10" max="240" step="5" /> min</span>
           </div>
         </div>
@@ -305,6 +331,10 @@
       <section class="pane" data-pane="behaviour" hidden>
         <header class="pane-head"><h1>Behaviour &amp; Quiet hours</h1><p class="blurb"></p></header>
         <div class="group">
+          <div class="row" data-k="attention clingy chill seek ladder invite">
+            <div class="text"><span class="label">Attention</span><span class="help">How much the pet asks for you when you have not played in a while. Chill only glances and comes over.</span></div>
+            <div id="attention" class="seg" role="radiogroup" aria-label="Attention"></div>
+          </div>
           <label class="row" data-k="walk around roam move">
             <div class="text"><span class="label">Walk around</span><span class="help">Wanders along the bottom of the screen.</span></div>
             <input type="checkbox" class="switch" role="switch" id="walkAround" />

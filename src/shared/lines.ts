@@ -26,9 +26,11 @@ export interface Line {
   emoji?: string[];
 }
 
-/** Slot values substituted into `{name}` `{tap_count}` `{time_of_day}` `{agent}`. */
+/** Slot values substituted into `{name}` `{other}` `{tap_count}` `{time_of_day}` `{agent}`. */
 export interface Slots {
   name: string;
+  /** the listener's name in pair banter (design/multi-pet/SPEC.md §4.1); absent outside banter */
+  other?: string;
   tap_count: number;
   time_of_day: string;
   /** display name of the coding agent (agent triggers only) */

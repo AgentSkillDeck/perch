@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dog + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-hamster.json.",
+  "$comment": "Pair banter (dog + hamster), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (hamster). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-hamster",
   "a": "dog",
   "b": "hamster",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-hamster-01",
@@ -11,15 +11,24 @@
       "turns": [
         {
           "by": "b",
-          "say": "EEP. Big dog. Freezing now. Invisible.",
-          "action": "shake",
-          "mood": "dramatic"
+          "say": "Frozen. Invisible now. Please don't sniff.",
+          "action": "sit",
+          "mood": "concerned"
         },
         {
           "by": "a",
-          "say": "I can still see you. That's okay. Hello.",
-          "action": "sit",
+          "say": "Sniffing gently. Your whiskers are moving.",
+          "action": "think",
           "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Busted by whiskers. Hi. Hello. Hi.",
+          "action": "wave",
+          "mood": "happy",
+          "emoji": [
+            "🐹"
+          ]
         }
       ]
     },
@@ -30,40 +39,58 @@
       "turns": [
         {
           "by": "a",
-          "say": "Where did my cookie go?",
+          "say": "Cookie was right here. Then a small blur.",
           "action": "think",
-          "mood": "dramatic"
+          "mood": "concerned",
+          "emoji": [
+            "🍪"
+          ]
         },
         {
           "by": "b",
-          "say": "Okay. Okay okay. Cheek storage. Here's a seed instead. Refund policy.",
-          "action": "happy",
-          "mood": "dramatic"
+          "say": "Cheek storage. Safe. Here, a seed. Refund.",
+          "action": "think",
+          "mood": "proud",
+          "emoji": [
+            "🌻"
+          ]
         },
         {
           "by": "a",
-          "say": "A seed. From you. Ranking it: top one seed.",
-          "action": "hearts",
+          "say": "A refund! Never had one. Top refund.",
+          "action": "happy",
           "mood": "happy"
         }
       ]
     },
     {
       "id": "dog-hamster-03",
-      "context": "rest",
+      "context": "treat",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Sleep. I'm on guard.",
-          "action": "sit",
-          "mood": "proud"
+          "say": "Broccoli. Digging a hole for it.",
+          "action": "none",
+          "mood": "proud",
+          "emoji": [
+            "🥦"
+          ]
         },
         {
           "by": "b",
-          "say": "Thank you. Guard the stash too. It's the business.",
-          "action": "sleep",
-          "mood": "sleepy"
+          "say": "Wait! Undig! Left cheek has room!",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "🥦"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Noses it over to you. All yours.",
+          "action": "happy",
+          "mood": "gentle"
         }
       ]
     },
@@ -74,59 +101,252 @@
       "turns": [
         {
           "by": "b",
-          "say": "I ran on the wheel for an hour. I went nowhere. Great job.",
+          "say": "Tag! Running! Same speed as the wheel!",
           "action": "zoomies",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Caught you in one step. Taking tiny steps now.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Rematch on the wheel. Nobody gets caught there.",
+          "action": "zoomies",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-05",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Guarding your nap. Facing out. Ears up.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Guard the stash too. Fourteen seeds. Count them.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💼"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Counted. Fourteen. Added a sock. Investing.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Staring. Not blinking. A seed rolled past.",
+          "action": "sit",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "Ran in circles myself. Also nowhere. We're the same.",
+          "say": "You blinked at the seed. Point to me.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Worth it. The seed's in my cheek now.",
+          "action": "think",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Face wash. Paw, paw, behind the ears.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Paw, paw, tongue. Washed the paw instead.",
+          "action": "sit",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Close. Always wash before important things.",
+          "action": "think",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Big pets for the big dog? Small one here!",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Lies flat. Now the hand reaches you over me.",
+          "action": "sleep",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Low hum. Vacuum? It's the vacuum. Behind me.",
+          "action": "shake",
+          "mood": "dramatic",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Freezing. Invisible. Shall I freeze you too?",
+          "action": "sit",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Please. Frozen. Except the ears.",
+          "action": "sit",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Tail's going. Tiny wag. For tiny you.",
+          "action": "happy",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Small wag received. Big wave back.",
+          "action": "wave",
+          "mood": "happy",
+          "emoji": [
+            "🐹"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Rolled the ball to you. Gently.",
+          "action": "happy",
+          "mood": "gentle",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Too big for my cheeks. Pushing it back! Hup!",
+          "action": "dance",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Great push! Tiny, but it moved!",
           "action": "happy",
           "mood": "happy"
         }
       ]
     },
     {
-      "id": "dog-hamster-05",
+      "id": "dog-hamster-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Built a nest in your ear fluff. Sorry.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Can't move my head now. Worth it.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "b",
+          "say": "Ear fluff approved. Tiny snores starting.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-13",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Stash report: fourteen seeds. Growth is up.",
+          "say": "Seed dropped behind the dock. Help.",
           "action": "think",
-          "mood": "proud"
+          "mood": "concerned"
         },
         {
           "by": "a",
-          "say": "Can I invest a sock?",
+          "say": "Nose under the dock. Found it! Here!",
           "action": "happy",
-          "mood": "silly"
+          "mood": "happy"
         },
         {
           "by": "b",
-          "say": "Socks are a big risk. Yes.",
-          "action": "think",
-          "mood": "dramatic"
-        }
-      ]
-    },
-    {
-      "id": "dog-hamster-06",
-      "context": "agent",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "You've watched that agent forever.",
-          "action": "sit",
-          "mood": "calm"
-        },
-        {
-          "by": "b",
-          "say": "It types. I worry. We're a team.",
-          "action": "listen",
-          "mood": "proud"
+          "say": "Slightly damp. Still accepted. Thank you.",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🌻"
+          ]
         }
       ]
     }

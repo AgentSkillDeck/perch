@@ -21,6 +21,7 @@ const api: SettingsApi = {
   openDocs: (doc) => ipcRenderer.send('settings:open-docs', String(doc).slice(0, 32)),
   home: () => ipcRenderer.invoke('den:home'),
   act: (a) => ipcRenderer.send('den:act', a),
+  petsAction: (type, payload) => ipcRenderer.invoke('pets:action', String(type).slice(0, 20), payload),
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);

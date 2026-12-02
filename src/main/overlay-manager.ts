@@ -1,7 +1,7 @@
 import { dialogActive, yieldForDialog } from './dialog-yield.js';
 import { regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
-import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
+import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
 import { overlayFrame, type Extents } from './overlay-frame.js';
 
@@ -126,7 +126,10 @@ export class OverlayManager {
         // the window moves / resizes under the cursor: click-through again until the renderer's hit test says otherwise
         this.forceIgnore(o);
         const frame = this.place(o);
-        if (o.ready) o.win.webContents.send('overlay:init', { ...this.initFor(d), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
+        if (o.ready) {
+          o.win.webContents.send('overlay:init', { ...this.initFor(d), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
+          this.replayExtras(o);
+        }
       }
     }
   }
@@ -221,6 +224,7 @@ export class OverlayManager {
       // a reload after a crash starts with a hidden window; place() shows it at the pet once there is something to show
       const frame = this.place(overlay);
       win.webContents.send('overlay:init', { ...this.initFor(overlay.display), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
+      this.replayExtras(overlay);
     });
     win.webContents.on('render-process-gone', (_e, details) => {
       console.error('[perch] overlay renderer gone:', details.reason);
@@ -249,6 +253,10 @@ export class OverlayManager {
   }
 
   broadcastPet(pet: PetSnapshot): void {
+    if (pet.petId && pet.petId !== this.leadId()) {
+      this.broadcastCompanion(pet);
+      return;
+    }
     this.lastPet = pet;
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
@@ -259,6 +267,55 @@ export class OverlayManager {
   }
 
   private lastPet: PetSnapshot | null = null;
+  /** the other pets' latest snapshots, by instance id */
+  private readonly companionSnaps = new Map<string, PetSnapshot>();
+  private play: PlayView | null = null;
+
+  private cachedLeadId: string | undefined;
+
+  /** The household's lead id, cached (getConfig builds pack info for every pet: not per snapshot). */
+  private leadId(): string | undefined {
+    if (this.cachedLeadId !== undefined) return this.cachedLeadId;
+    try {
+      this.cachedLeadId = this.deps.getConfig().leadId;
+    } catch {
+      return undefined;
+    }
+    return this.cachedLeadId;
+  }
+
+  /** A non-lead pet: every overlay gets it (each draws it only while its box is on that display). */
+  private broadcastCompanion(pet: PetSnapshot): void {
+    this.companionSnaps.set(pet.petId!, pet);
+    for (const o of this.overlays.values()) {
+      if (!o.ready || o.win.isDestroyed()) continue;
+      const before = o.frame;
+      const frame = this.place(o);
+      if (frame !== before) o.win.webContents.send('overlay:frame', frame);
+      o.win.webContents.send('overlay:companion', pet);
+    }
+  }
+
+  removeCompanion(petId: string): void {
+    this.companionSnaps.delete(petId);
+    for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) this.sendFrame(o);
+  }
+
+  /** The toy / laser dot (games, ladder step 5): every overlay; only the one on its display draws it. */
+  sendPlay(view: PlayView | null): void {
+    this.play = view;
+    for (const o of this.overlays.values()) {
+      if (!o.ready || o.win.isDestroyed()) continue;
+      this.sendFrame(o);
+      o.win.webContents.send('overlay:play', view);
+    }
+  }
+
+  /** After an overlay (re)loads or re-inits: the companions and the toy it has not seen. */
+  private replayExtras(o: Overlay): void {
+    for (const c of this.companionSnaps.values()) o.win.webContents.send('overlay:companion', c);
+    if (this.play) o.win.webContents.send('overlay:play', this.play);
+  }
 
   /**
    * Show or hide one overlay for the current pet (src/main/overlay-frame.ts): the whole display while there is
@@ -269,13 +326,24 @@ export class OverlayManager {
     if (o.win.isDestroyed()) return null;
     const pet = this.lastPet ?? this.deps.getSnapshot();
     const b = o.display.bounds;
-    const f = overlayFrame({
-      pet: { x: pet.x, y: pet.y, width: pet.width, height: pet.height, visible: pet.visible, paused: pet.paused },
-      display: b,
-      full: o.effectsActive,
-      compact: process.env.PERCH_OVERLAY_COMPACT === '1',
-      extents: o.extents,
-    });
+    const frameFor = (p: PetSnapshot, extents: Overlay['extents']) =>
+      overlayFrame({
+        pet: { x: p.x, y: p.y, width: p.width, height: p.height, visible: p.visible, paused: p.paused },
+        display: b,
+        full: o.effectsActive,
+        compact: process.env.PERCH_OVERLAY_COMPACT === '1',
+        extents,
+      });
+    // one display-sized window hosts every pet on this display (design/multi-pet/SPEC.md A.1): it shows while any of
+    // them (or the toy) is here. Compact mode follows the lead only.
+    let f = frameFor(pet, o.extents);
+    if (!f) {
+      for (const c of this.companionSnaps.values()) {
+        f = frameFor(c, null);
+        if (f) break;
+      }
+    }
+    if (!f && this.play?.toy && this.play.toy.displayId === o.display.id && !pet.paused) f = { x: 0, y: 0, width: b.width, height: b.height };
     if (!f || !o.ready) {
       if (o.shown) {
         o.win.hide(); // not composited at all; the renderer's document.hidden stops its loop
@@ -316,6 +384,7 @@ export class OverlayManager {
   }
 
   broadcastConfig(base: RuntimeConfig): void {
+    this.cachedLeadId = base.leadId;
     const config = this.config(base);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;

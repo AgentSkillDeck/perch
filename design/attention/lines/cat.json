@@ -1,0 +1,519 @@
+{
+  "$comment": "Play lines (cat): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cat",
+  "species": "cat",
+  "version": 1,
+  "lines": [
+    {
+      "id": "cat-play-001",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hm. You're still there.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "One ear pointed your way. Just checking.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-003",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "none",
+      "say": "Looked at you. Looked away. Very casual.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-004",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "none",
+      "say": "Passing by. On purpose. Near you.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-005",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "This patch of screen is warmer. Near you, coincidentally.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-006",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Moved closer. Don't read into it.",
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-play-007",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Mrrp.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-008",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Prrp? Prrrp. Hello down there.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-009",
+      "trigger": "ladder3",
+      "mood": "proud",
+      "action": "none",
+      "say": "That was a chirp. You heard it.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-010",
+      "trigger": "ladder4",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Headbutt delivered. Signed for?",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-011",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Chirp, chirp. That's cat for \"now\".",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-012",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Cheek rub on your cursor. It's mine now.",
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "Brought the yarn. Not for you. Unless.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-play-014",
+      "trigger": "ladder5",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Yarn, left at your feet. Make of it what you will.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-play-015",
+      "trigger": "ladder5",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found this. It needs throwing. By someone.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting right here. Staring. Your move.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-play-017",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I can stare longer than you can type.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-018",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Unblinking. Waiting. Patient as a loaf.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Oh. There you are. Purr engine on.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-play-020",
+      "trigger": "delighted",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Finally. Fine. Continue.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-021",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mrrp! I mean. Hello. Calmly.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Tail turned. This is my back now.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-023",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Busy. Grooming. Very important paw.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-024",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Facing the wall. The wall listens.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Slow blink. You're forgiven. Mostly.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Okay. One headbutt. We're square.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "The grudge lasted six seconds. A record.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-028",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fetched. Not because you asked.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-play-029",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "That's enough exercise for a week.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-030",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Yarn returned. Slightly chewed. Improved.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-play-031",
+      "trigger": "laserDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The red dot escaped. Strategic retreat. Mine.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-032",
+      "trigger": "laserDone",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Caught it. Lost it. Caught it. Tired.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-033",
+      "trigger": "laserDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "That dot is fast. I'm faster. Mostly.",
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-play-034",
+      "trigger": "hideFound",
+      "mood": "proud",
+      "action": "happy",
+      "say": "You found me. I let you.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-035",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Spotted! My tail gave it away.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-036",
+      "trigger": "hideFound",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Hiding is easy. Staying hidden is boring.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-037",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I got bored of being hidden. Hello.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-038",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Back. The edge of the screen was drafty.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-039",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hide and seek is mostly hiding. And waiting.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-040",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Big stretch with me? Front paws first.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-041",
+      "trigger": "refreshStretch",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Stretch break. I'll show you how. Expertly.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-042",
+      "trigger": "refreshStretch",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Your back is hunched. Mine isn't. Stretch?",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-043",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "One slow minute of breathing? I purr along.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-044",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe with me. In, hold, out. Easy.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-045",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Quiet minute? I'm already good at quiet.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-046",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of play. The yarn insists.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-play-047",
+      "trigger": "refreshPlay",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Quick game? I'll pretend not to care.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-048",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Short play break. Then back to staring.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-049",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Water break. I'll watch the glass closely.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "cat-play-050",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Sip of water? I'll guard your seat.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "cat-play-051",
+      "trigger": "refreshWater",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Drink something. Not my water bowl.",
+      "emoji": [
+        "🥛"
+      ]
+    },
+    {
+      "id": "cat-play-052",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good choice. I knew you'd come round.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-053",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "There. Shoulders lower already.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-054",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Excellent. I'll take the credit.",
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-play-055",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later, then. I'll be loafing.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-056",
+      "trigger": "refreshDecline",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fine. The offer stands. So do I.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-057",
+      "trigger": "refreshDecline",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "No rush. Naps don't expire.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-058",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You're on the other screen. I can wait. Briefly.",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-059",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Too far to play. Bring me over?",
+      "emoji": []
+    },
+    {
+      "id": "cat-play-060",
+      "trigger": "playApart",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Other side of the screen. Too much walking.",
+      "emoji": []
+    }
+  ]
+}

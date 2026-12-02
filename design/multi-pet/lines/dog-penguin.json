@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dog + penguin), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (penguin). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-penguin.json.",
+  "$comment": "Pair banter (dog + penguin), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (penguin). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-penguin",
   "a": "dog",
   "b": "penguin",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-penguin-01",
@@ -11,40 +11,52 @@
       "turns": [
         {
           "by": "b",
-          "say": "Good afternoon. The staff bows.",
+          "say": "Good day. Bowing from the waist. Flippers back.",
           "action": "none",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "I bowed back. It was a play-bow. Same thing?",
+          "say": "Play-bow! Front down, back up. Same bow?",
           "action": "happy",
-          "mood": "silly"
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
         },
         {
           "by": "b",
-          "say": "Close enough. Protocol accepts it.",
-          "action": "none",
+          "say": "Rear wiggle is not protocol. Accepted.",
+          "action": "think",
           "mood": "calm"
         }
       ]
     },
     {
       "id": "dog-penguin-02",
-      "context": "special",
-      "special": "penguinSlideTrain",
+      "context": "play",
+      "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "You slid! On your belly! Again?",
-          "action": "happy",
+          "say": "Tag! You're it! Waddle faster!",
+          "action": "zoomies",
           "mood": "happy"
         },
         {
           "by": "b",
-          "say": "For transport purposes only. Perhaps once more.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Sliding now. For transport purposes only.",
+          "action": "zoomies",
+          "mood": "silly",
+          "emoji": [
+            "❄️"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Belly first? Copying. Desk is very rough.",
+          "action": "shake",
+          "mood": "silly"
         }
       ]
     },
@@ -55,78 +67,146 @@
       "turns": [
         {
           "by": "a",
-          "say": "Want to nap? I'm warm.",
+          "say": "Nap close? I run hot. Like a heater.",
           "action": "sleep",
           "mood": "gentle"
         },
         {
           "by": "b",
-          "say": "Warmth is a concern. Please be slightly less warm.",
+          "say": "Warmth is the concern. One paw further, please.",
           "action": "sit",
-          "mood": "dramatic"
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Shuffled one paw. Whole dog followed.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
     {
       "id": "dog-penguin-04",
-      "context": "treat",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "Fish, served with dignity.",
-          "action": "wave",
+          "say": "Eyes front. Formal stare. Composure throughout.",
+          "action": "sit",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "I don't need fish. You have it. Top gift.",
-          "action": "happy",
+          "say": "Blinked. Yawned. Sneezed. Three losses at once.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Filed together. Very efficient.",
+          "action": "think",
           "mood": "gentle"
         }
       ]
     },
     {
       "id": "dog-penguin-05",
-      "context": "contest",
+      "context": "mimic",
       "special": null,
       "turns": [
         {
+          "by": "b",
+          "say": "Waddle. Short steps. Flippers down.",
+          "action": "dance",
+          "mood": "proud"
+        },
+        {
           "by": "a",
-          "say": "You never blink.",
-          "action": "sit",
-          "mood": "calm"
+          "say": "Short steps. Shorter. Now going backwards.",
+          "action": "dance",
+          "mood": "silly"
         },
         {
           "by": "b",
-          "say": "The staff blinks on its own schedule. Privately.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Backwards is still orderly. Permitted.",
+          "action": "think",
+          "mood": "calm"
         }
       ]
     },
     {
       "id": "dog-penguin-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Petting detected. Not on me. Alerting everyone.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Kindly lower the alert. The staff will share.",
+          "action": "think",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-07",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Quick question about flying.",
+          "say": "Flippers. What are they for? Flying?",
           "action": "think",
-          "mood": "silly"
+          "mood": "happy"
         },
         {
           "by": "b",
-          "say": "The staff does not take questions on that topic.",
-          "action": "none",
+          "say": "Waving. Steering. We do not discuss the other.",
+          "action": "sit",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "Okay. Question about sliding?",
+          "say": "Waving at you, then. Steering nowhere.",
+          "action": "wave",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-penguin-08",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Agent's worked for hours. Where's its bowl?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "The staff checked. Agents have no bowl. Shocking.",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "No bowl? Pushes mine over. Mine's empty too.",
           "action": "happy",
-          "mood": "silly"
+          "mood": "gentle",
+          "emoji": [
+            "🐾"
+          ]
         }
       ]
     }

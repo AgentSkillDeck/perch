@@ -1,6 +1,6 @@
 import { app, powerMonitor, screen, shell, systemPreferences } from 'electron';
-import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
-import type { Settings } from '../shared/settings.js';
+import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../shared/ipc.js';
+import { LEAD_PET_ID, type PetInstance, type Settings } from '../shared/settings.js';
 import { POWER_LIMITS, effectiveQuality, type PowerProfile } from '../shared/power.js';
 import { travelFps } from '../shared/travel.js';
 import { strideFor } from '../shared/gait.js';
@@ -50,6 +50,8 @@ import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { SettingsStore } from './settings-store.js';
+import type { Household } from './household.js';
+import type { VoicePriority } from '../shared/household/voice-lane.js';
 
 const FAST_TICK_MS = 33;
 const SLOW_TICK_MS = 250;
@@ -137,8 +139,26 @@ export class PetController {
   private ruffle = 0;
   private memory: ChooserMemory = emptyMemory(localDay(Date.now()));
   private interactions: InteractionState = defaultInteractionState();
-  private budget: BudgetState = defaultBudget(Date.now());
-  private activity: ActivityState = defaultActivity(Date.now());
+  /** one budget and one activity for the household (shared by every pet); local only without a household */
+  private localBudget: BudgetState = defaultBudget(Date.now());
+  private localActivity: ActivityState = defaultActivity(Date.now());
+  private get budget(): BudgetState {
+    return this.hh ? this.hh.budget : this.localBudget;
+  }
+  private set budget(b: BudgetState) {
+    if (this.hh) this.hh.budget = b;
+    else this.localBudget = b;
+  }
+  private get activity(): ActivityState {
+    return this.hh ? this.hh.activity : this.localActivity;
+  }
+  private set activity(a: ActivityState) {
+    if (this.hh) this.hh.activity = a;
+    else this.localActivity = a;
+  }
+  /** this pet's household instance id (settings.pets[].id) */
+  petId: string;
+  private readonly hh: Household | null;
   private systemIdleMs: number | undefined;
   private idlePolledAt = 0;
   private batchPolledAt = 0;
@@ -179,26 +199,50 @@ export class PetController {
     private readonly overlays: OverlayManager,
     private readonly brain: Brain,
     private readonly demo: boolean,
-    opts: { behaviourFile?: string; helplines?: Helplines } = {},
+    opts: { behaviourFile?: string; helplines?: Helplines; petId?: string; household?: Household; bstore?: BehaviourStore; spawn?: { x: number; displayId: number } } = {},
   ) {
     const s = store.get();
-    this.pack = packs.resolve(s.petId);
+    this.petId = opts.petId ?? s.pets[0]?.id ?? LEAD_PET_ID;
+    this.hh = opts.household ?? null;
+    this.pack = packs.resolve(this.inst().species);
     const displays = overlays.displays();
     this.lastDisplays = displays;
-    const saved = demo ? null : s.petPosition;
-    this.state = createPet(displays, saved ? { x: saved.x, y: saved.y, displayId: saved.displayId } : undefined);
-    if (demo) {
+    const saved = demo ? null : this.inst().position;
+    this.state = createPet(displays, saved ? { x: saved.x, y: saved.y, displayId: saved.displayId } : opts.spawn);
+    if (demo && !opts.spawn) {
       const d = displays.find((x) => x.id === screen.getPrimaryDisplay().id) ?? displays[0];
       this.state = createPet(displays, { x: d.workArea.x + d.workArea.width / 2, displayId: d.id });
     }
-    this.bstore = new BehaviourStore(opts.behaviourFile ?? '');
+    this.bstore = opts.bstore ?? new BehaviourStore(opts.behaviourFile ?? '', this.petId);
     this.helplines = opts.helplines ?? null;
-    if (opts.behaviourFile) this.restore();
-    store.onChange((settings, keys) => this.onSettingsChanged(settings, keys));
+    if (opts.behaviourFile || opts.bstore) this.restore();
+    this.unsubscribe = store.onChange((settings, keys) => this.onSettingsChanged(settings, keys));
+  }
+
+  private readonly unsubscribe: () => void;
+
+  /** This pet's household entry (the lead falls back to pets[0]). */
+  inst(): PetInstance {
+    const s = this.store.get();
+    return s.pets.find((p) => p.id === this.petId) ?? s.pets[0] ?? { id: this.petId, species: s.petId, color: null, name: '', size: null, position: null, addedAt: 0 };
+  }
+
+  /** The first pet: it owns the household-wide jobs (greeting, activity poll, batch refill, agents, chat). */
+  isLead(): boolean {
+    return !this.hh || this.hh.leadId === this.petId;
+  }
+
+  get household(): Household | null {
+    return this.hh;
   }
 
   private restore(): void {
-    const saved = this.bstore.load();
+    const saved = this.bstore.loadPet(this.petId);
+    if (!this.hh) {
+      const b = this.bstore.household()?.budget as Partial<BudgetState> | null | undefined;
+      const t = Date.now();
+      if (b && b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(t), ...b, updatedAt: Math.min(b.updatedAt, t) } as BudgetState, t);
+    }
     if (!saved) return;
     const now = Date.now();
     const sp = this.speciesDef();
@@ -215,10 +259,6 @@ export class PetController {
     this.lastWelcomeBackAt = saved.lastWelcomeBackAt;
     if (typeof saved.cheekFill === 'number') this.cheekFill = Math.max(0, Math.min(CHEEK_MAX, Math.round(saved.cheekFill)));
     if (typeof saved.stash === 'number') this.stash = Math.max(0, Math.min(STASH_MAX, Math.round(saved.stash)));
-    if (saved.budget && typeof saved.budget === 'object') {
-      const b = saved.budget as Partial<BudgetState>;
-      if (b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(now), ...b, updatedAt: Math.min(b.updatedAt, now) }, now);
-    }
   }
 
   private persist(now: number, force = false): void {
@@ -229,7 +269,7 @@ export class PetController {
       ruffle: this.ruffle,
       memory: this.memory,
       faintTimes: this.interactions.faintTimes,
-      budget: this.budget,
+      budget: null,
       tapCount: this.interactions.tapCount,
       tapDay: localDay(now),
       lastMorningDay: this.lastMorningDay,
@@ -237,7 +277,8 @@ export class PetController {
       cheekFill: this.cheekFill,
       stash: this.stash,
     };
-    this.bstore.maybeSave(data, now);
+    this.bstore.savePet(this.petId, data, now);
+    if (!this.hh) this.bstore.saveHousehold({ budget: this.budget }, now);
     if (force) this.bstore.flushSync();
   }
 
@@ -252,7 +293,9 @@ export class PetController {
         this.act({ type: 'behave', pick: { def, variant: 0, durationMs: 6000, score: 1 } });
       }, 6000);
     }
+    if (!this.isLead()) return;
     if (this.demo) {
+      if (process.env.PERCH_DEMO_STILL === '1') return; // screenshots: no trick carousel
       this.demoTimer = setInterval(() => this.demoStep(), DEMO_INTERVAL_MS);
       setTimeout(() => this.demoStep(), 900);
     } else {
@@ -272,6 +315,13 @@ export class PetController {
     this.persist(Date.now(), true);
   }
 
+  /** Removed from the household: stop and stop listening (its state stays in the file for "Bring back"). */
+  dispose(): void {
+    this.stop();
+    this.stopLoop();
+    this.unsubscribe();
+  }
+
   // ---------- public queries ----------
 
   get currentPack(): LoadedPack {
@@ -289,7 +339,15 @@ export class PetController {
 
   petName(): string {
     const s = this.store.get();
-    return s.petNames[this.pack.manifest.id] ?? this.speciesDef()?.defaultName ?? this.pack.manifest.name;
+    const own = this.inst().name;
+    if (own) return own;
+    if (this.isLead() && s.petNames[this.pack.manifest.id]) return s.petNames[this.pack.manifest.id];
+    return this.speciesDef()?.defaultName ?? this.pack.manifest.name;
+  }
+
+  /** Read-only state the household's World needs. */
+  stateView(): Readonly<PetState> {
+    return this.state;
   }
 
   /** Read-only views for the popover and the Den's Home pane. */
@@ -338,15 +396,24 @@ export class PetController {
     return inQuietHours(this.store.get().quietHours, localMinutes(now));
   }
 
+  /** The overlay config: always the lead's pack, plus the other pets of the household (any controller returns it). */
   config(): RuntimeConfig {
+    if (this.hh && !this.isLead() && this.hh.lead) return this.hh.lead.config();
     const settings = this.store.get();
-    return {
+    const cfg: RuntimeConfig = {
       settings,
       pack: this.packs.info(this.pack),
       quips: settings.quips.length ? settings.quips : this.pack.manifest.quips,
       reducedMotion: this.reducedMotion(),
       powerProfile: this.powerProfile,
     };
+    if (this.hh) {
+      cfg.leadId = this.petId;
+      cfg.companions = this.hh.companions().map((pc) => {
+        return { petId: pc.petId, pack: this.packs.info(pc.currentPack), color: pc.inst().color, name: pc.petName() };
+      });
+    }
+    return cfg;
   }
 
   /** Power profile from main's PowerWatcher (perf fix 7); pushed to the overlay only when it changes. */
@@ -356,10 +423,11 @@ export class PetController {
     this.overlays.broadcastConfig(this.config());
   }
 
-  private dims(): { width: number; height: number; scale: number } {
+  dims(): { width: number; height: number; scale: number } {
     const s = this.store.get();
     const box = petBox(this.pack.manifest);
-    return { width: box.width * s.size, height: box.height * s.size, scale: this.pack.manifest.scale * s.size };
+    const size = this.inst().size ?? s.size;
+    return { width: box.width * size, height: box.height * size, scale: this.pack.manifest.scale * size };
   }
 
   snapshot(): PetSnapshot {
@@ -384,6 +452,11 @@ export class PetController {
       bonkLevel: this.interactions.bonkLevel,
       quiet: this.dnd(now) || this.quietHours(now),
     };
+    if (this.hh) {
+      snap.petId = this.petId;
+      const z = this.hh.zIndexOf(this.petId);
+      if (z) snap.z = z;
+    }
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
     if (this.recording) snap.recording = true;
     if (this.shy) snap.visible = false;
@@ -434,6 +507,8 @@ export class PetController {
   private choose(now: number): BehaviourPick | null {
     const sp = this.speciesDef();
     if (!sp || this.demo) return null;
+    // a joint behaviour, a game or an attention step owns this pet: no solo pick
+    if (this.hh?.holds(this.petId)) return null;
     const s = this.store.get();
     if (this.quietHours(now)) return null; // hard sleep handles quiet hours
     this.budget = refill(this.budget, now);
@@ -457,6 +532,8 @@ export class PetController {
       this.memory,
       Math.random,
     );
+    // the social director: maybe a joint behaviour with a pet nearby instead of this solo pick (SPEC §3.3)
+    if (this.hh && pick.def.id !== IDLE_BEHAVIOUR.id && this.hh.offerJoint(this.petId, pick.def.id, pick.score, now)) return null;
     if (pick.def.id !== IDLE_BEHAVIOUR.id) this.memory = recordPick(this.memory, pick.def.id, now);
     if ((pick.def.kind === 'setPiece' || pick.def.kind === 'rare') && can(this.budget, 'setPiece', this.gates(now), now)) {
       this.budget = spend(this.budget, 'setPiece', now);
@@ -470,11 +547,11 @@ export class PetController {
       const own = BEHAVIOUR_SFX[sp.id]?.[id];
       setTimeout(() => {
         if (this.state.behaviour?.id !== id) return;
-        if (own) this.playSfxId(own);
-        else this.sfx(pick.def.sound!.id);
+        if (own) this.playSfxId(own, 2);
+        else this.sfx(pick.def.sound!.id, 2);
       }, delay);
     }
-    if (pick.def.line && can(this.budget, 'bubble', this.gates(now), now)) {
+    if (pick.def.line && can(this.budget, 'bubble', this.gates(now), now) && (this.hh?.mayBubble(now) ?? true)) {
       this.budget = spend(this.budget, 'bubble', now);
       this.sayLine(pick.def.line);
     }
@@ -517,16 +594,27 @@ export class PetController {
       cursor: this.petCursor(displays),
       paused: s.paused || this.suspended,
       choose: this.demo ? undefined : (st, nowMs) => this.choose(nowMs),
-      systemIdleMs: this.quietHours(now) ? undefined : this.systemIdleMs,
+      // one idle poll for the household: a companion uses the lead's, so it does not nap while you work
+      systemIdleMs: this.quietHours(now) ? undefined : this.hh && !this.isLead() ? this.hh.lead.idleMsValue() : this.systemIdleMs,
       travelAllowed: this.travelAllowed(now),
       nowMs: now,
     };
+  }
+
+  /** The last cursor sample (household: the companions read the lead's). */
+  cursorSample(): { x: number; y: number } | null {
+    return this.cursor;
   }
 
   private sampleCursor(now: number): void {
     const s = this.store.get();
     if (s.paused || this.demo) {
       this.cursor = null;
+      return;
+    }
+    if (this.hh && !this.isLead() && !this.state.chasing) {
+      // one cursor sample for the household (SPEC §5.2): the lead's
+      this.cursor = this.hh.cursor();
       return;
     }
     const interval = this.state.chasing ? FAST_TICK_MS : 500;
@@ -577,6 +665,7 @@ export class PetController {
     if (prev.activity === next.activity && !(next.activity === 'active' && this.state.mode === 'sleep')) return;
     const asleep = this.state.mode === 'sleep';
     const g = returnGreeting(prev, next, now, { asleep, lastMorningDay: this.lastMorningDay, lastWelcomeBackAt: this.lastWelcomeBackAt });
+    if (g !== null && g !== undefined) this.hh?.onUserReturn(now);
     if (g === 'morning' || g === 'welcomeBack') {
       if (asleep && !this.quietHours(now)) this.wake();
       this.greet(g, now);
@@ -628,7 +717,7 @@ export class PetController {
     this.lastTick = now;
     const s = this.store.get();
     this.sampleCursor(now);
-    if (!this.demo) this.pollActivity(now);
+    if (!this.demo && this.isLead()) this.pollActivity(now);
 
     // Needs drift, ruffle decay, day rollover.
     const sp = this.speciesDef();
@@ -644,7 +733,13 @@ export class PetController {
     const before = this.state;
     const { state, events } = step(this.state, dt, env);
     this.state = state;
-    this.onBehaviourChange(before, state, now);
+    // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)
+    const nb = state.behaviour;
+    if (this.hh && state.mode === 'walk' && nb && !nb.id.startsWith('scripted:') && state.walkTargetX !== null && (before.behaviour?.id !== nb.id || before.behaviour?.startedAt !== nb.startedAt)) {
+      const x = this.hh.apart(this.petId, state.walkTargetX);
+      if (x !== state.walkTargetX) this.state = { ...state, walkTargetX: x, facing: x >= state.x ? 1 : -1 };
+    }
+    this.onBehaviourChange(before, this.state, now);
     if (this.pendingFeed && before.trick?.id === 'treat' && before.trick.phase === 1 && (state.trick?.id !== 'treat' || state.trick.phase !== 1)) {
       this.onTreatReached(now);
     }
@@ -654,7 +749,7 @@ export class PetController {
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) this.playSoundOf('throwLand', now);
         if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
-          this.overlays.sendTrick(this.state.displayId, { id: 'shake', seed: Math.random() });
+          this.sendTrick({ id: 'shake', seed: Math.random() });
         }
       } else if (ev.type === 'woke') {
         this.awakeSince = now;
@@ -680,14 +775,20 @@ export class PetController {
     this.publish();
     if (now - this.positionSavedAt > 10_000 && !isActive(this.state)) {
       this.positionSavedAt = now;
-      this.store.update({ petPosition: { x: this.state.x, y: this.state.y, displayId: this.state.displayId } });
+      const pos = { x: this.state.x, y: this.state.y, displayId: this.state.displayId };
+      if (this.hh) this.hh.savePosition(this.petId, pos);
+      else this.store.update({ petPosition: pos });
     }
     this.ambient(now, env.paused);
     if (!this.demo) {
-      this.maybeBatch(now, s);
+      if (this.isLead()) this.maybeBatch(now, s);
       this.persist(now);
     }
-    this.schedule(tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, this.travelTick(env) ?? fastTickMs(this.powerProfile)));
+    // the household's director, attention ladder, games and break offers ride on the lead's tick (no timer of their own)
+    let hhMs: number | null = null;
+    if (this.hh && this.isLead()) hhMs = this.hh.tick(now);
+    const ms = tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, this.travelTick(env) ?? fastTickMs(this.powerProfile));
+    this.schedule(hhMs !== null ? Math.min(ms, hhMs) : ms);
   }
 
   /** The tick while walking or running on the ground at the travel frame rate; null otherwise (chasing stays fast). */
@@ -746,12 +847,15 @@ export class PetController {
     return undefined;
   }
 
-  /** Stretch reminders and the "still here" idle line, both budgeted. */
+  /**
+   * The "still here" idle line, budgeted. Stretch reminders are the household's break offers now
+   * (src/shared/attention/refresh.ts, design/attention/SPEC.md §3); without a household the old reminder runs.
+   */
   private ambient(now: number, paused: boolean): void {
-    if (paused || this.demo) return;
+    if (paused || this.demo || !this.isLead()) return;
     const s = this.store.get();
     const gates = this.gates(now);
-    if (s.stretchReminders && now - this.stretchAt > s.stretchIntervalMinutes * 60_000) {
+    if (!this.hh && s.stretchReminders && now - this.stretchAt > s.stretchIntervalMinutes * 60_000) {
       this.stretchAt = now;
       if (can(this.budget, 'bubble', gates, now)) {
         this.budget = spend(this.budget, 'bubble', now);
@@ -824,6 +928,8 @@ export class PetController {
     const now = Date.now();
     const drag = g.type === 'dragStart' || g.type === 'dragMove' || g.type === 'dragEnd';
     if (settings.paused && !drag) return;
+    // the household hears every touch first: a seeking pet is answered, a hiding pet found, a script let go
+    if (this.hh && this.hh.onTouch(this.petId, g.type, now)) return;
     switch (g.type) {
       case 'press':
         // The renderer already squashed 6% within a frame; nothing to do in main.
@@ -884,7 +990,7 @@ export class PetController {
         this.act({ type: 'squishEnd' });
         const out = this.routeInteraction({ kind: 'squishEnd', heldMs: g.value ?? 0 }, now);
         this.startTrick('boing');
-        if (out.hearts) this.overlays.sendTrick(this.state.displayId, { id: 'hearts', seed: Math.random() });
+        if (out.hearts) this.sendTrick({ id: 'hearts', seed: Math.random() });
         this.playSoundOf('squishRelease', now);
         this.currentReaction = { key: 'squishRelease', until: now + 800 };
         if (out.line) this.sayLine(out.line.trigger, out.line.level);
@@ -934,7 +1040,7 @@ export class PetController {
       if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);
     } else if (out.reaction) {
       this.playReaction(out.reaction as ReactionKey, now);
-      if (out.reaction === 'recover') this.overlays.sendTrick(this.state.displayId, { id: 'hearts', seed: Math.random() });
+      if (out.reaction === 'recover') this.sendTrick({ id: 'hearts', seed: Math.random() });
     }
     if (out.walkAway && this.travelAllowed(now)) {
       const def = { ...IDLE_BEHAVIOUR, id: 'walkAway', body: 'wander' as const, anim: 'walk' as const, durationMs: [3000, 5000] as [number, number] };
@@ -962,11 +1068,11 @@ export class PetController {
     this.currentReaction = { key, until: now + holdMs };
     if (key.startsWith('bonk') && !rm) {
       const n = Number(key.slice(4));
-      if (n === 4 || n === 1) this.overlays.sendTrick(this.state.displayId, { id: n === 4 ? 'dizzy' : 'shake', seed: Math.random() });
-      if (n === 5) this.overlays.sendTrick(this.state.displayId, { id: 'faint', seed: Math.random() });
-      if (n === 2 || n === 3) this.overlays.sendTrick(this.state.displayId, { id: 'offended', seed: Math.random() });
+      if (n === 4 || n === 1) this.sendTrick({ id: n === 4 ? 'dizzy' : 'shake', seed: Math.random() });
+      if (n === 5) this.sendTrick({ id: 'faint', seed: Math.random() });
+      if (n === 2 || n === 3) this.sendTrick({ id: 'offended', seed: Math.random() });
     }
-    if (key === 'dizzy' && !rm) this.overlays.sendTrick(this.state.displayId, { id: 'dizzy', seed: Math.random() });
+    if (key === 'dizzy' && !rm) this.sendTrick({ id: 'dizzy', seed: Math.random() });
     if (!silent) this.playSoundOf(key, now, r.holdMs);
   }
 
@@ -985,18 +1091,29 @@ export class PetController {
     else this.playSfxId(id);
   }
 
-  private sfx(id: Sound): void {
+  private sfx(id: Sound, priority: VoicePriority = 0): void {
     const mapped = sfxIdFor(this.species(), id);
-    if (mapped) this.playSfxId(mapped);
+    if (mapped) this.playSfxId(mapped, priority);
   }
 
-  /** A raw sfx id (sneeze, thump, …): the species' recorded clip when there is one, else the synthesised voice. */
-  private playSfxId(id: string): void {
+  /**
+   * A raw sfx id (sneeze, thump, …): the species' recorded clip when there is one, else the synthesised voice.
+   * With a household it goes through the voice lane: never two vocalisations at once (SPEC §2.7).
+   */
+  playSfxId(id: string, priority: VoicePriority = 0): void {
     const now = Date.now();
     if (!sfxGapOk(this.lastSfxAt, now)) return;
     this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
-    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
+    const send = () => this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
+    if (!this.hh) {
+      send();
+      return;
+    }
+    const delay = this.hh.voice(this.petId, clip ? 'vocal' : 'sfx', priority, clip ?? id);
+    if (delay === null) return;
+    if (delay > 0) setTimeout(send, delay);
+    else send();
   }
 
   /** The species' "offended" sound (hiss, whine, growl, thump) for a refused treat or a camera stare. */
@@ -1029,6 +1146,7 @@ export class PetController {
   private startLoop(key: string, stopAfterMs?: number): void {
     if (!this.soundsAllowed(Date.now())) return;
     this.stopLoop();
+    if (this.hh && this.hh.voice(this.petId, 'loop', 0, key) === null) return;
     this.activeLoop = key;
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `loop:${key}`);
     if (stopAfterMs) this.loopTimer = setTimeout(() => this.stopLoop(), stopAfterMs);
@@ -1040,6 +1158,7 @@ export class PetController {
     if (!this.activeLoop) return;
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `stop:${this.activeLoop}`);
     this.activeLoop = null;
+    this.hh?.releaseLoop(this.petId);
   }
 
   private disabledForRandom(): string[] {
@@ -1065,11 +1184,16 @@ export class PetController {
     if (!trick.hidden) this.lastTrickId = id;
     if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
     this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.anim });
-    this.overlays.sendTrick(this.state.displayId, { id, seed: Math.random() });
+    this.sendTrick({ id, seed: Math.random() });
     this.currentReaction = null;
     if (id === 'breathe') this.onStat?.('breath');
     else if (!trick.hidden) this.onStat?.('trick');
     return true;
+  }
+
+  /** An overlay effect for this pet (the overlay draws it at this pet's box). */
+  private sendTrick(msg: TrickMessage): void {
+    this.overlays.sendTrick(this.state.displayId, this.isLead() ? msg : { ...msg, petId: this.petId });
   }
 
   fetchTarget(x: number): void {
@@ -1103,14 +1227,14 @@ export class PetController {
       this.sayLine(out.line.trigger, out.line.level, "I'm full. Ask me again in a bit.");
       return;
     }
-    if (this.pendingFeed) this.overlays.sendTrick(this.state.displayId, { id: 'consume', seed: 0, consume: 'eat' });
+    if (this.pendingFeed) this.sendTrick({ id: 'consume', seed: 0, consume: 'eat' });
     this.pendingFeed = out;
     this.overlays.clearEffects();
     if (!this.startTrick('treat')) {
       this.pendingFeed = null;
       return;
     }
-    this.overlays.sendTrick(this.state.displayId, { id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
+    this.sendTrick({ id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
     if (species === 'guineapig' && this.soundsAllowed(now)) this.sfx('call'); // it hears food: a wheek
     this.onStat?.('treat');
     // the fetch motion waits for the overlay's fetchTarget; if nothing lands in 6 s, eat where we stand
@@ -1127,7 +1251,7 @@ export class PetController {
     const sp = this.speciesDef();
     if (this.state.mode === 'trick' && this.state.trick?.id === 'treat') this.act({ type: 'cancelTrick' });
     const mode = out.reaction === 'treatDislike' ? (out.refuse ?? 'push') : out.eatAnim === 'absorb' ? 'absorb' : 'eat';
-    this.overlays.sendTrick(this.state.displayId, { id: 'consume', seed: Math.random(), consume: mode });
+    this.sendTrick({ id: 'consume', seed: Math.random(), consume: mode });
     this.needs = applyNeedEffects(this.needs, out.needFx);
     if (out.reaction === 'treatDislike') {
       const anim = out.refuse === 'bury' ? 'bury' : out.refuse === 'push' ? 'refusePush' : 'offended';
@@ -1190,6 +1314,11 @@ export class PetController {
     this.currentReaction = { key: device === 'mic' ? 'listen' : 'gentle', until: now + 2000 };
   }
 
+  /** mic or camera on (the watch's recording light): the attention gates treat it as a meeting */
+  isRecording(): boolean {
+    return this.recording;
+  }
+
   setRecordingLight(on: boolean): void {
     if (this.recording === on) return;
     this.recording = on;
@@ -1203,6 +1332,12 @@ export class PetController {
    * (perf/REPORT.md offender 6).
    */
   hideShy(reason: 'camera' | 'screenShare' | null): void {
+    // everyone leaves together (SPEC §3.8): the lead's hide hides the household
+    if (this.hh && this.isLead()) this.hh.hideShy(reason);
+    this.hideSelf(reason);
+  }
+
+  hideSelf(reason: 'camera' | 'screenShare' | null): void {
     if (this.shy) return;
     this.overlays.clearEffects();
     this.stopLoop();
@@ -1211,6 +1346,11 @@ export class PetController {
   }
 
   returnFromShy(): void {
+    if (this.hh && this.isLead()) this.hh.returnFromShy();
+    this.returnSelf();
+  }
+
+  returnSelf(): void {
     if (!this.shy) return;
     const { homeX } = this.shy;
     this.shy = null;
@@ -1446,8 +1586,8 @@ export class PetController {
   }
 
   private onSettingsChanged(settings: Settings, keys: (keyof Settings)[]): void {
-    if (keys.includes('petId')) {
-      const next = this.packs.resolve(settings.petId);
+    if (keys.includes('petId') || keys.includes('pets')) {
+      const next = this.packs.resolve(this.inst().species);
       if (next !== this.pack) {
         this.pack = next;
         this.history = [];
@@ -1469,7 +1609,7 @@ export class PetController {
   }
 
   refreshPack(): void {
-    this.pack = this.packs.resolve(this.store.get().petId);
+    this.pack = this.packs.resolve(this.inst().species);
     this.overlays.broadcastConfig(this.config());
     this.publish(true);
   }
@@ -1481,7 +1621,118 @@ export class PetController {
       this.recentSaid.push(msg.text);
       if (this.recentSaid.length > RECENT_LINES) this.recentSaid.shift();
     }
-    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:say', msg);
+    if (msg.text && !msg.thinking) this.hh?.noteBubble(this.petId, msg.text, Date.now());
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:say', this.isLead() ? msg : { ...msg, petId: this.petId });
+  }
+
+  /** A household line (banter turn, play line): said and acted like a brain line, no budget (the caller spent it). */
+  speak(text: string, action?: string, emoji?: string[]): void {
+    if (!this.store.get().speechBubbles) return;
+    this.perform(text, action, null, emoji);
+  }
+
+  /** A household script step: walk or run to x on this pet's display. */
+  goTo(x: number, run: boolean): void {
+    if (this.state.mode === 'sleep') this.wake();
+    this.act({ type: 'goTo', x, run });
+  }
+
+  face(dir: 1 | -1): void {
+    this.act({ type: 'face', dir });
+  }
+
+  /** A household script step: hold an anim (rig anim or a species action) for a while. */
+  hold(anim: string, holdMs: number): void {
+    if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
+    this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs });
+  }
+
+  /** Needs change from a household event (a game, a delighted answer to the ladder). */
+  applyNeeds(fx: Partial<Needs>): void {
+    this.needs = applyNeedEffects(this.needs, fx);
+  }
+
+  /** Busy with something the household should wait for: walking a script, holding an anim, held by the user. */
+  busy(): boolean {
+    const m = this.state.mode;
+    return m === 'drag' || m === 'fall' || (m === 'walk' && !!this.state.behaviour?.id.startsWith('scripted:')) || (m === 'trick' && !!this.state.trick);
+  }
+
+  /** Free for the household: awake, grounded, not held, not mid-trick or chat, not eating. */
+  available(now = Date.now()): boolean {
+    const st = this.state;
+    if (this.shy || this.chatBusy || this.pendingFeed) return false;
+    if (st.mode !== 'idle' && st.mode !== 'sit' && st.mode !== 'walk') return false;
+    if (this.currentReaction && this.currentReaction.until > now) return false;
+    if (st.mode === 'walk' && !st.behaviour) return false;
+    return true;
+  }
+
+  /** Tick right now (a household script just changed something). */
+  kick(): void {
+    this.schedule(fastTickMs(this.powerProfile));
+  }
+
+  /** Publish the snapshot even if it did not change (a config or household change the overlay must redraw for). */
+  republish(): void {
+    this.lastSnapshotJson = '';
+    this.publish(true);
+  }
+
+  /** The voice lane cut this pet's clip short: stop its loop (a queued one-shot simply never plays). */
+  stopVoice(): void {
+    this.stopLoop();
+  }
+
+  /** A ladder step's call (a vocab sound): the species' voice for it, through the voice lane, unprompted priority. */
+  callSound(sound: string): void {
+    if (!this.soundsAllowed(Date.now())) return;
+    if ((SOUNDS as readonly string[]).includes(sound)) this.sfx(sound as Sound, 2);
+  }
+
+  /** An overlay effect at this pet (hearts, confetti). */
+  effect(id: string): void {
+    if (this.reducedMotion() && id !== 'hearts') return;
+    this.sendTrick({ id, seed: Math.random() });
+  }
+
+  /** A line with one-tap choices under it (a break offer). */
+  offer(text: string, emoji: string[] | undefined, choices: { id: string; label: string }[]): void {
+    if (!this.store.get().speechBubbles) return;
+    this.say({ text, emoji: emoji && emoji.length ? emoji : undefined, choices });
+    this.playReaction('greet', Date.now(), true);
+  }
+
+  /** The last idle poll (ms), for the companions. */
+  idleMsValue(): number | undefined {
+    return this.systemIdleMs;
+  }
+
+  /** Seconds since the last input (the last 5 s poll). */
+  systemIdleSec(): number {
+    return (this.systemIdleMs ?? 0) / 1000;
+  }
+
+  /**
+   * The lead pet was removed: this controller takes over the next pet's identity (its saved state and live spot),
+   * so main's single controller reference keeps working.
+   */
+  adopt(petId: string, where: { x: number; y: number; displayId: number } | null): void {
+    this.persist(Date.now(), true);
+    this.petId = petId;
+    this.pack = this.packs.resolve(this.inst().species);
+    this.needs = { ...DEFAULT_NEEDS };
+    this.ruffle = 0;
+    this.memory = emptyMemory(localDay(Date.now()));
+    this.history = [];
+    this.recentSaid = [];
+    this.cheekFill = 0;
+    this.stash = 0;
+    this.restore();
+    const pos = where ?? this.inst().position;
+    if (pos) this.act({ type: 'teleport', x: pos.x, y: pos.y, displayId: pos.displayId });
+    this.overlays.broadcastConfig(this.config());
+    this.republish();
   }
 
   /** The pet says a line and performs its action: trick id, rig anim, 'sleep', or none. */
