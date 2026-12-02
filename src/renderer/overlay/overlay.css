@@ -63,8 +63,8 @@ body {
   cursor: grabbing;
 }
 
-/* Zzz: stepped from the 2 fps sleep tick (main.ts updateZzz), so sleeping presents no extra frames; the CSS
-   animation is only for 2D sprite pets (.css-anim), which have no 3D tick. */
+/* Zzz: a static "z Z Z" ladder set once when sleep starts (main.ts setZzzLadder): a sleeping 3D pet presents no
+   frames at all. The CSS drift is only for 2D sprite pets (.css-anim), which animate their sheet anyway. */
 #zzz {
   position: absolute;
   left: 70%;
@@ -707,7 +707,8 @@ body.rm #pet-wrap.listening-glow::after {
   cursor: pointer;
 }
 
-/* privacy watch: a 6 px red dot near the pet's head, breathing at 1 Hz (well under the 3 flashes/s cap) */
+/* privacy watch: a steady 6 px red dot near the pet's head. It used to breathe at 1 Hz, but an infinite CSS animation
+   keeps the compositor presenting ~60 frames a second for the whole meeting (5-8 % of a core, perf/REPORT.md). */
 #rec-dot {
   position: absolute;
   width: 6px;
@@ -716,8 +717,6 @@ body.rm #pet-wrap.listening-glow::after {
   background: #ff3b30;
   box-shadow: 0 0 4px rgba(255, 59, 48, 0.7);
   pointer-events: none;
-  animation: rec-breathe 1s ease-in-out infinite;
+  opacity: 0.9;
 }
 #rec-dot[hidden] { display: none; }
-@keyframes rec-breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-body.rm #rec-dot { animation: none; opacity: 0.9; }

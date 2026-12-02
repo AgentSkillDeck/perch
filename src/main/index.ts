@@ -401,8 +401,9 @@ function main(): void {
         menu?.onAgents(poller.sessions().filter((x) => x.state === 'working').length);
         tray?.rebuild();
       });
+      // paused: the pet reacts to nothing, so the agents poller (a `ps` spawn every 5-30 s) is suspended until unpause
       const syncPoller = () => {
-        const on = s.get().agentsEnabled && !DEMO;
+        const on = s.get().agentsEnabled && !s.get().paused && !DEMO;
         if (on && !poller.running) poller.start();
         else if (!on && poller.running) poller.stop();
       };
@@ -538,6 +539,7 @@ function main(): void {
         setQuiet,
         watch: { status: () => watch.snapshot(), rescan: () => watch.rescan() },
         onClick: (bounds) => theMenu.onTrayClick(bounds),
+        onHover: () => theMenu.onTrayHover(),
         onDoubleClick: () => openSettings('home'),
         checkForUpdates: checkForUpdatesFromMenu,
       });
@@ -577,7 +579,10 @@ function main(): void {
         if (st) power.setLowPowerMode(st.lowPowerMode);
       });
       if (process.platform === 'darwin') {
-        const lpm = setInterval(() => void watch.refreshKeepwatchStatus(60_000), 60_000);
+        // Low Power Mode only changes how the pet is drawn: no refresh while paused (unpause redraws with the next one)
+        const lpm = setInterval(() => {
+          if (!s.get().paused) void watch.refreshKeepwatchStatus(60_000);
+        }, 60_000);
         lpm.unref();
         void watch.refreshKeepwatchStatus(60_000);
         app.on('before-quit', () => clearInterval(lpm));

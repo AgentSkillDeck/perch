@@ -37,10 +37,16 @@ export interface TrayDeps {
   onClick?(bounds: Electron.Rectangle): void;
   /** Windows / Linux double-click: open the Den */
   onDoubleClick?(): void;
+  /** the pointer entered the tray icon (macOS, Windows): pre-warm the popover */
+  onHover?(): void;
   /** "Check for updates…" near Quit; the item shows only when this is set (the auto-update feature sets it) */
   checkForUpdates?(): void;
 }
 
+
+/** The pointer must rest this long on the tray icon before the popover is pre-warmed. */
+const HOVER_DWELL_MS = 120;
+const HOVER_STARTUP_GRACE_MS = 5000;
 
 /**
  * The menu-bar / tray icon. Left-click opens the popover on macOS and Windows; right-click (and every click on
@@ -65,6 +71,21 @@ export class PerchTray {
     if (this.popoverClicks) {
       // no setContextMenu on macOS / Windows: it would take over the left click
       this.tray.on('click', (_e, bounds) => deps.onClick?.(bounds));
+      // macOS / Windows: the pointer resting on the icon pre-warms the popover window (it is created on demand). A
+      // pointer passing over the menu bar does not (120 ms dwell), nor does the icon appearing under it at startup.
+      let dwell: ReturnType<typeof setTimeout> | null = null;
+      const bornAt = Date.now();
+      this.tray.on('mouse-enter', () => {
+        if (dwell || Date.now() - bornAt < HOVER_STARTUP_GRACE_MS) return;
+        dwell = setTimeout(() => {
+          dwell = null;
+          deps.onHover?.();
+        }, HOVER_DWELL_MS);
+      });
+      this.tray.on('mouse-leave', () => {
+        if (dwell) clearTimeout(dwell);
+        dwell = null;
+      });
       this.tray.on('right-click', () => {
         if (this.menu && !this.tray.isDestroyed()) this.tray.popUpContextMenu(this.menu);
       });

@@ -1,7 +1,9 @@
 import { app, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
-import { POWER_LIMITS, type PowerProfile } from '../shared/power.js';
+import { POWER_LIMITS, effectiveQuality, type PowerProfile } from '../shared/power.js';
+import { travelFps } from '../shared/travel.js';
+import { strideFor } from '../shared/gait.js';
 import { petBox } from '../shared/pet-format.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
 import {
@@ -72,6 +74,14 @@ export function tickInterval(s: { paused: boolean; shy: boolean; asleep: boolean
   if (s.active) return fastMs;
   if (s.asleep) return QUIET_TICK_MS;
   return SLOW_TICK_MS;
+}
+/**
+ * While the pet walks or runs (not chasing the cursor), main ticks at the overlay's travel frame rate
+ * (src/shared/travel.ts): the overlay draws one frame per snapshot, so a 10 Hz tick feeding an 8 fps walk would
+ * only make the steps uneven.
+ */
+export function travelTickMs(fps: number): number {
+  return Math.max(FAST_TICK_MS, Math.round(1000 / Math.max(1, fps)));
 }
 const DEMO_INTERVAL_MS = 3000;
 const IDLE_POLL_MS = 5000;
@@ -673,7 +683,17 @@ export class PetController {
       this.maybeBatch(now, s);
       this.persist(now);
     }
-    this.schedule(tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, fastTickMs(this.powerProfile)));
+    this.schedule(tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, this.travelTick(env) ?? fastTickMs(this.powerProfile)));
+  }
+
+  /** The tick while walking or running on the ground at the travel frame rate; null otherwise (chasing stays fast). */
+  private travelTick(env: PetEnv): number | null {
+    const st = this.state;
+    if ((st.mode !== 'walk' && st.mode !== 'run') || st.chasing) return null;
+    const speed = st.mode === 'walk' ? env.walkSpeed : env.runSpeed;
+    const stride = strideFor(this.species(), this.dims().height);
+    const low = effectiveQuality(this.store.get().quality, this.powerProfile) === 'low';
+    return travelTickMs(travelFps(speed, stride > 0 ? speed / stride : 0, animationFor(st), this.powerProfile, low));
   }
 
   /** Apply a behaviour's pro-rata effects when it ends or is interrupted. */

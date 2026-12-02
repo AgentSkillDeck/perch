@@ -58,6 +58,12 @@ export const approach = (cur: number, target: number, k: number, dt: number): nu
   return Math.abs(target - next) < APPROACH_EPS ? target : next;
 };
 
+/** Substeps for one rig step of `dt` s: 1 at normal frame rates, ~30 Hz steps for the long gaps of a resting pet (max 24). */
+export const MAX_SUBSTEP_S = 1 / 30;
+export function substeps(dt: number): number {
+  return dt > 0.05 ? Math.min(24, Math.ceil(dt / MAX_SUBSTEP_S)) : 1;
+}
+
 export type EyeState = 'open' | 'happy' | 'closed' | 'wide' | 'dizzy' | 'squint' | 'half';
 
 /**
@@ -73,6 +79,8 @@ export class Eyes {
   private nextBlink = 2 + Math.random() * 3;
   private blinkT = -1;
   private blinkDur = 0.16;
+  /** a blink started this frame: its clock starts at 0 here, not at this frame's dt (at rest dt can be 0.6 s) */
+  private blinkFresh = false;
   /** once an external scheduler has called blink(), the internal timer stays off */
   private external = false;
   private pupilBase: THREE.Vector3[] = [];
@@ -130,6 +138,7 @@ export class Eyes {
     if (this.blinkT >= 0 || !this.blinkEnabled) return;
     this.blinkT = 0;
     this.blinkDur = durS;
+    this.blinkFresh = true;
   }
 
   /**
@@ -148,7 +157,8 @@ export class Eyes {
     }
     let blink = 1;
     if (this.blinkT >= 0) {
-      this.blinkT += dt;
+      if (this.blinkFresh) this.blinkFresh = false;
+      else this.blinkT += dt;
       const k = this.blinkT / this.blinkDur;
       blink = k < 1 ? Math.abs(Math.cos(k * Math.PI)) : 1;
       if (k >= 1) this.blinkT = -1;

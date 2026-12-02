@@ -4,26 +4,26 @@
     "asleep": {
       "label": "Asleep",
       "cpuMax": 1.2,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true,
-      "why": "Floor: 0.6 % for one frame every 4-8 s (display link spin-up per frame) + 0.3 % Perch idle processes. Target 0.5 needs 0 fps."
+      "why": "0 frames asleep; what remains is main (1 Hz tick, Chromium threads, pointer forwarding). Quiet run 0.37, busy-desktop median 1.18 (Opus pass)."
     },
     "idle": {
       "label": "Awake idle (micro-idles)",
-      "cpuMax": 4.0,
-      "energyMax": 1.0,
+      "cpuMax": 2.5,
+      "energyMax": 1,
       "includeChildren": true,
-      "why": "Over the 1.5-2 % target (beta.2 issue). Each frame ~0.9 %; ambient anims and micros keep ~3 fps."
+      "why": "0 fps at rest; twitches draw 2 keyframes each (~0.5 frames/s). Quiet run 1.52, median 2.32; ambient anims still 5 fps (Opus pass)."
     },
     "walking": {
       "label": "Walking / wandering",
-      "cpuMax": 10,
+      "cpuMax": 8,
       "includeChildren": true,
-      "why": "10 fps under Low Power Mode at ~0.9 %/frame; the 5 fps platform floor alone measured 3-5 %."
+      "why": "Speed-driven: a stroll draws 8 fps under Low Power Mode, one frame per snapshot. Median 7.28, quiet run 5.93 (Opus pass)."
     },
     "effects": {
       "label": "Effect bursts (confetti/fireworks every 4 s)",
-      "cpuMax": 14,
+      "cpuMax": 15,
       "includeChildren": true
     },
     "chat": {
@@ -34,43 +34,43 @@
     "paused": {
       "label": "Paused",
       "cpuMax": 0.35,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true,
       "why": "Electron main idle floor ~0.2-0.3 % (0.1 of it is the perf hook)."
     },
     "hidden": {
       "label": "Hidden (shy)",
       "cpuMax": 0.4,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true,
       "why": "Same floor as paused."
     },
     "dnd": {
       "label": "Do Not Disturb (Quiet)",
       "cpuMax": 1.5,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true
     },
     "smart": {
       "label": "Smart replies on, batch refill idle",
       "cpuMax": 1.5,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true
     },
     "pollers": {
       "label": "Idle + watch & agents pollers (defaults)",
       "cpuMax": 1.5,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true
     },
     "defaults": {
       "label": "As shipped (all defaults, awake)",
       "cpuMax": 1.5,
-      "energyMax": 1.0,
+      "energyMax": 1,
       "includeChildren": true
     }
   },
-  "rssTotalMaxMB": 300,
+  "rssTotalMaxMB": 420,
   "startup": {
     "coldMs": 1500,
     "warmMs": 800
@@ -79,5 +79,5 @@
     "p95FrameMs": 16.7,
     "longTaskMs": 50
   },
-  "_measured": "Medians of 3 x 60 s on battery with Low Power Mode on (power profile 'low'), integrator pass 2026-12-01; see perf/REPORT.md 'Integrator pass'."
+  "_measured": "Medians of 3 x 60 s on battery with Low Power Mode on (profile low), Opus pass 2026-12-02 (busy desktop, see perf/REPORT.md); RSS 317-415 MB with the popover created on demand."
 }

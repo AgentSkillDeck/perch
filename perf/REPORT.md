@@ -1,5 +1,142 @@
 # Perch performance report (macOS, Apple M3)
 
+## Opus pass (2026-12-02): 0 fps at rest, speed-driven walking, popover on demand
+
+Measured with `scripts/perf/driver.mjs` (frozen app, hook loaded, pollers off), **3 x 60 s per state, median**, on
+**battery with Low Power Mode on** (profile `low`) for both columns.
+
+- Before = `27cf9f8` (main, beta.2), frozen at `/tmp/perch-opus/app-before`.
+- After = `3ec593d`, frozen at `/tmp/perch-opus/app-after`. The later Zzz commit `d6d6675` only moves a DOM element
+  inside frames that are drawn anyway.
+- Raw runs: `perf/data/runs-opus-before/` and `perf/data/runs-opus-after/`. Each holds a `power.log` with the power
+  source and Low Power Mode state for every run.
+
+**Caveat: the machine was much busier during the after runs.**
+- WindowServer averaged 18-37 % during the after runs, against 4-28 % before. The user was active.
+- Pointer moves are forwarded to the overlay, so main rose in every state, including effects, which this pass did not
+  touch.
+- Per-run values are listed so the spread is visible.
+- The first two after rounds ran on AC with Low Power Mode off (`normal` profile). They were moved to
+  `perf/data/runs-opus-after-ac/` (indicative only) and re-run on battery.
+
+| State | Target | Before (runs) | **After median** (runs) | main / renderer / GPU after | Budget now |
+|---|---|---|---|---|---|
+| Asleep | <= 0.5 | 0.75 (0.75, 0.72, 4.10) | **1.18** (1.18, 2.77, **0.37**) | 0.53 / 0.35 / 0.30 | 1.2 |
+| Idle | <= 2 | 3.03 (3.03, 2.62, 4.13) | **2.32** (2.32, 5.24, **1.52**) | 1.15 / 0.69 / 0.62 | 2.5 |
+| Walking | <= 8 | 8.40 (8.40, 8.40, 10.68) | **7.28** (7.28, 9.69, **5.93**) | 1.90 / 2.55 / 2.83 | 8 |
+| Effects | <= 14 | 12.60 | 14.40 (15.45, 14.40, 13.43) | 1.87 / 6.05 / 6.35 | 15 |
+| Paused | <= 0.2 | 0.30 | 0.30 (0.30, 0.30, 0.27) | 0.22 / 0.05 / 0.02 | 0.35 |
+| Hidden | <= 0.2 | 0.32 | 0.32 (0.32, 0.32, 0.34) | 0.22 / 0.08 / 0.00 | 0.4 |
+| **Total RSS, MB** | < 400 | 500-528 | **317-392** | see below | 420 |
+
+What the frame counters show (CDP trace `Display::DrawAndSwap` plus the `PERCH_DEBUG` frame log):
+- **Asleep:** 0 presented frames in 20 s.
+- **Idle (loaf):** about 0.5 frames/s. Blinks, ear flicks and tail twitches draw 2 frames each, plus the hover glance.
+  Before, idle drew 1 fps, plus a 6 fps burst for every twitch.
+- **Ambient anims** (knead, groom, stretch) still draw at 5 fps under Low Power Mode. That is the source of the
+  5.24 idle run.
+
+The quiet runs (asleep 0.37, idle 1.52, walking 5.93) show the effect when the desktop is quiet. The medians include
+pointer activity:
+- every move near the pet wakes the glance for 400 ms;
+- a pointer over the pet re-renders for the hit test.
+
+Memory per process (RSS, MB, at idle). Renderers were mapped to windows with `webContents.getOSProcessId()`.
+
+| Process | Before | After |
+|---|---|---|
+| main (with the in-process network service) | 192-196 | 157-193 |
+| GPU | 99-108 | 73-93 |
+| overlay renderer | 120-125 | 108-125 |
+| popover renderer (resident from startup) | 98 | **0** (created on open, gone 60 s after close) |
+| **Total** | 500-528 | **317-415** |
+
+V8 heap (`Runtime.getHeapUsage` after a forced GC), over 10 min of walking with a tap every 2 s (299 taps): **no leak.**
+- The overlay heap stayed flat, 4.25 → 4.6 MB.
+- DOM nodes stayed at 146-147 and listeners at 32.
+- The main heap stayed at 11-12.5 MB.
+- An earlier run grew 0.24 MB/min. That growth came from the `PERCH_DEBUG` frame log, which only the probe enables.
+- `--max-old-space-size` was not set. With heaps of 5-13 MB there is nothing to cap.
+
+### What changed
+
+**`ead86f5`: 0 fps at rest and asleep, speed-driven walking.**
+- **At rest the loop draws nothing.** The last frame stays on the transparent window. CDP captures after 4 s at rest,
+  after 30 s asleep, and after pause → unpause → 60 s all still show the pet.
+- **Micro twitches.** A twitch fires in an update-only step (no WebGL draw, no style write), then draws two keyframes:
+  its peak and its settled end. Easing twitches (glance, ear flick, feather) end later, using per-rig measurements.
+- **Wake windows.** A state change draws a 1.2 s settle window. A hover inside the 420 px glance radius draws 400 ms.
+- **Asleep:** no frames and no hover wakes. The Zzz is a static DOM ladder.
+- **Rig integration.** Long rig steps run in ~30 Hz substeps, so springs and eases stay correct. Twitches start on the
+  last substep.
+- **Fewer presents.** Only snapshots that change pixels wake the loop. The pet-box transform moves inside the drawn
+  frame, so one render presents one frame.
+- **Walking.** The frame rate comes from on-screen speed and leg phase (`src/shared/travel.ts`):
+  - a stroll caps at 15 fps, and at 8 fps under Low Power Mode (6 px and 1/8 stride per frame);
+  - main ticks at the same rate, and the overlay draws one frame per snapshot.
+- **Twitch rate.** Twitches come 1.5x less often on battery and 2x less often under Low Power Mode.
+- **Recording dot.** It is now steady: its infinite CSS animation presented ~60 frames/s.
+
+**`6f38cd3` and `7a2860c`: the popover is created on demand.**
+- It is created on first open and shown once its page has the state and has measured itself, so no blank panel shows.
+- It is destroyed 60 s after it closes, and its renderer process exits (verified 5 times).
+- Cold open takes 156-226 ms under Low Power Mode; warm open takes 5-27 ms.
+- The cold open is over the 150 ms target. So a 120 ms dwell on the tray icon pre-warms the window, and the click then
+  opens it warm (5-11 ms in the probe).
+- `PERCH_POPOVER_PRECREATE=1` restores the always-resident window.
+
+**`3ec593d`: paused.** The agents poller is suspended and the 60 s Low Power Mode refresh is skipped until unpause.
+The privacy poll keeps running while shy, because it is what ends shy.
+
+**`d6d6675`: Zzz anchor.** This fixes the user report "the zzz is too far".
+- The Zzz now hangs 6 px above the projected top of the head (head bounding box, ears included), on the facing side.
+- Strip of all 9 pets asleep: `docs/screenshots/moves/sleep-zzz-strip.png`.
+- The hamster's burrow nap shows only its ears, feet and bedding. That is by design.
+
+**Tests** (977 pass in total):
+- `render-tiers.test.ts`:
+  - no frames at rest, and asleep is silent;
+  - at most 2 frames per twitch, for every species;
+  - one minute at rest under Low Power Mode;
+  - travel fps and the main travel tick.
+- `micro-keyframes.test.ts`:
+  - every rig's twitches are back at rest by the end keyframe, at tempo 1 and at tempo 0.6;
+  - a blink is shut at its peak keyframe.
+- `popover-lifecycle.test.ts`: lazy create, reveal, warm reopen, idle destroy, pre-warm.
+- `zzz-anchor.test.ts`.
+
+### Audio stress (in-process audio)
+
+The script is `/tmp/perch-opus/audio-stress.mjs`, repointed from `/tmp/perchtools`. Each run does:
+- 60 s of taps (235);
+- purr loop start/stop x10;
+- a 35 s wheel loop;
+- a 40 s idle close;
+- a fake mic.
+
+| Mode | Runs | Result |
+|---|---|---|
+| Out of process | 3 | Clean; the AudioContext closed every time. |
+| In process (`PERCH_INPROC_AUDIO=1`) | 3 | No crash, no `child-process-gone` or `render-process-gone`, no errors, fake mic worked. One run never logged the 30 s idle close of the AudioContext. |
+
+**In-process audio stays opt-in.** It saves memory only after the first sound, and the missed close is unexplained.
+
+### Not achieved, and why
+
+- **Asleep 0.5 % and paused/hidden 0.2 %.** With 0 frames, what remains is main at 0.22-0.3 %:
+  - Chromium's own threads, plus the 1 Hz (asleep) or 5 s (paused) tick;
+  - about 0.1 % for the perf hook itself (integrator's measurement);
+  - pointer forwarding whenever the user moves the mouse.
+  The one quiet asleep run measured 0.37.
+- **Noisy medians.** See the caveat above. Asleep, idle and walking need a re-run on a quiet desktop.
+- **Ambient anims at 5 fps (Low).** Knead, groom and stretch are real animations. Keyframing them (2-3 poses each) is
+  the next lever for idle.
+- **Effects** were not touched. They went from 12.6 to 14.4 because the machine was busier: main 0.98 → 1.87, while
+  renderer and GPU stayed level.
+- **Lazy rig loading** was not done. Rigs are already built only for the active pet, the rig code is under 1 MB, and
+  the overlay heap is 4.6 MB, so there was nothing to gain.
+- **The 30 min soak** was not run. Only the 10 min walking-and-taps heap check above was.
+
 ## Integrator pass (2026-12-01): current numbers and known issues for beta.2
 
 Measured with `scripts/perf/driver.mjs` (frozen app, hook loaded, pollers off), **3 x 60 s per state, median**, on

@@ -51,6 +51,8 @@ export interface MenuHandle {
   popover: Popover;
   /** tray left-click (mac/win) */
   onTrayClick(bounds: Box | null): void;
+  /** the pointer is on the tray icon: start the popover window so the click opens it warm */
+  onTrayHover(): void;
   /** something the popover shows changed (agents, watch, brains): push if it is open */
   refresh(): void;
   /** the coding-agent sessions changed: account watched time */
@@ -114,9 +116,18 @@ export function installMenu(d: MenuDeps): MenuHandle {
   // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)
   const pinned = process.env.PERCH_SHOW_POPOVER === '1';
   const showAtStart = pinned || process.env.PERCH_SHOW_POPOVER === 'once';
-  const popover = new Popover({ preloadPath: d.popoverPreload, htmlPath: d.popoverHtml, getState: () => buildMenuState(stateDeps), pinned });
-  // Linux trays (AppIndicator) send no clicks, so the popover never opens there: no resident renderer for it
-  if (process.platform !== 'linux') popover.create();
+  const popover = new Popover({
+    preloadPath: d.popoverPreload,
+    htmlPath: d.popoverHtml,
+    getState: () => buildMenuState(stateDeps),
+    pinned,
+    keepAlive: process.env.PERCH_POPOVER_PRECREATE === '1',
+  });
+  // dev builds only: the perf harness (scripts/perf) opens and closes the popover to measure its open latency
+  if (!app.isPackaged) (globalThis as { __perchPopover?: Popover }).__perchPopover = popover;
+  // created on the first open and destroyed a minute after it closes (popover-window.ts): no resident renderer.
+  // PERCH_POPOVER_PRECREATE=1 restores the old pre-created, always-resident window.
+  if (process.platform !== 'linux' && process.env.PERCH_POPOVER_PRECREATE === '1') popover.create();
   if (showAtStart) setTimeout(() => popover.show(null), 1500);
   const offStore = d.store.onChange(() => popover.push());
 
@@ -247,6 +258,7 @@ export function installMenu(d: MenuDeps): MenuHandle {
   return {
     popover,
     onTrayClick: (bounds) => popover.toggle(bounds),
+    onTrayHover: () => popover.prewarm(),
     refresh: () => popover.push(),
     onAgents(workingCount) {
       const now = Date.now();
