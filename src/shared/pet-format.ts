@@ -19,7 +19,7 @@ export const PET_TYPES = ['sprite', 'gltf', 'procedural'] as const;
 export type PetType = (typeof PET_TYPES)[number];
 
 /** Rig ids the app can build procedurally (no files). */
-export const PROCEDURAL_MODELS = ['cat', 'slime', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'bunny', 'hamster'] as const;
+export const PROCEDURAL_MODELS = ['cat', 'slime', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'bunny', 'hamster', 'guineapig'] as const;
 
 export interface Vec3 {
   x: number;

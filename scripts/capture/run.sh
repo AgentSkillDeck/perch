@@ -7,7 +7,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 npx tsx scripts/capture/data.ts
-npx vite build --outDir /tmp/perch-capture/renderer --emptyOutDir --logLevel warn
+npx vite build --outDir "${PERCH_CAPTURE_TMP:-/tmp/perch-capture}/renderer" --emptyOutDir --logLevel warn
 if [ $# -gt 0 ]; then exec npx electron scripts/capture/shoot.cjs "$@"; fi
 # one Electron process per group: re-opening windows inside one long process is flaky
 for g in portraits colours strips contact moves walks tricks relief feeding chat agents settings; do npx electron scripts/capture/shoot.cjs $g; done

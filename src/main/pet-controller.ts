@@ -1101,6 +1101,7 @@ export class PetController {
       return;
     }
     this.overlays.sendTrick(this.state.displayId, { id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
+    if (species === 'guineapig' && this.soundsAllowed(now)) this.sfx('call'); // it hears food: a wheek
     this.onStat?.('treat');
     // the fetch motion waits for the overlay's fetchTarget; if nothing lands in 6 s, eat where we stand
     setTimeout(() => {
@@ -1138,7 +1139,7 @@ export class PetController {
     setTimeout(() => {
       this.sayLine(out.line.trigger, out.line.level);
       if (out.after) this.startTrick(out.after);
-      else if (species === 'bunny' && out.reaction === 'treatFav') this.playReaction('doubleTap', Date.now()); // binky
+      else if ((species === 'bunny' || species === 'guineapig') && out.reaction === 'treatFav') this.playReaction('doubleTap', Date.now()); // binky / popcorn
       else if (out.hearts && sp) this.playReaction('petting', Date.now(), true);
     }, 1500);
   }
@@ -1151,7 +1152,7 @@ export class PetController {
       this.stash = 0;
     }
     this.sayLine('foodComa', 1);
-    const anim = species === 'bunny' ? 'melt' : 'coma';
+    const anim = species === 'bunny' || species === 'guineapig' ? 'melt' : 'coma'; // a side flop / a full-body flop
     setTimeout(() => {
       this.act({ type: 'react', id: 'anim:coma', anim, holdMs: COMA_NAP_MS });
       this.publish(true);

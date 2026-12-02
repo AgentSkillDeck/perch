@@ -173,6 +173,23 @@ export const FACTS: Fact[] = [
   F('hamster', 14, 'the winter white dwarf hamster turns white in winter.', W('Djungarian_hamster')),
   F('hamster', 15, 'the golden hamster was first described by science in 1839.', W('Golden_hamster')),
 
+  // guinea pig
+  F('guineapig', 1, "when happy, guinea pigs hop straight up, often again and again. it's called popcorning.", W('Guinea_pig')),
+  F('guineapig', 2, 'a wheek is the loud whistle a guinea pig makes when its owner or its food turns up.', W('Guinea_pig')),
+  F('guineapig', 3, 'a guinea pig makes a bubbling purr when it enjoys being petted or held.', W('Guinea_pig')),
+  F('guineapig', 4, 'a guinea pig chatters its teeth as a warning, usually with its head raised.', W('Guinea_pig')),
+  F('guineapig', 5, "like humans, guinea pigs can't make their own vitamin C. it has to come from their food.", W('Guinea_pig')),
+  F('guineapig', 6, 'guinea pig molars keep growing all their lives, so they need plenty of grass and hay.', W('Guinea_pig')),
+  F('guineapig', 7, 'domestic guinea pigs are not found in the wild. their closest relatives are wild cavies.', W('Guinea_pig')),
+  F('guineapig', 8, 'wild cavies live in small groups called herds. baby guinea pigs are called pups.', W('Guinea_pig')),
+  F('guineapig', 9, 'a startled guinea pig either freezes in place or darts for cover.', W('Guinea_pig')),
+  F('guineapig', 10, 'guinea pigs are active for long spells with short sleeps in between, day or night.', W('Guinea_pig')),
+  F('guineapig', 11, 'pet guinea pigs usually weigh 700 to 1,200 g and are 20 to 25 cm long.', W('Guinea_pig')),
+  F('guineapig', 12, 'a pet guinea pig lives four to five years on average, sometimes as long as eight.', W('Guinea_pig')),
+  F('guineapig', 13, 'the Abyssinian guinea pig has rosettes in its coat. the Peruvian has long straight hair.', W('Guinea_pig')),
+  F('guineapig', 14, 'guinea pigs can learn a path to food and remember it for months.', W('Guinea_pig')),
+  F('guineapig', 15, 'wild cavies are most active at dawn and dusk, when predators find them harder to spot.', W('Guinea_pig')),
+
   // Perch tips
   F('perch', 1, "you can squish me. it's allowed. encouraged, even. press and hold.", 'https://github.com/AgentSkillDeck/perch'),
   F('perch', 2, 'double-tap me for my signature trick.', 'https://github.com/AgentSkillDeck/perch'),
@@ -186,7 +203,7 @@ export const FACTS: Fact[] = [
   F('perch', 10, 'Gentle mode turns off the dizzy and faint reactions if the bonk ladder is too much.', 'https://github.com/AgentSkillDeck/perch'),
 ];
 
-export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'] as const;
+export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'] as const;
 export const FACTS_PER_SPECIES = 15;
 export const PERCH_TIPS = 10;
 

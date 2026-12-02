@@ -1,0 +1,186 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "guineapig",
+  "name": "Guinea pig",
+  "defaultName": "Nugget",
+  "rig": "guineapig",
+  "tagline": "an excitable foodie with big wheek energy, popcorns when happy, easily spooked but brave once fed",
+  "personality": { "energetic": 0.7, "sociable": 0.9, "curious": 0.7, "lazy": 0.45, "silly": 0.75, "bold": 0.25 },
+  "needRateMul": { "tiredness": 1.0, "boredom": 1.1, "affection": 1.4, "curiosity": 1.1 },
+  "locomotion": { "gait": "trot", "walkSpeedMul": 0.9, "runSpeedMul": 1.3, "recipe": "Potato on tiny legs: long round body held low and level, four stubby legs in a quick diagonal trot (about 1.6x the cat's leg frequency) that barely lift. Head leads, nose bobbing. Chuts while it strolls. Run = zoomies: body stretches 8%, ears flat back." },
+  "fallbackBehaviour": "loaf",
+  "behaviours": [
+    {
+      "id": "loaf", "kind": "ambient", "base": 1.5,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.7 },
+      "effects": { "tiredness": -0.03 },
+      "cooldownMs": 60000, "durationMs": [25000, 80000], "body": "sit", "anim": "loaf", "gates": [],
+      "variants": ["classic loaf, feet tucked, nose twitching", "loaf facing the cursor, one ear turned", "loaf with a hay strand hanging out of the mouth"],
+      "sound": null, "line": null,
+      "recipe": "Legs tucked away (feet hidden), body sinks 6% and widens a touch: a bread loaf with a face. Nose wiggles on the sniff micro. Breathing visible but slow."
+    },
+    {
+      "id": "hayChew", "kind": "ambient", "base": 1.3,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "lazy": 0.3 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 120000, "durationMs": [5000, 12000], "body": "sit", "anim": "gulp", "gates": [],
+      "variants": ["a long hay strand disappears into the mouth bit by bit", "chews, stops, stares into the middle distance, chews again", "two strands at once, one in each corner of the mouth"],
+      "sound": null, "line": null,
+      "recipe": "A hay strand (thin flat green-gold box) sticks out of the mouth and shortens in steps as the jaw chews at 6 Hz (head bobs 2 deg per chew). Stare variant: chewing pauses for 1.2 s with the strand still hanging out, then resumes."
+    },
+    {
+      "id": "popcorn", "kind": "ambient", "base": 0.8,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 }, "affection": { "kind": "down", "strength": 0.4 } }, "traits": { "energetic": 0.9, "silly": 0.8 },
+      "effects": { "boredom": -0.18, "tiredness": 0.03 },
+      "cooldownMs": 600000, "durationMs": [1800, 3200], "body": "hold", "anim": "hop", "gates": ["notReducedMotion"],
+      "variants": ["two sudden popcorn jumps with a mid-air twist", "one big popcorn, then a head flick", "three popcorns in a row, the last one turns it round"],
+      "sound": { "id": "chirp", "at": 0.1 }, "line": null,
+      "recipe": "SIGNATURE. No wind-up (that is the joke): the whole body pops 0.25 units straight up, rump kicks sideways and the head flicks the other way (body twist 30 deg) at the apex, all four feet splay, lands with a squash. Small pops can be just a head flick. A happy bubbling purr on the first pop ('chirp')."
+    },
+    {
+      "id": "wheek", "kind": "social", "base": 0.9,
+      "needs": { "affection": { "kind": "up", "strength": 0.8 } }, "traits": { "sociable": 1, "bold": 0.3 },
+      "effects": { "affection": -0.05, "boredom": -0.05 },
+      "cooldownMs": 420000, "durationMs": [1500, 3000], "body": "stay", "anim": "reach", "gates": ["sound"],
+      "variants": ["stretches up, nose high, wheeks twice at the user", "wheeks at the sound of a rustle", "one long wheek, then looks around to see if it worked"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "Front half rises (body pitch -25 deg), head tips up 30 deg, mouth opens on each wheek (mouth scale y 2.5), ears pin back slightly. Two wheeks 0.6 s apart. Ends with glanceAtUser: did the snacks arrive?"
+    },
+    {
+      "id": "chutWalk", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 }, "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": { "energetic": 0.5, "curious": 0.4 },
+      "effects": { "boredom": -0.1, "curiosity": -0.08 },
+      "cooldownMs": 40000, "durationMs": [3000, 8000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["content stroll, chutting with each few steps", "strolls, stops to sniff, strolls on", "walks to a spot, turns round twice, settles"],
+      "sound": { "id": "chirp", "at": 0.3 }, "line": null,
+      "recipe": "Trot gait (see locomotion): tiny legs, body low and level, nose bobbing with the steps. A soft happy sound every couple of seconds while it walks: a chut in real life ('chirp' plays a short bubbling purr until a chut clip exists)."
+    },
+    {
+      "id": "zoomies", "kind": "setPiece", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.8 } }, "traits": { "energetic": 1.2, "silly": 0.5 },
+      "effects": { "boredom": -0.35, "tiredness": 0.1 },
+      "cooldownMs": 1800000, "durationMs": [3000, 6000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["laps along the taskbar with a popcorn at each turn", "runs, stops dead, popcorns, runs back", "one lap, then a flop like nothing happened"],
+      "sound": { "id": "chirp", "at": 0.1 }, "line": null,
+      "recipe": "Run gait: body stretches 8%, ears flat, legs a blur. At each turn a small popcorn. Ends with a hard stop and a flop or a loaf, eyes half closed, as if it was never running."
+    },
+    {
+      "id": "flop", "kind": "ambient", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.5 }, "affection": { "kind": "down", "strength": 0.3 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.06 },
+      "cooldownMs": 360000, "durationMs": [6000, 20000], "body": "sit", "anim": "melt", "gates": [],
+      "variants": ["melts flat, back legs stretched out behind like a frog", "flops onto one side with a sigh", "flat as a pancake, chin on the floor"],
+      "sound": { "id": "sigh", "at": 0.3 }, "line": null,
+      "recipe": "Content flop: body sinks to the floor and spreads 15% wider, chin rests down, hind feet slide out behind. Side variant: rolls 70 deg onto a side. Eyes half closed. Means total trust."
+    },
+    {
+      "id": "hideout", "kind": "ambient", "base": 0.7,
+      "needs": { "curiosity": { "kind": "down", "strength": 0.3 }, "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "bold": -1, "lazy": 0.3 },
+      "effects": { "tiredness": -0.05, "curiosity": 0.05 },
+      "cooldownMs": 600000, "durationMs": [6000, 18000], "body": "sit", "anim": "shiver", "gates": [],
+      "variants": ["trots into the little wooden hideout, only the nose pokes out", "hides, peeks out, hides again", "sits half in the hideout, front half out, guarding the door"],
+      "sound": null, "line": null,
+      "recipe": "A small arched wooden hideout (a tunnel prop) pops in behind the pet. The pet backs into it until only the face and front feet show at the door. Peek variant: the head slides out, looks both ways, slides back."
+    },
+    {
+      "id": "freeze", "kind": "ambient", "base": 0.6,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "bold": -1.2, "curious": 0.3 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 600000, "durationMs": [1500, 4000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["freezes mid-step, eyes wide", "freezes, then a tiny nervous chut, then carries on"],
+      "sound": null, "line": null,
+      "recipe": "Hard stop: no breathing, ears up, eyes wide, body perfectly still. Only the pupils follow the cursor. After the hold it relaxes with a small shake, as if nothing happened."
+    },
+    {
+      "id": "groomFace", "kind": "ambient", "base": 0.9,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "boredom": -0.06 },
+      "cooldownMs": 200000, "durationMs": [3000, 7000], "body": "sit", "anim": "groom", "gates": [],
+      "variants": ["sits back, both front feet wipe the face", "face wash, then a shake from nose to rump"],
+      "sound": null, "line": null,
+      "recipe": "Sits back on the haunches (body pitch -20 deg), both front feet sweep from the eyes to the nose at 5 Hz. Ends with a fluff shake that ripples nose to rump."
+    },
+    {
+      "id": "sniffAbout", "kind": "ambient", "base": 0.9,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 } }, "traits": { "curious": 1 },
+      "effects": { "curiosity": -0.15 },
+      "cooldownMs": 180000, "durationMs": [2000, 5000], "body": "stay", "anim": "sniff", "gates": [],
+      "variants": ["nose up, sniffing the air for snacks", "nose to the floor, follows a smell for a step"],
+      "sound": null, "line": null,
+      "recipe": "Head stretches forward and up 15 deg, nose wiggles fast (10 Hz) in bursts, whiskers quiver. Head turns in small jerks, scanning for food."
+    },
+    {
+      "id": "doze", "kind": "nap", "base": 0.8,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["loaf nap, eyes slowly closing", "short nap, wakes, chews nothing, naps again", "nap with the chin on the floor"],
+      "sound": null, "line": null,
+      "recipe": "Settles into a low loaf, eyes close slowly, breathing slows to 4 s. Guinea pigs nap in short spells: on the sniff micro the nose still twitches."
+    },
+    {
+      "id": "tinyYawn", "kind": "ambient", "base": 0.5,
+      "needs": { "tiredness": { "kind": "peak", "strength": 0.5 } }, "traits": {},
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 400000, "durationMs": [1500, 3000], "body": "stay", "anim": "yawn", "gates": [],
+      "variants": ["big yawn showing two front teeth", "yawn and a full-body stretch forward"],
+      "sound": { "id": "yawn", "at": 0.5 }, "line": null,
+      "recipe": "Head tips up, mouth opens wide (mouth scale y 3) so the two front teeth show, eyes squeeze. Ends with a little shake."
+    },
+    {
+      "id": "rumbleStrut", "kind": "rare", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": 1, "silly": 0.6 },
+      "effects": { "boredom": -0.15 },
+      "cooldownMs": 7200000, "durationMs": [2500, 4500], "body": "stay", "anim": "dance", "gates": ["awakeLong"],
+      "variants": ["sways the hips side to side while rumbling", "rumblestrut, a popcorn, then a loaf"],
+      "sound": { "id": "purr", "at": 0.1 }, "line": null,
+      "recipe": "Rumblestrut, a showing-off dance: steps slowly in place, rump swaying side to side (yaw 12 deg at 2 Hz), head held high, while a deep rumble plays."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 7000, "sleepOk": false, "recipe": "Slow blink, 150 ms. Guinea pigs blink rarely." },
+    { "id": "sniff", "meanMs": 2200, "sleepOk": true, "recipe": "Nose wiggle: the nose and upper lip bob 4 times in 300 ms." },
+    { "id": "earFlick", "meanMs": 9000, "sleepOk": false, "recipe": "One petal ear flicks back and returns, 0.25 s." },
+    { "id": "jiggle", "meanMs": 14000, "sleepOk": false, "recipe": "Fur ripple nose to rump, 3% for 0.3 s." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.05 }, "recipe": "A startle hop, eyes wide for 0.2 s, then the head tips up and it wheeks: is that food?" },
+    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "chirp", "at": 0.15 }, "recipe": "Popcorn: two sudden twisting jumps with no wind-up, feet splayed, landing with a squash. A happy purr burst." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": { "id": "squeak", "at": 0.6 }, "recipe": "Squashes like a potato, body widens and the nose scrunches, eyes squeeze. A short squeak at max depth." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": null, "recipe": "Springs back with 3 overshoots, shakes nose to rump, then a relieved purr burst." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": { "id": "purr", "at": 0 }, "recipe": "Head lowers, eyes half close, chin stretches forward, body vibrates very slightly with a deep content purr." },
+    "petLong": { "anim": "melt", "holdMs": 6000, "sound": null, "recipe": "Melts into a full flop under the hand, back legs out, eyes nearly shut. A low purr." },
+    "bonk1": { "anim": "stare", "holdMs": 600, "sound": { "id": "squeak", "at": 0 }, "recipe": "Freeze: hit-stop 60 ms, then absolutely still, eyes huge, ears up." },
+    "bonk2": { "anim": "offended", "holdMs": 900, "sound": { "id": "boop", "at": 0.2 }, "recipe": "Teeth chatter: head raised, mouth opens and snaps at 15 Hz, a stiff-legged stance. A warning, not a bite." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": { "id": "boop", "at": 0.2 }, "recipe": "Turns the rump to the user (yaw 160) with a low warning rumble, glanceAtUser over the shoulder." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, wobbles, 3 tiny cucumber slices orbit the head." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Tips onto its back, four tiny feet in the air, a little puff of breath." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "chirp", "at": 0.6 }, "recipe": "Rolls upright, shakes nose to rump, a small purr burst, one step toward the cursor. 1 heart." },
+    "throwAir": { "anim": "tumble", "holdMs": 0, "sound": { "id": "squeak", "at": 0 }, "recipe": "Tucks into a round potato and spins. Feet down just before landing." },
+    "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands, freezes 400 ms, shakes, then trots one step as if it meant to land there." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Trots in a small wobbly circle, head bobbing." },
+    "fetch": { "style": "retrieve", "recipe": "Trots to the ball, sniffs it, nudges it back toward the user with the nose in three small pushes, then popcorns. A herd animal shares." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Head up, petal ears forward, very still, a tiny nose twitch now and then." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Sits back, head tilted, chewing on nothing (jaw moves slowly)." },
+    "wake": { "anim": "yawn", "holdMs": 900, "sound": { "id": "yawn", "at": 0.4 }, "recipe": "Big yawn with two front teeth showing, a stretch forward, a shake." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Wheeks loudly at the user's return, stretches up on the hind legs, then a popcorn hop." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Loafs close to the bubble, slow breathing, nose still. No popcorns, no particles." }
+  },
+  "actions": ["none", "hearts", "confetti", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "sit",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": { "basePitchHz": 860, "pitchJitter": 0.22, "syllablesPerSec": 10, "contour": "rise", "wave": "triangle", "formantHz": 1900, "syllables": ["wee", "week", "chut", "bru", "pip", "oo"], "maxSyllables": 10 },
+    "tts": { "pitch": 1.8, "rate": 1.2, "voiceHints": ["Junior", "Microsoft Mark", "Google US English"] }
+  },
+  "colors": [
+    { "id": "tricolour", "name": "Tricolour", "body": "#f7f1e6", "accent": "#d9873a", "belly": "#fbf7ef", "extra": "#2e2826" },
+    { "id": "cream", "name": "Cream", "body": "#f0dcb2", "accent": "#e2c08c", "belly": "#f9eed8", "extra": "#e8a3a5" },
+    { "id": "ginger-white", "name": "Ginger and white", "body": "#f8f3ea", "accent": "#d27f36", "belly": "#fcf9f3", "extra": "#e9a2a4" },
+    { "id": "black-white", "name": "Black and white", "body": "#f8f5f0", "accent": "#2b2727", "belly": "#fdfbf8", "extra": "#e6a0a3" },
+    { "id": "abyssinian", "name": "Abyssinian rosette", "body": "#b06f3a", "accent": "#7a4924", "belly": "#d8a874", "extra": "#e0989a" },
+    { "id": "peruvian", "name": "Peruvian long-hair", "body": "#e9d3a6", "accent": "#a5713d", "belly": "#f5e8cc", "extra": "#e6a4a5" }
+  ],
+  "defaultColor": "tricolour"
+}
