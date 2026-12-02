@@ -197,6 +197,124 @@
           "mood": "gentle"
         }
       ]
+    },
+    {
+      "id": "cat-duck-09",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Quack. Short version. Hello.",
+          "action": "wave",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Mrrp. Short version back.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Efficient. We'll get along.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🦆"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-10",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Splashed you! Water fight!",
+          "action": "dance",
+          "mood": "silly",
+          "emoji": [
+            "💦"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Wet paw. Shaking it at you. Very slowly.",
+          "action": "shake",
+          "mood": "dramatic",
+          "emoji": [
+            "💧"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Splash back is legal. Splashing!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-11",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Leaning on your feathers. Warm.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Fluffed up for you. Duck pillow.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Very soft. Quacks a little.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-duck-12",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Bread crumb on the taskbar. Mine.",
+          "action": "think",
+          "mood": "proud",
+          "emoji": [
+            "🍞"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Pushed it off the edge. Sorry. Reflex.",
+          "action": "none",
+          "mood": "silly",
+          "emoji": [
+            "😼"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Gone. A moment of silence. Okay, done.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
     }
   ]
 }

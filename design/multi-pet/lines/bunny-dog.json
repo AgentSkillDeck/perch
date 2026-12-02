@@ -228,6 +228,118 @@
           "mood": "gentle"
         }
       ]
+    },
+    {
+      "id": "bunny-dog-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hopped over. Sat. Nudged your paw.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Nudge back! Is it a game? Is it hello?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "It's hello. You can stop wagging.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Brought the ball. Dropped it. Your turn!",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Pushed it with my nose. Six whole inches.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Huge throw! Getting it!",
+          "action": "zoomies",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Big dog pillow. Open for bunnies.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Loafing on your side. It goes up and down.",
+          "action": "sleep",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Breathing slower. Just for you.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-dog-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Tidied the desktop. Every icon in one pile.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Messed it up! Sorry! Tail did it!",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Rearranging again. Happily.",
+          "action": "happy",
+          "mood": "calm",
+          "emoji": [
+            "🥕"
+          ]
+        }
+      ]
     }
   ]
 }

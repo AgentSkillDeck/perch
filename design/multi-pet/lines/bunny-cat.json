@@ -209,6 +209,115 @@
           "mood": "gentle"
         }
       ]
+    },
+    {
+      "id": "bunny-cat-09",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Circling your paws. Three laps. That's hello.",
+          "action": "spin",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Turning to watch. Now we're both spinning.",
+          "action": "spin",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Dizzy hello! Best kind!",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🐰"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-10",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Zoomies! Left side to right side!",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "🌸"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Pounced. Missed. Pretended I meant it.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Again! Miss me again!",
+          "action": "backflip",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-11",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Loafing next to you. Paws tucked.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Two loaves. Smells like a bakery here.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "A sleepy bakery. Closing early.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-12",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Ears up. Heard a crinkle. Was it hay?",
+          "action": "listen",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Snack bag. The human's. Not sharing.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Rude crinkle. Ears down.",
+          "action": "sit",
+          "mood": "dramatic"
+        }
+      ]
     }
   ]
 }

@@ -1969,6 +1969,115 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "mood": "gentle"
           }
         ]
+      },
+      {
+        "id": "bunny-cat-09",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Circling your paws. Three laps. That's hello.",
+            "action": "spin",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Turning to watch. Now we're both spinning.",
+            "action": "spin",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Dizzy hello! Best kind!",
+            "action": "happy",
+            "mood": "silly",
+            "emoji": [
+              "🐰"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bunny-cat-10",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Zoomies! Left side to right side!",
+            "action": "zoomies",
+            "mood": "happy",
+            "emoji": [
+              "🌸"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Pounced. Missed. Pretended I meant it.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Again! Miss me again!",
+            "action": "backflip",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "bunny-cat-11",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Loafing next to you. Paws tucked.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Two loaves. Smells like a bakery here.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "😴"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "A sleepy bakery. Closing early.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "bunny-cat-12",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Ears up. Heard a crinkle. Was it hay?",
+            "action": "listen",
+            "mood": "concerned"
+          },
+          {
+            "by": "b",
+            "say": "Snack bag. The human's. Not sharing.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Rude crinkle. Ears down.",
+            "action": "sit",
+            "mood": "dramatic"
+          }
+        ]
       }
     ]
   },
@@ -2199,6 +2308,118 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Busy little thing. I'll loaf near it. Moral support.",
             "action": "sit",
             "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "bunny-dog-10",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Hopped over. Sat. Nudged your paw.",
+            "action": "sit",
+            "mood": "gentle"
+          },
+          {
+            "by": "b",
+            "say": "Nudge back! Is it a game? Is it hello?",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🐾"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "It's hello. You can stop wagging.",
+            "action": "happy",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "bunny-dog-11",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Brought the ball. Dropped it. Your turn!",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🎾"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Pushed it with my nose. Six whole inches.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Huge throw! Getting it!",
+            "action": "zoomies",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "bunny-dog-12",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Big dog pillow. Open for bunnies.",
+            "action": "sleep",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "Loafing on your side. It goes up and down.",
+            "action": "sleep",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Breathing slower. Just for you.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "😴"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bunny-dog-13",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Tidied the desktop. Every icon in one pile.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Messed it up! Sorry! Tail did it!",
+            "action": "shake",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Rearranging again. Happily.",
+            "action": "happy",
+            "mood": "calm",
+            "emoji": [
+              "🥕"
+            ]
           }
         ]
       }
@@ -2657,6 +2878,109 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "mood": "proud"
           }
         ]
+      },
+      {
+        "id": "cat-cat-10",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "You smell like the sunny window.",
+            "action": "listen",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Sat in it all morning. Very busy.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Sniffing the rest of you. For the news.",
+            "action": "think",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cat-cat-11",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Yarn under the desk. Batting it your way.",
+            "action": "happy",
+            "mood": "silly",
+            "emoji": [
+              "🧶"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Batting it back. Slowly. Watching it go.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Now it's wrapped round us both. Win.",
+            "action": "spin",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cat-cat-12",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Kneading your side. Making it softer.",
+            "action": "sit",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "Purring back. Payment for the kneading.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "💤"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-cat-13",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Bird on the other monitor. Look.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Ek-ek-ek. Teeth going. Can't help it.",
+            "action": "shake",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Ek. Same. It hasn't noticed us.",
+            "action": "think",
+            "mood": "calm",
+            "emoji": [
+              "👀"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -2868,6 +3192,112 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "mood": "happy"
           }
         ]
+      },
+      {
+        "id": "cat-dog-10",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Back from the other window! Did I miss anything?",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🐾"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "A moth. I handled it.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Wow. Tell me everything. Use paws.",
+            "action": "listen",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cat-dog-11",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Ball rolled under the dock. Fetch it.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Fetched! Here! Want it again?",
+            "action": "zoomies",
+            "mood": "happy",
+            "emoji": [
+              "🎾"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "No. I just wanted to watch you run.",
+            "action": "happy",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cat-dog-12",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Your heartbeat is very loud.",
+            "action": "sleep",
+            "mood": "sleepy"
+          },
+          {
+            "by": "b",
+            "say": "Sorry. It gets excited near you.",
+            "action": "sleep",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "Fine. Keep it. It's a good drum.",
+            "action": "sleep",
+            "mood": "calm",
+            "emoji": [
+              "💤"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-dog-13",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Squirrel on the wallpaper. Should we tell someone?",
+            "action": "think",
+            "mood": "concerned"
+          },
+          {
+            "by": "a",
+            "say": "It's been there since March. We're friends.",
+            "action": "sit",
+            "mood": "calm",
+            "emoji": [
+              "😼"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -3075,6 +3505,121 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "mood": "calm"
           }
         ]
+      },
+      {
+        "id": "cat-dragon-09",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Hail, small furred knight.",
+            "action": "wave",
+            "mood": "proud",
+            "emoji": [
+              "🐉"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Knight? Fine. I accept the title.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Kneel. Oh, you're already sitting. Close enough.",
+            "action": "happy",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cat-dragon-10",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Chasing your shadow. It's huge.",
+            "action": "zoomies",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Spreading my wings. Bigger shadow. Good luck!",
+            "action": "dance",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Caught a wing tip. Shadow surrenders.",
+            "action": "sit",
+            "mood": "proud",
+            "emoji": [
+              "😼"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-dragon-11",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Curl up in my coil. Scales hold the heat.",
+            "action": "sleep",
+            "mood": "gentle",
+            "emoji": [
+              "🔥"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Heated scales. Purring at full volume.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "💤"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Purr makes my scales tingle. Sleeping.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "cat-dragon-12",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Hic. Small flame. Hic. Smaller flame.",
+            "action": "shake",
+            "mood": "silly",
+            "emoji": [
+              "🔥"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Hold your breath. Cats know this cure.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Held it. Sneezed a smoke ring instead.",
+            "action": "happy",
+            "mood": "dramatic"
+          }
+        ]
       }
     ]
   },
@@ -3274,6 +3819,124 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Wallpaper. It's the wallpaper.",
             "action": "sit",
             "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "cat-duck-09",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Quack. Short version. Hello.",
+            "action": "wave",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Mrrp. Short version back.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Efficient. We'll get along.",
+            "action": "happy",
+            "mood": "proud",
+            "emoji": [
+              "🦆"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-duck-10",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Splashed you! Water fight!",
+            "action": "dance",
+            "mood": "silly",
+            "emoji": [
+              "💦"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Wet paw. Shaking it at you. Very slowly.",
+            "action": "shake",
+            "mood": "dramatic",
+            "emoji": [
+              "💧"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Splash back is legal. Splashing!",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cat-duck-11",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Leaning on your feathers. Warm.",
+            "action": "sleep",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Fluffed up for you. Duck pillow.",
+            "action": "sit",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "Very soft. Quacks a little.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "😴"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-duck-12",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Bread crumb on the taskbar. Mine.",
+            "action": "think",
+            "mood": "proud",
+            "emoji": [
+              "🍞"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Pushed it off the edge. Sorry. Reflex.",
+            "action": "none",
+            "mood": "silly",
+            "emoji": [
+              "😼"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Gone. A moment of silence. Okay, done.",
+            "action": "shake",
+            "mood": "dramatic"
           }
         ]
       }
@@ -3682,6 +4345,112 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Button's on the books now. Sorry.",
             "action": "shake",
             "mood": "concerned"
+          }
+        ]
+      },
+      {
+        "id": "cat-hamster-09",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Hi! Hello! Just woke up! What time is it?",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🐹"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Daytime. You're early. Or very late.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Both. Breakfast now.",
+            "action": "happy",
+            "mood": "silly",
+            "emoji": [
+              "🌻"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-hamster-10",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Ball mode! Rolling at you! Move!",
+            "action": "zoomies",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Stopped you with one paw.",
+            "action": "sit",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Rolling the other way! Freedom!",
+            "action": "spin",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cat-hamster-11",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Curling around you. Cat wall. Nothing gets in.",
+            "action": "sleep",
+            "mood": "gentle"
+          },
+          {
+            "by": "b",
+            "say": "Burrowed in. Snoring now. Small snores.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "😴"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cat-hamster-12",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Achoo! Your fur is in my cheek.",
+            "action": "shake",
+            "mood": "dramatic"
+          },
+          {
+            "by": "a",
+            "say": "Keep it. Nest material.",
+            "action": "sit",
+            "mood": "gentle"
+          },
+          {
+            "by": "b",
+            "say": "Filing it under bedding.",
+            "action": "happy",
+            "mood": "proud",
+            "emoji": [
+              "💼"
+            ]
           }
         ]
       }
@@ -4325,6 +5094,112 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "mood": "silly"
           }
         ]
+      },
+      {
+        "id": "dog-dog-10",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "New smell on you! Where did you go?",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🐾"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Behind the browser. Rolled in something blue.",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "Rolling on you now. Sharing the blue.",
+            "action": "dance",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "dog-dog-11",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Tug rope! Pull! Pull harder!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Pulling! Wait, we're on the same end.",
+            "action": "shake",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Still winning. Both of us.",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "dog-dog-12",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Circling for the perfect spot. Seven. Eight.",
+            "action": "spin",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "You've done nine. It's my spot now.",
+            "action": "sleep",
+            "mood": "sleepy"
+          },
+          {
+            "by": "a",
+            "say": "Lying half on you. Spot shared.",
+            "action": "sleep",
+            "mood": "gentle",
+            "emoji": [
+              "😴"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dog-dog-13",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "New file on the desktop. Sniffed it.",
+            "action": "think",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Smells like a spreadsheet. Wag or no wag?",
+            "action": "think",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Half a wag. Still deciding.",
+            "action": "happy",
+            "mood": "calm"
+          }
+        ]
       }
     ]
   },
@@ -4781,6 +5656,121 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Tap tap tap. Tap. Then one very long tap.",
             "action": "sit",
             "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "dog-duck-10",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "{other}! Hi! Can I sniff your tail?",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "🐾"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Permission granted. Brief sniff.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Brief! Done! Smells like pond!",
+            "action": "zoomies",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "dog-duck-11",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Bread toss. I throw, you catch. Go.",
+            "action": "wave",
+            "mood": "proud",
+            "emoji": [
+              "🍞"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Caught it! Ate it! Again?",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "That was the only bread. Game over.",
+            "action": "shake",
+            "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "dog-duck-12",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Head under the wing. Do it with me.",
+            "action": "sleep",
+            "mood": "sleepy"
+          },
+          {
+            "by": "a",
+            "say": "No wing. Head under paw. Close enough?",
+            "action": "sleep",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "Close enough. Goodnight, wingless one.",
+            "action": "sleep",
+            "mood": "gentle",
+            "emoji": [
+              "😴"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dog-duck-13",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Rain on the window. Hear it?",
+            "action": "listen",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Duck weather. Opening the window. In my mind.",
+            "action": "happy",
+            "mood": "happy",
+            "emoji": [
+              "💦"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "Dog weather too. The muddy kind.",
+            "action": "happy",
+            "mood": "silly",
+            "emoji": [
+              "🐾"
+            ]
           }
         ]
       }
@@ -5263,6 +6253,112 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Please. Frozen. Except the ears.",
             "action": "sit",
             "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "dog-hamster-10",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Tail's going. Tiny wag. For tiny you.",
+            "action": "happy",
+            "mood": "gentle"
+          },
+          {
+            "by": "b",
+            "say": "Small wag received. Big wave back.",
+            "action": "wave",
+            "mood": "happy",
+            "emoji": [
+              "🐹"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dog-hamster-11",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Rolled the ball to you. Gently.",
+            "action": "happy",
+            "mood": "gentle",
+            "emoji": [
+              "🎾"
+            ]
+          },
+          {
+            "by": "b",
+            "say": "Too big for my cheeks. Pushing it back! Hup!",
+            "action": "dance",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Great push! Tiny, but it moved!",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "dog-hamster-12",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Built a nest in your ear fluff. Sorry.",
+            "action": "sleep",
+            "mood": "gentle"
+          },
+          {
+            "by": "a",
+            "say": "Can't move my head now. Worth it.",
+            "action": "sleep",
+            "mood": "sleepy"
+          },
+          {
+            "by": "b",
+            "say": "Ear fluff approved. Tiny snores starting.",
+            "action": "sleep",
+            "mood": "sleepy",
+            "emoji": [
+              "😴"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dog-hamster-13",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Seed dropped behind the dock. Help.",
+            "action": "think",
+            "mood": "concerned"
+          },
+          {
+            "by": "a",
+            "say": "Nose under the dock. Found it! Here!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Slightly damp. Still accepted. Thank you.",
+            "action": "hearts",
+            "mood": "happy",
+            "emoji": [
+              "🌻"
+            ]
           }
         ]
       }

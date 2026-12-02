@@ -207,6 +207,112 @@
           "mood": "happy"
         }
       ]
+    },
+    {
+      "id": "cat-dog-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Back from the other window! Did I miss anything?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "A moth. I handled it.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Wow. Tell me everything. Use paws.",
+          "action": "listen",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Ball rolled under the dock. Fetch it.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Fetched! Here! Want it again?",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "No. I just wanted to watch you run.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Your heartbeat is very loud.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "b",
+          "say": "Sorry. It gets excited near you.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Fine. Keep it. It's a good drum.",
+          "action": "sleep",
+          "mood": "calm",
+          "emoji": [
+            "💤"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-dog-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Squirrel on the wallpaper. Should we tell someone?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "It's been there since March. We're friends.",
+          "action": "sit",
+          "mood": "calm",
+          "emoji": [
+            "😼"
+          ]
+        }
+      ]
     }
   ]
 }

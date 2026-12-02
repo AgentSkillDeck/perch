@@ -203,6 +203,112 @@
           "mood": "concerned"
         }
       ]
+    },
+    {
+      "id": "cat-hamster-09",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hi! Hello! Just woke up! What time is it?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐹"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Daytime. You're early. Or very late.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Both. Breakfast now.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🌻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-10",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Ball mode! Rolling at you! Move!",
+          "action": "zoomies",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Stopped you with one paw.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Rolling the other way! Freedom!",
+          "action": "spin",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-11",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Curling around you. Cat wall. Nothing gets in.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Burrowed in. Snoring now. Small snores.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-12",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Achoo! Your fur is in my cheek.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Keep it. Nest material.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Filing it under bedding.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "💼"
+          ]
+        }
+      ]
     }
   ]
 }

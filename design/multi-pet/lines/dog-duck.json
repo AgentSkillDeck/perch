@@ -225,6 +225,121 @@
           "mood": "silly"
         }
       ]
+    },
+    {
+      "id": "dog-duck-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "{other}! Hi! Can I sniff your tail?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Permission granted. Brief sniff.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Brief! Done! Smells like pond!",
+          "action": "zoomies",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Bread toss. I throw, you catch. Go.",
+          "action": "wave",
+          "mood": "proud",
+          "emoji": [
+            "🍞"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Caught it! Ate it! Again?",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "That was the only bread. Game over.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Head under the wing. Do it with me.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "No wing. Head under paw. Close enough?",
+          "action": "sleep",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Close enough. Goodnight, wingless one.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-duck-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Rain on the window. Hear it?",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Duck weather. Opening the window. In my mind.",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "💦"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Dog weather too. The muddy kind.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🐾"
+          ]
+        }
+      ]
     }
   ]
 }

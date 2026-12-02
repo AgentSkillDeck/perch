@@ -203,6 +203,121 @@
           "mood": "calm"
         }
       ]
+    },
+    {
+      "id": "cat-dragon-09",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hail, small furred knight.",
+          "action": "wave",
+          "mood": "proud",
+          "emoji": [
+            "🐉"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Knight? Fine. I accept the title.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Kneel. Oh, you're already sitting. Close enough.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-10",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Chasing your shadow. It's huge.",
+          "action": "zoomies",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Spreading my wings. Bigger shadow. Good luck!",
+          "action": "dance",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Caught a wing tip. Shadow surrenders.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "😼"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-11",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Curl up in my coil. Scales hold the heat.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "🔥"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Heated scales. Purring at full volume.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Purr makes my scales tingle. Sleeping.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "cat-dragon-12",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hic. Small flame. Hic. Smaller flame.",
+          "action": "shake",
+          "mood": "silly",
+          "emoji": [
+            "🔥"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Hold your breath. Cats know this cure.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Held it. Sneezed a smoke ring instead.",
+          "action": "happy",
+          "mood": "dramatic"
+        }
+      ]
     }
   ]
 }

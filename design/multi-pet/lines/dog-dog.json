@@ -222,6 +222,112 @@
           "mood": "silly"
         }
       ]
+    },
+    {
+      "id": "dog-dog-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "New smell on you! Where did you go?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Behind the browser. Rolled in something blue.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Rolling on you now. Sharing the blue.",
+          "action": "dance",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Tug rope! Pull! Pull harder!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Pulling! Wait, we're on the same end.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Still winning. Both of us.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Circling for the perfect spot. Seven. Eight.",
+          "action": "spin",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "You've done nine. It's my spot now.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "Lying half on you. Spot shared.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "New file on the desktop. Sniffed it.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Smells like a spreadsheet. Wag or no wag?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Half a wag. Still deciding.",
+          "action": "happy",
+          "mood": "calm"
+        }
+      ]
     }
   ]
 }

@@ -243,6 +243,112 @@
           "mood": "silly"
         }
       ]
+    },
+    {
+      "id": "dog-hamster-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Tail's going. Tiny wag. For tiny you.",
+          "action": "happy",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Small wag received. Big wave back.",
+          "action": "wave",
+          "mood": "happy",
+          "emoji": [
+            "🐹"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Rolled the ball to you. Gently.",
+          "action": "happy",
+          "mood": "gentle",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Too big for my cheeks. Pushing it back! Hup!",
+          "action": "dance",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Great push! Tiny, but it moved!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Built a nest in your ear fluff. Sorry.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Can't move my head now. Worth it.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "b",
+          "say": "Ear fluff approved. Tiny snores starting.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-hamster-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Seed dropped behind the dock. Help.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Nose under the dock. Found it! Here!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Slightly damp. Still accepted. Thank you.",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🌻"
+          ]
+        }
+      ]
     }
   ]
 }

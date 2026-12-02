@@ -225,6 +225,109 @@
           "mood": "proud"
         }
       ]
+    },
+    {
+      "id": "cat-cat-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "You smell like the sunny window.",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Sat in it all morning. Very busy.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Sniffing the rest of you. For the news.",
+          "action": "think",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Yarn under the desk. Batting it your way.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🧶"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Batting it back. Slowly. Watching it go.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Now it's wrapped round us both. Win.",
+          "action": "spin",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-12",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Kneading your side. Making it softer.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Purring back. Payment for the kneading.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-cat-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Bird on the other monitor. Look.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Ek-ek-ek. Teeth going. Can't help it.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Ek. Same. It hasn't noticed us.",
+          "action": "think",
+          "mood": "calm",
+          "emoji": [
+            "👀"
+          ]
+        }
+      ]
     }
   ]
 }
