@@ -36,7 +36,7 @@
       "cooldownMs": 600000, "durationMs": [1800, 3200], "body": "hold", "anim": "hop", "gates": ["notReducedMotion"],
       "variants": ["two sudden popcorn jumps with a mid-air twist", "one big popcorn, then a head flick", "three popcorns in a row, the last one turns it round"],
       "sound": { "id": "chirp", "at": 0.1 }, "line": null,
-      "recipe": "SIGNATURE. No wind-up (that is the joke): the whole body pops 0.25 units straight up, rump kicks sideways and the head flicks the other way (body twist 30 deg) at the apex, all four feet splay, lands with a squash. Small pops can be just a head flick. Chut sound on the first pop."
+      "recipe": "SIGNATURE. No wind-up (that is the joke): the whole body pops 0.25 units straight up, rump kicks sideways and the head flicks the other way (body twist 30 deg) at the apex, all four feet splay, lands with a squash. Small pops can be just a head flick. A happy bubbling purr on the first pop ('chirp')."
     },
     {
       "id": "wheek", "kind": "social", "base": 0.9,
@@ -54,7 +54,7 @@
       "cooldownMs": 40000, "durationMs": [3000, 8000], "body": "wander", "anim": "walk", "gates": ["travel"],
       "variants": ["content stroll, chutting with each few steps", "strolls, stops to sniff, strolls on", "walks to a spot, turns round twice, settles"],
       "sound": { "id": "chirp", "at": 0.3 }, "line": null,
-      "recipe": "Trot gait (see locomotion): tiny legs, body low and level, nose bobbing with the steps. A soft chut every couple of seconds while it walks: the happy-stroll sound."
+      "recipe": "Trot gait (see locomotion): tiny legs, body low and level, nose bobbing with the steps. A soft happy sound every couple of seconds while it walks: a chut in real life ('chirp' plays a short bubbling purr until a chut clip exists)."
     },
     {
       "id": "zoomies", "kind": "setPiece", "base": 0.5,
@@ -146,17 +146,17 @@
   ],
   "reactions": {
     "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.05 }, "recipe": "A startle hop, eyes wide for 0.2 s, then the head tips up and it wheeks: is that food?" },
-    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "chirp", "at": 0.15 }, "recipe": "Popcorn: two sudden twisting jumps with no wind-up, feet splayed, landing with a squash. A happy chut." },
+    "doubleTap": { "anim": "hop", "holdMs": 900, "sound": { "id": "chirp", "at": 0.15 }, "recipe": "Popcorn: two sudden twisting jumps with no wind-up, feet splayed, landing with a squash. A happy purr burst." },
     "squish": { "anim": "squish", "holdMs": 0, "sound": { "id": "squeak", "at": 0.6 }, "recipe": "Squashes like a potato, body widens and the nose scrunches, eyes squeeze. A short squeak at max depth." },
-    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": null, "recipe": "Springs back with 3 overshoots, shakes nose to rump, then a relieved chut." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": null, "recipe": "Springs back with 3 overshoots, shakes nose to rump, then a relieved purr burst." },
     "petting": { "anim": "happy", "holdMs": 0, "sound": { "id": "purr", "at": 0 }, "recipe": "Head lowers, eyes half close, chin stretches forward, body vibrates very slightly with a deep content purr." },
     "petLong": { "anim": "melt", "holdMs": 6000, "sound": null, "recipe": "Melts into a full flop under the hand, back legs out, eyes nearly shut. A low purr." },
     "bonk1": { "anim": "stare", "holdMs": 600, "sound": { "id": "squeak", "at": 0 }, "recipe": "Freeze: hit-stop 60 ms, then absolutely still, eyes huge, ears up." },
     "bonk2": { "anim": "offended", "holdMs": 900, "sound": { "id": "boop", "at": 0.2 }, "recipe": "Teeth chatter: head raised, mouth opens and snaps at 15 Hz, a stiff-legged stance. A warning, not a bite." },
-    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": { "id": "boop", "at": 0.2 }, "recipe": "Turns the rump to the user (yaw 160), chatters again, glanceAtUser over the shoulder." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": { "id": "boop", "at": 0.2 }, "recipe": "Turns the rump to the user (yaw 160) with a low warning rumble, glanceAtUser over the shoulder." },
     "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, wobbles, 3 tiny cucumber slices orbit the head." },
     "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Tips onto its back, four tiny feet in the air, a little puff of breath." },
-    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "chirp", "at": 0.6 }, "recipe": "Rolls upright, shakes nose to rump, a small chut, one step toward the cursor. 1 heart." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "chirp", "at": 0.6 }, "recipe": "Rolls upright, shakes nose to rump, a small purr burst, one step toward the cursor. 1 heart." },
     "throwAir": { "anim": "tumble", "holdMs": 0, "sound": { "id": "squeak", "at": 0 }, "recipe": "Tucks into a round potato and spins. Feet down just before landing." },
     "throwLand": { "anim": "shrug", "holdMs": 1200, "sound": null, "recipe": "Lands, freezes 400 ms, shakes, then trots one step as if it meant to land there." },
     "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Trots in a small wobbly circle, head bobbing." },

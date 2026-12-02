@@ -74,7 +74,7 @@ Three specials. Each one names a joint behaviour from `social.json` `behaviours`
     "chance": 0.6,
     "roles": { "guineapig": "follower" },
     "beats": [
-      "herd animal: the guinea pig falls in nose-to-rump behind whoever is walking and trots after it, chutting (sound chirp, which plays the guinea pig's chut clip)",
+      "herd animal: the guinea pig falls in nose-to-rump behind whoever is walking and trots after it, chutting (sound chirp: a short purr burst until a chut clip exists)",
       "when the leader stops, the guinea pig bumps into it (squash), freezes, then a small popcorn",
       "with two guinea pigs (or a guinea pig and a bunny) the train is two long, both chutting"
     ],

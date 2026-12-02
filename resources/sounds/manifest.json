@@ -561,7 +561,7 @@
    "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
+   "licence": "Public domain (PD-self, released by the author)",
    "note": "Single rising wheek (feeding call), 300 Hz high-pass, light denoise"
   },
   "wheek2": {
@@ -574,7 +574,7 @@
    "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
+   "licence": "Public domain (PD-self, released by the author)",
    "note": "Two wheeks in a row (feeding call)"
   },
   "wheek3": {
@@ -587,34 +587,47 @@
    "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
+   "licence": "Public domain (PD-self, released by the author)",
    "note": "One long wheek from the second calling bout"
   },
-  "chut1": {
+  "bubble1": {
    "files": [
-    "guineapig/chut1.ogg",
-    "guineapig/chut1.m4a"
+    "guineapig/bubble1.ogg",
+    "guineapig/bubble1.m4a"
    ],
-   "durationMs": 269,
+   "durationMs": 276,
    "loop": false,
    "source": "Guinea Pig Happy.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Happy.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
-   "note": "One short burst of contented chutting"
+   "licence": "Public domain (PD-self, released by the author)",
+   "note": "One short burst of the bubbling purr (contented); stands in for a chut on happy moments"
   },
-  "chut2": {
+  "bubble2": {
    "files": [
-    "guineapig/chut2.ogg",
-    "guineapig/chut2.m4a"
+    "guineapig/bubble2.ogg",
+    "guineapig/bubble2.m4a"
    ],
-   "durationMs": 597,
+   "durationMs": 596,
    "loop": false,
    "source": "Guinea Pig Happy.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Happy.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
-   "note": "Two chut bursts"
+   "licence": "Public domain (PD-self, released by the author)",
+   "note": "Two bubbling purr bursts; stands in for a chut on happy moments"
+  },
+  "purr": {
+   "files": [
+    "guineapig/purr.ogg",
+    "guineapig/purr.m4a"
+   ],
+   "durationMs": 2366,
+   "loop": true,
+   "source": "Guinea Pig Happy.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Happy.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (PD-self, released by the author)",
+   "note": "Bubbling purr (the sound Wikipedia captions for petting), six bursts cut in the silences, loop seam crossfaded in silence"
   },
   "chatter": {
    "files": [
@@ -626,21 +639,21 @@
    "source": "Guinea Pig Angry.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Angry.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
-   "note": "Teeth chatter (rattling teeth, an annoyed warning); boosted, capped by the limiter"
+   "licence": "Public domain (PD-self, released by the author)",
+   "note": "Teeth chatter (rattling teeth, a warning); boosted, capped by the limiter"
   },
-  "purr": {
+  "rumble": {
    "files": [
-    "guineapig/purr.ogg",
-    "guineapig/purr.m4a"
+    "guineapig/rumble.ogg",
+    "guineapig/rumble.m4a"
    ],
-   "durationMs": 2219,
-   "loop": true,
+   "durationMs": 1356,
+   "loop": false,
    "source": "Guinea Pig Keep Away.ogg (Wikimedia Commons)",
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Keep_Away.ogg",
    "author": "The undertow (Wikimedia Commons)",
-   "licence": "Public domain (released by the author)",
-   "note": "Rumble trains joined in the gaps between pulses and played 0.9x (deeper), crossfaded loop seam. A warning rumble standing in for a content purr; candidate, confirm by ear"
+   "licence": "Public domain (PD-self, released by the author)",
+   "note": "Warning rumble (the rumblestrut sound), one pulse train cut between pulses"
   }
  },
  "treats": {

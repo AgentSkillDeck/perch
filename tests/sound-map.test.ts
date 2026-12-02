@@ -88,14 +88,17 @@ describe('what a tap sounds like', () => {
     expect(reactionSfxFor('frog', 'squish', undefined)).toBe('grunt');
     expect(reactionSfxFor('bunny', 'bonk2', 'boop')).toBe('thump');
     expect(PETTING_LOOP.bunny).toBe('bunny/tooth_purr');
-    // guinea pig: tap / call wheeks, petting purrs (loop), bonks chatter its teeth, happy moments chut
+    // guinea pig: tap / call wheeks, petting purrs (the bubbling purr, looped), bonk2 chatters its teeth, bonk3 rumbles,
+    // happy moments get a short purr burst (no chut recording exists yet)
     expect(tapClips('guineapig')).toEqual(['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3']);
     expect(sfxIdFor('guineapig', 'call')).toBe('wheek');
     expect(PETTING_LOOP.guineapig).toBe('guineapig/purr');
     const gp = getSpecies('guineapig')!;
-    for (const k of ['bonk2', 'bonk3'] as const) expect(reactionSfxFor('guineapig', k, gp.reactions[k].sound?.id), k).toBe('chatter');
-    for (const k of ['doubleTap', 'squishRelease', 'recover'] as const) expect(reactionSfxFor('guineapig', k, gp.reactions[k].sound?.id), k).toBe('chut');
-    expect(sfxIdFor('guineapig', 'chirp')).toBe('chut'); // the popcorn / chut-walk behaviours
+    expect(reactionSfxFor('guineapig', 'bonk2', gp.reactions.bonk2.sound?.id)).toBe('chatter');
+    expect(reactionSfxFor('guineapig', 'bonk3', gp.reactions.bonk3.sound?.id)).toBe('rumble');
+    for (const k of ['doubleTap', 'squishRelease', 'recover'] as const) expect(reactionSfxFor('guineapig', k, gp.reactions[k].sound?.id), k).toBe('bubble');
+    expect(sfxIdFor('guineapig', 'chirp')).toBe('bubble'); // the popcorn / chut-walk behaviours
+    expect(BEHAVIOUR_SFX.guineapig!.rumbleStrut).toBe('rumble');
     expect(OFFENDED_SFX.guineapig).toBe('chatter');
     const penguin = getSpecies('penguin')!;
     expect(CLIP_FOR.penguin![reactionSfxFor('penguin', 'doubleTap', penguin.reactions.doubleTap.sound?.id)!]).toEqual(['penguin/chirp']);

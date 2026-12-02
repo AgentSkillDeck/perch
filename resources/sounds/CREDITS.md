@@ -86,15 +86,16 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | guineapig/wheek1 | Public domain | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | Single rising wheek (feeding call), 300 Hz high-pass, light denoise |
 | guineapig/wheek2 | Public domain | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | Two wheeks in a row (feeding call) |
 | guineapig/wheek3 | Public domain | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | One long wheek from the second calling bout |
-| guineapig/chut1 | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | One short burst of contented chutting |
-| guineapig/chut2 | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | Two chut bursts |
-| guineapig/chatter | Public domain | Guinea Pig Angry.ogg (Wikimedia Commons) | Teeth chatter (rattling teeth, an annoyed warning); boosted, capped by the limiter |
-| guineapig/purr | Public domain | Guinea Pig Keep Away.ogg (Wikimedia Commons) | Rumble trains joined in the gaps between pulses and played 0.9x (deeper), crossfaded loop seam. A warning rumble standing in for a content purr; candidate, confirm by ear |
+| guineapig/bubble1 | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | One short burst of the bubbling purr (contented); stands in for a chut on happy moments |
+| guineapig/bubble2 | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | Two bubbling purr bursts; stands in for a chut on happy moments |
+| guineapig/purr | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | Bubbling purr (the sound Wikipedia captions for petting), six bursts cut in the silences, loop seam crossfaded in silence |
+| guineapig/chatter | Public domain | Guinea Pig Angry.ogg (Wikimedia Commons) | Teeth chatter (rattling teeth, a warning); boosted, capped by the limiter |
+| guineapig/rumble | Public domain | Guinea Pig Keep Away.ogg (Wikimedia Commons) | Warning rumble (the rumblestrut sound), one pulse train cut between pulses |
 | treats/crunch1 | CC0 1.0 | Apple bite (OpenGameArt; from Freesound 333825) | Apple bite crunch |
 | treats/crunch2 | CC0 1.0 | Crunch sounds cucumber (OpenGameArt) | Cucumber crunch |
 | treats/slurp | CC0 1.0 | 8 wet squish, slurp impacts (OpenGameArt) | Wet slurp (generic wet impact; approximate for lapping milk) |
 
-The guinea pig clips are cut from four short 2007 recordings by Wikimedia Commons user The undertow, who released them into the public domain ("own work"). They are 11 kHz recordings, so they sound a little dull at the top end; the purr loop is a warning rumble played slower, standing in for a content purr.
+The guinea pig clips are cut from four short 2006-2007 recordings by Wikimedia Commons user The undertow, released into the public domain ({{PD-self}}, "own work"). Roles follow the captions on Wikipedia's Guinea pig article: Happy is the bubbling purr made when petted, Keep Away is the rumble, Angry is the teeth chatter, Feeding Wheek is the wheek. They are 11 kHz recordings, so they sound a little dull at the top end. No public-domain or CC0 chut was found: happy moments use short purr bursts until one is generated (see research/SOUNDS.md).
 
 Composite clips (dragon squeak-roars, sneeze-puff, growl; hamster squeaks and chitter) are derivative works of CC0 recordings: tiger roar and cat hiss and dog growl pitched up by resampling, layered with a squeak toy where listed.
 

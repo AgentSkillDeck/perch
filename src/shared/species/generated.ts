@@ -4172,7 +4172,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "at": 0.1
         },
         "line": null,
-        "recipe": "SIGNATURE. No wind-up (that is the joke): the whole body pops 0.25 units straight up, rump kicks sideways and the head flicks the other way (body twist 30 deg) at the apex, all four feet splay, lands with a squash. Small pops can be just a head flick. Chut sound on the first pop."
+        "recipe": "SIGNATURE. No wind-up (that is the joke): the whole body pops 0.25 units straight up, rump kicks sideways and the head flicks the other way (body twist 30 deg) at the apex, all four feet splay, lands with a squash. Small pops can be just a head flick. A happy bubbling purr on the first pop ('chirp')."
       },
       {
         "id": "wheek",
@@ -4256,7 +4256,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "at": 0.3
         },
         "line": null,
-        "recipe": "Trot gait (see locomotion): tiny legs, body low and level, nose bobbing with the steps. A soft chut every couple of seconds while it walks: the happy-stroll sound."
+        "recipe": "Trot gait (see locomotion): tiny legs, body low and level, nose bobbing with the steps. A soft happy sound every couple of seconds while it walks: a chut in real life ('chirp' plays a short bubbling purr until a chut clip exists)."
       },
       {
         "id": "zoomies",
@@ -4628,7 +4628,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "id": "chirp",
           "at": 0.15
         },
-        "recipe": "Popcorn: two sudden twisting jumps with no wind-up, feet splayed, landing with a squash. A happy chut."
+        "recipe": "Popcorn: two sudden twisting jumps with no wind-up, feet splayed, landing with a squash. A happy purr burst."
       },
       "squish": {
         "anim": "squish",
@@ -4643,7 +4643,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "anim": "happy",
         "holdMs": 800,
         "sound": null,
-        "recipe": "Springs back with 3 overshoots, shakes nose to rump, then a relieved chut."
+        "recipe": "Springs back with 3 overshoots, shakes nose to rump, then a relieved purr burst."
       },
       "petting": {
         "anim": "happy",
@@ -4685,7 +4685,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "id": "boop",
           "at": 0.2
         },
-        "recipe": "Turns the rump to the user (yaw 160), chatters again, glanceAtUser over the shoulder."
+        "recipe": "Turns the rump to the user (yaw 160) with a low warning rumble, glanceAtUser over the shoulder."
       },
       "bonk4": {
         "anim": "dizzy",
@@ -4709,7 +4709,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "id": "chirp",
           "at": 0.6
         },
-        "recipe": "Rolls upright, shakes nose to rump, a small chut, one step toward the cursor. 1 heart."
+        "recipe": "Rolls upright, shakes nose to rump, a small purr burst, one step toward the cursor. 1 heart."
       },
       "throwAir": {
         "anim": "tumble",
