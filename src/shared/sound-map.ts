@@ -97,6 +97,12 @@ export function mappedClips(): Set<string> {
   return out;
 }
 
+/** Minimum gap between two one-shot sounds from one pet, so rapid taps never machine-gun clips. Loops are exempt. */
+export const MIN_SFX_GAP_MS = 120;
+export function sfxGapOk(lastAt: number, now: number): boolean {
+  return now - lastAt >= MIN_SFX_GAP_MS;
+}
+
 /** The sfx id a species plays for a generic sound id (null: silent). */
 export function sfxIdFor(species: string, id: Sound): string | null {
   return id === 'call' ? (SPECIES_CALL[species] ?? null) : (SPECIES_SOUND_OVERRIDE[species]?.[id] ?? SOUND_SFX[id] ?? null);

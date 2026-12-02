@@ -44,7 +44,7 @@ import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
-  clipFor, mutedHint, reactionSfxFor, sfxIdFor, treatClipFor,
+  clipFor, mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, treatClipFor,
 } from '../shared/sound-map.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
@@ -155,6 +155,8 @@ export class PetController {
   private comaTimer: NodeJS.Timeout | null = null;
   private loopTimer: NodeJS.Timeout | null = null;
   private activeLoop: string | null = null;
+  /** when the last one-shot sfx went out: rapid taps never machine-gun clips (MIN_SFX_GAP_MS) */
+  private lastSfxAt = 0;
   private feedState: FeedState = initialFeedState();
   private pendingFeed: FeedOutcome | null = null;
   private agentSessions: AgentSession[] = [];
@@ -648,7 +650,9 @@ export class PetController {
     }
     for (const ev of events) {
       if (ev.type === 'landed') {
-        this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
+        const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
+        // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
+        if (landed.reaction) this.playSoundOf('throwLand', now);
         if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
           this.overlays.sendTrick(this.state.displayId, { id: 'shake', seed: Math.random() });
         }
@@ -834,7 +838,10 @@ export class PetController {
       case 'dragEnd': {
         this.act({ type: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 });
         const out = this.routeInteraction({ kind: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 }, now);
-        if (out.reaction === 'throwAir') this.currentReaction = { key: 'throwAir', until: now + 3000 };
+        if (out.reaction === 'throwAir') {
+          this.currentReaction = { key: 'throwAir', until: now + 3000 };
+          this.playSoundOf('throwAir', now);
+        }
         break;
       }
       case 'tap':
@@ -985,6 +992,9 @@ export class PetController {
 
   /** A raw sfx id (sneeze, thump, …): the species' recorded clip when there is one, else the synthesised voice. */
   private playSfxId(id: string): void {
+    const now = Date.now();
+    if (!sfxGapOk(this.lastSfxAt, now)) return;
+    this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
   }
