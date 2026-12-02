@@ -67,6 +67,7 @@ function speciesOf(pack: PackInfo): string {
 const ICONS: Record<string, { bg: string; svg: string }> = {
   home: { bg: '#e2672b', svg: '<path d="M2 7L7 2.5 12 7v5H8.5V9h-3v3H2z" fill="currentColor"/>' },
   menubar: { bg: '#4b5563', svg: '<rect x="1.5" y="2" width="11" height="2.2" rx=".6" fill="currentColor"/><rect x="5" y="5.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' },
+  pets: { bg: '#d9772b', svg: '<circle cx="4.6" cy="5" r="2.1" fill="currentColor"/><circle cx="9.6" cy="5.6" r="1.8" fill="currentColor"/><path d="M1 12a3.6 3.6 0 0 1 7.2 0zM6.7 12a2.95 3 0 0 1 5.9 0z" fill="currentColor"/>' },
   pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
   tricks: { bg: '#ffb224', svg: '<path d="M7 1l1.6 3.6L12.5 5l-2.8 2.6.8 3.9L7 9.6l-3.5 1.9.8-3.9L1.5 5l3.9-.4z" fill="currentColor"/>' },
   relief: { bg: '#ff8296', svg: '<path d="M7 12.5S1.5 9 1.5 5.2A2.8 2.8 0 0 1 7 4a2.8 2.8 0 0 1 5.5 1.2C12.5 9 7 12.5 7 12.5z" fill="currentColor"/>' },
@@ -1019,6 +1020,7 @@ function renderHousehold(next: SettingsSnapshot): void {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = 'Send home';
+      remove.className = 'secondary';
       remove.disabled = s.pets.length <= 1;
       remove.title = s.pets.length <= 1 ? LAST_PET_TOOLTIP : 'Bring back is below';
       remove.addEventListener('click', () => void petsAct('pets:remove', { id: p.id }));

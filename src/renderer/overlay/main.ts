@@ -978,6 +978,13 @@ function positionThread(): void {
   }
   left = Math.round(Math.min(rightMax - w, Math.max(leftMin, left)));
   top = Math.round(Math.min(bottomMax - h, Math.max(topMin, top)));
+  // never over a companion's head: lift the bubble clear of any companion it would cover (when there is room)
+  for (const c of companions.values()) {
+    const r = c.rect;
+    if (!c.visible || left >= r.x + r.width || left + w <= r.x || top >= r.y + r.height || top + h <= r.y) continue;
+    const lifted = Math.round(r.y - 6 - h);
+    if (lifted >= topMin) top = Math.min(top, lifted);
+  }
   setTail(tail);
   threadEl.style.left = `${left}px`;
   threadEl.style.top = `${top}px`;

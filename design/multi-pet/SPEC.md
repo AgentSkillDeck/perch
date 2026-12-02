@@ -40,6 +40,21 @@ This decision comes from existing measurements and is **confirmed in Phase 2** w
 (gate: 2-pet idle ≤ 1-pet idle + 1 %, asleep within + 0.3 %). If it fails, the fallback is not separate windows but
 fewer frames (lower micro rate for the non-focus pet).
 
+**Confirmed (Phase 2, 2026-12-02, build 0f22bd8, M3, `scripts/perf` 3 × 60 s per state, cat + dog 600 px apart,
+social off).** Mean total CPU, % of one core:
+
+| state | 1 pet | 2 pets | delta | gate |
+|---|---|---|---|---|
+| idle | 2.24 (1.94, 1.87, 2.90) | 2.57 (1.78, 3.95, 1.99) | +0.34 | ≤ +1 ✓ |
+| asleep | 0.67 (1.37, 0.32, 0.32) | 0.82 (1.17, 0.82, 0.48) | +0.16 | ≤ +0.3 ✓ |
+
+The run-to-run spread (idle2 run 2 at 3.95 caught the cat's stretch and stare) is larger than the delta; the medians
+are idle 1.94 vs 1.99. Instrumented 30 s passes: the companion canvas presented **0 frames** at rest in both idle2 and
+asleep2; the lead canvas drew 0.28 fps (idle2) and 0 (asleep2) against 1.56 and 0.51 for the single pet in the same
+pass, so no frames are added by the second pet. As built, each companion has its own canvas and WebGL context (not one
+context per window); it renders only when its own scheduler asks and piggybacks the lead's frames within 30 ms
+(`COALESCE_MS`). One context per window stays an option if memory matters (total RSS: 366–406 MB with one pet, 379–412 MB with two).
+
 **What this changes in the sections below:**
 - §0 rows "Windows" and "Hit-testing": superseded. No per-pet windows, no merged stage, no `window.open` mitigation
   (one renderer per display already), so the §1.1 memory concern goes away. The renderer refactor to `PetView`

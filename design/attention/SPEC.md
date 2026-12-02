@@ -214,3 +214,17 @@ break, and respects Chill; every line validates.
   reminders toggle (replaces the Stretch reminders row).
 - Fullscreen-app detector (macOS: frontmost window bounds equal its display bounds) feeds `mayInterrupt`.
 - `PERCH_ATTENTION_FAST=1` test mode divides every attention and refresh timer by 60 for the CDP proofs.
+
+**Status (Phase 2, 2026-12-02).** Wired in `src/main/household.ts`:
+- One ladder, game and refresh state per household, stepped once a second on the lead's tick. Only the budget and
+  director memories are persisted (`behaviour-state.json` v2 `household`); the ladder and refresh state restart
+  fresh on launch (the `attention` slot is reserved).
+- Snapshot-side play: `overlay:play` carries `PlayView`; the overlay draws the toy and laser dot as DOM elements (not
+  a three.js mesh) only while a game runs, so nothing renders at rest.
+- Popover Play tiles (Fetch, Hide and seek, Laser, Tug, Play together, Feed all). Den: Attention segmented control in
+  Behaviour, Break reminders replaces Stretch reminders, plus the Pets pane.
+- Fullscreen detector: not the frontmost-window check (that needs a spawn or a native module); instead
+  `src/shared/fullscreen.ts` flags a display whose menu-bar inset disappeared after one was seen, event-driven plus a
+  5 s re-check. Unverified on a real fullscreen Space; an auto-hiding menu bar never triggers it.
+- `PERCH_ATTENTION_FAST=1` scales the timers by 60. CDP hooks: `perf.pc.household.debugOpenGates(ms)`,
+  `debugLadderStep()`, `debugRefreshOffer()`, `startGame(id, petId?)`, `onToy(msg)`.
