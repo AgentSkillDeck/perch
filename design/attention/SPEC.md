@@ -149,7 +149,7 @@ the pet snapshot (`{ game, toy?, dot?, phase }`); when it is null nothing extra 
   session clock (same rule as `watch/session.ts`).
 - **Due** after `intervalMs` (= `stretchIntervalMinutes`, default **50 min**) of continuous session.
 - **Offered at a pause.** A due offer waits for `activity === 'present'` (never during fast typing) and the §1.5 gates,
-  then spends a `bubble` token. A due offer that finds no pause within 15 min is offered at the next one anyway.
+  then spends a `bubble` token. A due offer simply waits for that pause: it never interrupts typing.
 - **One suggestion, two taps.** The bubble names one break and has two buttons: the break (accept) and **Not now**.
   The suggestion rotates by least-recently-offered, skipping play when the pet is asleep and water if offered in the
   last 2 h:

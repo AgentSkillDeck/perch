@@ -80,7 +80,6 @@ export interface AttentionData {
   refresh: {
     defaultIntervalMin: number;
     breakIdleSec: number;
-    pauseGraceMs: number;
     offerTtlMs: number;
     ignoredRetryMs: number;
     declineMul: number;

@@ -9,6 +9,12 @@ import { MOOD_PREFERENCE } from '../behaviour/vocab.js';
 import { checkLine, jaccard, opener, type StyleIssue } from '../line-style.js';
 import { fillSlots, wordCount, KID_MAX_WORDS, type Slots } from '../lines.js';
 import type { Rng } from '../state-machine.js';
+import { PLAY_LINES } from './generated.js';
+
+/** The shipped play pool for a species (empty for an unknown id). */
+export function playPool(species: string): PlayLine[] {
+  return PLAY_LINES[species]?.lines ?? [];
+}
 
 export const PLAY_TRIGGERS = [
   'ladder1', 'ladder2', 'ladder3', 'ladder4', 'ladder5', 'ladder6',
@@ -106,8 +112,12 @@ export function pickPlayLine(
   slots: Slots,
   rng: Rng,
 ): PlayLine | null {
-  const banned = new Set(recent.slice(-PLAY_RECENT_EXCLUDE));
-  let c = pool.filter((l) => l.trigger === q.trigger && !banned.has(l.id));
+  const bucket = pool.filter((l) => l.trigger === q.trigger);
+  // skip the bucket's last 3 served, but always leave at least one line (buckets of 3 still rotate)
+  const ids = new Set(bucket.map((l) => l.id));
+  const mine = recent.filter((id) => ids.has(id));
+  const banned = new Set(mine.slice(-Math.min(PLAY_RECENT_EXCLUDE, Math.max(0, bucket.length - 1))));
+  let c = bucket.filter((l) => !banned.has(l.id));
   if (q.kidMode) c = c.filter((l) => wordCount(l.say) <= KID_MAX_WORDS);
   if (c.length === 0) return null;
   const prefer = MOOD_PREFERENCE[q.bodyMood] ?? [];

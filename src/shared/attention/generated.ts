@@ -284,7 +284,6 @@ export const ATTENTION: AttentionData = {
   "refresh": {
     "defaultIntervalMin": 50,
     "breakIdleSec": 300,
-    "pauseGraceMs": 900000,
     "offerTtlMs": 60000,
     "ignoredRetryMs": 900000,
     "declineMul": 2,
