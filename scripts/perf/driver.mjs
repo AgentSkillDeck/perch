@@ -51,6 +51,14 @@ const BASE = {
 // The pollers are measured as their own state; "as shipped" = state + poller delta (see REPORT.md).
 const AWAKE = { quietHours: { enabled: false, start: '22:00', end: '08:00' }, sleepWhenIdle: false, chaseCursor: false, walkAround: false };
 const QUIET = (o = {}) => ({ agentsEnabled: false, watch: { ...BASE.watch, privacy: false, btw: { ...BASE.watch.btw, agentRecap: false, security: false, battery: false } }, ...o });
+const TWO = {
+  maxPets: 2,
+  social: { enabled: false, banter: false, roughPlay: true },
+  pets: [
+    { id: 'p_000000', species: 'cat', color: null, name: '', size: null, position: { x: 500, y: 2000, displayId: 0 }, addedAt: 0 },
+    { id: 'p_perf02', species: 'dog', color: null, name: 'Biscuit', size: null, position: { x: 1100, y: 2000, displayId: 0 }, addedAt: 1 },
+  ],
+};
 const STATES = {
   asleep: { settings: QUIET({ quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), expect: (s) => s.mode === 'sleep' && s.visible },
   idle: { settings: QUIET(AWAKE), expect: (s) => s.mode !== 'sleep' && s.visible && !s.paused },
@@ -64,20 +72,41 @@ const STATES = {
   pollers: { settings: { ...AWAKE }, expect: (s) => s.visible && s.mode !== 'sleep' },
   // as shipped: every default (walks, chase, sleep-when-idle, pollers), quiet hours off so the clock does not decide
   defaults: { settings: { quietHours: { enabled: false, start: '22:00', end: '08:00' } }, expect: (s) => s.visible },
+  // multi-pet (design/multi-pet/SPEC.md §5.4): a cat and a dog 600 px apart, at rest (social behaviours off so both
+  // stay apart and still; the 1-pet states above are the baseline on the same build)
+  idle2: { settings: QUIET({ ...AWAKE, ...TWO }), expect: (s) => s.mode !== 'sleep' && s.visible && !s.paused },
+  asleep2: { settings: QUIET({ ...TWO, quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), expect: (s) => s.mode === 'sleep' && s.visible },
 };
 
 function seed(ud, settings) {
   fs.mkdirSync(ud, { recursive: true });
-  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ ...BASE, ...settings }, null, 2));
-  fs.writeFileSync(
-    path.join(ud, 'behaviour-state.json'),
-    JSON.stringify({
-      version: 1, savedAt: Date.now(), needs: { tiredness: 0.2, boredom: 0.3, affection: 0.2, curiosity: 0.3 }, ruffle: 0,
-      memory: { history: [], lastPlayed: {}, playsToday: {}, day: today }, faintTimes: [],
-      budget: { tokens: { setPiece: 1, sound: 2, bubble: 1, invite: 2, approach: 2 }, updatedAt: Date.now(), silentUntil: 0, declines: 0, invitePausedUntil: 0 },
-      tapCount: 0, tapDay: today, lastMorningDay: today, lastWelcomeBackAt: Date.now(), cheekFill: 0, stash: 0,
-    }),
-  );
+  // a pet position on display 0 means "the primary display, floor": resolved by the app (an unknown display id
+  // starts the pet in the middle; so the x is applied through the primary display's id when known)
+  const s = { ...BASE, ...settings };
+  if (Array.isArray(s.pets)) {
+    const primary = primaryDisplay();
+    if (primary) s.pets = s.pets.map((p) => (p.position ? { ...p, position: { x: primary.x + p.position.x, y: primary.y + primary.height, displayId: primary.id } } : p));
+  }
+  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify(s, null, 2));
+  const pet = {
+    savedAt: Date.now(), needs: { tiredness: 0.2, boredom: 0.3, affection: 0.2, curiosity: 0.3 }, ruffle: 0,
+    memory: { history: [], lastPlayed: {}, playsToday: {}, day: today }, faintTimes: [],
+    tapCount: 0, tapDay: today, lastMorningDay: today, lastWelcomeBackAt: Date.now(), cheekFill: 0, stash: 0,
+  };
+  const budget = { tokens: { setPiece: 1, sound: 2, bubble: 1, invite: 2, approach: 2 }, updatedAt: Date.now(), silentUntil: 0, declines: 0, invitePausedUntil: 0 };
+  // one pet: the v1 shape (as an older build wrote it, the app migrates it); two: v2 with the same needs for both
+  const state = Array.isArray(settings.pets)
+    ? { version: 2, savedAt: Date.now(), household: { budget }, pets: Object.fromEntries(settings.pets.map((p) => [p.id, { version: 1, ...pet, budget: null }])) }
+    : { version: 1, ...pet, budget };
+  fs.writeFileSync(path.join(ud, 'behaviour-state.json'), JSON.stringify(state));
+}
+
+/** The primary display's id and bounds (DIP), from system_profiler-free sources: PERF_PRIMARY env or a default. */
+function primaryDisplay() {
+  const v = process.env.PERF_PRIMARY; // "id,x,y,width,height" (the run prints it once from the app)
+  if (!v) return null;
+  const [id, x, y, width, height] = v.split(',').map(Number);
+  return { id, x, y, width, height };
 }
 
 // ---------------------------------------------------------------- launch / control

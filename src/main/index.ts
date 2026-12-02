@@ -219,6 +219,7 @@ function main(): void {
       controller.start();
       // a fullscreen app frontmost closes the attention gates (src/main/fullscreen.ts; event-driven, no polling)
       const fsWatch = new FullscreenWatch((on) => hh.setFullscreen(on));
+      hh.pollFullscreen = () => fsWatch.poll();
       app.on('before-quit', () => fsWatch.stop());
 
       // ---- consent + permission flows ----

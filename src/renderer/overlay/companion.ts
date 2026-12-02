@@ -22,7 +22,7 @@ import { zzzPlacement } from './zzz.js';
 import { approach } from './pets/rig-utils.js';
 
 /** a twitch keyframe this close to another pet's drawn frame is drawn with it */
-export const COALESCE_MS = 150;
+export const COALESCE_MS = 30;
 
 export interface CompanionEnv {
   stage: HTMLElement;

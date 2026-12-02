@@ -1695,17 +1695,22 @@ window.addEventListener('mousemove', (e) => {
   // between ears/legs must not wipe the reversal history; its own 700 ms gap ends a stopped rub
   const pad = 6;
   const inRect = petVisible && x >= petRect.x - pad && x <= petRect.x + petRect.width + pad && y >= petRect.y - pad && y <= petRect.y + petRect.height + pad;
-  // a companion on top of the lead takes the rub where they overlap
-  let cRub: CompanionView | null = null;
-  for (const c of companions.values()) {
-    const r = c.rect;
-    const inC = c.visible && x >= r.x - pad && x <= r.x + r.width + pad && y >= r.y - pad && y <= r.y + r.height + pad;
-    if (inC && !cRub && (c.snap?.z ?? 1) >= (pet?.z ?? 1)) cRub = c;
-    if (inC && c === cRub) c.feedRub(x, y, now);
-    else c.endRub();
-    if (inC && Math.hypot(x - (r.x + r.width / 2), y - (r.y + r.height * 0.4)) < GLANCE_RADIUS_PX && c.snap?.mode !== 'sleep') c.schedule();
+  // the rub belongs to the topmost pet whose box the pointer is in (hover-router.ts)
+  const inBox = (r: Rect) => x >= r.x - pad && x <= r.x + r.width + pad && y >= r.y - pad && y <= r.y + r.height + pad;
+  let owner: 'lead' | CompanionView | null = null;
+  for (const p of petsTopFirst()) {
+    if (p === 'lead' ? petVisible && inBox(petRect) && !pet?.paused : p.visible && inBox(p.rect)) {
+      owner = p;
+      break;
+    }
   }
-  if (inRect && !pet?.paused && !cRub) feedRub(x, y, now);
+  for (const c of companions.values()) {
+    if (c === owner) c.feedRub(x, y, now);
+    else c.endRub();
+    const r = c.rect;
+    if (c.visible && c.snap?.mode !== 'sleep' && Math.hypot(x - (r.x + r.width / 2), y - (r.y + r.height * 0.4)) < GLANCE_RADIUS_PX) c.schedule();
+  }
+  if (owner === 'lead' && inRect) feedRub(x, y, now);
   else endRub(x, y);
   // at rest the loop draws nothing: a move wakes it only where the glance can follow (near the pet), for a moment
   if (is3d && petVisible && pet?.mode !== 'sleep' && Math.hypot(x - (petRect.x + petRect.width / 2), y - (petRect.y + petRect.height * 0.4)) < GLANCE_RADIUS_PX) scheduleRender();

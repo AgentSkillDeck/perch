@@ -17,6 +17,11 @@ export class FullscreenWatch {
     screen.on('display-removed', this.check);
   }
 
+  /** Re-check now (the household calls this every 5 s on the lead's tick). */
+  poll(): void {
+    this.update();
+  }
+
   private update(): void {
     let displays: Electron.Display[];
     try {

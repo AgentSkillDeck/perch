@@ -592,7 +592,8 @@ export class PetController {
       cursor: this.petCursor(displays),
       paused: s.paused || this.suspended,
       choose: this.demo ? undefined : (st, nowMs) => this.choose(nowMs),
-      systemIdleMs: this.quietHours(now) ? undefined : this.systemIdleMs,
+      // one idle poll for the household: a companion uses the lead's, so it does not nap while you work
+      systemIdleMs: this.quietHours(now) ? undefined : this.hh && !this.isLead() ? this.hh.lead.idleMsValue() : this.systemIdleMs,
       travelAllowed: this.travelAllowed(now),
       nowMs: now,
     };
@@ -662,6 +663,7 @@ export class PetController {
     if (prev.activity === next.activity && !(next.activity === 'active' && this.state.mode === 'sleep')) return;
     const asleep = this.state.mode === 'sleep';
     const g = returnGreeting(prev, next, now, { asleep, lastMorningDay: this.lastMorningDay, lastWelcomeBackAt: this.lastWelcomeBackAt });
+    if (g !== null && g !== undefined) this.hh?.onUserReturn(now);
     if (g === 'morning' || g === 'welcomeBack') {
       if (asleep && !this.quietHours(now)) this.wake();
       this.greet(g, now);
@@ -1688,6 +1690,11 @@ export class PetController {
     if (!this.store.get().speechBubbles) return;
     this.say({ text, emoji: emoji && emoji.length ? emoji : undefined, choices });
     this.playReaction('greet', Date.now(), true);
+  }
+
+  /** The last idle poll (ms), for the companions. */
+  idleMsValue(): number | undefined {
+    return this.systemIdleMs;
   }
 
   /** Seconds since the last input (the last 5 s poll). */

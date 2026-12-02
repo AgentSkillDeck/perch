@@ -271,12 +271,17 @@ export class OverlayManager {
   private readonly companionSnaps = new Map<string, PetSnapshot>();
   private play: PlayView | null = null;
 
+  private cachedLeadId: string | undefined;
+
+  /** The household's lead id, cached (getConfig builds pack info for every pet: not per snapshot). */
   private leadId(): string | undefined {
+    if (this.cachedLeadId !== undefined) return this.cachedLeadId;
     try {
-      return this.deps.getConfig().leadId;
+      this.cachedLeadId = this.deps.getConfig().leadId;
     } catch {
       return undefined;
     }
+    return this.cachedLeadId;
   }
 
   /** A non-lead pet: every overlay gets it (each draws it only while its box is on that display). */
@@ -379,6 +384,7 @@ export class OverlayManager {
   }
 
   broadcastConfig(base: RuntimeConfig): void {
+    this.cachedLeadId = base.leadId;
     const config = this.config(base);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;

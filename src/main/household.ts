@@ -102,6 +102,12 @@ export class Household {
   private banterMem: Record<string, { recent: string[]; use: Record<string, ExchangeUse> }> = {};
   private playMem: { recent: string[]; use: Record<string, PlayLineUse> } = { recent: [], use: {} };
   private lastTickAt = Date.now();
+  private attentionAt = 0;
+  private fsPolledAt = 0;
+  /** the fullscreen watch's re-check (index.ts), every 5 s on the lead's tick: an event that never came cannot stick */
+  pollFullscreen: (() => void) | null = null;
+  /** CDP proofs: the attention gates count as open (activity 'present') until then */
+  private debugOpenUntil = 0;
   private directorCheckAt = 0;
   private laserCursor: { x: number; y: number } | null = null;
   private fullscreen = false;
@@ -182,8 +188,10 @@ export class Household {
         spawn: p.position ? undefined : this.spawnPoint(),
       });
       this.comps.set(p.id, pc);
-      if (!initial) pc.start();
-      else queueMicrotask(() => pc.start());
+      // started now: at launch this runs before the lead's start(), so the lead is the controller started last
+      // (the perf hook's perf.pc)
+      pc.start();
+      void initial;
     }
     this.deps.bstore.prune([...s.pets, ...s.petsAway].map((p) => p.id));
     this.deps.overlays.broadcastConfig(this.lead.config());
@@ -608,9 +616,15 @@ export class Household {
     }
 
     // attention ladder (one seeker at a time) and break offers
-    if (!this.deps.demo || FAST_ATTENTION) {
+    // the ladder and break timers are minutes long: one step a second is plenty (no extra work per 4 Hz tick)
+    if ((!this.deps.demo || FAST_ATTENTION || this.debugOpenUntil > now) && now - this.attentionAt >= 1000) {
+      this.attentionAt = now;
       this.stepAttention(now);
       this.stepBreaks(now);
+    }
+    if (now - this.fsPolledAt >= 5000) {
+      this.fsPolledAt = now;
+      this.pollFullscreen?.();
     }
 
     // games
@@ -645,8 +659,9 @@ export class Household {
         cursor = null;
       }
     }
-    const ictx = { ...this.interruptCtx(now), now: v };
-    const budget = FAST_ATTENTION ? { ...defaultBudget(v), updatedAt: v } : this.budget;
+    const open = this.debugOpenUntil > now;
+    const ictx = { ...this.interruptCtx(now), now: v, ...(open ? { activity: 'present' as const, fullscreen: false, meeting: false } : {}) };
+    const budget = FAST_ATTENTION || open ? { ...defaultBudget(v), updatedAt: v } : this.budget;
     const r = stepLadder(
       this.ladder,
       {
@@ -655,7 +670,7 @@ export class Household {
         pets,
         sinceInteractionMs: (now - this.lastTouchAt) * TIME_SCALE,
         gatesOpen: hardGatesOpen(ictx),
-        activity: this.activity.activity,
+        activity: ictx.activity,
         budget,
         budgetGates: this.gates(now),
         sounds: s.sounds,
@@ -666,8 +681,49 @@ export class Household {
       Math.random,
     );
     this.ladder = r.state;
-    if (!FAST_ATTENTION) this.budget = r.budget;
+    if (!FAST_ATTENTION && !open) this.budget = r.budget;
     for (const e of r.effects) this.ladderEffect(e);
+  }
+
+  /** The user came back (the lead's activity poll): sleeping companions wake with the lead (not in quiet hours). */
+  onUserReturn(now: number): void {
+    if (this.lead.quietHours(now)) return;
+    for (const pc of this.comps.values()) if (pc.stateView().mode === 'sleep') pc.wake();
+  }
+
+  /** Debug/CDP: offer a break now (gates and timers skipped). */
+  debugRefreshOffer(): boolean {
+    const now = Date.now();
+    this.refresh = { ...this.refresh, sessionStart: this.vnow(now) - 24 * 3600_000, offer: null, retryAt: null, lastOffered: {} };
+    const before = this.refresh;
+    const r = stepRefresh(this.refresh, {
+      now: this.vnow(now),
+      idleSec: 30,
+      enabled: true,
+      intervalMin: 1,
+      gatesOpen: true,
+      activity: 'present',
+      budget: { ...defaultBudget(now), updatedAt: now },
+      budgetGates: { ...this.gates(now), activity: 'present', dnd: false, quietHours: false },
+      petAsleep: false,
+    });
+    this.refresh = r.state;
+    for (const ev of r.events) {
+      if (ev.type !== 'offer') continue;
+      const line = this.pickLine(this.lead, ev.line);
+      this.lead.offer(line?.say ?? 'Break? Stretch with me for a bit.', line?.emoji, [
+        { id: 'refresh:accept', label: ev.button },
+        { id: 'refresh:decline', label: ev.declineButton },
+      ]);
+      return true;
+    }
+    void before;
+    return false;
+  }
+
+  /** Debug/CDP: treat the attention gates as open (user present, no meeting) for `ms`. */
+  debugOpenGates(ms: number): void {
+    this.debugOpenUntil = Date.now() + Math.max(0, Math.min(600_000, ms));
   }
 
   private ladderEffect(e: LadderEffect): void {
