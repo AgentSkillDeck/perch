@@ -22,7 +22,7 @@ export const MENU_SECTIONS: readonly MenuSectionDef[] = [
   { id: 'pet', title: 'Pet', label: 'Pet and colour', info: 'Switch pets and colours. Rename yours in the Den.', defaultOn: true },
   { id: 'sound', title: 'Sound & quiet', label: 'Sound and quiet', info: 'Sounds never change your system volume. Quiet keeps the pet still and silent.', defaultOn: true },
   { id: 'replies', title: 'Smart replies', label: 'Smart replies', info: 'Replies through an AI tool already on this computer. Off uses the built-in lines.', defaultOn: false },
-  { id: 'agents', title: 'Coding agents', label: 'Coding agents', info: 'Claude Code, Codex, Gemini and friends. Process names only; nothing leaves this computer.', defaultOn: true },
+  { id: 'agents', title: 'Coding agents', label: 'Coding agents', info: 'Claude Code, Codex, Gemini and friends. Process names only; nothing leaves this computer.', defaultOn: false },
   { id: 'privacy', title: 'Privacy', label: 'Privacy (mic and camera)', info: 'Red means live. Alerts tell you which app turned the mic or camera on.', defaultOn: false },
 ];
 

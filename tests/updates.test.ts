@@ -25,7 +25,7 @@ import { defaultSettings, migrate, pickIpcWritable, sanitizeSettings, SETTINGS_V
 describe('update settings and migration', () => {
   it('defaults: beta channel, auto check and download on, notification off', () => {
     const s = defaultSettings();
-    expect(SETTINGS_VERSION).toBe(8);
+    expect(SETTINGS_VERSION).toBe(9);
     expect(s.updateChannel).toBe('beta');
     expect(s.autoCheckUpdates).toBe(true);
     expect(s.autoDownloadUpdates).toBe(true);
@@ -35,7 +35,7 @@ describe('update settings and migration', () => {
 
   it('migrates a v6 file to v8 with the updater defaults and keeps the rest', () => {
     const s = migrate({ version: 6, petId: 'dog', sounds: false, soundsTouched: true, soundVolume: 0.3 });
-    expect(s.version).toBe(8);
+    expect(s.version).toBe(9);
     expect(s.petId).toBe('dog');
     expect(s.sounds).toBe(false);
     expect(s.soundVolume).toBe(0.3);
@@ -44,12 +44,12 @@ describe('update settings and migration', () => {
 
   it('migrates a v7 file and keeps explicit updater choices', () => {
     const s = migrate({ version: 7, petId: 'cat', updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
-    expect(s).toMatchObject({ version: 8, updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
+    expect(s).toMatchObject({ version: 9, updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
   });
 
   it('migrates the oldest shape all the way', () => {
     const s = migrate({ pet: 'slime', size: 'large' });
-    expect(s.version).toBe(8);
+    expect(s.version).toBe(9);
     expect(s.petId).toBe('slime');
     expect(s.updateChannel).toBe('beta');
   });

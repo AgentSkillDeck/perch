@@ -12,8 +12,8 @@ import { addAgentTime, bumpStat, emptyStats, formatWatched, localDayKey, parseSt
 const ROOT = join(__dirname, '..');
 
 describe('popover sections (Keepwatch MenuSection semantics)', () => {
-  it('defaults: play, pet, sound, agents on; replies and privacy off', () => {
-    expect(DEFAULT_MENU_SECTIONS).toEqual(['play', 'pet', 'sound', 'agents']);
+  it('defaults: play, pet, sound on; replies, agents and privacy off', () => {
+    expect(DEFAULT_MENU_SECTIONS).toEqual(['play', 'pet', 'sound']);
     expect(MENU_SECTIONS.map((s) => s.id)).toEqual([...MENU_SECTION_IDS]);
     for (const s of MENU_SECTIONS) expect(s.info.length, s.id).toBeGreaterThan(10);
   });

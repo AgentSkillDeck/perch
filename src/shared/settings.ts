@@ -7,7 +7,7 @@ import { DEFAULT_MENU_SECTIONS, menuSelection, type MenuSectionId } from './menu
 import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColorChoice } from './pet-palette.js';
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 
-export const SETTINGS_VERSION = 8;
+export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
 export const DEFAULT_SOUND_VOLUME = 0.6;
 export const VOLUME_STEPS = [0.25, 0.5, 0.75, 1] as const;
@@ -376,7 +376,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 6: sounds on by default at soundVolume 0.6.
  * - version 7: `menuSections` (the popover's sections; missing means the defaults), custom pet colours
  *   (`petColors` values may be `{ custom }`) and `savedColors`. Old preset ids stay valid as they are.
- * - version 8: current. Auto-update settings (channel, auto check, auto download, notification, bubble bookkeeping).
+ * - version 8: auto-update settings (channel, auto check, auto download, notification, bubble bookkeeping).
+ * - version 9: current. The popover's Coding agents section is off by default (it listed every session and its
+ *   folder); v8 choices lose it once. Users can turn it back on in the Den's Menu bar pane.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
@@ -392,6 +394,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 5) data = migrateV5toV6(data);
   if (version <= 6) data = migrateV6toV7(data);
   if (version <= 7) data = migrateV7toV8(data);
+  if (version <= 8) data = migrateV8toV9(data);
 
   return sanitizeSettings(data);
 }
@@ -480,6 +483,12 @@ function migrateV7toV8(d: Record<string, unknown>): Record<string, unknown> {
   if (out.autoDownloadUpdates === undefined) out.autoDownloadUpdates = true;
   if (out.updateNotify === undefined) out.updateNotify = false;
   out.updateBubbleShownFor = null;
+  return out;
+}
+
+function migrateV8toV9(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, version: 9 };
+  if (Array.isArray(out.menuSections)) out.menuSections = out.menuSections.filter((id) => id !== 'agents');
   return out;
 }
 
