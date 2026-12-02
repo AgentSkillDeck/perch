@@ -136,6 +136,8 @@ describe('popover action allow-list', () => {
       { type: 'volume', value: 0.45 }, { type: 'shy', on: true }, { type: 'quiet', choice: 'tomorrow' }, { type: 'replies', on: true },
       { type: 'alerts', on: false }, { type: 'pause', on: true }, { type: 'openDen' }, { type: 'openDen', pane: 'sounds' }, { type: 'website' },
       { type: 'quit' }, { type: 'close' }, { type: 'updateRestart' }, { type: 'updateLater' }, { type: 'updateNotes' },
+      // multi-pet (design/multi-pet/SPEC.md §1.4, design/attention/SPEC.md §6)
+      { type: 'focusPet', id: 'p_k2dog1' }, { type: 'addPet', species: 'dog' }, { type: 'removePet', id: 'p_000000' }, { type: 'playTogether' }, { type: 'feedAll' }, { type: 'game', game: 'laser' },
     ];
     for (const a of ok) expect(parseMenuAction(a), JSON.stringify(a)).not.toBeNull();
     const types = new Set(ok.map((a) => (a as { type: string }).type));
@@ -146,6 +148,7 @@ describe('popover action allow-list', () => {
       null, 'talk', [], { type: 'eval' }, { type: 'openExternal', url: 'https://x' }, { type: 'pet', id: '../etc' }, { type: 'pet' },
       { type: 'feed', food: 'FISH!' }, { type: 'sounds', on: 'yes' }, { type: 'volume', value: NaN }, { type: 'quiet', choice: '5h' },
       { type: 'openDen', pane: 'a b' }, { type: 'trick', id: 7 },
+      { type: 'focusPet', id: 'cat' }, { type: 'removePet', id: '../p_000000' }, { type: 'addPet', species: 'Dog!' }, { type: 'game', game: 'chess' }, { type: 'game' },
     ];
     for (const a of bad) expect(parseMenuAction(a), JSON.stringify(a)).toBeNull();
     expect(parseMenuAction({ type: 'website', url: 'https://evil.example' })).toEqual({ type: 'website' });

@@ -815,7 +815,9 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
       break;
 
     case 'walk': {
-      if (!travelAllowed(env) || (!env.walkAround && !s.chasing && !s.behaviour)) {
+      // a household script (joint behaviour, game, attention step) already checked its own gates: cursor politeness does not stop it
+      const scripted = s.behaviour?.id === SCRIPTED_WALK || s.behaviour?.id === SCRIPTED_RUN;
+      if ((!travelAllowed(env) && !scripted) || (!env.walkAround && !s.chasing && !s.behaviour)) {
         Object.assign(s, setMode(s, 'idle', pickIdleDuration(rng)));
         break;
       }

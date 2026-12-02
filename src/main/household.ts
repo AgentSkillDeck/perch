@@ -391,6 +391,9 @@ export class Household {
     const me = world.pets.find((p) => p.id === id);
     if (!me) return false;
     me.available = true; // it is at its decision point right now
+    // two pets that have never met greet first (the introduction, no token), before any other joint behaviour
+    const intro = introductionDue(world, this.director, { blocked: false, social: ctx.social, now });
+    if (intro) return intro.pets.includes(id) ? this.startRun(intro, world, now) : false;
     const d = decide(id, [{ id: soloId, score }], world, this.director, ctx, Math.random);
     this.director = recordPick(this.director, id, d.kind === 'joint');
     if (d.kind !== 'joint') return false;
@@ -439,17 +442,18 @@ export class Household {
     const pc = this.pet(o.petId);
     if (!pc) return;
     const a: JointAction = o.action;
+    // in order, per pet: a walk first, then the anims behind it (an anim right away would cancel the walk)
     switch (a.type) {
       case 'goTo':
-        pc.goTo(clampToFloor(a.x, world.pets.find((p) => p.id === o.petId)!, world.floors), a.speed === 'run');
+        this.enqueue(o.petId, [{ type: 'goTo', x: clampToFloor(a.x, world.pets.find((p) => p.id === o.petId)!, world.floors), run: a.speed === 'run' }], true);
         break;
       case 'face': {
         const other = world.pets.find((p) => p.id === a.toward);
-        if (other) pc.face(other.x >= pc.stateView().x ? 1 : -1);
+        if (other) this.enqueue(o.petId, [{ type: 'call', fn: () => pc.face(other.x >= pc.stateView().x ? 1 : -1) }], false);
         break;
       }
       case 'anim':
-        pc.hold(this.animFor(pc, a.anim), a.holdMs);
+        this.enqueue(o.petId, [{ type: 'anim', anim: this.animFor(pc, a.anim), holdMs: a.holdMs }], false);
         break;
       case 'release':
         break;
@@ -881,8 +885,8 @@ export class Household {
     for (const a of actions) {
       if (a.type === 'goTo') {
         // the newest target wins: re-aim the walk now, drop anything queued behind the old one
-        this.queues.delete(pc.petId);
-        pc.goTo(a.x, a.speed === 'run');
+        if (steps.length) this.enqueue(pc.petId, steps.splice(0), false);
+        this.enqueue(pc.petId, [{ type: 'goTo', x: a.x, run: a.speed === 'run' }], true);
       } else if (a.type === 'face') {
         steps.push({ type: 'face', dir: a.x >= pc.stateView().x ? 1 : -1 });
       } else if (a.type === 'anim') {
@@ -1001,6 +1005,8 @@ export class Household {
     const q = this.queues.get(id);
     if (!q || replace) this.queues.set(id, { steps: [...steps], startedAt: 0, inFlight: false });
     else q.steps.push(...steps);
+    // start the first step now (same tick), the rest as the pet finishes each
+    this.pumpQueues(Date.now());
     this.lead.kick();
   }
 

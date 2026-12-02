@@ -1227,6 +1227,9 @@ function say(msg: SayMessage): void {
     const c = companions.get(msg.petId);
     const text = msg.text.trim();
     if (!c || !text || !config?.settings.speechBubbles) return;
+    // one pet talks at a time (banter turns): the other pets' plain lines step aside; a chat reply or an offer stays
+    for (const o of companions.values()) if (o !== c) o.hideBubble();
+    if (!threadEl.hidden && !userTurnOpen && !thinking && !chatOpen && !bubbleEl.querySelector('.choices')) hideThread(true);
     c.say(text, msg.emoji);
     if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
@@ -1249,6 +1252,7 @@ function say(msg: SayMessage): void {
   }
   const text = msg.text.trim();
   if (text) {
+    for (const c of companions.values()) c.hideBubble();
     // conversation mode: a reply to a spoken turn re-opens the mic for one short follow-up window
     const spokenTurn = userTurnOpen && userTurnVoice;
     showPetMessage(text, msg.choices?.length ? 60_000 : displayMs(text));

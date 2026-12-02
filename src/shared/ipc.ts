@@ -318,6 +318,8 @@ export interface SettingsApi {
   home(): Promise<HomeState | null>;
   /** a Home quick action (play subset of MenuAction only; main validates) */
   act(a: MenuAction): void;
+  /** the Pets pane: an allow-listed pets:* action (src/shared/household/pets-actions.ts) */
+  petsAction(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; reason?: string } | null>;
 }
 
 export const CH = {

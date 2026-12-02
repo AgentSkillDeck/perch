@@ -836,3 +836,6 @@ body.rm #pet-wrap.listening-glow::after {
   pointer-events: none;
   z-index: 6;
 }
+.cbubble::before {
+  display: none;
+}

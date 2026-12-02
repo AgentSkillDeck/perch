@@ -217,7 +217,19 @@ export interface MenuState {
   privacy: { alerts: boolean; mic: boolean; camera: boolean; note: string; keepwatch: boolean };
   /** the update banner (src/shared/updates.ts menuUpdateFrom); absent = no banner */
   update?: MenuUpdate;
+  /** the household row (multi-pet): every pet, the focus ring, the "+" (disabled at the cap with its reason) */
+  household?: {
+    pets: { id: string; name: string; species: string; portraitUrl: string; focus: boolean }[];
+    canAdd: boolean;
+    addTip: string;
+    canRemove: boolean;
+  };
+  /** games the Play section offers for the focus pet / household */
+  games?: { fetch: boolean; hide: boolean; laser: boolean; tug: boolean; together: boolean; feedAll: boolean };
 }
+
+export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;
+export type GameId = (typeof GAME_IDS)[number];
 
 /** The Den's Home pane: the popover state plus needs, today's numbers and the last lines. */
 export interface HomeState {
@@ -282,15 +294,23 @@ export type MenuAction =
   | { type: 'close' }
   | { type: 'updateRestart' }
   | { type: 'updateLater' }
-  | { type: 'updateNotes' };
+  | { type: 'updateNotes' }
+  /** multi-pet: which pet the popover's actions are for */
+  | { type: 'focusPet'; id: string }
+  | { type: 'addPet'; species: string }
+  | { type: 'removePet'; id: string }
+  | { type: 'playTogether' }
+  | { type: 'feedAll' }
+  | { type: 'game'; game: GameId };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
   'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes',
+  'focusPet', 'addPet', 'removePet', 'playTogether', 'feedAll', 'game',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset plus the privacy links (no quit, no settings writes). */
-export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy'] as const satisfies readonly MenuAction['type'][];
+export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy', 'playTogether', 'feedAll', 'game'] as const satisfies readonly MenuAction['type'][];
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
@@ -313,7 +333,18 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'updateRestart':
     case 'updateLater':
     case 'updateNotes':
+    case 'playTogether':
+    case 'feedAll':
       return { type: t };
+    case 'focusPet':
+    case 'removePet':
+      return typeof r.id === 'string' && /^p_[a-z0-9]{6}$/.test(r.id) ? { type: t, id: r.id } : null;
+    case 'addPet': {
+      const v = id(r.species);
+      return v ? { type: 'addPet', species: v } : null;
+    }
+    case 'game':
+      return typeof r.game === 'string' && (GAME_IDS as readonly string[]).includes(r.game) ? { type: 'game', game: r.game as GameId } : null;
     case 'feed': {
       if (r.food === undefined) return { type: 'feed' };
       const f = id(r.food);

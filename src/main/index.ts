@@ -504,6 +504,7 @@ function main(): void {
         store: s,
         packs,
         pet: controller,
+        household: hh,
         popoverPreload: paths.popoverPreload,
         popoverHtml: paths.popoverHtml,
         openDen: openSettings,

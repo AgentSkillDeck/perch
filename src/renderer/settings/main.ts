@@ -6,8 +6,12 @@
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
 import { OLLAMA_MAX_AUTO_BYTES, formatModelSize, providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import {
+  ATTENTION_LEVELS,
   BRAIN_PROVIDERS,
   CHAT_OPENS_WITH,
+  effectiveBreakReminders,
+  petCap,
+  type AttentionLevel,
   QUALITIES,
   REDUCED_MOTION,
   SIZE_LABELS,
@@ -32,7 +36,8 @@ import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS, type WatchSettings } from '../..
 import { UPDATE_CHANNELS, UPDATE_CHANNEL_LABELS, type UpdateChannel, type UpdateState } from '../../shared/updates.js';
 import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watch/types.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
-import { defaultPetName } from '../../shared/species/index.js';
+import { defaultPetName, getSpecies } from '../../shared/species/index.js';
+import { AT_CAP_TOOLTIP, LAST_PET_TOOLTIP } from '../../shared/household/pets-actions.js';
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
@@ -673,7 +678,13 @@ function render(next: SettingsSnapshot): void {
   vol.disabled = !s.sounds;
   $('soundVolumeOut').textContent = `${Math.round(s.soundVolume * 100)}%`;
   $<HTMLInputElement>('stretchIntervalMinutes').value = String(s.stretchIntervalMinutes);
-  $<HTMLInputElement>('stretchIntervalMinutes').disabled = !s.stretchReminders;
+  $<HTMLInputElement>('breakReminders').checked = effectiveBreakReminders(s);
+  $<HTMLInputElement>('stretchIntervalMinutes').disabled = !effectiveBreakReminders(s);
+  renderSeg($('attention'), ATTENTION_LEVELS, (v) => ATTENTION_LABELS[v], s.attention, (v) => set({ attention: v as AttentionLevel }));
+  $<HTMLInputElement>('socialEnabled').checked = s.social.enabled;
+  $<HTMLInputElement>('socialBanter').checked = s.social.banter;
+  $<HTMLInputElement>('socialBanter').disabled = !s.social.enabled;
+  renderHousehold(next);
   const quips = $<HTMLTextAreaElement>('quips');
   if (document.activeElement !== quips) quips.value = s.quips.join('\n');
 
@@ -872,7 +883,8 @@ function renderMenuSections(s: Settings): void {
     : 'Nothing chosen: the popover shows the status and the footer only.';
 }
 
-const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'stretchReminders'] as const;
+const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify'] as const;
+const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
 const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish', speak: 'Speak' };
@@ -947,6 +959,98 @@ $('rescanBrains').addEventListener('click', () => {
       b.disabled = false;
     });
 });
+$<HTMLInputElement>('breakReminders').addEventListener('change', (e) => set({ breakReminders: (e.target as HTMLInputElement).checked }));
+$<HTMLInputElement>('socialEnabled').addEventListener('change', (e) => snap && set({ social: { ...snap.settings.social, enabled: (e.target as HTMLInputElement).checked } }));
+$<HTMLInputElement>('socialBanter').addEventListener('change', (e) => snap && set({ social: { ...snap.settings.social, banter: (e.target as HTMLInputElement).checked } }));
+$('hh-add').addEventListener('click', () => {
+  const species = $<HTMLSelectElement>('hh-add-species').value;
+  if (species) void petsAct('pets:add', { species });
+});
+
+/** A pets:* action, then the fresh snapshot (main pushes settings:changed too). */
+async function petsAct(type: string, payload: Record<string, unknown>): Promise<void> {
+  const r = await api.petsAction(type, payload);
+  if (r && !r.ok) $('hh-add-help').textContent = r.reason === 'cap' ? AT_CAP_TOOLTIP : r.reason === 'last' ? LAST_PET_TOOLTIP : 'That did not work.';
+  const fresh = await api.get();
+  if (fresh) render(fresh);
+}
+
+/** The Pets pane: one row per pet (portrait, name, size, species, send home), "Bring back", and Add. */
+function renderHousehold(next: SettingsSnapshot): void {
+  const s = next.settings;
+  const list = $('hh-list');
+  const byId = new Map(next.packs.map((p) => [p.manifest.id, p]));
+  const focusEl = document.activeElement as HTMLElement | null;
+  if (focusEl && list.contains(focusEl) && focusEl.tagName === 'INPUT') return; // typing a name: keep the field
+  const sizeLabel = (v: number | null) => (v === null ? 'Same as others' : SIZE_LABELS[v as PetSize]);
+  list.replaceChildren(
+    ...s.pets.map((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'row hh-row';
+      const pack = byId.get(p.species);
+      const img = document.createElement('img');
+      img.className = 'hh-portrait';
+      img.alt = '';
+      if (pack?.portraitUrl) img.src = pack.portraitUrl;
+      const text = document.createElement('div');
+      text.className = 'text';
+      const name = document.createElement('input');
+      name.type = 'text';
+      name.className = 'hh-name';
+      name.maxLength = 24;
+      name.value = p.name;
+      name.placeholder = getSpecies(p.species)?.defaultName ?? pack?.manifest.name ?? p.species;
+      name.setAttribute('aria-label', 'Name');
+      name.addEventListener('change', () => void petsAct('pets:update', { id: p.id, name: name.value }));
+      const help = document.createElement('span');
+      help.className = 'help';
+      help.textContent = `${pack?.manifest.name ?? p.species}${i === 0 ? ' · first pet' : ''}${p.addedAt ? ` · since ${new Date(p.addedAt).toLocaleDateString()}` : ''}`;
+      text.append(name, help);
+      const species = document.createElement('select');
+      species.setAttribute('aria-label', 'Species');
+      for (const pk of next.packs.filter((x) => x.manifest.type === 'procedural')) species.append(new Option(pk.manifest.name, pk.manifest.id));
+      species.value = p.species;
+      species.addEventListener('change', () => void petsAct('pets:swap', { id: p.id, species: species.value }));
+      const size = document.createElement('select');
+      size.setAttribute('aria-label', 'Size');
+      for (const v of [null, ...SIZES]) size.append(new Option(sizeLabel(v), v === null ? '' : String(v)));
+      size.value = p.size === null ? '' : String(p.size);
+      size.addEventListener('change', () => void petsAct('pets:update', { id: p.id, size: size.value === '' ? null : Number(size.value) }));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Send home';
+      remove.disabled = s.pets.length <= 1;
+      remove.title = s.pets.length <= 1 ? LAST_PET_TOOLTIP : 'Bring back is below';
+      remove.addEventListener('click', () => void petsAct('pets:remove', { id: p.id }));
+      const ctl = document.createElement('span');
+      ctl.className = 'hh-ctl';
+      ctl.append(species, size, remove);
+      row.append(img, text, ctl);
+      return row;
+    }),
+  );
+  const sel = $<HTMLSelectElement>('hh-add-species');
+  if (!sel.options.length) for (const pk of next.packs.filter((x) => x.manifest.type === 'procedural')) sel.append(new Option(pk.manifest.name, pk.manifest.id));
+  const atCap = s.pets.length >= petCap(s.maxPets);
+  $<HTMLButtonElement>('hh-add').disabled = atCap;
+  sel.disabled = atCap;
+  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Pick who joins. Two pets is the most for now.';
+  const away = $('hh-away');
+  $('hh-away-group').hidden = s.petsAway.length === 0;
+  away.replaceChildren(
+    ...s.petsAway.map((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hh-back';
+      b.textContent = `${p.name || getSpecies(p.species)?.defaultName || p.species} (${byId.get(p.species)?.manifest.name ?? p.species})`;
+      b.disabled = atCap;
+      b.title = atCap ? AT_CAP_TOOLTIP : 'Bring back';
+      b.addEventListener('click', () => void petsAct('pets:restore', { id: p.id }));
+      return b;
+    }),
+  );
+}
+
 $<HTMLSelectElement>('whisperModel').addEventListener('change', (e) => set({ whisperModel: (e.target as HTMLSelectElement).value }));
 
 // pet name (sanitised; empty removes the override)

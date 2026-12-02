@@ -16,6 +16,10 @@ import { TRICKS } from '../../shared/tricks/index.js';
 import type { Settings } from '../../shared/settings.js';
 import type { LoadedPack, PackManager } from '../packs.js';
 import type { PetController } from '../pet-controller.js';
+import type { Household } from '../household.js';
+import { petCap } from '../../shared/settings.js';
+import { AT_CAP_TOOLTIP } from '../../shared/household/pets-actions.js';
+import { laserAllowed, tugAllowed } from '../../shared/attention/games.js';
 
 const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Built-in lines' };
 
@@ -23,6 +27,9 @@ export interface StateDeps {
   settings(): Settings;
   packs: PackManager;
   pet: PetController;
+  /** the pet the popover is showing (multi-pet focus); defaults to `pet` */
+  focus?(): PetController;
+  household?: Household;
   brainStatuses(): ProviderStatus[];
   /** privacy watch: mic / camera live, availability note */
   privacy(): { mic: boolean; camera: boolean; note: string; keepwatch: boolean };
@@ -61,7 +68,8 @@ function providerName(s: Settings, statuses: ProviderStatus[]): string {
 export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   const s = d.settings();
   const update = d.update?.();
-  const pet = d.pet;
+  const pet = d.focus?.() ?? d.pet;
+  const lead = pet === d.pet;
   const pack = pet.currentPack;
   const species = pet.species();
   const name = pet.petName();
@@ -84,7 +92,8 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   });
   const fav = favouriteFor(species);
   const colours = pack.manifest.type === 'procedural' ? (PET_COLORS[species] ?? []) : [];
-  const choice = s.petColors[pack.manifest.id];
+  const own = pet.inst().color;
+  const choice = lead ? s.petColors[pack.manifest.id] : (own ?? undefined);
   const currentColor = typeof choice === 'string' ? choice : choice === undefined ? colours[0]?.id : undefined;
   const privacy = d.privacy();
   const quietOn = s.dndUntil !== null && s.dndUntil > now;
@@ -110,7 +119,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
       .slice(0, 10)
       .map((p) => ({
         id: p.manifest.id,
-        name: s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p)),
+        name: (p.manifest.id === pack.manifest.id ? name : undefined) ?? s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p)),
         portraitUrl: d.packs.portraitUrl(p),
         current: p.manifest.id === pack.manifest.id,
       })),
@@ -134,6 +143,30 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     },
     privacy: { alerts: s.watch.privacy, mic: privacy.mic, camera: privacy.camera, note: privacy.note, keepwatch: privacy.keepwatch },
     ...(update ? { update } : {}),
+    ...householdState(d, pet, s),
+  };
+}
+
+/** The avatar row and the household games (multi-pet). */
+function householdState(d: StateDeps, focus: PetController, s: Settings): Pick<MenuState, 'household' | 'games'> {
+  const hh = d.household;
+  const all = hh ? hh.all() : [d.pet];
+  const cap = petCap(s.maxPets);
+  return {
+    household: {
+      pets: all.map((p) => ({ id: p.petId, name: p.petName(), species: p.species(), portraitUrl: d.packs.portraitUrl(p.currentPack), focus: p === focus })),
+      canAdd: !!hh && all.length < cap,
+      addTip: all.length >= cap ? AT_CAP_TOOLTIP : 'Add a pet',
+      canRemove: all.length > 1,
+    },
+    games: {
+      fetch: !!hh,
+      hide: !!hh,
+      laser: !!hh && all.some((p) => laserAllowed(p.species())),
+      tug: !!hh && all.some((p) => tugAllowed(p.species())),
+      together: all.length > 1,
+      feedAll: all.length > 1,
+    },
   };
 }
 
