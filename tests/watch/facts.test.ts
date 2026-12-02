@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FACT_SPECIES, FACTS, FACTS_PER_SPECIES, factsFor, PERCH_TIPS, perchTips } from '../../src/shared/watch/facts-data.js';
 
-const SOURCE_RE = /^https:\/\/(en\.wikipedia\.org\/wiki\/[^\s]+|[a-z0-9.-]+\.(edu|ac\.uk|org|gov)\/[^\s]*|github\.com\/JKL404\/perch)$/;
+const SOURCE_RE = /^https:\/\/(en\.wikipedia\.org\/wiki\/[^\s]+|[a-z0-9.-]+\.(edu|ac\.uk|org|gov)\/[^\s]*|github\.com\/AgentSkillDeck\/perch)$/;
 
 describe('fact pack schema', () => {
   it('every fact has a non-empty text and a source URL from Wikipedia, a .edu/.org/.gov site, or the Perch repo', () => {

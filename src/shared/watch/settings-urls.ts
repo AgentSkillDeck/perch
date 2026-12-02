@@ -7,7 +7,7 @@ import type { WatchPlatform } from './types.js';
 export type PrivacyDevice = 'microphone' | 'camera';
 
 export const KEEPWATCH_URL = 'https://github.com/AgentSkillDeck/keepwatch';
-export const LINUX_PRIVACY_DOCS_URL = 'https://github.com/JKL404/perch/blob/main/design/watch/WIRING.md#linux';
+export const LINUX_PRIVACY_DOCS_URL = 'https://github.com/AgentSkillDeck/perch/blob/main/design/watch/WIRING.md#linux';
 
 export function privacySettingsUrl(platform: WatchPlatform, device: PrivacyDevice): string {
   switch (platform) {

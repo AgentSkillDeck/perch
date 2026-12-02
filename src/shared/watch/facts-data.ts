@@ -174,16 +174,16 @@ export const FACTS: Fact[] = [
   F('hamster', 15, 'the golden hamster was first described by science in 1839.', W('Golden_hamster')),
 
   // Perch tips
-  F('perch', 1, "you can squish me. it's allowed. encouraged, even. press and hold.", 'https://github.com/JKL404/perch'),
-  F('perch', 2, 'double-tap me for my signature trick.', 'https://github.com/JKL404/perch'),
-  F('perch', 3, 'rub me slowly with the cursor. that counts as petting.', 'https://github.com/JKL404/perch'),
-  F('perch', 4, 'you can pick me up and throw me. I will land. mostly.', 'https://github.com/JKL404/perch'),
-  F('perch', 5, 'Ctrl+Alt+Q puts me on Quiet. no bubbles, no sounds, until you say otherwise.', 'https://github.com/JKL404/perch'),
-  F('perch', 6, 'I sleep during your quiet hours. change them in the tray menu.', 'https://github.com/JKL404/perch'),
-  F('perch', 7, 'you can give me a name in the tray menu. I will answer to it. probably.', 'https://github.com/JKL404/perch'),
-  F('perch', 8, 'the tray menu has colours. I come in several.', 'https://github.com/JKL404/perch'),
-  F('perch', 9, 'the "breathe" trick is a one-minute box-breathing timer. I do it with you.', 'https://github.com/JKL404/perch'),
-  F('perch', 10, 'Gentle mode turns off the dizzy and faint reactions if the bonk ladder is too much.', 'https://github.com/JKL404/perch'),
+  F('perch', 1, "you can squish me. it's allowed. encouraged, even. press and hold.", 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 2, 'double-tap me for my signature trick.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 3, 'rub me slowly with the cursor. that counts as petting.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 4, 'you can pick me up and throw me. I will land. mostly.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 5, 'Ctrl+Alt+Q puts me on Quiet. no bubbles, no sounds, until you say otherwise.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 6, 'I sleep during your quiet hours. change them in the tray menu.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 7, 'you can give me a name in the tray menu. I will answer to it. probably.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 8, 'the tray menu has colours. I come in several.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 9, 'the "breathe" trick is a one-minute box-breathing timer. I do it with you.', 'https://github.com/AgentSkillDeck/perch'),
+  F('perch', 10, 'Gentle mode turns off the dizzy and faint reactions if the bonk ladder is too much.', 'https://github.com/AgentSkillDeck/perch'),
 ];
 
 export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'] as const;

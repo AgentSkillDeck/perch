@@ -64,7 +64,7 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
 
 /** Bundled docs the Settings page may ask to open (GitHub, allow-listed host). */
 const DOC_URLS: Record<string, string> = {
-  'pet-format': 'https://github.com/JKL404/perch/blob/main/docs/PET_FORMAT.md',
+  'pet-format': 'https://github.com/AgentSkillDeck/perch/blob/main/docs/PET_FORMAT.md',
 };
 
 export function pushSettingsChanged(deps: IpcDeps): void {
