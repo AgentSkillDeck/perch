@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const S = Number(process.env.CAP_SCALE || 2); // offscreen paints at 1x, so 2x = a window S times bigger + page zoom S
-const TMP = '/tmp/perch-capture';
+const TMP = process.env.PERCH_CAPTURE_TMP || '/tmp/perch-capture'; // per-run dir so parallel captures never share a build
 const data = JSON.parse(fs.readFileSync(path.join(TMP, 'data.json'), 'utf8'));
 const PETS_DIR = path.resolve(__dirname, '..', '..', 'resources', 'pets');
 const PORTRAITS_DIR = path.resolve(__dirname, '..', '..', 'docs', 'screenshots', 'pets');

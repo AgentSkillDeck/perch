@@ -4,11 +4,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch, map) => (cb) => ipcRenderer.on(ch, (_e, ...a) => cb(...(map ? map(...a) : a)));
 const send = (ch, map) => (...a) => ipcRenderer.send(ch, ...(map ? map(...a) : a));
 contextBridge.exposeInMainWorld('perch', {
-  onInit: on('overlay:init'), onConfig: on('overlay:config'), onPet: on('overlay:pet'), onTrick: on('overlay:trick'),
+  onInit: on('overlay:init'), onConfig: on('overlay:config'), onPet: on('overlay:pet'), onTrick: on('overlay:trick'), onFrame: on('overlay:frame'),
   onClearEffects: on('overlay:clear-effects'), onSay: on('overlay:say'), onChatOpen: on('overlay:chat-open'),
   onListen: on('overlay:listen'), onSfx: on('overlay:sfx'), onTint: on('overlay:tint', (h) => [typeof h === 'string' ? h : null]),
   setInteractive: send('overlay:set-interactive'), setShape: send('overlay:shape'), gesture: send('overlay:gesture'),
   fetchTarget: send('overlay:fetch-target'), effectsActive: send('overlay:effects-active'), trickDone: send('overlay:trick-done'),
   log: send('overlay:log'), chat: send('overlay:chat'), voiceText: send('overlay:voice-text'), sttProgress: send('overlay:stt-progress'),
   openHelp: send('overlay:open-help'), openSettings: send('overlay:open-settings'),
+  // added with the overlay's perf / input changes (src/preload/overlay.ts); the harness only needs them not to throw
+  setExtents: send('overlay:extents'), setCompose: send('overlay:compose'), enableMic: send('overlay:enable-mic'),
+  onForceIgnore: on('overlay:force-ignore'), onDialog: on('overlay:dialog'),
 });

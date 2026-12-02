@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, Shot, sleep, data, TMP, gif } = require('./lib.cjs');
 const OUT = path.resolve(__dirname, '..', '..', 'docs', 'screenshots');
-const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'];
+const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'];
 const FLAT = '#f1f2f6'; // flat background for GIFs: keeps them small and crisp
 const groups = {};
 const sizes = {};
@@ -15,7 +15,7 @@ async function portraitShot(w = 400, size = 460) {
   return new Shot({ w, h: w, species: 'cat', size, floor: w / 2 - 0.54 * size }).open();
 }
 // the camera fits the rig height, so tall (bunny ears, dog ears) or wide (frog, slime) rigs need their own zoom
-const FIT = { dog: 0.87, bunny: 0.7, frog: 0.92, slime: 0.94, dragon: 0.96, hamster: 0.96, cat: 1, duck: 1, penguin: 1 };
+const FIT = { dog: 0.87, bunny: 0.7, frog: 0.92, slime: 0.94, dragon: 0.96, hamster: 0.96, guineapig: 0.8, cat: 1, duck: 1, penguin: 1 };
 function fit(s, sp, w, base) {
   const size = Math.round(base * (FIT[sp] ?? 1));
   Object.assign(s.snap, { width: size, height: size, scale: size / 110, y: w / 2 + 0.54 * size });
@@ -59,9 +59,10 @@ groups.strips = async (filter) => {
 groups.contact = async () => {
   const { composeHtml } = require('./lib.cjs');
   const tile = 300;
-  const html = `<style>${CSS}body{padding:24px 24px 8px;background:#fff}.g{display:grid;grid-template-columns:repeat(3,${tile}px);gap:8px 12px}.n{font-size:15px;margin-top:8px;margin-bottom:6px}</style><div class="g">${SPECIES.map((sp) => `<div class="t"><img width="${tile}" src="file://${OUT}/pets/${sp}.png"><div class="n">${data.species[sp].defaultName || sp} the ${sp}</div></div>`).join('')}</div>`;
+  const html = `<style>${CSS}body{padding:24px 24px 8px;background:#fff}.g{display:grid;grid-template-columns:repeat(5,${tile}px);gap:8px 12px}.n{font-size:15px;margin-top:8px;margin-bottom:6px}</style><div class="g">${SPECIES.map((sp) => `<div class="t"><img width="${tile}" src="file://${OUT}/pets/${sp}.png"><div class="n">${data.species[sp].defaultName || sp} the ${sp}</div></div>`).join('')}</div>`;
   const f = path.join(OUT, 'contact-sheet.png');
-  note(f, await composeHtml(html, tile * 3 + 24 * 2 + 24, tile * 3 + 3 * 40 + 40, f));
+  const cols = 5, rows = Math.ceil(SPECIES.length / cols);
+  note(f, await composeHtml(html, tile * cols + 12 * (cols - 1) + 24 * 2, tile * rows + rows * 48 + 40, f));
 };
 groups.anims = async (filter) => { // dev helper: contact strip of a pet in several anims
   const [sp, ...list] = (filter || 'bunny,idle,sit,loaf').split(',');
@@ -107,14 +108,60 @@ groups.moves = async (filter) => {
     'bunny-binky': ['bunny', 3200, async (s) => { s.pet({ anim: 'hop', mode: 'trick' }); await sleep(3200); }],
     'hamster-cheekStuff': ['hamster', 4200, async (s) => { s.pet({ anim: 'gulp', mode: 'trick' }); for (const c of [1, 2, 3]) { await sleep(1200); s.pet({ cheeks: c }); } await sleep(600); }],
     'hamster-wheel': ['hamster', 3000, async (s) => { s.pet({ anim: 'run', mode: 'trick', x: 240 }); await sleep(3000); }],
+    'guineapig-popcorn': ['guineapig', 3200, async (s) => { s.pet({ anim: 'hop', mode: 'trick' }); await sleep(3200); }],
+    'guineapig-wheek': ['guineapig', 2800, async (s) => { s.pet({ anim: 'reach', mode: 'trick' }); await sleep(2800); }],
+    'guineapig-flop': ['guineapig', 3000, async (s) => { await sleep(500); s.pet({ anim: 'melt', mode: 'trick' }); await sleep(2500); }],
+    'guineapig-hideout': ['guineapig', 4200, async (s) => { await sleep(300); s.pet({ anim: 'shiver', mode: 'trick' }); await sleep(3900); }],
+    'guineapig-hayChew': ['guineapig', 3600, async (s) => { s.pet({ anim: 'gulp', mode: 'trick' }); await sleep(3600); }],
+    'guineapig-teethChatter': ['guineapig', 2400, async (s) => { s.pet({ anim: 'offended', mode: 'trick' }); await sleep(2400); }],
   };
   for (const [k, [sp, ms, fn]] of Object.entries(M)) if (!filter || k.startsWith(filter)) await clip('moves/' + k, sp, ms, fn, { size: k.startsWith('penguin') ? 230 : 300, pre: k.startsWith('penguin') ? { x: 100 } : null });
 };
 groups.walks = async (filter) => {
-  for (const sp of ['cat', 'dog', 'penguin']) {
+  for (const sp of ['cat', 'dog', 'penguin', 'guineapig']) {
     if (filter && sp !== filter) continue;
     await clip('moves/' + sp + '-walk', sp, 4200, async (s) => { await s.travel(380, 2000); await s.travel(100, 2000); s.pet({ anim: 'idle', mode: 'idle' }); }, { pre: { x: 100 } });
   }
+};
+// ---- one species up close (filter "<species>" or "<species>,dark"): a walk strip, sleep with the Zzz, colours in the theme ----
+const splitFilter = (f) => { const [sp, theme] = (f || 'guineapig').split(','); return { sp, dark: theme === 'dark', t: theme === 'dark' ? 'dark' : 'light' }; };
+// six frames of one walk cycle, side by side (the legs step: real leg motion from the distance-driven gait)
+groups.walkstrip = async (filter) => {
+  const { composeHtml } = require('./lib.cjs');
+  const { sp } = splitFilter(filter);
+  const s = await new Shot({ w: 360, h: 300, species: sp, size: 220, floor: 30, bg: FLAT }).open();
+  s.pet({ x: 60 }); s.mouse('mouseMove', 180, 120); await sleep(600);
+  const dir = path.join(TMP, 'frames', sp + '-walkstrip');
+  await s.record(dir, 2400, 15, () => s.travel(300, 2400));
+  const files = fs.readdirSync(dir).sort();
+  const pick = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map((k) => files[Math.floor(k * (files.length - 1))]);
+  const html = `<style>${CSS}body{padding:8px;background:${FLAT}}</style><div class="row">${pick.map((f) => `<img width="300" src="file://${path.join(dir, f)}">`).join('')}</div>`;
+  const out = path.join(OUT, 'moves', sp + '-walk-strip.png');
+  note(out, await composeHtml(html, 6 * 300 + 16, 250 + 16, out));
+  await s.close();
+};
+// asleep: the real overlay in sleep mode, the DOM Zzz hanging off the head (one theme per process)
+groups.sleep = async (filter) => {
+  const { sp, dark, t } = splitFilter(filter);
+  const s = await new Shot({ w: 400, h: 400, species: sp, size: 300, floor: 70, dark, bg: dark ? '#1e1e24' : '#f5f5f7' }).open();
+  s.pet({ anim: 'sleep', mode: 'sleep' }); await sleep(4500);
+  const f = path.join(OUT, 'moves', `${sp}-sleep-${t}.png`);
+  await s.still(f); note(f, fs.statSync(f).size);
+  await s.close();
+};
+// the colour presets on the theme's background, composed into a strip (light = groups.strips style; dark here)
+groups.themestrip = async (filter) => {
+  const { composeHtml } = require('./lib.cjs');
+  const { sp, dark, t } = splitFilter(filter);
+  const s = await new Shot({ w: 300, h: 300, species: sp, size: 345, floor: 300 / 2 - 0.54 * 345, dark, bg: dark ? '#1e1e24' : '#f5f5f7' }).open();
+  const cs = data.species[sp].colors;
+  for (const c of cs) { fit(s, sp, 300, 345); await s.setPet(sp, c.id); await settle(s, 300); await s.still(path.join(TMP, 'tiles', `${sp}-${c.id}-${t}.png`)); }
+  const tile = 190, w = cs.length * tile + 40, h = tile + 56;
+  const theme = dark ? 'body{background:#1e1e24}.n{color:#c9cbd6}' : '';
+  const html = `<style>${CSS}body{padding:14px 20px 0}${theme}</style><div class="row">${cs.map((c) => `<div class="t"><img width="${tile}" src="file://${TMP}/tiles/${sp}-${c.id}-${t}.png"><div class="n"><i class="sw" style="background:${c.body}"></i>${c.name || c.id}</div></div>`).join('')}</div>`;
+  const out = path.join(OUT, 'colours', `${sp}-colours-${t}.png`);
+  note(out, await composeHtml(html, w, h, out)); // before closing the shot: the last window closing quits the app
+  await s.close();
 };
 // ---- tricks ---------------------------------------------------------------------------------
 const T = (id) => data.tricks.find((t) => t.id === id);
@@ -248,7 +295,7 @@ groups.settings = async (filter) => {
   // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
   const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'about'];
-  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'pixel-cat'];
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
     packs: ids.filter((id) => data.manifests[id]).map((id) => ({
@@ -309,7 +356,7 @@ groups.custom = async (filter) => {
 // ---- the Den's Pet pane with the custom colour picker open ----
 groups.denColour = async () => {
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
-  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'];
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat', petColors: { cat: { custom: { body: '#4f8fbf' } } }, savedColors: { cat: [{ body: '#4f8fbf' }, { body: '#b48be0' }, { body: '#2b2d36', eyes: '#f2c14e' }] } },
     packs: ids.map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true, portraitUrl: `perch-pet://portrait/${id}.png` })),
