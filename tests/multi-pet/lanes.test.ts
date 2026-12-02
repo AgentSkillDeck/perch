@@ -17,13 +17,15 @@ describe('voice lane (SPEC §2.7)', () => {
       now += Math.floor(rng() * 900);
       s = tidyLane(s, now);
       const pr = Math.floor(rng() * 3) as VoicePriority;
-      const g = requestVoice(s, { petId: rng() < 0.5 ? 'a' : 'b', kind: 'vocal', priority: pr, clip: 'call', durMs: 300 + Math.floor(rng() * 900) }, now);
+      const pet = rng() < 0.5 ? 'a' : 'b';
+      const g = requestVoice(s, { petId: pet, kind: 'vocal', priority: pr, clip: 'call', durMs: 300 + Math.floor(rng() * 900) }, now);
       if (!g.play) continue;
       const start = now + g.delayMs;
       if (g.preempted) {
-        // the cut clip (the current owner, the last one granted) fades out now; a queued one never starts
+        // the cut clip (the current owner, the last one granted) fades out now; a queued one never starts.
+        // Only an unprompted clip, or the same pet's own clip replaced by its next direct reaction, is cut.
         const last = played[played.length - 1];
-        expect(last.pr).toBe(2);
+        expect(last.pr === 2 || (g.preempted === pet && last.pet === pet && pr === 0)).toBe(true);
         if (last.start >= now) played.pop();
         else last.end = Math.min(last.end, now);
       }
@@ -46,6 +48,24 @@ describe('voice lane (SPEC §2.7)', () => {
     // a short wait queues instead of pre-empting
     const s3 = requestVoice(emptyLane(), { petId: 'a', kind: 'vocal', priority: 2, clip: 'call', durMs: 200 }, 0).state;
     expect(requestVoice(s3, { petId: 'b', kind: 'vocal', priority: 2, clip: 'call', durMs: 500 }, 100)).toMatchObject({ play: true, delayMs: 450 });
+  });
+
+  it('rapid taps on one pet: the tap and every bonk after it play at once (the newer reaction replaces its own clip)', () => {
+    let s = emptyLane();
+    const keys = ['tap', 'bonk1', 'bonk2', 'bonk3', 'bonk4', 'bonk5'];
+    keys.forEach((clip, i) => {
+      const g = requestVoice(s, { petId: 'a', kind: 'vocal', priority: 0, clip, durMs: 900 }, i * 300);
+      expect(g, clip).toMatchObject({ play: true, delayMs: 0 });
+      s = g.state;
+    });
+    // another pet's voice still waits for its turn; its landing thump (sfx) plays over the voice
+    expect(requestVoice(s, { petId: 'b', kind: 'vocal', priority: 0, clip: 'meow', durMs: 900 }, 1550).play).toBe(false);
+    expect(requestVoice(s, { petId: 'b', kind: 'sfx', priority: 0, clip: 'land/thump1', durMs: 400 }, 1550)).toMatchObject({ play: true, delayMs: 0 });
+    // an own clip queued behind another pet keeps its queued slot when replaced
+    const b = requestVoice(emptyLane(), { petId: 'b', kind: 'vocal', priority: 0, clip: 'meow', durMs: 400 }, 0).state;
+    const q = requestVoice(b, { petId: 'a', kind: 'vocal', priority: 0, clip: 'tap', durMs: 900 }, 100);
+    expect(q.delayMs).toBe(650);
+    expect(requestVoice(q.state, { petId: 'a', kind: 'vocal', priority: 0, clip: 'bonk1', durMs: 900 }, 300)).toMatchObject({ play: true, delayMs: 450, preempted: 'a' });
   });
 
   it('22. one loop household-wide; 23. at most 2 sfx at once, identical clips 120 ms apart', () => {

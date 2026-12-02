@@ -44,7 +44,7 @@ import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
-  clipFor, mutedHint, reactionSfxFor, sfxIdFor, treatClipFor,
+  TOY_CLIPS, clipFor, clipVoiceKind, mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, treatClipFor,
 } from '../shared/sound-map.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
@@ -175,6 +175,10 @@ export class PetController {
   private comaTimer: NodeJS.Timeout | null = null;
   private loopTimer: NodeJS.Timeout | null = null;
   private activeLoop: string | null = null;
+  /** when the last one-shot sfx went out: rapid taps never machine-gun clips (MIN_SFX_GAP_MS) */
+  private lastSfxAt = 0;
+  /** this pet's vocal clip waiting for its turn in the household voice lane */
+  private queuedVocal: NodeJS.Timeout | null = null;
   private feedState: FeedState = initialFeedState();
   private pendingFeed: FeedOutcome | null = null;
   private agentSessions: AgentSession[] = [];
@@ -743,7 +747,9 @@ export class PetController {
     }
     for (const ev of events) {
       if (ev.type === 'landed') {
-        this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
+        const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
+        // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
+        if (landed.reaction) this.playSoundOf('throwLand', now);
         if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
           this.sendTrick({ id: 'shake', seed: Math.random() });
         }
@@ -940,7 +946,10 @@ export class PetController {
       case 'dragEnd': {
         this.act({ type: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 });
         const out = this.routeInteraction({ kind: 'dragEnd', vx: g.vx ?? 0, vy: g.vy ?? 0 }, now);
-        if (out.reaction === 'throwAir') this.currentReaction = { key: 'throwAir', until: now + 3000 };
+        if (out.reaction === 'throwAir') {
+          this.currentReaction = { key: 'throwAir', until: now + 3000 };
+          this.playSoundOf('throwAir', now);
+        }
         break;
       }
       case 'tap':
@@ -1094,16 +1103,41 @@ export class PetController {
    * With a household it goes through the voice lane: never two vocalisations at once (SPEC §2.7).
    */
   playSfxId(id: string, priority: VoicePriority = 0): void {
+    const now = Date.now();
+    if (!sfxGapOk(this.lastSfxAt, now)) return;
+    this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
-    const send = () => this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
+    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : 'sfx', clip ?? id, priority);
+  }
+
+  /** Send one sound to this pet's overlay, through the household voice lane when there is one (body sounds as sfx). */
+  private sendSound(msg: string, kind: 'vocal' | 'sfx', laneKey: string, priority: VoicePriority): void {
+    const send = () => this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', msg);
     if (!this.hh) {
       send();
       return;
     }
-    const delay = this.hh.voice(this.petId, clip ? 'vocal' : 'sfx', priority, clip ?? id);
+    const delay = this.hh.voice(this.petId, kind, priority, laneKey);
     if (delay === null) return;
-    if (delay > 0) setTimeout(send, delay);
-    else send();
+    // a direct vocal replaces this pet's own clip still queued in the lane (the lane gave it that clip's slot)
+    if (kind === 'vocal' && priority === 0 && this.queuedVocal) {
+      clearTimeout(this.queuedVocal);
+      this.queuedVocal = null;
+    }
+    if (delay > 0) {
+      const t = setTimeout(() => {
+        if (this.queuedVocal === t) this.queuedVocal = null;
+        send();
+      }, delay);
+      if (kind === 'vocal') this.queuedVocal = t;
+    } else send();
+  }
+
+  /** A toy sound during a game (the fetch ball bouncing, a pounce on the laser dot): muted like every other sound. */
+  playToySound(kind: keyof typeof TOY_CLIPS): void {
+    if (!this.soundsAllowed(Date.now())) return;
+    const clip = TOY_CLIPS[kind];
+    this.sendSound(`clip:${clip}`, 'sfx', clip, 1);
   }
 
   /** The species' "offended" sound (hiss, whine, growl, thump) for a refused treat or a camera stare. */
@@ -1112,11 +1146,11 @@ export class PetController {
     if (id && this.soundsAllowed(now)) this.playSfxId(id);
   }
 
-  /** Petting: the cat purrs and the bunny tooth-purrs for as long as the hand strokes; others play their petting sound once. */
+  /** Petting: every species has a loop (purr, pant, chatter, coo, trill, brux, wobble) for as long as the hand strokes. */
   private startPettingSound(now: number): void {
     const loop = PETTING_LOOP[this.species()];
-    if (loop) this.startLoop(loop, PETTING_LOOP_MAX_MS);
-    else this.playSoundOf('petting', now);
+    // another pet in the household may hold the one loop: then this one makes its petting sound once
+    if (!loop || !this.startLoop(loop, PETTING_LOOP_MAX_MS)) this.playSoundOf('petting', now);
   }
 
   /**
@@ -1132,14 +1166,15 @@ export class PetController {
     this.say({ text });
   }
 
-  /** Start a looping clip (wheel, pant); stops any previous one. */
-  private startLoop(key: string, stopAfterMs?: number): void {
-    if (!this.soundsAllowed(Date.now())) return;
+  /** Start a looping clip (wheel, pant); stops any previous one. False when muted or the household lane refused it. */
+  private startLoop(key: string, stopAfterMs?: number): boolean {
+    if (!this.soundsAllowed(Date.now())) return false;
     this.stopLoop();
-    if (this.hh && this.hh.voice(this.petId, 'loop', 0, key) === null) return;
+    if (this.hh && this.hh.voice(this.petId, 'loop', 0, key) === null) return false;
     this.activeLoop = key;
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `loop:${key}`);
     if (stopAfterMs) this.loopTimer = setTimeout(() => this.stopLoop(), stopAfterMs);
+    return true;
   }
 
   private stopLoop(): void {

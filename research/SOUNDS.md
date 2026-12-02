@@ -56,3 +56,28 @@ Existing code calls `ctx.sound('<id>')`; ids like `quack`, `woof`, `sneeze`, `fi
 - bunny: `snuffle1/2` on idle sniff; `thump1/2` on alert or annoyed; `tooth_purr` loop while petted.
 - hamster: `squeak1..3` on tap; `chitter` on excited; `wheel` loop while running in the wheel.
 - treats: `crunch1/2` on eating; `slurp` on drinking.
+
+## Touch sounds (2026-12-03)
+
+Every species now plays a recorded clip for every touch: tap, double tap (always a different clip from the tap), squish while held, squish release, petting (a loop for all ten), bonk1 to bonk5 (five different clips, startled → annoyed → offended → dizzy → a faint flop sigh), throwAir (on the throw release) and throwLand (when the thrown pet lands). No touch reaction falls back to the synth voice any more. The mapping lives in `REACTION_SFX`, `CLIP_FOR` and `PETTING_LOOP` (src/shared/sound-map.ts); `tests/sound-map.test.ts` checks every species × touch resolves to a manifest clip, the double tap differs from the tap and the bonk ladder has five distinct sounds.
+
+| Species | squish / release | petting loop | bonk 1 → 5 | throwAir / land |
+|---|---|---|---|---|
+| cat | mrrp / meow | purr | mrrp, complain, hiss, dizzy meow, sigh | mrrp / thump |
+| dog | grumble / happy grunt | pant | yelp, grumble, whine, sneeze, sigh | yelp / thump |
+| dragon | smoke puff / snort | purr-rumble (real purr, pitched down) | sneeze puff, growl, hiss, dizzy roar, smoky sigh | roar / flap |
+| duck | rubber squeak toy / squeak-out | contented quack chatter | quack, quack-quack, panic, dizzy quack, deflated quack | quack / flap |
+| penguin | indignant squawk / chirp | soft chirrup coo | squawk, squawk, bray, dizzy squawk, low sigh | squawk / flap |
+| frog | blrrp / croak | common toad trill | grunt, ribbit, big croak, dizzy croak, deflating blrrp | eep / splat |
+| slime | squelch / schlup | jelly wobble | squelch, splort, blorp, dizzy bloop, deflate | rising "wheee" bloops / splat |
+| bunny | grunt / snuffle | tooth purr | honk, foot thump, grunt, dizzy snuffle, sigh | honk / thump |
+| hamster | squeak / chitter | bruxing chitter | squeak, chitter, squeal, dizzy squeak, sigh | squeak / thump |
+| guinea pig | wheek / bubble | bubbling purr | wheek, teeth chatter, rumble, dizzy wheek, sigh | wheek / thump |
+
+Toys: the fetch ball bounces where it lands (`toys/bounce`) and a pounce on the laser dot lands with `land/thump2` (`TOY_CLIPS`, played from the household's game step).
+
+Playback rules: one-shots from one pet are at least 120 ms apart (`MIN_SFX_GAP_MS`), so rapid taps never machine-gun clips; sounds respect the Sounds switch, the volume, Quiet mode and quiet hours as before. With two or more pets, every sound goes through the household voice lane: vocalisations take turns, while body sounds (landings, toys, treats, the duck's squeak toy, a bunny's foot thump) go as sfx and may overlap (`clipVoiceKind`).
+
+Sources: free recordings first (Squeak toy sounds and the rubberduck slime pack on OpenGameArt, CC0; Jump landing by macro and Jump landing sound by qubodup, CC0; Maullido de gata hembra, CC0; Purring cat by Mysid, PD; Erdkröte Paarungsruf by Rabe19, PD; Rabbit oinks and squeaks by kessir, CC0). Rejected: `Duck in Vezo.ogg` (a person saying "duck" in Vezo, not a duck), the rabbit squeak in that take (too quiet against the room noise), `Ducks landing in water.ogg` (water splash, too quiet), `Large wings flap` (built from a chop sound). The rest are ElevenLabs takes (17 prompts × 4 takes, about 1,160 credits), picked by measurement (loudest integrated loudness with no clipped samples, the lowest noise floor, one burst of the right length; `hamster_squeal_4` was the loudest but clipped, so take 2 was kept). Every take is in `_candidates/elevenlabs/index.html` for auditioning.
+
+**Derived clips, confirm by ear:** the dizzy bonk4 clips (each species' own call slowed about 0.85x with a slow vibrato), `dog/woofwoof` and `duck/quackquack` (two calls joined), `dog/yelp` and `frog/eep` (pitched up), `dragon/hiss`, `frog/croak_big`, `slime/deflate`, `penguin/sigh` (pitched down), `slime/wheee` (three rising bloops), `dragon/purr` (a real cat purr pitched down 0.72x). Loudness: `land/thump1`, `land/splat2`, `slime/schlup`, `bunny/honk` and `toys/bounce` land 2 to 6 dB under -16 LUFS because the limiter caps transients at 9 dB, the same as the existing barks and thumps.

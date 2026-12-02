@@ -64,6 +64,71 @@
       "author": "Zabuhailo",
       "licence": "CC0 1.0",
       "note": "Hiss, denoised and boosted"
+    },
+    "complain": {
+      "files": [
+        "cat/complain.ogg",
+        "cat/complain.m4a"
+      ],
+      "durationMs": 1456,
+      "loop": false,
+      "source": "Maullido de gata hembra.ogg (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra.ogg",
+      "author": "George Miquilena",
+      "licence": "CC0 1.0",
+      "note": "Adult female cat complaining meow (bonk 2), light denoise, cut at 1.45 s"
+    },
+    "dizzy": {
+      "files": [
+        "cat/dizzy.ogg",
+        "cat/dizzy.m4a"
+      ],
+      "durationMs": 1456,
+      "loop": false,
+      "source": "Cat Purr & Meow (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/cat-purr-meow",
+      "author": "Kerzoven",
+      "licence": "CC0 1.0",
+      "note": "Woozy meow: slowed 0.85x with a slow vibrato (bonk 4) (derived from cat/meow3; confirm by ear)"
+    },
+    "mrrp1": {
+      "files": [
+        "cat/mrrp1.ogg",
+        "cat/mrrp1.m4a"
+      ],
+      "durationMs": 766,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take cat_mrrp_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Annoyed \"mrrrp\" protest trill (squish, first bonk, thrown)"
+    },
+    "mrrp2": {
+      "files": [
+        "cat/mrrp2.ogg",
+        "cat/mrrp2.m4a"
+      ],
+      "durationMs": 676,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take cat_mrrp_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Annoyed \"mrrrp\" protest trill"
+    },
+    "sigh": {
+      "files": [
+        "cat/sigh.ogg",
+        "cat/sigh.m4a"
+      ],
+      "durationMs": 916,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take cat_sigh_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Small tired sigh with a faint mew (bonk 5 flop)"
     }
   },
   "dog": {
@@ -157,6 +222,71 @@
       "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
       "note": "Happy panting loop, crossfaded seam",
       "loop": true
+    },
+    "woofwoof": {
+      "files": [
+        "dog/woofwoof.ogg",
+        "dog/woofwoof.m4a"
+      ],
+      "durationMs": 622,
+      "loop": false,
+      "source": "Dog sounds (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/dog-sounds",
+      "author": "pauliuw / qubodup",
+      "licence": "CC0 1.0",
+      "note": "Two barks in a row (bark1 + bark3): double tap (derived from dog/bark1; confirm by ear)"
+    },
+    "yelp": {
+      "files": [
+        "dog/yelp.ogg",
+        "dog/yelp.m4a"
+      ],
+      "durationMs": 292,
+      "loop": false,
+      "source": "Dog sounds (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/dog-sounds",
+      "author": "pauliuw / qubodup",
+      "licence": "CC0 1.0",
+      "note": "Bark pitched up 1.3x as a startled yelp (bonk 1, thrown) (derived from dog/bark2; confirm by ear)"
+    },
+    "grumble1": {
+      "files": [
+        "dog/grumble1.ogg",
+        "dog/grumble1.m4a"
+      ],
+      "durationMs": 936,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_grumble_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Low closed-mouth grumble (squish, bonk 2)"
+    },
+    "grumble2": {
+      "files": [
+        "dog/grumble2.ogg",
+        "dog/grumble2.m4a"
+      ],
+      "durationMs": 952,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_grumble_4",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Low closed-mouth grumble"
+    },
+    "sigh": {
+      "files": [
+        "dog/sigh.ogg",
+        "dog/sigh.m4a"
+      ],
+      "durationMs": 1072,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_sigh_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Long dramatic flop sigh (bonk 5)"
     }
   },
   "duck": {
@@ -211,6 +341,97 @@
       "author": "Bert76",
       "licence": "CC0 1.0",
       "note": "Rapid panicked quack series (natural series from flock)"
+    },
+    "squeak1": {
+      "files": [
+        "duck/squeak1.ogg",
+        "duck/squeak1.m4a"
+      ],
+      "durationMs": 415,
+      "loop": false,
+      "source": "Squeak toy sounds (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/squeak-toy-sounds",
+      "author": "bart",
+      "licence": "CC0 1.0",
+      "note": "Real rubber squeak toy pressed (the duck squish joke), squeak1"
+    },
+    "squeak2": {
+      "files": [
+        "duck/squeak2.ogg",
+        "duck/squeak2.m4a"
+      ],
+      "durationMs": 357,
+      "loop": false,
+      "source": "Squeak toy sounds (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/squeak-toy-sounds",
+      "author": "bart",
+      "licence": "CC0 1.0",
+      "note": "Real rubber squeak toy pressed, squeak5"
+    },
+    "squeak_release": {
+      "files": [
+        "duck/squeak_release.ogg",
+        "duck/squeak_release.m4a"
+      ],
+      "durationMs": 353,
+      "loop": false,
+      "source": "Squeak toy sounds (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/squeak-toy-sounds",
+      "author": "bart",
+      "licence": "CC0 1.0",
+      "note": "Squeak toy released (squish release), squeak2"
+    },
+    "quackquack": {
+      "files": [
+        "duck/quackquack.ogg",
+        "duck/quackquack.m4a"
+      ],
+      "durationMs": 581,
+      "loop": false,
+      "source": "Ducks snatching.ogg (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
+      "author": "Bert76",
+      "licence": "CC0 1.0",
+      "note": "Two quacks in a row (quack1 + quack3): double tap, bonk 2 (derived from duck/quack1; confirm by ear)"
+    },
+    "dizzy": {
+      "files": [
+        "duck/dizzy.ogg",
+        "duck/dizzy.m4a"
+      ],
+      "durationMs": 310,
+      "loop": false,
+      "source": "Ducks snatching.ogg (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
+      "author": "Bert76",
+      "licence": "CC0 1.0",
+      "note": "Woozy quack: slowed 0.8x with a slow vibrato (bonk 4) (derived from duck/quack2; confirm by ear)"
+    },
+    "chatter": {
+      "files": [
+        "duck/chatter.ogg",
+        "duck/chatter.m4a"
+      ],
+      "durationMs": 3306,
+      "loop": true,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take duck_chatter_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Soft contented quack chatter, petting loop (seam crossfaded)"
+    },
+    "sigh": {
+      "files": [
+        "duck/sigh.ogg",
+        "duck/sigh.m4a"
+      ],
+      "durationMs": 312,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take duck_sigh_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Deflated low quack (bonk 5 flop)"
     }
   },
   "penguin": {
@@ -252,6 +473,71 @@
       "author": "Benchill",
       "licence": "CC BY 3.0",
       "note": "Little penguin call, CC BY 3.0 attribution required"
+    },
+    "dizzy": {
+      "files": [
+        "penguin/dizzy.ogg",
+        "penguin/dizzy.m4a"
+      ],
+      "durationMs": 561,
+      "loop": false,
+      "source": "Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone)",
+      "sourceUrl": "https://opengameart.org/content/penguin-sounds",
+      "author": "AntumDeluge (edit), Bidone (recording)",
+      "licence": "CC0 1.0",
+      "note": "Woozy squawk: slowed 0.85x with a slow vibrato (bonk 4) (derived from penguin/squawk2; confirm by ear)"
+    },
+    "coo": {
+      "files": [
+        "penguin/coo.ogg",
+        "penguin/coo.m4a"
+      ],
+      "durationMs": 3406,
+      "loop": true,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take penguin_coo_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Soft contented chirrup / coo, petting loop (seam crossfaded)"
+    },
+    "squawk3": {
+      "files": [
+        "penguin/squawk3.ogg",
+        "penguin/squawk3.m4a"
+      ],
+      "durationMs": 432,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take penguin_squawk_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Startled indignant squawk (squish, first bonk, thrown)"
+    },
+    "squawk4": {
+      "files": [
+        "penguin/squawk4.ogg",
+        "penguin/squawk4.m4a"
+      ],
+      "durationMs": 392,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take penguin_squawk_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Indignant bray (bonk 3)"
+    },
+    "sigh": {
+      "files": [
+        "penguin/sigh.ogg",
+        "penguin/sigh.m4a"
+      ],
+      "durationMs": 641,
+      "loop": false,
+      "source": "Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone)",
+      "sourceUrl": "https://opengameart.org/content/penguin-sounds",
+      "author": "AntumDeluge (edit), Bidone (recording)",
+      "licence": "CC0 1.0",
+      "note": "Squawk pitched down 0.72x, low-passed and faded as a tired sigh (bonk 5) (derived from penguin/squawk1; confirm by ear)"
     }
   },
   "frog": {
@@ -319,6 +605,97 @@
       "author": "NPS Natural Sounds & Night Skies Division",
       "licence": "Public domain (US Government work)",
       "note": "Pig frog grunt"
+    },
+    "trill": {
+      "files": [
+        "frog/trill.ogg",
+        "frog/trill.m4a"
+      ],
+      "durationMs": 2506,
+      "loop": true,
+      "source": "Erdkröte Paarungsruf.OGG (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Erdkr%C3%B6te_Paarungsruf.OGG",
+      "author": "Rabe19",
+      "licence": "Public domain",
+      "note": "Common toad release trill, petting loop (seam crossfaded), denoised and low-passed"
+    },
+    "croak_big": {
+      "files": [
+        "frog/croak_big.ogg",
+        "frog/croak_big.m4a"
+      ],
+      "durationMs": 740,
+      "loop": false,
+      "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
+      "author": "WrS.tm.pl",
+      "licence": "Public domain",
+      "note": "Croak pitched down 0.8x (bonk 3) (derived from frog/croak3; confirm by ear)"
+    },
+    "dizzy": {
+      "files": [
+        "frog/dizzy.ogg",
+        "frog/dizzy.m4a"
+      ],
+      "durationMs": 575,
+      "loop": false,
+      "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
+      "author": "WrS.tm.pl",
+      "licence": "Public domain",
+      "note": "Woozy croak: slowed 0.85x with a slow vibrato (bonk 4) (derived from frog/croak1; confirm by ear)"
+    },
+    "eep": {
+      "files": [
+        "frog/eep.ogg",
+        "frog/eep.m4a"
+      ],
+      "durationMs": 488,
+      "loop": false,
+      "source": "Laubfrosch Balzruf.OGG (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Laubfrosch_Balzruf.OGG",
+      "author": "Rabe19",
+      "licence": "Public domain",
+      "note": "Tree frog call pitched up 1.25x as a startled eep (thrown) (derived from frog/ribbit; confirm by ear)"
+    },
+    "blrrp1": {
+      "files": [
+        "frog/blrrp1.ogg",
+        "frog/blrrp1.m4a"
+      ],
+      "durationMs": 267,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take frog_blrrp_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Wet bubbly \"blrrp\" when squeezed"
+    },
+    "blrrp2": {
+      "files": [
+        "frog/blrrp2.ogg",
+        "frog/blrrp2.m4a"
+      ],
+      "durationMs": 337,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take frog_blrrp_4",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Wet bubbly \"blrrp\""
+    },
+    "sigh": {
+      "files": [
+        "frog/sigh.ogg",
+        "frog/sigh.m4a"
+      ],
+      "durationMs": 405,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take frog_blrrp_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Blrrp pitched down 0.75x as a deflating sigh (bonk 5)"
     }
   },
   "dragon": {
@@ -373,6 +750,97 @@
       "author": "bonebrah",
       "licence": "CC0 1.0",
       "note": "Dog growl pitched up 1.25x"
+    },
+    "purr": {
+      "files": [
+        "dragon/purr.ogg",
+        "dragon/purr.m4a"
+      ],
+      "durationMs": 4448,
+      "loop": true,
+      "source": "Purring cat.oga (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Purring_cat.oga",
+      "author": "Mysid",
+      "licence": "Public domain",
+      "note": "Real cat purr pitched down 0.72x to a big rumble, petting loop (seam crossfaded)"
+    },
+    "hiss": {
+      "files": [
+        "dragon/hiss.ogg",
+        "dragon/hiss.m4a"
+      ],
+      "durationMs": 1391,
+      "loop": false,
+      "source": "Cat hissing - Zabuhailo.wav (Wikimedia Commons, from Freesound)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_hissing_-_Zabuhailo.wav",
+      "author": "Zabuhailo",
+      "licence": "CC0 1.0",
+      "note": "Cat hiss pitched down 0.8x as an offended dragon hiss (bonk 3) (derived from cat/hiss; confirm by ear)"
+    },
+    "dizzy": {
+      "files": [
+        "dragon/dizzy.ogg",
+        "dragon/dizzy.m4a"
+      ],
+      "durationMs": 1065,
+      "loop": false,
+      "source": "439280 schots angry-tiger.wav (Wikimedia Commons, from Freesound) + Squeak toy sounds (OpenGameArt)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav ; https://opengameart.org/content/squeak-toy-sounds",
+      "author": "schots + bart",
+      "licence": "CC0 1.0",
+      "note": "Woozy roar: slowed 0.85x with a slow vibrato (bonk 4) (derived from dragon/squeak_roar2; confirm by ear)"
+    },
+    "puff1": {
+      "files": [
+        "dragon/puff1.ogg",
+        "dragon/puff1.m4a"
+      ],
+      "durationMs": 626,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dragon_puff_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Snorted smoke puff (double tap, squish)"
+    },
+    "puff2": {
+      "files": [
+        "dragon/puff2.ogg",
+        "dragon/puff2.m4a"
+      ],
+      "durationMs": 712,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dragon_puff_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Snorted smoke puff"
+    },
+    "snort": {
+      "files": [
+        "dragon/snort.ogg",
+        "dragon/snort.m4a"
+      ],
+      "durationMs": 756,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dragon_puff_4",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Softer smoke snort (squish release)"
+    },
+    "sigh": {
+      "files": [
+        "dragon/sigh.ogg",
+        "dragon/sigh.m4a"
+      ],
+      "durationMs": 870,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dragon_puff_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Smoke puff pitched down 0.8x as a smoky flop sigh (bonk 5)"
     }
   },
   "slime": {
@@ -414,6 +882,97 @@
       "author": "EZduzziteh",
       "licence": "CC0 1.0",
       "note": "Bloop"
+    },
+    "splort": {
+      "files": [
+        "slime/splort.ogg",
+        "slime/splort.m4a"
+      ],
+      "durationMs": 397,
+      "loop": false,
+      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "author": "rubberduck",
+      "licence": "CC0 1.0",
+      "note": "Slime splort (bonk 2), slime_15"
+    },
+    "blorp": {
+      "files": [
+        "slime/blorp.ogg",
+        "slime/blorp.m4a"
+      ],
+      "durationMs": 621,
+      "loop": false,
+      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "author": "rubberduck",
+      "licence": "CC0 1.0",
+      "note": "Slime blorp pitched down 0.85x (bonk 3), slime_09"
+    },
+    "schlup": {
+      "files": [
+        "slime/schlup.ogg",
+        "slime/schlup.m4a"
+      ],
+      "durationMs": 432,
+      "loop": false,
+      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "author": "rubberduck",
+      "licence": "CC0 1.0",
+      "note": "Slime schlup (squish release), slime_10"
+    },
+    "dizzy": {
+      "files": [
+        "slime/dizzy.ogg",
+        "slime/dizzy.m4a"
+      ],
+      "durationMs": 250,
+      "loop": false,
+      "source": "Silly Sound Effects (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/silly-sound-effects",
+      "author": "EZduzziteh",
+      "licence": "CC0 1.0",
+      "note": "Woozy bloop: slowed 0.8x with vibrato (bonk 4) (derived from slime/bloop; confirm by ear)"
+    },
+    "deflate": {
+      "files": [
+        "slime/deflate.ogg",
+        "slime/deflate.m4a"
+      ],
+      "durationMs": 836,
+      "loop": false,
+      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "author": "rubberduck",
+      "licence": "CC0 1.0",
+      "note": "Squelch pitched down 0.7x as a deflating flop (bonk 5) (derived from slime/squelch2; confirm by ear)"
+    },
+    "wheee": {
+      "files": [
+        "slime/wheee.ogg",
+        "slime/wheee.m4a"
+      ],
+      "durationMs": 509,
+      "loop": false,
+      "source": "Silly Sound Effects (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/silly-sound-effects",
+      "author": "EZduzziteh",
+      "licence": "CC0 1.0",
+      "note": "Three bloops rising in pitch: a little \"whee\" (thrown) (derived from slime/bloop; confirm by ear)"
+    },
+    "wobble": {
+      "files": [
+        "slime/wobble.ogg",
+        "slime/wobble.m4a"
+      ],
+      "durationMs": 2676,
+      "loop": true,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take slime_wobble_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Gentle jelly wobble and squelch, petting loop (seam crossfaded)"
     }
   },
   "bunny": {
@@ -481,6 +1040,71 @@
       "author": "OpenGameArt contributor (see page)",
       "licence": "CC0 1.0",
       "note": "Soft rabbit chewing as a stand-in for bruxing; approximate"
+    },
+    "honk": {
+      "files": [
+        "bunny/honk.ogg",
+        "bunny/honk.m4a"
+      ],
+      "durationMs": 356,
+      "loop": false,
+      "source": "Rabbit oinks and squeaks.wav (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav",
+      "author": "kessir",
+      "licence": "CC0 1.0",
+      "note": "Burst of rabbit honks / oinks (double tap, first bonk, thrown)"
+    },
+    "dizzy": {
+      "files": [
+        "bunny/dizzy.ogg",
+        "bunny/dizzy.m4a"
+      ],
+      "durationMs": 485,
+      "loop": false,
+      "source": "Rabbit oinks and squeaks.wav (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav",
+      "author": "kessir",
+      "licence": "CC0 1.0",
+      "note": "Woozy snuffle: slowed 0.85x with a slow vibrato (bonk 4) (derived from bunny/snuffle1; confirm by ear)"
+    },
+    "grunt1": {
+      "files": [
+        "bunny/grunt1.ogg",
+        "bunny/grunt1.m4a"
+      ],
+      "durationMs": 326,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bunny_grunt_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Annoyed nose grunt (squish, bonk 3)"
+    },
+    "grunt2": {
+      "files": [
+        "bunny/grunt2.ogg",
+        "bunny/grunt2.m4a"
+      ],
+      "durationMs": 452,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bunny_grunt_4",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Annoyed nose grunt and honk"
+    },
+    "sigh": {
+      "files": [
+        "bunny/sigh.ogg",
+        "bunny/sigh.m4a"
+      ],
+      "durationMs": 906,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take rodent_sigh_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Tiny rodent sigh (bonk 5)"
     }
   },
   "hamster": {
@@ -548,6 +1172,58 @@
       "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
       "note": "Squeaky exercise wheel loop, crossfaded seam",
       "loop": true
+    },
+    "dizzy": {
+      "files": [
+        "hamster/dizzy.ogg",
+        "hamster/dizzy.m4a"
+      ],
+      "durationMs": 1418,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Woozy squeak: slowed 0.85x with vibrato (bonk 4) (derived from hamster/squeak2; confirm by ear)"
+    },
+    "brux": {
+      "files": [
+        "hamster/brux.ogg",
+        "hamster/brux.m4a"
+      ],
+      "durationMs": 3406,
+      "loop": true,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_brux_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Contented bruxing and soft chitter, petting loop (seam crossfaded)"
+    },
+    "squeal": {
+      "files": [
+        "hamster/squeal.ogg",
+        "hamster/squeal.m4a"
+      ],
+      "durationMs": 652,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeal_2",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Offended squeal with a tiny hiss (bonk 3)"
+    },
+    "sigh": {
+      "files": [
+        "hamster/sigh.ogg",
+        "hamster/sigh.m4a"
+      ],
+      "durationMs": 856,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take rodent_sigh_3",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Tiny rodent sigh, pitched up 1.2x (bonk 5)"
     }
   },
   "guineapig": {
@@ -680,6 +1356,32 @@
       "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
       "note": "Guinea pig chutting (happy stroll clucks)",
       "loop": false
+    },
+    "dizzy": {
+      "files": [
+        "guineapig/dizzy.ogg",
+        "guineapig/dizzy.m4a"
+      ],
+      "durationMs": 392,
+      "loop": false,
+      "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
+      "author": "The undertow (Wikimedia Commons)",
+      "licence": "Public domain (PD-self, released by the author)",
+      "note": "Woozy wheek: slowed 0.85x with vibrato (bonk 4) (derived from guineapig/wheek1; confirm by ear)"
+    },
+    "sigh": {
+      "files": [
+        "guineapig/sigh.ogg",
+        "guineapig/sigh.m4a"
+      ],
+      "durationMs": 906,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take rodent_sigh_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Tiny rodent sigh, pitched up 1.12x (bonk 5)"
     }
   },
   "treats": {
@@ -721,6 +1423,101 @@
       "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
       "note": "Cat lapping milk",
       "loop": false
+    }
+  },
+  "land": {
+    "thump1": {
+      "files": [
+        "land/thump1.ogg",
+        "land/thump1.m4a"
+      ],
+      "durationMs": 516,
+      "loop": false,
+      "source": "Jump landing (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/jump-landing",
+      "author": "macro",
+      "licence": "CC0 1.0",
+      "note": "Soft landing thud (fur lands: cat, dog, bunny, hamster, guinea pig)"
+    },
+    "thump2": {
+      "files": [
+        "land/thump2.ogg",
+        "land/thump2.m4a"
+      ],
+      "durationMs": 315,
+      "loop": false,
+      "source": "Jump landing sound (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/jump-landing-sound",
+      "author": "qubodup",
+      "licence": "CC0 1.0",
+      "note": "Short soft landing thud; also the pounce on the laser dot"
+    },
+    "splat1": {
+      "files": [
+        "land/splat1.ogg",
+        "land/splat1.m4a"
+      ],
+      "durationMs": 334,
+      "loop": false,
+      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "author": "rubberduck",
+      "licence": "CC0 1.0",
+      "note": "Wet splat landing (slime, frog), slime_16"
+    },
+    "splat2": {
+      "files": [
+        "land/splat2.ogg",
+        "land/splat2.m4a"
+      ],
+      "durationMs": 299,
+      "loop": false,
+      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "author": "rubberduck",
+      "licence": "CC0 1.0",
+      "note": "Wet splat landing (slime, frog), slime_04"
+    },
+    "flap1": {
+      "files": [
+        "land/flap1.ogg",
+        "land/flap1.m4a"
+      ],
+      "durationMs": 862,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bird_flapland_4",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Small wings flutter and a soft landing pat (duck, penguin, dragon land)"
+    },
+    "flap2": {
+      "files": [
+        "land/flap2.ogg",
+        "land/flap2.m4a"
+      ],
+      "durationMs": 936,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bird_flapland_1",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Wings flutter and landing"
+    }
+  },
+  "toys": {
+    "bounce": {
+      "files": [
+        "toys/bounce.ogg",
+        "toys/bounce.m4a"
+      ],
+      "durationMs": 1456,
+      "loop": false,
+      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take toy_ball_bounce_4",
+      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+      "author": "ElevenLabs (generated for AgentSkillDeck)",
+      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+      "note": "Rubber ball bouncing on a wooden floor (fetch ball lands)"
     }
   }
 }

@@ -2,12 +2,12 @@
  * "When I touch, why is there no pet sound?" Sounds were off by default and several recorded clips had no trigger
  * (the cat's tap played a purr loop; its meows were never used).
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BEHAVIOUR_SFX, CLIP_FOR, INTENTIONALLY_UNUSED, OFFENDED_SFX, PETTING_LOOP, REACTION_SFX,
-  clipFor, mappedClips, mutedHint, reactionSfxFor, sfxIdFor, treatClipFor, triggerableSfx,
+  BEHAVIOUR_SFX, CLIP_FOR, INTENTIONALLY_UNUSED, MIN_SFX_GAP_MS, OFFENDED_SFX, PETTING_LOOP, REACTION_SFX, TOUCH_KEYS, TOY_CLIPS,
+  clipFor, clipVoiceKind, mappedClips, mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, treatClipFor, triggerableSfx,
 } from '../src/shared/sound-map.js';
 import { IPC_READONLY_KEYS, SETTINGS_VERSION, defaultSettings, migrate, pickIpcWritable, sanitizeSettings, volumeGain } from '../src/shared/settings.js';
 import { getSpecies } from '../src/shared/species/index.js';
@@ -43,6 +43,81 @@ describe('every recorded clip has a trigger', () => {
     }
     for (const [species, id] of Object.entries(OFFENDED_SFX)) expect(CLIP_FOR[species]?.[id], `${species}/${id}`).toBeTruthy();
   });
+
+  it('every mapped clip has both encoded files on disk', () => {
+    const dir = path.join(__dirname, '..', 'resources', 'sounds');
+    for (const c of mappedClips()) {
+      const [g, id] = c.split('/');
+      for (const f of manifest[g!]![id!]!.files) expect(existsSync(path.join(dir, f)), f).toBe(true);
+    }
+  });
+});
+
+describe('every touch has a real, species-true sound', () => {
+  /** The recorded clips a touch plays (the petting loop when there is one), or [] for synth / silence. */
+  const touchClips = (species: string, key: (typeof TOUCH_KEYS)[number]): string[] => {
+    if (key === 'petting' && PETTING_LOOP[species]) return [PETTING_LOOP[species]!];
+    const sfx = reactionSfxFor(species, key, getSpecies(species)?.reactions[key]?.sound?.id);
+    return sfx ? (CLIP_FOR[species]?.[sfx] ?? []) : [];
+  };
+  const known = new Set(manifestClips);
+
+  it('every species × touch resolves to a recorded clip in the manifest: no synth, no silence', () => {
+    for (const s of SPECIES) {
+      for (const key of TOUCH_KEYS) {
+        const clips = touchClips(s, key);
+        expect(clips.length, `${s} ${key}`).toBeGreaterThan(0);
+        for (const c of clips) expect(known.has(c), `${s} ${key} → ${c}`).toBe(true);
+      }
+    }
+  });
+
+  it('every species has a reaction entry for every touch (playReaction needs one, or the touch is silent)', () => {
+    for (const s of SPECIES) for (const key of TOUCH_KEYS) expect(getSpecies(s)?.reactions[key], `${s} ${key}`).toBeTruthy();
+  });
+
+  it('a double tap sounds different from a tap', () => {
+    for (const s of SPECIES) expect(touchClips(s, 'doubleTap').sort(), s).not.toEqual(touchClips(s, 'tap').sort());
+  });
+
+  it('the bonk ladder escalates with a different sound at every level', () => {
+    for (const s of SPECIES) {
+      const ladder = (['bonk1', 'bonk2', 'bonk3', 'bonk4', 'bonk5'] as const).map((k) => touchClips(s, k).sort().join(','));
+      expect(new Set(ladder).size, `${s}: ${ladder.join(' | ')}`).toBe(5);
+    }
+  });
+
+  it('petting is a loop for every species, and the loop clips are marked as loops', () => {
+    for (const s of SPECIES) {
+      const loop = PETTING_LOOP[s];
+      expect(loop, s).toBeTruthy();
+      const [g, id] = loop!.split('/');
+      expect(manifest[g!]![id!]!.loop, loop).toBe(true);
+    }
+  });
+
+  it('landings fit the body: thump for fur, splat for slime and frog, flap for birds and the dragon', () => {
+    const land = (s: string) => touchClips(s, 'throwLand');
+    for (const s of ['cat', 'dog', 'bunny', 'hamster', 'guineapig']) expect(land(s), s).toEqual(['land/thump1', 'land/thump2']);
+    for (const s of ['slime', 'frog']) expect(land(s), s).toEqual(['land/splat1', 'land/splat2']);
+    for (const s of ['duck', 'penguin', 'dragon']) expect(land(s), s).toEqual(['land/flap1', 'land/flap2']);
+  });
+
+  it('toy sounds exist, and body sounds overlap other pets as sfx while voices take turns', () => {
+    for (const c of Object.values(TOY_CLIPS)) expect(known.has(c), c).toBe(true);
+    expect(clipVoiceKind('land/thump1')).toBe('sfx');
+    expect(clipVoiceKind('toys/bounce')).toBe('sfx');
+    expect(clipVoiceKind('duck/squeak1')).toBe('sfx');
+    expect(clipVoiceKind('cat/meow2')).toBe('vocal');
+    expect(clipVoiceKind('dog/sigh')).toBe('vocal');
+  });
+
+  it('rapid taps never machine-gun: one-shots from a pet are at least 120 ms apart', () => {
+    expect(MIN_SFX_GAP_MS).toBe(120);
+    expect(sfxGapOk(1000, 1100)).toBe(false);
+    expect(sfxGapOk(1000, 1120)).toBe(true);
+    expect(sfxGapOk(0, 5)).toBe(false);
+  });
 });
 
 describe('what a tap sounds like', () => {
@@ -64,28 +139,32 @@ describe('what a tap sounds like', () => {
     expect(sfxIdFor('cat', 'call')).toBe('meow');
   });
 
-  it('the cat purrs only while petted, chirps on a double tap, hisses when bonked or offended', () => {
+  it('the cat purrs only while petted, chirps on a double tap, protests, complains and hisses up the bonk ladder', () => {
     const cat = getSpecies('cat')!;
     expect(PETTING_LOOP.cat).toBe('cat/purr');
     for (const key of ['tap', 'doubleTap', 'squishRelease', 'recover', 'greet', 'bonk1', 'bonk2', 'bonk3', 'bonk5'] as const) {
       expect(reactionSfxFor('cat', key, cat.reactions[key].sound?.id), key).not.toBe('purr');
     }
     expect(CLIP_FOR.cat![reactionSfxFor('cat', 'doubleTap', cat.reactions.doubleTap.sound?.id)!]).toEqual(['cat/chirp']);
-    expect(reactionSfxFor('cat', 'bonk5', cat.reactions.bonk5.sound?.id)).toBe('hiss');
-    expect(reactionSfxFor('cat', 'bonk2', cat.reactions.bonk2.sound?.id)).toBe('hiss');
+    expect(reactionSfxFor('cat', 'bonk5', cat.reactions.bonk5.sound?.id)).toBe('sigh');
+    expect(reactionSfxFor('cat', 'bonk3', cat.reactions.bonk3.sound?.id)).toBe('hiss');
+    expect(reactionSfxFor('cat', 'squish', cat.reactions.squish.sound?.id)).toBe('mrrp');
     expect(OFFENDED_SFX.cat).toBe('hiss');
   });
 
   it('the other species use their own clips', () => {
     expect(tapClips('bunny')).toEqual(['bunny/snuffle1', 'bunny/snuffle2']);
     expect(tapClips('hamster')).toEqual(['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3']);
-    expect(reactionSfxFor('dog', 'bonk2', undefined)).toBe('whine');
+    expect(reactionSfxFor('dog', 'bonk3', undefined)).toBe('whine');
+    expect(reactionSfxFor('dog', 'bonk2', undefined)).toBe('grumble');
     expect(reactionSfxFor('dog', 'petting', undefined)).toBe('purr');
     expect(CLIP_FOR.dog!.purr).toEqual(['dog/happy_grunt']);
-    expect(reactionSfxFor('duck', 'bonk5', 'squeak')).toBe('panic');
+    expect(reactionSfxFor('duck', 'bonk3', 'squeak')).toBe('panic');
+    expect(CLIP_FOR.duck!.squeaktoy).toEqual(['duck/squeak1', 'duck/squeak2']); // the rubber-duck squish, a real squeak toy
     expect(BEHAVIOUR_SFX.duck!.panicRun).toBe('panic');
-    expect(reactionSfxFor('dragon', 'bonk3', undefined)).toBe('growl');
-    expect(reactionSfxFor('frog', 'squish', undefined)).toBe('grunt');
+    expect(reactionSfxFor('dragon', 'bonk2', undefined)).toBe('growl');
+    expect(PETTING_LOOP.dragon).toBe('dragon/purr');
+    expect(reactionSfxFor('frog', 'squish', undefined)).toBe('blrrp');
     expect(reactionSfxFor('bunny', 'bonk2', 'boop')).toBe('thump');
     expect(PETTING_LOOP.bunny).toBe('bunny/tooth_purr');
     // guinea pig: tap / call wheeks, petting purrs (the bubbling purr, looped), bonk2 chatters its teeth, bonk3 rumbles,

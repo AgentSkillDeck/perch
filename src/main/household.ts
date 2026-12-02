@@ -287,7 +287,7 @@ export class Household {
     this.lane = tidyLane(this.lane, now);
     const g = requestVoice(this.lane, { petId: id, kind, priority, clip, durMs: kind === 'vocal' ? 900 : 400 }, now);
     this.lane = g.state;
-    if (g.preempted) {
+    if (g.preempted && g.preempted !== id) {
       const cut = this.pet(g.preempted);
       cut?.stopVoice();
     }
@@ -932,6 +932,10 @@ export class Household {
         break;
     }
     this.applyGameActions(pc, st.actions);
+    // toy sounds: the thrown ball bounces where it lands, the pet pounces on the dot
+    const next = st.game as Game | null;
+    if (g.kind === 'fetch' && g.phase === 'flying' && next?.kind === 'fetch' && next.phase !== 'flying') pc.playToySound('bounce');
+    if (g.kind === 'laser' && g.phase !== 'pounce' && next?.kind === 'laser' && next.phase === 'pounce') pc.playToySound('pounce');
     if (st.end) this.endGame(st.end, pc);
     else this.game = st.game;
   }
