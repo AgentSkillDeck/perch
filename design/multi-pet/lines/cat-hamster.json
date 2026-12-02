@@ -1,126 +1,312 @@
 {
-  "$comment": "Pair banter seed lines (cat + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-hamster.json.",
+  "$comment": "Pair banter (cat + hamster), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (hamster). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-hamster",
   "a": "cat",
   "b": "hamster",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "cat-hamster-01",
-      "context": "special",
-      "special": "hamsterCheekStash",
-      "turns": [
-        {
-          "by": "a",
-          "say": "Where did my fish go?",
-          "action": "think",
-          "mood": "dramatic"
-        },
-        {
-          "by": "b",
-          "say": "Okay. Okay okay. It's in cheek storage. For later.",
-          "action": "shake",
-          "mood": "dramatic"
-        },
-        {
-          "by": "a",
-          "say": "Later is now. Please return the fish.",
-          "action": "sit",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "cat-hamster-02",
       "context": "greet",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "EEP. A big cat. Very professional freeze happening.",
+          "say": "Freezing. Totally invisible now.",
           "action": "shake",
-          "mood": "dramatic"
+          "mood": "concerned"
         },
         {
           "by": "a",
-          "say": "I'm a medium cat. I'm only here for the warm spot.",
+          "say": "Can see your whiskers going.",
           "action": "sit",
-          "mood": "gentle"
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Whiskers freeze separately. Give them a minute.",
+          "action": "shake",
+          "mood": "silly",
+          "emoji": [
+            "🐹"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-02",
+      "context": "special",
+      "special": "hamsterCheekStash",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Treat in cheek! For safekeeping! Okay okay.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Stares at the human. Stares harder.",
+          "action": "think",
+          "mood": "dramatic",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Refund! One seed. Premium seed.",
+          "action": "wave",
+          "mood": "proud",
+          "emoji": [
+            "🌻"
+          ]
         }
       ]
     },
     {
       "id": "cat-hamster-03",
-      "context": "rest",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "Can I nap near you? You're like a warm fence.",
-          "action": "sleep",
-          "mood": "sleepy"
-        },
-        {
-          "by": "a",
-          "say": "I'm a fence now. A cosy one. Stay.",
-          "action": "sleep",
-          "mood": "gentle"
-        }
-      ]
-    },
-    {
-      "id": "cat-hamster-04",
-      "context": "idle",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "Stash report: eleven seeds, one button, zero worries. Some worries.",
-          "action": "think",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "Your stash is safe. I only judge it.",
-          "action": "sit",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "cat-hamster-05",
       "context": "play",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "You run on that wheel for hours. Where do you go?",
-          "action": "think",
-          "mood": "calm"
+          "say": "Paced around your wheel. Room didn't move.",
+          "action": "sit",
+          "mood": "proud"
         },
         {
           "by": "b",
-          "say": "Nowhere. Running is the job. Business is booming.",
+          "say": "Exactly! Nowhere, but fast. Great quarter.",
           "action": "zoomies",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-04",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Napping in your fur. Bedding upgrade.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "Purring now. Hold on tight.",
+          "action": "sleep",
+          "mood": "calm",
+          "emoji": [
+            "💤"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Vibrating bedding! Five stars.",
+          "action": "sleep",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Blinked forty times. Is that a lot?",
+          "action": "shake",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Forty-one. Counted. Lost very nicely.",
+          "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
       "id": "cat-hamster-06",
-      "context": "treat",
+      "context": "mimic",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "I'll trade one seed for half a sunbeam.",
+          "say": "Copying your loaf. Cheeks keep sticking out.",
+          "action": "sit",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Excellent loaf. Extra-round model.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Petting the cat? Okay. Okay okay. Me next?",
+          "action": "wave",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Sliding over. Half a lap for a seed.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Deal! Seed arriving in nine to twelve minutes.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "💼"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-08",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Stash report: twelve seeds, one crumb, one button.",
           "action": "think",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "Deal. I'll keep the seed safe by ignoring it.",
+          "say": "Batted that button in there. Mine.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "😼"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Button's on the books now. Sorry.",
+          "action": "shake",
+          "mood": "concerned"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-09",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hi! Hello! Just woke up! What time is it?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐹"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Daytime. You're early. Or very late.",
           "action": "sit",
           "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Both. Breakfast now.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🌻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-10",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Ball mode! Rolling at you! Move!",
+          "action": "zoomies",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Stopped you with one paw.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Rolling the other way! Freedom!",
+          "action": "spin",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-11",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Curling around you. Cat wall. Nothing gets in.",
+          "action": "sleep",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Burrowed in. Snoring now. Small snores.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-hamster-12",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Achoo! Your fur is in my cheek.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Keep it. Nest material.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Filing it under bedding.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "💼"
+          ]
         }
       ]
     }

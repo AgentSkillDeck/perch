@@ -1,0 +1,124 @@
+{
+  "$comment": "Attention ladder, games and refresh moments (design/attention/SPEC.md). Embedded into src/shared/attention/generated.ts by scripts/gen-social.ts. Times are ms. Anims must be in vocab ANIMS or in newAnims.",
+  "version": 1,
+
+  "levels": {
+    "chill": { "ignoreMs": 2700000, "maxStep": 2, "stepGapMs": 180000, "respondCooldownMs": 3600000, "sulkCooldownMs": 10800000, "breakDefault": false },
+    "normal": { "ignoreMs": 1500000, "maxStep": 6, "stepGapMs": 120000, "respondCooldownMs": 2400000, "sulkCooldownMs": 5400000, "breakDefault": true },
+    "clingy": { "ignoreMs": 720000, "maxStep": 6, "stepGapMs": 75000, "respondCooldownMs": 1200000, "sulkCooldownMs": 2700000, "breakDefault": true }
+  },
+
+  "ladder": {
+    "needThreshold": 0.6,
+    "finalWaitMs": 25000,
+    "sulkMs": 6000,
+    "forgiveMs": 2500,
+    "approachWidths": 1.5,
+    "toyDropWidths": 1,
+    "steps": [
+      { "n": 1, "id": "glance", "budget": null, "anim": "stare", "holdMs": 1200, "line": "optional" },
+      { "n": 2, "id": "approach", "budget": "approach", "anim": "walk", "holdMs": 0, "line": "optional", "reducedMotion": { "anim": "reach", "holdMs": 1500 } },
+      { "n": 3, "id": "call", "budget": "sound", "anim": "listen", "holdMs": 1500, "sound": "call", "line": "optional" },
+      { "n": 4, "id": "invite", "budget": "setPiece", "anim": "species", "holdMs": 2200, "line": "optional" },
+      { "n": 5, "id": "toy", "budget": "approach", "anim": "walk", "holdMs": 0, "line": "optional", "reducedMotion": { "anim": "reach", "holdMs": 1200 } },
+      { "n": 6, "id": "stare", "budget": "bubble", "anim": "stare", "holdMs": 20000, "line": "required" }
+    ],
+    "delighted": { "anim": "happy", "holdMs": 1600, "effects": { "affection": -0.35, "boredom": -0.2 }, "hearts": 6, "heartsReducedMotion": 3 },
+    "sulkAnim": { "cat": "offended", "bunny": "offended", "duck": "offended", "dragon": "offended", "*": "shrug" }
+  },
+
+  "newAnims": [
+    { "id": "binky", "fallback": "hop", "recipe": "Bunny: a hop with a mid-air twist of the hips and a head flick the other way; lands with a squash." },
+    { "id": "strut", "fallback": "happy", "recipe": "Duck: chest out, head bobbing forward on every step, three steps past the cursor and three back." },
+    { "id": "coverEyes", "fallback": "think", "recipe": "Same as design/multi-pet/social.json newAnims.coverEyes." }
+  ],
+
+  "invites": {
+    "cat": { "desc": "headbutt toward the cursor, then a chirp", "anim": "reach", "then": "happy", "sound": "chirp" },
+    "dog": { "desc": "play bow and tail wag", "anim": "bow", "then": "happy", "sound": "call" },
+    "bunny": { "desc": "binky", "anim": "binky", "then": "happy", "sound": null },
+    "hamster": { "desc": "cheek-stuff show", "anim": "gulp", "then": "happy", "sound": "squeak" },
+    "duck": { "desc": "strut past the cursor and back", "anim": "strut", "then": "idle", "sound": "call" },
+    "penguin": { "desc": "formal bow", "anim": "bow", "then": "idle", "sound": null },
+    "frog": { "desc": "leap toward the cursor", "anim": "hop", "then": "sit", "sound": "call" },
+    "dragon": { "desc": "smoke puff", "anim": "puff", "then": "happy", "sound": "pop" },
+    "slime": { "desc": "wobble", "anim": "squish", "then": "happy", "sound": "boop" },
+    "guineapig": { "desc": "a popcorn, then a wheek up at the cursor", "anim": "hop", "then": "reach", "sound": "call" }
+  },
+
+  "toys": {
+    "kinds": {
+      "ball": { "radiusPx": 7, "color": "#ff6b35", "recipe": "A small sphere, one shared MeshStandardMaterial." },
+      "yarn": { "radiusPx": 8, "color": "#d45a8a", "recipe": "Sphere with three torus bands, a short trailing thread." },
+      "pebble": { "radiusPx": 6, "color": "#9aa3ad", "recipe": "Flattened sphere (y 0.6), smooth grey. Penguins gift pebbles." },
+      "gem": { "radiusPx": 7, "color": "#5fd3ff", "recipe": "Octahedron, faceted, a little emissive." }
+    },
+    "bySpecies": { "cat": "yarn", "penguin": "pebble", "dragon": "gem", "*": "ball" }
+  },
+
+  "games": {
+    "maxMs": 90000,
+    "effects": { "affection": -0.25, "boredom": -0.3 },
+    "interruptedEffectsMul": 0.5,
+    "fetch": {
+      "maxThrows": 5,
+      "idleEndMs": 20000,
+      "settleSpeed": 20,
+      "restitution": 0.45,
+      "friction": 0.85,
+      "gravity": 2400,
+      "throwWindowMs": 80,
+      "maxThrowSpeed": 2200,
+      "pickupMs": 500,
+      "dropMs": 400,
+      "tongueReachPx": 300,
+      "styles": { "dog": "retrieve", "cat": "bat", "bunny": "bat", "frog": "tongue", "slime": "absorb", "hamster": "absorb", "penguin": "slide", "dragon": "hoard", "duck": "peck", "guineapig": "bat" }
+    },
+    "laser": {
+      "species": ["cat"],
+      "modifier": "Alt",
+      "toggleMaxMs": 60000,
+      "maxMs": 45000,
+      "maxPounces": 8,
+      "stillMinMs": 250,
+      "stillMaxMs": 600,
+      "stillPx": 6,
+      "pounceRangeWidths": 5
+    },
+    "tug": {
+      "species": ["dog"],
+      "grabRangeWidths": 1.5,
+      "maxMs": 15000,
+      "dogLetsGoMs": 12000,
+      "amplitudePx": 12,
+      "hz": 1.6,
+      "strongEvery": 3
+    },
+    "hideSeek": {
+      "visibleFraction": 0.4,
+      "findWithinMs": 30000,
+      "peekMoreMs": 4000,
+      "playfulChance": 0.2
+    }
+  },
+
+  "refresh": {
+    "defaultIntervalMin": 50,
+    "breakIdleSec": 300,
+    "offerTtlMs": 60000,
+    "ignoredRetryMs": 900000,
+    "declineMul": 2,
+    "maxIntervalMs": 14400000,
+    "waterRepeatMs": 7200000,
+    "playBurstMs": 30000,
+    "stretchMs": 20000,
+    "acceptEffects": { "affection": -0.2 },
+    "kinds": [
+      { "id": "stretch", "button": "Stretch", "anim": "stretch", "reducedMotion": "breathe" },
+      { "id": "breathe", "button": "Breathe", "trick": "breathe" },
+      { "id": "play", "button": "Play", "game": "fetch" },
+      { "id": "water", "button": "Water 💧", "anim": "happy" }
+    ],
+    "declineButton": "Not now"
+  }
+}

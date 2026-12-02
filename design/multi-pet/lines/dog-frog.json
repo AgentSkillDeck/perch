@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dog + frog), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (frog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-frog.json.",
+  "$comment": "Pair banter (dog + frog), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (frog). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-frog",
   "a": "dog",
   "b": "frog",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-frog-01",
@@ -11,110 +11,224 @@
       "turns": [
         {
           "by": "a",
-          "say": "Hello! Want to play? Fetch? Run? Anything?",
+          "say": "Bowed, wiggled, hopped back. Your move.",
           "action": "happy",
-          "mood": "happy"
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
         },
         {
           "by": "b",
-          "say": "I'm sitting. You can sit too. It's a big game.",
+          "say": "Blinked. Greeting complete.",
           "action": "sit",
           "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "One blink? Efficient. Doing three to be safe.",
+          "action": "think",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dog-frog-02",
-      "context": "rest",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "You run a lot. Try sitting. I've done it since lunch.",
-          "action": "sit",
-          "mood": "calm"
-        },
-        {
-          "by": "a",
-          "say": "Sitting. Okay. Day one of sitting. Going great.",
-          "action": "sit",
-          "mood": "proud"
-        }
-      ]
-    },
-    {
-      "id": "dog-frog-03",
       "context": "special",
       "special": "frogCatchesFly",
       "turns": [
         {
           "by": "a",
-          "say": "I was about to catch that fly!",
-          "action": "shake",
-          "mood": "dramatic"
+          "say": "Crouched. Wiggled. Pounced. Fly gone.",
+          "action": "think",
+          "mood": "concerned",
+          "emoji": [
+            "👀"
+          ]
         },
         {
           "by": "b",
-          "say": "Thanks for warming it up. It was a good fly.",
+          "say": "In me now. You stalked it beautifully.",
           "action": "happy",
+          "mood": "gentle",
+          "emoji": [
+            "🪰"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-03",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Seeking! Checked both edges. Where are you?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Right here. Haven't moved since lunch.",
+          "action": "sit",
           "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Hid in plain sight! Teach me that.",
+          "action": "happy",
+          "mood": "happy"
         }
       ]
     },
     {
       "id": "dog-frog-04",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "You blinked eleven times.",
-          "action": "none",
-          "mood": "calm"
-        },
-        {
-          "by": "a",
-          "say": "Twelve, by my count. I'm very good at counting.",
+          "say": "Sitting still. Hour two. Personal best.",
           "action": "sit",
           "mood": "proud"
-        }
-      ]
-    },
-    {
-      "id": "dog-frog-05",
-      "context": "idle",
-      "special": null,
-      "turns": [
+        },
         {
           "by": "a",
-          "say": "Is it raining? You look happy.",
-          "action": "think",
-          "mood": "happy"
+          "say": "Joining. Sitting. The tail is negotiating.",
+          "action": "sit",
+          "mood": "silly"
         },
         {
           "by": "b",
-          "say": "It's the screen glow. Close enough to rain.",
+          "say": "One wag per fly. Pace yourself.",
           "action": "breathe",
           "mood": "calm"
         }
       ]
     },
     {
-      "id": "dog-frog-06",
-      "context": "play",
+      "id": "dog-frog-05",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Chased you. You didn't move. Is that allowed?",
+          "say": "Eyes wide. Not blinking. Ready.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Your back leg scratched your ear. Contest over. Mm.",
           "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "The leg did that alone! Rematch!",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Throat pulse. Like this. Mmm.",
+          "action": "breathe",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Hmmmm. Oh. That came out as a growl.",
+          "action": "breathe",
           "mood": "silly"
         },
         {
           "by": "b",
-          "say": "Moved on the inside. A big jump, emotionally.",
-          "action": "none",
+          "say": "A friendly growl. Close enough.",
+          "action": "happy",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Petting {other}? Fine. Waiting. Very loudly.",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Have the hand. I'd rather have rain.",
+          "action": "happy",
+          "mood": "gentle",
+          "emoji": [
+            "💚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-08",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Ball's under the dock. Get it with me?",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "🎾"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Later. Much later. Possibly Thursday.",
+          "action": "sit",
           "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Later is the worst word. Tied with bath.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-frog-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "The fan's loud. Like a tiny storm.",
+          "action": "listen",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Barking at the fan. There. It went quieter.",
+          "action": "shake",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Thank you. You're a very good log.",
+          "action": "happy",
+          "mood": "gentle"
         }
       ]
     }

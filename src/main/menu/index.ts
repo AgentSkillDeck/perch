@@ -23,6 +23,7 @@ import type { PetController } from '../pet-controller.js';
 import type { SettingsStore } from '../settings-store.js';
 import { settingsWindow } from '../settings-window.js';
 import { Popover } from './popover-window.js';
+import type { Household } from '../household.js';
 import { buildHomeState, buildMenuState, type StateDeps } from './state.js';
 
 export const DEN_CH = { act: 'den:act', home: 'den:home' } as const;
@@ -31,6 +32,8 @@ export interface MenuDeps {
   store: SettingsStore;
   packs: PackManager;
   pet: PetController;
+  /** multi-pet: the avatar row, Play together, Feed all, games, add / remove */
+  household?: Household;
   popoverPreload: string;
   popoverHtml: string;
   /** opens the Den (the settings window), optionally on a pane */
@@ -103,10 +106,15 @@ export function installMenu(d: MenuDeps): MenuHandle {
   };
 
   // ---- popover ----
+  // the popover's actions are for the focus pet (the avatar row's ring); the lead by default
+  let focusId: string | null = null;
+  const focus = (): PetController => (focusId && d.household?.pet(focusId)) || d.pet;
   const stateDeps: StateDeps = {
     settings: () => d.store.get(),
     packs: d.packs,
     pet: d.pet,
+    focus,
+    household: d.household,
     brainStatuses: d.brainStatuses,
     privacy: d.privacy,
     stats: currentStats,
@@ -132,9 +140,32 @@ export function installMenu(d: MenuDeps): MenuHandle {
   const offStore = d.store.onChange(() => popover.push());
 
   const runAction = (a: MenuAction): void => {
-    const pet = d.pet;
+    const pet = focus();
     const s = d.store.get();
+    const lead = pet === d.pet;
+    const hh = d.household;
     switch (a.type) {
+      case 'focusPet':
+        if (hh?.pet(a.id)) focusId = a.id;
+        break;
+      case 'addPet': {
+        const r = hh?.petsAction({ type: 'add', species: a.species });
+        if (r?.ok && r.added) focusId = r.added;
+        break;
+      }
+      case 'removePet':
+        if (hh?.petsAction({ type: 'remove', id: a.id }).ok && focusId === a.id) focusId = null;
+        break;
+      case 'playTogether':
+        hh?.playTogether(pet.petId);
+        break;
+      case 'feedAll':
+        hh?.feedAll();
+        break;
+      case 'game':
+        popover.hide();
+        hh?.startGame(a.game, a.game === 'laser' || a.game === 'tug' ? undefined : pet.petId);
+        break;
       case 'talk':
         popover.hide();
         pet.handleGesture({ type: 'chatOpen', x: 0, y: 0 });
@@ -164,13 +195,18 @@ export function installMenu(d: MenuDeps): MenuHandle {
         pet.bringHere();
         break;
       case 'pet':
-        if (d.packs.list().some((p) => p.manifest.id === a.id)) d.store.update({ petId: a.id });
+        if (!d.packs.list().some((p) => p.manifest.id === a.id)) break;
+        if (lead || !hh) d.store.update({ petId: a.id });
+        else hh.petsAction({ type: 'swap', id: pet.petId, species: a.id });
         break;
       case 'color':
-        d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: a.id } });
+        if (lead || !hh) d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: a.id } });
+        else hh.petsAction({ type: 'update', id: pet.petId, color: a.id });
         break;
       case 'customColor':
-        if (pet.currentPack.manifest.type === 'procedural') d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: { custom: a.custom } } });
+        if (pet.currentPack.manifest.type !== 'procedural') break;
+        if (lead || !hh) d.store.update({ petColors: { ...s.petColors, [pet.currentPack.manifest.id]: { custom: a.custom } } });
+        else hh.petsAction({ type: 'update', id: pet.petId, color: { custom: a.custom } });
         break;
       case 'saveColor': {
         const id = pet.currentPack.manifest.id;

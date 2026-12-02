@@ -12,6 +12,7 @@ export interface SettingsPane {
 export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'home', label: 'Home', blurb: 'How your pet is doing today.' },
   { id: 'pet', label: 'Pet', blurb: 'Who sits on your desktop, in which colour, and what it is called.' },
+  { id: 'pets', label: 'Pets', blurb: 'Everyone in the household: add a second pet, rename, resize, send one home or bring it back.' },
   { id: 'tricks', label: 'Tricks & Tap', blurb: 'What a tap does, and which tricks the random pick can choose.' },
   { id: 'relief', label: 'Stress relief', blurb: 'How rough the play gets, reminders to stretch, and motion.' },
   { id: 'feeding', label: 'Feeding', blurb: 'Treats, favourites and the food coma.' },

@@ -10,14 +10,115 @@ Like BEHAVIOUR_SPEC, everything in §3 and §4 is **pure TypeScript** (no Electr
 
 ---
 
+## A. Amendments for beta.4 (2026-12-02). These supersede the sections they name.
+
+This spec was written before two changes landed on main, and before the window cost was measured. Where a later
+section disagrees with this one, **this one wins**.
+
+### A.1 Windows: one display-sized overlay per display, shared by every pet on it
+
+**Measured facts** (perf/REPORT.md integrator pass, `src/main/overlay-frame.ts` header):
+1. Every presented frame costs about 0.6–1 % of a core, mostly in the GPU process; an isolated frame costs the most
+   (~2 %). Frame count is the only lever: WebGL vs 2D, forwarding, vsync and compositor flags do not change it.
+2. Renderer and GPU cost per frame were **the same** at 450 × 342 and at full display size on the M3.
+3. Moving a pet-sized window every tick added ~7 points of main-process CPU while walking (25–27 % compact vs
+   15–17 % full). That is why the overlay is display-sized by default and the compact window is behind
+   `PERCH_OVERLAY_COMPACT=1`.
+
+**Consequence.** A second pet in its own window presents its own frame stream: at rest that is roughly another
+1-pet idle renderer + GPU share (~3 %), which cannot meet the "+1 % at rest for the second pet" budget. Area does not
+matter (fact 2), so §2.3.1's area model and the compact-window premise no longer hold.
+
+**Decision.** One display-sized overlay window per display (today's window), hosting **every pet on that display** in
+one renderer, one WebGL context and one render loop. The second pet costs only its own draw calls inside frames that
+are presented anyway, provided the frame schedules are **coalesced**: one scheduler per window takes the max tier of
+its pets, and micro twitches and ambient frames of both pets snap to the same frame slots (a pet's micro due time is
+rounded to the window's next scheduled frame when it is within 150 ms). With every pet at rest the window still
+presents 0 fps.
+
+This decision comes from existing measurements and is **confirmed in Phase 2** with `scripts/perf` idle at 1 and 2 pets
+(gate: 2-pet idle ≤ 1-pet idle + 1 %, asleep within + 0.3 %). If it fails, the fallback is not separate windows but
+fewer frames (lower micro rate for the non-focus pet).
+
+**Confirmed (Phase 2, M3, `scripts/perf` 3 × 60 s per state, cat + dog 600 px apart, social off).** Mean total
+CPU, % of one core (per-run values in brackets):
+
+| build | state | 1 pet | 2 pets | delta | gate |
+|---|---|---|---|---|---|
+| 0f22bd8 | idle | 2.24 (1.94, 1.87, 2.90) | 2.57 (1.78, 3.95, 1.99) | +0.34 | ≤ +1 ✓ |
+| 0f22bd8 | asleep | 0.67 (1.37, 0.32, 0.32) | 0.82 (1.17, 0.82, 0.48) | +0.16 | ≤ +0.3 ✓ |
+| 0e352cb (main merged, guinea pig) | idle | 2.23 (2.02, 2.03, 2.65) | 2.03 (1.97, 2.45, 1.67) | −0.20 | ≤ +1 ✓ |
+| 0e352cb | asleep | 0.39 (0.38, 0.42, 0.37) | 0.44 (0.43, 0.45, 0.43) | +0.05 | ≤ +0.3 ✓ |
+
+The run-to-run spread is larger than the delta (0f22bd8 idle2 run 2 at 3.95 caught the cat's stretch and stare).
+Instrumented 30 s passes (presented fps of each pet canvas; both canvases are in the one overlay window):
+
+| build | idle 1 pet | idle 2 pets (lead / companion) | asleep 1 pet | asleep 2 pets |
+|---|---|---|---|---|
+| 0f22bd8 | 1.56 | 0.28 / 0 | 0.51 (one burst, then a 26 s gap) | 0 / 0 |
+| 0e352cb | 1.14 | 0.78 / 1.45 | 0 | 0 / 0 |
+
+Asleep is 0 frames with one and two pets. Idle is not 0 with either: blinks, ear flicks and tail twitches draw
+2-frame bursts (p50 interval ~210 ms, p95 3-5 s), the ~0.5 fps the perf branch reported, more or less depending on
+the anim the pet happens to hold. The companion's twitches add canvas draws, piggybacked onto the lead's frames within
+30 ms (`COALESCE_MS`) when they fall close, and the CPU delta stays inside the noise. As built, each companion has its
+own canvas and WebGL context (not one context per window). One context per window stays an option if memory matters
+(total RSS: 348-409 MB with one pet, 408-417 MB with two).
+
+**What this changes in the sections below:**
+- §0 rows "Windows" and "Hit-testing": superseded. No per-pet windows, no merged stage, no `window.open` mitigation
+  (one renderer per display already), so the §1.1 memory concern goes away. The renderer refactor to `PetView`
+  (§6.2) moves into Phase 1.
+- §2.3: `OverlayManager` stays keyed by `displayId`. A pet crossing displays (drag or throw only, A.2) is drawn by
+  both windows during the crossing, as today. Snapshots carry `pets: PetSnapshot[]` per window (each with `petId`);
+  main sends a window only the pets whose box touches its display.
+- §2.4 hit-testing becomes **in-window routing**: the window hit-tests the topmost pet whose rect (plus 6 px slop)
+  contains the pointer (`routeHover` in `src/shared/household/hover-router.ts`, pure, the same function the spec
+  described). The press, drag and rub belong to that pet until pointer-up + 150 ms. No cross-window
+  `overlay:covers`/`overlay:pointer` messages exist. Z-order is draw order inside the one scene (`zorder.ts` ranks
+  stay as specified: dragged, interacted, JointRun front role, recent, stable).
+- §2.5 bubbles: all bubbles on a display are in one DOM, so `placeBubble` runs with every bubble visible to it.
+- §2.6 effects: the display's overlay is the fx host by construction.
+- §2.7 audio host: the overlay on the lead pet's display.
+- §3.4/§6.2 merge behaviours (`napPile`, `groomEachOther`, `wrestleBoop`, `groupHug`) need no window switch any more;
+  they stay Phase 2+ for rig work (contact poses), not for windows. `window: "merge"` in `social.json` is kept as a
+  hint that the two rigs overlap.
+
+### A.2 The pet stays on its own display
+
+The pet changes display only when the user drags or throws it, uses Bring here, or its display goes away
+(`tests/multi-display.test.ts`). For several pets:
+- The director only considers partners **on the same display** (`proximity = 0` across displays, already in §3.3) and
+  every `goTo` target is clamped to the pet's own display (`clampToHome`).
+- **Play together** with the pets on different displays does not move anyone: each pet plays a solo `happy` and the
+  focus pet says one `playApart` line ("other side of the screen"); the user can drag one over.
+- Shy exit (§3.8): each pet leaves by the nearest edge **of its own display**; the "follow the leader" exit applies
+  only to pets sharing the leader's display.
+- Hide and seek (§3.4, and the solo game in `design/attention/SPEC.md`) never crosses displays.
+
+### A.3 Scope, cap and settings for beta.4
+
+- Cap: **2 pets** (`maxPets` is stored but clamped to 2 in beta.4).
+- Settings migration is **keyed on presence, not version**: `ensurePets` runs after every numbered step on every
+  load, whatever the version. `SETTINGS_VERSION` stays 9; no bump is needed because a file without `pets` (or with
+  an invalid one) is migrated by shape, and older builds ignore the new keys. `petId`, `petPosition`, `petColors` and
+  `petNames` stay mirrored from `pets[0]` for downgrades (§1.2).
+- Banter (§4.2) was rewritten in the seed-line voice of `design/prompts/seed-lines/` (short, species-true, varied
+  formats, no "…, though." / "Anyway." cadence, no asterisks, emoji only in a turn's `emoji` array). Turns with
+  `{other}` stay at ≤ 13 words so a long name cannot break the kid cap of 16.
+- Attention, play and refresh moments (`design/attention/SPEC.md`) share the household's budget and gates: only one
+  pet seeks attention at a time, and the director starts no joint behaviour while a ladder step ≥ 2 or a game runs.
+
+---
+
 ## 0. Decisions at a glance
 
 | Question | Decision |
 |---|---|
-| Max pets | 2 in beta.2 (Phase 1), 3 by default from Phase 2. Advanced setting up to 5 with a "may use more battery" note. |
+| Max pets | 2 in beta.4 (A.3), 3 by default from Phase 2. Advanced setting up to 5 with a "may use more battery" note. |
 | Controller shape | One `Household` (singletons: tick, cursor, activity, budget, voice lane, director, shy, brain, agents) driving **one `PetController` per pet** (per-pet body and memory). Not one controller with N states. |
-| Windows | One pet-sized window per pet (REPORT fix 1, unchanged renderer). Pets overlap by z-order. Phase 2 adds a **merged stage** (both rigs in one window) only for sustained contact (nap pile, groom, wrestle, group hug). |
-| Hit-testing | A main-side hover router. Overlapping transparent windows would otherwise starve the lower window of forwarded mouse moves. |
+| Windows | **Superseded by A.1:** one display-sized overlay per display renders every pet on it, with one coalesced frame schedule. |
+| Hit-testing | **Superseded by A.1:** in-window routing to the topmost pet rect under the pointer (`routeHover`). |
 | Interruption budget | One `BudgetState` for the household. A joint behaviour spends once for the group. More pets never means more interruptions. |
 | Sound | One voice lane: never two vocalisations at once. One audio host window, so one AudioContext. |
 | Effects | At most one full-screen effects window per display (the "fx host"). Pet-local effects stay inside the pet's compact window. |

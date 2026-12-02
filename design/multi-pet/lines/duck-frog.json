@@ -1,132 +1,241 @@
 {
-  "$comment": "Pair banter seed lines (duck + frog), design/multi-pet/SPEC.md §4. 'by' is 'a' (duck) or 'b' (frog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/duck-frog.json.",
+  "$comment": "Pair banter (duck + frog), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (duck) or 'b' (frog). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts duck-frog",
   "a": "duck",
   "b": "frog",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "duck-frog-01",
-      "context": "special",
-      "special": "pondMeeting",
+      "context": "greet",
+      "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Why are you so still?",
-          "action": "think",
+          "say": "One foot up. Long, careful look. Hello.",
+          "action": "sit",
           "mood": "calm"
         },
         {
           "by": "b",
-          "say": "Practice. Stillness is a long project.",
+          "say": "Slow blink. Throat pulse. Greeting done.",
           "action": "breathe",
-          "mood": "calm"
-        },
-        {
-          "by": "a",
-          "say": "You blinked and I startled. That was training.",
-          "action": "shake",
-          "mood": "proud"
+          "mood": "calm",
+          "emoji": [
+            "🍃"
+          ]
         }
       ]
     },
     {
       "id": "duck-frog-02",
-      "context": "greet",
-      "special": null,
+      "context": "special",
+      "special": "duckWaddleLine",
       "turns": [
         {
+          "by": "a",
+          "say": "Line up behind me! Waddle formation!",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🦆"
+          ]
+        },
+        {
           "by": "b",
-          "say": "Hello. You like puddles. That's a good log quality.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Hopping, not waddling. Close enough?",
+          "action": "happy",
+          "mood": "silly"
         },
         {
           "by": "a",
-          "say": "Listen. Puddles are home. Logs are acceptable.",
-          "action": "none",
+          "say": "Bump! Right on schedule. Exactly to plan.",
+          "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
       "id": "duck-frog-03",
-      "context": "rest",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "I'll rest here. Near the wet.",
-          "action": "sleep",
-          "mood": "calm"
-        },
-        {
-          "by": "b",
-          "say": "The wet is nice. Sit. Do nothing with me.",
-          "action": "sit",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "duck-frog-04",
-      "context": "idle",
-      "special": null,
+      "context": "special",
+      "special": "pondMeeting",
       "turns": [
         {
           "by": "b",
-          "say": "A fly. Over there.",
-          "action": "none",
+          "say": "Stillness. Like a pond. Breathe.",
+          "action": "breathe",
           "mood": "calm"
         },
         {
           "by": "a",
-          "say": "Where? I'm ready. I'm a ninja.",
+          "say": "Still! One foot! Wobbling! Still!",
           "action": "shake",
           "mood": "dramatic"
         },
         {
           "by": "b",
-          "say": "Gone. Eaten. You were very ready.",
+          "say": "Blinked. You jumped. Lovely training.",
+          "action": "listen",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Fly over there. Want a trick?",
+          "action": "think",
+          "mood": "calm",
+          "emoji": [
+            "🪰"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Show me! Show me! Where'd it go?",
           "action": "happy",
-          "mood": "calm"
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Gone. That was the trick.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "duck-frog-05",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Respectfully, how do you not blink?",
-          "action": "think",
-          "mood": "calm"
+          "say": "Napping on one leg. Eyes close separately.",
+          "action": "sleep",
+          "mood": "sleepy"
         },
         {
           "by": "b",
-          "say": "I blink inside. It's private.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Found a log. It's your back. Cosy.",
+          "action": "sleep",
+          "mood": "calm",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
     {
       "id": "duck-frog-06",
-      "context": "play",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Bread? Too dry. Frogs like damp.",
+          "action": "think",
+          "mood": "gentle"
+        },
+        {
+          "by": "a",
+          "say": "Dry bread! Best kind! Thank you!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🍞"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-07",
+      "context": "contest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "Follow me. Stealth walk.",
-          "action": "none",
+          "say": "Quiet contest. Starting now.",
+          "action": "sit",
           "mood": "proud"
         },
         {
           "by": "b",
-          "say": "I'll follow. Slowly. One jump an hour.",
+          "say": "Easy. Silence is my hobby.",
           "action": "sit",
           "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "QUACK. Sorry. That one escaped.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Puff the throat out. Like so.",
+          "action": "breathe",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Puffed. Mostly cheeks. Some feathers.",
+          "action": "breathe",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-09",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Getting petted? Hey. Wing up. Over here.",
+          "action": "wave",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Hop in. My pond, your pond.",
+          "action": "hearts",
+          "mood": "gentle",
+          "emoji": [
+            "💚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duck-frog-10",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Humidity check. Report, duck.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Splashed the screen. Ninety percent. Enjoy.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "💦"
+          ]
         }
       ]
     }

@@ -7,6 +7,7 @@ import type { PetMode, Rect } from './state-machine.js';
 import type { ProviderStatus } from './brain-types.js';
 import type { PowerProfile } from './power.js';
 import type { HomeState, MenuAction } from './popover.js';
+import type { PetColorChoice } from './pet-palette.js';
 
 export type { Rect };
 
@@ -64,6 +65,36 @@ export interface RuntimeConfig {
    * src/shared/power.ts (POWER_LIMITS, capFps, effectiveQuality) and docs/integration/perf-main.md.
    */
   powerProfile?: PowerProfile;
+  /** the other pets in the household (design/multi-pet/SPEC.md A.1): drawn in the same overlay as the lead */
+  companions?: CompanionInfo[];
+  /** the lead pet's instance id (snapshots without a petId are the lead's) */
+  leadId?: string;
+}
+
+/** A non-lead pet the overlay draws next to the lead (its own rig, bubble and hit area). */
+export interface CompanionInfo {
+  petId: string;
+  pack: PackInfo;
+  /** colour choice id or custom colour, null = species default */
+  color: PetColorChoice | null;
+  name: string;
+}
+
+/** What the overlay draws for a game or an attention step: the toy and the laser dot, only while one is live. */
+export interface PlayView {
+  toy: { x: number; y: number; kind: string; displayId: number; size: number; held: boolean } | null;
+  laser: { x: number; y: number; displayId: number } | null;
+  /** tug: the pet holding the other end (the overlay draws the rope to its mouth) */
+  tugPetId?: string | null;
+}
+
+/** overlay → main: the user handled the toy (display-local px are converted to global by the overlay). */
+export interface ToyMessage {
+  type: 'grab' | 'move' | 'release';
+  x: number;
+  y: number;
+  vx?: number;
+  vy?: number;
 }
 
 export interface PetSnapshot {
@@ -96,6 +127,10 @@ export interface PetSnapshot {
   cheeks?: number;
   /** privacy watch: the mic or camera is on → a small red dot near the head */
   recording?: boolean;
+  /** household instance id (multi-pet); absent = the lead */
+  petId?: string;
+  /** draw order among the pets on a display: higher is in front */
+  z?: number;
 }
 
 /**
@@ -138,6 +173,8 @@ export interface GestureMessage {
   vy?: number;
   /** tap/doubleTap: streak; squishEnd/longPressEnd: ms held; rub/pet: intensity 0..1 */
   value?: number;
+  /** which pet (multi-pet); absent = the lead */
+  petId?: string;
 }
 
 export interface TrickMessage {
@@ -149,6 +186,8 @@ export interface TrickMessage {
   dropX?: number;
   /** id 'consume': remove the treat puck this way (the pet reached it; src/shared/food.ts) */
   consume?: 'eat' | 'absorb' | 'push' | 'bury';
+  /** which pet (multi-pet); absent = the lead */
+  petId?: string;
 }
 
 export type ShapeMessage = { full: true } | { full: false; rects: Rect[] };
@@ -165,6 +204,10 @@ export interface SayMessage {
   emoji?: string[];
   /** distress path: fixed copy plus the Resources panel (stays until dismissed) */
   help?: HelpMessage;
+  /** which pet speaks (multi-pet); absent = the lead */
+  petId?: string;
+  /** one-tap choices under the line (a break offer: "Stretch with me" / "Not now"); the overlay reports the pick */
+  choices?: { id: string; label: string }[];
 }
 
 /** Resources shown on the distress path. Only verified entries from resources/helplines.json. */
@@ -230,6 +273,14 @@ export interface OverlayApi {
   enableMic(): void;
   /** WebGL could not start (blocklisted GPU, broken driver): main switches to a 2D pack (review M13) */
   webglFailed(detail: string): void;
+  /** a non-lead pet's snapshot (multi-pet) */
+  onCompanion(cb: (pet: PetSnapshot) => void): void;
+  /** the toy / laser to draw (null: nothing) */
+  onPlay(cb: (play: PlayView | null) => void): void;
+  /** the user grabbed, moved or let go of the toy */
+  toy(msg: ToyMessage): void;
+  /** the user picked a choice under a line (break offer) */
+  choice(id: string): void;
 }
 
 export interface SettingsSnapshot {
@@ -267,6 +318,8 @@ export interface SettingsApi {
   home(): Promise<HomeState | null>;
   /** a Home quick action (play subset of MenuAction only; main validates) */
   act(a: MenuAction): void;
+  /** the Pets pane: an allow-listed pets:* action (src/shared/household/pets-actions.ts) */
+  petsAction(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; reason?: string } | null>;
 }
 
 export const CH = {
@@ -297,6 +350,10 @@ export const CH = {
   overlayFrame: 'overlay:frame',
   overlayExtents: 'overlay:extents',
   overlayEnableMic: 'overlay:enable-mic',
+  overlayCompanion: 'overlay:companion',
+  overlayPlay: 'overlay:play',
+  overlayToy: 'overlay:toy',
+  overlayChoice: 'overlay:choice',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

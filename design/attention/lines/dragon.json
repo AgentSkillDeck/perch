@@ -1,0 +1,489 @@
+{
+  "$comment": "Play lines (dragon): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dragon",
+  "species": "dragon",
+  "version": 1,
+  "lines": [
+    {
+      "id": "dragon-play-001",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "none",
+      "say": "The dragon sees you. The dragon always sees.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "One eye open. Watching the realm. And you.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-003",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "none",
+      "say": "Glanced at you. A royal glance. Rare.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-004",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "none",
+      "say": "Approaching the subject. Slowly. Majestically.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-005",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Moved closer. To inspect my kingdom. Not you.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-006",
+      "trigger": "ladder2",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Crept nearer. Tail first. Very stealthy.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-007",
+      "trigger": "ladder3",
+      "mood": "dramatic",
+      "action": "listen",
+      "say": "Small roar. Terrifying, in a small way.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-008",
+      "trigger": "ladder3",
+      "mood": "proud",
+      "action": "listen",
+      "say": "Hark. The dragon summons you. Politely.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-009",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squeak. That was a roar. Acoustics.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-010",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Behold, a smoke puff. Bow if you like.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-play-011",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Puff. A warning shot. Of fun.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-012",
+      "trigger": "ladder4",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Smoke signal sent. It means \"play with me\".",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "A gem from my hoard. On loan. Briefly.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-play-014",
+      "trigger": "ladder5",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Placed a treasure at your feet. Do not keep it.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-play-015",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "The gem wants throwing. I've decreed it.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-016",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Sitting before you. Regally. Unblinking.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-017",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "The dragon waits. The dragon is good at waiting.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-018",
+      "trigger": "ladder6",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Wings folded. Staring. Your move, subject.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dragon-play-019",
+      "trigger": "delighted",
+      "mood": "proud",
+      "action": "happy",
+      "say": "At last. The subject responds. Excellent.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-play-020",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Tribute accepted. Wings flapping. Calmly.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-021",
+      "trigger": "delighted",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "You came. The realm rejoices. Mostly me.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Turned my back. A very regal back.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hmph. Brooding on the hoard. Alone.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-024",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Small smoke cloud of displeasure.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Very well. You are pardoned. Royally.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Brooding over. It was getting too warm.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-027",
+      "trigger": "forgive",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Grudge released. Dragons are generous. Today.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-028",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "The gem is back in my hoard. Where it belongs.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-play-029",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Five retrievals. A legendary quest.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-030",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Hoard restored. Treasurer exhausted.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-031",
+      "trigger": "hideFound",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Found! Impossible. My tail betrayed me.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-032",
+      "trigger": "hideFound",
+      "mood": "proud",
+      "action": "happy",
+      "say": "You found the dragon. Few have done this.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-play-033",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Spotted. The taskbar is a poor cave.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-034",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "none",
+      "say": "Emerged from my lair. On my own terms.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-035",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "The cave got boring. Returning to the realm.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-036",
+      "trigger": "hideTimeout",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "I have returned. The realm may cheer.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-037",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Stretch with me? Wings out first. Arms work too.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-038",
+      "trigger": "refreshStretch",
+      "mood": "proud",
+      "action": "wave",
+      "say": "A royal stretch? Long neck, long tail.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-039",
+      "trigger": "refreshStretch",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Unfolding for a stretch. Dramatically. Join me?",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe with me? Slowly. No smoke.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "In through the nose. Out, warm and slow.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "A quiet minute? I'll keep the lair warm.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-043",
+      "trigger": "refreshPlay",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Thirty seconds of gem throwing? I allow it.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-play-044",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "A short quest? I'll fetch. Grandly.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-045",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Quick play break? The hoard needs exercise.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-046",
+      "trigger": "refreshWater",
+      "mood": "concerned",
+      "action": "sit",
+      "say": "Water break? I'll stay well away from it.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "dragon-play-047",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Sip of water? I'll guard your throne.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "dragon-play-048",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Drink something cool. I'll keep it warm here.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-049",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Wise choice. The dragon approves.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-play-050",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Splendid. Let it be written.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-051",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good. Follow me. I know the way.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later, then. The offer stays in my hoard.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-053",
+      "trigger": "refreshDecline",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Not now. Very well. I'll nap on the realm.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-054",
+      "trigger": "refreshDecline",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Understood. Dragons are patient. Sometimes.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-055",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You're in another realm. Too far to fly.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-056",
+      "trigger": "playApart",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "The gap between screens. My one fear.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-play-057",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Too far for my wings. Bring me over?",
+      "emoji": []
+    }
+  ]
+}

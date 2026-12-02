@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (dog + dog), design/multi-pet/SPEC.md §4. 'by' is 'a' (dog) or 'b' (dog). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/dog-dog.json.",
+  "$comment": "Pair banter (dog + dog), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (dog). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-dog",
   "a": "dog",
   "b": "dog",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "dog-dog-01",
@@ -11,21 +11,24 @@
       "turns": [
         {
           "by": "a",
-          "say": "Hello. You smell amazing.",
+          "say": "Bowing! You're bowing! Both of us bowing!",
           "action": "happy",
-          "mood": "happy"
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
         },
         {
           "by": "b",
-          "say": "You too. This is the best day.",
-          "action": "happy",
+          "say": "Sniff check. You smell like my favourite sock.",
+          "action": "think",
           "mood": "happy"
         },
         {
           "by": "a",
-          "say": "Top one day. Possibly ever.",
-          "action": "zoomies",
-          "mood": "happy"
+          "say": "Wearing it. Brought it as a gift.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
@@ -36,34 +39,40 @@
       "turns": [
         {
           "by": "b",
-          "say": "Who was it? Was I it?",
-          "action": "think",
-          "mood": "silly"
+          "say": "Tag! You're it! Or me? Somebody's it!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
           "by": "a",
-          "say": "We were both it. Nobody won. Everyone won.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Both chasing. Nobody running. Perfect system.",
+          "action": "zoomies",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "dog-dog-03",
-      "context": "treat",
+      "context": "play",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "One bone. Two dogs.",
-          "action": "think",
-          "mood": "calm"
+          "say": "Hiding behind the dock. Back half showing.",
+          "action": "sit",
+          "mood": "silly"
         },
         {
           "by": "b",
-          "say": "We bury it together and both forget where.",
+          "say": "Found you. Hiding behind you now.",
           "action": "happy",
-          "mood": "silly"
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Both hiding. So who's seeking?",
+          "action": "think",
+          "mood": "concerned"
         }
       ]
     },
@@ -74,53 +83,249 @@
       "turns": [
         {
           "by": "b",
-          "say": "Guard shift. You sleep, I watch.",
+          "say": "Guard shift. You nap. I watch the door.",
           "action": "sit",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "Then I watch, you sleep. Then we both sleep.",
+          "say": "There's no door. There's a dock.",
           "action": "sleep",
           "mood": "sleepy"
+        },
+        {
+          "by": "b",
+          "say": "Watching the dock, then. Eyes closing. Ears on duty.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
     {
       "id": "dog-dog-05",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Stare. No blinking. Concentrating very hard.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Somebody said treat. Eyes went wide. Then shut.",
+          "action": "shake",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Mine too. Tie. Where's the treat?",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🦴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-06",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Copy this. Sit, paw, roll over.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Sat. Pawed. Rolled. Kept rolling. Where am I?",
+          "action": "spin",
+          "mood": "silly",
+          "emoji": [
+            "😵‍💫"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-07",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hand went to {other}. My head was right here.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Lean in together. Two heads. One hand.",
+          "action": "hearts",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-08",
       "context": "idle",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "A sock is on the screen edge.",
+          "say": "Heard it. Somebody said walk.",
           "action": "listen",
-          "mood": "dramatic"
+          "mood": "happy"
         },
         {
           "by": "b",
-          "say": "Treasure. We split it. You get the left sock.",
+          "say": "They said work. Very close word.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Tail already started. Can't stop it now.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-09",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "That agent hasn't moved in hours. Excellent sit.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Ten out of ten sitting. Never even scratched.",
+          "action": "sit",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Teach us. We get up every two seconds.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-10",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "New smell on you! Where did you go?",
+          "action": "happy",
+          "mood": "happy",
+          "emoji": [
+            "🐾"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Behind the browser. Rolled in something blue.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Rolling on you now. Sharing the blue.",
+          "action": "dance",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-11",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Tug rope! Pull! Pull harder!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Pulling! Wait, we're on the same end.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Still winning. Both of us.",
           "action": "happy",
           "mood": "proud"
         }
       ]
     },
     {
-      "id": "dog-dog-06",
-      "context": "agent",
+      "id": "dog-dog-12",
+      "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "The agent has been typing for an hour.",
-          "action": "listen",
+          "say": "Circling for the perfect spot. Seven. Eight.",
+          "action": "spin",
           "mood": "calm"
         },
         {
           "by": "b",
-          "say": "Good job, agent. I'll guard it. You rest.",
-          "action": "sit",
-          "mood": "gentle"
+          "say": "You've done nine. It's my spot now.",
+          "action": "sleep",
+          "mood": "sleepy"
+        },
+        {
+          "by": "a",
+          "say": "Lying half on you. Spot shared.",
+          "action": "sleep",
+          "mood": "gentle",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dog-dog-13",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "New file on the desktop. Sniffed it.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Smells like a spreadsheet. Wag or no wag?",
+          "action": "think",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Half a wag. Still deciding.",
+          "action": "happy",
+          "mood": "calm"
         }
       ]
     }

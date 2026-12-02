@@ -1,29 +1,26 @@
 {
-  "$comment": "Pair banter seed lines (bunny + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-hamster.json.",
+  "$comment": "Pair banter (bunny + hamster), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (bunny) or 'b' (hamster). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts bunny-hamster",
   "a": "bunny",
   "b": "hamster",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "bunny-hamster-01",
-      "context": "special",
-      "special": "freezeBuddies",
+      "context": "greet",
+      "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "Did you hear that?",
-          "action": "listen",
-          "mood": "dramatic"
-        },
-        {
           "by": "b",
-          "say": "EEP. Freezing. We're invisible now.",
+          "say": "Freeze. Sniff. Bunny! Hi!",
           "action": "shake",
-          "mood": "dramatic"
+          "mood": "happy",
+          "emoji": [
+            "🐹"
+          ]
         },
         {
           "by": "a",
-          "say": "Very invisible. Very brave.",
+          "say": "Nose twitch. Hello. You smell like seeds.",
           "action": "sit",
           "mood": "gentle"
         }
@@ -31,96 +28,199 @@
     },
     {
       "id": "bunny-hamster-02",
-      "context": "greet",
-      "special": null,
+      "context": "special",
+      "special": "freezeBuddies",
       "turns": [
         {
+          "by": "a",
+          "say": "Cursor jumped! Frozen! Are you frozen?",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
           "by": "b",
-          "say": "Hello. Are you a big hamster?",
-          "action": "think",
-          "mood": "calm"
+          "say": "Fully frozen. Invisible. Still invisible.",
+          "action": "shake",
+          "mood": "concerned"
         },
         {
           "by": "a",
-          "say": "I'm a bunny. That was a polite nose twitch.",
-          "action": "happy",
-          "mood": "proud"
+          "say": "Okay. Unfreezing the ears first.",
+          "action": "breathe",
+          "mood": "calm",
+          "emoji": [
+            "🌸"
+          ]
         }
       ]
     },
     {
       "id": "bunny-hamster-03",
-      "context": "treat",
-      "special": null,
+      "context": "special",
+      "special": "hamsterCheekStash",
       "turns": [
         {
           "by": "b",
-          "say": "Okay. Okay okay. Can I store your carrot? For later?",
-          "action": "think",
-          "mood": "dramatic"
+          "say": "Your treat looked lonely. Cheek's got it.",
+          "action": "happy",
+          "mood": "silly"
         },
         {
           "by": "a",
-          "say": "Only if later is very soon.",
-          "action": "sit",
-          "mood": "gentle"
+          "say": "Where did my treat go?",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Refund! One seed. Still warm.",
+          "action": "hearts",
+          "mood": "proud",
+          "emoji": [
+            "🌻"
+          ]
         }
       ]
     },
     {
       "id": "bunny-hamster-04",
-      "context": "rest",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "Loaf beside me. Loaves are safe.",
-          "action": "sit",
-          "mood": "gentle"
-        },
-        {
-          "by": "b",
-          "say": "Loafing. Cheeks full. Business closed for a nap.",
-          "action": "sleep",
-          "mood": "sleepy"
-        }
-      ]
-    },
-    {
-      "id": "bunny-hamster-05",
-      "context": "idle",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "Stash report: nine seeds and one worry.",
-          "action": "think",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "I'll sit on the worry. It'll flatten.",
-          "action": "sit",
-          "mood": "gentle"
-        }
-      ]
-    },
-    {
-      "id": "bunny-hamster-06",
       "context": "play",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "I did a binky. You did a tiny one!",
-          "action": "happy",
+          "say": "Zoomies! Whole lap of the desktop!",
+          "action": "zoomies",
           "mood": "happy"
         },
         {
           "by": "b",
-          "say": "It was a startle. But a happy startle.",
+          "say": "One lap? Cute. I did ninety. On a wheel.",
+          "action": "zoomies",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-05",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Night shift starts. You nap, I guard.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Napping with eyes open. Helping.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-06",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Sunflower seed? Too tiny for this nose.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Tiny is perfect! Into the left cheek!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🌻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-07",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Stillness contest. Started. Winning already.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Lost. My nose moves on its own.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Big binky. Twist in the air. Your turn.",
+          "action": "backflip",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Jumped! Twisted! Landed on the stash!",
           "action": "happy",
           "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-09",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Petting? Over there? Checking. Yes. Panic.",
+          "action": "shake",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Room for two. Ears go flat for you.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-hamster-10",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Burrow plans. Under the dock?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Dug it already. Stocked it. Fourteen seeds.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "💼"
+          ]
         }
       ]
     }

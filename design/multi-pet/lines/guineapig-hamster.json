@@ -1,0 +1,200 @@
+{
+  "$comment": "Pair banter seed lines (guineapig + hamster), design/multi-pet/SPEC.md §4. 'by' is 'a' (guineapig) or 'b' (hamster). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/guineapig-hamster.json.",
+  "a": "guineapig",
+  "b": "hamster",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "guineapig-hamster-01",
+      "context": "special",
+      "special": "notTheSame",
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hello, big hamster. Where do you keep your snacks?",
+          "action": "wave",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Guinea pig. We are not the same. Snacks go in my tummy.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "The tummy? Not the cheeks? Wild.",
+          "action": "think",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-02",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Wheek! A tiny round friend!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "EEP. Okay. Hi. You are very loud.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-03",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Can I store your pepper? For later?",
+          "action": "think",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "No. Pepper is for now. Always now.",
+          "action": "shake",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-04",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Want a turn on my wheel?",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I popcorn instead. No wheel needed.",
+          "action": "happy",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-05",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Nap near me. I make a good wall.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Business closed. Napping by the wall.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-06",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Staring contest. I never blink.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Me neither. I sleep with my eyes open.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Okay. Okay okay. You win.",
+          "action": "shake",
+          "mood": "dramatic"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Cheek stuffing! Watch. Now you try.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🌻"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Puffed my cheeks. Nothing went in.",
+          "action": "think",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Rumblestrut! That was my pat.",
+          "action": "dance",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Sorry. Here, have a pat-shaped seed.",
+          "action": "hearts",
+          "mood": "gentle",
+          "emoji": [
+            "🌻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guineapig-hamster-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Counting my stash. Ninety-one. Ninety-two.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "I'm counting hay. Just one piece. Very long.",
+          "action": "sit",
+          "mood": "calm",
+          "emoji": [
+            "🌿"
+          ]
+        }
+      ]
+    }
+  ]
+}

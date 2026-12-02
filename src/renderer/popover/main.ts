@@ -12,7 +12,9 @@ const $ = (id: string) => document.getElementById(id)!;
 
 let state: MenuState | null = null;
 const infoOpen = new Set<MenuSectionId>();
-let picker: 'feed' | 'trick' | null = null;
+let picker: 'feed' | 'trick' | 'feedAll' | null = null;
+/** "+" on the household row: the species row below picks a pet to ADD instead of swapping the focus pet */
+let adding = false;
 let draggingVolume = false;
 /** the custom colour picker under the Pet section ("+" chip) */
 let colorOpen = false;
@@ -148,10 +150,26 @@ function playSection(s: MenuState): HTMLElement[] {
   tile('🫧', 'Breathe', 'Breathe along for a minute', () => act({ type: 'breathe' }));
   tile('🎉', 'Party', 'Party!', () => act({ type: 'party' }));
   tile('📍', 'Here', 'Bring the pet to this screen', () => act({ type: 'bringHere' }));
+  const g = s.games;
+  if (g?.together) tile('🤝', 'Together', 'Play together', () => act({ type: 'playTogether' }));
+  // like Feed, a plain click never drops food: it opens a one-choice list (each pet's favourite) to confirm
+  if (g?.feedAll)
+    tile('🍽️', 'Feed all', 'A favourite for everyone', () => {
+      picker = picker === 'feedAll' ? null : 'feedAll';
+      render();
+    });
+  if (g?.fetch) tile('🎾', 'Fetch', `Throw a toy for ${s.name}: drag it and let go`, () => act({ type: 'game', game: 'fetch' }));
+  if (g?.hide) tile('🙈', 'Hide', `Hide and seek: ${s.name} hides, tap to find`, () => act({ type: 'game', game: 'hide' }));
+  if (g?.laser) tile('🔴', 'Laser', 'Laser dot for the cat: move the pointer, hold still to make it pounce', () => act({ type: 'game', game: 'laser' }));
+  if (g?.tug) tile('🪢', 'Tug', 'Tug of war: press and hold the toy by the dog', () => act({ type: 'game', game: 'tug' }));
   const out = [...heading('play'), tiles];
   if (picker === 'feed') {
     const p = el('div', 'picker');
     for (const f of s.play.foods) p.append(chip(`${f.emoji} ${f.name}${f.kind === 'fav' ? ' ⭐' : ''}`, false, () => ((picker = null), act({ type: 'feed', food: f.id })), f.kind === 'fav' ? 'Favourite' : f.kind === 'dislike' ? 'Not a fan' : undefined));
+    out.push(p);
+  } else if (picker === 'feedAll') {
+    const p = el('div', 'picker');
+    p.append(chip("⭐ Everyone's favourite", false, () => ((picker = null), act({ type: 'feedAll' })), 'Each pet gets its own favourite food'));
     out.push(p);
   } else if (picker === 'trick') {
     const p = el('div', 'picker');
@@ -159,6 +177,58 @@ function playSection(s: MenuState): HTMLElement[] {
     out.push(p);
   }
   return out;
+}
+
+/** The household row: every pet (the ring is the one the popover acts on), "+" to add, ✕ to send one home. */
+function householdRow(s: MenuState): HTMLElement | null {
+  const h = s.household;
+  if (!h) return null;
+  const row = el('div', 'household');
+  row.setAttribute('role', 'radiogroup');
+  row.setAttribute('aria-label', 'Your pets');
+  for (const p of h.pets) {
+    const b = el('button', 'hpet');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(p.focus));
+    b.title = p.name;
+    const img = el('img');
+    img.src = p.portraitUrl;
+    img.alt = '';
+    b.append(img, el('span', 'hname', p.name));
+    b.addEventListener('click', () => {
+      adding = false;
+      if (!p.focus) act({ type: 'focusPet', id: p.id });
+    });
+    if (h.canRemove) {
+      const x = el('span', 'x', '✕');
+      x.setAttribute('role', 'button');
+      x.title = `Send ${p.name} home (Bring back is in the Den)`;
+      x.setAttribute('aria-label', x.title);
+      x.addEventListener('click', (e) => {
+        e.stopPropagation();
+        act({ type: 'removePet', id: p.id });
+      });
+      b.append(x);
+    }
+    row.append(b);
+  }
+  const add = el('button', 'hpet add', '+');
+  add.type = 'button';
+  add.disabled = !h.canAdd;
+  add.title = h.addTip;
+  add.setAttribute('aria-label', h.addTip);
+  add.setAttribute('aria-pressed', String(adding));
+  add.addEventListener('click', () => {
+    adding = !adding;
+    render();
+  });
+  // a disabled button shows no tooltip on hover in Chromium: wrap it so the reason still reads
+  const wrap = el('span', 'add-wrap');
+  wrap.title = h.addTip;
+  wrap.append(add);
+  row.append(wrap);
+  return row;
 }
 
 function petSection(s: MenuState): HTMLElement[] {
@@ -178,10 +248,19 @@ function petSection(s: MenuState): HTMLElement[] {
       img.alt = '';
       b.append(img);
     } else b.append(el('span', 'mono', p.name.slice(0, 2)));
-    b.addEventListener('click', () => !p.current && act({ type: 'pet', id: p.id }));
+    b.addEventListener('click', () => {
+      if (adding) {
+        adding = false;
+        act({ type: 'addPet', species: p.id });
+      } else if (!p.current) act({ type: 'pet', id: p.id });
+    });
+    if (adding) b.setAttribute('aria-checked', 'false');
     av.append(b);
   }
-  const out = [...heading('pet'), av];
+  const hrow = householdRow(s);
+  const out = [...heading('pet'), ...(hrow ? [hrow] : [])];
+  if (adding) out.push(el('div', 'hint', 'Pick a pet to add'));
+  out.push(av);
   if (s.colors.length || s.customAllowed) {
     const dots = el('div', 'dots');
     dots.setAttribute('role', 'radiogroup');
@@ -459,6 +538,7 @@ window.addEventListener('pointerup', () => (draggingVolume = false));
 // a fresh open starts with the pickers closed
 window.addEventListener('blur', () => {
   picker = null;
+  adding = false;
   colorOpen = false;
   draggingVolume = false;
 });

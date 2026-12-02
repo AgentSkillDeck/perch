@@ -1,36 +1,17 @@
 {
-  "$comment": "Pair banter seed lines (penguin + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (penguin) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/penguin-slime.json.",
+  "$comment": "Pair banter (penguin + slime), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (penguin) or 'b' (slime). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts penguin-slime",
   "a": "penguin",
   "b": "slime",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "penguin-slime-01",
-      "context": "special",
-      "special": "penguinSlideTrain",
-      "turns": [
-        {
-          "by": "a",
-          "say": "Transport departing. Belly slide.",
-          "action": "none",
-          "mood": "proud"
-        },
-        {
-          "by": "b",
-          "say": "Slid too! I'm a long noodle now!",
-          "action": "happy",
-          "mood": "happy"
-        }
-      ]
-    },
-    {
-      "id": "penguin-slime-02",
       "context": "greet",
       "special": "penguinBow",
       "turns": [
         {
           "by": "a",
-          "say": "Good afternoon. The staff bows.",
+          "say": "Bow from the waist. Welcome.",
           "action": "none",
           "mood": "proud"
         },
@@ -42,84 +23,191 @@
         },
         {
           "by": "a",
-          "say": "It is now. Protocol updated.",
-          "action": "none",
-          "mood": "calm"
+          "say": "An excellent bow. Unfold at leisure.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-02",
+      "context": "special",
+      "special": "penguinSlideTrain",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Belly slide departing. All aboard.",
+          "action": "zoomies",
+          "mood": "proud",
+          "emoji": [
+            "❄️"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Melt-sliding behind! Left a shiny trail!",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "💧"
+          ]
         }
       ]
     },
     {
       "id": "penguin-slime-03",
-      "context": "idle",
-      "special": null,
+      "context": "special",
+      "special": "stickyBoop",
       "turns": [
         {
-          "by": "b",
-          "say": "You're cold! Can I be cold?",
-          "action": "think",
-          "mood": "silly"
+          "by": "a",
+          "say": "Polite boop. Flipper stuck. Hm.",
+          "action": "shake",
+          "mood": "concerned"
         },
         {
-          "by": "a",
-          "say": "Ice is a lifestyle. Start slowly.",
-          "action": "none",
-          "mood": "calm"
+          "by": "b",
+          "say": "Stretch! Pop! Flipper's back! Mostly!",
+          "action": "happy",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "penguin-slime-04",
-      "context": "rest",
+      "context": "play",
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "The staff will stand guard.",
-          "action": "sit",
-          "mood": "proud"
+          "by": "b",
+          "say": "Bounce tag! You're it!",
+          "action": "zoomies",
+          "mood": "happy"
         },
         {
-          "by": "b",
-          "say": "I'll be a puddle next to the staff.",
-          "action": "sleep",
+          "by": "a",
+          "say": "Pursuing at regulation waddle speed.",
+          "action": "zoomies",
           "mood": "calm"
         }
       ]
     },
     {
       "id": "penguin-slime-05",
-      "context": "treat",
+      "context": "rest",
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "I absorbed your shrimp. Oops. It's in here.",
-          "action": "shake",
-          "mood": "silly"
+          "by": "a",
+          "say": "Cold nap. Lean on me.",
+          "action": "sleep",
+          "mood": "calm"
         },
         {
-          "by": "a",
-          "say": "The staff will file a complaint. Then let it go.",
-          "action": "breathe",
-          "mood": "calm"
+          "by": "b",
+          "say": "Leaning. Cold side makes me firmer. Nice.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
         }
       ]
     },
     {
       "id": "penguin-slime-06",
-      "context": "contest",
+      "context": "treat",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "You don't blink at all.",
+          "say": "Spicy pepper. Not on the menu.",
           "action": "none",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Absorbed! I'm a bit red now! Warm!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🌶️"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-07",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Tidiest shape wins. I'm a circle.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Circle wins. Very orderly. Well played.",
+          "action": "think",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-08",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Flippers back. Stand tall. Hold.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Standing tall! Sagging! Taller! Sagging!",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-09",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Pets there? Wobbling over. Fast wobble.",
+          "action": "zoomies",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Room in the queue. Slime goes first.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "penguin-slime-10",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Sorting icons. Where do I file a slime?",
+          "action": "think",
           "mood": "calm"
         },
         {
           "by": "b",
-          "say": "I don't know where my eyes go. Again?",
-          "action": "spin",
+          "say": "Green folder. No, blue. I ate a blue pixel.",
+          "action": "happy",
           "mood": "silly"
         }
       ]

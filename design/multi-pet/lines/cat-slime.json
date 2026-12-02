@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (cat + slime), design/multi-pet/SPEC.md §4. 'by' is 'a' (cat) or 'b' (slime). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/cat-slime.json.",
+  "$comment": "Pair banter (cat + slime), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (slime). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-slime",
   "a": "cat",
   "b": "slime",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "cat-slime-01",
@@ -11,53 +11,68 @@
       "turns": [
         {
           "by": "b",
-          "say": "Hi. You're furry. Can I be furry next?",
+          "say": "Boop! Nub stuck to your nose. Pop. Hi!",
           "action": "happy",
-          "mood": "silly"
+          "mood": "happy",
+          "emoji": [
+            "🫧"
+          ]
         },
         {
           "by": "a",
-          "say": "No. Furry is taken.",
+          "say": "Wet nose now. Grooming that. Twice.",
           "action": "sit",
-          "mood": "proud"
+          "mood": "concerned"
         }
       ]
     },
     {
       "id": "cat-slime-02",
-      "context": "mimic",
-      "special": null,
+      "context": "special",
+      "special": "stickyBoop",
       "turns": [
         {
           "by": "a",
-          "say": "That's my loaf.",
-          "action": "sit",
-          "mood": "proud"
+          "say": "Booped you. Nose won't come back out.",
+          "action": "shake",
+          "mood": "dramatic"
         },
         {
           "by": "b",
-          "say": "I'm a loaf now! A wobbly one. Again?",
+          "say": "Keep it! Now you're a little slime.",
           "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "💚"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Pop. Nose returned. Extra shiny.",
+          "action": "shake",
           "mood": "silly"
         }
       ]
     },
     {
       "id": "cat-slime-03",
-      "context": "rest",
+      "context": "treat",
       "special": null,
       "turns": [
         {
-          "by": "b",
-          "say": "You're warm. I'm a puddle next to you.",
-          "action": "sleep",
-          "mood": "calm"
+          "by": "a",
+          "say": "Pushes the kibble over. Not my food.",
+          "action": "none",
+          "mood": "proud",
+          "emoji": [
+            "🦴"
+          ]
         },
         {
-          "by": "a",
-          "say": "Stay a puddle. Puddles are quiet.",
-          "action": "sleep",
-          "mood": "sleepy"
+          "by": "b",
+          "say": "Absorbed! I'm beige now. Crunchy inside.",
+          "action": "happy",
+          "mood": "silly"
         }
       ]
     },
@@ -68,13 +83,13 @@
       "turns": [
         {
           "by": "b",
-          "say": "I stuck to you a little. Now you're a bit slime. That's friendship.",
-          "action": "happy",
+          "say": "Rolled after you! Became a wheel shape!",
+          "action": "zoomies",
           "mood": "happy"
         },
         {
           "by": "a",
-          "say": "I'll groom it off. Slowly. Over a few days.",
+          "say": "Wheels can't climb the dock. Watched you try.",
           "action": "sit",
           "mood": "calm"
         }
@@ -82,51 +97,126 @@
     },
     {
       "id": "cat-slime-05",
-      "context": "contest",
+      "context": "rest",
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "You don't have eyelids.",
-          "action": "think",
-          "mood": "calm"
-        },
-        {
           "by": "b",
-          "say": "I can't blink. Do I win forever?",
-          "action": "spin",
-          "mood": "silly"
+          "say": "Flat now. A cat-sized puddle bed. Climb on.",
+          "action": "sleep",
+          "mood": "gentle"
         },
         {
           "by": "a",
-          "say": "I'll allow it once.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Cool and squishy. Best bed this week.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
         }
       ]
     },
     {
       "id": "cat-slime-06",
-      "context": "idle",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "No eyelids? Hardly fair.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Eyes are just bubbles. Bubbles don't blink.",
+          "action": "happy",
+          "mood": "proud",
+          "emoji": [
+            "🫧"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-07",
+      "context": "mimic",
       "special": null,
       "turns": [
         {
           "by": "b",
-          "say": "What's that box?",
-          "action": "think",
+          "say": "Copied your loaf! I'm a loaf! Wobbly loaf!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Loaf needs ears. Two little points.",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Made ears! They slid down. Now I'm a hat.",
+          "action": "spin",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Sliding under the hand. Hi, hand!",
+          "action": "happy",
           "mood": "silly"
         },
         {
           "by": "a",
-          "say": "A window. Every window is a box. Get in.",
+          "say": "Hand was busy. Now the hand is sticky.",
           "action": "sit",
-          "mood": "calm"
+          "mood": "concerned"
         },
         {
           "by": "b",
-          "say": "I'm a box shape now!",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Sticky is friendship! Share it!",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "💚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-slime-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Dust on the dock. Bad dust.",
+          "action": "think",
+          "mood": "concerned",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Dust! Keep it off me! Off!",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Sitting between you and it. Guard cat.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     }

@@ -1,0 +1,481 @@
+{
+  "$comment": "Play lines (duck): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts duck",
+  "species": "duck",
+  "version": 1,
+  "lines": [
+    {
+      "id": "duck-play-001",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "none",
+      "say": "Eyes on you. Ninja surveillance.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-play-002",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "listen",
+      "say": "Listen. I saw you. You didn't see me.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-003",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "none",
+      "say": "Head tilt. One eye. Assessing.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-004",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "none",
+      "say": "Waddled closer. Silently. Mostly.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-005",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Standing nearer now. On one foot. For stealth.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-006",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Closer. Not too close. Tactical distance.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-007",
+      "trigger": "ladder3",
+      "mood": "dramatic",
+      "action": "listen",
+      "say": "Honk. That was official business.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-008",
+      "trigger": "ladder3",
+      "mood": "proud",
+      "action": "listen",
+      "say": "Respectfully, I am calling you.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-009",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "none",
+      "say": "A small noise. Very important. Respond.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-010",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Strutting past. Chest out. Watch the walk.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-011",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Strut. Turn. Strut back. Impressive, right?",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-012",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Big walk, little duck. Your cue to play.",
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "Brought the ball. Pushed it with my beak.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-014",
+      "trigger": "ladder5",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball delivered. Nudged to your feet.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-015",
+      "trigger": "ladder5",
+      "mood": "silly",
+      "action": "none",
+      "say": "This ball is now your problem. Throw it.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Standing right here. On one foot. Staring.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-017",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I can hold this pose for hours. Training.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-018",
+      "trigger": "ladder6",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Unblinking. A ninja waits. Loudly.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "There you are. Feathers up. Good feathers.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-play-020",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Finally. My heart did a tiny honk.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-021",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hello! I mean. Calm hello. Ninja hello.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Back turned. Legally, this is a protest.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Tail feathers only. You get the tail.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-024",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Respectfully, hmph.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Grudge expired. Hi again.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Fine. Over it. Ducks move on fast.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Okay. Peace treaty signed. With my foot.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-028",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Five pecks. Five returns. Medals accepted.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-029",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Ball returned. Nudged it all the way.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-030",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Mission complete. Need a puddle.",
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-play-031",
+      "trigger": "hideFound",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Found me? Impossible. Ninja error.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-032",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Spotted. My beak was sticking out.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-033",
+      "trigger": "hideFound",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good eye. Training continues.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-034",
+      "trigger": "hideTimeout",
+      "mood": "silly",
+      "action": "none",
+      "say": "Came out. Hiding is boring when nobody honks.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-035",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Emerged. Silently. You may applaud.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-036",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Back from the shadows. They were dry.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-037",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Stretch break? Wings out. One leg back.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-038",
+      "trigger": "refreshStretch",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Big wing stretch with me? Feels great.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-039",
+      "trigger": "refreshStretch",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Listen. Your shoulders want a stretch.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe with me? In, hold, out. Calmly.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow breaths? I'm being calm. Quietly, even.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "A minute of floating? Still water. Easy breaths.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of ball? Quick round.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-044",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Short play break? I'll do the pecking.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-045",
+      "trigger": "refreshPlay",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Quick game? Ninja fetch. Very fast.",
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-play-046",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Water break? Big fan of water.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "duck-play-047",
+      "trigger": "refreshWater",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Sip of something? I'd swim in mine.",
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-play-048",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Drink some water. I'll guard your spot.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-049",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Excellent choice. Respectfully, I knew it.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-050",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Good. Follow the duck.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "duck-play-051",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Yes. Training session begins.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later, then. I'll stand on one foot.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-053",
+      "trigger": "refreshDecline",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Not now? Fine. Offer remains on the table.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-054",
+      "trigger": "refreshDecline",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Got it. Back to ninja-relaxing.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-055",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You're on the other screen. Too far to waddle.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-056",
+      "trigger": "playApart",
+      "mood": "concerned",
+      "action": "sit",
+      "say": "Can't reach you. That gap has no puddle.",
+      "emoji": []
+    },
+    {
+      "id": "duck-play-057",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Other screen. Bring me over? I won't flap.",
+      "emoji": []
+    }
+  ]
+}

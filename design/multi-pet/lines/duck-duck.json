@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (duck + duck), design/multi-pet/SPEC.md §4. 'by' is 'a' (duck) or 'b' (duck). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/duck-duck.json.",
+  "$comment": "Pair banter (duck + duck), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (duck) or 'b' (duck). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts duck-duck",
   "a": "duck",
   "b": "duck",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "duck-duck-01",
@@ -11,21 +11,18 @@
       "turns": [
         {
           "by": "a",
-          "say": "Listen.",
-          "action": "none",
-          "mood": "proud"
+          "say": "Nod. One nod. Assessing.",
+          "action": "sit",
+          "mood": "calm"
         },
         {
           "by": "b",
-          "say": "No, you listen.",
-          "action": "none",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "We both said listen. Respectfully, this is a standoff.",
-          "action": "think",
-          "mood": "dramatic"
+          "say": "Nod back. Assessment: duck. Good.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "🦆"
+          ]
         }
       ]
     },
@@ -35,79 +32,88 @@
       "special": "duckWaddleLine",
       "turns": [
         {
-          "by": "b",
-          "say": "I'm leading.",
-          "action": "none",
+          "by": "a",
+          "say": "Follow me. I know where we're going.",
+          "action": "happy",
           "mood": "proud"
         },
         {
-          "by": "a",
-          "say": "I'm also leading. From behind. Ninja style.",
-          "action": "happy",
+          "by": "b",
+          "say": "Stopped. Bumped you. Was that the plan?",
+          "action": "shake",
           "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Always the plan. Look how neat we are.",
+          "action": "sit",
+          "mood": "proud"
         }
       ]
     },
     {
       "id": "duck-duck-03",
-      "context": "idle",
+      "context": "play",
       "special": null,
       "turns": [
         {
-          "by": "a",
-          "say": "Was that a goose?",
-          "action": "shake",
-          "mood": "dramatic"
-        },
-        {
           "by": "b",
-          "say": "We don't talk about geese.",
-          "action": "none",
-          "mood": "calm"
+          "say": "Puddle splash! Your turn! Harder!",
+          "action": "dance",
+          "mood": "happy",
+          "emoji": [
+            "💦"
+          ]
         },
         {
           "by": "a",
-          "say": "Correct. Moving on.",
-          "action": "sit",
-          "mood": "calm"
+          "say": "Splashed. Missed the puddle. Hit the dock.",
+          "action": "shake",
+          "mood": "silly"
         }
       ]
     },
     {
       "id": "duck-duck-04",
-      "context": "treat",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "One bread. Two ducks. A legal matter.",
-          "action": "think",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "Split it. I'll take the crust. Tactical.",
-          "action": "happy",
-          "mood": "happy"
-        }
-      ]
-    },
-    {
-      "id": "duck-duck-05",
       "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "I'll sleep on my left foot.",
+          "say": "One foot up. Head under wing. Off.",
           "action": "sleep",
           "mood": "sleepy"
         },
         {
           "by": "b",
-          "say": "Then I'll take the right foot. Balance.",
+          "say": "Same foot up. Synchronised. Elite.",
           "action": "sleep",
-          "mood": "calm"
+          "mood": "calm",
+          "emoji": [
+            "😴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-05",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Blueberry? Too round. Suspicious.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Round is good. Into the beak. Thank you.",
+          "action": "hearts",
+          "mood": "happy",
+          "emoji": [
+            "🫐"
+          ]
         }
       ]
     },
@@ -117,15 +123,78 @@
       "special": null,
       "turns": [
         {
+          "by": "a",
+          "say": "Loudest hello. Go.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
           "by": "b",
-          "say": "You blinked.",
-          "action": "none",
+          "say": "HELLO. Too loud? The dock shook.",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "a",
+          "say": "Feathers ruffled. You win.",
+          "action": "think",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-07",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Stealth walk. Silent feet. Watch.",
+          "action": "think",
           "mood": "proud"
         },
         {
           "by": "a",
-          "say": "That was a slow-motion ninja move. You missed it.",
-          "action": "none",
+          "say": "Silent feet. Very loud flapping. Close.",
+          "action": "zoomies",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-08",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Head scratch over there? Tilting my head here.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Scoot in. One hand, two heads.",
+          "action": "hearts",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "duck-duck-09",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Your wallpaper would make a great pond.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Guarding it already. Pond's safe.",
+          "action": "sit",
           "mood": "proud"
         }
       ]

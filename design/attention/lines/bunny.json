@@ -1,0 +1,479 @@
+{
+  "$comment": "Play lines (bunny): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts bunny",
+  "species": "bunny",
+  "version": 1,
+  "lines": [
+    {
+      "id": "bunny-play-001",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "none",
+      "say": "Nose twitching your way. Just noticing.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-play-002",
+      "trigger": "ladder1",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "News: I looked at you. Now I'm looking away.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-003",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "listen",
+      "say": "I noticed you first. As always.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-004",
+      "trigger": "ladder2",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Hopped a little closer. Not too close.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-005",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Loafing near your cursor now. Very casual loaf.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-006",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "none",
+      "say": "Two hops closer. Ears up, just in case.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-007",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "A tiny thump. The friendly kind.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-008",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Hello? A nose is waiting down here.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-009",
+      "trigger": "ladder3",
+      "mood": "dramatic",
+      "action": "listen",
+      "say": "Ahem. Bunny announcement. I'm here.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-010",
+      "trigger": "ladder4",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Binky! That's a jump that means play.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-011",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Watch! A twist in mid-air. That's an invitation.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-012",
+      "trigger": "ladder4",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Big news: a binky. For you. Play?",
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "Brought the ball. Nosed it all the way.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-014",
+      "trigger": "ladder5",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Ball, chin-rubbed and delivered. It's ours now.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-015",
+      "trigger": "ladder5",
+      "mood": "silly",
+      "action": "none",
+      "say": "I batted this ball over. Your turn.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting here. Loafed. Waiting nicely.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-play-017",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ears up. Eyes on you. Very patient.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-018",
+      "trigger": "ladder6",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "A bunny is sitting right here. Just saying.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You noticed! Binky incoming!",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "bunny-play-020",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Oh! Hello! My ears went straight up.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-021",
+      "trigger": "delighted",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Big news. You're here. I'm flopping.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "One thump. That's an official complaint.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My back is turned. A very dramatic back.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-024",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Grooming my ear. It's urgent.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Okay. A nose bump. We're friends again.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Turned back round. The drama's over.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That sulk was short. Bunnies forgive fast.",
+      "emoji": [
+        "🌸"
+      ]
+    },
+    {
+      "id": "bunny-play-028",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Batted it back! Mostly in the right direction.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-029",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Fetch is done. I'm flopping now. It means happy.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-030",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Brought it back. Sniffed it. Binkied.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-031",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Found me! My ears stuck out.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-032",
+      "trigger": "hideFound",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You spotted me! I was being a shadow.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-033",
+      "trigger": "hideFound",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "How did you know? Oh. The tail.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-034",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Came out by myself. The edge was a good edge.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-035",
+      "trigger": "hideTimeout",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Peeked, then hopped out. Hello again.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-036",
+      "trigger": "hideTimeout",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Hiding is done. I dug at the corner a bit.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-037",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Big stretch with me? Long bunny, front paws out.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-038",
+      "trigger": "refreshStretch",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Time to stretch? I'll go first. Very long.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-039",
+      "trigger": "refreshStretch",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Shoulders up by your ears? Stretch with me, ears and all.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow breaths with me? My nose will go slow too.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "One quiet minute? I'll loaf beside you.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "In, and out. Ears down, nice and slow.",
+      "emoji": [
+        "🌸"
+      ]
+    },
+    {
+      "id": "bunny-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of play? I've got a binky ready.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-044",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Quick game? I'll bat the ball first.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-045",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Short play break! Zoomies allowed.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-046",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Water break? I'll have a sip too.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "bunny-play-047",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A drink of water? I'll guard the leafy greens.",
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "bunny-play-048",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Sip some water? My nose says it's time.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-049",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hooray. Small news, big feeling.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-050",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good choice! A happy flop is coming.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-051",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Wonderful. I'll lead the way. Hop, hop.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later, then. I'll keep the edge warm.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-053",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "No problem. The offer stays fluffy.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-054",
+      "trigger": "refreshDecline",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Okay! I'll just dig at the taskbar.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-055",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You're on the other screen. Too far to hop.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-056",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Can't reach you over there. Bring me across?",
+      "emoji": []
+    },
+    {
+      "id": "bunny-play-057",
+      "trigger": "playApart",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Other screen? I'd need a very long binky.",
+      "emoji": []
+    }
+  ]
+}

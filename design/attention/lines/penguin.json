@@ -1,0 +1,477 @@
+{
+  "$comment": "Play lines (penguin): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts penguin",
+  "species": "penguin",
+  "version": 1,
+  "lines": [
+    {
+      "id": "penguin-play-001",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "none",
+      "say": "A discreet glance. Purely administrative.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "The staff has noticed you. Quietly.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-003",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "none",
+      "say": "Eyes front. Then eyes on you. Protocol.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-004",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "none",
+      "say": "Approaching. At a respectful distance.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-005",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I've relocated nearer your cursor. Formally.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-006",
+      "trigger": "ladder2",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Three steps closer. Each one deliberate.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-007",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Ahem. Excuse me. A moment of your time?",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-008",
+      "trigger": "ladder3",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Pardon the interruption. Is now convenient?",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-009",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "A small throat-clear. For your attention, if available.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-010",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "none",
+      "say": "A formal bow. You may bow back.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-011",
+      "trigger": "ladder4",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Bowing. That's how penguins say play.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-012",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "none",
+      "say": "The staff requests the pleasure of your company.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "A pebble. Presented with both flippers.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-014",
+      "trigger": "ladder5",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "For you: one excellent pebble. Smooth side up.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-015",
+      "trigger": "ladder5",
+      "mood": "calm",
+      "action": "none",
+      "say": "Among penguins, a pebble is a serious offer.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Standing by. As long as required.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-play-017",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I shall wait here. In full posture.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-018",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Still here. Tuxedo pressed. Awaiting instruction.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Splendid. Truly. My flippers are flapping.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-play-020",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Oh! Hello! Ahem. Good day.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-021",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Wonderful. The staff is delighted. Visibly.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I've turned to face the wall. Formally.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A formal complaint is being drafted. Briefly.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-024",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Busy polishing a pebble. Very busy.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Complaint withdrawn. We'll say no more.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Turning back round. All is in order.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That sulk lasted four seconds. Very efficient.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-028",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Retrieved. I slid the last part. For transport purposes.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-029",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Pebble returned. Slightly polished by my belly.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-030",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "That concludes today's fetching. Thank you all.",
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-play-031",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Found! I was hiding very formally.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-032",
+      "trigger": "hideFound",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Located. The tuxedo stands out, I admit.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-033",
+      "trigger": "hideFound",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Well spotted. Commendable eyesight.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-034",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I've come out. Hiding was getting dusty.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-035",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Back on duty. Hiding isn't in my job description.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-036",
+      "trigger": "hideTimeout",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Reappearing now. Please act surprised.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-037",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Shall we stretch? Flippers up, then down.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-038",
+      "trigger": "refreshStretch",
+      "mood": "proud",
+      "action": "wave",
+      "say": "A stretch break, if convenient. I'll demonstrate.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-039",
+      "trigger": "refreshStretch",
+      "mood": "calm",
+      "action": "wave",
+      "say": "Your shoulders have crept up. Stretch together?",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "One quiet minute of breathing? I'll keep time.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe with me. In. And out. Very orderly.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "A calm minute? Cool air in, warm air out.",
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of play? Strictly scheduled fun.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-044",
+      "trigger": "refreshPlay",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Quick game? I'll fetch the pebble.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-045",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Half a minute of recess. Permission granted.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-046",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Water break? Ice optional, but recommended.",
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-play-047",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Some water? I'll mind your desk.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "penguin-play-048",
+      "trigger": "refreshWater",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Sip of water? The staff will keep your chair warm. Not too warm.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-049",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Excellent decision. It goes in the record.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-050",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Very good. Off we go, in an orderly line.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-051",
+      "trigger": "refreshAccept",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Splendid. I'll lead. Follow the tuxedo.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Of course. The offer stays on file.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-053",
+      "trigger": "refreshDecline",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Understood. I'll be over here, standing nicely.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-054",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Later, then. No paperwork required.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-055",
+      "trigger": "playApart",
+      "mood": "silly",
+      "action": "sit",
+      "say": "You're on the other screen. Shall I send a memo?",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-056",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Too far to play. Might you bring me over?",
+      "emoji": []
+    },
+    {
+      "id": "penguin-play-057",
+      "trigger": "playApart",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Different display. I'd slide over, but there's a bezel.",
+      "emoji": []
+    }
+  ]
+}

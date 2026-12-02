@@ -1,8 +1,8 @@
 {
-  "$comment": "Pair banter seed lines (bunny + cat), design/multi-pet/SPEC.md §4. 'by' is 'a' (bunny) or 'b' (cat). Kid-safe in both modes; {name} = speaker, {other} = listener. Ships as resources/lines/pairs/bunny-cat.json.",
+  "$comment": "Pair banter (bunny + cat), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (bunny) or 'b' (cat). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts bunny-cat",
   "a": "bunny",
   "b": "cat",
-  "version": 1,
+  "version": 2,
   "exchanges": [
     {
       "id": "bunny-cat-01",
@@ -11,109 +11,310 @@
       "turns": [
         {
           "by": "a",
-          "say": "Nose rub. That's hello in bunny. You should know that.",
-          "action": "happy",
-          "mood": "happy"
+          "say": "Nose touch! Loafing beside you. Means hello.",
+          "action": "sit",
+          "mood": "happy",
+          "emoji": [
+            "🐰"
+          ]
         },
         {
           "by": "b",
-          "say": "Knew that. I was letting you explain.",
+          "say": "Cheek rub. Means you're mine now.",
+          "action": "happy",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Chin rub. Means you're mine back.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🌸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Binky! Binky! Sorry, the joy fell out.",
+          "action": "backflip",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Jumped once. Very tall. Done for the year.",
           "action": "sit",
           "mood": "proud"
         }
       ]
     },
     {
-      "id": "bunny-cat-02",
+      "id": "bunny-cat-03",
       "context": "rest",
       "special": null,
       "turns": [
         {
           "by": "a",
-          "say": "I'm flopping beside you. It looks dramatic. It means happy.",
+          "say": "Flopped over sideways. Don't worry, it means happy.",
           "action": "sleep",
           "mood": "calm"
         },
         {
           "by": "b",
-          "say": "Same. I call it a loaf.",
+          "say": "Knew that. Doing the same. Less loudly.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "💤"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Your nose never stops. Very distracting.",
+          "action": "think",
+          "mood": "concerned"
+        },
+        {
+          "by": "a",
+          "say": "Nose twitches aren't blinks! Rules!",
+          "action": "shake",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Checking the rulebook. It's me. Denied.",
+          "action": "sit",
+          "mood": "proud",
+          "emoji": [
+            "😼"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-05",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Tried your foot thump. Made no sound.",
+          "action": "shake",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Thump harder! Complaints need volume.",
+          "action": "happy",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Complaint filed. Subject: the vacuum.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Ears flat. Is the other hand free?",
+          "action": "sit",
+          "mood": "gentle"
+        },
+        {
+          "by": "b",
+          "say": "Other hand is booked. By my tail.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Chin-marked the hand. Shared now.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🌸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-07",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Something's under the taskbar. Digging.",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Sat on it. Whatever it is, it's flat now.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Flat treasure! Still treasure!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-08",
+      "context": "agent",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Agent typed for an hour. Not one mouse.",
+          "action": "think",
+          "mood": "calm",
+          "emoji": [
+            "👀"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "Did it look like a hawk? From up there?",
+          "action": "listen",
+          "mood": "concerned"
+        },
+        {
+          "by": "b",
+          "say": "Just letters. Safe. Keep loafing.",
+          "action": "sleep",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-09",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Circling your paws. Three laps. That's hello.",
+          "action": "spin",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Turning to watch. Now we're both spinning.",
+          "action": "spin",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Dizzy hello! Best kind!",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🐰"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-10",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Zoomies! Left side to right side!",
+          "action": "zoomies",
+          "mood": "happy",
+          "emoji": [
+            "🌸"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "Pounced. Missed. Pretended I meant it.",
+          "action": "sit",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Again! Miss me again!",
+          "action": "backflip",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-cat-11",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Loafing next to you. Paws tucked.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Two loaves. Smells like a bakery here.",
+          "action": "sleep",
+          "mood": "sleepy",
+          "emoji": [
+            "😴"
+          ]
+        },
+        {
+          "by": "b",
+          "say": "A sleepy bakery. Closing early.",
           "action": "sleep",
           "mood": "sleepy"
         }
       ]
     },
     {
-      "id": "bunny-cat-03",
-      "context": "contest",
-      "special": null,
-      "turns": [
-        {
-          "by": "b",
-          "say": "You blinked.",
-          "action": "sit",
-          "mood": "proud"
-        },
-        {
-          "by": "a",
-          "say": "That was a nose twitch. Very different. I'm still winning.",
-          "action": "none",
-          "mood": "dramatic"
-        }
-      ]
-    },
-    {
-      "id": "bunny-cat-04",
-      "context": "play",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "I did a binky! Did you see? Joy was too big.",
-          "action": "backflip",
-          "mood": "happy"
-        },
-        {
-          "by": "b",
-          "say": "Saw it. I'll pretend I didn't, for my reputation.",
-          "action": "sit",
-          "mood": "calm"
-        }
-      ]
-    },
-    {
-      "id": "bunny-cat-05",
-      "context": "jealous",
-      "special": null,
-      "turns": [
-        {
-          "by": "a",
-          "say": "Thump. Official complaint: I also have a head for petting.",
-          "action": "shake",
-          "mood": "dramatic"
-        },
-        {
-          "by": "b",
-          "say": "...fine. Half the hand is yours.",
-          "action": "sit",
-          "mood": "gentle"
-        }
-      ]
-    },
-    {
-      "id": "bunny-cat-06",
+      "id": "bunny-cat-12",
       "context": "idle",
       "special": null,
       "turns": [
         {
+          "by": "a",
+          "say": "Ears up. Heard a crinkle. Was it hay?",
+          "action": "listen",
+          "mood": "concerned"
+        },
+        {
           "by": "b",
-          "say": "Something's under the taskbar.",
-          "action": "think",
+          "say": "Snack bag. The human's. Not sharing.",
+          "action": "sit",
           "mood": "calm"
         },
         {
           "by": "a",
-          "say": "I know! I've been digging for days. It's very important.",
-          "action": "listen",
+          "say": "Rude crinkle. Ears down.",
+          "action": "sit",
           "mood": "dramatic"
         }
       ]
