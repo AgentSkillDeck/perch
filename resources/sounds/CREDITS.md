@@ -39,6 +39,11 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | Squeak toy sounds (OpenGameArt) | bart | CC0 1.0 | https://opengameart.org/content/squeak-toy-sounds |
 | Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo) | qubodup, Zabuhailo | CC0 1.0 | https://opengameart.org/content/squeaky-rat |
 | Thwack sounds (OpenGameArt) | OpenGameArt contributor (see page) | CC0 1.0 | https://opengameart.org/content/thwack-sounds |
+| Erdkröte Paarungsruf.OGG (Wikimedia Commons) | Rabe19 | Public domain | https://commons.wikimedia.org/wiki/File:Erdkr%C3%B6te_Paarungsruf.OGG |
+| Jump landing (OpenGameArt) | macro | CC0 1.0 | https://opengameart.org/content/jump-landing |
+| Jump landing sound (OpenGameArt) | qubodup | CC0 1.0 | https://opengameart.org/content/jump-landing-sound |
+| Maullido de gata hembra.ogg (Wikimedia Commons) | George Miquilena | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra.ogg |
+| Purring cat.oga (Wikimedia Commons) | Mysid | Public domain | https://commons.wikimedia.org/wiki/File:Purring_cat.oga |
 
 ## Per file
 
@@ -94,6 +99,38 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | treats/crunch1 | CC0 1.0 | Apple bite (OpenGameArt; from Freesound 333825) | Apple bite crunch |
 | treats/crunch2 | CC0 1.0 | Crunch sounds cucumber (OpenGameArt) | Cucumber crunch |
 | treats/slurp | CC0 1.0 | 8 wet squish, slurp impacts (OpenGameArt) | Wet slurp (generic wet impact; approximate for lapping milk) |
+| land/thump1 | CC0 1.0 | Jump landing (OpenGameArt) | Soft landing thud (fur lands: cat, dog, bunny, hamster, guinea pig) |
+| land/thump2 | CC0 1.0 | Jump landing sound (OpenGameArt) | Short soft landing thud; also the pounce on the laser dot |
+| land/splat1 | CC0 1.0 | 40 CC0 water / splash / slime SFX (OpenGameArt) | Wet splat landing (slime, frog), slime_16 |
+| land/splat2 | CC0 1.0 | 40 CC0 water / splash / slime SFX (OpenGameArt) | Wet splat landing (slime, frog), slime_04 |
+| duck/squeak1 | CC0 1.0 | Squeak toy sounds (OpenGameArt) | Real rubber squeak toy pressed (the duck squish joke), squeak1 |
+| duck/squeak2 | CC0 1.0 | Squeak toy sounds (OpenGameArt) | Real rubber squeak toy pressed, squeak5 |
+| duck/squeak_release | CC0 1.0 | Squeak toy sounds (OpenGameArt) | Squeak toy released (squish release), squeak2 |
+| duck/quackquack | CC0 1.0 | Ducks snatching.ogg (Wikimedia Commons) | Two quacks in a row (quack1 + quack3): double tap, bonk 2 (derived from duck/quack1; confirm by ear) |
+| duck/dizzy | CC0 1.0 | Ducks snatching.ogg (Wikimedia Commons) | Woozy quack: slowed 0.8x with a slow vibrato (bonk 4) (derived from duck/quack2; confirm by ear) |
+| cat/complain | CC0 1.0 | Maullido de gata hembra.ogg (Wikimedia Commons) | Adult female cat complaining meow (bonk 2), light denoise, cut at 1.45 s |
+| cat/dizzy | CC0 1.0 | Cat Purr & Meow (OpenGameArt) | Woozy meow: slowed 0.85x with a slow vibrato (bonk 4) (derived from cat/meow3; confirm by ear) |
+| dog/woofwoof | CC0 1.0 | Dog sounds (OpenGameArt) | Two barks in a row (bark1 + bark3): double tap (derived from dog/bark1; confirm by ear) |
+| dog/yelp | CC0 1.0 | Dog sounds (OpenGameArt) | Bark pitched up 1.3x as a startled yelp (bonk 1, thrown) (derived from dog/bark2; confirm by ear) |
+| dragon/purr | Public domain | Purring cat.oga (Wikimedia Commons) | Real cat purr pitched down 0.72x to a big rumble, petting loop (seam crossfaded) |
+| dragon/hiss | CC0 1.0 | Cat hissing - Zabuhailo.wav (Wikimedia Commons, from Freesound) | Cat hiss pitched down 0.8x as an offended dragon hiss (bonk 3) (derived from cat/hiss; confirm by ear) |
+| dragon/dizzy | CC0 1.0 | 439280 schots angry-tiger.wav (Wikimedia Commons, from Freesound) + Squeak toy sounds (OpenGameArt) | Woozy roar: slowed 0.85x with a slow vibrato (bonk 4) (derived from dragon/squeak_roar2; confirm by ear) |
+| frog/trill | Public domain | Erdkröte Paarungsruf.OGG (Wikimedia Commons) | Common toad release trill, petting loop (seam crossfaded), denoised and low-passed |
+| frog/croak_big | Public domain | Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons) | Croak pitched down 0.8x (bonk 3) (derived from frog/croak3; confirm by ear) |
+| frog/dizzy | Public domain | Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons) | Woozy croak: slowed 0.85x with a slow vibrato (bonk 4) (derived from frog/croak1; confirm by ear) |
+| frog/eep | Public domain | Laubfrosch Balzruf.OGG (Wikimedia Commons) | Tree frog call pitched up 1.25x as a startled eep (thrown) (derived from frog/ribbit; confirm by ear) |
+| slime/splort | CC0 1.0 | 40 CC0 water / splash / slime SFX (OpenGameArt) | Slime splort (bonk 2), slime_15 |
+| slime/blorp | CC0 1.0 | 40 CC0 water / splash / slime SFX (OpenGameArt) | Slime blorp pitched down 0.85x (bonk 3), slime_09 |
+| slime/schlup | CC0 1.0 | 40 CC0 water / splash / slime SFX (OpenGameArt) | Slime schlup (squish release), slime_10 |
+| slime/dizzy | CC0 1.0 | Silly Sound Effects (OpenGameArt) | Woozy bloop: slowed 0.8x with vibrato (bonk 4) (derived from slime/bloop; confirm by ear) |
+| slime/deflate | CC0 1.0 | 40 CC0 water / splash / slime SFX (OpenGameArt) | Squelch pitched down 0.7x as a deflating flop (bonk 5) (derived from slime/squelch2; confirm by ear) |
+| slime/wheee | CC0 1.0 | Silly Sound Effects (OpenGameArt) | Three bloops rising in pitch: a little "whee" (thrown) (derived from slime/bloop; confirm by ear) |
+| bunny/honk | CC0 1.0 | Rabbit oinks and squeaks.wav (Wikimedia Commons) | Burst of rabbit honks / oinks (double tap, first bonk, thrown) |
+| bunny/dizzy | CC0 1.0 | Rabbit oinks and squeaks.wav (Wikimedia Commons) | Woozy snuffle: slowed 0.85x with a slow vibrato (bonk 4) (derived from bunny/snuffle1; confirm by ear) |
+| hamster/dizzy | ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service | Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow "Perch pet sounds", take hamster_squeak_3 | Woozy squeak: slowed 0.85x with vibrato (bonk 4) (derived from hamster/squeak2; confirm by ear) |
+| guineapig/dizzy | Public domain (PD-self, released by the author) | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | Woozy wheek: slowed 0.85x with vibrato (bonk 4) (derived from guineapig/wheek1; confirm by ear) |
+| penguin/dizzy | CC0 1.0 | Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone) | Woozy squawk: slowed 0.85x with a slow vibrato (bonk 4) (derived from penguin/squawk2; confirm by ear) |
+| penguin/sigh | CC0 1.0 | Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone) | Squawk pitched down 0.72x, low-passed and faded as a tired sigh (bonk 5) (derived from penguin/squawk1; confirm by ear) |
 
 The guinea pig clips are cut from four short 2006-2007 recordings by Wikimedia Commons user The undertow, released into the public domain ({{PD-self}}, "own work"). Roles follow the captions on Wikipedia's Guinea pig article: Happy is the bubbling purr made when petted, Keep Away is the rumble, Angry is the teeth chatter, Feeding Wheek is the wheek. They are 11 kHz recordings, so they sound a little dull at the top end. No public-domain or CC0 chut was found: happy moments use short purr bursts until one is generated (see research/SOUNDS.md).
 
@@ -112,5 +149,42 @@ These clips were generated with ElevenLabs Sound Effects (`eleven_text_to_sound_
 | bunny/thump1–2 | generic thuds |
 | treats/slurp | wet impact |
 | guineapig/chut1–2 | purr bursts (no CC0 or public domain chut existed); added 2026-12-03 |
+
+
+### Touch sounds (added 2026-12-03)
+
+Every species got a sound for every touch (squeeze, release, petting, the five bonks, a throw and a landing). Free recordings were used first; these takes fill the gaps. Each prompt gave 4 takes; the one kept is the loudest clean take by measurement (integrated loudness and peak, no clipped samples, the lowest noise floor, a single burst of the right length), then it was trimmed and loudness-matched like the rest of the pack. All takes, picked or not, are in `_candidates/elevenlabs/` (see its `index.html`).
+
+| File | Take kept | What it is |
+|---|---|---|
+| cat/mrrp1 | cat_mrrp_3 | Annoyed "mrrrp" protest trill (squish, first bonk, thrown) |
+| cat/mrrp2 | cat_mrrp_1 | Annoyed "mrrrp" protest trill |
+| cat/sigh | cat_sigh_3 | Small tired sigh with a faint mew (bonk 5 flop) |
+| dog/grumble1 | dog_grumble_3 | Low closed-mouth grumble (squish, bonk 2) |
+| dog/grumble2 | dog_grumble_4 | Low closed-mouth grumble |
+| dog/sigh | dog_sigh_3 | Long dramatic flop sigh (bonk 5) |
+| dragon/puff1 | dragon_puff_2 | Snorted smoke puff (double tap, squish) |
+| dragon/puff2 | dragon_puff_3 | Snorted smoke puff |
+| dragon/snort | dragon_puff_4 | Softer smoke snort (squish release) |
+| dragon/sigh | dragon_puff_1 | Smoke puff pitched down 0.8x as a smoky flop sigh (bonk 5) |
+| duck/chatter | duck_chatter_2 | Soft contented quack chatter, petting loop (seam crossfaded) |
+| duck/sigh | duck_sigh_1 | Deflated low quack (bonk 5 flop) |
+| penguin/coo | penguin_coo_2 | Soft contented chirrup / coo, petting loop (seam crossfaded) |
+| penguin/squawk3 | penguin_squawk_2 | Startled indignant squawk (squish, first bonk, thrown) |
+| penguin/squawk4 | penguin_squawk_1 | Indignant bray (bonk 3) |
+| hamster/brux | hamster_brux_2 | Contented bruxing and soft chitter, petting loop (seam crossfaded) |
+| hamster/squeal | hamster_squeal_2 | Offended squeal with a tiny hiss (bonk 3) |
+| hamster/sigh | rodent_sigh_3 | Tiny rodent sigh, pitched up 1.2x (bonk 5) |
+| bunny/grunt1 | bunny_grunt_2 | Annoyed nose grunt (squish, bonk 3) |
+| bunny/grunt2 | bunny_grunt_4 | Annoyed nose grunt and honk |
+| bunny/sigh | rodent_sigh_1 | Tiny rodent sigh (bonk 5) |
+| guineapig/sigh | rodent_sigh_1 | Tiny rodent sigh, pitched up 1.12x (bonk 5) |
+| frog/blrrp1 | frog_blrrp_3 | Wet bubbly "blrrp" when squeezed |
+| frog/blrrp2 | frog_blrrp_4 | Wet bubbly "blrrp" |
+| frog/sigh | frog_blrrp_2 | Blrrp pitched down 0.75x as a deflating sigh (bonk 5) |
+| slime/wobble | slime_wobble_1 | Gentle jelly wobble and squelch, petting loop (seam crossfaded) |
+| land/flap1 | bird_flapland_4 | Small wings flutter and a soft landing pat (duck, penguin, dragon land) |
+| land/flap2 | bird_flapland_1 | Wings flutter and landing |
+| toys/bounce | toy_ball_bounce_4 | Rubber ball bouncing on a wooden floor (fetch ball lands) |
 
 Unpicked takes are kept in `_candidates/elevenlabs/` for auditioning. They aren't bundled.
