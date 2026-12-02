@@ -1,6 +1,12 @@
 # Guinea pig (Nugget) in multi-pet: pair specials and banter
 
-Handoff for the multi-pet agent. This file adds the tenth species, `guineapig`, to the household design in `design/multi-pet/SPEC.md` and `social.json`. **Nothing here is wired in.** The multi-pet agent owns `social.json`, `lines/` and the generated `social-generated.ts`, and will paste these in.
+Handoff for the multi-pet agent. This file adds the tenth species, `guineapig`, to the household design in `design/multi-pet/SPEC.md` and `social.json`. **Wired in (2026-12-03).** Sections 1-4 are in `social.json`, `lines/` and the generated `social-generated.ts`, with these changes:
+- `popcornBinkyParty` runs on `copycat` (performer = guinea pig, mimic = bunny), not `duetDance`, which is Phase 2. The guinea pig popcorns (`hop`) and the bunny copies it. The bunny rig has no separate binky anim; its `hop` is the binky.
+- `notTheSame` runs on `stareContest` and its banter comes from the special exchange. `herdTrain` stays Phase 2.
+- Each pair file has 8 or more exchanges, because `check-lines` requires a minimum of 8 and every context. The 6 exchanges here were kept, with small fixes where the validator flagged them.
+- `freezeBuddies` is unchanged: specials are pairs, and it is Phase 2.
+- The `penguinBow` reply is `hop`, in `BOW_REPLY`, `joint.ts`.
+- Attention: the ladder invite is a popcorn, then a wheek (`hop` then `reach`, sound `call`). The fetch style is `bat`. There are 57 play lines in `design/attention/lines/guineapig.json`.
 
 Every banter turn below was run through `filterOutput` in kid and adult mode, with the speaker's own Bible `bannedMatch`. Each turn uses an action from the speaker's own species `actions` list, a valid mood and 12 words or fewer. Pair file names follow SPEC.md §4: the two ids in alphabetical order, so `bunny-guineapig`, `cat-guineapig`, `dog-guineapig` and `guineapig-hamster` (there `a` is the guinea pig).
 
