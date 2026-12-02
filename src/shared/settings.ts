@@ -599,6 +599,40 @@ export function effectiveBreakReminders(s: Pick<Settings, 'breakReminders' | 'at
   return s.breakReminders ?? s.attention !== 'chill';
 }
 
+/**
+ * A legacy single-pet write (the tray's Pet menu, "switch to the dog", Bring here's position save, an older Den
+ * pane) reaches the lead pet: `petId`, `petColors`/`petNames` for the lead's species and `petPosition` update
+ * pets[0]. A write that sets `pets` itself wins. Pure; `next` is the sanitised result of `{...prev, ...partial}`.
+ */
+export function legacyToLead(prev: Settings, partial: Partial<Settings>, next: Settings): Settings {
+  if (partial.pets !== undefined) return next;
+  const lead = next.pets[0];
+  if (!lead) return next;
+  let l = lead;
+  if (partial.petId !== undefined && next.petId !== lead.species) {
+    l = { ...l, species: next.petId, color: next.petColors[next.petId] ?? null, name: next.petNames[next.petId] ?? '' };
+  } else {
+    if (partial.petColors !== undefined) {
+      const c = next.petColors[l.species] ?? null;
+      if (JSON.stringify(c) !== JSON.stringify(l.color)) l = { ...l, color: c };
+    }
+    if (partial.petNames !== undefined) {
+      const n = next.petNames[l.species] ?? '';
+      if (n !== l.name) l = { ...l, name: n };
+    }
+  }
+  if (partial.petPosition !== undefined && JSON.stringify(next.petPosition) !== JSON.stringify(l.position)) l = { ...l, position: next.petPosition };
+  if (l === lead) return next;
+  void prev;
+  return { ...next, pets: [l, ...next.pets.slice(1)] };
+}
+
+/** True when the only change between two pet lists is where the pets stand (saved every few seconds: no UI push). */
+export function onlyPositionsChanged(a: readonly PetInstance[], b: readonly PetInstance[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((p, i) => JSON.stringify({ ...p, position: null }) === JSON.stringify({ ...b[i], position: null }));
+}
+
 /** What main writes for older builds and for the watch module's long-session suppression. */
 export function withLegacyMirrors(s: Settings): Settings {
   return mirrorLead({ ...s, stretchReminders: effectiveBreakReminders(s) });

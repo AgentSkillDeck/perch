@@ -12,12 +12,17 @@ import type { SettingsStore } from './settings-store.js';
 import { lastPane, rememberPane, settingsWindow } from './settings-window.js';
 import { isSettingsPane } from '../shared/settings-panes.js';
 import type { Brain } from './brain/index.js';
+import type { Household } from './household.js';
+import { isPetId } from '../shared/household/ids.js';
+import { parsePetsAction } from '../shared/household/pets-actions.js';
 
 export interface IpcDeps {
   store: SettingsStore;
   packs: PackManager;
   overlays: OverlayManager;
   pet: PetController;
+  /** the household (multi-pet): gestures route to the pet they name; pets:* actions */
+  household?: Household;
   brain: Brain;
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
@@ -159,7 +164,21 @@ export function registerIpc(deps: IpcDeps): void {
     if (typeof g.vx === 'number' && Number.isFinite(g.vx)) msg.vx = g.vx;
     if (typeof g.vy === 'number' && Number.isFinite(g.vy)) msg.vy = g.vy;
     if (typeof g.value === 'number' && Number.isFinite(g.value)) msg.value = g.value;
-    pet.handleGesture(msg);
+    // multi-pet: the overlay names the pet it routed the pointer to (in-window hit routing, SPEC A.1)
+    const target = isPetId(g.petId) ? deps.household?.pet(g.petId) ?? null : pet;
+    target?.handleGesture(msg);
+  });
+
+  ipcMain.on('overlay:toy', (e, m: unknown) => {
+    if (displayOf(e) === null || !isRecord(m) || !deps.household) return;
+    if (m.type !== 'grab' && m.type !== 'move' && m.type !== 'release') return;
+    const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    deps.household.onToy({ type: m.type, x: n(m.x), y: n(m.y), vx: Math.max(-4000, Math.min(4000, n(m.vx))), vy: Math.max(-4000, Math.min(4000, n(m.vy))) });
+  });
+
+  ipcMain.on('overlay:choice', (e, id: unknown) => {
+    if (displayOf(e) === null || typeof id !== 'string') return;
+    deps.household?.onChoice(id);
   });
 
   ipcMain.on('overlay:chat', (e, text: unknown) => {
@@ -268,6 +287,15 @@ export function registerIpc(deps: IpcDeps): void {
     const snap = snapshotFor(deps);
     pushSettingsChanged(deps);
     return snap;
+  });
+
+  // the Den's Pets pane: the allow-listed pets:* actions (pets and petsAway are read-only through settings:set)
+  ipcMain.handle('pets:action', (e, type: unknown, payload: unknown) => {
+    if (!fromSettings(e) || !deps.household) return null;
+    const a = parsePetsAction(type, payload);
+    const r = a ? deps.household.petsAction(a) : { ok: false as const, reason: 'invalid' as const };
+    pushSettingsChanged(deps);
+    return r.ok ? { ok: true } : { ok: false, reason: r.reason };
   });
 
   ipcMain.handle('packs:import', (e) => (fromSettings(e) ? importPetInteractive(deps) : { ok: false, error: 'not allowed' }));

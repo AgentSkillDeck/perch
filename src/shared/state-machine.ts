@@ -63,6 +63,10 @@ export interface TrickState {
   anim?: string;
 }
 
+/** Behaviour ids of a household-scripted walk (`goTo`): the run variant moves at run speed. */
+export const SCRIPTED_WALK = 'scripted:walk';
+export const SCRIPTED_RUN = 'scripted:run';
+
 export interface PetState {
   mode: PetMode;
   x: number;
@@ -136,7 +140,11 @@ export type PetAction =
   /** start a chosen behaviour (body → mode mapping, §2) */
   | { type: 'behave'; pick: BehaviourPick }
   /** a reaction: startTrick motion 'hold' with anim; id → trick id */
-  | { type: 'react'; id: string; anim: string; holdMs: number };
+  | { type: 'react'; id: string; anim: string; holdMs: number }
+  /** household scripts (joint behaviours, attention steps, games): walk (or run) to x on the pet's own display */
+  | { type: 'goTo'; x: number; run?: boolean }
+  /** household scripts: turn to face a direction */
+  | { type: 'face'; dir: 1 | -1 };
 
 /** Longest patrol leg (§2). */
 export const PATROL_MAX_PX = 600;
@@ -552,6 +560,23 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
       s = startPick(s, action.pick, env, rng, events);
       break;
     }
+    case 'goTo': {
+      if (s.mode === 'drag' || s.mode === 'fall' || s.mode === 'sleep') break;
+      const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
+      const target = clampToHome(d, env.width / 2, action.x);
+      if (Math.abs(target - s.x) < 2) {
+        s = setMode({ ...s, vx: 0, vy: 0, trick: null }, 'idle', 1500);
+        break;
+      }
+      const facing: 1 | -1 = target >= s.x ? 1 : -1;
+      const behaviour: ActiveBehaviour = { id: action.run ? SCRIPTED_RUN : SCRIPTED_WALK, variant: 0, anim: 'walk', startedAt: env.nowMs ?? 0, durationMs: 20000 };
+      s = { ...setMode({ ...s, trick: null }, 'walk', 20000), walkTargetX: target, facing, behaviour };
+      break;
+    }
+    case 'face': {
+      if (s.mode !== 'drag' && s.mode !== 'fall') s = { ...s, facing: action.dir };
+      break;
+    }
     case 'react': {
       if (s.mode === 'drag') break;
       const trick: TrickState = {
@@ -795,7 +820,7 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
         break;
       }
       const target = s.walkTargetX ?? s.x;
-      const arrived = moveTowards(s, target, env.walkSpeed, dt);
+      const arrived = moveTowards(s, target, s.behaviour?.id === SCRIPTED_RUN ? env.runSpeed : env.walkSpeed, dt);
       d = resolveDisplay(s, env, events);
       if ((s.mode as PetMode) === 'fall') break; // stepped off a ledge onto a lower display
       const hitWall = clampToWalls(s, env, d, 0, true);

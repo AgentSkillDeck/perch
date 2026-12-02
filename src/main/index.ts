@@ -28,6 +28,9 @@ import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js
 import { OverlayManager } from './overlay-manager.js';
 import { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
+import { Household } from './household.js';
+import { BehaviourStore } from './behaviour-store.js';
+import { FullscreenWatch } from './fullscreen.js';
 import { SettingsStore } from './settings-store.js';
 import { openSettingsWindow } from './settings-window.js';
 import { PerchTray } from './tray.js';
@@ -97,6 +100,7 @@ function main(): void {
   /** Native dialogs while the overlay may be interactive: the overlay steps aside (src/main/dialog-yield.ts). */
   const yieldDialog = <T,>(fn: () => T | Promise<T>): Promise<T> => (overlays ? overlays.yieldForDialog(fn) : Promise.resolve(fn()));
   let pet: PetController | null = null;
+  let household: Household | null = null;
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
   let menu: MenuHandle | null = null;
@@ -126,6 +130,7 @@ function main(): void {
   let quitting = false;
   app.on('before-quit', (e) => {
     updater?.stop();
+    household?.stop();
     pet?.stop();
     menu?.destroy();
     menu = null;
@@ -201,14 +206,20 @@ function main(): void {
           }
         },
       });
-      controller = new PetController(s, packs, overlays, theBrain, DEMO, {
-        behaviourFile: DEMO ? undefined : path.join(app.getPath('userData'), 'behaviour-state.json'),
-        helplines,
-      });
+      // the household (design/multi-pet/SPEC.md §2.1): one budget, director, ladder and voice lane; one controller
+      // per pet. The lead (pets[0]) is the controller the rest of main talks to.
+      const bstore = new BehaviourStore(DEMO ? '' : path.join(app.getPath('userData'), 'behaviour-state.json'), s.get().pets[0]?.id);
+      household = new Household({ store: s, packs, overlays, brain: theBrain, demo: DEMO, bstore, helplines, onPetsChanged: () => (tray?.rebuild(), menu?.refresh()) });
+      const hh = household;
+      controller = hh.createLead();
       pet = controller;
       const ov = overlays;
       ov.sync();
+      hh.startCompanions();
       controller.start();
+      // a fullscreen app frontmost closes the attention gates (src/main/fullscreen.ts; event-driven, no polling)
+      const fsWatch = new FullscreenWatch((on) => hh.setFullscreen(on));
+      app.on('before-quit', () => fsWatch.stop());
 
       // ---- consent + permission flows ----
       /** Kid-safe replies can be turned off only through this main-process dialog (review M5). */
@@ -486,7 +497,7 @@ function main(): void {
       });
       registerUpdatesIpc(updater, ipcMain);
       void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
-      const deps = { store: s, packs, overlays: ov, pet: controller, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
+      const deps = { store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
       menu = installMenu({

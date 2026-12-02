@@ -1,6 +1,7 @@
 import { volumeGain } from '../../shared/settings.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
-import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
+import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
+import { CompanionView, COALESCE_MS } from './companion.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
 import { BREATHE_PATTERN } from '../../shared/tricks/breathe.js';
@@ -105,6 +106,113 @@ function reducedMotion(): boolean {
 // no MSAA on the full-screen layer whatever the quality: small fast particles do not need it (perf/REPORT.md fix 4)
 const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), false);
 effects.viewSize = () => ({ width: viewW(), height: viewH() });
+
+// ---------- the other pets (multi-pet, design/multi-pet/SPEC.md A.1): same window, own rig, bubble and gestures ----------
+
+const companions = new Map<string, CompanionView>();
+/** snapshots that arrived before the config that creates their view */
+const pendingCompanion = new Map<string, PetSnapshot>();
+/** the companion the pointer went down on: it owns the pointer until up (hover-router.ts rule) */
+let companionDown: CompanionView | null = null;
+
+function companionEnv(): ConstructorParameters<typeof CompanionView>[1] {
+  return {
+    stage,
+    toLocal,
+    low: () => isLow(),
+    profile: () => config?.powerProfile,
+    reducedMotion: () => reducedMotion(),
+    quality: () => effectiveQuality(config?.settings.quality ?? 'high', config?.powerProfile),
+    pointer: () => lastPointer,
+    leadBox: () => (petVisible ? petRect : null),
+    leadBubble: () => {
+      if (threadEl.hidden) return null;
+      const r = rectOf(threadEl);
+      return { x: r.left, y: r.top, width: r.width, height: r.height };
+    },
+    view: () => ({ x: 0, y: 0, width: viewW(), height: viewH() }),
+    onDrew: (now) => leadPiggyback(now),
+    log: (m) => perch.log(m),
+  };
+}
+
+function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
+  const want = new Map((cfg.companions ?? []).map((c) => [c.petId, c]));
+  for (const [id, v] of companions) {
+    if (!want.has(id)) {
+      v.destroy();
+      companions.delete(id);
+    }
+  }
+  for (const [id, info] of want) {
+    let v = companions.get(id);
+    if (!v) {
+      v = new CompanionView(info, companionEnv(), (g) => perch.gesture({ ...(g as Parameters<typeof perch.gesture>[0]), petId: id }));
+      companions.set(id, v);
+      const snap = pendingCompanion.get(id);
+      pendingCompanion.delete(id);
+      void v.setInfo(info, true).then(() => snap && v!.apply(snap));
+      if (snap) v.apply(snap);
+    } else void v.setInfo(info, qualityChanged);
+  }
+}
+
+/** Pets on this display, topmost first: the snapshot z (main's z-order), the lead winning ties. */
+function petsTopFirst(): ('lead' | CompanionView)[] {
+  const list: { p: 'lead' | CompanionView; z: number; n: number }[] = [{ p: 'lead', z: pet?.z ?? 1, n: 0 }];
+  let n = 1;
+  for (const c of companions.values()) list.push({ p: c, z: c.snap?.z ?? 1, n: n++ });
+  return list.sort((a, b) => b.z - a.z || a.n - b.n).map((x) => x.p);
+}
+
+/** The pet under the pointer (pixel-accurate), topmost first. */
+function petAt(x: number, y: number): 'lead' | CompanionView | null {
+  for (const p of petsTopFirst()) {
+    if (p === 'lead' ? overPet(x, y) : p.hit(x, y)) return p;
+  }
+  return null;
+}
+
+// ---------- toy and laser dot (games, attention step 5): DOM only, drawn only while a game is live ----------
+
+const toyEl = document.createElement('div');
+toyEl.id = 'toy';
+toyEl.hidden = true;
+const laserEl = document.createElement('div');
+laserEl.id = 'laser';
+laserEl.hidden = true;
+stage.append(toyEl, laserEl);
+let play: PlayView | null = null;
+let toyDown: { samples: { x: number; y: number; t: number }[] } | null = null;
+const TOY_GLYPH: Record<string, string> = { ball: '', yarn: '🧶', pebble: '', gem: '💎' };
+
+function applyPlay(v: PlayView | null): void {
+  play = v;
+  const id = init?.displayId;
+  const toy = v?.toy && v.toy.displayId === id ? v.toy : null;
+  toyEl.hidden = !toy;
+  if (toy) {
+    const l = toLocal(toy.x, toy.y);
+    toyEl.dataset.kind = toy.kind;
+    toyEl.textContent = TOY_GLYPH[toy.kind] ?? '';
+    toyEl.style.width = toyEl.style.height = `${toy.size}px`;
+    toyEl.style.fontSize = `${Math.round(toy.size * 0.9)}px`;
+    toyEl.style.transform = `translate(${(l.x - toy.size / 2).toFixed(1)}px, ${(l.y - toy.size / 2).toFixed(1)}px)`;
+  }
+  const dot = v?.laser && v.laser.displayId === id ? v.laser : null;
+  laserEl.hidden = !dot;
+  if (dot) {
+    const l = toLocal(dot.x, dot.y);
+    laserEl.style.transform = `translate(${(l.x - 5).toFixed(1)}px, ${(l.y - 5).toFixed(1)}px)`;
+  }
+  scheduleShape();
+}
+
+function toyHit(x: number, y: number): boolean {
+  if (toyEl.hidden || !play?.toy) return false;
+  const r = rectOf(toyEl);
+  return x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6;
+}
 
 // ---------- helpers ----------
 
@@ -257,6 +365,7 @@ function applyPet(snap: PetSnapshot): void {
     }
   }
   petWrap.hidden = !petVisible;
+  petWrap.style.zIndex = String(snap.z ?? 1);
 
   const jump = snap.mode === 'drag' || prev === null || Math.abs((prev?.x ?? 0) - snap.x) > 200 || Math.abs((prev?.y ?? 0) - snap.y) > 200;
   // Gait phase advances with distance travelled (no foot sliding); teleports and drags don't count.
@@ -460,6 +569,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
     hideWrap();
   }
   if (!cfg.settings.speechBubbles && !userTurnOpen && !thinking) hideThread();
+  syncCompanions(cfg, qualityChanged);
   scheduleRender(true, true); // a new rig, colour or quality: draw it and let its pose settle
 }
 
@@ -607,6 +717,15 @@ function tick3d(): void {
   renderTimer = window.setTimeout(tick3d, delay);
 }
 
+/** A companion just drew: a lead twitch keyframe due within 150 ms draws in the same task (one presented frame). */
+function leadPiggyback(now: number): void {
+  if (renderTimer === null || !keyframes.length || keyframes[0] > now + COALESCE_MS || !drawable()) return;
+  clearTimeout(renderTimer);
+  renderTimer = null;
+  keyframes[0] = now;
+  tick3d();
+}
+
 const glanceOut = { x: 0, y: 0 };
 const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0, cheeks: 0 };
 let gait = 0;
@@ -714,6 +833,8 @@ function frame3d(dt: number, now: number, draw = true): void {
   if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now), drew, settle: now < settleUntil, micro: microFired.join(','), ms: Math.round((performance.now() - now) * 100) / 100 });
   if (!drew) return;
   frameSeq++;
+  // one presented frame for every pet: a companion twitch keyframe due soon draws now, with this one
+  for (const c of companions.values()) c.piggyback(now);
   if (!zzzEl.hidden) setZzzLadder(); // a drawn frame: the Zzz follows the head while the sleep pose settles
   drawnX = petRect.x;
   drawnGait = gaitShown;
@@ -738,6 +859,7 @@ function applyMotionPrefs(): void {
   const rm = reducedMotion();
   document.body.classList.toggle('rm', rm);
   pet3d?.setReducedMotion(rm);
+  for (const c of companions.values()) c.setReducedMotion(rm);
   effects.setParticleCap(rm ? 3 : Infinity);
 }
 motionQuery.addEventListener('change', applyMotionPrefs);
@@ -973,6 +1095,23 @@ function showUserMessage(text: string, voice: boolean, listeningState = false): 
   armThreadTimer(listeningState ? 20000 : 12000);
 }
 
+/** One-tap choices under the pet's line (a break offer): the pick goes to main, the bubble closes. */
+function addChoices(choices: { id: string; label: string }[]): void {
+  const row = document.createElement('div');
+  row.className = 'choices';
+  for (const ch of choices.slice(0, 3)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = ch.label;
+    b.dataset.choice = ch.id;
+    row.appendChild(b);
+  }
+  bubbleEl.appendChild(row);
+  measureThread();
+  positionThread();
+  scheduleShape();
+}
+
 /** Trick / local lines: a plain pet bubble (respects the speech-bubbles setting unless forced). */
 function showBubble(text: string, ms: number, force = false): void {
   if (!force && !config?.settings.speechBubbles) return;
@@ -1084,6 +1223,18 @@ $('help-find').addEventListener('click', () => {
 
 /** The pet says something: bubble + optional voice + action. */
 function say(msg: SayMessage): void {
+  if (msg.petId) {
+    const c = companions.get(msg.petId);
+    const text = msg.text.trim();
+    if (!c || !text || !config?.settings.speechBubbles) return;
+    c.say(text, msg.emoji);
+    if (msg.emoji?.length) floatEmoji(msg.emoji);
+    const mode = config?.settings.voiceMode ?? 'off';
+    if (mode === 'speak') speak(text, c.species);
+    else if (mode === 'gibberish') gibberish(text, c.species, audioContext());
+    scheduleShape();
+    return;
+  }
   thinking = !!msg.thinking;
   if (msg.help) {
     thinking = false;
@@ -1100,7 +1251,8 @@ function say(msg: SayMessage): void {
   if (text) {
     // conversation mode: a reply to a spoken turn re-opens the mic for one short follow-up window
     const spokenTurn = userTurnOpen && userTurnVoice;
-    showPetMessage(text, displayMs(text));
+    showPetMessage(text, msg.choices?.length ? 60_000 : displayMs(text));
+    if (msg.choices?.length) addChoices(msg.choices);
     if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
     if (mode === 'speak') speak(text, species());
@@ -1166,8 +1318,8 @@ function wrapHit(x: number, y: number): boolean {
 
 // ---------- tricks ----------
 
-function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}): TrickContext {
-  const info = petInfo();
+function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}, who?: CompanionView): TrickContext {
+  const info = who ? companionInfo(who) : petInfo();
   return {
     food: extra.food,
     dropX: extra.dropX,
@@ -1182,24 +1334,29 @@ function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?:
     spawn: (p) => effects.spawn(p),
     sticker: (s) => effects.sticker(s),
     ball: (b, onLand) => effects.throwBall(b, onLand),
-    bubble: (text, ms) => showBubble(text, ms),
-    petTransform: (ms, fn) => effects.petTransform(ms, fn),
+    bubble: (text, ms) => (who ? who.say(text) : showBubble(text, ms)),
+    petTransform: (ms, fn) => (who ? who.impulse(0.08) : effects.petTransform(ms, fn)),
     shake: (ms, amp) => effects.shake(ms, amp),
     after: (ms, fn) => effects.after(ms, fn),
     fetchTarget: (x) => perch.fetchTarget(toGlobal(x, 0).x),
     sound: (id) => playSound(id),
     bubbleWrap: (spec) => showWrap(spec),
-    disco: (on) => pet3d?.setDisco(on),
-    runTrick: (id) => runTrick(id, Math.random()),
+    disco: (on) => (who ? undefined : pet3d?.setDisco(on)),
+    runTrick: (id) => runTrick(id, Math.random(), {}, who),
   };
 }
 
-function runTrick(id: string, seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}): void {
+function companionInfo(c: CompanionView): PetRectInfo {
+  const r = c.rect;
+  return { x: r.x, y: r.y, width: r.width, height: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2, feetY: r.y + r.height, facing: c.snap?.facing ?? 1 };
+}
+
+function runTrick(id: string, seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}, who?: CompanionView): void {
   const trick = getTrick(id);
-  if (!trick || !petVisible) return;
-  if (id === 'breathe') breatheStart = performance.now();
+  if (!trick || (who ? !who.visible : !petVisible)) return;
+  if (id === 'breathe' && !who) breatheStart = performance.now();
   try {
-    trick.run(makeContext(seed, extra));
+    trick.run(makeContext(seed, extra, who));
   } catch (err) {
     perch.log(`trick ${id} failed: ${(err as Error).message}`);
   }
@@ -1283,8 +1440,13 @@ function hitTest(x: number, y: number): 'pet' | 'object' | 'ui' | null {
     if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return 'ui';
   }
   if (wrapHit(x, y)) return 'ui';
+  for (const c of companions.values()) {
+    const b = c.bubbleRect();
+    if (b && x >= b.x - 4 && x <= b.x + b.width + 4 && y >= b.y - 4 && y <= b.y + b.height + 4) return 'ui';
+  }
+  if (toyHit(x, y)) return 'object';
   if (effects.isAlive && effects.hitObject(x, y)) return 'object';
-  if (overPet(x, y)) return 'pet';
+  if (petAt(x, y)) return 'pet';
   return null;
 }
 
@@ -1387,6 +1549,17 @@ function scheduleShape(): void {
       rects.push({ x: r.left - 4, y: r.top - 4, width: r.width + 8, height: r.height + 16 });
     }
     rects.push(...effects.interactiveRects());
+    for (const c of companions.values()) {
+      if (!c.visible) continue;
+      const dr = c.drawRect();
+      rects.push({ x: dr.x - 8, y: dr.y - 56, width: dr.width + 16, height: dr.height + 88 });
+      const b = c.bubbleRect();
+      if (b) rects.push({ x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8 });
+    }
+    if (!toyEl.hidden) {
+      const r = rectOf(toyEl);
+      rects.push({ x: r.left - 8, y: r.top - 8, width: r.width + 16, height: r.height + 16 });
+    }
     for (const r of rects) {
       r.x -= frame.x; // setShape is window-local
       r.y -= frame.y;
@@ -1518,7 +1691,17 @@ window.addEventListener('mousemove', (e) => {
   // between ears/legs must not wipe the reversal history; its own 700 ms gap ends a stopped rub
   const pad = 6;
   const inRect = petVisible && x >= petRect.x - pad && x <= petRect.x + petRect.width + pad && y >= petRect.y - pad && y <= petRect.y + petRect.height + pad;
-  if (inRect && !pet?.paused) feedRub(x, y, now);
+  // a companion on top of the lead takes the rub where they overlap
+  let cRub: CompanionView | null = null;
+  for (const c of companions.values()) {
+    const r = c.rect;
+    const inC = c.visible && x >= r.x - pad && x <= r.x + r.width + pad && y >= r.y - pad && y <= r.y + r.height + pad;
+    if (inC && !cRub && (c.snap?.z ?? 1) >= (pet?.z ?? 1)) cRub = c;
+    if (inC && c === cRub) c.feedRub(x, y, now);
+    else c.endRub();
+    if (inC && Math.hypot(x - (r.x + r.width / 2), y - (r.y + r.height * 0.4)) < GLANCE_RADIUS_PX && c.snap?.mode !== 'sleep') c.schedule();
+  }
+  if (inRect && !pet?.paused && !cRub) feedRub(x, y, now);
   else endRub(x, y);
   // at rest the loop draws nothing: a move wakes it only where the glance can follow (near the pet), for a moment
   if (is3d && petVisible && pet?.mode !== 'sleep' && Math.hypot(x - (petRect.x + petRect.width / 2), y - (petRect.y + petRect.height * 0.4)) < GLANCE_RADIUS_PX) scheduleRender();
@@ -1528,6 +1711,13 @@ window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const x = ptX(e);
   const y = ptY(e);
+  const choice = (e.target as HTMLElement | null)?.closest?.('button[data-choice]') as HTMLButtonElement | null;
+  if (choice && threadHit(x, y)) {
+    e.preventDefault();
+    perch.choice(choice.dataset.choice ?? '');
+    hideThread();
+    return;
+  }
   if (threadHit(x, y)) {
     // the bubble is a message: tap to dismiss and answer
     e.preventDefault();
@@ -1540,6 +1730,22 @@ window.addEventListener('pointerdown', (e) => {
   if (listening && followUp && !overPet(x, y) && hitTest(x, y) !== 'ui') cancelListening();
   if (chatOpen && hitTest(x, y) === 'ui') return;
   if (wrapHit(x, y)) return;
+  if (toyHit(x, y)) {
+    e.preventDefault();
+    const g = toGlobal(x, y);
+    toyDown = { samples: [{ x: g.x, y: g.y, t: performance.now() }] };
+    perch.toy({ type: 'grab', x: g.x, y: g.y });
+    return;
+  }
+  // in-window routing: the topmost pet under the pointer owns it (hover-router.ts)
+  const top = petAt(x, y);
+  if (top && top !== 'lead' && !top.snap?.paused) {
+    e.preventDefault();
+    if (chatOpen) closeChat();
+    companionDown = top;
+    top.pointerDown(x, y);
+    return;
+  }
   const obj = effects.hitObject(x, y);
   if (obj) {
     effects.click(obj);
@@ -1560,6 +1766,17 @@ window.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('pointermove', (e) => {
+  if (toyDown) {
+    const g = toGlobal(ptX(e), ptY(e));
+    toyDown.samples.push({ x: g.x, y: g.y, t: performance.now() });
+    if (toyDown.samples.length > 6) toyDown.samples.shift();
+    perch.toy({ type: 'move', x: g.x, y: g.y });
+    return;
+  }
+  if (companionDown) {
+    companionDown.gestures.pointerMove(ptX(e), ptY(e));
+    return;
+  }
   if (!gestures.isDown) return;
   if (gestures.isLongPressed) {
     // while squishing, moving the pointer moves the squish point (never a drag)
@@ -1570,6 +1787,23 @@ window.addEventListener('pointermove', (e) => {
 });
 
 window.addEventListener('pointerup', (e) => {
+  if (toyDown) {
+    const s0 = toyDown.samples[0];
+    const s1 = toyDown.samples[toyDown.samples.length - 1];
+    const dt = Math.max(16, s1.t - s0.t) / 1000;
+    const g = toGlobal(ptX(e), ptY(e));
+    perch.toy({ type: 'release', x: g.x, y: g.y, vx: (s1.x - s0.x) / dt, vy: (s1.y - s0.y) / dt });
+    toyDown = null;
+    return;
+  }
+  if (companionDown) {
+    companionDown.gestures.pointerUp(ptX(e), ptY(e));
+    const c = companionDown;
+    window.setTimeout(() => {
+      if (companionDown === c && !c.gestures.isDown) companionDown = null;
+    }, 150);
+    return;
+  }
   if (gestures.isDown) gestures.pointerUp(ptX(e), ptY(e));
 });
 
@@ -2008,9 +2242,15 @@ perch.onInit((i, cfg, snap) => {
   if (i.debug) {
     (window as unknown as { __perchDebug: typeof dbg }).__perchDebug = dbg = { snaps: [], frames: [] };
     (window as unknown as { __perchFx: () => unknown }).__perchFx = () => ({ renderer: effects.hasRenderer, alive: effects.isAlive, layer: effects.needsLayer, frame });
+    (window as unknown as { __perchPets: () => unknown }).__perchPets = () => ({
+      lead: { rect: petRect, visible: petVisible, z: pet?.z ?? 1, bubble: threadEl.hidden ? null : rectOf(threadEl) },
+      companions: [...companions.values()].map((c) => ({ id: c.info.petId, species: c.species, rect: c.rect, visible: c.visible, z: c.snap?.z ?? 1, bubble: c.bubbleRect(), mode: c.snap?.mode })),
+      play,
+    });
   }
   effects.resize();
   pet3d?.setPixelRatio(window.devicePixelRatio || 1);
+  for (const c of companions.values()) c.setPixelRatio(window.devicePixelRatio || 1);
   void applyConfig(cfg).then(() => applyPet(snap));
   applyPet(snap);
   if (i.demo) perch.log(`overlay ready on display ${i.displayId} (${i.bounds.width}x${i.bounds.height})`);
@@ -2031,8 +2271,18 @@ perch.onTrick((msg) => {
     effects.consumeBall(msg.consume ?? 'eat');
     return;
   }
-  runTrick(msg.id, msg.seed, { food: msg.food, dropX: msg.dropX });
+  const who = msg.petId ? companions.get(msg.petId) : undefined;
+  if (msg.petId && !who) return;
+  runTrick(msg.id, msg.seed, { food: msg.food, dropX: msg.dropX }, who);
 });
+perch.onCompanion((snap) => {
+  const c = snap.petId ? companions.get(snap.petId) : undefined;
+  if (c) c.apply(snap);
+  else if (snap.petId) pendingCompanion.set(snap.petId, snap);
+  if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);
+  scheduleShape();
+});
+perch.onPlay((v) => applyPlay(v));
 perch.onTint((hex) => pet3d?.setTint(hex));
 perch.onClearEffects(() => {
   effects.clear();
@@ -2042,6 +2292,7 @@ perch.onClearEffects(() => {
   hideThread();
   hideWrap();
   cancelSpeech();
+  for (const c of companions.values()) c.hideBubble();
 });
 perch.onSay((msg) => say(msg));
 perch.onChatOpen(toggleChat);
