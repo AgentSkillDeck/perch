@@ -277,7 +277,35 @@ const hamster = pack('hamster', {
   ],
 });
 
+const guineapig = pack('guineapig', {
+  agentWorking: [
+    ["{agent} is working. I'm loafing beside it for moral support.", 'calm', 'sit'],
+    ["Busy window over there. I'll keep my wheeks quiet.", 'gentle', 'listen', '👀'],
+    ['{agent} is typing. Sounds like hay crunching. I approve.', 'happy', 'sit', '🌿'],
+    ["Herd member {agent} is busy. I'm on lookout duty.", 'proud', 'listen'],
+  ],
+  agentQuiet: [
+    ["{agent}'s waiting for you. Even I heard it go quiet.", 'calm', 'listen', '👀'],
+    ['{agent} went quiet. I wheeked. Nothing. It wants you.', 'dramatic', 'think'],
+    ['The typing stopped. I froze. Go check on {agent}.', 'dramatic', 'listen', '👀'],
+    ['Quiet window. Probably a question for you. Not about snacks.', 'calm', 'think'],
+    ['{agent} stopped. A good herd checks on each other.', 'gentle', 'think', '💖'],
+  ],
+  agentLong: [
+    ["{agent} has been at it ages. I've chewed a whole hay pile.", 'calm', 'sit', '🌿'],
+    ['Still going. I napped twice. Short naps, guinea pig style.', 'sleepy', 'sleep', '😴'],
+    ['Long job. Stretch your legs. I just did zoomies.', 'gentle', 'sit'],
+    ['{agent} is still running. So brave. Like me after a snack.', 'proud', 'sit'],
+  ],
+  agentsDone: [
+    ['All done! Popcorn! Popcorn! WHEEK!', 'happy', 'confetti', '🍿'],
+    ['{agent} finished! That calls for a bell pepper.', 'happy', 'happy', '🫑'],
+    ['Everything is quiet. Time for a herd loaf.', 'calm', 'sit'],
+    ['Work done. I popcorned twice for you.', 'happy', 'happy', '🎉'],
+  ],
+});
+
 /** Species id -> extra seed lines. Empty for species without a pack. */
-export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster };
+export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig };
 
 export const AGENT_TRIGGERS = ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const;

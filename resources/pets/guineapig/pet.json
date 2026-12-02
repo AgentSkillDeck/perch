@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "guineapig",
+  "name": "Nugget the guinea pig",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "guineapig",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "was that the fridge? asking for me.",
+    "wheek! sorry. it just comes out.",
+    "popcorned. no reason. felt right.",
+    "the hideout is my office.",
+    "hay is a meal and a hobby.",
+    "I froze. you didn't see me. good.",
+    "bell pepper is the best colour.",
+    "you're in my herd now. that's the rule.",
+    "a rustle! a bag? salad? no. okay.",
+    "flopped. completely flat. very happy."
+  ]
+}
