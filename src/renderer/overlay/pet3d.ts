@@ -483,6 +483,11 @@ export class Pet3D {
     return true;
   }
 
+  /** The projected top of the head (ears included), CSS px relative to the pet box; for the sleeping pet's Zzz. */
+  headTop(): { x: number; y: number } | null {
+    return this.stage.headTopPx();
+  }
+
   /**
    * Where the head is on the canvas, in CSS px. Uses a `head` anchor if the rig exposes one,
    * else a point at 80% of the rig height on the body axis; both pass through the current

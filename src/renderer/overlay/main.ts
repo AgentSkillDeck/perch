@@ -8,6 +8,7 @@ import type { BubbleWrapSpec, PetRectInfo, PetTransform, TrickContext } from '..
 import { Effects3D } from './effects3d.js';
 import { GestureTracker, LONG_PRESS_MS } from './gestures.js';
 import { Pet3D } from './pet3d.js';
+import { zzzPlacement } from './zzz.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
@@ -347,17 +348,30 @@ function applyPetWrap(): void {
   petWrap.style.transform = petWrapCss;
 }
 
-/** A fixed, readable "z Z Z" ladder: asleep draws no frames, so the Zzz is a static DOM image (no CSS animation). */
-const ZZZ_LADDER = [
-  { x: 0, y: 0, s: 0.6, o: 0.9 },
-  { x: 7, y: -13, s: 1.0, o: 0.8 },
-  { x: 15, y: -30, s: 1.5, o: 0.65 },
-];
+/**
+ * The "z Z Z" ladder: asleep draws no frames, so the Zzz is a static DOM image (no CSS animation), hung off the
+ * projected top of the sleeping pet's head (zzz.ts). Placed by the drawn frames of the sleep settle window (the pose is
+ * settling into its sleep curl then), so it costs no extra frame.
+ */
+let zzzCss = '';
 function setZzzLadder(): void {
-  if (!is3d) return; // 2D sprite pets keep the CSS drift (.css-anim): they animate anyway
+  if (!is3d || !pet3d || !pet) {
+    // 2D sprite pets keep the CSS position and drift (.css-anim): they animate anyway
+    zzzEl.style.left = zzzEl.style.top = '';
+    zzzCss = '';
+    return;
+  }
+  const top = pet3d.headTop();
+  if (!top) return;
+  const z = zzzPlacement(top, pet.facing);
+  const key = `${z.left.toFixed(1)},${z.top.toFixed(1)},${pet.facing}`;
+  if (key === zzzCss) return;
+  zzzCss = key;
+  zzzEl.style.left = `${z.left.toFixed(1)}px`;
+  zzzEl.style.top = `${z.top.toFixed(1)}px`;
   const spans = Array.from(zzzEl.children) as HTMLElement[];
   spans.forEach((el, i) => {
-    const l = ZZZ_LADDER[i] ?? ZZZ_LADDER[ZZZ_LADDER.length - 1];
+    const l = z.rungs[i] ?? z.rungs[z.rungs.length - 1];
     el.style.opacity = String(l.o);
     el.style.transform = `translate(${l.x}px, ${l.y}px) scale(${l.s})`;
   });
@@ -698,6 +712,7 @@ function frame3d(dt: number, now: number, draw = true): void {
   if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now), drew, settle: now < settleUntil, micro: microFired.join(','), ms: Math.round((performance.now() - now) * 100) / 100 });
   if (!drew) return;
   frameSeq++;
+  if (!zzzEl.hidden) setZzzLadder(); // a drawn frame: the Zzz follows the head while the sleep pose settles
   drawnX = petRect.x;
   drawnGait = gaitShown;
   applyPetWrap();

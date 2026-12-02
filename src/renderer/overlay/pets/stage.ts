@@ -146,6 +146,39 @@ export class PetStage {
     return { x: -this.over.side + this.offset.x, y: -this.over.top + this.offset.y, width: this.canvasWidth, height: this.canvasHeight };
   }
 
+  /** A world point projected through the framed camera, in CSS px relative to the pet box's top-left. */
+  projectPx(p: THREE.Vector3): { x: number; y: number } {
+    const r = this.canvasRect();
+    this.v.copy(p).project(this.camera);
+    return { x: ((this.v.x + 1) / 2) * r.width + r.x, y: ((1 - this.v.y) / 2) * r.height + r.y };
+  }
+
+  /**
+   * The rig's head group: an explicit `head`, else the parent of its mouth anchor (every built-in rig parents the
+   * mouth to the head), else null.
+   */
+  headObject(): THREE.Object3D | null {
+    const rig = this.rig as (PetRig & { head?: THREE.Object3D }) | null;
+    if (!rig) return null;
+    return rig.head ?? rig.mouth?.parent ?? null;
+  }
+
+  /**
+   * The top-centre of the head as drawn (the head group's bounding box, ears included), in CSS px relative to the pet
+   * box's top-left; the top of the whole model when the rig has no head. Call after place()/applyCamera(). The
+   * sleeping pet's Zzz hangs off this (zzz.ts).
+   */
+  headTopPx(): { x: number; y: number } | null {
+    const rig = this.rig;
+    if (!rig) return null;
+    const head = this.headObject() ?? rig.root;
+    this.group.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(head);
+    if (b.isEmpty()) return null;
+    const c = b.getCenter(new THREE.Vector3());
+    return this.projectPx(new THREE.Vector3(c.x, b.max.y, c.z));
+  }
+
   /**
    * Call after `rig.update`: apply the in-place part of the trick transform and the body spring, take the world
    * offset out of the scene, and refit the overhang. Returns true when the canvas size changed.
