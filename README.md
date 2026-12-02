@@ -10,13 +10,14 @@ Built with Electron, TypeScript and Three.js, packaged with electron-builder for
 
 ![Perch on a desk](docs/screenshots/hero.gif)
 
-Nine pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
+Ten pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
 
 | | | |
 |---|---|---|
 | ![Mochi the cat](docs/screenshots/pets/cat.png) | ![Biscuit the corgi](docs/screenshots/pets/dog.png) | ![Pip the dragon](docs/screenshots/pets/dragon.png) |
 | ![Gerald the duck](docs/screenshots/pets/duck.png) | ![Pascal the penguin](docs/screenshots/pets/penguin.png) | ![Pond the frog](docs/screenshots/pets/frog.png) |
 | ![Blub the slime](docs/screenshots/pets/slime.png) | ![Clover the bunny](docs/screenshots/pets/bunny.png) | ![Barnaby the hamster](docs/screenshots/pets/hamster.png) |
+| ![Nugget the guinea pig](docs/screenshots/pets/guineapig.png) | | |
 
 **Tricks and moves**
 
@@ -43,8 +44,9 @@ Nine pets, each with its own moves, colours and quirks. Full gallery with every 
 ## What it does
 
 **A 3D pet with a personality**
-- Nine procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny and **Barnaby** the hamster. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
+- Ten procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster and **Nugget** the guinea pig. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
 - The bunny binkies when happy (rump and head twist mid-air), flops on its side, periscopes, thumps a hind foot when wronged (dust ring, a real thump clip), chin-marks things, digs at the taskbar and naps with its eyes open. The grey one is a lop. The hamster stuffs its cheeks (a 0–3 cheek morph that persists across restarts), runs a wheel in place, hoards into a stash once the cheeks are at least half full, popcorns, freezes mid-whisker, burrows into a bedding pile to sleep and wakes with a shred on its head.
+- The guinea pig popcorns when happy (straight up, a twist at the top), wheeks when it hears food or you come back, purrs while petted, chuts as it strolls, chatters its teeth when bonked, freezes when startled, flops flat, chews hay and hides in a little wooden hideout. Colours include tricolour, Abyssinian rosettes and a Peruvian long-hair. It loves bell pepper, cucumber and lettuce, and turns down cheese (plant eaters, no dairy).
 - Every pet's behaviour comes from a data file (`design/species/<id>.json`): needs (tiredness, boredom, affection, curiosity) drift in real time, a body mood is derived from them, and a utility chooser picks what to do next (loaf, groom, stretch, slow-blink, wander, patrol, chatter, zoomies, naps, a rare knock-something-off if you allow mischief). Nothing is ever a crisis: there is no hunger, no sickness, no guilt.
 - It walks along the bottom of the screen with legs that step in time with the distance it travels (no foot sliding), turns into the walk, glances at your cursor, blinks, twitches an ear, breathes.
 - Drag it anywhere and throw it; it tumbles, bounces and dusts itself off. A third throw in a minute makes it dizzy first.
@@ -56,7 +58,7 @@ Nine pets, each with its own moves, colours and quirks. Full gallery with every 
 **Tricks and stress relief** (tray › Tap does, Tricks, Stress relief)
 - Hearts, Confetti, Backflip, Speech bubble, Fireworks, Zoomies, Fetch (species style: the dog retrieves, the cat bats it off-screen, the duck ignores it), Pet rain, Stickers, Screen shake, Spin, Dance, Wave.
 - Breathe with me (4-7-8 for a minute), Bubble wrap, Party mode, stretch reminders (off by default), sounds (off by default).
-- **Sounds**: real recorded clips per species (cat purr and chirp, dog barks, grunt, sneeze and a panting loop after zoomies, duck quacks, penguin squawks, frog croaks, dragon squeak-roars, slime bloops, bunny snuffles, thumps and tooth-purr, hamster squeaks, chitter and a wheel loop, treat crunches) served over a private `perch-sound://` scheme, with the old WebAudio synthesis as the fallback for anything not recorded. Sources, licences and the ElevenLabs-generated takes (dog sneeze and pant, hamster squeaks and wheel, bunny thumps, cat lapping) are credited in [resources/sounds/CREDITS.md](resources/sounds/CREDITS.md); unpicked candidates stay out of the bundle.
+- **Sounds**: real recorded clips per species (cat purr and chirp, dog barks, grunt, sneeze and a panting loop after zoomies, duck quacks, penguin squawks, frog croaks, dragon squeak-roars, slime bloops, bunny snuffles, thumps and tooth-purr, hamster squeaks, chitter and a wheel loop, guinea pig wheeks, a bubbling purr loop and purr bursts, a rumble and teeth chatter (public-domain recordings), treat crunches) served over a private `perch-sound://` scheme, with the old WebAudio synthesis as the fallback for anything not recorded. Sources, licences and the ElevenLabs-generated takes (dog sneeze and pant, hamster squeaks and wheel, bunny thumps, cat lapping) are credited in [resources/sounds/CREDITS.md](resources/sounds/CREDITS.md); unpicked candidates stay out of the bundle.
 
 **Feeding** (tray › Feed, `Ctrl+Alt+T` drops the favourite at the cursor, or say "give him a fish")
 - Each species has a favourite, an okay snack and something it dislikes (the cat pushes dog kibble off the ledge, the dog buries broccoli, the dragon sneezes fire after chilli, the duck adores bread, the slime absorbs anything and takes its colour). Everyone likes cookies.

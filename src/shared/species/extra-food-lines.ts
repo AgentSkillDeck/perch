@@ -266,4 +266,33 @@ const hamster = fixed('hamster', 41, [
   ['foodComa', 2, "I'm full. Ask me again in a bit.", 'calm', 'sit'],
 ]);
 
-export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster };
+const guineapig = pack('guineapig', {
+  treatFav: [
+    ['Bell pepper! Best day ever! WHEEK!', 'happy', 'happy', '🫑'],
+    ['Pepper has vitamin C. Guinea pigs need it from food.', 'proud', 'sit', '🫑'],
+    ['Cucumber! Cool and crunchy. Thank you, thank you!', 'happy', 'hearts', '🥒'],
+    ['Lettuce! Crunch crunch crunch. Popcorning about it.', 'happy', 'happy', '🍿'],
+  ],
+  treatOk: [
+    ['A tiny cookie crumb. Guinea pigs keep treats very small.', 'gentle', 'sit'],
+    ['One polite nibble. Then back to my hay.', 'calm', 'sit', '🌿'],
+    ['Cookie crumb accepted. Veggies are still my favourite.', 'calm', 'sit', '🍪'],
+  ],
+  treatDislike: [
+    ['Cheese? No thank you. Guinea pigs only eat plants.', 'gentle', 'shake'],
+    ["I'm not a cartoon mouse. No cheese, please.", 'silly', 'shake'],
+    ['Nosed the cheese away. Plants only for this tummy.', 'proud', 'none'],
+  ],
+  coma: [
+    ['So full. Flopping now. Wake me for pepper.', 'sleepy', 'sleep', '😴'],
+    ["Too many treats. I'm a very round potato.", 'silly', 'sleep'],
+    ['Belly full of veggies. Big flop incoming.', 'sleepy', 'sleep', '🥬'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['No room left. Not even for pepper. Later?', 'calm', 'none', '🫑'],
+    ['Still chewing the last one. Give me a minute.', 'gentle', 'sit'],
+  ],
+});
+
+export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig };

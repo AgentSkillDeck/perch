@@ -485,7 +485,7 @@ async function runSoak() {
   fs.rmSync(ud, { recursive: true, force: true });
   seed(ud, QUIET({ quietHours: { enabled: false, start: '22:00', end: '08:00' } }));
   const { pid } = await launch({ ud, env: { PERCH_DEMO: '1', PERCH_FAKE_BRAIN: '1' }, instrument: true });
-  const pets = ['cat', 'dog', 'bunny', 'dragon', 'duck', 'frog', 'hamster', 'penguin', 'slime'];
+  const pets = ['cat', 'dog', 'bunny', 'dragon', 'duck', 'frog', 'hamster', 'guineapig', 'penguin', 'slime'];
   const series = [];
   let switches = 0;
   let effects = 0;

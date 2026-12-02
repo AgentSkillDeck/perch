@@ -26,10 +26,11 @@ Hero portraits, 800x800. Each is idle, looking at the viewer. The bunny is in it
 | ![Mochi the cat](screenshots/pets/cat.png)<br>**Mochi** the cat | ![Biscuit the dog](screenshots/pets/dog.png)<br>**Biscuit** the dog | ![Pip the dragon](screenshots/pets/dragon.png)<br>**Pip** the dragon |
 | ![Gerald the duck](screenshots/pets/duck.png)<br>**Gerald** the duck | ![Pascal the penguin](screenshots/pets/penguin.png)<br>**Pascal** the penguin | ![Pond the frog](screenshots/pets/frog.png)<br>**Pond** the frog |
 | ![Blub the slime](screenshots/pets/slime.png)<br>**Blub** the slime | ![Clover the bunny](screenshots/pets/bunny.png)<br>**Clover** the bunny | ![Barnaby the hamster](screenshots/pets/hamster.png)<br>**Barnaby** the hamster |
+| ![Nugget the guinea pig](screenshots/pets/guineapig.png)<br>**Nugget** the guinea pig | | |
 
-Contact sheet of all nine:
+Contact sheet of all ten:
 
-![All nine pets](screenshots/contact-sheet.png)
+![All ten pets](screenshots/contact-sheet.png)
 
 ### Colour presets
 
@@ -50,6 +51,12 @@ Contact sheet of all nine:
 ![bunny colours](screenshots/pets/bunny-colours.png)
 
 ![hamster colours](screenshots/pets/hamster-colours.png)
+
+![guinea pig colours](screenshots/pets/guineapig-colours.png)
+
+*Guinea pig presets on the dark theme (`scripts/capture/run.sh themestrip guineapig,dark`; `themestrip guineapig` gives the light one in `screenshots/colours/`):*
+
+![guinea pig colours, dark](screenshots/colours/guineapig-colours-dark.png)
 
 ## Signature moves
 
@@ -93,11 +100,43 @@ Contact sheet of all nine:
 
 *Barnaby on its wheel (`run` while standing still shows the wheel prop).*
 
+![guineapig-popcorn](screenshots/moves/guineapig-popcorn.gif)
+
+*Nugget popcorns: straight up with no wind-up, rump and head twisting opposite ways at the top (`hop`).*
+
+![guineapig-wheek](screenshots/moves/guineapig-wheek.gif)
+
+*Nugget wheeks: the front half rises, nose to the sky, mouth calling (`reach`).*
+
+![guineapig-hideout](screenshots/moves/guineapig-hideout.gif)
+
+*Nugget backs into its wooden hideout until only the face shows (`shiver`).*
+
+![guineapig-flop](screenshots/moves/guineapig-flop.gif)
+
+*Nugget flops flat, back feet out behind (`melt`; also the food coma).*
+
+![guineapig-hayChew](screenshots/moves/guineapig-hayChew.gif)
+
+*Nugget chews a hay strand that shortens bite by bite (`gulp`).*
+
+![guineapig-teethChatter](screenshots/moves/guineapig-teethChatter.gif)
+
+*Nugget chatters its teeth when bonked, head up, then turns its rump to you (`offended`).*
+
+![guinea pig asleep](screenshots/moves/guineapig-sleep-light.png) ![guinea pig asleep, dark](screenshots/moves/guineapig-sleep-dark.png)
+
+*Asleep with the Zzz hanging off the head, light and dark (`run.sh sleep guineapig` / `sleep guineapig,dark`).*
+
 ### Walk cycles (the legs move)
 
 ![cat walk](screenshots/moves/cat-walk.gif)
 
 *Mochi walks across and turns round. Gait advances with distance travelled.*
+
+![guinea pig walk strip](screenshots/moves/guineapig-walk-strip.png)
+
+*Nugget trots: six frames of one walk, the tiny legs stepping in diagonal pairs (`run.sh walkstrip guineapig`). `moves/guineapig-walk.gif` is the full walk.*
 
 ![dog walk](screenshots/moves/dog-walk.gif)
 
@@ -272,13 +311,14 @@ These came from the app's own renderer, not the harness. All five were fixed in 
 
 ![Perch on a desk](docs/screenshots/hero.gif)
 
-Nine pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
+Ten pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
 
 | | | |
 |---|---|---|
 | ![Mochi the cat](docs/screenshots/pets/cat.png) | ![Biscuit the corgi](docs/screenshots/pets/dog.png) | ![Pip the dragon](docs/screenshots/pets/dragon.png) |
 | ![Gerald the duck](docs/screenshots/pets/duck.png) | ![Pascal the penguin](docs/screenshots/pets/penguin.png) | ![Pond the frog](docs/screenshots/pets/frog.png) |
 | ![Blub the slime](docs/screenshots/pets/slime.png) | ![Clover the bunny](docs/screenshots/pets/bunny.png) | ![Barnaby the hamster](docs/screenshots/pets/hamster.png) |
+| ![Nugget the guinea pig](docs/screenshots/pets/guineapig.png) | | |
 
 **Tricks and moves**
 

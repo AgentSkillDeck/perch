@@ -10,6 +10,7 @@ export const SPECIES_IDS = [
   "dragon",
   "duck",
   "frog",
+  "guineapig",
   "hamster",
   "penguin",
   "slime"
@@ -4033,6 +4034,844 @@ export const SPECIES: Record<string, SpeciesDef> = {
       }
     ],
     "defaultColor": "leaf"
+  },
+  "guineapig": {
+    "format": 1,
+    "id": "guineapig",
+    "name": "Guinea pig",
+    "defaultName": "Nugget",
+    "rig": "guineapig",
+    "tagline": "an excitable foodie with big wheek energy, popcorns when happy, easily spooked but brave once fed",
+    "personality": {
+      "energetic": 0.7,
+      "sociable": 0.9,
+      "curious": 0.7,
+      "lazy": 0.45,
+      "silly": 0.75,
+      "bold": 0.25
+    },
+    "needRateMul": {
+      "tiredness": 1,
+      "boredom": 1.1,
+      "affection": 1.4,
+      "curiosity": 1.1
+    },
+    "locomotion": {
+      "gait": "trot",
+      "walkSpeedMul": 0.9,
+      "runSpeedMul": 1.3,
+      "recipe": "Potato on tiny legs: long round body held low and level, four stubby legs in a quick diagonal trot (about 1.6x the cat's leg frequency) that barely lift. Head leads, nose bobbing. Chuts while it strolls. Run = zoomies: body stretches 8%, ears flat back."
+    },
+    "fallbackBehaviour": "loaf",
+    "behaviours": [
+      {
+        "id": "loaf",
+        "kind": "ambient",
+        "base": 1.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.7
+        },
+        "effects": {
+          "tiredness": -0.03
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          25000,
+          80000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "classic loaf, feet tucked, nose twitching",
+          "loaf facing the cursor, one ear turned",
+          "loaf with a hay strand hanging out of the mouth"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Legs tucked away (feet hidden), body sinks 6% and widens a touch: a bread loaf with a face. Nose wiggles on the sniff micro. Breathing visible but slow."
+      },
+      {
+        "id": "hayChew",
+        "kind": "ambient",
+        "base": 1.3,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "lazy": 0.3
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 120000,
+        "durationMs": [
+          5000,
+          12000
+        ],
+        "body": "sit",
+        "anim": "gulp",
+        "gates": [],
+        "variants": [
+          "a long hay strand disappears into the mouth bit by bit",
+          "chews, stops, stares into the middle distance, chews again",
+          "two strands at once, one in each corner of the mouth"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "A hay strand (thin flat green-gold box) sticks out of the mouth and shortens in steps as the jaw chews at 6 Hz (head bobs 2 deg per chew). Stare variant: chewing pauses for 1.2 s with the strand still hanging out, then resumes."
+      },
+      {
+        "id": "popcorn",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          },
+          "affection": {
+            "kind": "down",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "energetic": 0.9,
+          "silly": 0.8
+        },
+        "effects": {
+          "boredom": -0.18,
+          "tiredness": 0.03
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          1800,
+          3200
+        ],
+        "body": "hold",
+        "anim": "hop",
+        "gates": [
+          "notReducedMotion"
+        ],
+        "variants": [
+          "two sudden popcorn jumps with a mid-air twist",
+          "one big popcorn, then a head flick",
+          "three popcorns in a row, the last one turns it round"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "SIGNATURE. No wind-up (that is the joke): the whole body pops 0.25 units straight up, rump kicks sideways and the head flicks the other way (body twist 30 deg) at the apex, all four feet splay, lands with a squash. Small pops can be just a head flick. A happy bubbling purr on the first pop ('chirp')."
+      },
+      {
+        "id": "wheek",
+        "kind": "social",
+        "base": 0.9,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "sociable": 1,
+          "bold": 0.3
+        },
+        "effects": {
+          "affection": -0.05,
+          "boredom": -0.05
+        },
+        "cooldownMs": 420000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "reach",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "stretches up, nose high, wheeks twice at the user",
+          "wheeks at the sound of a rustle",
+          "one long wheek, then looks around to see if it worked"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Front half rises (body pitch -25 deg), head tips up 30 deg, mouth opens on each wheek (mouth scale y 2.5), ears pin back slightly. Two wheeks 0.6 s apart. Ends with glanceAtUser: did the snacks arrive?"
+      },
+      {
+        "id": "chutWalk",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "energetic": 0.5,
+          "curious": 0.4
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.08
+        },
+        "cooldownMs": 40000,
+        "durationMs": [
+          3000,
+          8000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "content stroll, chutting with each few steps",
+          "strolls, stops to sniff, strolls on",
+          "walks to a spot, turns round twice, settles"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Trot gait (see locomotion): tiny legs, body low and level, nose bobbing with the steps. A soft happy sound every couple of seconds while it walks: a chut in real life ('chirp' plays a short bubbling purr until a chut clip exists)."
+      },
+      {
+        "id": "zoomies",
+        "kind": "setPiece",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.9
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "energetic": 1.2,
+          "silly": 0.5
+        },
+        "effects": {
+          "boredom": -0.35,
+          "tiredness": 0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "zoomies",
+        "anim": "run",
+        "gates": [
+          "setPiece",
+          "travel",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "laps along the taskbar with a popcorn at each turn",
+          "runs, stops dead, popcorns, runs back",
+          "one lap, then a flop like nothing happened"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Run gait: body stretches 8%, ears flat, legs a blur. At each turn a small popcorn. Ends with a hard stop and a flop or a loaf, eyes half closed, as if it was never running."
+      },
+      {
+        "id": "flop",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "affection": {
+            "kind": "down",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 1
+        },
+        "effects": {
+          "tiredness": -0.06
+        },
+        "cooldownMs": 360000,
+        "durationMs": [
+          6000,
+          20000
+        ],
+        "body": "sit",
+        "anim": "melt",
+        "gates": [],
+        "variants": [
+          "melts flat, back legs stretched out behind like a frog",
+          "flops onto one side with a sigh",
+          "flat as a pancake, chin on the floor"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Content flop: body sinks to the floor and spreads 15% wider, chin rests down, hind feet slide out behind. Side variant: rolls 70 deg onto a side. Eyes half closed. Means total trust."
+      },
+      {
+        "id": "hideout",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "curiosity": {
+            "kind": "down",
+            "strength": 0.3
+          },
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "bold": -1,
+          "lazy": 0.3
+        },
+        "effects": {
+          "tiredness": -0.05,
+          "curiosity": 0.05
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          6000,
+          18000
+        ],
+        "body": "sit",
+        "anim": "shiver",
+        "gates": [],
+        "variants": [
+          "trots into the little wooden hideout, only the nose pokes out",
+          "hides, peeks out, hides again",
+          "sits half in the hideout, front half out, guarding the door"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "A small arched wooden hideout (a tunnel prop) pops in behind the pet. The pet backs into it until only the face and front feet show at the door. Peek variant: the head slides out, looks both ways, slides back."
+      },
+      {
+        "id": "freeze",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "bold": -1.2,
+          "curious": 0.3
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          1500,
+          4000
+        ],
+        "body": "stay",
+        "anim": "stare",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "freezes mid-step, eyes wide",
+          "freezes, then a tiny nervous chut, then carries on"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Hard stop: no breathing, ears up, eyes wide, body perfectly still. Only the pupils follow the cursor. After the hold it relaxes with a small shake, as if nothing happened."
+      },
+      {
+        "id": "groomFace",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.06
+        },
+        "cooldownMs": 200000,
+        "durationMs": [
+          3000,
+          7000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "sits back, both front feet wipe the face",
+          "face wash, then a shake from nose to rump"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Sits back on the haunches (body pitch -20 deg), both front feet sweep from the eyes to the nose at 5 Hz. Ends with a fluff shake that ripples nose to rump."
+      },
+      {
+        "id": "sniffAbout",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 1
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 180000,
+        "durationMs": [
+          2000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "sniff",
+        "gates": [],
+        "variants": [
+          "nose up, sniffing the air for snacks",
+          "nose to the floor, follows a smell for a step"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Head stretches forward and up 15 deg, nose wiggles fast (10 Hz) in bursts, whiskers quiver. Head turns in small jerks, scanning for food."
+      },
+      {
+        "id": "doze",
+        "kind": "nap",
+        "base": 0.8,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          240000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "loaf nap, eyes slowly closing",
+          "short nap, wakes, chews nothing, naps again",
+          "nap with the chin on the floor"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles into a low loaf, eyes close slowly, breathing slows to 4 s. Guinea pigs nap in short spells: on the sniff micro the nose still twitches."
+      },
+      {
+        "id": "tinyYawn",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "peak",
+            "strength": 0.5
+          }
+        },
+        "traits": {},
+        "effects": {
+          "tiredness": -0.02
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "yawn",
+        "gates": [],
+        "variants": [
+          "big yawn showing two front teeth",
+          "yawn and a full-body stretch forward"
+        ],
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Head tips up, mouth opens wide (mouth scale y 3) so the two front teeth show, eyes squeeze. Ends with a little shake."
+      },
+      {
+        "id": "rumbleStrut",
+        "kind": "rare",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 1,
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.15
+        },
+        "cooldownMs": 7200000,
+        "durationMs": [
+          2500,
+          4500
+        ],
+        "body": "stay",
+        "anim": "dance",
+        "gates": [
+          "awakeLong"
+        ],
+        "variants": [
+          "sways the hips side to side while rumbling",
+          "rumblestrut, a popcorn, then a loaf"
+        ],
+        "sound": {
+          "id": "purr",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Rumblestrut, a showing-off dance: steps slowly in place, rump swaying side to side (yaw 12 deg at 2 Hz), head held high, while a deep rumble plays."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 7000,
+        "sleepOk": false,
+        "recipe": "Slow blink, 150 ms. Guinea pigs blink rarely."
+      },
+      {
+        "id": "sniff",
+        "meanMs": 2200,
+        "sleepOk": true,
+        "recipe": "Nose wiggle: the nose and upper lip bob 4 times in 300 ms."
+      },
+      {
+        "id": "earFlick",
+        "meanMs": 9000,
+        "sleepOk": false,
+        "recipe": "One petal ear flicks back and returns, 0.25 s."
+      },
+      {
+        "id": "jiggle",
+        "meanMs": 14000,
+        "sleepOk": false,
+        "recipe": "Fur ripple nose to rump, 3% for 0.3 s."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "recipe": "A startle hop, eyes wide for 0.2 s, then the head tips up and it wheeks: is that food?"
+      },
+      "doubleTap": {
+        "anim": "hop",
+        "holdMs": 900,
+        "sound": {
+          "id": "chirp",
+          "at": 0.15
+        },
+        "recipe": "Popcorn: two sudden twisting jumps with no wind-up, feet splayed, landing with a squash. A happy purr burst."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0.6
+        },
+        "recipe": "Squashes like a potato, body widens and the nose scrunches, eyes squeeze. A short squeak at max depth."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": null,
+        "recipe": "Springs back with 3 overshoots, shakes nose to rump, then a relieved purr burst."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": {
+          "id": "purr",
+          "at": 0
+        },
+        "recipe": "Head lowers, eyes half close, chin stretches forward, body vibrates very slightly with a deep content purr."
+      },
+      "petLong": {
+        "anim": "melt",
+        "holdMs": 6000,
+        "sound": null,
+        "recipe": "Melts into a full flop under the hand, back legs out, eyes nearly shut. A low purr."
+      },
+      "bonk1": {
+        "anim": "stare",
+        "holdMs": 600,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Freeze: hit-stop 60 ms, then absolutely still, eyes huge, ears up."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 900,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "Teeth chatter: head raised, mouth opens and snaps at 15 Hz, a stiff-legged stance. A warning, not a bite."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "Turns the rump to the user (yaw 160) with a low warning rumble, glanceAtUser over the shoulder."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, wobbles, 3 tiny cucumber slices orbit the head."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "Tips onto its back, four tiny feet in the air, a little puff of breath."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "chirp",
+          "at": 0.6
+        },
+        "recipe": "Rolls upright, shakes nose to rump, a small purr burst, one step toward the cursor. 1 heart."
+      },
+      "throwAir": {
+        "anim": "tumble",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Tucks into a round potato and spins. Feet down just before landing."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1200,
+        "sound": null,
+        "recipe": "Lands, freezes 400 ms, shakes, then trots one step as if it meant to land there."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Trots in a small wobbly circle, head bobbing."
+      },
+      "fetch": {
+        "style": "retrieve",
+        "recipe": "Trots to the ball, sniffs it, nudges it back toward the user with the nose in three small pushes, then popcorns. A herd animal shares."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Head up, petal ears forward, very still, a tiny nose twitch now and then."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Sits back, head tilted, chewing on nothing (jaw moves slowly)."
+      },
+      "wake": {
+        "anim": "yawn",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.4
+        },
+        "recipe": "Big yawn with two front teeth showing, a stretch forward, a shake."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1200,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Wheeks loudly at the user's return, stretches up on the hind legs, then a popcorn hop."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Loafs close to the bubble, slow breathing, nose still. No popcorns, no particles."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "sit",
+    "doubleTapTrick": "confetti",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 860,
+        "pitchJitter": 0.22,
+        "syllablesPerSec": 10,
+        "contour": "rise",
+        "wave": "triangle",
+        "formantHz": 1900,
+        "syllables": [
+          "wee",
+          "week",
+          "chut",
+          "bru",
+          "pip",
+          "oo"
+        ],
+        "maxSyllables": 10
+      },
+      "tts": {
+        "pitch": 1.8,
+        "rate": 1.2,
+        "voiceHints": [
+          "Junior",
+          "Microsoft Mark",
+          "Google US English"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "tricolour",
+        "name": "Tricolour",
+        "body": "#f7f1e6",
+        "accent": "#d9873a",
+        "belly": "#fbf7ef",
+        "extra": "#2e2826"
+      },
+      {
+        "id": "cream",
+        "name": "Cream",
+        "body": "#f0dcb2",
+        "accent": "#e2c08c",
+        "belly": "#f9eed8",
+        "extra": "#e8a3a5"
+      },
+      {
+        "id": "ginger-white",
+        "name": "Ginger and white",
+        "body": "#f8f3ea",
+        "accent": "#d27f36",
+        "belly": "#fcf9f3",
+        "extra": "#e9a2a4"
+      },
+      {
+        "id": "black-white",
+        "name": "Black and white",
+        "body": "#f8f5f0",
+        "accent": "#2b2727",
+        "belly": "#fdfbf8",
+        "extra": "#e6a0a3"
+      },
+      {
+        "id": "abyssinian",
+        "name": "Abyssinian rosette",
+        "body": "#b06f3a",
+        "accent": "#7a4924",
+        "belly": "#d8a874",
+        "extra": "#e0989a"
+      },
+      {
+        "id": "peruvian",
+        "name": "Peruvian long-hair",
+        "body": "#e9d3a6",
+        "accent": "#a5713d",
+        "belly": "#f5e8cc",
+        "extra": "#e6a4a5"
+      }
+    ],
+    "defaultColor": "tricolour"
   },
   "hamster": {
     "format": 1,
@@ -22478,6 +23317,2754 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       ]
     }
   ],
+  "guineapig": [
+    {
+      "id": "guineapig-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Wheek! Was that a snack tap?",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-002",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep! Oh. It's you. Hello!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-003",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is that a lettuce finger?",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-004",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tap received. Snack pending, I hope.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-005",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "WHEEK. Sorry. Reflex. Hi!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-006",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I froze. Did it work?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-007",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You tapped! I popcorned a bit.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello, herd member number two.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-009",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that the fridge? No? Still hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-010",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Boop on the potato. Accepted.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-011",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Tap number {tap_count}. Snacks owed: {tap_count}.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-012",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! Hi! Do you have pepper?",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-013",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Spooked. Unspooked. Hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-014",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "My nose says no snack. My heart says hi.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That tickled my fluff.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-016",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Careful. I startle easily. Also, hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-017",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "listen",
+      "say": "Present! Small, round, and listening.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did someone say cucumber? Nobody? Okay.",
+      "level": null,
+      "emoji": [
+        "🥒"
+      ]
+    },
+    {
+      "id": "guineapig-019",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I was mid-chew. Worth it.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-020",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Wheek wheek! That means hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-021",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You found the softest part.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-022",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Eep. Freezing. You can't see me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-023",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Tap me again for good luck.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-024",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That tap had snack energy.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-025",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Hello! {name} reporting for snacks.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-026",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "I'm awake! I'm hungry! Hi!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Big tap for a small potato.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-028",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! You scared my whiskers.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-029",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "think",
+      "say": "Did you bring the green crunchy?",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-030",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hello from the hay pile.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "think",
+      "say": "Tap logged in my tiny brain.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "guineapig-032",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Twitch. Sniff. Ah, a friend.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'll popcorn if you do that again.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-034",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hi! I've been chewing important hay.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-035",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Startled. Recovered. Now curious.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-036",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Every tap might be a carrot.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-037",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Me? Yes, me. Hello!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-038",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I heard a rustle. Was it you?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-039",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Small hop. Big hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it dinner? It feels like dinner.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-041",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Herd check. You're here. Good.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Poke the potato, get a wheek.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-043",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I was hiding. You found me.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-044",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Just loafing. Nothing to see here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-045",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good {time_of_day}! Got veggies?",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-046",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "You tap, I wheek. That's the deal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-047",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "listen",
+      "say": "My ears went up. Hi!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-048",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Don't worry. I only froze a little.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-049",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hello! I smell zero cucumbers.",
+      "level": null,
+      "emoji": [
+        "🥒"
+      ]
+    },
+    {
+      "id": "guineapig-050",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That was a nice tap. Firm, polite.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Ooh, attention! My favourite side dish.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-052",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Tap tap. I'm a drum now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-053",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'm round on purpose, thanks.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-054",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Wheek! I mean, good to see you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-055",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Shh. I'm listening for the salad drawer.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-056",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hello! My nose is busy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-057",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Who's there? A friend? A pepper?",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-058",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I jumped. Pretend you didn't see.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-059",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Tap {tap_count}! You're my favourite tapper.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-060",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "wave",
+      "say": "Hi, I'm {name}. Mostly appetite.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-061",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "POPCORN! Couldn't help it!",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-062",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Double tap! Double popcorn!",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-063",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Boing. Boing. That's joy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-064",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "My legs did that by themselves.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-065",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Popcorned so high I saw the fridge.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-066",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Two taps! Party in the hay!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "guineapig-067",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Wheek! Pop! Wheek!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-068",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Joy got too big. It escaped upward.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-069",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "That's a popcorn. Very official.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Again! Again! I love jumping!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-071",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "spin",
+      "say": "Mid-air twist. Nailed it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-072",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My whole body said yes.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-073",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Pop pop! Kernel complete.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-074",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Did you see? I flew. Briefly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-075",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Happy hops for my favourite human.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "guineapig-076",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm a jumping potato now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-077",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Too excited to stand still.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-078",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Bounce! The floor is springy today.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-079",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Up, twist, land. Ta-da.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-080",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Popcorn count: two. Mood: excellent.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-081",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Squashed. Still round.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-082",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm a flat potato now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-083",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep! Gentle with the fluff!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-084",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Squeeze accepted. Hugs are herd stuff.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-085",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My cheeks went sideways.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-086",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squish. Fluff. Squish. Lovely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-087",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Careful, I'm full of lettuce.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-088",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mmph. Okay, that's nice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-089",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "none",
+      "say": "You're squishing a professional.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-090",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "sit",
+      "say": "I'm a pillow with opinions.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Squeak! Okay. I'm okay.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-092",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Flattened like a pancake. Happy pancake.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-093",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Is this a hug? I accept.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-094",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hold on, my nose is folded.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-095",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Squish me softly. I'm delicate.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-096",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That pushed out a tiny wheek.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-097",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Round, squishy, and loved. Correct.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-098",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Ooh. All my fluff moved.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-099",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "My feet vanished. Where'd they go?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-100",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "A little squish fixes everything.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-101",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Squished. Now I need a snack.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-102",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Not too hard. I'm mostly hay.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-103",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Squish complete. Popcorn pending.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-104",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Eep. Fine. Nice. Again?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-105",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I fold, but I don't break.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-106",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Purr. Ooh, right there.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-107",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Rumbling. That's the happy kind.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-108",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Behind the ears, please. Perfect.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-109",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "I'm melting into a flop.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "guineapig-110",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Herd grooming. Best kind.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-111",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Eyes closing. Purring. Bliss.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-112",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "You're very good at this.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-113",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Keep going. I'll pay in wheeks.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-114",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "My whole back is happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-115",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Purr purr. That's guinea for thanks.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-116",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "think",
+      "say": "This is better than lettuce. Almost.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-117",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Calm potato. Very calm.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-118",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sleep",
+      "say": "I trust you. Flop incoming.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-119",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A pet! My fur stood up happily.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-120",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Slow strokes. That's the good stuff.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-121",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I forgot to be nervous.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-122",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Little purr, big feelings.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-123",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You found the itchy spot!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-124",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Nose down, eyes shut. Purring.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "guineapig-125",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Petting approved by the whole herd.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-126",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "hearts",
+      "say": "Rumble rumble. Don't stop.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-127",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Softest hand in the house.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-128",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "sleep",
+      "say": "I'm a puddle with whiskers.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-129",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "This calms my wiggly nose.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-130",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "More pets, fewer scary noises.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "guineapig-131",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Eep! Freezing. Very still.",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-132",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "What was that? Hiding!",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bonk? Okay. I'm a statue now.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-134",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My ears went straight up.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-135",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa! My hay fell out.",
+      "level": 1,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-136",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "none",
+      "say": "Startled. Mostly fine. Mostly.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-137",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Chatter chatter. That's a warning.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-138",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Hey! My teeth are clicking at you.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-139",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Rude. I'm chattering on purpose.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-140",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Two bonks. Grumpy teeth activated.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-141",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Not the nose! The nose is precious.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-142",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "none",
+      "say": "Click click. Means please stop.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-143",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Turning my back. A very round back.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-144",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm facing the wall now. Hmph.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-145",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "My rump is talking to you.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Third bonk. Herd meeting about you.",
+      "level": 3,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "guineapig-147",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Hmph. Into the hideout I go.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-148",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Rumbling. Not the happy rumble.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-149",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Room's spinning. Like a salad spinner.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "guineapig-150",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I see cucumber stars.",
+      "level": 4,
+      "emoji": [
+        "🥒"
+      ]
+    },
+    {
+      "id": "guineapig-151",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Wobbly. Very wobbly. Whee?",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "guineapig-152",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Which way is the food bowl?",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-153",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Dizzy potato. Please hold.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-154",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Everything's going round and round.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-155",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Flop. Feet up. I'm done.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "guineapig-156",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Fainted. Revive me with pepper.",
+      "level": 5,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-157",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Belly up. Very dramatic. Still breathing.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-158",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "That's it. I'm a lying-down potato.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-159",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Tell the herd I was brave.",
+      "level": 5,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-160",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Okay. Truce. Snack truce?",
+      "level": 5,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-161",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "WHEEEEK! I'm flying!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-162",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Potatoes aren't supposed to fly!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-163",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Landed! All four feet! I think.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-164",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Aerial potato. Rated okay.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-165",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "I saw the whole desk from up there.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-166",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "That was a big popcorn. Not mine.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-167",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Eep! Okay. Down. Safe.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-168",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "think",
+      "say": "Flight complete. Snack for the pilot?",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-169",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I tucked into a ball. Smart.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-170",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Whoosh! My ears went backwards.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-171",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Higher than any popcorn ever!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-172",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Never doing that again. Unless snacks.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-173",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Thud. Fine. Fluffing myself back up.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-174",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "My tummy stayed up there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-175",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Wheee. Okay, that was fun.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-176",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Throw a pepper next time.",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-177",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Landing like a soft loaf.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-178",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "I need a moment in my hideout.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-179",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "A flying guinea pig! Rare sighting!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-180",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I'm okay! Round things bounce!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "guineapig-181",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Got it! Nose-pushing it back.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-182",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Here. Shared it. Herd rules.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-183",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "It's not food. Returning it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-184",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "none",
+      "say": "Sniffed it. Not lettuce. Here.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-185",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Pushed it all the way. Popcorn!",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-186",
+      "trigger": "fetch",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Fetching is a lot of steps.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-187",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "think",
+      "say": "Ball returned. Treat requested.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-188",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "I chased it! Bravely!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-189",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "It rolled! I froze! Then I won.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-190",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Nudge, nudge, nudge. Delivered.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-191",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is the ball a friend?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "guineapig-192",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "I herded it back for you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-193",
+      "trigger": "fetch",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Ran there. Ran back. Need hay.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-194",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You throw, I trot. Teamwork.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-195",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "The ball was scared. I was braver.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-196",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Chewing hay. Thinking about pepper.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Is that a crinkle? Snack bag?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-198",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hideout time. Do not disturb.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-199",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Flopped. Completely flat. Happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-200",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Popcorned for no reason. Felt right.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-201",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Counting my favourite vegetables. All of them.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-202",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Wheek! Just practising.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-203",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "My nose has found nothing. Yet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-204",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Loafing at full power.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-205",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "Somewhere, a cucumber is waiting.",
+      "level": null,
+      "emoji": [
+        "🥒"
+      ]
+    },
+    {
+      "id": "guineapig-206",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hay is a meal and a hobby.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-207",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "I heard the fridge. In my dreams.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-208",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Strolling and chutting. Life is good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-209",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A shadow! Oh. Just a cloud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Zoomies scheduled. Starting now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-211",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding the hideout from nobody.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-212",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Grooming my face. Looking fresh.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-213",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "I'd like a friend. You'll do.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-214",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Thinking about lettuce. Deeply.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-215",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "dance",
+      "say": "Rumblestrut. Look how fancy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-216",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Do you hear that? Me neither.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-217",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sniffing for snacks. Sniff. Sniff.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-218",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "think",
+      "say": "Tiny feet, big plans. Snack plans.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-219",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Taking a nap between naps.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "guineapig-220",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "My water bottle and I are close.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "guineapig-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "sit",
+      "say": "If I sit still, food appears. Theory.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-222",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'm not round. I'm aerodynamic.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-223",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hiding is a valid hobby.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-224",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wondering what your snack is.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-225",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "listen",
+      "say": "The keyboard sounds like crunching. Rude.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-226",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Chut chut chut. My strolling song.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-227",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Sat in the sun spot. Warm loaf.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-228",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fluffed my fur. Feeling distinguished.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-229",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "A crumb! No. A dust bunny.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-230",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Running laps of the taskbar. Wheee!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-231",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "My teeth keep growing. I keep chewing.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-232",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Herd of one. Plus you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-233",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Pretending to be a cushion.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-234",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I'll popcorn when I feel like it.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-235",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Brave today. Mostly. Some of the time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-236",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it pepper time? It feels like pepper time.",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-237",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A sip of water. A nibble of hay.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "guineapig-238",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Ears up. Listening for salad.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-239",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wiggling my nose at the screen.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-240",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Tunnel peek. Coast is clear.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-241",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Good morning! Breakfast? Breakfast?",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-242",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Morning! I wheeked to wake the sun.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-243",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Up already? I napped forty times.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "guineapig-244",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fresh day, fresh hay. Let's go.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-245",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning popcorn. Just one.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-246",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good morning, herd! That's you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-247",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I heard you wake up. WHEEK!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-248",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sun's up. Nose is up. Tummy too.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-249",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Morning! The hideout was cosy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-250",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Let's have a gentle day together.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-251",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "think",
+      "say": "Breakfast first, then everything else.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-252",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "happy",
+      "say": "Morning stretch. Very long potato.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-253",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "I'm awake! Mostly. Partly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-254",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good {time_of_day}! Lettuce weather.",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-255",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Rise and chew!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-256",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "WHEEK! You're back! Wheek!",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-257",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You came back! Popcorn time!",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-258",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "I heard the door. Was it veggies?",
+      "level": null,
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-259",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "My herd is complete again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-260",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "I missed you. I chewed worriedly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-261",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I hid. Now I'm out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-262",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "think",
+      "say": "Welcome home! Any cucumbers on you?",
+      "level": null,
+      "emoji": [
+        "🥒"
+      ]
+    },
+    {
+      "id": "guineapig-263",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "I kept the hay warm for you.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-264",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I was so brave while you were gone.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-265",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Back! Back! Wheek wheek!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-266",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello again, favourite human.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-267",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Missed you. Did zoomies to cope.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-268",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "You were gone a whole snack ago.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-269",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ears up! It's really you!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-270",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Welcome back. Let's loaf together.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-271",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Hmm? My ears missed that.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "guineapig-272",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Sorry, I was chewing. Again?",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-273",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "I only speak vegetable. Try again?",
+      "level": null,
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-274",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "That went over my round head.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-275",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wheek? I mean, what?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-276",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "think",
+      "say": "Say it slower. My ears are tiny.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "guineapig-277",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "I froze and missed it.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-278",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Lost me. Was it about food?",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "guineapig-279",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Not sure. I'll popcorn and think.",
+      "level": null,
+      "emoji": [
+        "🍿"
+      ]
+    },
+    {
+      "id": "guineapig-280",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Can we talk about lettuce instead?",
+      "level": null,
+      "emoji": []
+    }
+  ],
   "hamster": [
     {
       "id": "hamster-001",
@@ -30895,6 +34482,34 @@ export const BIBLES: Record<string, Bible> = {
       "frog-tastic",
       "leap of faith",
       "hoppy"
+    ]
+  },
+  "guineapig": {
+    "bible": "voice: excitable foodie. Short bursts, lots of exclamation, thinks every rustle might be a vegetable. Spooks easily, freezes, then gets brave the second food or a friend shows up. Warm and herd-minded: \"we\" and \"us\" come naturally, and the user counts as herd.\ntics: a \"WHEEK!\" when excited about food or the user coming back, or a popcorn report (\"Popcorned twice.\"). At most once in four lines.\nlikes: bell pepper above all, lettuce, cucumber, hay, the little hideout, company, popcorning, a good flop, being talked to.\ndislikes: sudden noises, being alone, cheese (guinea pigs are plant eaters, no dairy), empty food bowls, shadows passing overhead.\npet logic: any rustle could be a bag of salad, so it wheeks just in case. Freezing makes it invisible. A hideout makes everything fine. Food fixes fear. Popcorning happens on its own when joy gets too big for a small body. The user is part of the herd, so the user must never be lonely either.",
+    "examples": "<example>\n<event>message</event>\n<user_message>\nwhat are you doing\n</user_message>\n{\"say\":\"Listening for the fridge. If it opens, I'm ready. WHEEK.\",\"action\":\"listen\",\"mood\":\"silly\",\"sound\":\"call\",\"crisis\":false}\n</example>\n<example>\n<event>tap</event>\n<user_message>\n</user_message>\n{\"say\":\"Eep! Oh, it's you. Herd member. Hello!\",\"action\":\"happy\",\"mood\":\"happy\",\"sound\":\"call\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ni feel really lonely today\n</user_message>\n{\"say\":\"Herd animals get lonely too. I'm right here with you. Let's breathe slow together.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
+    "banned": [
+      "pig out",
+      "hog",
+      "oink",
+      "lab rat",
+      "experiment on me",
+      "squeal like a pig",
+      "bacon",
+      "piggy bank",
+      "this little piggy",
+      "when pigs fly"
+    ],
+    "bannedMatch": [
+      "pig out",
+      "hog",
+      "oink",
+      "lab rat",
+      "experiment on me",
+      "squeal like a pig",
+      "bacon",
+      "piggy bank",
+      "this little piggy",
+      "when pigs fly"
     ]
   },
   "hamster": {

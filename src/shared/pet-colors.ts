@@ -69,6 +69,14 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'panda', name: 'Panda' },
     { id: 'grey', name: 'Grey' },
   ],
+  guineapig: [
+    { id: 'tricolour', name: 'Tricolour' },
+    { id: 'cream', name: 'Cream' },
+    { id: 'ginger-white', name: 'Ginger and white' },
+    { id: 'black-white', name: 'Black and white' },
+    { id: 'abyssinian', name: 'Abyssinian rosette' },
+    { id: 'peruvian', name: 'Peruvian long-hair' },
+  ],
 };
 
 /**

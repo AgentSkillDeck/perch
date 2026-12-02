@@ -18,7 +18,7 @@ describe('1. camera fit includes the ears', () => {
     expect(fitHeightFor(cat)).toBeGreaterThanOrEqual(cat.height);
   });
   it('every built-in rig keeps its top under the visible top of the canvas', () => {
-    for (const id of ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster']) {
+    for (const id of ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig']) {
       const rig = getRig(id)!.create();
       const fit = fitHeightFor(rig);
       const box = new THREE.Box3().setFromObject(rig.root);
