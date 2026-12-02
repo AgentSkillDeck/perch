@@ -16,10 +16,10 @@ import { ClipPlayer } from '../voice/clips.js';
 import { cancelSpeech, gibberish, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
-import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroState } from '../../shared/behaviour/micro.js';
+import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroCtx, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { approach } from './pets/rig-utils.js';
-import { nextDelay, targetFps as tierFps } from './render-tiers.js';
+import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
 import { capFps, effectiveQuality } from '../../shared/power.js';
 import { derivePalette } from '../../shared/pet-palette.js';
 
@@ -91,7 +91,6 @@ let rub: RubState = defaultRubState();
 let rubSentIntensity = -1;
 let micro: MicroState = defaultMicroState();
 const microFired: string[] = []; // reused each frame (no per-frame allocation)
-let microBusyUntil = 0; // keep the fast tier briefly after a micro twitch
 let tumble = 0;
 let tumbleV = 0;
 
@@ -272,7 +271,10 @@ function applyPet(snap: PetSnapshot): void {
   }
   if (dbg) dbg.snaps.push({ t: Math.round(nowMs), mode: snap.mode, anim: snap.anim, x: Math.round(snap.x * 10) / 10, dx: prev ? Math.round((snap.x - prev.x) * 10) / 10 : 0, gait: Math.round(gait * 100) / 100 });
   lastSnapAt = nowMs;
-  petWrap.style.transform = `translate3d(${petRect.x.toFixed(2)}px, ${petRect.y.toFixed(2)}px, 0)`;
+  // 3D: the pet box moves in the next drawn frame, together with the WebGL pose, so a walk presents one frame per
+  // render instead of one per snapshot plus one per render (each presented frame costs ~1 % of a core)
+  petWrapCss = `translate3d(${petRect.x.toFixed(2)}px, ${petRect.y.toFixed(2)}px, 0)`;
+  if (!is3d || !petVisible) applyPetWrap();
 
   if (is3d) {
     if (pet3d && (prev?.width !== snap.width || prev?.height !== snap.height)) pet3d.setSize(snap.width, snap.height);
@@ -285,8 +287,10 @@ function applyPet(snap: PetSnapshot): void {
     sprite.setAnimation(snap.anim);
     sprite.setPaused(snap.paused || !petVisible);
   }
+  const zzzWasHidden = zzzEl.hidden;
   zzzEl.hidden = snap.mode !== 'sleep' || snap.paused;
   zzzEl.classList.toggle('css-anim', !is3d);
+  if (zzzWasHidden && !zzzEl.hidden) setZzzLadder();
 
   effects.petCenter = {
     x: petRect.x + petRect.width / 2,
@@ -308,8 +312,55 @@ function applyPet(snap: PetSnapshot): void {
   positionThread();
   positionChat();
   scheduleShape();
-  scheduleRender();
+  // only a snapshot that changes pixels wakes the loop: at rest it draws nothing, and a wake costs ~1 % per frame
+  // a travelling pet draws one frame per snapshot (main ticks at the travel rate), so frames and snapshots stay in step
+  if (!prev || visualChange(prev, snap)) {
+    const moved = !!prev && (prev.x !== snap.x || prev.y !== snap.y);
+    scheduleRender(moved, !prev || snap.anim !== prev.anim || snap.mode !== prev.mode || snap.width !== prev.width || snap.height !== prev.height);
+  }
   if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);
+}
+
+/** Fields of a snapshot that change what the overlay draws (not mood or tempo: they drift with the needs). */
+function visualChange(a: PetSnapshot, b: PetSnapshot): boolean {
+  return (
+    a.x !== b.x ||
+    a.y !== b.y ||
+    a.width !== b.width ||
+    a.height !== b.height ||
+    a.anim !== b.anim ||
+    a.mode !== b.mode ||
+    a.facing !== b.facing ||
+    a.visible !== b.visible ||
+    a.paused !== b.paused ||
+    a.reaction !== b.reaction ||
+    a.behaviourId !== b.behaviourId ||
+    (a.cheeks ?? 0) !== (b.cheeks ?? 0)
+  );
+}
+
+let petWrapCss = '';
+let petWrapApplied = '';
+function applyPetWrap(): void {
+  if (petWrapCss === petWrapApplied) return;
+  petWrapApplied = petWrapCss;
+  petWrap.style.transform = petWrapCss;
+}
+
+/** A fixed, readable "z Z Z" ladder: asleep draws no frames, so the Zzz is a static DOM image (no CSS animation). */
+const ZZZ_LADDER = [
+  { x: 0, y: 0, s: 0.6, o: 0.9 },
+  { x: 7, y: -13, s: 1.0, o: 0.8 },
+  { x: 15, y: -30, s: 1.5, o: 0.65 },
+];
+function setZzzLadder(): void {
+  if (!is3d) return; // 2D sprite pets keep the CSS drift (.css-anim): they animate anyway
+  const spans = Array.from(zzzEl.children) as HTMLElement[];
+  spans.forEach((el, i) => {
+    const l = ZZZ_LADDER[i] ?? ZZZ_LADDER[ZZZ_LADDER.length - 1];
+    el.style.opacity = String(l.o);
+    el.style.transform = `translate(${l.x}px, ${l.y}px) scale(${l.s})`;
+  });
 }
 
 async function applyConfig(cfg: RuntimeConfig): Promise<void> {
@@ -356,6 +407,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
           pet3dCanvas = fresh;
         }
         pet3d = new Pet3D(pet3dCanvas, quality);
+        pet3d.onContextRestored = () => scheduleRender(true, true);
         if (pet) pet3d.setSize(pet.width, pet.height);
         await pet3d.load(cfg.pack, color);
       } else if (packChanged || !pet3d.currentRig) {
@@ -392,57 +444,114 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
     hideWrap();
   }
   if (!cfg.settings.speechBubbles && !userTurnOpen && !thinking) hideThread();
-  scheduleRender();
+  scheduleRender(true, true); // a new rig, colour or quality: draw it and let its pose settle
 }
 
 // ---------- 3D render loop ----------
 //
-// Tiers in render-tiers.ts: 30 fps (24 on low quality) while anything moves, 12 for an ambient anim or a twitch,
-// 5 fps when the pet rests (breathing only), 2 fps asleep. The loop stops entirely when the pet is hidden,
+// The scheduler is in render-tiers.ts. At rest and asleep the loop draws NOTHING (the last frame stays on the
+// transparent window); it wakes for a micro twitch (an update-only step that fires it, then two keyframes: the
+// twitch's peak and its end), for a state change or a hover near the pet (a short settle window), and runs at a
+// speed-driven rate while the pet travels, one frame per snapshot. It stops entirely when the pet is hidden,
 // off-screen or paused.
 
 let renderTimer: number | null = null;
-let lastRender = 0;
+let lastRender = 0; // last time the rig was stepped (drawn or update-only)
 let renderDueAt = 0; // when the pending renderTimer fires (performance.now() clock)
-let renderUntil = 0; // keep rendering at least until this time after a wake
+let settleUntil = 0; // draw at the wake tier until this time (a state change, a hover)
+const keyframes: number[] = []; // pending micro keyframe draw times, ascending
 let frameSeq = 0; // increments per rendered frame (hit-test cache key)
+let restFps = false; // the last step ran at a 0 fps tier (rest / asleep)
+/** last drawn pet box x and gait phase: a travel frame that would move < 1 device px and no visible leg phase is skipped */
+let drawnX = NaN;
+let drawnGait = NaN;
+let microDefsFor = '';
+let microDefs: MicroDef[] = DEFAULT_MICROS;
+
+function isLow(): boolean {
+  return effectiveQuality(config?.settings.quality ?? 'high', config?.powerProfile) === 'low';
+}
+
+function travelling(): boolean {
+  return !!pet && (pet.mode === 'walk' || pet.mode === 'run');
+}
+
+function interactingNow(): boolean {
+  return (
+    squishHeld ||
+    squish > 0.005 ||
+    rub.active ||
+    petLevel > 0.01 ||
+    effects.isAlive ||
+    Math.abs(tumbleV) > 0.1 ||
+    Math.abs(tumble % 360) > 1 ||
+    chatOpen ||
+    listening ||
+    thinking
+  );
+}
+
+function drawable(): boolean {
+  return !!pet && petVisible && is3d && !document.hidden && !pet.paused;
+}
 
 function targetFps(now: number): number {
   if (!pet) return 0;
+  const stride = strideFor(species(), pet.height);
   const fps = tierFps({
-    visible: petVisible && is3d && !document.hidden,
+    visible: drawable(),
     paused: pet.paused,
-    low: effectiveQuality(config?.settings.quality ?? 'high', config?.powerProfile) === 'low',
+    low: isLow(),
     mode: pet.mode,
     anim: pet.anim,
-    moving: (petSpeed > 0 && now - lastSnapAt < 250) || gaitShown < gait, // any translation gets the full rate
-    interacting:
-      squishHeld ||
-      squish > 0.005 ||
-      rub.active ||
-      petLevel > 0.01 ||
-      effects.isAlive ||
-      Math.abs(tumbleV) > 0.1 ||
-      Math.abs(tumble % 360) > 1 ||
-      chatOpen ||
-      listening ||
-      thinking,
-    microBusy: now < microBusyUntil,
-    settled: pet3d?.settled ?? true,
+    moving: (petSpeed > 0 && now - lastSnapAt < 250) || gaitShown < gait, // any translation gets a travel rate
+    interacting: interactingNow(),
+    settled: pet3d?.springSettled ?? true,
+    speedPx: travelling() ? petSpeed : undefined,
+    cyclesPerS: stride > 0 ? petSpeed / stride : 0,
+    profile: config?.powerProfile,
   });
   // battery / Low Power Mode cap every non-zero tier (src/shared/power.ts); 0 stays 0
   return capFps(fps, config?.powerProfile);
 }
 
-/** Wake the loop. `urgent` renders right now (press ack within one frame). */
-function scheduleRender(urgent = false): void {
+/** The species' micro list with the power profile's rate scale (fewer twitches, fewer wake-ups on battery). */
+function currentMicroDefs(): MicroDef[] {
+  const key = `${species()}|${config?.powerProfile ?? 'normal'}`;
+  if (key !== microDefsFor) {
+    microDefsFor = key;
+    microDefs = scaleMicros(getSpecies(species())?.micro ?? DEFAULT_MICROS, config?.powerProfile);
+  }
+  return microDefs;
+}
+
+function microCtx(): MicroCtx {
+  return { asleep: pet?.mode === 'sleep', reducedMotion: reducedMotion(), busyBody: pet?.mode === 'drag' || pet?.mode === 'fall' };
+}
+
+function loopInput(now: number): LoopInput {
+  return {
+    now,
+    fps: targetFps(now),
+    drawable: drawable(),
+    settleUntil,
+    wakeFps: isLow() ? FPS.wakeLow : FPS.wake,
+    keyframes,
+    microAt: nextMicroAt(now, micro, currentMicroDefs(), microCtx()),
+  };
+}
+
+/**
+ * Wake the loop. `urgent` draws right now (press ack within one frame); `settle` draws through the settle window
+ * (a new anim or size: the rig's pose eases need ~1 s), else a short hover-length window.
+ */
+function scheduleRender(urgent = false, settle = false): void {
   const now = performance.now();
-  renderUntil = now + 400;
-  // the sleep tier waits 8 s between frames: something new (waking up, a snapshot with another anim) must not wait
-  // for that timer, so a pending wake-up later than the current tier's interval is brought forward
-  const fps = targetFps(now);
-  const late = renderTimer !== null && fps > 0 && renderDueAt - now > 1000 / fps + 20;
-  if ((urgent || late) && renderTimer !== null) {
+  settleUntil = Math.max(settleUntil, now + (settle ? SETTLE_MS : HOVER_MS));
+  const want = nextWake(loopInput(now));
+  if (want === null) return;
+  // a pending wake-up later than what is needed now is brought forward
+  if (renderTimer !== null && (urgent || renderDueAt > want + 20)) {
     clearTimeout(renderTimer);
     renderTimer = null;
   }
@@ -452,19 +561,32 @@ function scheduleRender(urgent = false): void {
 function tick3d(): void {
   renderTimer = null;
   const now = performance.now();
+  const step = planStep(loopInput(now));
   const fps = targetFps(now);
-  if (fps === 0 && now > renderUntil) {
+  restFps = fps === 0;
+  let draw = step.draw;
+  // a travel frame that moves the pet < 1 device px with no visible leg phase change is skipped (still scheduled)
+  if (draw && travelling() && !interactingNow() && Number.isFinite(drawnX)) {
+    const dpr = window.devicePixelRatio || 1;
+    if (Math.abs(petRect.x - drawnX) * dpr < 1 && Math.abs(stepGaitShown(gaitShown, gait) - drawnGait) < 0.05) draw = false;
+  }
+  if (draw || step.update) {
+    // dt: the real gap. At a 0 fps tier the rig is at rest (spring still), so a long gap is safe and keyframes
+    // land on the twitch's real peak and end; while moving it is clamped (no jumps after a hitch)
+    const gap = lastRender ? (now - lastRender) / 1000 : 1 / 30;
+    const dt = Math.min(restFps ? 0.6 : 0.1, gap);
+    lastRender = now;
+    frame3d(dt, now, draw);
+  }
+  while (keyframes.length && keyframes[0] <= step.consumedUpTo) keyframes.shift();
+  const after = performance.now();
+  const want = nextWake(loopInput(after));
+  if (want === null) {
     lastRender = 0;
     return;
   }
-  const dt = lastRender ? Math.min(0.1, (now - lastRender) / 1000) : 1 / 30;
-  lastRender = now;
-  frame3d(dt, now);
-  // re-evaluate after the frame: a micro that just fired (blink ≈ 120 ms) needs the fast tier now,
-  // and at rest wake up in time for the next due micro so twitches start on time
-  const after = performance.now();
-  const defs = getSpecies(species())?.micro ?? DEFAULT_MICROS;
-  const delay = nextDelay(targetFps(after), after, micro, defs, { asleep: pet?.mode === 'sleep', reducedMotion: reducedMotion(), busyBody: pet?.mode === 'drag' || pet?.mode === 'fall' });
+  // travelling: one frame per snapshot (applyPet draws it); this timer is the fallback when a snapshot is late
+  const delay = Math.max(1, want - after) * (travelling() && fps > 0 && !interactingNow() ? 1.5 : 1);
   renderDueAt = after + delay;
   renderTimer = window.setTimeout(tick3d, delay);
 }
@@ -478,7 +600,11 @@ let lastSnapAt = 0;
 /** PERCH_DEBUG=1 probe (read over CDP): what the overlay received and what it drew. */
 let dbg: { snaps: unknown[]; frames: unknown[] } | null = null;
 
-function frame3d(dt: number, now: number): void {
+/**
+ * Step the rig and (with `draw`) present a frame. An update-only step (draw false) fires a due micro at rest without
+ * presenting anything: it must not touch the DOM either (any style change presents a frame).
+ */
+function frame3d(dt: number, now: number, draw = true): void {
   if (!pet3d || !pet) return;
   const rm = reducedMotion();
 
@@ -520,7 +646,7 @@ function frame3d(dt: number, now: number): void {
     const dx = lastPointer.x - cx;
     const dy = cy - lastPointer.y;
     const dist = Math.hypot(dx, dy);
-    if (dist < 420 && dist > 1) {
+    if (dist < GLANCE_RADIUS_PX && dist > 1) {
       const k = Math.min(1, dist / 220);
       glanceOut.x = (dx / dist) * k;
       glanceOut.y = (dy / dist) * k;
@@ -537,12 +663,18 @@ function frame3d(dt: number, now: number): void {
   // micro-idle layer (§9): Poisson timers per species, layered over the body anim
   const asleep = pet.mode === 'sleep';
   const busyBody = pet.mode === 'drag' || pet.mode === 'fall';
-  const defs = getSpecies(species())?.micro ?? DEFAULT_MICROS;
-  const due = dueMicros(micro, defs, now, { asleep, reducedMotion: rm, busyBody }, Math.random);
+  const due = dueMicros(micro, currentMicroDefs(), now, { asleep, reducedMotion: rm, busyBody }, Math.random);
   micro = due.state;
   microFired.length = 0;
   for (const id of due.fire) microFired.push(id);
-  if (microFired.length) microBusyUntil = now + 350;
+  // at rest a twitch draws two keyframes, its peak and its end (a glance with no cursor nearby changes nothing)
+  if (restFps) {
+    for (const id of microFired) {
+      if (id === 'glance' && !glance) continue;
+      for (const off of microKeyframes(id, species(), pet.tempo ?? 1)) keyframes.push(now + off);
+    }
+    keyframes.sort((a, b) => a - b);
+  }
 
   poseOut.anim = listening ? 'listen' : thinking ? 'think' : pet.anim;
   poseOut.facing = pet.facing;
@@ -552,7 +684,7 @@ function frame3d(dt: number, now: number): void {
   poseOut.pet = petLevel;
   poseOut.breath = breath;
   poseOut.dizzy = pet.anim === 'dizzy' ? 1 : 0;
-  poseOut.tempo = (pet as PetSnapshot & { tempo?: number }).tempo ?? 1;
+  poseOut.tempo = pet.tempo ?? 1;
   // the drawn phase follows the distance-driven one per rendered frame, a quarter cycle at most (no aliasing)
   gaitShown = stepGaitShown(gaitShown, gait);
   poseOut.gait = gaitShown;
@@ -561,9 +693,14 @@ function frame3d(dt: number, now: number): void {
   pet3d.setPose(poseOut);
   if (Math.abs(tumble) > 0.5 && !activeTransform) pet3d.setTransform({ rotate: tumble });
   else if (!activeTransform) pet3d.setTransform(null);
-  pet3d.frame(dt);
+  // the rig must draw when its canvas was resized (a resize clears the WebGL buffer: at 0 fps the pet would vanish)
+  const drew = pet3d.frame(dt, draw);
+  if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now), drew, settle: now < settleUntil, micro: microFired.join(','), ms: Math.round((performance.now() - now) * 100) / 100 });
+  if (!drew) return;
   frameSeq++;
-  if (dbg) dbg.frames.push({ t: Math.round(now), anim: poseOut.anim, gait: Math.round(gaitShown * 100) / 100, legs: pet3d.debugLegs(), fps: targetFps(now), ms: Math.round((performance.now() - now) * 100) / 100 });
+  drawnX = petRect.x;
+  drawnGait = gaitShown;
+  applyPetWrap();
   // hover hit test right after the render, while the buffer is still valid: one readPixels per frame at most, and
   // only when the pointer is over the pet box (review M15)
   const lx = lastPointer.x - petRect.x;
@@ -577,24 +714,6 @@ function frame3d(dt: number, now: number): void {
   }
   // the tail tracks the projected head through hops, flips and walks
   if (!threadEl.hidden) positionThread();
-  updateZzz(now);
-}
-
-/**
- * The three z's drift up and fade on a 24 s cycle, a third (8 s) apart, stepped by whatever tick is drawing. Asleep
- * draws one frame every 8 s, so each frame shows the same rising "z Z Z" ladder with every z one rung higher.
- */
-const ZZZ_CYCLE_S = 24;
-const zzzSpans = Array.from(zzzEl.children) as HTMLElement[];
-function updateZzz(now: number): void {
-  if (zzzEl.hidden || !is3d) return;
-  const gap = ZZZ_CYCLE_S / zzzSpans.length;
-  for (let i = 0; i < zzzSpans.length; i++) {
-    const p = ((((now / 1000 + (zzzSpans.length - i) * gap) % ZZZ_CYCLE_S) + ZZZ_CYCLE_S) % ZZZ_CYCLE_S) / ZZZ_CYCLE_S;
-    const o = p < 0.15 ? (p / 0.15) * 0.9 : 0.9 * (1 - (p - 0.15) / 0.85);
-    zzzSpans[i].style.opacity = o.toFixed(2);
-    zzzSpans[i].style.transform = `translate(${(14 * p).toFixed(1)}px, ${(-34 * p).toFixed(1)}px) scale(${(0.6 + 0.6 * p).toFixed(2)})`;
-  }
 }
 
 /** Push reduced-motion to the 3D layers (squash ×0.5 and no spins happen in the rigs; particles cap at 3). */
@@ -1373,8 +1492,8 @@ window.addEventListener('mousemove', (e) => {
   const inRect = petVisible && x >= petRect.x - pad && x <= petRect.x + petRect.width + pad && y >= petRect.y - pad && y <= petRect.y + petRect.height + pad;
   if (inRect && !pet?.paused) feedRub(x, y, now);
   else endRub(x, y);
-  // the loop already runs while the pet is visible; only wake it if it stopped (e.g. after hidden)
-  if (is3d && petVisible && renderTimer === null) scheduleRender();
+  // at rest the loop draws nothing: a move wakes it only where the glance can follow (near the pet), for a moment
+  if (is3d && petVisible && pet?.mode !== 'sleep' && Math.hypot(x - (petRect.x + petRect.width / 2), y - (petRect.y + petRect.height * 0.4)) < GLANCE_RADIUS_PX) scheduleRender();
 });
 
 window.addEventListener('pointerdown', (e) => {
@@ -1431,7 +1550,8 @@ window.addEventListener('blur', () => {
   if (gestures.isDragging || gestures.isLongPressed) gestures.cancel();
 });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', () => scheduleRender());
+// shown again (unpaused, back from shy, a display wake): draw at once, the last frame may be gone
+document.addEventListener('visibilitychange', () => scheduleRender(true, true));
 
 // ---------- chat: voice-first compose field ----------
 //

@@ -7,7 +7,9 @@ import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
 import { derivePalette, type PetColorChoice } from '../../shared/pet-palette.js';
 import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
-import { approach, disposeGroup, SquashSpring, squishScale } from './pets/rig-utils.js';
+import { approach, disposeGroup, SquashSpring, squishScale, substeps } from './pets/rig-utils.js';
+
+const NO_MICRO: string[] = [];
 import { fitHeightFor } from './pets/fit.js';
 import { PetStage, visibleRegion } from './pets/stage.js';
 
@@ -177,6 +179,7 @@ export class Pet3D {
     canvas.addEventListener('webglcontextrestored', () => {
       this.contextLost = false;
       window.perch?.log('3D pet: WebGL context restored');
+      this.onContextRestored?.(); // at rest nothing redraws by itself
     });
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x7f8a99, 0.85);
@@ -380,6 +383,14 @@ export class Pet3D {
     return !this.spring.active && performance.now() > this.microUntil;
   }
 
+  /** Called after a lost WebGL context comes back (the render loop draws at once). */
+  onContextRestored: (() => void) | null = null;
+
+  /** True when the body spring is still (micro twitches are drawn as keyframes by the render loop instead). */
+  get springSettled(): boolean {
+    return !this.spring.active;
+  }
+
   setTransform(t: PetTransform | null): void {
     this.transform = t;
   }
@@ -398,10 +409,14 @@ export class Pet3D {
     }
   }
 
-  /** Advance and draw one frame. */
-  frame(dt: number): void {
+  /**
+   * Advance the rig and, with `draw`, present one frame. Without `draw` nothing is presented (no WebGL draw, no style
+   * write) unless the canvas had to be resized, which clears the drawing buffer: then it draws anyway, or the pet
+   * would vanish. Returns whether a frame was drawn.
+   */
+  frame(dt: number, draw = true): boolean {
     const rig = this.rig;
-    if (!rig) return;
+    if (!rig) return false;
     const now = performance.now();
     // Rigs compute `time = p.time * p.tempo`. Integrate dt·tempo here and hand them clock/tempo, so the
     // product is a smooth clock even when the body mood changes tempo mid-cycle.
@@ -411,10 +426,6 @@ export class Pet3D {
       this.animClock = 0;
     }
     if (this.clock === 0) this.clock = (now / 1000) * tempo;
-    this.clock += dt * tempo;
-    this.animClock += dt * tempo;
-    this.pose.time = this.clock / tempo;
-    this.pose.t = this.animClock / tempo;
     const squish = this.pose.squish;
     const anim = this.pose.anim;
     if (this.reducedMotion) {
@@ -423,16 +434,33 @@ export class Pet3D {
       if (anim === 'tumble') this.pose.anim = 'fall';
       else if (anim === 'spin' || anim === 'tailchase') this.pose.anim = 'happy';
     }
-    rig.update(this.pose, dt);
+    // At rest the render loop steps the rig rarely (a twitch's keyframes are 60-600 ms apart): long steps are split
+    // into ~30 Hz substeps so springs (slime jelly, body spring) and eases integrate as if every frame had run.
+    // Twitches start on the last substep: at the moment of this step, so their keyframes land on their peak and end.
+    const n = substeps(dt);
+    const sub = dt / n;
+    const micro = this.pose.micro;
+    for (let i = 0; i < n; i++) {
+      this.clock += sub * tempo;
+      this.animClock += sub * tempo;
+      this.pose.time = this.clock / tempo;
+      this.pose.t = this.animClock / tempo;
+      this.pose.micro = i === n - 1 ? micro : NO_MICRO;
+      rig.update(this.pose, sub);
+      this.spring.step(sub);
+    }
+    this.pose.micro = [];
     this.pose.squish = squish;
     this.pose.anim = anim;
-    this.pose.micro = [];
-    this.spring.step(dt);
 
     // in-place transform (backflip = X flip about the body centre, spin = Y turntable); the jump arc, dx/dy and any
     // lift of the body centre come out of the scene as a canvas offset, so the camera framing never clips them
-    if (this.stage.place(this.transform, this.spring.sxz, this.spring.sy)) this.renderer.setSize(this.stage.canvasWidth, this.stage.canvasHeight, true);
+    if (this.stage.place(this.transform, this.spring.sxz, this.spring.sy)) {
+      this.renderer.setSize(this.stage.canvasWidth, this.stage.canvasHeight, true);
+      draw = true;
+    }
     this.stage.applyCamera();
+    if (!draw) return false;
     this.positionCanvas();
 
     // contact shadow: stays on the floor (counter to the offset), shrinks and fades with height, hidden below the canvas
@@ -452,6 +480,7 @@ export class Pet3D {
     }
 
     this.renderer.render(this.scene, this.camera);
+    return true;
   }
 
   /**
