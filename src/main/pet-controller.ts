@@ -44,7 +44,7 @@ import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
-  clipFor, mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, treatClipFor,
+  TOY_CLIPS, clipFor, clipVoiceKind, mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, treatClipFor,
 } from '../shared/sound-map.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
@@ -1105,15 +1105,27 @@ export class PetController {
     if (!sfxGapOk(this.lastSfxAt, now)) return;
     this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
-    const send = () => this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', clip ? `clip:${clip}` : id);
+    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : 'sfx', clip ?? id, priority);
+  }
+
+  /** Send one sound to this pet's overlay, through the household voice lane when there is one (body sounds as sfx). */
+  private sendSound(msg: string, kind: 'vocal' | 'sfx', laneKey: string, priority: VoicePriority): void {
+    const send = () => this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', msg);
     if (!this.hh) {
       send();
       return;
     }
-    const delay = this.hh.voice(this.petId, clip ? 'vocal' : 'sfx', priority, clip ?? id);
+    const delay = this.hh.voice(this.petId, kind, priority, laneKey);
     if (delay === null) return;
     if (delay > 0) setTimeout(send, delay);
     else send();
+  }
+
+  /** A toy sound during a game (the fetch ball bouncing, a pounce on the laser dot): muted like every other sound. */
+  playToySound(kind: keyof typeof TOY_CLIPS): void {
+    if (!this.soundsAllowed(Date.now())) return;
+    const clip = TOY_CLIPS[kind];
+    this.sendSound(`clip:${clip}`, 'sfx', clip, 1);
   }
 
   /** The species' "offended" sound (hiss, whine, growl, thump) for a refused treat or a camera stare. */
@@ -1122,7 +1134,7 @@ export class PetController {
     if (id && this.soundsAllowed(now)) this.playSfxId(id);
   }
 
-  /** Petting: the cat purrs and the bunny tooth-purrs for as long as the hand strokes; others play their petting sound once. */
+  /** Petting: every species has a loop (purr, pant, chatter, coo, trill, brux, wobble) for as long as the hand strokes. */
   private startPettingSound(now: number): void {
     const loop = PETTING_LOOP[this.species()];
     if (loop) this.startLoop(loop, PETTING_LOOP_MAX_MS);

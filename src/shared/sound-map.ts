@@ -29,21 +29,60 @@ export const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string
   guineapig: { squeak: 'wheek', chirp: 'chut', boop: 'chatter' },
 };
 
+/** Every touch reaction that must play a recorded clip for every species (tests/sound-map.test.ts). */
+export const TOUCH_KEYS = [
+  'tap', 'doubleTap', 'squish', 'squishRelease', 'petting', 'bonk1', 'bonk2', 'bonk3', 'bonk4', 'bonk5', 'throwAir', 'throwLand',
+] as const satisfies readonly ReactionKey[];
+
 /**
  * A species' own sfx id for one reaction, used instead of the reaction's generic sound (or where it has none).
- * bonk2 / bonk3 are the "offended" turn-away, bonk5 the faint. A cat purrs only while petted, so its squish
- * release and recovery meow. Where a species has a real clip, a reaction uses it
- * rather than the generic synth (a duck's rubber-duck squish squeak stays on purpose).
+ * Every species names every touch: a distinct double tap, a squeezed sound while held and a relieved one on release,
+ * a petting sound (the loop in PETTING_LOOP wins when there is one), a bonk ladder that escalates
+ * startled → annoyed → offended → dizzy → a faint flop sigh, a startled call in the air and a landing that fits the body
+ * (soft thump for fur, splat for slime and frog, flap for birds and the dragon). The duck's squish is a real
+ * rubber-duck squeak toy, on purpose. A cat purrs only while petted.
  */
 export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> = {
-  cat: { bonk1: 'chime', squishRelease: 'meow', recover: 'meow', bonk2: 'hiss', bonk3: 'hiss', bonk5: 'hiss' },
-  dog: { bonk1: 'woof', squishRelease: 'purr', bonk2: 'whine', bonk3: 'whine', bonk5: 'whine', petting: 'purr' },
-  duck: { bonk1: 'quack', bonk3: 'panic', bonk5: 'panic' },
-  dragon: { doubleTap: 'fire', bonk1: 'sneeze', bonk2: 'growl', bonk3: 'growl', recover: 'sneeze' },
-  frog: { doubleTap: 'croak', squish: 'grunt', squishRelease: 'croak', bonk1: 'grunt' },
-  slime: { bonk1: 'pop' },
-  bunny: { bonk2: 'thump', bonk3: 'thump' },
-  guineapig: { doubleTap: 'chut', squishRelease: 'bubble', recover: 'bubble', bonk2: 'chatter', bonk3: 'rumble' },
+  cat: {
+    doubleTap: 'chime', squish: 'mrrp', squishRelease: 'meow', recover: 'meow', petting: 'purr',
+    bonk1: 'mrrp', bonk2: 'complain', bonk3: 'hiss', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'mrrp', throwLand: 'land',
+  },
+  dog: {
+    doubleTap: 'woofwoof', squish: 'grumble', squishRelease: 'purr', petting: 'purr',
+    bonk1: 'yelp', bonk2: 'grumble', bonk3: 'whine', bonk4: 'sneeze', bonk5: 'sigh', throwAir: 'yelp', throwLand: 'land',
+  },
+  dragon: {
+    doubleTap: 'puff', squish: 'puff', squishRelease: 'snort', recover: 'sneeze', petting: 'purr',
+    bonk1: 'sneeze', bonk2: 'growl', bonk3: 'hiss', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'fire', throwLand: 'land',
+  },
+  duck: {
+    doubleTap: 'quackquack', squish: 'squeaktoy', squishRelease: 'squeakout', petting: 'chatter',
+    bonk1: 'quack', bonk2: 'quackquack', bonk3: 'panic', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'quack', throwLand: 'land',
+  },
+  penguin: {
+    doubleTap: 'chime', squish: 'squawk', squishRelease: 'chime', petting: 'coo',
+    bonk1: 'squawk', bonk2: 'squeak', bonk3: 'bray', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'squawk', throwLand: 'land',
+  },
+  frog: {
+    doubleTap: 'ribbit', squish: 'blrrp', squishRelease: 'croak', petting: 'trill',
+    bonk1: 'grunt', bonk2: 'ribbit', bonk3: 'croakbig', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'eep', throwLand: 'land',
+  },
+  slime: {
+    doubleTap: 'pop', squish: 'pop', squishRelease: 'schlup', petting: 'wobble',
+    bonk1: 'pop', bonk2: 'splort', bonk3: 'blorp', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'wheee', throwLand: 'land',
+  },
+  bunny: {
+    doubleTap: 'honk', squish: 'grunt', squishRelease: 'snuffle', petting: 'brux',
+    bonk1: 'honk', bonk2: 'thump', bonk3: 'grunt', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'honk', throwLand: 'land',
+  },
+  hamster: {
+    doubleTap: 'chime', squish: 'squeak', squishRelease: 'chime', petting: 'brux',
+    bonk1: 'squeak', bonk2: 'chime', bonk3: 'squeal', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'squeak', throwLand: 'land',
+  },
+  guineapig: {
+    doubleTap: 'chut', squish: 'wheek', squishRelease: 'bubble', recover: 'bubble', petting: 'purr',
+    bonk1: 'wheek', bonk2: 'chatter', bonk3: 'rumble', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'wheek', throwLand: 'land',
+  },
 };
 
 /** The sfx id for the "offended" animation outside the bonk ladder (a refused treat, a camera stare). */
@@ -52,25 +91,76 @@ export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine',
 /** A one-shot sfx id when a behaviour starts, instead of the behaviour's own generic sound. */
 export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = { duck: { panicRun: 'panic' }, guineapig: { rumbleStrut: 'rumble' } };
 
+/** Landings by body: fur lands with a soft thump, slime and frog splat, birds and the dragon flap in. */
+const THUMP = ['land/thump1', 'land/thump2'];
+const SPLAT = ['land/splat1', 'land/splat2'];
+const FLAP = ['land/flap1', 'land/flap2'];
+
 /** Recorded clips (resources/sounds/manifest.json, credits in CREDITS.md) per species and sfx id. */
 export const CLIP_FOR: Record<string, Record<string, string[]>> = {
-  cat: { meow: ['cat/meow2', 'cat/meow3'], purr: ['cat/purr'], chime: ['cat/chirp'], hiss: ['cat/hiss'] },
-  dog: { woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'], whine: ['dog/whine'] },
-  duck: { quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'], panic: ['duck/panic_series'] },
-  penguin: { squeak: ['penguin/squawk1', 'penguin/squawk2'], chime: ['penguin/chirp'] },
-  frog: { croak: ['frog/croak1', 'frog/croak2', 'frog/croak3', 'frog/ribbit'], grunt: ['frog/grunt'] },
-  dragon: { fire: ['dragon/squeak_roar1', 'dragon/squeak_roar2'], sneeze: ['dragon/sneeze_puff'], growl: ['dragon/growl'] },
-  slime: { boing: ['slime/bloop'], pop: ['slime/squelch1', 'slime/squelch2'] },
-  bunny: { snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'], brux: ['bunny/tooth_purr'] },
-  hamster: { squeak: ['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3'], chime: ['hamster/chitter'] },
-  guineapig: { wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chut: ['guineapig/chut1', 'guineapig/chut2'], chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'] },
+  cat: {
+    meow: ['cat/meow2', 'cat/meow3'], purr: ['cat/purr'], chime: ['cat/chirp'], hiss: ['cat/hiss'], mrrp: ['cat/mrrp1', 'cat/mrrp2'],
+    complain: ['cat/complain'], dizzy: ['cat/dizzy'], sigh: ['cat/sigh'], land: THUMP,
+  },
+  dog: {
+    woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'], whine: ['dog/whine'],
+    woofwoof: ['dog/woofwoof'], grumble: ['dog/grumble1', 'dog/grumble2'], yelp: ['dog/yelp'], sigh: ['dog/sigh'], land: THUMP,
+  },
+  duck: {
+    quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'], panic: ['duck/panic_series'], quackquack: ['duck/quackquack'],
+    squeaktoy: ['duck/squeak1', 'duck/squeak2'], squeakout: ['duck/squeak_release'], chatter: ['duck/chatter'], dizzy: ['duck/dizzy'],
+    sigh: ['duck/sigh'], land: FLAP,
+  },
+  penguin: {
+    squeak: ['penguin/squawk1', 'penguin/squawk2'], chime: ['penguin/chirp'], squawk: ['penguin/squawk3'], bray: ['penguin/squawk4'],
+    coo: ['penguin/coo'], dizzy: ['penguin/dizzy'], sigh: ['penguin/sigh'], land: FLAP,
+  },
+  frog: {
+    croak: ['frog/croak1', 'frog/croak2', 'frog/croak3'], ribbit: ['frog/ribbit'], grunt: ['frog/grunt'], blrrp: ['frog/blrrp1', 'frog/blrrp2'],
+    trill: ['frog/trill'], croakbig: ['frog/croak_big'], dizzy: ['frog/dizzy'], sigh: ['frog/sigh'], eep: ['frog/eep'], land: SPLAT,
+  },
+  dragon: {
+    fire: ['dragon/squeak_roar1', 'dragon/squeak_roar2'], sneeze: ['dragon/sneeze_puff'], growl: ['dragon/growl'], puff: ['dragon/puff1', 'dragon/puff2'],
+    snort: ['dragon/snort'], purr: ['dragon/purr'], hiss: ['dragon/hiss'], dizzy: ['dragon/dizzy'], sigh: ['dragon/sigh'], land: FLAP,
+  },
+  slime: {
+    boing: ['slime/bloop'], pop: ['slime/squelch1', 'slime/squelch2'], schlup: ['slime/schlup'], wobble: ['slime/wobble'], splort: ['slime/splort'],
+    blorp: ['slime/blorp'], dizzy: ['slime/dizzy'], sigh: ['slime/deflate'], wheee: ['slime/wheee'], land: SPLAT,
+  },
+  bunny: {
+    snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'], brux: ['bunny/tooth_purr'], honk: ['bunny/honk'],
+    grunt: ['bunny/grunt1', 'bunny/grunt2'], dizzy: ['bunny/dizzy'], sigh: ['bunny/sigh'], land: THUMP,
+  },
+  hamster: {
+    squeak: ['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3'], chime: ['hamster/chitter'], brux: ['hamster/brux'], squeal: ['hamster/squeal'],
+    dizzy: ['hamster/dizzy'], sigh: ['hamster/sigh'], land: THUMP,
+  },
+  guineapig: {
+    wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chut: ['guineapig/chut1', 'guineapig/chut2'],
+    chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'], dizzy: ['guineapig/dizzy'], sigh: ['guineapig/sigh'], land: THUMP,
+  },
 };
 
 /** A looping clip while a behaviour runs (the hamster's wheel). */
 export const BEHAVIOUR_LOOP: Record<string, Record<string, string>> = { hamster: { wheel: 'hamster/wheel' } };
 
-/** A looping clip while the pet is being petted; it stops when the hand lifts. */
-export const PETTING_LOOP: Record<string, string> = { cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr' };
+/** A looping clip while the pet is being petted; it stops when the hand lifts (and after PETTING_LOOP_MAX_MS). */
+export const PETTING_LOOP: Record<string, string> = {
+  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', dog: 'dog/pant', dragon: 'dragon/purr',
+  duck: 'duck/chatter', penguin: 'penguin/coo', frog: 'frog/trill', hamster: 'hamster/brux', slime: 'slime/wobble',
+};
+
+/** Toy sounds in the games (attention step 5): the fetch ball bouncing where it lands, a pet pouncing on the laser dot. */
+export const TOY_CLIPS: Record<'bounce' | 'pounce', string> = { bounce: 'toys/bounce', pounce: 'land/thump2' };
+
+/**
+ * Body sounds (landings, toys, treats, the duck's squeak toy, a bunny's foot thump) go through the household voice
+ * lane as sfx, which may overlap another pet's voice; everything else is a vocalisation (one at a time).
+ */
+export function clipVoiceKind(clip: string): 'vocal' | 'sfx' {
+  if (clip.startsWith('land/') || clip.startsWith('toys/') || clip.startsWith('treats/')) return 'sfx';
+  return clip.startsWith('duck/squeak') || clip.startsWith('bunny/thump') ? 'sfx' : 'vocal';
+}
 
 /** The dog pants for a few seconds after zoomies. */
 export const DOG_PANT_CLIP = 'dog/pant';
@@ -94,6 +184,7 @@ export function mappedClips(): Set<string> {
   for (const c of Object.values(PETTING_LOOP)) out.add(c);
   out.add(DOG_PANT_CLIP);
   for (const list of Object.values(TREAT_CLIPS)) for (const c of list) out.add(c);
+  for (const c of Object.values(TOY_CLIPS)) out.add(c);
   return out;
 }
 
