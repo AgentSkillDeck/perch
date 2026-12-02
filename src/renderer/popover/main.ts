@@ -521,6 +521,7 @@ function render(): void {
 
 $('den').addEventListener('click', () => act({ type: 'openDen' }));
 $('web').addEventListener('click', () => act({ type: 'website' }));
+$('check-updates').addEventListener('click', () => act({ type: 'checkUpdates' }));
 $('quit').addEventListener('click', () => act({ type: 'quit' }));
 $('pause').addEventListener('click', () => state && act({ type: 'pause', on: !state.paused }));
 window.addEventListener('keydown', (e) => {

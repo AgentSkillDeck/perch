@@ -295,6 +295,8 @@ export type MenuAction =
   | { type: 'updateRestart' }
   | { type: 'updateLater' }
   | { type: 'updateNotes' }
+  /** footer "Check for updates": same as the tray item (opens the Den's About pane and checks now) */
+  | { type: 'checkUpdates' }
   /** multi-pet: which pet the popover's actions are for */
   | { type: 'focusPet'; id: string }
   | { type: 'addPet'; species: string }
@@ -305,7 +307,7 @@ export type MenuAction =
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
-  'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes',
+  'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes', 'checkUpdates',
   'focusPet', 'addPet', 'removePet', 'playTogether', 'feedAll', 'game',
 ] as const satisfies readonly MenuAction['type'][];
 
@@ -333,6 +335,7 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'updateRestart':
     case 'updateLater':
     case 'updateNotes':
+    case 'checkUpdates':
     case 'playTogether':
     case 'feedAll':
       return { type: t };

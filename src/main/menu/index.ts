@@ -47,7 +47,7 @@ export interface MenuDeps {
   /** where today's numbers are kept between launches (undefined: memory only, e.g. demo mode) */
   statsFile?: string;
   /** the auto-updater, for the popover banner (main only; the popover has no updates:* IPC) */
-  updates?: { menuUpdate(): MenuUpdate | undefined; restart(): void; later(): void; openRelease(): void };
+  updates?: { menuUpdate(): MenuUpdate | undefined; restart(): void; later(): void; openRelease(): void; checkNow(): void };
 }
 
 export interface MenuHandle {
@@ -269,6 +269,10 @@ export function installMenu(d: MenuDeps): MenuHandle {
       case 'updateNotes':
         popover.hide();
         d.updates?.openRelease();
+        break;
+      case 'checkUpdates':
+        popover.hide();
+        d.updates?.checkNow();
         break;
     }
     popover.push();

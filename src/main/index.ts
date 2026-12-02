@@ -525,6 +525,7 @@ function main(): void {
           restart: () => updater?.restart(),
           later: () => updater?.later(),
           openRelease: () => updater?.openRelease(),
+          checkNow: () => checkForUpdatesFromMenu(),
         },
       });
       const theMenu = menu;
