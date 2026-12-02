@@ -287,7 +287,7 @@ export class Household {
     this.lane = tidyLane(this.lane, now);
     const g = requestVoice(this.lane, { petId: id, kind, priority, clip, durMs: kind === 'vocal' ? 900 : 400 }, now);
     this.lane = g.state;
-    if (g.preempted) {
+    if (g.preempted && g.preempted !== id) {
       const cut = this.pet(g.preempted);
       cut?.stopVoice();
     }

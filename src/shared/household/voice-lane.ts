@@ -64,6 +64,13 @@ export function requestVoice(s: LaneState, req: VoiceRequest, now: number): Voic
       return { state: { ...s, sfx: [...live, { clip: req.clip, startedAt: start, until: start + req.durMs }] }, play: true, delayMs, preempted: null };
     }
     case 'vocal': {
+      if (req.priority === 0 && s.vocalOwner === req.petId) {
+        // the same pet reacting to the next touch (a tap, then the bonk ladder): the newer reaction replaces its own
+        // clip at once instead of queueing behind it, so rapid taps are never dropped or late (the controller already
+        // keeps one-shots 120 ms apart). A clip of its own still queued behind another pet keeps that queued slot.
+        const start = Math.max(now, s.vocalStart);
+        return { state: { ...s, vocalUntil: start + req.durMs, vocalOwner: req.petId, vocalPriority: 0, vocalStart: start }, play: true, delayMs: start - now, preempted: req.petId };
+      }
       const freeAt = s.vocalOwner === null ? now : s.vocalUntil + VOCAL_GAP_MS;
       const wait = Math.max(0, freeAt - now);
       if (wait <= MAX_WAIT_MS) {
