@@ -665,6 +665,9 @@ function render(next: SettingsSnapshot): void {
   for (const key of BOOL_KEYS) $<HTMLInputElement>(key).checked = s[key];
   $('fullscreen-row').hidden = next.platform !== 'darwin';
   $<HTMLInputElement>('idleToSleepMinutes').value = String(s.idleToSleepMinutes);
+  // "Fall asleep after" only matters while Sleep when idle is on; with it off the pet stays awake (except in quiet hours)
+  $<HTMLInputElement>('idleToSleepMinutes').disabled = !s.sleepWhenIdle;
+  $('idleToSleepRow').hidden = !s.sleepWhenIdle;
   const vol = $<HTMLInputElement>('soundVolume');
   if (document.activeElement !== vol) vol.value = String(Math.round(s.soundVolume * 100));
   vol.disabled = !s.sounds;

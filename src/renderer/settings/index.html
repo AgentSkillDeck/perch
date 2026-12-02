@@ -310,10 +310,10 @@
             <input type="checkbox" class="switch" role="switch" id="walkAround" />
           </label>
           <label class="row" data-k="sleep idle nap">
-            <div class="text"><span class="label">Sleep when idle</span><span class="help">Dozes off when you stop interacting.</span></div>
+            <div class="text"><span class="label">Sleep when idle</span><span class="help">Dozes off when you stop interacting. Off keeps the pet awake (it still sleeps during quiet hours).</span></div>
             <input type="checkbox" class="switch" role="switch" id="sleepWhenIdle" />
           </label>
-          <div class="row" data-k="fall asleep after minutes idle">
+          <div class="row" id="idleToSleepRow" data-k="fall asleep after minutes idle">
             <div class="text"><span class="label">Fall asleep after</span><span class="help">Minutes without interaction.</span></div>
             <span class="with-unit"><input type="number" id="idleToSleepMinutes" min="1" max="240" step="1" /> min</span>
           </div>
