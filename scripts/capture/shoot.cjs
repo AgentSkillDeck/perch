@@ -59,7 +59,7 @@ groups.strips = async (filter) => {
 groups.contact = async () => {
   const { composeHtml } = require('./lib.cjs');
   const tile = 300;
-  const html = `<style>${CSS}body{padding:24px 24px 8px;background:#fff}.g{display:grid;grid-template-columns:repeat(5,${tile}px);gap:8px 12px}.n{font-size:15px;margin-top:8px;margin-bottom:6px}</style><div class="g">${SPECIES.map((sp) => `<div class="t"><img width="${tile}" src="file://${OUT}/pets/${sp}.png"><div class="n">${data.species[sp].defaultName || sp} the ${sp}</div></div>`).join('')}</div>`;
+  const html = `<style>${CSS}body{padding:24px 24px 8px;background:#fff}.g{display:grid;grid-template-columns:repeat(5,${tile}px);gap:8px 12px}.n{font-size:15px;margin-top:8px;margin-bottom:6px}</style><div class="g">${SPECIES.map((sp) => `<div class="t"><img width="${tile}" src="file://${OUT}/pets/${sp}.png"><div class="n">${data.species[sp].defaultName || sp} the ${sp === 'guineapig' ? 'guinea pig' : sp}</div></div>`).join('')}</div>`;
   const f = path.join(OUT, 'contact-sheet.png');
   const cols = 5, rows = Math.ceil(SPECIES.length / cols);
   note(f, await composeHtml(html, tile * cols + 12 * (cols - 1) + 24 * 2, tile * rows + rows * 48 + 40, f));
