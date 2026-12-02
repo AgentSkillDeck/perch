@@ -6,6 +6,8 @@ import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from 
 import { DEFAULT_MENU_SECTIONS, menuSelection, type MenuSectionId } from './menu-sections.js';
 import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColorChoice } from './pet-palette.js';
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
+import { isPetId, newPetId } from './household/ids.js';
+import { hashString, seededRng } from './behaviour/clock.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -39,6 +41,49 @@ export type Quality = (typeof QUALITIES)[number];
 
 export const REDUCED_MOTION = ['system', 'on', 'off'] as const;
 export type ReducedMotion = (typeof REDUCED_MOTION)[number];
+
+/** How hard a bored pet asks for attention (design/attention/SPEC.md §1.1). */
+export const ATTENTION_LEVELS = ['chill', 'normal', 'clingy'] as const;
+export type AttentionLevel = (typeof ATTENTION_LEVELS)[number];
+export const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
+
+/** The most pets beta.4 allows, whatever `maxPets` says (design/multi-pet/SPEC.md A.3). */
+export const MAX_PETS_NOW = 2;
+export const MAX_PETS_CHOICES = [2, 3, 4, 5] as const;
+export type MaxPets = (typeof MAX_PETS_CHOICES)[number];
+/** Removed pets kept for "Bring back", newest first. */
+export const PETS_AWAY_MAX = 6;
+
+const SPECIES_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/** One pet in the household (design/multi-pet/SPEC.md §1.2). */
+export interface PetInstance {
+  /** 'p_' + 6 base36 chars, stable for the life of the pet, never reused */
+  id: string;
+  /** pack id, same rule as petId */
+  species: string;
+  /** colour choice for this pet (preset id or custom), null = species default */
+  color: PetColorChoice | null;
+  /** sanitised name; '' = the species default name (or a default second name) */
+  name: string;
+  /** null = the global size */
+  size: PetSize | null;
+  position: { x: number; y: number; displayId: number } | null;
+  /** ms epoch, for "friends for N days" */
+  addedAt: number;
+}
+
+export interface SocialSettings {
+  enabled: boolean;
+  banter: boolean;
+  /** gates tag, wrestle, heist and hide-and-seek */
+  roughPlay: boolean;
+  jealousy: boolean;
+}
+
+export function defaultSocial(): SocialSettings {
+  return { enabled: true, banter: true, roughPlay: true, jealousy: true };
+}
 
 export interface QuietHours {
   enabled: boolean;
@@ -86,8 +131,21 @@ export interface Settings {
   soundsTouched: boolean;
   /** The one-time "shh, quiet hours" bubble (first tap while sounds are muted) has been shown. */
   soundHintShown: boolean;
+  /** Legacy (pre beta.4) switch, kept mirrored to the effective break-reminders value for older builds. */
   stretchReminders: boolean;
+  /** Minutes of continuous activity before a break is offered (design/attention/SPEC.md §3). */
   stretchIntervalMinutes: number;
+  /** Break reminders (refresh moments). null = follow `attention` (on for Normal and Clingy, off for Chill). */
+  breakReminders: boolean | null;
+  /** Attention ladder level. */
+  attention: AttentionLevel;
+  /** The household, lead pet first (popover order). Always 1..MAX_PETS_NOW after migrate(). Main-owned. */
+  pets: PetInstance[];
+  /** Removed pets, newest first, for "Bring back". Main-owned. */
+  petsAway: PetInstance[];
+  /** The pet cap the user chose (clamped to MAX_PETS_NOW for now). */
+  maxPets: MaxPets;
+  social: SocialSettings;
   /** Smart replies via an AI "brain". Off by default. */
   smartReplies: boolean;
   brainProvider: BrainProviderChoice;
@@ -145,7 +203,7 @@ export interface Settings {
  * `updateBubbleShownFor` (main sets it when the bubble shows).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -184,7 +242,13 @@ export function defaultSettings(): Settings {
     soundsTouched: false,
     soundHintShown: false,
     stretchReminders: false,
-    stretchIntervalMinutes: 45,
+    stretchIntervalMinutes: 50,
+    breakReminders: null,
+    attention: 'normal',
+    pets: [defaultPetInstance('cat')],
+    petsAway: [],
+    maxPets: MAX_PETS_NOW,
+    social: defaultSocial(),
     smartReplies: false,
     brainProvider: 'auto',
     brainModels: {},
@@ -214,6 +278,14 @@ export function defaultSettings(): Settings {
     updateNotify: false,
     updateBubbleShownFor: null,
   };
+}
+
+/** The id of the household's first pet when it was migrated from a single-pet file (or a fresh install). */
+export const LEAD_PET_ID = 'p_000000';
+
+/** The first pet of a fresh install. Deterministic, so defaults compare equal. */
+export function defaultPetInstance(species: string): PetInstance {
+  return { id: LEAD_PET_ID, species, color: null, name: '', size: null, position: null, addedAt: 0 };
 }
 
 /** Pet names are limited to letters, digits, space, apostrophe and hyphen, 1..24 chars (prompt-safe). */
@@ -302,6 +374,30 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (typeof r.stretchIntervalMinutes === 'number' && Number.isFinite(r.stretchIntervalMinutes)) {
     out.stretchIntervalMinutes = Math.min(480, Math.max(5, Math.round(r.stretchIntervalMinutes)));
   }
+  if (r.breakReminders === null) out.breakReminders = null;
+  else if (typeof r.breakReminders === 'boolean') out.breakReminders = r.breakReminders;
+  if (typeof r.attention === 'string' && (ATTENTION_LEVELS as readonly string[]).includes(r.attention)) out.attention = r.attention as AttentionLevel;
+  if (typeof r.maxPets === 'number' && (MAX_PETS_CHOICES as readonly number[]).includes(r.maxPets)) out.maxPets = r.maxPets as MaxPets;
+  if (Array.isArray(r.pets)) {
+    const pets = sanitizePets(r.pets, petCap(out.maxPets));
+    if (pets.length) out.pets = pets;
+  }
+  if (Array.isArray(r.petsAway)) {
+    const live = new Set(out.pets.map((p) => p.id));
+    // a live pet is never also "away" (ensurePets repeats this once the household is final)
+    out.petsAway = sanitizePets(r.petsAway, PETS_AWAY_MAX + MAX_PETS_CHOICES[MAX_PETS_CHOICES.length - 1])
+      .filter((p) => !Array.isArray(r.pets) || !live.has(p.id))
+      .slice(0, PETS_AWAY_MAX);
+  }
+  if (isRecord(r.social)) {
+    const so = r.social;
+    out.social = {
+      enabled: bool(so.enabled, out.social.enabled),
+      banter: bool(so.banter, out.social.banter),
+      roughPlay: bool(so.roughPlay, out.social.roughPlay),
+      jealousy: bool(so.jealousy, out.social.jealousy),
+    };
+  }
   out.smartReplies = bool(r.smartReplies, out.smartReplies);
   if (typeof r.brainProvider === 'string' && (BRAIN_PROVIDERS as readonly string[]).includes(r.brainProvider)) {
     out.brainProvider = r.brainProvider as BrainProviderChoice;
@@ -382,7 +478,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  */
 export function migrate(raw: unknown): Settings {
-  if (!isRecord(raw)) return defaultSettings();
+  if (!isRecord(raw)) return ensurePets(defaultSettings(), {});
   let data: Record<string, unknown> = { ...raw };
   const version = typeof data.version === 'number' ? data.version : 0;
 
@@ -396,7 +492,116 @@ export function migrate(raw: unknown): Settings {
   if (version <= 7) data = migrateV7toV8(data);
   if (version <= 8) data = migrateV8toV9(data);
 
-  return sanitizeSettings(data);
+  // Shape-keyed steps (any version, idempotent): beta.4's household and break reminders.
+  data = foldStretchReminders(data);
+  return ensurePets(sanitizeSettings(data), data);
+}
+
+/** The pet cap in force: the user's choice, never above what this build supports. */
+export function petCap(maxPets: number): number {
+  return Math.max(1, Math.min(MAX_PETS_NOW, Math.round(maxPets) || 1));
+}
+
+function sanitizePos(v: unknown): PetInstance['position'] {
+  if (!isRecord(v)) return null;
+  const { x, y, displayId } = v;
+  if (typeof x === 'number' && typeof y === 'number' && typeof displayId === 'number' && Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(displayId)) {
+    return { x, y, displayId };
+  }
+  return null;
+}
+
+/** One instance, or null when it can't be repaired (bad id or species). */
+export function sanitizePetInstance(v: unknown): PetInstance | null {
+  if (!isRecord(v)) return null;
+  if (!isPetId(v.id)) return null;
+  if (typeof v.species !== 'string' || !SPECIES_ID_RE.test(v.species)) return null;
+  const color = v.color === null || v.color === undefined ? null : sanitizeColorChoice(v.color);
+  const name = typeof v.name === 'string' ? sanitizePetName(v.name) : '';
+  const size = typeof v.size === 'number' && (SIZES as readonly number[]).includes(v.size) ? (v.size as PetSize) : null;
+  const addedAt = typeof v.addedAt === 'number' && Number.isFinite(v.addedAt) && v.addedAt >= 0 ? Math.round(v.addedAt) : 0;
+  return { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+}
+
+/** Drops bad entries, dedupes ids (first wins), clamps to `cap`. */
+export function sanitizePets(list: unknown, cap: number): PetInstance[] {
+  if (!Array.isArray(list)) return [];
+  const out: PetInstance[] = [];
+  const seen = new Set<string>();
+  for (const item of list) {
+    if (out.length >= cap) break;
+    const p = sanitizePetInstance(item);
+    if (!p || seen.has(p.id)) continue;
+    seen.add(p.id);
+    out.push(p);
+  }
+  return out;
+}
+
+/**
+ * The household migration (design/multi-pet/SPEC.md §1.5, keyed on presence, not version). A valid `pets` in the raw
+ * file wins; otherwise the single pet of an older file becomes pets[0] with its colour, name and position. Either way
+ * the legacy fields mirror pets[0] so an older build opens with the lead pet. Idempotent.
+ */
+export function ensurePets(s: Settings, raw: Record<string, unknown>): Settings {
+  const valid = sanitizePets(raw.pets, petCap(s.maxPets));
+  if (valid.length) {
+    // A legacy writer (an older build, a hand edit) changed the single-pet fields: the lead follows them.
+    const lead = valid[0];
+    const species = typeof raw.petId === 'string' ? s.petId : lead.species;
+    const position = raw.petPosition !== undefined ? s.petPosition : lead.position;
+    if (species !== lead.species) {
+      valid[0] = { ...lead, species, color: s.petColors[species] ?? null, name: s.petNames[species] ?? '', position };
+    } else if (JSON.stringify(position) !== JSON.stringify(lead.position)) {
+      valid[0] = { ...lead, position };
+    }
+    const live = new Set(valid.map((p) => p.id));
+    return mirrorLead({ ...s, pets: valid, petsAway: s.petsAway.filter((p) => !live.has(p.id)) });
+  }
+  // The single pet of an older file. Its id is fixed (ids are per household), unless "Bring back" still holds it.
+  const taken = s.petsAway.map((p) => p.id);
+  const id = taken.includes(LEAD_PET_ID) ? newPetId(seededRng(hashString(taken.join(','))), taken) : LEAD_PET_ID;
+  const species = s.petId;
+  const lead: PetInstance = {
+    id,
+    species,
+    color: s.petColors[species] ?? null,
+    name: s.petNames[species] ?? '',
+    size: null,
+    position: s.petPosition,
+    addedAt: 0,
+  };
+  return mirrorLead({ ...s, pets: [lead] });
+}
+
+/** petId / petPosition follow pets[0]; its colour and name become the per-species "last used" defaults. */
+export function mirrorLead(s: Settings): Settings {
+  const lead = s.pets[0];
+  if (!lead) return s;
+  const out: Settings = { ...s, petId: lead.species, petPosition: lead.position };
+  if (lead.color !== null) out.petColors = { ...s.petColors, [lead.species]: lead.color };
+  if (lead.name) out.petNames = { ...s.petNames, [lead.species]: lead.name };
+  return out;
+}
+
+/**
+ * stretchReminders folds into breakReminders: a file that had stretch reminders on and has never seen the new key
+ * keeps them on. Otherwise breakReminders stays absent (null = follow the attention level).
+ */
+function foldStretchReminders(d: Record<string, unknown>): Record<string, unknown> {
+  if (d.breakReminders !== undefined) return d;
+  if (d.stretchReminders === true) return { ...d, breakReminders: true };
+  return d;
+}
+
+/** Break reminders in force: an explicit choice, else on for Normal and Clingy, off for Chill. */
+export function effectiveBreakReminders(s: Pick<Settings, 'breakReminders' | 'attention'>): boolean {
+  return s.breakReminders ?? s.attention !== 'chill';
+}
+
+/** What main writes for older builds and for the watch module's long-session suppression. */
+export function withLegacyMirrors(s: Settings): Settings {
+  return mirrorLead({ ...s, stretchReminders: effectiveBreakReminders(s) });
 }
 
 const V0_SIZES: Record<string, PetSize> = { small: 0.75, normal: 1, large: 1.5, huge: 2 };

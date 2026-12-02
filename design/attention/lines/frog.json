@@ -1,0 +1,485 @@
+{
+  "$comment": "Play lines (frog): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts frog",
+  "species": "frog",
+  "version": 1,
+  "lines": [
+    {
+      "id": "frog-play-001",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "none",
+      "say": "Oh. You're there. A discovery.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Eyes up. Higher. Seeing you.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-003",
+      "trigger": "ladder1",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Looked at you for a while. Still a while.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-004",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Moved closer. One small hop. Big day.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-005",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sat a bit nearer. Your cursor: not a log.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-006",
+      "trigger": "ladder2",
+      "mood": "silly",
+      "action": "none",
+      "say": "Closer now. Took a whole fly to get here.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-007",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Croak. A slow one. For you.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-008",
+      "trigger": "ladder3",
+      "mood": "calm",
+      "action": "listen",
+      "say": "That sound was me. Calling. Gently.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-009",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hm. Hmm. That's a hello, frog-speed.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-010",
+      "trigger": "ladder4",
+      "mood": "dramatic",
+      "action": "happy",
+      "say": "Leaped toward you. A complete statement.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-011",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "That jump meant \"play\". I don't jump often.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-play-012",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Boing. Landed. Your turn now.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "Brought the ball. Carefully. With my tongue.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-014",
+      "trigger": "ladder5",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A ball for you. Slightly damp. Pond-fresh.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-015",
+      "trigger": "ladder5",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Placed the ball near you. Very still ball.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting here. Very still. My best skill.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-017",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I can stare for a hundred flies. Watch.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-018",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waiting. Blinking slowly. No rush.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ah. There you are. Worth the wait.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-play-020",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You came. Three-fly moment. Big.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-021",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Oh. Hello. My whole throat puffed up.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-022",
+      "trigger": "sulk",
+      "mood": "calm",
+      "action": "none",
+      "say": "Turned around. Facing the pond. Pond's nice.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Sulking. Slowly. It takes a while.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-024",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A little less green for a moment.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "No grudges. Too heavy. I'm small.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Okay. All good. Pond's open again.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That sulk was short. Like a mayfly.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-028",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Five catches. My tongue needs a nap.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-029",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Boing, grab, boing. Five times. Proud.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-030",
+      "trigger": "fetchDone",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Ball retrieved. Not a fly. Still satisfying.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-031",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Found me. I was being a leaf.",
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-play-032",
+      "trigger": "hideFound",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You spotted me. Good eyes. Frog-level eyes.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-033",
+      "trigger": "hideFound",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Ah. Discovered. A fine game.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-034",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Came out on my own. Hiding is sitting, mostly.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-035",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Back. The edge was a decent log.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-036",
+      "trigger": "hideTimeout",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Done hiding. Peaceful in there.",
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-play-037",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Stretch with me? Long legs out. Slowly.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-038",
+      "trigger": "refreshStretch",
+      "mood": "calm",
+      "action": "wave",
+      "say": "A big frog stretch? Toes too.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-039",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Unfold a bit? Like a frog after rain.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe with me? In like the pond. Out like the pond.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "A slow minute? I'm already very slow.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Quiet breaths together? No flies required.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of play? Quick, by frog terms.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-044",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Small game? One throw. I'll catch it.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-045",
+      "trigger": "refreshPlay",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Play break? I'll even jump. Rare offer.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-play-046",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Water break? Frogs are big fans of water.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "frog-play-047",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sip of water? I'll soak in mine.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "frog-play-048",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Drink something. Ponds recommend it.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-049",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Good. Slow and easy. Like rain.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-050",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Wise. Very wise. Frog-approved.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-play-051",
+      "trigger": "refreshAccept",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Lovely. Let's take our time.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later is fine. I'll be sitting.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-053",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "No rush. The offer will keep.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-054",
+      "trigger": "refreshDecline",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Okay. Back to my lily pad.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-055",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You're on the other screen. A long hop.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-056",
+      "trigger": "playApart",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Too far to jump. Even for a statement.",
+      "emoji": []
+    },
+    {
+      "id": "frog-play-057",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Other screen. Bring me over? Slowly.",
+      "emoji": []
+    }
+  ]
+}

@@ -1,0 +1,487 @@
+{
+  "$comment": "Play lines (hamster): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts hamster",
+  "species": "hamster",
+  "version": 1,
+  "lines": [
+    {
+      "id": "hamster-play-001",
+      "trigger": "ladder1",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Quick look. You're still there. Good.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Peeked up from the stash. Hi.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-003",
+      "trigger": "ladder1",
+      "mood": "silly",
+      "action": "none",
+      "say": "Glanced at you. Back to work. Glanced again.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-004",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "none",
+      "say": "Scurried closer. Business visit.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-play-005",
+      "trigger": "ladder2",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Moving nearer. Small steps. Lots of them.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-006",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Closer now. Just checking the office is fine.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-007",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squeak! Sorry. Hello. Squeak.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-008",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Excuse me? Tiny meeting request.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-009",
+      "trigger": "ladder3",
+      "mood": "happy",
+      "action": "listen",
+      "say": "Hey! Down here! The small one!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-010",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Look! Both cheeks, full. Impressive, right?",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-011",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Cheeks puffed! That's my best trick. Play?",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-012",
+      "trigger": "ladder4",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Big cheek show. Mmph. It means let's play.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-play-013",
+      "trigger": "ladder5",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ball, delivered. Bit damp. From the cheek.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-014",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Here's a ball. Throwing it is your department.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-play-015",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "Rolled it over with my nose. Big effort.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting right here. Whiskers twitching. Waiting.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-play-017",
+      "trigger": "ladder6",
+      "mood": "silly",
+      "action": "sit",
+      "say": "I'm not moving. I'm also not invisible.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-018",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Small hamster. Big stare. Still here.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! Best news all day!",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-play-020",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Oh! Hi! Okay okay, happy dance.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-021",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "A visitor! The stash is open. Not really. But hi!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Fine. I'll go count seeds. Seventeen.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Stuffing this grudge in my cheek. For later.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-024",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Busy. Very busy. Washing my face.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Okay. Grudge spat out. We're good.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Back to friends. Here, have a seed.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Short sulk. I've got meetings.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-028",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Ball absorbed and returned. Cheeks are tired.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-029",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Fetched! Billing you one seed per throw.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-play-030",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That was a great workout. Better than the wheel.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-031",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Found me! I froze. Freezing usually works.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-032",
+      "trigger": "hideFound",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You found me! The cheeks gave me away.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-033",
+      "trigger": "hideFound",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Spotted! Good eyes. Very good eyes.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-034",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Came out. Hiding was making me hungry.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-035",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Back! I checked the stash on the way.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-036",
+      "trigger": "hideTimeout",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Done hiding. I had a little nap in there.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-037",
+      "trigger": "refreshStretch",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Stretch with me? Up on my back legs. Tall!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-038",
+      "trigger": "refreshStretch",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Quick stretch? Wheel runners always stretch first.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-039",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Shoulders tight? Mine too. Stretch together?",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow breath with me? In through the whiskers.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "One calm minute? I'll stop scurrying. Mostly.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe in. Hold. Out. Worries go in the cheek.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of play? Good for business.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-play-044",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Quick game? I'll run fast. Very fast.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-045",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Play break! Short one. I have meetings.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-046",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Water break? I'll sip from my bottle too.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "hamster-play-047",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A sip of water? Seeds make you thirsty.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-048",
+      "trigger": "refreshWater",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Drink some water? I'll guard the desk. And the stash.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-049",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Yes! Great plan. I love a plan.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-050",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Good. That's growth. Personal growth.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-051",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Okay! Going! Tiny steps with you.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-052",
+      "trigger": "refreshDecline",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Sure! I'll put it in my cheek for later.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-053",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "No problem. Back to the wheel.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-054",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Okay. Plan B: snack.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-play-055",
+      "trigger": "playApart",
+      "mood": "silly",
+      "action": "sit",
+      "say": "You're on the other screen. That's a long commute.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-play-056",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Too far to play. Bring me over? I'm light.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-play-057",
+      "trigger": "playApart",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Other display? I'd need a much bigger wheel.",
+      "emoji": []
+    }
+  ]
+}

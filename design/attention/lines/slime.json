@@ -1,0 +1,485 @@
+{
+  "$comment": "Play lines (slime): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts slime",
+  "species": "slime",
+  "version": 1,
+  "lines": [
+    {
+      "id": "slime-play-001",
+      "trigger": "ladder1",
+      "mood": "happy",
+      "action": "none",
+      "say": "Oh! A you. Hi.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-play-002",
+      "trigger": "ladder1",
+      "mood": "silly",
+      "action": "none",
+      "say": "I turned my whole self to look. No neck.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-003",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Looking at you with my front. My front is everywhere.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-004",
+      "trigger": "ladder2",
+      "mood": "silly",
+      "action": "none",
+      "say": "Slid a bit closer. Left a shiny trail.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-005",
+      "trigger": "ladder2",
+      "mood": "happy",
+      "action": "sit",
+      "say": "I'm near your finger now. Hello, finger.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-006",
+      "trigger": "ladder2",
+      "mood": "silly",
+      "action": "none",
+      "say": "Scooting over. Blorp, blorp, here.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-007",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Bloop? Hello? Bloop!",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-008",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Psst. Over here. The green one.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-play-009",
+      "trigger": "ladder3",
+      "mood": "happy",
+      "action": "listen",
+      "say": "Hiii. I made a noise with my insides.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-010",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Wobble wobble! That means play.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-011",
+      "trigger": "ladder4",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Look, I'm jiggling on purpose this time.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-012",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Watch me wobble. Does it make you want to play?",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-013",
+      "trigger": "ladder5",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought the ball. It was inside me. Now it's out.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-014",
+      "trigger": "ladder5",
+      "mood": "happy",
+      "action": "sit",
+      "say": "Here's the ball! It's a little bit slime now.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-play-015",
+      "trigger": "ladder5",
+      "mood": "happy",
+      "action": "none",
+      "say": "A ball for you. Throw it? I'll catch it with my everything.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting here. Being round. For you.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-play-017",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I can stay this shape for ages. Watch.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-018",
+      "trigger": "ladder6",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Just a little puddle, waiting by your finger.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You came! I'm all wiggly now!",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-play-020",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Yay! I went tall from happy!",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-021",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hi hi hi! My bubbles are dancing.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm a flat puddle now. A grumpy one.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-023",
+      "trigger": "sulk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Turned my back. I think. Hard to tell.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-024",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Pouting. My whole body is the pout.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Okay! Round again. All better.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Grumpy shape is gone. Happy shape is back.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I forgot why I was flat. Hi!",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-028",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Got it! It was inside me. Then it wasn't.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-029",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "So many catches! I'm a bit ball-shaped now.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-030",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Tired. Melting into a happy blob.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-031",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "You found me! I was being the wallpaper.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-032",
+      "trigger": "hideFound",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Found! My wobble gave it away.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-033",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Again? I can hide flatter next time.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-034",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Came out. Hiding is very quiet.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-035",
+      "trigger": "hideTimeout",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Here I am! I stuck to the edge for ages.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-036",
+      "trigger": "hideTimeout",
+      "mood": "happy",
+      "action": "sit",
+      "say": "Peeking was fun. Now I'm all the way out.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-037",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Stretch break! Reach up. I'll go tall.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-038",
+      "trigger": "refreshStretch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Want to stretch? Watch, I'm a noodle now.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-039",
+      "trigger": "refreshStretch",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Big stretch together? You go up, I'll go wide.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe with me? I puff up and go down.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "One slow minute? I'll be a calm puddle.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "In, and out. My bubbles are doing it too.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Quick play? Thirty seconds of bouncing!",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-044",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Play break! Squish me, I'm ready.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-045",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Thirty seconds of fun? I'll be any shape you like.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-046",
+      "trigger": "refreshWater",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Water time? I'm mostly water. Join me.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-play-047",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "A sip of water? It's my favourite thing.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-play-048",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Drink some water? I'll watch the glass jiggle.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-049",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Yay! We're going to be so fresh.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-050",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good! I'm already wobbling for you.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-play-051",
+      "trigger": "refreshAccept",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Okay! Ready, steady, blob.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay! I'll be a puddle till later.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-053",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Not now is fine. I'll practise shapes.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-054",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later then! I'm good at waiting. I just sit.",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-055",
+      "trigger": "playApart",
+      "mood": "silly",
+      "action": "sit",
+      "say": "You're over there. I'm over here. Squish us together?",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-056",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "I can't reach that screen. Bring me over?",
+      "emoji": []
+    },
+    {
+      "id": "slime-play-057",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Other screen? I tried to stretch over. Not long enough.",
+      "emoji": []
+    }
+  ]
+}
