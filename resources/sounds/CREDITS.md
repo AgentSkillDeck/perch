@@ -22,6 +22,10 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | Dog sounds (OpenGameArt) | pauliuw / qubodup | CC0 1.0 | https://opengameart.org/content/dog-sounds |
 | Ducks snatching.ogg (Wikimedia Commons) | Bert76 | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg |
 | Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons) | WrS.tm.pl | Public domain | https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg |
+| Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | The undertow (Wikimedia Commons) | Public domain | https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg |
+| Guinea Pig Happy.ogg (Wikimedia Commons) | The undertow (Wikimedia Commons) | Public domain | https://commons.wikimedia.org/wiki/File:Guinea_Pig_Happy.ogg |
+| Guinea Pig Angry.ogg (Wikimedia Commons) | The undertow (Wikimedia Commons) | Public domain | https://commons.wikimedia.org/wiki/File:Guinea_Pig_Angry.ogg |
+| Guinea Pig Keep Away.ogg (Wikimedia Commons) | The undertow (Wikimedia Commons) | Public domain | https://commons.wikimedia.org/wiki/File:Guinea_Pig_Keep_Away.ogg |
 | Gurren einer Katze.ogg (Wikimedia Commons) | User:Mattes | Public domain | https://commons.wikimedia.org/wiki/File:Gurren_einer_Katze.ogg |
 | Laubfrosch Balzruf.OGG (Wikimedia Commons) | Rabe19 | Public domain | https://commons.wikimedia.org/wiki/File:Laubfrosch_Balzruf.OGG |
 | Little Penguin (Eudyptula minor).ogg (Wikimedia Commons) | Benchill | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Little_Penguin_(Eudyptula_minor).ogg |
@@ -79,9 +83,18 @@ All clips in this folder are processed (trimmed, filtered, loudness matched, pit
 | hamster/squeak3 | CC0 1.0 | Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo) | Real rat squeak pitched up 1.3x (stand-in; not hamster) |
 | hamster/chitter | CC0 1.0 | Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo) + Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo) | Rapid sequence of pitched rat squeaks as a chitter (stand-in) |
 | hamster/wheel | CC0 1.0 | Spinning wheel (OpenGameArt; from Freesound 380065 by stransky) | Spinning wheel whirr as exercise-wheel loop; approximate, no real squeak |
+| guineapig/wheek1 | Public domain | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | Single rising wheek (feeding call), 300 Hz high-pass, light denoise |
+| guineapig/wheek2 | Public domain | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | Two wheeks in a row (feeding call) |
+| guineapig/wheek3 | Public domain | Guinea Pig Feeding Wheek.ogg (Wikimedia Commons) | One long wheek from the second calling bout |
+| guineapig/chut1 | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | One short burst of contented chutting |
+| guineapig/chut2 | Public domain | Guinea Pig Happy.ogg (Wikimedia Commons) | Two chut bursts |
+| guineapig/chatter | Public domain | Guinea Pig Angry.ogg (Wikimedia Commons) | Teeth chatter (rattling teeth, an annoyed warning); boosted, capped by the limiter |
+| guineapig/purr | Public domain | Guinea Pig Keep Away.ogg (Wikimedia Commons) | Rumble trains joined in the gaps between pulses and played 0.9x (deeper), crossfaded loop seam. A warning rumble standing in for a content purr; candidate, confirm by ear |
 | treats/crunch1 | CC0 1.0 | Apple bite (OpenGameArt; from Freesound 333825) | Apple bite crunch |
 | treats/crunch2 | CC0 1.0 | Crunch sounds cucumber (OpenGameArt) | Cucumber crunch |
 | treats/slurp | CC0 1.0 | 8 wet squish, slurp impacts (OpenGameArt) | Wet slurp (generic wet impact; approximate for lapping milk) |
+
+The guinea pig clips are cut from four short 2007 recordings by Wikimedia Commons user The undertow, who released them into the public domain ("own work"). They are 11 kHz recordings, so they sound a little dull at the top end; the purr loop is a warning rumble played slower, standing in for a content purr.
 
 Composite clips (dragon squeak-roars, sneeze-puff, growl; hamster squeaks and chitter) are derivative works of CC0 recordings: tiger roar and cat hiss and dog growl pitched up by resampling, layered with a squeak toy where listed.
 

@@ -1,594 +1,687 @@
 {
-  "cat": {
-    "meow2": {
-      "files": [
-        "cat/meow2.ogg",
-        "cat/meow2.m4a"
-      ],
-      "durationMs": 1151,
-      "loop": false,
-      "source": "Maullido de gata hembra joven.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg",
-      "author": "George Miquilena",
-      "licence": "CC0 1.0",
-      "note": "Young female cat meow"
-    },
-    "meow3": {
-      "files": [
-        "cat/meow3.ogg",
-        "cat/meow3.m4a"
-      ],
-      "durationMs": 1469,
-      "loop": false,
-      "source": "Cat Purr & Meow (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/cat-purr-meow",
-      "author": "Kerzoven",
-      "licence": "CC0 1.0",
-      "note": "Soft meow, recorded at home; light denoise"
-    },
-    "purr": {
-      "files": [
-        "cat/purr.ogg",
-        "cat/purr.m4a"
-      ],
-      "durationMs": 3406,
-      "loop": true,
-      "source": "Cat Purr & Meow (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/cat-purr-meow",
-      "author": "Kerzoven",
-      "licence": "CC0 1.0",
-      "note": "Sleepy purr, 3.4 s loop built from whole-cycle crossfade"
-    },
-    "chirp": {
-      "files": [
-        "cat/chirp.ogg",
-        "cat/chirp.m4a"
-      ],
-      "durationMs": 567,
-      "loop": false,
-      "source": "Gurren einer Katze.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gurren_einer_Katze.ogg",
-      "author": "User:Mattes",
-      "licence": "Public domain",
-      "note": "Cat coo/trill from long take; candidate, confirm by ear"
-    },
-    "hiss": {
-      "files": [
-        "cat/hiss.ogg",
-        "cat/hiss.m4a"
-      ],
-      "durationMs": 1126,
-      "loop": false,
-      "source": "Cat hissing - Zabuhailo.wav (Wikimedia Commons, from Freesound)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_hissing_-_Zabuhailo.wav",
-      "author": "Zabuhailo",
-      "licence": "CC0 1.0",
-      "note": "Hiss, denoised and boosted"
-    }
+ "cat": {
+  "meow2": {
+   "files": [
+    "cat/meow2.ogg",
+    "cat/meow2.m4a"
+   ],
+   "durationMs": 1151,
+   "loop": false,
+   "source": "Maullido de gata hembra joven.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg",
+   "author": "George Miquilena",
+   "licence": "CC0 1.0",
+   "note": "Young female cat meow"
   },
-  "dog": {
-    "bark1": {
-      "files": [
-        "dog/bark1.ogg",
-        "dog/bark1.m4a"
-      ],
-      "durationMs": 219,
-      "loop": false,
-      "source": "Dog sounds (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/dog-sounds",
-      "author": "pauliuw / qubodup",
-      "licence": "CC0 1.0",
-      "note": "Short bark"
-    },
-    "bark2": {
-      "files": [
-        "dog/bark2.ogg",
-        "dog/bark2.m4a"
-      ],
-      "durationMs": 377,
-      "loop": false,
-      "source": "Dog sounds (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/dog-sounds",
-      "author": "pauliuw / qubodup",
-      "licence": "CC0 1.0",
-      "note": "Short bark"
-    },
-    "bark3": {
-      "files": [
-        "dog/bark3.ogg",
-        "dog/bark3.m4a"
-      ],
-      "durationMs": 340,
-      "loop": false,
-      "source": "Dog sounds (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/dog-sounds",
-      "author": "pauliuw / qubodup",
-      "licence": "CC0 1.0",
-      "note": "Short bark"
-    },
-    "whine": {
-      "files": [
-        "dog/whine.ogg",
-        "dog/whine.m4a"
-      ],
-      "durationMs": 1514,
-      "loop": false,
-      "source": "Dog sounds (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/dog-sounds",
-      "author": "pauliuw / qubodup",
-      "licence": "CC0 1.0",
-      "note": "Whine/whimper from the Sad Dog take"
-    },
-    "happy_grunt": {
-      "files": [
-        "dog/happy_grunt.ogg",
-        "dog/happy_grunt.m4a"
-      ],
-      "durationMs": 586,
-      "loop": false,
-      "source": "Dog Grunt (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/dog-grunt",
-      "author": "qubodup / proteinbeer",
-      "licence": "CC0 1.0",
-      "note": "Happy play grunt (real dog Frieda)"
-    },
-    "sneeze": {
-      "files": [
-        "dog/sneeze.ogg",
-        "dog/sneeze.m4a"
-      ],
-      "durationMs": 268,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_sneeze_3",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Corgi sneeze",
-      "loop": false
-    },
-    "pant": {
-      "files": [
-        "dog/pant.ogg",
-        "dog/pant.m4a"
-      ],
-      "durationMs": 3007,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_pant_4",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Happy panting loop, crossfaded seam",
-      "loop": true
-    }
+  "meow3": {
+   "files": [
+    "cat/meow3.ogg",
+    "cat/meow3.m4a"
+   ],
+   "durationMs": 1469,
+   "loop": false,
+   "source": "Cat Purr & Meow (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/cat-purr-meow",
+   "author": "Kerzoven",
+   "licence": "CC0 1.0",
+   "note": "Soft meow, recorded at home; light denoise"
   },
-  "duck": {
-    "quack1": {
-      "files": [
-        "duck/quack1.ogg",
-        "duck/quack1.m4a"
-      ],
-      "durationMs": 254,
-      "loop": false,
-      "source": "Ducks snatching.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
-      "author": "Bert76",
-      "licence": "CC0 1.0",
-      "note": "Single quack cut from a flock take"
-    },
-    "quack2": {
-      "files": [
-        "duck/quack2.ogg",
-        "duck/quack2.m4a"
-      ],
-      "durationMs": 254,
-      "loop": false,
-      "source": "Ducks snatching.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
-      "author": "Bert76",
-      "licence": "CC0 1.0",
-      "note": "Single quack cut from a flock take"
-    },
-    "quack3": {
-      "files": [
-        "duck/quack3.ogg",
-        "duck/quack3.m4a"
-      ],
-      "durationMs": 274,
-      "loop": false,
-      "source": "Ducks snatching.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
-      "author": "Bert76",
-      "licence": "CC0 1.0",
-      "note": "Single quack cut from a flock take"
-    },
-    "panic_series": {
-      "files": [
-        "duck/panic_series.ogg",
-        "duck/panic_series.m4a"
-      ],
-      "durationMs": 1984,
-      "loop": false,
-      "source": "Ducks snatching.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
-      "author": "Bert76",
-      "licence": "CC0 1.0",
-      "note": "Rapid panicked quack series (natural series from flock)"
-    }
+  "purr": {
+   "files": [
+    "cat/purr.ogg",
+    "cat/purr.m4a"
+   ],
+   "durationMs": 3406,
+   "loop": true,
+   "source": "Cat Purr & Meow (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/cat-purr-meow",
+   "author": "Kerzoven",
+   "licence": "CC0 1.0",
+   "note": "Sleepy purr, 3.4 s loop built from whole-cycle crossfade"
   },
-  "penguin": {
-    "squawk1": {
-      "files": [
-        "penguin/squawk1.ogg",
-        "penguin/squawk1.m4a"
-      ],
-      "durationMs": 474,
-      "loop": false,
-      "source": "Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone)",
-      "sourceUrl": "https://opengameart.org/content/penguin-sounds",
-      "author": "AntumDeluge (edit), Bidone (recording)",
-      "licence": "CC0 1.0",
-      "note": "Bray"
-    },
-    "squawk2": {
-      "files": [
-        "penguin/squawk2.ogg",
-        "penguin/squawk2.m4a"
-      ],
-      "durationMs": 478,
-      "loop": false,
-      "source": "Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone)",
-      "sourceUrl": "https://opengameart.org/content/penguin-sounds",
-      "author": "AntumDeluge (edit), Bidone (recording)",
-      "licence": "CC0 1.0",
-      "note": "Bray"
-    },
-    "chirp": {
-      "files": [
-        "penguin/chirp.ogg",
-        "penguin/chirp.m4a"
-      ],
-      "durationMs": 689,
-      "loop": false,
-      "source": "Little Penguin (Eudyptula minor).ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Little_Penguin_(Eudyptula_minor).ogg",
-      "author": "Benchill",
-      "licence": "CC BY 3.0",
-      "note": "Little penguin call, CC BY 3.0 attribution required"
-    }
+  "chirp": {
+   "files": [
+    "cat/chirp.ogg",
+    "cat/chirp.m4a"
+   ],
+   "durationMs": 567,
+   "loop": false,
+   "source": "Gurren einer Katze.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gurren_einer_Katze.ogg",
+   "author": "User:Mattes",
+   "licence": "Public domain",
+   "note": "Cat coo/trill from long take; candidate, confirm by ear"
   },
-  "frog": {
-    "croak1": {
-      "files": [
-        "frog/croak1.ogg",
-        "frog/croak1.m4a"
-      ],
-      "durationMs": 494,
-      "loop": false,
-      "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
-      "author": "WrS.tm.pl",
-      "licence": "Public domain",
-      "note": "Edible frog croak from field take; light denoise"
-    },
-    "croak2": {
-      "files": [
-        "frog/croak2.ogg",
-        "frog/croak2.m4a"
-      ],
-      "durationMs": 414,
-      "loop": false,
-      "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
-      "author": "WrS.tm.pl",
-      "licence": "Public domain",
-      "note": "Edible frog croak from field take; light denoise"
-    },
-    "croak3": {
-      "files": [
-        "frog/croak3.ogg",
-        "frog/croak3.m4a"
-      ],
-      "durationMs": 594,
-      "loop": false,
-      "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
-      "author": "WrS.tm.pl",
-      "licence": "Public domain",
-      "note": "Edible frog croak from field take; light denoise"
-    },
-    "ribbit": {
-      "files": [
-        "frog/ribbit.ogg",
-        "frog/ribbit.m4a"
-      ],
-      "durationMs": 609,
-      "loop": false,
-      "source": "Laubfrosch Balzruf.OGG (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Laubfrosch_Balzruf.OGG",
-      "author": "Rabe19",
-      "licence": "Public domain",
-      "note": "Tree frog rapid call burst (rrrp-rrrp)"
-    },
-    "grunt": {
-      "files": [
-        "frog/grunt.ogg",
-        "frog/grunt.m4a"
-      ],
-      "durationMs": 514,
-      "loop": false,
-      "source": "PigFrog EvergladesNP.ogg (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:PigFrog_EvergladesNP.ogg",
-      "author": "NPS Natural Sounds & Night Skies Division",
-      "licence": "Public domain (US Government work)",
-      "note": "Pig frog grunt"
-    }
-  },
-  "dragon": {
-    "squeak_roar1": {
-      "files": [
-        "dragon/squeak_roar1.ogg",
-        "dragon/squeak_roar1.m4a"
-      ],
-      "durationMs": 1056,
-      "loop": false,
-      "source": "439280 schots angry-tiger.wav (Wikimedia Commons, from Freesound) + Squeak toy sounds (OpenGameArt)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav ; https://opengameart.org/content/squeak-toy-sounds",
-      "author": "schots + bart",
-      "licence": "CC0 1.0",
-      "note": "Tiger roar pitched up 1.6x layered with a squeak toy"
-    },
-    "squeak_roar2": {
-      "files": [
-        "dragon/squeak_roar2.ogg",
-        "dragon/squeak_roar2.m4a"
-      ],
-      "durationMs": 906,
-      "loop": false,
-      "source": "439280 schots angry-tiger.wav (Wikimedia Commons, from Freesound) + Squeak toy sounds (OpenGameArt)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav ; https://opengameart.org/content/squeak-toy-sounds",
-      "author": "schots + bart",
-      "licence": "CC0 1.0",
-      "note": "Tiger roar pitched up 1.45x with a late squeak"
-    },
-    "sneeze_puff": {
-      "files": [
-        "dragon/sneeze_puff.ogg",
-        "dragon/sneeze_puff.m4a"
-      ],
-      "durationMs": 449,
-      "loop": false,
-      "source": "Cat hissing - Zabuhailo.wav (Wikimedia Commons, from Freesound)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_hissing_-_Zabuhailo.wav",
-      "author": "Zabuhailo",
-      "licence": "CC0 1.0",
-      "note": "Cat hiss pitched up 1.25x, short puff"
-    },
-    "growl": {
-      "files": [
-        "dragon/growl.ogg",
-        "dragon/growl.m4a"
-      ],
-      "durationMs": 493,
-      "loop": false,
-      "source": "Dog Growl (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/dog-growl",
-      "author": "bonebrah",
-      "licence": "CC0 1.0",
-      "note": "Dog growl pitched up 1.25x"
-    }
-  },
-  "slime": {
-    "squelch1": {
-      "files": [
-        "slime/squelch1.ogg",
-        "slime/squelch1.m4a"
-      ],
-      "durationMs": 416,
-      "loop": false,
-      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
-      "author": "rubberduck",
-      "licence": "CC0 1.0",
-      "note": "Slime squelch (partly real slime)"
-    },
-    "squelch2": {
-      "files": [
-        "slime/squelch2.ogg",
-        "slime/squelch2.m4a"
-      ],
-      "durationMs": 587,
-      "loop": false,
-      "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
-      "author": "rubberduck",
-      "licence": "CC0 1.0",
-      "note": "Slime squelch (partly real slime)"
-    },
-    "bloop": {
-      "files": [
-        "slime/bloop.ogg",
-        "slime/bloop.m4a"
-      ],
-      "durationMs": 201,
-      "loop": false,
-      "source": "Silly Sound Effects (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/silly-sound-effects",
-      "author": "EZduzziteh",
-      "licence": "CC0 1.0",
-      "note": "Bloop"
-    }
-  },
-  "bunny": {
-    "snuffle1": {
-      "files": [
-        "bunny/snuffle1.ogg",
-        "bunny/snuffle1.m4a"
-      ],
-      "durationMs": 414,
-      "loop": false,
-      "source": "Rabbit oinks and squeaks.wav (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav",
-      "author": "kessir",
-      "licence": "CC0 1.0",
-      "note": "Rabbit nose/oink snuffle, candidate; confirm by ear"
-    },
-    "snuffle2": {
-      "files": [
-        "bunny/snuffle2.ogg",
-        "bunny/snuffle2.m4a"
-      ],
-      "durationMs": 338,
-      "loop": false,
-      "source": "Rabbit oinks and squeaks.wav (Wikimedia Commons)",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav",
-      "author": "kessir",
-      "licence": "CC0 1.0",
-      "note": "Rabbit nose/oink snuffle, candidate; confirm by ear"
-    },
-    "thump1": {
-      "files": [
-        "bunny/thump1.ogg",
-        "bunny/thump1.m4a"
-      ],
-      "durationMs": 238,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bunny_thump_2",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Rabbit foot thump",
-      "loop": false
-    },
-    "thump2": {
-      "files": [
-        "bunny/thump2.ogg",
-        "bunny/thump2.m4a"
-      ],
-      "durationMs": 187,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bunny_thump_1",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Rabbit foot thump",
-      "loop": false
-    },
-    "tooth_purr": {
-      "files": [
-        "bunny/tooth_purr.ogg",
-        "bunny/tooth_purr.m4a"
-      ],
-      "durationMs": 2406,
-      "loop": true,
-      "source": "Rabbit Eating (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/rabbit-eating",
-      "author": "OpenGameArt contributor (see page)",
-      "licence": "CC0 1.0",
-      "note": "Soft rabbit chewing as a stand-in for bruxing; approximate"
-    }
-  },
-  "hamster": {
-    "squeak1": {
-      "files": [
-        "hamster/squeak1.ogg",
-        "hamster/squeak1.m4a"
-      ],
-      "durationMs": 1207,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_4",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Dwarf hamster squeaks",
-      "loop": false
-    },
-    "squeak2": {
-      "files": [
-        "hamster/squeak2.ogg",
-        "hamster/squeak2.m4a"
-      ],
-      "durationMs": 1207,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_3",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Dwarf hamster squeaks",
-      "loop": false
-    },
-    "squeak3": {
-      "files": [
-        "hamster/squeak3.ogg",
-        "hamster/squeak3.m4a"
-      ],
-      "durationMs": 1207,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_1",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Dwarf hamster squeaks",
-      "loop": false
-    },
-    "chitter": {
-      "files": [
-        "hamster/chitter.ogg",
-        "hamster/chitter.m4a"
-      ],
-      "durationMs": 577,
-      "loop": false,
-      "source": "Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo) + Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo)",
-      "sourceUrl": "https://opengameart.org/content/squeaky-rat ; https://opengameart.org/content/squeaky-rat",
-      "author": "qubodup, Zabuhailo + qubodup, Zabuhailo",
-      "licence": "CC0 1.0",
-      "note": "Rapid sequence of pitched rat squeaks as a chitter (stand-in)"
-    },
-    "wheel": {
-      "files": [
-        "hamster/wheel.ogg",
-        "hamster/wheel.m4a"
-      ],
-      "durationMs": 2507,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_wheel_1",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Squeaky exercise wheel loop, crossfaded seam",
-      "loop": true
-    }
-  },
-  "treats": {
-    "crunch1": {
-      "files": [
-        "treats/crunch1.ogg",
-        "treats/crunch1.m4a"
-      ],
-      "durationMs": 775,
-      "loop": false,
-      "source": "Apple bite (OpenGameArt; from Freesound 333825)",
-      "sourceUrl": "https://opengameart.org/content/apple-bite",
-      "author": "OpenGameArt contributor (see page)",
-      "licence": "CC0 1.0",
-      "note": "Apple bite crunch"
-    },
-    "crunch2": {
-      "files": [
-        "treats/crunch2.ogg",
-        "treats/crunch2.m4a"
-      ],
-      "durationMs": 887,
-      "loop": false,
-      "source": "Crunch sounds cucumber (OpenGameArt)",
-      "sourceUrl": "https://opengameart.org/content/crunch-sounds-cucumber",
-      "author": "OpenGameArt contributor (see page)",
-      "licence": "CC0 1.0",
-      "note": "Cucumber crunch"
-    },
-    "slurp": {
-      "files": [
-        "treats/slurp.ogg",
-        "treats/slurp.m4a"
-      ],
-      "durationMs": 1607,
-      "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take cat_lap_2",
-      "sourceUrl": "https://elevenlabs.io/app/sound-effects",
-      "author": "ElevenLabs (generated for AgentSkillDeck)",
-      "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
-      "note": "Cat lapping milk",
-      "loop": false
-    }
+  "hiss": {
+   "files": [
+    "cat/hiss.ogg",
+    "cat/hiss.m4a"
+   ],
+   "durationMs": 1126,
+   "loop": false,
+   "source": "Cat hissing - Zabuhailo.wav (Wikimedia Commons, from Freesound)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_hissing_-_Zabuhailo.wav",
+   "author": "Zabuhailo",
+   "licence": "CC0 1.0",
+   "note": "Hiss, denoised and boosted"
   }
+ },
+ "dog": {
+  "bark1": {
+   "files": [
+    "dog/bark1.ogg",
+    "dog/bark1.m4a"
+   ],
+   "durationMs": 219,
+   "loop": false,
+   "source": "Dog sounds (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/dog-sounds",
+   "author": "pauliuw / qubodup",
+   "licence": "CC0 1.0",
+   "note": "Short bark"
+  },
+  "bark2": {
+   "files": [
+    "dog/bark2.ogg",
+    "dog/bark2.m4a"
+   ],
+   "durationMs": 377,
+   "loop": false,
+   "source": "Dog sounds (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/dog-sounds",
+   "author": "pauliuw / qubodup",
+   "licence": "CC0 1.0",
+   "note": "Short bark"
+  },
+  "bark3": {
+   "files": [
+    "dog/bark3.ogg",
+    "dog/bark3.m4a"
+   ],
+   "durationMs": 340,
+   "loop": false,
+   "source": "Dog sounds (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/dog-sounds",
+   "author": "pauliuw / qubodup",
+   "licence": "CC0 1.0",
+   "note": "Short bark"
+  },
+  "whine": {
+   "files": [
+    "dog/whine.ogg",
+    "dog/whine.m4a"
+   ],
+   "durationMs": 1514,
+   "loop": false,
+   "source": "Dog sounds (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/dog-sounds",
+   "author": "pauliuw / qubodup",
+   "licence": "CC0 1.0",
+   "note": "Whine/whimper from the Sad Dog take"
+  },
+  "happy_grunt": {
+   "files": [
+    "dog/happy_grunt.ogg",
+    "dog/happy_grunt.m4a"
+   ],
+   "durationMs": 586,
+   "loop": false,
+   "source": "Dog Grunt (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/dog-grunt",
+   "author": "qubodup / proteinbeer",
+   "licence": "CC0 1.0",
+   "note": "Happy play grunt (real dog Frieda)"
+  },
+  "sneeze": {
+   "files": [
+    "dog/sneeze.ogg",
+    "dog/sneeze.m4a"
+   ],
+   "durationMs": 268,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_sneeze_3",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Corgi sneeze",
+   "loop": false
+  },
+  "pant": {
+   "files": [
+    "dog/pant.ogg",
+    "dog/pant.m4a"
+   ],
+   "durationMs": 3007,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take dog_pant_4",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Happy panting loop, crossfaded seam",
+   "loop": true
+  }
+ },
+ "duck": {
+  "quack1": {
+   "files": [
+    "duck/quack1.ogg",
+    "duck/quack1.m4a"
+   ],
+   "durationMs": 254,
+   "loop": false,
+   "source": "Ducks snatching.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
+   "author": "Bert76",
+   "licence": "CC0 1.0",
+   "note": "Single quack cut from a flock take"
+  },
+  "quack2": {
+   "files": [
+    "duck/quack2.ogg",
+    "duck/quack2.m4a"
+   ],
+   "durationMs": 254,
+   "loop": false,
+   "source": "Ducks snatching.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
+   "author": "Bert76",
+   "licence": "CC0 1.0",
+   "note": "Single quack cut from a flock take"
+  },
+  "quack3": {
+   "files": [
+    "duck/quack3.ogg",
+    "duck/quack3.m4a"
+   ],
+   "durationMs": 274,
+   "loop": false,
+   "source": "Ducks snatching.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
+   "author": "Bert76",
+   "licence": "CC0 1.0",
+   "note": "Single quack cut from a flock take"
+  },
+  "panic_series": {
+   "files": [
+    "duck/panic_series.ogg",
+    "duck/panic_series.m4a"
+   ],
+   "durationMs": 1984,
+   "loop": false,
+   "source": "Ducks snatching.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg",
+   "author": "Bert76",
+   "licence": "CC0 1.0",
+   "note": "Rapid panicked quack series (natural series from flock)"
+  }
+ },
+ "penguin": {
+  "squawk1": {
+   "files": [
+    "penguin/squawk1.ogg",
+    "penguin/squawk1.m4a"
+   ],
+   "durationMs": 474,
+   "loop": false,
+   "source": "Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone)",
+   "sourceUrl": "https://opengameart.org/content/penguin-sounds",
+   "author": "AntumDeluge (edit), Bidone (recording)",
+   "licence": "CC0 1.0",
+   "note": "Bray"
+  },
+  "squawk2": {
+   "files": [
+    "penguin/squawk2.ogg",
+    "penguin/squawk2.m4a"
+   ],
+   "durationMs": 478,
+   "loop": false,
+   "source": "Penguin Sounds (OpenGameArt; from Freesound 66150 by Bidone)",
+   "sourceUrl": "https://opengameart.org/content/penguin-sounds",
+   "author": "AntumDeluge (edit), Bidone (recording)",
+   "licence": "CC0 1.0",
+   "note": "Bray"
+  },
+  "chirp": {
+   "files": [
+    "penguin/chirp.ogg",
+    "penguin/chirp.m4a"
+   ],
+   "durationMs": 689,
+   "loop": false,
+   "source": "Little Penguin (Eudyptula minor).ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Little_Penguin_(Eudyptula_minor).ogg",
+   "author": "Benchill",
+   "licence": "CC BY 3.0",
+   "note": "Little penguin call, CC BY 3.0 attribution required"
+  }
+ },
+ "frog": {
+  "croak1": {
+   "files": [
+    "frog/croak1.ogg",
+    "frog/croak1.m4a"
+   ],
+   "durationMs": 494,
+   "loop": false,
+   "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
+   "author": "WrS.tm.pl",
+   "licence": "Public domain",
+   "note": "Edible frog croak from field take; light denoise"
+  },
+  "croak2": {
+   "files": [
+    "frog/croak2.ogg",
+    "frog/croak2.m4a"
+   ],
+   "durationMs": 414,
+   "loop": false,
+   "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
+   "author": "WrS.tm.pl",
+   "licence": "Public domain",
+   "note": "Edible frog croak from field take; light denoise"
+  },
+  "croak3": {
+   "files": [
+    "frog/croak3.ogg",
+    "frog/croak3.m4a"
+   ],
+   "durationMs": 594,
+   "loop": false,
+   "source": "Edible frogs, sounds. May. The Village of Krzemienica (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_%C5%81%C3%B3d%C5%BA_Voivodeship,_Poland.ogg",
+   "author": "WrS.tm.pl",
+   "licence": "Public domain",
+   "note": "Edible frog croak from field take; light denoise"
+  },
+  "ribbit": {
+   "files": [
+    "frog/ribbit.ogg",
+    "frog/ribbit.m4a"
+   ],
+   "durationMs": 609,
+   "loop": false,
+   "source": "Laubfrosch Balzruf.OGG (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Laubfrosch_Balzruf.OGG",
+   "author": "Rabe19",
+   "licence": "Public domain",
+   "note": "Tree frog rapid call burst (rrrp-rrrp)"
+  },
+  "grunt": {
+   "files": [
+    "frog/grunt.ogg",
+    "frog/grunt.m4a"
+   ],
+   "durationMs": 514,
+   "loop": false,
+   "source": "PigFrog EvergladesNP.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:PigFrog_EvergladesNP.ogg",
+   "author": "NPS Natural Sounds & Night Skies Division",
+   "licence": "Public domain (US Government work)",
+   "note": "Pig frog grunt"
+  }
+ },
+ "dragon": {
+  "squeak_roar1": {
+   "files": [
+    "dragon/squeak_roar1.ogg",
+    "dragon/squeak_roar1.m4a"
+   ],
+   "durationMs": 1056,
+   "loop": false,
+   "source": "439280 schots angry-tiger.wav (Wikimedia Commons, from Freesound) + Squeak toy sounds (OpenGameArt)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav ; https://opengameart.org/content/squeak-toy-sounds",
+   "author": "schots + bart",
+   "licence": "CC0 1.0",
+   "note": "Tiger roar pitched up 1.6x layered with a squeak toy"
+  },
+  "squeak_roar2": {
+   "files": [
+    "dragon/squeak_roar2.ogg",
+    "dragon/squeak_roar2.m4a"
+   ],
+   "durationMs": 906,
+   "loop": false,
+   "source": "439280 schots angry-tiger.wav (Wikimedia Commons, from Freesound) + Squeak toy sounds (OpenGameArt)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav ; https://opengameart.org/content/squeak-toy-sounds",
+   "author": "schots + bart",
+   "licence": "CC0 1.0",
+   "note": "Tiger roar pitched up 1.45x with a late squeak"
+  },
+  "sneeze_puff": {
+   "files": [
+    "dragon/sneeze_puff.ogg",
+    "dragon/sneeze_puff.m4a"
+   ],
+   "durationMs": 449,
+   "loop": false,
+   "source": "Cat hissing - Zabuhailo.wav (Wikimedia Commons, from Freesound)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_hissing_-_Zabuhailo.wav",
+   "author": "Zabuhailo",
+   "licence": "CC0 1.0",
+   "note": "Cat hiss pitched up 1.25x, short puff"
+  },
+  "growl": {
+   "files": [
+    "dragon/growl.ogg",
+    "dragon/growl.m4a"
+   ],
+   "durationMs": 493,
+   "loop": false,
+   "source": "Dog Growl (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/dog-growl",
+   "author": "bonebrah",
+   "licence": "CC0 1.0",
+   "note": "Dog growl pitched up 1.25x"
+  }
+ },
+ "slime": {
+  "squelch1": {
+   "files": [
+    "slime/squelch1.ogg",
+    "slime/squelch1.m4a"
+   ],
+   "durationMs": 416,
+   "loop": false,
+   "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "note": "Slime squelch (partly real slime)"
+  },
+  "squelch2": {
+   "files": [
+    "slime/squelch2.ogg",
+    "slime/squelch2.m4a"
+   ],
+   "durationMs": 587,
+   "loop": false,
+   "source": "40 CC0 water / splash / slime SFX (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "note": "Slime squelch (partly real slime)"
+  },
+  "bloop": {
+   "files": [
+    "slime/bloop.ogg",
+    "slime/bloop.m4a"
+   ],
+   "durationMs": 201,
+   "loop": false,
+   "source": "Silly Sound Effects (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/silly-sound-effects",
+   "author": "EZduzziteh",
+   "licence": "CC0 1.0",
+   "note": "Bloop"
+  }
+ },
+ "bunny": {
+  "snuffle1": {
+   "files": [
+    "bunny/snuffle1.ogg",
+    "bunny/snuffle1.m4a"
+   ],
+   "durationMs": 414,
+   "loop": false,
+   "source": "Rabbit oinks and squeaks.wav (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav",
+   "author": "kessir",
+   "licence": "CC0 1.0",
+   "note": "Rabbit nose/oink snuffle, candidate; confirm by ear"
+  },
+  "snuffle2": {
+   "files": [
+    "bunny/snuffle2.ogg",
+    "bunny/snuffle2.m4a"
+   ],
+   "durationMs": 338,
+   "loop": false,
+   "source": "Rabbit oinks and squeaks.wav (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav",
+   "author": "kessir",
+   "licence": "CC0 1.0",
+   "note": "Rabbit nose/oink snuffle, candidate; confirm by ear"
+  },
+  "thump1": {
+   "files": [
+    "bunny/thump1.ogg",
+    "bunny/thump1.m4a"
+   ],
+   "durationMs": 238,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bunny_thump_2",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Rabbit foot thump",
+   "loop": false
+  },
+  "thump2": {
+   "files": [
+    "bunny/thump2.ogg",
+    "bunny/thump2.m4a"
+   ],
+   "durationMs": 187,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take bunny_thump_1",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Rabbit foot thump",
+   "loop": false
+  },
+  "tooth_purr": {
+   "files": [
+    "bunny/tooth_purr.ogg",
+    "bunny/tooth_purr.m4a"
+   ],
+   "durationMs": 2406,
+   "loop": true,
+   "source": "Rabbit Eating (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/rabbit-eating",
+   "author": "OpenGameArt contributor (see page)",
+   "licence": "CC0 1.0",
+   "note": "Soft rabbit chewing as a stand-in for bruxing; approximate"
+  }
+ },
+ "hamster": {
+  "squeak1": {
+   "files": [
+    "hamster/squeak1.ogg",
+    "hamster/squeak1.m4a"
+   ],
+   "durationMs": 1207,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_4",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Dwarf hamster squeaks",
+   "loop": false
+  },
+  "squeak2": {
+   "files": [
+    "hamster/squeak2.ogg",
+    "hamster/squeak2.m4a"
+   ],
+   "durationMs": 1207,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_3",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Dwarf hamster squeaks",
+   "loop": false
+  },
+  "squeak3": {
+   "files": [
+    "hamster/squeak3.ogg",
+    "hamster/squeak3.m4a"
+   ],
+   "durationMs": 1207,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_squeak_1",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Dwarf hamster squeaks",
+   "loop": false
+  },
+  "chitter": {
+   "files": [
+    "hamster/chitter.ogg",
+    "hamster/chitter.m4a"
+   ],
+   "durationMs": 577,
+   "loop": false,
+   "source": "Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo) + Squeaky rat (OpenGameArt; from Freesound 143125 by Zabuhailo)",
+   "sourceUrl": "https://opengameart.org/content/squeaky-rat ; https://opengameart.org/content/squeaky-rat",
+   "author": "qubodup, Zabuhailo + qubodup, Zabuhailo",
+   "licence": "CC0 1.0",
+   "note": "Rapid sequence of pitched rat squeaks as a chitter (stand-in)"
+  },
+  "wheel": {
+   "files": [
+    "hamster/wheel.ogg",
+    "hamster/wheel.m4a"
+   ],
+   "durationMs": 2507,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take hamster_wheel_1",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Squeaky exercise wheel loop, crossfaded seam",
+   "loop": true
+  }
+ },
+ "guineapig": {
+  "wheek1": {
+   "files": [
+    "guineapig/wheek1.ogg",
+    "guineapig/wheek1.m4a"
+   ],
+   "durationMs": 347,
+   "loop": false,
+   "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "Single rising wheek (feeding call), 300 Hz high-pass, light denoise"
+  },
+  "wheek2": {
+   "files": [
+    "guineapig/wheek2.ogg",
+    "guineapig/wheek2.m4a"
+   ],
+   "durationMs": 787,
+   "loop": false,
+   "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "Two wheeks in a row (feeding call)"
+  },
+  "wheek3": {
+   "files": [
+    "guineapig/wheek3.ogg",
+    "guineapig/wheek3.m4a"
+   ],
+   "durationMs": 496,
+   "loop": false,
+   "source": "Guinea Pig Feeding Wheek.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "One long wheek from the second calling bout"
+  },
+  "chut1": {
+   "files": [
+    "guineapig/chut1.ogg",
+    "guineapig/chut1.m4a"
+   ],
+   "durationMs": 269,
+   "loop": false,
+   "source": "Guinea Pig Happy.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Happy.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "One short burst of contented chutting"
+  },
+  "chut2": {
+   "files": [
+    "guineapig/chut2.ogg",
+    "guineapig/chut2.m4a"
+   ],
+   "durationMs": 597,
+   "loop": false,
+   "source": "Guinea Pig Happy.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Happy.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "Two chut bursts"
+  },
+  "chatter": {
+   "files": [
+    "guineapig/chatter.ogg",
+    "guineapig/chatter.m4a"
+   ],
+   "durationMs": 856,
+   "loop": false,
+   "source": "Guinea Pig Angry.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Angry.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "Teeth chatter (rattling teeth, an annoyed warning); boosted, capped by the limiter"
+  },
+  "purr": {
+   "files": [
+    "guineapig/purr.ogg",
+    "guineapig/purr.m4a"
+   ],
+   "durationMs": 2219,
+   "loop": true,
+   "source": "Guinea Pig Keep Away.ogg (Wikimedia Commons)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Keep_Away.ogg",
+   "author": "The undertow (Wikimedia Commons)",
+   "licence": "Public domain (released by the author)",
+   "note": "Rumble trains joined in the gaps between pulses and played 0.9x (deeper), crossfaded loop seam. A warning rumble standing in for a content purr; candidate, confirm by ear"
+  }
+ },
+ "treats": {
+  "crunch1": {
+   "files": [
+    "treats/crunch1.ogg",
+    "treats/crunch1.m4a"
+   ],
+   "durationMs": 775,
+   "loop": false,
+   "source": "Apple bite (OpenGameArt; from Freesound 333825)",
+   "sourceUrl": "https://opengameart.org/content/apple-bite",
+   "author": "OpenGameArt contributor (see page)",
+   "licence": "CC0 1.0",
+   "note": "Apple bite crunch"
+  },
+  "crunch2": {
+   "files": [
+    "treats/crunch2.ogg",
+    "treats/crunch2.m4a"
+   ],
+   "durationMs": 887,
+   "loop": false,
+   "source": "Crunch sounds cucumber (OpenGameArt)",
+   "sourceUrl": "https://opengameart.org/content/crunch-sounds-cucumber",
+   "author": "OpenGameArt contributor (see page)",
+   "licence": "CC0 1.0",
+   "note": "Cucumber crunch"
+  },
+  "slurp": {
+   "files": [
+    "treats/slurp.ogg",
+    "treats/slurp.m4a"
+   ],
+   "durationMs": 1607,
+   "source": "Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3), flow \"Perch pet sounds\", take cat_lap_2",
+   "sourceUrl": "https://elevenlabs.io/app/sound-effects",
+   "author": "ElevenLabs (generated for AgentSkillDeck)",
+   "licence": "ElevenLabs paid plan output, commercial use per ElevenLabs Terms of Service",
+   "note": "Cat lapping milk",
+   "loop": false
+  }
+ }
 }

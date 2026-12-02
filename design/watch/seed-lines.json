@@ -107,6 +107,13 @@
       "action": "listen"
     },
     {
+      "id": "w-mic-guineapig",
+      "trigger": "micOn",
+      "species": "guineapig",
+      "say": "🎤 {app} has the mic. no wheeking. very hard.",
+      "action": "listen"
+    },
+    {
       "id": "w-micoff-01",
       "trigger": "micOff",
       "species": "any",
@@ -192,6 +199,12 @@
       "say": "📷 camera's on in {app}. cheeks: full. not ready."
     },
     {
+      "id": "w-cam-guineapig",
+      "trigger": "cameraOn",
+      "species": "guineapig",
+      "say": "📷 {app} is watching. I froze. that's my best side."
+    },
+    {
       "id": "w-camkid-01",
       "trigger": "cameraOnKid",
       "species": "any",
@@ -258,6 +271,12 @@
       "trigger": "battery20",
       "species": "hamster",
       "say": "battery's at {percent}% 🔋. I could run the wheel? no? okay."
+    },
+    {
+      "id": "w-bat20-guineapig",
+      "trigger": "battery20",
+      "species": "guineapig",
+      "say": "battery's at {percent}% 🔋. a snack fixes me. try a charger."
     },
     {
       "id": "w-bat10-01",

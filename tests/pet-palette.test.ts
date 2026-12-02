@@ -6,7 +6,7 @@ import {
 import { defaultSettings, migrate, parseSettingsFile, pickIpcWritable, sanitizeSettings } from '../src/shared/settings.js';
 import { parseMenuAction } from '../src/shared/popover.js';
 
-const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster'];
+const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'];
 const SWEEP: string[] = [];
 for (let h = 0; h < 360; h += 30) for (const l of [0, 12, 30, 50, 70, 88, 100]) for (const sat of [0, 40, 100]) SWEEP.push(hslToHex(h, sat, l));
 const L = (hex: string) => hexToOklch(hex).L;
@@ -67,7 +67,7 @@ describe('palette derivation', () => {
     expect(derivePalette('cat', { body: '#f0953c', eyes: '#0f3d20' }).eye).toBe('#0f3d20');
   });
   it('mammals get a pinkish nose; duck and penguin keep their beak and feet', () => {
-    for (const sp of ['cat', 'dog', 'bunny', 'hamster']) {
+    for (const sp of ['cat', 'dog', 'bunny', 'hamster', 'guineapig']) {
       const h = hexToOklch(derivePalette(sp, { body: '#556677' }).nose).h;
       expect(h < 40 || h > 330, sp).toBe(true);
     }
