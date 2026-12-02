@@ -120,6 +120,22 @@ input:focus-visible {
 .orb.busy {
   box-shadow: 0 0 12px rgba(255, 148, 70, 0.45);
 }
+.orb .energy {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 1px 5px 1px 3px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  pointer-events: none;
+  z-index: 1;
+}
 .orb img {
   position: absolute;
   inset: 5px;

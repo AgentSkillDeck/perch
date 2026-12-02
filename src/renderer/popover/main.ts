@@ -408,7 +408,13 @@ function render(): void {
   $('orb').className = `orb ${s.status.tone}`;
   const ring = $('ring');
   ring.style.strokeDashoffset = String(141.4 * (1 - Math.min(1, Math.max(0.04, s.ring))));
-  $('orb').title = `Energy ${Math.round(s.ring * 100)}%`;
+  const pct = Math.round(Math.min(1, Math.max(0, s.ring)) * 100);
+  $('energy').textContent = `⚡${pct}`;
+  const feel = pct >= 70 ? 'full of beans' : pct >= 40 ? 'doing fine' : pct >= 15 ? 'getting sleepy' : 'about to nap';
+  const tip = `Energy ${pct}%: ${s.name} is ${feel}. Play uses it up, and a nap fills it again.`;
+  $('orb').title = tip;
+  $('orb').setAttribute('aria-label', tip);
+  $('orb').setAttribute('role', 'img');
   $('title').textContent = s.status.title;
   $('caption').textContent = s.status.caption;
   $('chip').textContent = s.status.chip;
