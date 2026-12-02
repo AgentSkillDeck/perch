@@ -96,8 +96,9 @@ describe('what a tap sounds like', () => {
     const gp = getSpecies('guineapig')!;
     expect(reactionSfxFor('guineapig', 'bonk2', gp.reactions.bonk2.sound?.id)).toBe('chatter');
     expect(reactionSfxFor('guineapig', 'bonk3', gp.reactions.bonk3.sound?.id)).toBe('rumble');
-    for (const k of ['doubleTap', 'squishRelease', 'recover'] as const) expect(reactionSfxFor('guineapig', k, gp.reactions[k].sound?.id), k).toBe('bubble');
-    expect(sfxIdFor('guineapig', 'chirp')).toBe('bubble'); // the popcorn / chut-walk behaviours
+    expect(reactionSfxFor('guineapig', 'doubleTap', gp.reactions.doubleTap.sound?.id)).toBe('chut');
+    for (const k of ['squishRelease', 'recover'] as const) expect(reactionSfxFor('guineapig', k, gp.reactions[k].sound?.id), k).toBe('bubble');
+    expect(sfxIdFor('guineapig', 'chirp')).toBe('chut'); // the popcorn / chut-walk behaviours
     expect(BEHAVIOUR_SFX.guineapig!.rumbleStrut).toBe('rumble');
     expect(OFFENDED_SFX.guineapig).toBe('chatter');
     const penguin = getSpecies('penguin')!;
