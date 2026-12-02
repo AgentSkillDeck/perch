@@ -17,7 +17,7 @@ import type { Personality } from '../shared/behaviour/vocab.js';
 import { getSpecies, type SpeciesDef } from '../shared/species/index.js';
 import { emptyLane, releaseLoop as laneReleaseLoop, requestVoice, tidyLane, type LaneState, type VoiceKind, type VoicePriority } from '../shared/household/voice-lane.js';
 import { canShowUnprompted, emptyBubbleLane, showUnprompted, type BubbleLane } from '../shared/household/bubble-layout.js';
-import { decide, emptyDirectorMemory, introductionDue, jointDef, playTogether as planPlayTogether, recordJointEnd, recordJointStart, recordPick, type DirectorCtx, type DirectorMemory, type JointCandidate } from '../shared/household/director.js';
+import { decide, emptyDirectorMemory, ENABLED_PHASE, introductionDue, jointDef, pickSpecial, playTogether as planPlayTogether, recordJointEnd, recordJointStart, recordPick, type DirectorCtx, type DirectorMemory, type JointCandidate } from '../shared/household/director.js';
 import { interruptJoint, startJoint, stepJoint, type JointAction, type JointRun, type PetActionOut, type StepResult } from '../shared/household/joint.js';
 import { canStartJoint, spendForJoint, tryBanterToken } from '../shared/household/budget-joint.js';
 import { clampToFloor, type Floor, type World, type WorldPet } from '../shared/household/world.js';
@@ -1202,7 +1202,12 @@ export class Household {
     if (!def) return false;
     const [a, b] = world.pets;
     for (const p of world.pets) p.available = true;
-    const c: JointCandidate = { defId, special: null, pets: [a.id, b.id], roles: { [a.id]: def.roles[0].id, [b.id]: def.roles[1]?.id ?? def.roles[0].id }, score: 1, durationMs: def.durationMs[1] };
+    // the pair's special for this base, if any (chance forced: the proof wants it)
+    const sp = pickSpecial(def, a, b, ENABLED_PHASE, () => 0);
+    const ra = sp?.roles?.[a.species];
+    const rb = sp?.roles?.[b.species];
+    const roles = ra && rb && ra !== rb ? { [a.id]: ra, [b.id]: rb } : { [a.id]: def.roles[0].id, [b.id]: def.roles[1]?.id ?? def.roles[0].id };
+    const c: JointCandidate = { defId, special: sp?.id ?? null, pets: [a.id, b.id], roles, score: 1, durationMs: def.durationMs[1] };
     if (this.run) this.endRunFor(this.run.run.pets[0]);
     this.budget = { ...this.budget, tokens: { ...this.budget.tokens, setPiece: Math.max(1, this.budget.tokens.setPiece ?? 0) } };
     return this.startRun(c, world, now);

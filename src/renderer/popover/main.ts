@@ -12,7 +12,7 @@ const $ = (id: string) => document.getElementById(id)!;
 
 let state: MenuState | null = null;
 const infoOpen = new Set<MenuSectionId>();
-let picker: 'feed' | 'trick' | null = null;
+let picker: 'feed' | 'trick' | 'feedAll' | null = null;
 /** "+" on the household row: the species row below picks a pet to ADD instead of swapping the focus pet */
 let adding = false;
 let draggingVolume = false;
@@ -152,7 +152,12 @@ function playSection(s: MenuState): HTMLElement[] {
   tile('📍', 'Here', 'Bring the pet to this screen', () => act({ type: 'bringHere' }));
   const g = s.games;
   if (g?.together) tile('🤝', 'Together', 'Play together', () => act({ type: 'playTogether' }));
-  if (g?.feedAll) tile('🍽️', 'Feed all', 'A favourite for everyone', () => act({ type: 'feedAll' }));
+  // like Feed, a plain click never drops food: it opens a one-choice list (each pet's favourite) to confirm
+  if (g?.feedAll)
+    tile('🍽️', 'Feed all', 'A favourite for everyone', () => {
+      picker = picker === 'feedAll' ? null : 'feedAll';
+      render();
+    });
   if (g?.fetch) tile('🎾', 'Fetch', `Throw a toy for ${s.name}: drag it and let go`, () => act({ type: 'game', game: 'fetch' }));
   if (g?.hide) tile('🙈', 'Hide', `Hide and seek: ${s.name} hides, tap to find`, () => act({ type: 'game', game: 'hide' }));
   if (g?.laser) tile('🔴', 'Laser', 'Laser dot for the cat: move the pointer, hold still to make it pounce', () => act({ type: 'game', game: 'laser' }));
@@ -161,6 +166,10 @@ function playSection(s: MenuState): HTMLElement[] {
   if (picker === 'feed') {
     const p = el('div', 'picker');
     for (const f of s.play.foods) p.append(chip(`${f.emoji} ${f.name}${f.kind === 'fav' ? ' ⭐' : ''}`, false, () => ((picker = null), act({ type: 'feed', food: f.id })), f.kind === 'fav' ? 'Favourite' : f.kind === 'dislike' ? 'Not a fan' : undefined));
+    out.push(p);
+  } else if (picker === 'feedAll') {
+    const p = el('div', 'picker');
+    p.append(chip("⭐ Everyone's favourite", false, () => ((picker = null), act({ type: 'feedAll' })), 'Each pet gets its own favourite food'));
     out.push(p);
   } else if (picker === 'trick') {
     const p = el('div', 'picker');

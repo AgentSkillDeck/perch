@@ -19,6 +19,8 @@ import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMi
 import { GestureTracker, type GestureCallbacks } from './gestures.js';
 import { Pet3D } from './pet3d.js';
 import { zzzPlacement } from './zzz.js';
+
+const ZZZ_AFTER_MS = 90_000;
 import { approach } from './pets/rig-utils.js';
 
 /** a twitch keyframe this close to another pet's drawn frame is drawn with it */
@@ -226,9 +228,7 @@ export class CompanionView {
     if (!this.pet3d || !this.visible) this.applyWrap();
     if (this.pet3d && (prev?.width !== snap.width || prev?.height !== snap.height)) this.pet3d.setSize(snap.width, snap.height);
     this.pet3d?.setPose({ anim: snap.anim, facing: snap.facing, speed: 0 });
-    const zzzWasHidden = this.zzz.hidden;
-    this.zzz.hidden = snap.mode !== 'sleep' || !this.visible;
-    if (zzzWasHidden && !this.zzz.hidden) this.placeZzz();
+    this.updateZzz(snap);
     if (!this.visible) this.hideBubble();
     else if (!this.bubble.hidden) this.placeBubble();
     const visual = !prev || prev.x !== snap.x || prev.y !== snap.y || prev.anim !== snap.anim || prev.mode !== snap.mode || prev.facing !== snap.facing || prev.visible !== snap.visible || prev.paused !== snap.paused || prev.width !== snap.width || prev.height !== snap.height || prev.reaction !== snap.reaction || (prev.cheeks ?? 0) !== (snap.cheeks ?? 0);
@@ -521,7 +521,29 @@ export class CompanionView {
     this.pet3d?.setTint(hex);
   }
 
+  /** The lead's rule (main.ts zzzDue): Zzz for hard sleep (no behaviourId) at once, for a behaviour nap after 90 s. */
+  private sleepSince = 0;
+  private zzzTimer: number | null = null;
+  private updateZzz(snap: { mode: string; paused: boolean; behaviourId?: string }): void {
+    if (this.zzzTimer !== null) clearTimeout(this.zzzTimer);
+    this.zzzTimer = null;
+    let due = false;
+    if (snap.mode !== 'sleep' || snap.paused) this.sleepSince = 0;
+    else {
+      const now = performance.now();
+      if (!this.sleepSince) this.sleepSince = now;
+      const left = ZZZ_AFTER_MS - (now - this.sleepSince);
+      due = !snap.behaviourId || left <= 0;
+      // a nap gets no new snapshot when it turns 90 s: re-check once then
+      if (!due) this.zzzTimer = window.setTimeout(() => this.snap && this.updateZzz(this.snap), left + 50);
+    }
+    const wasHidden = this.zzz.hidden;
+    this.zzz.hidden = !due || !this.visible;
+    if (wasHidden && !this.zzz.hidden) this.placeZzz();
+  }
+
   destroy(): void {
+    if (this.zzzTimer !== null) clearTimeout(this.zzzTimer);
     this.destroyed = true;
     if (this.timer !== null) clearTimeout(this.timer);
     if (this.bubbleTimer !== null) clearTimeout(this.bubbleTimer);
