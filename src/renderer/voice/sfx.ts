@@ -105,6 +105,14 @@ export class Sfx {
     this.noiseBuf = null;
   }
 
+  /**
+   * Open (or resume) the audio output now, ahead of a sound: the pointer is over a pet, so a grab, throw or tap
+   * is likely. Starting the output stream on demand costs a noticeable delay on the first sound after the idle close.
+   */
+  warm(): void {
+    this.ensureCtx();
+  }
+
   // -------------------------------------------------------------------------
 
   private ensureCtx(): AudioContext | null {

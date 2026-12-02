@@ -27,6 +27,8 @@ export class ClipPlayer {
   /** master volume multiplier (Settings ▸ Sounds ▸ Volume); 1 = the default loudness */
   volume = 1;
 
+  private readonly preloaded = new Set<string>();
+
   constructor(private readonly ctx: () => AudioContext) {}
 
   private url(rel: string): string {
@@ -40,6 +42,21 @@ export class ClipPlayer {
       .then((m) => (this.manifest = m))
       .catch(() => null);
     return this.loading;
+  }
+
+  /**
+   * Decode every clip in these manifest groups (a species, `land`, `toys`) ahead of use, so the first tap, throw or
+   * landing does not wait for a fetch and decode. Each group is decoded once; buffers stay cached like played ones.
+   */
+  preload(groups: string[]): void {
+    if (!this.manifest) return;
+    for (const g of groups) {
+      if (this.preloaded.has(g)) continue;
+      const clips = this.manifest[g];
+      if (!clips) continue;
+      this.preloaded.add(g);
+      for (const id of Object.keys(clips)) void this.buffer(`${g}/${id}`);
+    }
   }
 
   /** True once the manifest is loaded and the key exists (false before load: callers fall back to Sfx). */
