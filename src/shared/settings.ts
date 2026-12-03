@@ -13,6 +13,7 @@ import { sanitizeStreamBackground, type StreamBackground } from './stream/view.j
 import { sanitizeChannel } from './stream/irc.js';
 import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
 import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
+import { sanitizePetProfile, type PetProfile } from './my-pet/profile.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -83,6 +84,11 @@ export interface PetInstance {
   addedAt: number;
   /** wardrobe items this pet wears, one per slot (src/shared/wardrobe.ts); absent = bare */
   wear?: Wear;
+  /**
+   * "Make one like my pet" (src/shared/my-pet/profile.ts): memorial, personality dials and memories of the real pet
+   * this one is modelled on; absent = an ordinary Perch pet. The photo is never here (main keeps it on disk).
+   */
+  profile?: PetProfile;
 }
 
 export interface SocialSettings {
@@ -544,6 +550,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 9: current. The popover's Coding agents section is off by default (it listed every session and its
  *   folder); v8 choices lose it once. Users can turn it back on in the Den's Menu bar pane.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
+ *
+ * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
+ * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
  */
 export function migrate(raw: unknown): Settings {
   if (!isRecord(raw)) return ensurePets(defaultSettings(), {});
@@ -591,6 +600,8 @@ export function sanitizePetInstance(v: unknown): PetInstance | null {
   const out: PetInstance = { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
   const wear = sanitizeWear(v.wear);
   if (!wearIsEmpty(wear)) out.wear = wear;
+  const profile = sanitizePetProfile(v.profile);
+  if (profile) out.profile = profile;
   return out;
 }
 

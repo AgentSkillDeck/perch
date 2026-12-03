@@ -147,6 +147,11 @@ export interface SystemPromptOptions {
   kidMode: boolean;
   /** override for tests; defaults to getBible(species.id) */
   bible?: Bible;
+  /**
+   * "Make one like my pet": the pet's memories as a ready <your_life> block (src/shared/my-pet/memory-lines.ts
+   * memoriesPromptBlock), live chat only. '' or absent leaves the prompt byte-identical.
+   */
+  memories?: string;
 }
 
 function resolveBible(species: SpeciesDef, bible?: Bible): Bible {
@@ -202,6 +207,7 @@ function renderSystem(species: SpeciesDef, opts: SystemPromptOptions, withExampl
     `${bible.bible}\n` +
     `</character>\n` +
     `\n` +
+    (opts.memories ? `${opts.memories}\n\n` : '') +
     `<never_say>\n` +
     `${bannedLinesFor(bible).join('\n')}\n` +
     `</never_say>\n` +

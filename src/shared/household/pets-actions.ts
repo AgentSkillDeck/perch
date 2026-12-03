@@ -9,12 +9,14 @@ import type { Rng } from '../state-machine.js';
 import { newPetId } from './ids.js';
 import { SOCIAL } from './social-generated.js';
 import { isWearable, sanitizeWear, WEAR_SLOTS, wearIsEmpty, type Wear } from '../wardrobe.js';
+import { sanitizePetProfile, type PetProfile } from '../my-pet/profile.js';
+import { isPetId } from './ids.js';
 
 export type PetsAction =
   | { type: 'add'; species: string }
   | { type: 'remove'; id: string }
   | { type: 'restore'; id: string }
-  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear }
+  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear; profile?: PetProfile | null }
   | { type: 'swap'; id: string; species: string }
   | { type: 'reorder'; ids: string[] };
 
@@ -89,6 +91,12 @@ export function applyPetsAction(s: Settings, a: PetsAction, now: number, rng: Rn
         if (wearIsEmpty(wear)) delete p.wear;
         else p.wear = wear;
       }
+      if (a.profile !== undefined) {
+        // "Make one like my pet": null (or an empty profile) makes it an ordinary pet again
+        const profile = a.profile === null ? null : sanitizePetProfile(a.profile);
+        if (profile) p.profile = profile;
+        else delete p.profile;
+      }
       const pets = s.pets.map((x, n) => (n === i ? p : x));
       return { ok: true, settings: mirrorLead({ ...s, pets }) };
     }
@@ -135,6 +143,10 @@ export function parsePetsAction(type: unknown, payload: unknown): PetsAction | n
         if (!p.wear || typeof p.wear !== 'object' || Array.isArray(p.wear)) return null;
         a.wear = p.wear as Wear;
       }
+      if ('profile' in p) {
+        if (p.profile !== null && (!p.profile || typeof p.profile !== 'object' || Array.isArray(p.profile))) return null;
+        a.profile = p.profile as PetProfile | null;
+      }
       return a;
     }
     case 'pets:reorder':
@@ -142,4 +154,73 @@ export function parsePetsAction(type: unknown, payload: unknown): PetsAction | n
     default:
       return null;
   }
+}
+
+// ---------------------------------------------------------------- "Make one like my pet"
+
+/** The sheet's result (Den › Pets › Make one like my pet). Main runs it (src/main/my-pet.ts). */
+export interface AdoptRequest {
+  /** 'new' = add a pet; else the id of the pet to turn into them (a different species swaps it, as the Pets pane does) */
+  target: string;
+  species: string;
+  name: string;
+  /** null = keep the species' colour */
+  color: PetColorChoice | null;
+  profile: PetProfile | null;
+  /** wear the little halo (memorial pets) */
+  halo: boolean;
+}
+
+export type AdoptResult = { ok: true; settings: Settings; id: string; replaced?: string } | { ok: false; reason: 'cap' | 'last' | 'unknown' | 'species' | 'invalid' };
+
+/**
+ * One step: add (or swap, or reuse) the pet, then give it the name, colour, profile and halo. Built on
+ * applyPetsAction, so the household rules (cap, species, mirroring the lead) are the Pets pane's.
+ */
+export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, speciesDefaultName: (id: string) => string = () => ''): AdoptResult {
+  if (!knownSpecies(req.species)) return { ok: false, reason: 'species' };
+  let cur = s;
+  let id: string;
+  let replaced: string | undefined;
+  if (req.target === 'new') {
+    const r = applyPetsAction(cur, { type: 'add', species: req.species }, now, rng, speciesDefaultName);
+    if (!r.ok) return r;
+    cur = r.settings;
+    id = r.added!;
+  } else {
+    const old = cur.pets.find((p) => p.id === req.target);
+    if (!old) return { ok: false, reason: 'unknown' };
+    if (old.species !== req.species) {
+      const r = applyPetsAction(cur, { type: 'swap', id: old.id, species: req.species }, now, rng, speciesDefaultName);
+      if (!r.ok) return r;
+      cur = r.settings;
+      id = r.added!;
+      replaced = old.id;
+    } else id = old.id;
+  }
+  const inst = cur.pets.find((p) => p.id === id)!;
+  const wear: Wear = { ...(inst.wear ?? {}) };
+  if (req.halo) wear.head = 'halo';
+  else if (wear.head === 'halo') delete wear.head;
+  const r = applyPetsAction(cur, { type: 'update', id, name: req.name, color: req.color, profile: req.profile, wear: sanitizeWear(wear) }, now, rng, speciesDefaultName);
+  if (!r.ok) return r;
+  return { ok: true, settings: r.settings, id, ...(replaced ? { replaced } : {}) };
+}
+
+/** Parse the sheet's untrusted payload (null = reject). */
+export function parseAdoptRequest(v: unknown): AdoptRequest | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const r = v as Record<string, unknown>;
+  if (typeof r.target !== 'string' || !(r.target === 'new' || isPetId(r.target))) return null;
+  if (!knownSpecies(r.species)) return null;
+  const color = r.color === null || r.color === undefined ? null : sanitizeColorChoice(r.color);
+  if (r.color !== null && r.color !== undefined && color === null) return null;
+  return {
+    target: r.target,
+    species: r.species,
+    name: typeof r.name === 'string' ? sanitizePetName(r.name) : '',
+    color,
+    profile: sanitizePetProfile(r.profile),
+    halo: r.halo === true,
+  };
 }

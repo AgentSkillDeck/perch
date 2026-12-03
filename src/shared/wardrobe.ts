@@ -16,8 +16,11 @@ export interface Accessory {
   id: string;
   name: string;
   slot: WearSlot;
-  /** 'found' items arrive as gifts over time; 'supporter' items unlock with the honour-system tick */
-  set: 'found' | 'supporter';
+  /**
+   * 'found' items arrive as gifts over time; 'supporter' items unlock with the honour-system tick; 'keepsake' items
+   * are always wearable and offered where they belong (the halo: "Make one like my pet" for a pet no longer with us)
+   */
+  set: 'found' | 'supporter' | 'keepsake';
 }
 
 /** Found items, in the order the pets find them. */
@@ -44,7 +47,10 @@ export const SUPPORTER_ACCESSORIES: readonly Accessory[] = [
   { id: 'kofi-cup-hat', name: 'Coffee cup hat', slot: 'head', set: 'supporter' },
 ];
 
-export const ACCESSORIES: readonly Accessory[] = [...FOUND_ACCESSORIES, ...SUPPORTER_ACCESSORIES];
+/** Never gifted and not in the Wardrobe grids: offered by the feature they belong to. */
+export const KEEPSAKE_ACCESSORIES: readonly Accessory[] = [{ id: 'halo', name: 'Little halo', slot: 'head', set: 'keepsake' }];
+
+export const ACCESSORIES: readonly Accessory[] = [...FOUND_ACCESSORIES, ...SUPPORTER_ACCESSORIES, ...KEEPSAKE_ACCESSORIES];
 export const ACCESSORY_IDS: readonly string[] = ACCESSORIES.map((a) => a.id);
 
 export function getAccessory(id: unknown): Accessory | undefined {
@@ -123,6 +129,7 @@ export function markFound(w: WardrobeState, id: string): WardrobeState {
 export function isWearable(w: WardrobeState, id: string): boolean {
   const a = getAccessory(id);
   if (!a) return false;
+  if (a.set === 'keepsake') return true;
   return a.set === 'supporter' ? w.supporter : w.found.includes(id);
 }
 

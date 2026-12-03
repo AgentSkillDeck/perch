@@ -318,6 +318,21 @@ const BUILDERS: Record<string, Builder> = {
     g.rotation.z = -0.12;
     return g;
   },
+  // keepsake: a soft gold ring floating above the head with one small star (memorial pets, "Make one like my pet")
+  halo: () => {
+    const g = new THREE.Group();
+    const glow = mat(0xf5d56b, { metalness: 0.1, roughness: 0.4, emissive: 0x5a4300 });
+    const r = ring(0.13, 0.016, glow);
+    r.position.y = 0.13;
+    const star = mat(0xffe9a3, { emissive: 0x6b5200 });
+    const s1 = sphere(0.022, star, 1, 1, 0.45, 8);
+    s1.position.set(0.1, 0.17, 0.09);
+    const s2 = sphere(0.012, star, 1, 1, 0.45, 6);
+    s2.position.set(0.14, 0.2, 0.05);
+    g.add(r, s1, s2);
+    g.rotation.z = 0.12;
+    return g;
+  },
 };
 
 /** The ids with a mesh builder (the coverage test checks this against the catalogue). */

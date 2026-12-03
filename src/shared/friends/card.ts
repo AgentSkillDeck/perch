@@ -2,8 +2,9 @@
  * Pet cards (design/desk-friends.md §2): a small `.perchpet` file a friend can open to have your pet visit their
  * desk. One JSON object, with the portrait PNG embedded as base64. Pure; usable from main, renderer and tests.
  *
- * A card holds only species, colour, name, a short bio line, accessory ids and a portrait. Never ids, positions,
- * dates, paths, needs or memory. Parsing builds a fresh object field by field (it never spreads the input), so
+ * A card holds only species, colour, name, a short bio line, accessory ids and a portrait; and, for a pet made with
+ * "Make one like my pet", its profile (memorial, personality dials, memories) and, only when the user ticks
+ * "Include the photo", the small photo. Never ids, positions, dates, paths, needs or the chooser's memory. Parsing builds a fresh object field by field (it never spreads the input), so
  * unknown keys, `__proto__` and anything else a hand-edited or hostile file carries are dropped by construction.
  */
 import { sanitizeColorChoice, type PetColorChoice } from '../pet-palette.js';
@@ -11,6 +12,8 @@ import { sanitizePetName } from '../settings.js';
 import { filterOutput } from '../safety.js';
 import { getSpecies } from '../species/index.js';
 import { getAccessory, type Wear } from '../wardrobe.js';
+import { sanitizePetProfile, type PetProfile } from '../my-pet/profile.js';
+import { filterProfile } from '../my-pet/memory-lines.js';
 
 export const CARD_KIND = 'perch-pet-card';
 export const CARD_VERSION = 1;
@@ -22,6 +25,8 @@ export const PORTRAIT_MAX_BYTES = 256_000;
 export const PORTRAIT_MAX_SIDE = 512;
 export const BIO_MAX = 80;
 export const ACCESSORIES_MAX = 6;
+/** the decoded photo ("Include the photo"): a ≤512 px JPEG */
+export const PHOTO_MAX_BYTES = 150_000;
 const ACCESSORY_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 
 export interface PetCard {
@@ -36,6 +41,10 @@ export interface PetCard {
   accessories: string[];
   /** base64 PNG without a data: prefix, or null */
   portrait: string | null;
+  /** "Make one like my pet": memorial, dials and memories (absent for an ordinary pet) */
+  profile?: PetProfile;
+  /** base64 JPEG of the real pet, only when the user ticked "Include the photo" */
+  photo?: string;
 }
 
 export type CardError = 'too-big' | 'not-json' | 'not-a-card' | 'newer-version' | 'unknown-species';
@@ -138,6 +147,20 @@ export function pngSize(bytes: Uint8Array): { width: number; height: number } | 
   return { width, height };
 }
 
+/** JPEG bytes: SOI marker at the start, EOI near the end. */
+export function isJpeg(bytes: Uint8Array): boolean {
+  return bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+
+/** A base64 photo that is a JPEG within the limit, else null. */
+export function validPhoto(v: unknown): string | null {
+  if (typeof v !== 'string' || v.length === 0) return null;
+  if (v.length > Math.ceil(PHOTO_MAX_BYTES / 3) * 4) return null;
+  const bytes = base64ToBytes(v);
+  if (!bytes || bytes.length > PHOTO_MAX_BYTES || !isJpeg(bytes)) return null;
+  return v;
+}
+
 /** A base64 portrait that is a PNG within the limits, else null. */
 export function validPortrait(v: unknown): string | null {
   if (typeof v !== 'string' || v.length === 0) return null;
@@ -158,12 +181,18 @@ export interface CardInput {
   bio?: string;
   accessories?: readonly string[];
   portraitPng?: Uint8Array | null;
+  /** "Make one like my pet" profile; carried (memories kid-filtered) */
+  profile?: PetProfile | null;
+  /** the pet's photo; used only with includePhoto */
+  photoJpeg?: Uint8Array | null;
+  /** "Include the photo" (default off: the photo stays on this computer) */
+  includePhoto?: boolean;
 }
 
 /** Your pet → a card. The same cleaning as import, so what you save is what a friend sees. */
 export function buildCard(input: CardInput, opts: CardOptions = { kidMode: false }): PetCard {
   const portrait = input.portraitPng ? validPortrait(bytesToBase64(input.portraitPng)) : null;
-  return {
+  const card: PetCard = {
     kind: CARD_KIND,
     version: CARD_VERSION,
     species: input.species,
@@ -173,11 +202,18 @@ export function buildCard(input: CardInput, opts: CardOptions = { kidMode: false
     accessories: sanitizeAccessories(input.accessories ?? []),
     portrait,
   };
+  const profile = filterProfile(sanitizePetProfile(input.profile), opts.kidMode);
+  if (profile) card.profile = profile;
+  const photo = input.includePhoto === true && input.photoJpeg ? validPhoto(bytesToBase64(input.photoJpeg)) : null;
+  if (photo) card.photo = photo;
+  return card;
 }
 
 export function serializeCard(card: PetCard): string {
   // key order fixed: kind first, so a peek at the file says what it is
-  const out = { kind: card.kind, version: card.version, species: card.species, color: card.color, name: card.name, bio: card.bio, accessories: card.accessories, portrait: card.portrait };
+  const out: Record<string, unknown> = { kind: card.kind, version: card.version, species: card.species, color: card.color, name: card.name, bio: card.bio, accessories: card.accessories, portrait: card.portrait };
+  if (card.profile) out.profile = card.profile;
+  if (card.photo) out.photo = card.photo;
   return JSON.stringify(out, null, 1);
 }
 
@@ -212,12 +248,18 @@ export function parseCard(text: unknown, opts: CardOptions): ParseResult {
   if (Array.isArray(r.accessories) && accessories.length < r.accessories.length) dropped.push('accessories');
   const portrait = validPortrait(r.portrait);
   if (r.portrait !== undefined && r.portrait !== null && !portrait) dropped.push('portrait');
-
-  return {
-    ok: true,
-    card: { kind: CARD_KIND, version: CARD_VERSION, species: r.species, color, name, bio, accessories, portrait },
-    dropped,
-  };
+  const card: PetCard = { kind: CARD_KIND, version: CARD_VERSION, species: r.species, color, name, bio, accessories, portrait };
+  if (r.profile !== undefined) {
+    const profile = filterProfile(sanitizePetProfile(r.profile), opts.kidMode);
+    if (profile) card.profile = profile;
+    else dropped.push('profile');
+  }
+  if (r.photo !== undefined && r.photo !== null) {
+    const photo = validPhoto(r.photo);
+    if (photo) card.photo = photo;
+    else dropped.push('photo');
+  }
+  return { ok: true, card, dropped };
 }
 
 /** The file name to suggest when saving: the pet's name (or species), safe on every OS. */

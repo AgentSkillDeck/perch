@@ -25,6 +25,7 @@ export const WARDROBE_ICONS: Readonly<Record<string, string>> = {
   'heart-pin': `<rect x="5" y="11" width="38" height="3.4" rx="1.7" fill="#ff9ab8"/>${HEART(24, 26, 1.45, '#e63e62')}`,
   'golden-bow': BOW('#f2c14e', '#ffe08a'),
   'kofi-cup-hat': `<path d="M11 15 H35 L32 40 H14 Z" fill="#fdfaf3" stroke="#c9ccd3" stroke-width="1.2"/><path d="M12.2 22 H33.8 L33 29 H13 Z" fill="#29abe0"/><path d="M35 19 Q42 19 41 25 Q40 31 33.5 30" fill="none" stroke="#c9ccd3" stroke-width="2.6"/><ellipse cx="23" cy="15" rx="12" ry="2.6" fill="#6b3f22"/>${HEART(23, 25.5, 0.45, '#ffffff')}`,
+  halo: `<ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#f5d56b" stroke-width="3.4"/><path d="M24 9 l1.6 3.4 3.7 .4 -2.8 2.5 .8 3.7 -3.3 -1.9 -3.3 1.9 .8 -3.7 -2.8 -2.5 3.7 -.4 Z" fill="#ffe9a3"/>`,
 };
 
 export function wardrobeIcon(id: string): string {
