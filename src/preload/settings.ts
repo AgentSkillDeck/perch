@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { SettingsApi, SettingsSnapshot } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
 import type { UpdatesApi, UpdateState } from '../shared/updates.js';
+import type { GalleryApi } from '../shared/pet-gallery.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -39,3 +40,16 @@ const updates: UpdatesApi = {
 };
 
 contextBridge.exposeInMainWorld('perchUpdates', updates);
+
+// Den › Gallery and "Import Shimeji…" (src/main/pet-gallery-ipc.ts). Channel names inlined: keep in step with GALLERY_CH.
+const gallery: GalleryApi = {
+  view: () => ipcRenderer.invoke('gallery:view'),
+  browse: () => ipcRenderer.invoke('gallery:browse'),
+  preview: (id: string) => ipcRenderer.invoke('gallery:preview', String(id).slice(0, 64)),
+  install: (id: string) => ipcRenderer.invoke('gallery:install', String(id).slice(0, 64)),
+  openAuthor: (id: string) => ipcRenderer.invoke('gallery:open-author', String(id).slice(0, 64)),
+  openRepo: () => ipcRenderer.invoke('gallery:open-repo'),
+  importShimeji: () => ipcRenderer.invoke('packs:import-shimeji'),
+};
+
+contextBridge.exposeInMainWorld('perchGallery', gallery);

@@ -149,12 +149,18 @@ export class PackManager {
     };
   }
 
-  /** Import a pack from a folder or a .zip. Returns the installed pack. Throws PackError with a user-facing message. */
-  async importFrom(sourcePath: string): Promise<LoadedPack> {
+  /**
+   * Import a pack from a folder or a .zip. Returns the installed pack. Throws PackError with a user-facing message.
+   * `expectId` (the gallery): refuse, before anything is written, a pet.json whose id is not the one the index named.
+   */
+  async importFrom(sourcePath: string, opts: { expectId?: string } = {}): Promise<LoadedPack> {
     const stat = await fs.stat(sourcePath).catch(() => null);
     if (!stat) throw new PackError(`"${sourcePath}" does not exist.`);
     const files = stat.isDirectory() ? await readFolderPack(sourcePath) : await readZipPack(sourcePath);
     const manifest = parseAndValidate(files);
+    if (opts.expectId !== undefined && manifest.id !== opts.expectId) {
+      throw new PackError(`The pack's pet.json id is "${manifest.id}", not "${opts.expectId}" as the gallery says, so it was not installed.`);
+    }
     if (manifest.type === 'sprite') {
       const sheet = manifest.sheet ?? '';
       const sheetBytes = files.get(sheet);

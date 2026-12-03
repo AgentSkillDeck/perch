@@ -48,6 +48,7 @@ import { POWER_LIMITS } from '../shared/power.js';
 import { installMenu, type MenuHandle } from './menu/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
+import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -500,6 +501,7 @@ function main(): void {
       void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
       const deps = { store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
+      registerPetGalleryIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
       menu = installMenu({
         store: s,
