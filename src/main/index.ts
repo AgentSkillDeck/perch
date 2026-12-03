@@ -51,9 +51,14 @@ import { Share } from './share/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
 import { StreamMode } from './stream/index.js';
+import { installSmokeTest, type SmokeHandle } from './smoke.js';
+import { smokeSecondsFrom, SMOKE_EXIT } from '../shared/smoke.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
+/** `--smoke-test[=N]` (src/main/smoke.ts): temp profile, start, load the overlay, quit with 0. No updates, no watch. */
+const SMOKE_SECONDS = smokeSecondsFrom(process.argv, process.env);
+const smoke: SmokeHandle | null = SMOKE_SECONDS === null ? null : installSmokeTest(SMOKE_SECONDS);
 
 const PROVIDER_NAMES: Record<string, string> = { claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Local only' };
 
@@ -485,7 +490,7 @@ function main(): void {
       watch.on('tip', (e) => pet0.say({ text: e.message.text, emoji: e.message.emoji }));
       watch.on('privacyStatus', () => (tray?.rebuild(), menu?.refresh()));
       watch.on('error', (e) => console.warn('[perch:watch]', e.scope, e.message));
-      if (!DEMO) watch.start();
+      if (!DEMO && !smoke) watch.start();
       app.on('before-quit', () => watch.stop());
 
       // Demo-mode test hook (docs/GALLERY.md): PERCH_DEMO_EVENTS=agentQuiet,micOn,recording plays those reactions
@@ -517,7 +522,7 @@ function main(): void {
         onState: () => menu?.refresh(),
       });
       registerUpdatesIpc(updater, ipcMain);
-      void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
+      if (!smoke) void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
       // Streamer mode + Twitch chat (src/main/stream, docs/STREAMING.md). Streamer mode overrides shy: the camera is on
       // while streaming. Twitch chat leaves the computer, so kid-safe mode asks a grown-up first.
       const enableTwitchChat = async (on: boolean): Promise<void> => {
@@ -695,6 +700,7 @@ function main(): void {
     })
     .catch((err) => {
       console.error('[perch] failed to start:', err);
+      smoke?.fail(SMOKE_EXIT.startupFailed, String((err as Error)?.message ?? err));
       dialog.showErrorBox('Perch could not start', String((err as Error).stack ?? err));
       app.quit();
     });

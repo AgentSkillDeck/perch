@@ -9,6 +9,7 @@ jobs:
       matrix:
         os: [macos-15, windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
@@ -25,3 +26,34 @@ jobs:
       - run: npm run build
       - name: Package (unsigned, unpacked dir)
         run: npx electron-builder --dir
+      # Smoke tests (research #8): launch the packaged app with --smoke-test, which uses a throwaway profile, waits for
+      # the overlay to load, stays up 5 s and quits with exit code 0 (src/main/smoke.ts). Runners have no GPU, so
+      # WebGL uses SwiftShader.
+      - name: Smoke test (Windows x64)
+        if: runner.os == 'Windows'
+        shell: bash
+        timeout-minutes: 6
+        env:
+          SMOKE_EXPECT_DISTRIBUTION: direct
+        run: scripts/smoke-test.sh dist/win-unpacked/Perch.exe --enable-unsafe-swiftshader
+      - name: Smoke test (Linux x64, Xvfb)
+        if: runner.os == 'Linux'
+        timeout-minutes: 6
+        env:
+          SMOKE_EXPECT_DISTRIBUTION: direct
+        run: |
+          command -v xvfb-run >/dev/null || { sudo apt-get update && sudo apt-get install -y xvfb; }
+          # what the .deb's postinst does: Ubuntu 24.04 blocks unprivileged user namespaces, so the SUID helper is needed
+          sudo chown root:root dist/linux-unpacked/chrome-sandbox
+          sudo chmod 4755 dist/linux-unpacked/chrome-sandbox
+          xvfb-run -a -s "-screen 0 1920x1080x24" scripts/smoke-test.sh dist/linux-unpacked/perch --ozone-platform=x11 --enable-unsafe-swiftshader
+      - name: Upload the smoke log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.os }}
+          path: |
+            smoke.log
+            smoke-result.json
+          if-no-files-found: ignore
+          retention-days: 7
