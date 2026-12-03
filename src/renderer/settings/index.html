@@ -582,6 +582,32 @@
       </section>
 
       <!-- ============ Support Perch (src/renderer/settings/support.ts) ============ -->
+      <section class="pane" data-pane="report" hidden>
+        <header class="pane-head"><h1>Report a bug</h1><p class="blurb"></p></header>
+        <div class="group">
+          <div class="row row-stack" data-k="report bug issue problem broken feedback describe what happened">
+            <div class="text">
+              <span class="label">What happened?</span>
+              <span class="help">What you did, what you saw, and what you expected. A line or two is plenty.</span>
+            </div>
+            <textarea id="report-desc" rows="4" maxlength="4000" placeholder="For example: the Stretch button in the bubble did nothing when I clicked it."></textarea>
+          </div>
+          <div class="row row-stack" data-k="report send github issue copy clipboard">
+            <div class="actions pad">
+              <button type="button" id="report-open">Open on GitHub</button>
+              <button type="button" class="secondary" id="report-copy">Copy report</button>
+            </div>
+            <span class="help" id="report-status">Opens a new GitHub issue in your browser with this filled in. Nothing is sent until you press Submit there. No GitHub account? Copy the report and email or message it instead.</span>
+          </div>
+        </div>
+        <h2>What gets sent</h2>
+        <div class="group">
+          <div class="row row-stack" data-k="report privacy what is sent log system version settings">
+            <span class="help">Perch's version, your OS and screen sizes, which pets you have, your switches and numbers in the Den (never names, paths or keys), and Perch's own recent messages with your home folder and anything that looks like an email or key hidden. Never your screen, window titles or files.</span>
+            <pre id="report-preview" class="report-preview" tabindex="0"></pre>
+          </div>
+        </div>
+      </section>
       <section class="pane" data-pane="support" hidden>
         <header class="pane-head"><h1>Support Perch</h1><p class="blurb"></p></header>
         <div class="group support-hero">

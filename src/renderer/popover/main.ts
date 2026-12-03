@@ -582,6 +582,7 @@ $('den').addEventListener('click', () => act({ type: 'openDen' }));
 $('web').addEventListener('click', () => act({ type: 'website' }));
 $('support').addEventListener('click', () => act({ type: 'openDen', pane: 'support' }));
 $('check-updates').addEventListener('click', () => act({ type: 'checkUpdates' }));
+$('report-bug').addEventListener('click', () => act({ type: 'openDen', pane: 'report' }));
 $('quit').addEventListener('click', () => act({ type: 'quit' }));
 $('pause').addEventListener('click', () => state && act({ type: 'pause', on: !state.paused }));
 window.addEventListener('keydown', (e) => {

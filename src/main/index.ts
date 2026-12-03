@@ -56,7 +56,11 @@ import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.
 import { StreamMode } from './stream/index.js';
 import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 import { installSmokeTest, type SmokeHandle } from './smoke.js';
+import { installLogCapture, registerBugReportIpc } from './bug-report.js';
 import { smokeSecondsFrom, SMOKE_EXIT } from '../shared/smoke.js';
+
+// "Report a bug" (src/main/bug-report.ts): a memory-only copy of Perch's recent log lines, shown before any report
+installLogCapture();
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -541,6 +545,11 @@ function main(): void {
         },
         speak: (text, action, emoji) => pet0.speak(text, action, emoji),
         petsAction: (a) => hh.petsAction(a),
+      });
+      registerBugReportIpc(ipcMain, {
+        settings: () => ({ ...s.get() }) as Record<string, unknown>,
+        pets: () => hh.all().map((p) => p.species()),
+        fromSettings: (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender,
       });
       registerWardrobeIpc(ipcMain, {
         store: s,

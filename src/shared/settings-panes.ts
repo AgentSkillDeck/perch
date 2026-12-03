@@ -27,6 +27,7 @@ export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'sounds', label: 'Sounds', blurb: 'Recorded animal clips and synthesised effects.' },
   { id: 'behaviour', label: 'Behaviour & Quiet hours', blurb: 'Walking, sleeping, size and speed, and when to stay quiet.' },
   { id: 'menubar', label: 'Menu bar', blurb: 'What the menu-bar popover shows. The order stays the same.' },
+  { id: 'report', label: 'Report a bug', blurb: 'Something wrong? Tell us what happened. You see everything before it is sent.' },
   { id: 'support', label: 'Support Perch', blurb: 'Perch is free. Here is how to say thanks, if you would like to.' },
   { id: 'about', label: 'About', blurb: 'Version, updates, launch at login and where things live on disk.' },
 ];
@@ -67,6 +68,9 @@ export const DEEP_LINK_ALIASES: Readonly<Record<string, string>> = {
   shimeji: 'pet',
   community: 'gallery',
   login: 'about',
+  bug: 'report',
+  bugs: 'report',
+  feedback: 'report',
   donate: 'support',
   kofi: 'support',
   thanks: 'support',

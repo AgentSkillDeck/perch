@@ -44,7 +44,8 @@ export function initSupport(api: SettingsApi): SupportPane {
   const open = (link: SupportLink) => api.act({ type: 'supportLink', link });
   $('support-kofi').addEventListener('click', () => open('kofi'));
   $('support-star').addEventListener('click', () => open('star'));
-  $('support-issues').addEventListener('click', () => open('issues'));
+  // the Report button opens Den › Report a bug (the report with the user's description), not a bare GitHub page
+  $('support-issues').addEventListener('click', () => (window as unknown as { __perchShowPane?: (id: string) => void }).__perchShowPane?.('report'));
   const sponsors = $('support-sponsors');
   sponsors.hidden = !GITHUB_SPONSORS_ENABLED;
   sponsors.addEventListener('click', () => open('sponsors'));

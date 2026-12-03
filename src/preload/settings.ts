@@ -6,6 +6,7 @@ import type { UpdatesApi, UpdateState } from '../shared/updates.js';
 import type { ScrapbookApi } from '../shared/scrapbook.js';
 import type { GalleryApi } from '../shared/pet-gallery.js';
 import type { WardrobeApi } from '../shared/wardrobe.js';
+import type { BugReportApi } from '../shared/bug-report.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -40,6 +41,14 @@ const wardrobe: WardrobeApi = {
   openKofi: () => ipcRenderer.invoke('wardrobe:kofi'),
 };
 contextBridge.exposeInMainWorld('perchWardrobe', wardrobe);
+
+// Den › Report a bug (src/main/bug-report.ts). Channel names inlined: keep in step with BUG_REPORT_CH.
+const bugReport: BugReportApi = {
+  preview: () => ipcRenderer.invoke('bugreport:preview'),
+  open: (description: string) => ipcRenderer.invoke('bugreport:open', String(description).slice(0, 4000)),
+  copy: (description: string) => ipcRenderer.invoke('bugreport:copy', String(description).slice(0, 4000)),
+};
+contextBridge.exposeInMainWorld('perchBugReport', bugReport);
 
 // Auto-update (docs/integration/autoupdate.md). Channel names are inlined: a sandboxed preload cannot require
 // ../shared at runtime. Keep them in step with UPDATES_CH in src/shared/updates.ts (a test checks this).

@@ -43,6 +43,7 @@ import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
 import { initSupport } from './support.js';
+import { initReport, type ReportPane } from './report.js';
 import { renderStream, wireStream } from './stream.js';
 import { renderSeasons } from './seasons.js';
 import { initScrapbook } from './scrapbook.js';
@@ -89,12 +90,15 @@ const ICONS: Record<string, { bg: string; svg: string }> = {
   stream: { bg: '#7c3aed', svg: '<rect x="1.5" y="3" width="11" height="7.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="6.75" r="1.7" fill="currentColor"/><path d="M5 12.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' },
   sounds: { bg: '#c2410c', svg: '<path d="M2 5.5h2.5L8 2.5v9L4.5 8.5H2z" fill="currentColor"/><path d="M9.5 5a2.5 2.5 0 0 1 0 4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
   behaviour: { bg: '#2f3f68', svg: '<circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
+  report: { bg: '#b45309', svg: '<path d="M7 3.2a2.3 2.3 0 0 1 2.3 2.3v4a2.3 2.3 0 0 1-4.6 0v-4A2.3 2.3 0 0 1 7 3.2z" fill="currentColor"/><path d="M5.3 3.4L4 2M8.7 3.4L10 2M4.7 6.5H2.2M9.3 6.5h2.5M4.7 9H2.4M9.3 9h2.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>' },
   support: { bg: '#d63a6a', svg: '<path d="M7 12.2S1.8 8.9 1.8 5.3A2.7 2.7 0 0 1 7 4.1a2.7 2.7 0 0 1 5.2 1.2C12.2 8.9 7 12.2 7 12.2z" fill="currentColor"/>' },
   about: { bg: '#5f6572', svg: '<circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 6.2v3.5M7 4.4v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
 };
 
 const nav = $('nav');
 let activePane = DEFAULT_PANE;
+/** Den › Report a bug (set once the panes are wired, below) */
+let reportPane: ReportPane | null = null;
 
 function buildNav(): void {
   nav.replaceChildren(
@@ -166,6 +170,7 @@ function showPane(id: string, remember = false): void {
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
   home?.sync();
+  if (id === 'report') reportPane?.shown();
   if (id === 'brain') ensureBrainsScanned();
   if (id === 'privacy') void refreshPrivacyStatus();
   if (id === 'scrapbook') scrapbook?.refresh();
@@ -1168,6 +1173,7 @@ initGallery(api, window.perchGallery);
 initFriends(api);
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 const support = initSupport(api);
+reportPane = initReport();
 initWardrobe({ petsAct });
 buildNav();
 api.onChanged(render);
