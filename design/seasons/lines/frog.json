@@ -1,0 +1,299 @@
+{
+  "$comment": "Season lines (frog): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts frog",
+  "species": "frog",
+  "version": 1,
+  "lines": [
+    {
+      "id": "frog-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Winter. Frogs usually nap now. I'm making an exception.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Cold out. The pond put a lid on.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Snow. Like rain, but it forgot to finish.",
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Slow frog season. Very slow. Extremely slow.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting still. Easy in winter. I'm a natural.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Caught a snowflake on my tongue. Not a fly.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hop, hop, wiggle. Snow's off. Mostly.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Shook off the snow. Slowly. Like a frog.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Snow frog! I made a little dent. Art.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season. The lights blink like fireflies.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Holiday month. The pond would like to say hi.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Shiny things on every tree. Good tree season.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Watching the lights. Each blink a tiny discovery.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Did someone hang a fly? No? Just a bauble.",
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Sang one note for the season. Long note.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present. It's round. Perhaps a pond.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapped it with my tongue. Bad idea. Fun.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Opened slowly. Savouring every crinkle.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spooky week. Frogs are already a bit spooky.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "frog-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Pumpkin season. Great for sitting on.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Costume week. I'm going as a leaf.",
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo. Said quietly. From a lily pad.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Sat in the pumpkin. Very good pumpkin.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Glowing eyes trick! Pretty spooky, for a frog.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "My birthday. A whole extra lap around the pond.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "frog-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. A very good pond year.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Birthday frog. Celebrating quietly. Mostly sitting.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party hop! Small one. Joyful.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is the cake fly flavour? A frog can dream.",
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Confetti on my head. Leaving it there.",
+      "emoji": []
+    }
+  ]
+}

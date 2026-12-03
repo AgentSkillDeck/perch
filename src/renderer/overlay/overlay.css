@@ -839,3 +839,9 @@ body.rm #pet-wrap.listening-glow::after {
 .cbubble::before {
   display: none;
 }
+
+/* seasonal decoration along the bottom of the work area (season-edge.ts): static, drawn once, takes no clicks */
+#season-edge {
+  position: absolute;
+  pointer-events: none;
+}

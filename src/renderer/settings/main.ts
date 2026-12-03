@@ -41,6 +41,7 @@ import { AT_CAP_TOOLTIP, LAST_PET_TOOLTIP } from '../../shared/household/pets-ac
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
+import { renderSeasons } from './seasons.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
@@ -674,6 +675,7 @@ function render(next: SettingsSnapshot): void {
   // "Fall asleep after" only matters while Sleep when idle is on; with it off the pet stays awake (except in quiet hours)
   $<HTMLInputElement>('idleToSleepMinutes').disabled = !s.sleepWhenIdle;
   $('idleToSleepRow').hidden = !s.sleepWhenIdle;
+  renderSeasons(s, set);
   const vol = $<HTMLInputElement>('soundVolume');
   if (document.activeElement !== vol) vol.value = String(Math.round(s.soundVolume * 100));
   vol.disabled = !s.sounds;

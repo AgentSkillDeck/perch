@@ -1,6 +1,7 @@
 /**
  * Typed contract between main, preload and the renderers.
  */
+import type { SeasonView } from './seasons/events.js';
 import type { PetManifest } from './pet-format.js';
 import type { Settings } from './settings.js';
 import type { PetMode, Rect } from './state-machine.js';
@@ -69,6 +70,8 @@ export interface RuntimeConfig {
   companions?: CompanionInfo[];
   /** the lead pet's instance id (snapshots without a petId are the lead's) */
   leadId?: string;
+  /** today's seasonal event (src/shared/seasons/events.ts), null = none or events off; drives the edge decoration */
+  season?: SeasonView | null;
 }
 
 /** A non-lead pet the overlay draws next to the lead (its own rig, bubble and hit area). */

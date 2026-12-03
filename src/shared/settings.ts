@@ -8,6 +8,7 @@ import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColor
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 import { isPetId, newPetId } from './household/ids.js';
 import { hashString, seededRng } from './behaviour/clock.js';
+import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -194,6 +195,10 @@ export interface Settings {
   updateNotify: boolean;
   /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
   updateBubbleShownFor: string | null;
+  /** Seasonal events (winter snow, festive season, Halloween, the pet's birthday): free, yearly, local. Default on. */
+  seasonalEvents: boolean;
+  /** Which seasons apply: 'auto' follows the time zone (src/shared/seasons/events.ts). */
+  hemisphere: HemisphereSetting;
 }
 
 /**
@@ -277,6 +282,8 @@ export function defaultSettings(): Settings {
     autoDownloadUpdates: true,
     updateNotify: false,
     updateBubbleShownFor: null,
+    seasonalEvents: true,
+    hemisphere: 'auto',
   };
 }
 
@@ -457,6 +464,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
   if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
   else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
+  out.seasonalEvents = bool(r.seasonalEvents, out.seasonalEvents);
+  if (typeof r.hemisphere === 'string' && (HEMISPHERE_SETTINGS as readonly string[]).includes(r.hemisphere)) out.hemisphere = r.hemisphere as HemisphereSetting;
   return out;
 }
 

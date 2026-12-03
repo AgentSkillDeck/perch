@@ -1,0 +1,297 @@
+{
+  "$comment": "Season lines (guineapig): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts guineapig",
+  "species": "guineapig",
+  "version": 1,
+  "lines": [
+    {
+      "id": "guineapig-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Cold morning. Can I have an extra blanket?",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Snow outside! I'll watch from the warm hay.",
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "guineapig-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Winter. I'm a fluffy potato with opinions.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Snuggled in my hideout. Nose out only.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Popcorned to stay warm. It worked a bit.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Hay pile. Me inside it. Perfect winter.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shook my fluff. Snow went flying. Wheek!",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Little shimmy! Snow off! Ears wiggled too.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "All shaken off. Can I go back inside now?",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "guineapig-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! Lots of rustly paper to explore.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "guineapig-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Pretty lights. I'll wheek at each one.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Holiday month. Is there a lettuce feast?",
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting near the lights. Warm and glowy.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hid in a gift bag. Very cosy. Found me?",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive peppers? Red and green. My colours.",
+      "emoji": [
+        "🫑"
+      ]
+    },
+    {
+      "id": "guineapig-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! I'll chew the corner first.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapping with my teeth. Taking all day.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "It was cucumber! Best present ever.",
+      "emoji": [
+        "🥒"
+      ]
+    },
+    {
+      "id": "guineapig-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkin week. Pumpkin is a snack, right?",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "guineapig-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Spooky week. I'll stay close to you.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Costume week. I'm a small round pumpkin.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wheek! That's my scary noise. Ish.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Nibbled the pumpkin. Spooky and tasty.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Peeked out of the pumpkin. Hello. Boo.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Birthday wheeks! Lots of them!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "guineapig-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. Thank you for the hay.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "It's my birthday. Is the cake lettuce?",
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party popcorn! Bounce, bounce!",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Confetti stuck in my fluff. Decorated.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my little party. Wheek.",
+      "emoji": []
+    }
+  ]
+}

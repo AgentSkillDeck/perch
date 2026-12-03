@@ -1,0 +1,291 @@
+{
+  "$comment": "Season lines (cat): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cat",
+  "species": "cat",
+  "version": 1,
+  "lines": [
+    {
+      "id": "cat-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snow outside. I have decided to disapprove of it.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Morning. The radiator and I are now engaged.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "It's cold. I'll need your lap until spring.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Watching snowflakes. Judging each one separately.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "My winter coat is in. Admire it from there.",
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Cold day. Professional loafing in progress.",
+      "emoji": [
+        "💤"
+      ]
+    },
+    {
+      "id": "cat-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snow on my coat? Unacceptable. Removing it.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Shaking it off. Every flake is a personal insult.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brr. Flicked my paws. Very dignified, mostly.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shiny things everywhere this month. I approve, then bat them.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cat-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Festive season. I've claimed the box already.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Twinkly lights. I'm pretending not to watch them.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ribbon on the floor. It was asking for it.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "The wrapping paper made a sound. I won.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting near the lights. Purely for the warmth.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present. I'll inspect it. Mainly the box.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapping with claws. Efficient. Slightly loud.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Paper shredded. Gift located. Box kept for me.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkin week. I'll be sitting in one.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cat-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Spooky season. My tail is already puffed.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "My costume this year: a cat. Nailed it.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo. Did that work? Act scared, please.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Arched back, puffed tail. Terrifying, right?",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Pumpkin claimed. It's my throne for the week.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Today's my day. I'll accept a slow blink as a gift.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "cat-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "My birthday. Another year of tolerating you. Fondly.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. Don't make it weird.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Cake. I won't eat it, but I'll knock it gently.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Party for me? Fine. One minute of joy.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Confetti, for me. As is proper.",
+      "emoji": []
+    }
+  ]
+}

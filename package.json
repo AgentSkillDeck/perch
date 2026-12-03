@@ -22,9 +22,10 @@
     "dist": "npm run build && electron-builder",
     "dist:dir": "npm run build && electron-builder --dir",
     "gen:pets": "tsx scripts/gen-pets.ts",
-    "gen": "npm run gen:species && npm run gen:social && npm run gen:pets",
+    "gen": "npm run gen:species && npm run gen:social && npm run gen:seasons && npm run gen:pets",
     "gen:species": "tsx scripts/gen-species.ts",
     "gen:social": "tsx scripts/gen-social.ts",
+    "gen:seasons": "tsx scripts/gen-seasons.ts",
     "check:lines": "tsx scripts/check-lines.ts",
     "gen:menu-icons": "tsx scripts/gen-menu-icons.ts"
   },
