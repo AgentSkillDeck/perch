@@ -94,8 +94,9 @@ export class StreamMode {
           },
         });
         ov.setMirror(this.win);
+        // opened once, here: later syncs (a chat setting changed) must not pull the window in front of the Den
+        this.win.open();
       }
-      this.win.open();
     } else this.closeWindow();
 
     if (s.twitchChat && s.twitchChannel) this.twitch.connect(s.twitchChannel);
@@ -136,19 +137,21 @@ export class StreamMode {
 
   private run(cmd: ChatCommand, login: string, s: Settings): void {
     const pet = this.deps.pet;
-    const who = viewerCredit(login);
-    if (who && s.speechBubbles) pet.say({ text: CREDIT[cmd](who) });
+    let ok = true;
     switch (cmd) {
       case 'treat':
         pet.feed();
         break;
       case 'trick':
-        pet.randomTrick();
+        ok = pet.randomTrick();
         break;
       case 'pet':
       case 'dance':
-        pet.startTrick(COMMAND_TRICK[cmd]);
+        ok = pet.startTrick(COMMAND_TRICK[cmd]);
         break;
     }
+    // the credit only for something that happened (a pet being carried does no trick)
+    const who = viewerCredit(login);
+    if (ok && who && s.speechBubbles) pet.say({ text: CREDIT[cmd](who) });
   }
 }

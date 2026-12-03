@@ -142,3 +142,21 @@ describe('Den status words', () => {
     expect(twitchStatusLabel(true, 'chan', 'connecting')).toBe('Connecting to #chan…');
   });
 });
+
+describe('stream mode credits', () => {
+  it('credits only a trick that started', () => {
+    const said: string[] = [];
+    const store = { get: () => ({ ...defaultSettings(), twitchChat: true }), onChange: () => () => undefined, update: () => undefined };
+    const mode = new StreamMode({
+      store: store as never,
+      overlays: { setMirror: () => undefined } as never,
+      pet: { feed: () => undefined, startTrick: () => false, randomTrick: () => false, say: (m) => said.push(m.text), dnd: () => false },
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      onStatus: () => undefined,
+    });
+    mode.onChat({ channel: 'c', userKey: 'login:a', login: 'a', text: '!dance', mod: false });
+    expect(said).toEqual([]);
+  });
+});

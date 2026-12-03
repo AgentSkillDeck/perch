@@ -535,6 +535,8 @@ function main(): void {
         if (!changed.includes('streamerMode')) return;
         watch.reevaluateShy();
         if (s.get().streamerMode && pet0.isShy()) pet0.returnFromShy();
+        // going live during quiet hours: the pet was put to sleep by the clock, so wake it for the stream
+        if (s.get().streamerMode && pet0.stateView().mode === 'sleep') pet0.wake();
         pet0.republish(); // the recording dot and quiet flag follow streamer mode
       });
       const deps = {
