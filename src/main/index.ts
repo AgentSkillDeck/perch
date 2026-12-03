@@ -32,7 +32,8 @@ import { Household } from './household.js';
 import { BehaviourStore } from './behaviour-store.js';
 import { FullscreenWatch } from './fullscreen.js';
 import { SettingsStore } from './settings-store.js';
-import { openSettingsWindow } from './settings-window.js';
+import { openSettingsWindow, settingsWindow } from './settings-window.js';
+import { registerWardrobeIpc, WardrobeKeeper } from './wardrobe.js';
 import { PerchTray } from './tray.js';
 import { Brain, helplinesFromApp } from './brain/index.js';
 import { cliSpawnHooks } from './brain/cli.js';
@@ -110,6 +111,10 @@ function main(): void {
   let menu: MenuHandle | null = null;
   let share: Share | null = null;
   let updater: Updater | null = null;
+  let wardrobe: WardrobeKeeper | null = null;
+  // set once Support is installed (later in startup); the wardrobe's Ko-fi button goes through it
+  let supportHandle: ReturnType<typeof installSupport> | null = null;
+  const supportLinks = (link: 'kofi') => supportHandle?.openLink(link);
   /** Every Settings/Den window may read and drive the updater (updates:* IPC, docs/integration/autoupdate.md). */
   const openSettingsWin = (pane?: string) => {
     menu?.hidePopover();
@@ -135,6 +140,7 @@ function main(): void {
   let quitting = false;
   app.on('before-quit', (e) => {
     updater?.stop();
+    wardrobe?.stop();
     household?.stop();
     pet?.stop();
     menu?.destroy();
@@ -518,6 +524,24 @@ function main(): void {
         onState: () => menu?.refresh(),
       });
       registerUpdatesIpc(updater, ipcMain);
+
+      // The wardrobe (src/main/wardrobe.ts): a found accessory about every 3 days of use; local, never bought.
+      wardrobe = new WardrobeKeeper({
+        store: s,
+        holdGifts: () => {
+          const now = Date.now();
+          return pet0.isShy() || pet0.dnd(now) || pet0.quietHours(now) || s.get().paused;
+        },
+        speak: (text, action, emoji) => pet0.speak(text, action, emoji),
+        petsAction: (a) => hh.petsAction(a),
+      });
+      registerWardrobeIpc(ipcMain, {
+        store: s,
+        fromSettings: (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender,
+        yieldDialog,
+        openKofi: () => supportLinks?.('kofi') ?? Promise.resolve(),
+      });
+      wardrobe.start();
       void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
       // Streamer mode + Twitch chat (src/main/stream, docs/STREAMING.md). Streamer mode overrides shy: the camera is on
       // while streaming. Twitch chat leaves the computer, so kid-safe mode asks a grown-up first.
@@ -568,7 +592,7 @@ function main(): void {
       s.onChange(() => pushSettingsChanged(deps));
       // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
       const leadPet = controller;
-      const support = installSupport({
+      const support = (supportHandle = installSupport({
         store: s,
         tallyFile: DEMO ? undefined : path.join(app.getPath('userData'), 'support.json'),
         quiet: (now) => leadPet.dnd(now) || leadPet.quietHours(now),
@@ -587,7 +611,7 @@ function main(): void {
           return g.response === 0;
         },
         forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',
-      });
+      }));
       menu = installMenu({
         store: s,
         packs,

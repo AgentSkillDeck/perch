@@ -5,6 +5,7 @@ import type { Settings } from '../shared/settings.js';
 import type { UpdatesApi, UpdateState } from '../shared/updates.js';
 import type { ScrapbookApi } from '../shared/scrapbook.js';
 import type { GalleryApi } from '../shared/pet-gallery.js';
+import type { WardrobeApi } from '../shared/wardrobe.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -28,6 +29,13 @@ const api: SettingsApi = {
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);
+
+// Den › Wardrobe (src/main/wardrobe.ts): the honour-system supporter tick and the Ko-fi link.
+const wardrobe: WardrobeApi = {
+  setSupporter: (on: boolean) => ipcRenderer.invoke('wardrobe:supporter', on === true),
+  openKofi: () => ipcRenderer.invoke('wardrobe:kofi'),
+};
+contextBridge.exposeInMainWorld('perchWardrobe', wardrobe);
 
 // Auto-update (docs/integration/autoupdate.md). Channel names are inlined: a sandboxed preload cannot require
 // ../shared at runtime. Keep them in step with UPDATES_CH in src/shared/updates.ts (a test checks this).

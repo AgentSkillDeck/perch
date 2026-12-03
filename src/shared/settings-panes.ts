@@ -15,6 +15,7 @@ export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'pet', label: 'Pet', blurb: 'Who sits on your desktop, in which colour, and what it is called.' },
   { id: 'gallery', label: 'Gallery', blurb: 'Pets made by the Perch community. Nothing is downloaded until you ask.' },
   { id: 'pets', label: 'Pets', blurb: 'Everyone in the household: add a second pet, rename, resize, send one home or bring it back.' },
+  { id: 'wardrobe', label: 'Wardrobe', blurb: 'Hats and little things your pets find for you as you spend time together.' },
   { id: 'tricks', label: 'Tricks & Tap', blurb: 'What a tap does, and which tricks the random pick can choose.' },
   { id: 'relief', label: 'Stress relief', blurb: 'How rough the play gets, reminders to stretch, and motion.' },
   { id: 'feeding', label: 'Feeding', blurb: 'Treats, favourites and the food coma.' },
@@ -69,6 +70,8 @@ export const DEEP_LINK_ALIASES: Readonly<Record<string, string>> = {
   donate: 'support',
   kofi: 'support',
   thanks: 'support',
+  hats: 'wardrobe',
+  accessories: 'wardrobe',
 };
 
 /** The pane a deep link opens: a pane id, a known alias, or null for no / unknown link (the last used pane). */

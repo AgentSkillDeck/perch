@@ -12,6 +12,7 @@ import { defaultSupportCard, sanitizeFirstRunAt, sanitizeSupportCard, type Suppo
 import { sanitizeStreamBackground, type StreamBackground } from './stream/view.js';
 import { sanitizeChannel } from './stream/irc.js';
 import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
+import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -75,6 +76,8 @@ export interface PetInstance {
   position: { x: number; y: number; displayId: number } | null;
   /** ms epoch, for "friends for N days" */
   addedAt: number;
+  /** wardrobe items this pet wears, one per slot (src/shared/wardrobe.ts); absent = bare */
+  wear?: Wear;
 }
 
 export interface SocialSettings {
@@ -220,6 +223,8 @@ export interface Settings {
   hemisphere: HemisphereSetting;
   /** Keep a small daily diary (counts only) for the Scrapbook and the yearly card. Local, default on. */
   keepDiary: boolean;
+  /** Found accessories, days of use and the supporter tick (src/shared/wardrobe.ts). Main-owned. */
+  wardrobe: WardrobeState;
 }
 
 /**
@@ -229,7 +234,7 @@ export interface Settings {
  * `updateBubbleShownFor` (main sets it when the bubble shows).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway', 'firstRunAt', 'supportCard'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -314,6 +319,7 @@ export function defaultSettings(): Settings {
     seasonalEvents: true,
     hemisphere: 'auto',
     keepDiary: true,
+    wardrobe: defaultWardrobe(),
   };
 }
 
@@ -505,6 +511,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.twitchModsOnly = bool(r.twitchModsOnly, out.twitchModsOnly);
   out.seasonalEvents = bool(r.seasonalEvents, out.seasonalEvents);
   if (typeof r.hemisphere === 'string' && (HEMISPHERE_SETTINGS as readonly string[]).includes(r.hemisphere)) out.hemisphere = r.hemisphere as HemisphereSetting;
+  if (r.wardrobe !== undefined) out.wardrobe = sanitizeWardrobe(r.wardrobe);
   return out;
 }
 
@@ -568,7 +575,10 @@ export function sanitizePetInstance(v: unknown): PetInstance | null {
   const name = typeof v.name === 'string' ? sanitizePetName(v.name) : '';
   const size = typeof v.size === 'number' && (SIZES as readonly number[]).includes(v.size) ? (v.size as PetSize) : null;
   const addedAt = typeof v.addedAt === 'number' && Number.isFinite(v.addedAt) && v.addedAt >= 0 ? Math.round(v.addedAt) : 0;
-  return { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+  const out: PetInstance = { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+  const wear = sanitizeWear(v.wear);
+  if (!wearIsEmpty(wear)) out.wear = wear;
+  return out;
 }
 
 /** Drops bad entries, dedupes ids (first wins), clamps to `cap`. */

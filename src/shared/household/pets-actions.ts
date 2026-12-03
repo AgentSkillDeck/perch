@@ -8,12 +8,13 @@ import { SPECIES_IDS } from '../species/index.js';
 import type { Rng } from '../state-machine.js';
 import { newPetId } from './ids.js';
 import { SOCIAL } from './social-generated.js';
+import { isWearable, sanitizeWear, WEAR_SLOTS, wearIsEmpty, type Wear } from '../wardrobe.js';
 
 export type PetsAction =
   | { type: 'add'; species: string }
   | { type: 'remove'; id: string }
   | { type: 'restore'; id: string }
-  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null }
+  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear }
   | { type: 'swap'; id: string; species: string }
   | { type: 'reorder'; ids: string[] };
 
@@ -79,6 +80,15 @@ export function applyPetsAction(s: Settings, a: PetsAction, now: number, rng: Rn
         if (a.size !== null && !(SIZES as readonly number[]).includes(a.size)) return { ok: false, reason: 'invalid' };
         p.size = a.size;
       }
+      if (a.wear !== undefined) {
+        // the whole outfit at once; every item must be known, in its own slot, and found (or a ticked supporter item)
+        const wear = sanitizeWear(a.wear);
+        const asked = a.wear && typeof a.wear === 'object' ? Object.values(a.wear).filter((v) => v !== null && v !== undefined).length : -1;
+        if (asked !== WEAR_SLOTS.filter((sl) => wear[sl]).length) return { ok: false, reason: 'invalid' };
+        if (WEAR_SLOTS.some((sl) => wear[sl] && !isWearable(s.wardrobe, wear[sl]!))) return { ok: false, reason: 'invalid' };
+        if (wearIsEmpty(wear)) delete p.wear;
+        else p.wear = wear;
+      }
       const pets = s.pets.map((x, n) => (n === i ? p : x));
       return { ok: true, settings: mirrorLead({ ...s, pets }) };
     }
@@ -121,6 +131,10 @@ export function parsePetsAction(type: unknown, payload: unknown): PetsAction | n
       if ('name' in p) a.name = p.name as string;
       if ('color' in p) a.color = p.color as PetColorChoice | null;
       if ('size' in p) a.size = p.size as PetSize | null;
+      if ('wear' in p) {
+        if (!p.wear || typeof p.wear !== 'object' || Array.isArray(p.wear)) return null;
+        a.wear = p.wear as Wear;
+      }
       return a;
     }
     case 'pets:reorder':

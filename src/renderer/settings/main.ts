@@ -48,6 +48,7 @@ import { renderSeasons } from './seasons.js';
 import { initScrapbook } from './scrapbook.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
+import { initWardrobe, renderWardrobe } from './wardrobe.js';
 
 const api = window.perchSettings;
 
@@ -75,6 +76,7 @@ const ICONS: Record<string, { bg: string; svg: string }> = {
   menubar: { bg: '#4b5563', svg: '<rect x="1.5" y="2" width="11" height="2.2" rx=".6" fill="currentColor"/><rect x="5" y="5.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' },
   pets: { bg: '#d9772b', svg: '<circle cx="4.6" cy="5" r="2.1" fill="currentColor"/><circle cx="9.6" cy="5.6" r="1.8" fill="currentColor"/><path d="M1 12a3.6 3.6 0 0 1 7.2 0zM6.7 12a2.95 3 0 0 1 5.9 0z" fill="currentColor"/>' },
   gallery: { bg: '#be3455', svg: '<rect x="1.5" y="2" width="11" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="5.6" r="1.2" fill="currentColor"/><path d="M2.5 11l3.2-3.2 2 2 1.6-1.6 2.2 2.3z" fill="currentColor"/>' },
+  wardrobe: { bg: '#8e5bd6', svg: '<path d="M7 1.6 L10.6 10.4 H3.4 Z" fill="currentColor"/><rect x="2" y="10" width="10" height="2" rx="1" fill="currentColor"/><circle cx="7" cy="1.8" r="1.3" fill="currentColor"/>' },
   pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
   tricks: { bg: '#ffb224', svg: '<path d="M7 1l1.6 3.6L12.5 5l-2.8 2.6.8 3.9L7 9.6l-3.5 1.9.8-3.9L1.5 5l3.9-.4z" fill="currentColor"/>' },
   relief: { bg: '#ff8296', svg: '<path d="M7 12.5S1.5 9 1.5 5.2A2.8 2.8 0 0 1 7 4a2.8 2.8 0 0 1 5.5 1.2C12.5 9 7 12.5 7 12.5z" fill="currentColor"/>' },
@@ -699,6 +701,7 @@ function render(next: SettingsSnapshot): void {
   $<HTMLInputElement>('socialBanter').checked = s.social.banter;
   $<HTMLInputElement>('socialBanter').disabled = !s.social.enabled;
   renderHousehold(next);
+  renderWardrobe(next);
   const quips = $<HTMLTextAreaElement>('quips');
   if (document.activeElement !== quips) quips.value = s.quips.join('\n');
 
@@ -1150,6 +1153,7 @@ const scrapbook = initScrapbook();
 initGallery(api, window.perchGallery);
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 const support = initSupport(api);
+initWardrobe({ petsAct });
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));

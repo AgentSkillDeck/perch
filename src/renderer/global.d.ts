@@ -3,6 +3,7 @@ import type { PopoverApi } from '../shared/popover.js';
 import type { UpdatesApi } from '../shared/updates.js';
 import type { ScrapbookApi } from '../shared/scrapbook.js';
 import type { GalleryApi } from '../shared/pet-gallery.js';
+import type { WardrobeApi } from '../shared/wardrobe.js';
 
 declare global {
   interface Window {
@@ -15,6 +16,8 @@ declare global {
     perchScrapbook: ScrapbookApi;
     /** Den › Gallery and Import Shimeji (src/main/pet-gallery-ipc.ts) */
     perchGallery: GalleryApi;
+    /** Den › Wardrobe: supporter tick and Ko-fi link (src/main/wardrobe.ts) */
+    perchWardrobe?: WardrobeApi;
   }
 }
 

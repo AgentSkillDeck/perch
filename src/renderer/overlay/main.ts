@@ -25,6 +25,7 @@ import { approach } from './pets/rig-utils.js';
 import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
 import { capFps, effectiveQuality } from '../../shared/power.js';
 import { derivePalette } from '../../shared/pet-palette.js';
+import { defaultWardrobe, effectiveWear, type Wear } from '../../shared/wardrobe.js';
 
 const perch = window.perch;
 
@@ -138,6 +139,12 @@ function companionEnv(): ConstructorParameters<typeof CompanionView>[1] {
   };
 }
 
+/** What one pet shows (wardrobe): its equipped items that are wearable now. */
+function wearOf(cfg: RuntimeConfig, petId: string): Wear {
+  const p = cfg.settings.pets.find((x) => x.id === petId);
+  return effectiveWear(p?.wear, cfg.settings.wardrobe ?? defaultWardrobe());
+}
+
 function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
   const want = new Map((cfg.companions ?? []).map((c) => [c.petId, c]));
   for (const [id, v] of companions) {
@@ -153,9 +160,13 @@ function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
       companions.set(id, v);
       const snap = pendingCompanion.get(id);
       pendingCompanion.delete(id);
+      v.setWear(wearOf(cfg, id));
       void v.setInfo(info, true).then(() => snap && v!.apply(snap));
       if (snap) v.apply(snap);
-    } else void v.setInfo(info, qualityChanged);
+    } else {
+      v.setWear(wearOf(cfg, id));
+      void v.setInfo(info, qualityChanged);
+    }
   }
 }
 
@@ -570,6 +581,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
       pet3dCanvas.hidden = true;
       return;
     }
+    pet3d.setWear(wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
     is3d = true;
     petCanvas.hidden = true;
     pet3dCanvas.hidden = false;
