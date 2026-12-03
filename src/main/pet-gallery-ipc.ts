@@ -116,7 +116,7 @@ export async function importShimejiInteractive(deps: IpcDeps): Promise<ImportRes
 
 export function registerPetGalleryIpc(deps: IpcDeps): PetGallery {
   const src = indexSource();
-  const fetchFn: FetchLike = (url, init) => gallerySession(src.allowLoopback).fetch(url, { signal: init.signal, redirect: 'follow', cache: 'no-store', credentials: 'omit' });
+  const fetchFn: FetchLike = (url, init) => gallerySession(src.allowLoopback).fetch(url, { signal: init.signal, redirect: 'follow', credentials: 'omit' });
   const gallery = new PetGallery({
     fetch: fetchFn,
     indexUrl: src.url,
