@@ -7,7 +7,7 @@
  *  - the quiet anniversary card in the popover.
  * Nothing here talks to the network.
  */
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, Notification, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, Notification, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { readdir, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -387,6 +387,21 @@ export class Share {
     return path.basename(file);
   }
 
+  /** the drawn card onto the clipboard as an image (same checks as saveCard) */
+  async copyCard(raw: unknown): Promise<boolean> {
+    const bytes = raw instanceof Uint8Array ? raw : null;
+    if (!bytes || bytes.length > MAX_CARD_BYTES || !isPng(bytes)) return false;
+    const img = nativeImage.createFromBuffer(Buffer.from(bytes));
+    const size = img.getSize();
+    if (img.isEmpty() || size.width !== YEAR_CARD_WIDTH || size.height !== YEAR_CARD_HEIGHT) return false;
+    try {
+      await clipboard.write([new ClipboardItem({ 'image/png': new Blob([Buffer.from(bytes)], { type: 'image/png' }) })]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   reveal(name: unknown): void {
     if (typeof name !== 'string' || !isCaptureFile(name)) return;
     const file = path.join(this.folder(), name);
@@ -410,6 +425,7 @@ export class Share {
       return this.yearCard();
     });
     ipcMain.handle(SCRAPBOOK_CH.saveCard, (e, png: unknown) => (fromDen(e) ? this.saveCard(png) : null));
+    ipcMain.handle(SCRAPBOOK_CH.copyCard, (e, png: unknown) => (fromDen(e) ? this.copyCard(png) : false));
     const onReveal = (e: IpcMainEvent, name: unknown) => {
       if (fromDen(e)) this.reveal(name);
     };
@@ -425,7 +441,7 @@ export class Share {
     ipcMain.on(SCRAPBOOK_CH.openFolder, onOpen);
     ipcMain.on(SCRAPBOOK_CH.capture, onCapture);
     this.offIpc = () => {
-      for (const ch of [SCRAPBOOK_CH.state, SCRAPBOOK_CH.card, SCRAPBOOK_CH.supportGate, SCRAPBOOK_CH.saveCard]) ipcMain.removeHandler(ch);
+      for (const ch of [SCRAPBOOK_CH.state, SCRAPBOOK_CH.card, SCRAPBOOK_CH.supportGate, SCRAPBOOK_CH.saveCard, SCRAPBOOK_CH.copyCard]) ipcMain.removeHandler(ch);
       ipcMain.off(SCRAPBOOK_CH.reveal, onReveal);
       ipcMain.off(SCRAPBOOK_CH.openFolder, onOpen);
       ipcMain.off(SCRAPBOOK_CH.capture, onCapture);

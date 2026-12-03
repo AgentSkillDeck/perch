@@ -99,6 +99,7 @@ export const SCRAPBOOK_CH = {
   openFolder: 'scrapbook:open-folder',
   card: 'scrapbook:card',
   saveCard: 'scrapbook:save-card',
+  copyCard: 'scrapbook:copy-card',
   supportGate: 'scrapbook:support-gate',
   capture: 'scrapbook:capture',
 } as const;
@@ -121,6 +122,8 @@ export interface ScrapbookApi {
   card(): Promise<YearCardPayload | null>;
   /** save the drawn card (PNG bytes); resolves to the saved file name, or null */
   saveCard(png: Uint8Array): Promise<string | null>;
+  /** put the drawn card (PNG bytes) on the clipboard as an image; resolves to whether it worked */
+  copyCard(png: Uint8Array): Promise<boolean>;
   /** Kid-safe: ask a grown-up before the Ko-fi line goes on the card; resolves to the new card */
   supportGate(): Promise<YearCardPayload | null>;
   capture(kind: 'photo' | 'clip'): void;

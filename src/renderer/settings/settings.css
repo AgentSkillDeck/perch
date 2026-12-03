@@ -1107,14 +1107,24 @@ input[type='range'] {
 }
 .sb-year {
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
   margin-bottom: 14px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+@media (max-width: 640px) {
+  .sb-year {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
 }
 #sbCard {
-  width: 216px;
-  height: 270px;
+  width: 264px;
+  height: 330px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--card);
@@ -1127,6 +1137,22 @@ input[type='range'] {
 }
 .sb-year-side .hint {
   margin: 0;
+  max-width: 36ch;
+}
+.sb-year-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.sb-year-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sb-year-actions button {
+  white-space: nowrap;
 }
 /* ---------- wardrobe (src/renderer/settings/wardrobe.ts) ---------- */
 .wd-grid {

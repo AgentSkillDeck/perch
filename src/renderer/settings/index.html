@@ -65,8 +65,12 @@
         <div class="sb-year row-plain" data-k="year card a year with recap yearly share">
           <canvas id="sbCard" width="1080" height="1350" aria-label="Your year together, as a card"></canvas>
           <div class="sb-year-side">
-            <p class="hint">Your year from the diary; it stays on this computer.</p>
-            <button id="sbCardSave" type="button" disabled>Save the card</button>
+            <h3 class="sb-year-title" id="sbYearTitle">Your year together</h3>
+            <p class="hint">Made from the diary on this computer. Save it or paste it in a message.</p>
+            <div class="sb-year-actions">
+              <button id="sbCardSave" type="button" disabled>Save the card</button>
+              <button id="sbCardCopy" type="button" class="secondary" disabled>Copy image</button>
+            </div>
             <button id="sbSupport" type="button" class="secondary" hidden>Add the support line (grown-ups)</button>
             <p class="hint" id="sbCardStatus" aria-live="polite"></p>
           </div>

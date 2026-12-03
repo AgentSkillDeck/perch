@@ -72,6 +72,7 @@ const scrapbook: ScrapbookApi = {
   openFolder: () => ipcRenderer.send('scrapbook:open-folder'),
   card: () => ipcRenderer.invoke('scrapbook:card'),
   saveCard: (png: Uint8Array) => ipcRenderer.invoke('scrapbook:save-card', png instanceof Uint8Array ? png : new Uint8Array(0)),
+  copyCard: (png: Uint8Array) => ipcRenderer.invoke('scrapbook:copy-card', png instanceof Uint8Array ? png : new Uint8Array(0)),
   supportGate: () => ipcRenderer.invoke('scrapbook:support-gate'),
   capture: (kind: 'photo' | 'clip') => ipcRenderer.send('scrapbook:capture', kind === 'clip' ? 'clip' : 'photo'),
 };

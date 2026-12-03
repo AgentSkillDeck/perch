@@ -189,6 +189,7 @@ export function initScrapbook(): ScrapbookPane {
   const moments = $('sbMoments');
   const canvas = $<HTMLCanvasElement>('sbCard');
   const save = $<HTMLButtonElement>('sbCardSave');
+  const copy = $<HTMLButtonElement>('sbCardCopy');
   const support = $<HTMLButtonElement>('sbSupport');
   const status = $('sbCardStatus');
   let card: YearCardPayload | null = null;
@@ -232,6 +233,8 @@ export function initScrapbook(): ScrapbookPane {
     await drawYearCard(canvas, c);
     support.hidden = !c.data.supportGated;
     save.disabled = false;
+    copy.disabled = false;
+    $('sbYearTitle').textContent = c.anniversary ? `${c.anniversary} ${c.anniversary === 1 ? 'year' : 'years'} with ${c.petName}` : `Your time with ${c.petName}`;
   };
 
   const refresh = () => {
@@ -261,6 +264,13 @@ export function initScrapbook(): ScrapbookPane {
       status.textContent = name ? `Saved as ${name}.` : 'Could not save the card.';
       save.disabled = false;
       refresh();
+    }, 'image/png');
+  });
+  copy.addEventListener('click', () => {
+    if (!card) return;
+    canvas.toBlob(async (blob) => {
+      const ok = blob ? await sb.copyCard(new Uint8Array(await blob.arrayBuffer())).catch(() => false) : false;
+      status.textContent = ok ? 'Copied. Paste it anywhere.' : 'Could not copy; use Save the card instead.';
     }, 'image/png');
   });
   // refresh when the window comes back (a photo taken from the popover meanwhile)
