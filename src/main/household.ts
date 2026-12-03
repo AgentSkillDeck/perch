@@ -48,6 +48,8 @@ import type { SettingsStore } from './settings-store.js';
 const FAST_MS = 33;
 /** a joint behaviour, a game or a queued script is stepped at least this often */
 const SCRIPT_TICK_MS = 100;
+/** a floor hit slower than this (px/s) is a little rattle, not a bounce worth a sound */
+const BOUNCE_SOUND_MIN = 220;
 /** PERCH_ATTENTION_FAST=1 (CDP proofs): every attention and refresh timer runs 60× faster */
 const FAST_ATTENTION = process.env.PERCH_ATTENTION_FAST === '1';
 const TIME_SCALE = FAST_ATTENTION ? 60 : 1;
@@ -975,9 +977,10 @@ export class Household {
         break;
     }
     this.applyGameActions(pc, st.actions);
-    // toy sounds: the thrown ball bounces where it lands, the pet pounces on the dot
+    // toy sounds: the ball thuds on every real floor hit, the moment it lands (not when it finally settles, which was
+    // 1-2 s late); the pet pounces on the dot
     const next = st.game as Game | null;
-    if (g.kind === 'fetch' && g.phase === 'flying' && next?.kind === 'fetch' && next.phase !== 'flying') pc.playToySound('bounce');
+    if (next?.kind === 'fetch' && (next.toy.impact ?? 0) >= BOUNCE_SOUND_MIN) pc.playToySound('bounce');
     if (g.kind === 'laser' && g.phase !== 'pounce' && next?.kind === 'laser' && next.phase === 'pounce') pc.playToySound('pounce');
     if (st.end) this.endGame(st.end, pc);
     else this.game = st.game;

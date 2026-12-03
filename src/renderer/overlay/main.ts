@@ -201,10 +201,16 @@ let play: PlayView | null = null;
 let toyDown: { samples: { x: number; y: number; t: number }[] } | null = null;
 const TOY_GLYPH: Record<string, string> = { ball: '', yarn: '🧶', pebble: '', gem: '💎' };
 
+/** a toy or laser was already out on the last update (warm the audio once per game, not per frame) */
+let play0 = false;
 function applyPlay(v: PlayView | null): void {
   play = v;
   const id = init?.displayId;
   const toy = v?.toy && v.toy.displayId === id ? v.toy : null;
+  // a game started from the panel never passes the pointer over a pet: open the audio as soon as the toy is out,
+  // so the first bounce or pounce is not late (the output was closed after 30 s of quiet)
+  if ((toy || (v?.laser && v.laser.displayId === id)) && !play0) warmAudio();
+  play0 = !!(toy || v?.laser);
   toyEl.hidden = !toy;
   if (toy) {
     const l = toLocal(toy.x, toy.y);

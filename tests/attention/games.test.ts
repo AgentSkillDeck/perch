@@ -251,3 +251,31 @@ describe('hide and seek (SPEC §2.4)', () => {
     expect(found.actions.some((a) => a.type === 'goTo')).toBe(false);
   });
 });
+
+describe('toy impact (the bounce sound plays as the ball lands, not when it settles)', () => {
+  it('reports the first floor hit long before the ball comes to rest', () => {
+    const FLOOR_T = { y: 900, left: 0, right: 1600 };
+    let t = { ...makeToy('ball', 600, FLOOR_T, 1), resting: false, y: 300, vx: 200, vy: 0 };
+    let firstImpactAt = -1;
+    let restAt = -1;
+    for (let ms = 0; ms < 20_000 && restAt < 0; ms += 33) {
+      t = stepToy(t, 33, FLOOR_T);
+      if (firstImpactAt < 0 && (t.impact ?? 0) > 0) firstImpactAt = ms;
+      if (t.resting) restAt = ms;
+    }
+    expect(firstImpactAt).toBeGreaterThanOrEqual(0);
+    expect(restAt).toBeGreaterThan(firstImpactAt + 500);
+    // the drop from 600 px is a hard hit
+    t = { ...makeToy('ball', 600, FLOOR_T, 1), resting: false, y: 300, vx: 0, vy: 0 };
+    let hardest = 0;
+    for (let ms = 0; ms < 2000; ms += 33) {
+      t = stepToy(t, 33, FLOOR_T);
+      hardest = Math.max(hardest, t.impact ?? 0);
+    }
+    expect(hardest).toBeGreaterThan(220);
+  });
+  it('a resting or held toy reports no impact', () => {
+    const t = { ...makeToy('ball', 600, { y: 900, left: 0, right: 1600 }, 1), impact: 500 };
+    expect(stepToy(t, 33, { y: 900, left: 0, right: 1600 }).impact ?? 0).toBe(0);
+  });
+});

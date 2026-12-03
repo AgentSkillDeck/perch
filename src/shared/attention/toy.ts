@@ -20,6 +20,8 @@ export interface Toy {
   carriedBy: string | null;
   /** on the floor and still */
   resting: boolean;
+  /** the hardest floor hit during the last step, px/s (0 or absent: none). The bounce sound plays on it, as it lands. */
+  impact?: number;
 }
 
 export interface ToyFloor {
@@ -45,9 +47,10 @@ export function makeToy(kind: ToyKind, x: number, floor: ToyFloor, displayId: nu
 
 /** Integrate one step. Sub-steps keep fast throws from tunnelling through the floor. */
 export function stepToy(t: Toy, dtMs: number, floor: ToyFloor): Toy {
-  if (t.held || t.carriedBy || t.resting) return t;
+  if (t.held || t.carriedBy || t.resting) return t.impact ? { ...t, impact: 0 } : t;
   let { x, y, vx, vy } = t;
   let resting = false;
+  let impact = 0;
   const steps = Math.max(1, Math.ceil(dtMs / 16));
   const dt = dtMs / 1000 / steps;
   const ground = floor.y - t.radius;
@@ -65,6 +68,7 @@ export function stepToy(t: Toy, dtMs: number, floor: ToyFloor): Toy {
     if (y >= ground) {
       y = ground;
       if (Math.abs(vy) > 60) {
+        impact = Math.max(impact, Math.abs(vy));
         vy = -Math.abs(vy) * F.restitution;
         vx *= F.friction;
       } else {
@@ -78,7 +82,7 @@ export function stepToy(t: Toy, dtMs: number, floor: ToyFloor): Toy {
       break;
     }
   }
-  return { ...t, x, y, vx, vy, resting };
+  return { ...t, x, y, vx, vy, resting, impact };
 }
 
 export interface DragSample {
