@@ -336,15 +336,18 @@ input:focus-visible {
 }
 
 /* pet avatars + colour dots */
+/* ten pets on one row: a 10-column grid that shrinks the circles a little instead of wrapping the tenth alone */
 .avatars {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 2px 0 0 2px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
+  gap: 5px;
+  padding: 2px 2px 0 2px;
 }
 .avatar {
-  width: 28px;
-  height: 28px;
+  width: 100%;
+  max-width: 28px;
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   border: 0;
   padding: 0;
