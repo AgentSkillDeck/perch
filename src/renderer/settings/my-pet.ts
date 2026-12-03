@@ -66,7 +66,7 @@ function kindOf(species: string): string {
 
 export interface MyPetHandle {
   onSnapshot(next: SettingsSnapshot): void;
-  /** a household row's "Their story…" button (only for pets made with the sheet) */
+  /** a household row's quiet "Make it like my pet…" / "Edit memories…" line (main.ts puts it under the row) */
   rowButton(p: PetInstance): HTMLButtonElement | null;
   /** the photo for "Include the photo" (true when this pet has one) */
   hasPhoto(petId: string): Promise<boolean>;
@@ -230,7 +230,10 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
 
   function renderSpecies(): void {
     const grid = $('mp-species');
-    const packs = (snap?.packs ?? []).filter((p) => p.builtIn && p.manifest.type === 'procedural' && (SPECIES_IDS as readonly string[]).includes(p.manifest.id));
+    // the pets people most often have come first
+    const order = ['dog', 'cat', 'bunny', 'guineapig', 'hamster', 'duck', 'penguin', 'frog', 'dragon', 'slime'];
+    const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+    const packs = (snap?.packs ?? []).filter((p) => p.builtIn && p.manifest.type === 'procedural' && (SPECIES_IDS as readonly string[]).includes(p.manifest.id)).sort((a, b) => rank(a.manifest.id) - rank(b.manifest.id));
     grid.replaceChildren(
       ...packs.map((p) => {
         const id = p.manifest.id;
@@ -288,10 +291,15 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
     const profile = currentProfile();
     const out: string[] = [];
     const kidMode = snap?.settings.kidMode ?? false;
-    for (const t of ['feed', 'play', 'idle', 'morning'] as MemoryTrigger[]) {
+    const keys = new Set<string>();
+    for (const t of ['feed', 'play', 'idle', 'tap', 'morning'] as MemoryTrigger[]) {
       const lines = memoryLineCandidates(profile, t, { species: draft.species, kidMode, memorial: draft.memorial });
-      const pick = lines.find((l) => !out.includes(l.say));
-      if (pick) out.push(pick.say);
+      // one line per memory, so the preview shows the range
+      const pick = lines.find((l) => !keys.has(l.key));
+      if (pick) {
+        out.push(pick.say);
+        keys.add(pick.key);
+      }
       if (out.length >= 3) break;
     }
     box.hidden = out.length === 0;
@@ -578,7 +586,9 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
     }
     pic.append(img);
     const text = el('div', 'mp-remember-text');
-    text.append(el('span', 'mp-remember-kicker', 'Remember them'), el('span', 'mp-remember-name', nameOf(p)));
+    // the Scrapbook has its own Remember them heading; the Home card says it on the card
+    if (compact) text.append(el('span', 'mp-remember-kicker', 'Remember them'));
+    text.append(el('span', 'mp-remember-name', nameOf(p)));
     const m = p.profile?.memories ?? emptyMemories();
     const facts: string[] = [];
     if (m.toy) facts.push(`Favourite toy: ${m.toy}`);
@@ -726,10 +736,10 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
   return {
     onSnapshot: onSnapshotInternal,
     rowButton(p) {
-      if (!p.profile || !bridge) return null;
-      const b = el('button', 'secondary', p.profile.memorial ? 'Remember…' : 'Their story…');
+      if (!bridge) return null;
+      const b = el('button', '', p.profile ? 'Edit memories…' : '💛 Make it like my pet…');
       b.type = 'button';
-      b.title = 'Make one like my pet: look, ways and memories';
+      b.title = p.profile ? 'Their look, ways and memories' : 'Give this pet the look, ways and memories of your real pet';
       b.addEventListener('click', () => void open(p));
       return b;
     },

@@ -136,6 +136,34 @@ describe('automatic colours (dominant-colour extraction)', () => {
     expect(autoPalette(image(10, 10, () => null))).toBeNull();
   });
 
+  it('a pet sitting against a pale wall over a timber floor: the coat, not the wall', () => {
+    // the shape of a real snapshot: the pet fills the middle, the wall reaches round its head
+    const W = 320;
+    const H = 240;
+    const img = image(W, H, (x0, y0) => {
+      const x = x0 * 2;
+      const y = y0 * 2;
+      let c: Rgb = y < 300 ? [196, 206, 214] : (x / 80) % 2 >= 1 ? [168, 128, 92] : [158, 118, 84];
+      const body = ((x - 320) / 150) ** 2 + ((y - 270) / 120) ** 2 < 1;
+      const head = ((x - 330) / 70) ** 2 + ((y - 150) / 62) ** 2 < 1;
+      if (body || head) {
+        c = GINGER;
+        if (((x - 325) / 55) ** 2 + ((y - 300) / 70) ** 2 < 1) c = CREAM;
+        if (body && y < 240 && Math.floor(x / 18) % 3 === 0) c = [170, 92, 40];
+      }
+      return c;
+    });
+    const c = autoPalette(img)!;
+    expect(dist(c.body, '#d6803a'), c.body).toBeLessThan(0.05);
+    expect(c.belly && dist(c.belly, '#f6e4c8')).toBeLessThan(0.05);
+  });
+
+  it('a close-up that fills the frame still reads the coat (the corners are the sofa)', () => {
+    const img = image(200, 150, (x, y) => (((x - 100) / 110) ** 2 + ((y - 75) / 85) ** 2 < 1 ? [120, 120, 126] : [150, 40, 50]));
+    const c = autoPalette(img)!;
+    expect(dist(c.body, '#78787e')).toBeLessThan(0.03);
+  });
+
   it('a big photo stays cheap (grid sampling)', () => {
     const big = image(1600, 1200, (x, y) => (Math.hypot(x - 800, y - 600) < 400 ? GINGER : GRASS));
     const t = performance.now();

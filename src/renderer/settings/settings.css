@@ -309,6 +309,10 @@ h2 {
 .row.row-stack {
   grid-template-columns: 1fr;
 }
+/* `display: grid` above would otherwise beat the hidden attribute (visitor row, Include the photo, halo) */
+.row[hidden] {
+  display: none;
+}
 .row .text {
   display: flex;
   flex-direction: column;
@@ -884,8 +888,54 @@ input[type='range'] {
 }
 
 /* Pets pane (the household) */
+/* a household row: portrait, name and help, then the controls; the controls wrap under the text when the window is
+   narrow, so the text column is never squeezed and no label breaks mid-word */
 .row.hh-row {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.row.hh-row[hidden] {
+  display: none;
+}
+.hh-row > .text {
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+.hh-row > .hh-ctl {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.hh-row .hh-ctl > *,
+.hh-row .help {
+  white-space: nowrap;
+}
+.hh-row .help {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* "Make it like my pet…" / "Edit memories…": a quiet text button on its own line under the row */
+.hh-row > .hh-story {
+  flex: 1 0 100%;
+  display: flex;
+  padding-left: 52px;
+  margin-top: -2px;
+}
+.hh-story button {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hh-story button:hover {
+  text-decoration: underline;
+  filter: none;
 }
 .hh-portrait {
   width: 40px;
@@ -1647,14 +1697,12 @@ body.friends-drop #friends-group {
   gap: 8px;
 }
 #mp-preview3d {
-  width: 200px;
-  height: 200px;
-  border-radius: 12px;
-  background: radial-gradient(90% 70% at 50% 85%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+  display: block;
 }
 .mp-swatches {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  align-items: start;
   gap: 4px;
   width: 100%;
 }
@@ -1662,6 +1710,7 @@ body.friends-drop #friends-group {
   position: relative;
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 3px;
   padding: 5px 2px;
   border-radius: 8px;
@@ -1710,6 +1759,10 @@ body.friends-drop #friends-group {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
+}
+.mp-things input {
+  width: 100%;
+  min-width: 0;
 }
 .mp-say {
   display: flex;

@@ -253,18 +253,39 @@ export function dominantColours(img: Pixels, k = 5, grid = 48): ColourCluster[] 
     const members = samples.filter((_, i) => assign[i] === c);
     if (members.length === 0) continue;
     const w = members.reduce((a, s) => a + s.w, 0);
-    // the cluster's colour: the weighted mean in sRGB of its members (stays a real photo colour)
-    const rgb: Rgb = [0, 1, 2].map((ch) => members.reduce((a, s) => a + s.rgb[ch] * s.w, 0) / w) as Rgb;
+    // the cluster's colour: the weighted per-channel median of its members, so cells that straddle an edge (half
+    // coat, half belly) do not tint it
+    const rgb: Rgb = [0, 1, 2].map((ch) => weightedMedian(members.map((s) => [s.rgb[ch], s.w]))) as Rgb;
     out.push({ hex: rgbToHex(rgb), weight: w / sumW, border: members.filter((s) => s.edge).length / members.length, l: rgbToOklab(rgb)[0] });
   }
   return out.sort((a, b) => b.weight - a.weight);
 }
 
+/** Distance from p to the segment a–b in OKLab. */
+function segmentDist(p: Lab, a: Lab, b: Lab): number {
+  const ab: Lab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const len2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
+  const t = len2 > 0 ? Math.min(1, Math.max(0, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / len2)) : 0;
+  return labDist(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]);
+}
+
+function weightedMedian(pairs: [number, number][]): number {
+  const v = [...pairs].sort((a, b) => a[0] - b[0]);
+  const half = v.reduce((a, p) => a + p[1], 0) / 2;
+  let acc = 0;
+  for (const [x, w] of v) {
+    acc += w;
+    if (acc >= half) return x;
+  }
+  return v.length ? v[v.length - 1][0] : 0;
+}
+
 /** How much a cluster looks like the pet rather than the floor behind it. */
 export function foregroundScore(c: ColourCluster): number {
-  // the outer frame is ~42% of the photo: a colour spread evenly has border ≈ 0.42, a backdrop much more
-  const bg = Math.min(1, Math.max(0, (c.border - 0.3) / 0.45));
-  return c.weight * (1 - 0.9 * bg);
+  // the outer frame is ~42% of the photo: a colour spread evenly has border ≈ 0.42; the pet, framed in the middle,
+  // far less; a wall or floor that wraps round it about half or more
+  const bg = Math.min(1, Math.max(0, (c.border - 0.2) / 0.3));
+  return c.weight * (1 - 0.95 * bg);
 }
 
 /**
@@ -272,17 +293,20 @@ export function foregroundScore(c: ColourCluster): number {
  * Null for an empty or fully transparent image.
  */
 export function autoPalette(img: Pixels): CustomColor | null {
-  const clusters = dominantColours(img, 5);
+  const clusters = dominantColours(img, 7);
   if (clusters.length === 0) return null;
   const scored = clusters.map((c) => ({ c, s: foregroundScore(c), lab: rgbToOklab(hexRgb(c.hex)) })).sort((a, b) => b.s - a.s);
   const body = scored[0];
   const out: CustomColor = { body: body.c.hex };
-  const rest = scored.slice(1).filter((x) => x.s >= 0.1 * body.s);
+  // belly and markings come from the pet itself: mostly inside the frame, and not a speck
+  const rest = scored.slice(1).filter((x) => x.s >= 0.1 * body.s && x.c.border <= 0.35);
   // a belly is pale (cream, white, light fawn); a darker second colour, like tan points on a black dog, is markings
   const belly = rest.filter((x) => x.lab[0] > body.lab[0] + 0.08 && x.lab[0] >= 0.6).sort((a, b) => b.s - a.s)[0];
   if (belly) out.belly = belly.c.hex;
+  // a blend of coat and belly (cells on the edge between them) is not a marking
+  const blend = (x: Lab) => !!belly && segmentDist(x, body.lab, belly.lab) < 0.035;
   const markings = rest
-    .filter((x) => x !== belly && labDist(x.lab, body.lab) > 0.12)
+    .filter((x) => x !== belly && labDist(x.lab, body.lab) > 0.12 && !blend(x.lab))
     .sort((a, b) => b.s * labDist(b.lab, body.lab) - a.s * labDist(a.lab, body.lab))[0];
   if (markings) out.markings = markings.c.hex;
   return out;

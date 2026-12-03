@@ -7,7 +7,7 @@
  * <userData>/my-pet/<petId>.jpg, for this pet only. "Forget the photo" deletes it. Photos of pets that left the
  * household and "Bring back" for good are tidied away at launch.
  */
-import { dialog, ipcMain, nativeImage, type IpcMainInvokeEvent } from 'electron';
+import { app, dialog, ipcMain, nativeImage, type IpcMainInvokeEvent } from 'electron';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { isJpeg, PHOTO_MAX_BYTES } from '../shared/friends/card.js';
@@ -108,7 +108,9 @@ export function registerMyPet(d: MyPetDeps): void {
     if (!fromSettings(e)) return null;
     const parent = settingsWindow();
     const opts = { title: 'Choose a photo of your pet', properties: ['openFile' as const], filters: [{ name: 'Photos', extensions: ['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp', 'gif', 'bmp', 'tif', 'tiff'] }] };
-    const r = await d.yieldDialog(() => (parent && !parent.isDestroyed() ? dialog.showOpenDialog(parent, opts) : dialog.showOpenDialog(opts)));
+    // dev aid (unpackaged builds only): PERCH_DEBUG_MYPET_PHOTO=<file> stands in for the picker, for the capture harness
+    const debugFile = !app.isPackaged ? process.env.PERCH_DEBUG_MYPET_PHOTO : undefined;
+    const r = debugFile ? { canceled: false, filePaths: [debugFile] } : await d.yieldDialog(() => (parent && !parent.isDestroyed() ? dialog.showOpenDialog(parent, opts) : dialog.showOpenDialog(opts)));
     const file = r.filePaths[0];
     if (r.canceled || !file) return { ok: false, cancelled: true };
     try {

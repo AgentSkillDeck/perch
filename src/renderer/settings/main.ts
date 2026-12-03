@@ -1162,9 +1162,16 @@ function renderHousehold(next: SettingsSnapshot): void {
       remove.addEventListener('click', () => void petsAct('pets:remove', { id: p.id }));
       const ctl = document.createElement('span');
       ctl.className = 'hh-ctl';
-      const story = myPet.rowButton(p);
-      ctl.append(...(story ? [story] : []), species, size, remove);
+      ctl.append(species, size, remove);
       row.append(img, text, ctl);
+      // "Make one like my pet": its own quiet line under the row, never a 4th control
+      const story = myPet.rowButton(p);
+      if (story) {
+        const line = document.createElement('div');
+        line.className = 'hh-story';
+        line.append(story);
+        row.append(line);
+      }
       return row;
     }),
   );
