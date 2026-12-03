@@ -64,6 +64,8 @@ export interface PetRig {
   update(pose: PetPose, dt: number): void;
   /** optional anchor for fire / tongue / bubbles, in root space */
   mouth?: THREE.Object3D;
+  /** the head group (wardrobe accessories hang here, src/shared/wardrobe-fit.ts); the slime's is its body */
+  head?: THREE.Object3D;
   /**
    * Slime only: take on a food colour (hex) that fades out over ~10 s; null clears it.
    * TODO(main.ts owner): call `rig.setTint?.(out.tint ?? null)` when routeFeed returns a tint.

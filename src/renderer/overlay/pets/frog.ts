@@ -535,6 +535,7 @@ export function createFrog(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head,
     dispose: () => disposeGroup(root),
   };
 }

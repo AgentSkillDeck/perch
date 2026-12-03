@@ -605,6 +605,7 @@ export function createHamster(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head: face,
     dispose: () => disposeGroup(root),
   };
 }

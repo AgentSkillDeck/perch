@@ -469,6 +469,7 @@ export function createSlime(): PetRig {
     setTint,
     update,
     mouth: mouthAnchor,
+    head: mainBody,
     dispose: () => disposeGroup(root),
   };
 }

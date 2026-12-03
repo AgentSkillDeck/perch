@@ -553,6 +553,7 @@ export function createPenguin(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head,
     dispose: () => disposeGroup(root),
   };
 }

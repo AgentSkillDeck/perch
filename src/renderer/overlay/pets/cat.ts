@@ -502,6 +502,7 @@ export function createCat(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head,
     legs,
     dispose: () => disposeGroup(root),
   };

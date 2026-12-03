@@ -596,6 +596,7 @@ export function createDuck(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head,
     dispose: () => disposeGroup(root),
   };
 }

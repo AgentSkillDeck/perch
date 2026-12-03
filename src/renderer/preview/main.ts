@@ -10,6 +10,8 @@ import { DEFAULT_MICROS, defaultMicroState, dueMicros } from '../../shared/behav
 import { getSpecies } from '../../shared/species/index.js';
 let previewGait = 0;
 import { RIGS, getRig, idlePose, type PetPose, type PetRig } from '../overlay/pets/index.js';
+import { dress } from '../overlay/accessories.js';
+import { equip, type Wear } from '../../shared/wardrobe.js';
 
 const q = new URLSearchParams(location.search);
 const rigId = q.get('rig') ?? 'cat';
@@ -19,6 +21,8 @@ const grid = q.get('grid') === '1';
 const facing = (Number(q.get('facing') ?? 1) < 0 ? -1 : 1) as 1 | -1;
 const tempo = Number(q.get('tempo') ?? 1) || 1;
 const microOn = q.get('micro') !== '0';
+/** `wear=party-hat,scarf,sunglasses`: dress every rig (the wardrobe fit check) */
+const wear: Wear = (q.get('wear') ?? '').split(',').filter(Boolean).reduce<Wear>((w, id) => equip(w, id), {});
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -41,11 +45,26 @@ floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
 
 const rigs: { id: string; rig: PetRig; x: number; micro: ReturnType<typeof defaultMicroState> }[] = [];
-if (grid) {
+if (grid && q.get('rows') === '2') {
+  // two rows of five, closer up (the wardrobe fit check): each rig in a holder so its own y bob stays free
+  RIGS.forEach((def, i) => {
+    const rig = def.create();
+    rig.setColor(def.defaultColor);
+    dress(rig, def.id, wear);
+    const holder = new THREE.Group();
+    holder.position.set(((i % 5) - 2) * 1.25, i < 5 ? 1.25 : 0, i < 5 ? -0.6 : 0);
+    holder.add(rig.root);
+    scene.add(holder);
+    rigs.push({ id: def.id, rig, x: 0, micro: defaultMicroState() });
+  });
+  camera.position.set(0, 1.5, 8.2);
+  camera.lookAt(0, 1.0, 0);
+} else if (grid) {
   RIGS.forEach((def, i) => {
     const rig = def.create();
     rig.setColor(def.defaultColor);
     rig.root.position.x = (i - (RIGS.length - 1) / 2) * 1.6;
+    dress(rig, def.id, wear);
     scene.add(rig.root);
     rigs.push({ id: def.id, rig, x: rig.root.position.x, micro: defaultMicroState() });
   });
@@ -55,6 +74,7 @@ if (grid) {
   const def = getRig(rigId) ?? RIGS[0];
   const rig = def.create();
   rig.setColor(color ?? def.defaultColor);
+  dress(rig, def.id, wear);
   scene.add(rig.root);
   rigs.push({ id: def.id, rig, x: 0, micro: defaultMicroState() });
   camera.position.set(0, 0.9, 3.4);
