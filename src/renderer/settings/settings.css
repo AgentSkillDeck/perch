@@ -1184,3 +1184,201 @@ body.friends-drop #friends-group {
   word-break: break-word;
   user-select: text;
 }
+
+/* ---------- Support Perch: one warm card, one big button (src/renderer/settings/support.ts) ---------- */
+.kofi-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 26px 20px 18px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    var(--card);
+}
+.kofi-pet {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: #fff;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.25));
+}
+.kofi-pet.trick-hop { animation: trick-hop 1.1s ease-out both; }
+.kofi-pet.trick-spin { animation: trick-spin 1.1s ease-in-out both; }
+.kofi-pet.trick-wiggle { animation: trick-wiggle 1.1s ease-in-out both; }
+.kofi-pet.trick-flip { animation: trick-flip 1.1s ease-in-out both; }
+@keyframes trick-hop {
+  0% { transform: scale(0.6); opacity: 0; }
+  30% { transform: translateY(-18px) scale(1.05); opacity: 1; }
+  55% { transform: translateY(0) scale(1.08, 0.92); }
+  75% { transform: translateY(-7px); }
+  100% { transform: none; }
+}
+@keyframes trick-spin {
+  0% { transform: rotate(-200deg) scale(0.5); opacity: 0; }
+  60% { transform: rotate(15deg) scale(1.05); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes trick-wiggle {
+  0% { transform: scale(0.7); opacity: 0; }
+  25% { transform: rotate(-12deg) scale(1.04); opacity: 1; }
+  45% { transform: rotate(10deg); }
+  65% { transform: rotate(-7deg); }
+  85% { transform: rotate(4deg); }
+  100% { transform: none; }
+}
+@keyframes trick-flip {
+  0% { transform: perspective(300px) rotateY(-180deg) scale(0.7); opacity: 0; }
+  60% { transform: perspective(300px) rotateY(20deg) scale(1.05); opacity: 1; }
+  100% { transform: none; }
+}
+.kofi-title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--fg);
+}
+.kofi-sub {
+  margin: 0;
+  max-width: 360px;
+  color: var(--muted);
+}
+.kofi-btn {
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  animation: kofi-pulse 2.6s ease-in-out infinite;
+}
+.kofi-btn::after {
+  /* a soft shine that sweeps across now and then */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: kofi-shine 4.5s ease-in-out infinite;
+}
+.kofi-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation-play-state: paused;
+}
+.kofi-btn:active {
+  transform: scale(0.97);
+}
+.kofi-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.kofi-goals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.kofi-goals span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--fg);
+}
+.kofi-hearts span {
+  position: absolute;
+  bottom: -14px;
+  color: #ff6b9a;
+  opacity: 0;
+  font-size: 15px;
+  animation: kofi-float 7s ease-in infinite;
+  pointer-events: none;
+}
+.kofi-hearts span:nth-child(1) { left: 12%; animation-delay: 0s; }
+.kofi-hearts span:nth-child(2) { left: 28%; animation-delay: 2.6s; font-size: 11px; }
+.kofi-hearts span:nth-child(3) { left: 72%; animation-delay: 1.3s; }
+.kofi-hearts span:nth-child(4) { left: 86%; animation-delay: 4s; font-size: 12px; }
+.kofi-hearts span:nth-child(5) { left: 55%; animation-delay: 5.2s; font-size: 10px; }
+.kofi-burst {
+  position: absolute;
+  pointer-events: none;
+  font-size: 16px;
+  color: #ff5d8f;
+  animation: kofi-burst 0.9s ease-out forwards;
+}
+@keyframes kofi-pulse {
+  0%, 100% { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+  50% { box-shadow: 0 6px 26px color-mix(in srgb, var(--accent) 70%, transparent); }
+}
+@keyframes kofi-shine {
+  0%, 60% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+@keyframes kofi-float {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translateY(-190px) scale(1.15); opacity: 0; }
+}
+@keyframes kofi-burst {
+  from { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 0; }
+}
+.help-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.help-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 600;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.help-tile .em {
+  font-size: 22px;
+  transition: transform 0.2s ease;
+}
+.help-tile:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: var(--card);
+}
+.help-tile:hover .em {
+  transform: scale(1.18) rotate(-6deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kofi-pet,
+  .kofi-btn,
+  .kofi-btn::after,
+  .kofi-hearts span,
+  .kofi-burst {
+    animation: none;
+  }
+  .kofi-hearts {
+    display: none;
+  }
+}

@@ -31,7 +31,7 @@ export function isSupportLink(v: unknown): v is SupportLink {
   return typeof v === 'string' && (SUPPORT_LINKS as readonly string[]).includes(v);
 }
 
-/** Links where money changes hands (or that lead straight there): behind the grown-up check in kid-safe mode. */
+/** Links where money changes hands (or that lead straight there). */
 export function isDonationLink(link: SupportLink): boolean {
   return link === 'kofi' || link === 'sponsors' || link === 'page';
 }
@@ -141,7 +141,7 @@ export type CardBlock = 'off' | 'kid' | 'dismissed' | 'quiet' | 'meeting' | null
  * Why no card may show right now (null = nothing blocks it). These hold for an active card too.
  *
  * Kid-safe mode does not block the card: it is a thank-you, not a payment, and kid-safe is on by default, so blocking
- * it would hide it from nearly everyone. Its donation link still goes through the grown-up check in kid-safe mode.
+ * it would hide it from nearly everyone.
  */
 export function cardBlock(card: SupportCardState, ctx: SupportContext): CardBlock {
   if (!ctx.promptsOn) return 'off';

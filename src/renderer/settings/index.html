@@ -610,56 +610,36 @@
       </section>
       <section class="pane" data-pane="support" hidden>
         <header class="pane-head"><h1>Support Perch</h1><p class="blurb"></p></header>
-        <div class="group support-hero">
-          <div class="row row-stack" data-k="support donate thanks free open source no ads tracking">
-            <div class="text">
-              <span class="label">Perch is free, and it stays free</span>
-              <span class="help">It is open source and made by one person. No ads, no tracking, no accounts, and nothing locked away: every pet and every trick is for everyone. If Perch has made your days a little nicer, you can say thanks.</span>
-            </div>
-          </div>
-          <div class="row row-stack" data-k="support donate money pays signing certificate apple windows pets sounds test machines goals">
-            <div class="text">
-              <span class="label">What support pays for</span>
-              <ul class="support-goals">
-                <li>Apple signing, so macOS opens Perch without a warning</li>
-                <li>A Windows signing certificate, for the same on Windows</li>
-                <li>New pets and new sounds</li>
-                <li>Test machines, so Perch works on more computers</li>
-              </ul>
-            </div>
-          </div>
-          <div class="row" data-k="support donate thanks ko-fi kofi coffee sponsor sponsors money">
-            <div class="text"><span class="label">Say thanks</span><span class="help" id="support-note">Opens Ko-fi in your browser. Any amount, once, whenever you like.</span></div>
-            <div class="actions">
-              <button type="button" id="support-sponsors" class="secondary" hidden>GitHub Sponsors</button>
-              <button type="button" id="support-kofi">☕ Support on Ko-fi</button>
-            </div>
+        <div class="kofi-hero" data-k="support donate thanks free open source ko-fi kofi coffee sponsor money">
+          <div class="kofi-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
+          <img id="support-pet" class="kofi-pet" alt="" hidden />
+          <h2 class="kofi-title">Made with love by one person</h2>
+          <p class="kofi-sub">Free forever. If Perch makes you smile, a coffee keeps it growing.</p>
+          <button type="button" id="support-kofi" class="kofi-btn">☕ Buy me a coffee</button>
+          <button type="button" id="support-sponsors" class="secondary small" hidden>GitHub Sponsors</button>
+          <p class="kofi-note" id="support-note">Any amount, once. Opens Ko-fi.</p>
+          <div class="kofi-goals" data-k="support pays signing certificate apple windows pets sounds test machines goals">
+            <span title="Apple signing, so macOS opens Perch without a warning">🍎 Mac signing</span>
+            <span title="A Windows signing certificate">🪟 Windows signing</span>
+            <span title="New pets and new sounds">🐾 New pets</span>
+            <span title="Test machines, so Perch works on more computers">🧪 Testing</span>
           </div>
         </div>
         <h2>Free ways to help</h2>
-        <div class="group">
-          <div class="row" data-k="star github repository free help">
-            <div class="text"><span class="label">Star Perch on GitHub</span><span class="help">It helps other people find it.</span></div>
-            <button type="button" class="secondary small" id="support-star">Open GitHub</button>
-          </div>
-          <div class="row" data-k="report bug issue idea feedback github">
-            <div class="text"><span class="label">Report a bug or an idea</span><span class="help">Every report makes Perch better for everyone.</span></div>
-            <button type="button" class="secondary small" id="support-issues">Report</button>
-          </div>
-          <div class="row" data-k="share tell friend copy link website">
-            <div class="text"><span class="label">Tell a friend</span><span class="help" id="support-share-help">Copies the Perch website link, ready to paste.</span></div>
-            <button type="button" class="secondary small" id="support-share">Copy link</button>
-          </div>
+        <div class="help-tiles">
+          <button type="button" class="help-tile" id="support-star" data-k="star github repository free help" title="Star Perch on GitHub: it helps people find it"><span class="em">⭐</span>Star</button>
+          <button type="button" class="help-tile" id="support-issues" data-k="report bug issue idea feedback github" title="Report a bug or an idea"><span class="em">🐞</span>Report</button>
+          <button type="button" class="help-tile" id="support-share" data-k="share tell friend copy link website" title="Copy the Perch website link"><span class="em">💌</span><span id="support-share-help">Share</span></button>
         </div>
         <div class="group">
           <label class="row" data-k="thank-you card milestone prompt support ask reminder">
-            <div class="text"><span class="label">Thank-you card at milestones</span><span class="help">At most one small card in the menu-bar panel or the Den, after 30 days together or 500 pats. Never in the first week, in quiet hours, in meetings or in kid-safe mode. Off means no support prompts at all.</span></div>
+            <div class="text"><span class="label">Thank-you card at milestones</span><span class="help">One small card, once, after a real milestone. Off means none at all.</span></div>
             <input type="checkbox" class="switch" role="switch" id="supportPrompts" />
           </label>
         </div>
         <h2>Supporters</h2>
         <div class="group supporters" id="supporters" data-k="supporters credits thanks names pet parents"></div>
-        <p class="hint">People who chose to be named when they gave. Names only, never amounts. Perch never checks who gave: nothing here goes online.</p>
+        <p class="hint">Named with permission. Never amounts.</p>
       </section>
 
       <!-- ============ About ============ -->

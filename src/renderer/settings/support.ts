@@ -36,13 +36,70 @@ function renderSupporters(box: HTMLElement): void {
   box.replaceChildren(list);
 }
 
+function burst(from: HTMLElement): void {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = from.closest<HTMLElement>('.kofi-hero');
+  if (!hero) return;
+  const h = hero.getBoundingClientRect();
+  const b = from.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span');
+    s.className = 'kofi-burst';
+    s.textContent = '♥';
+    const a = (i / 8) * Math.PI * 2;
+    s.style.left = `${b.left - h.left + b.width / 2 - 6}px`;
+    s.style.top = `${b.top - h.top + b.height / 2 - 8}px`;
+    s.style.setProperty('--dx', `${Math.cos(a) * 60}px`);
+    s.style.setProperty('--dy', `${Math.sin(a) * 40 - 20}px`);
+    hero.append(s);
+    window.setTimeout(() => s.remove(), 1000);
+  }
+}
+
 export interface SupportPane {
   onSnapshot(snap: SettingsSnapshot): void;
 }
 
+/** The hero's pet carousel: one portrait at a time, a new pet every few seconds with a hop, spin, wiggle or flip. */
+const TRICKS = ['trick-hop', 'trick-spin', 'trick-wiggle', 'trick-flip'] as const;
+function petCarousel(img: HTMLImageElement): { set(urls: string[]): void } {
+  let urls: string[] = [];
+  let i = 0;
+  let timer: number | null = null;
+  const show = () => {
+    if (!urls.length) return;
+    img.classList.remove(...TRICKS, 'swap');
+    void img.offsetWidth; // restart the animation
+    img.src = urls[i % urls.length];
+    img.classList.add('swap', TRICKS[i % TRICKS.length]);
+  };
+  const step = () => {
+    // only while the Support pane is on screen
+    if (img.offsetParent !== null && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      i = (i + 1) % Math.max(1, urls.length);
+      show();
+    }
+  };
+  return {
+    set(next) {
+      if (next.join('|') === urls.join('|')) return;
+      urls = next;
+      i = 0;
+      img.hidden = !urls.length;
+      show();
+      if (timer === null) timer = window.setInterval(step, 3200);
+    },
+  };
+}
+
 export function initSupport(api: SettingsApi): SupportPane {
+  const carousel = petCarousel($('support-pet') as HTMLImageElement);
   const open = (link: SupportLink) => api.act({ type: 'supportLink', link });
-  $('support-kofi').addEventListener('click', () => open('kofi'));
+  // a small burst of hearts from the button, then Ko-fi opens
+  $('support-kofi').addEventListener('click', (e) => {
+    burst(e.currentTarget as HTMLElement);
+    open('kofi');
+  });
   $('support-star').addEventListener('click', () => open('star'));
   // the Report button opens Den › Report a bug (the report with the user's description), not a bare GitHub page
   $('support-issues').addEventListener('click', () => (window as unknown as { __perchShowPane?: (id: string) => void }).__perchShowPane?.('report'));
@@ -54,9 +111,9 @@ export function initSupport(api: SettingsApi): SupportPane {
   $('support-share').addEventListener('click', () => {
     api.act({ type: 'supportCopy' });
     const help = $('support-share-help');
-    help.textContent = 'Copied. Paste it wherever you like.';
+    help.textContent = 'Copied!';
     if (copiedTimer !== null) clearTimeout(copiedTimer);
-    copiedTimer = window.setTimeout(() => (help.textContent = 'Copies the Perch website link, ready to paste.'), 4000);
+    copiedTimer = window.setTimeout(() => (help.textContent = 'Share'), 2500);
   });
 
   const prompts = $('supportPrompts') as HTMLInputElement;
@@ -69,7 +126,10 @@ export function initSupport(api: SettingsApi): SupportPane {
     onSnapshot(snap) {
       const s = snap.settings;
       prompts.checked = s.supportPrompts;
-      $('support-note').textContent = 'Opens Ko-fi in your browser. Any amount, once, whenever you like.';
+      // the hero: your pet first, then the others take turns, each with a little trick
+      const withPortrait = snap.packs.filter((p) => p.portraitUrl);
+      const mine = withPortrait.find((p) => p.manifest.id === s.petId);
+      carousel.set([...(mine ? [mine] : []), ...withPortrait.filter((p) => p !== mine)].map((p) => p.portraitUrl));
     },
   };
 }
