@@ -5,7 +5,7 @@ const NOTE_COLORS = ['#ff6b6b', '#ffd166', '#06d6a0', '#118ab2', '#ef476f', '#ff
 export const dance: Trick = {
   id: 'dance',
   name: 'Dance',
-  description: 'A little dance with music notes. Every species dances its own way.',
+  description: 'A little dance with music notes.',
   motion: 'hold',
   holdMs: 3200,
   anim: 'dance',

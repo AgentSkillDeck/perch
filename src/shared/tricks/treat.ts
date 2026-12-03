@@ -13,7 +13,7 @@ export const TREAT_DROP_HEIGHT = 2.2;
 export const treat: Trick = {
   id: 'treat',
   name: 'Treat',
-  description: 'Drops a treat; the pet runs over to eat it (or not).',
+  description: 'Drops a treat for the pet.',
   motion: 'fetch',
   holdMs: 5000,
   hidden: true,

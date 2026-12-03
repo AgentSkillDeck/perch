@@ -18,4 +18,4 @@ export function twitchStatusLabel(enabled: boolean, channel: string, status: Twi
 }
 
 /** The note next to "Shy in meetings" while streamer mode overrides it. */
-export const SHY_OVERRIDDEN = 'Streamer mode is on, so shy mode is off: the pet stays on stream with the camera on.';
+export const SHY_OVERRIDDEN = 'Off while streamer mode is on.';

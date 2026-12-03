@@ -3,7 +3,7 @@ import type { Trick } from './types.js';
 export const shake: Trick = {
   id: 'shake',
   name: 'Screen shake',
-  description: 'Shakes the pet and effects (never other windows).',
+  description: 'Shakes the pet, never your windows.',
   motion: 'hold',
   holdMs: 800,
   run(ctx) {

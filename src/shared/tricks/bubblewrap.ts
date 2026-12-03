@@ -3,7 +3,7 @@ import type { Trick } from './types.js';
 export const bubblewrap: Trick = {
   id: 'bubblewrap',
   name: 'Bubble wrap',
-  description: 'Drops a sheet of bubble wrap next to the pet. Pop them with clicks.',
+  description: 'Bubble wrap to pop with clicks.',
   motion: 'hold',
   holdMs: 1500,
   relief: true,

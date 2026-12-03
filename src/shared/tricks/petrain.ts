@@ -3,7 +3,7 @@ import { range, type Trick } from './types.js';
 export const petrain: Trick = {
   id: 'petrain',
   name: 'Pet rain',
-  description: 'A dozen mini copies of the pet fall from the top and bounce away.',
+  description: 'Mini pets rain down and bounce away.',
   motion: 'hold',
   holdMs: 2200,
   run(ctx) {

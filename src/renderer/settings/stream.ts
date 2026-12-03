@@ -11,8 +11,8 @@ import { STREAM_BACKGROUNDS, type StreamBackground } from '../../shared/stream/v
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const BG_LABELS: Record<StreamBackground, string> = { green: 'Green', transparent: 'Transparent' };
-const SHY_HELP = 'Leaves the screen while the camera is on or a screen share is likely.';
-const CHANNEL_HELP = 'Your Twitch name, or the link to your channel.';
+const SHY_HELP = 'Hides while your camera or screen share is on.';
+const CHANNEL_HELP = 'Your Twitch name or channel link.';
 
 let current: Settings | null = null;
 
@@ -41,7 +41,7 @@ export function renderStream(next: SettingsSnapshot): void {
 
   const ch = $<HTMLInputElement>('twitchChannel');
   if (document.activeElement !== ch) ch.value = s.twitchChannel;
-  $('twitchHelp').textContent = `Viewers type !treat, !pet, !trick or !dance. Perch only reads chat: no login, and it never writes back.${s.kidMode ? ' Kid-safe mode asks a grown-up first.' : ''}`;
+  $('twitchHelp').textContent = s.kidMode ? 'Viewers type !treat or !pet; read-only, and asks a grown-up first.' : 'Viewers type !treat, !pet, !trick or !dance; read-only, no login.';
   $('twitchStatus').textContent = twitchStatusLabel(s.twitchChat, s.twitchChannel, next.stream?.twitch);
   $('twitchStatus').dataset.state = s.twitchChat ? next.stream?.twitch ?? 'off' : 'off';
 

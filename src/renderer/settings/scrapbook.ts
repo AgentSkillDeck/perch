@@ -195,7 +195,7 @@ export function initScrapbook(): ScrapbookPane {
   let loading = false;
 
   const renderState = (s: ScrapbookState) => {
-    $('sbFolderHint').textContent = `Saved in ${s.folder}. Only Perch's own pictures are shown here.`;
+    $('sbFolderHint').textContent = `Saved in ${s.folder}.`;
     $('sbDiaryOff').hidden = !s.diaryOff;
     moments.replaceChildren(
       ...s.moments.map((m) => {

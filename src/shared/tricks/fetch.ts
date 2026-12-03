@@ -3,7 +3,7 @@ import { range, type Trick } from './types.js';
 export const fetch: Trick = {
   id: 'fetch',
   name: 'Fetch',
-  description: 'Throws a ball; the pet runs to it and brings it back. Click the ball to kick it.',
+  description: 'Throws a ball for the pet to bring back.',
   motion: 'fetch',
   holdMs: 5000,
   run(ctx) {

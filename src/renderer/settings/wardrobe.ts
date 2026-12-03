@@ -27,8 +27,8 @@ function petLabel(p: PetInstance): string {
 function nextGiftText(w: WardrobeState): string {
   const d = daysUntilNextGift(w);
   if (d === null) return 'Everything has been found. What a collection.';
-  if (d === 0) return 'A gift is on its way. Keep an eye on your pet.';
-  return d === 1 ? 'Your pet finds something new about every 3 days you spend together. Next one: tomorrow-ish.' : `Your pet finds something new about every 3 days you spend together. Next one in about ${d} days.`;
+  if (d === 0) return 'A gift is on its way.';
+  return d === 1 ? 'Next find: tomorrow-ish.' : `Next find in about ${d} days.`;
 }
 
 function tile(a: Accessory, w: WardrobeState, pet: PetInstance | undefined, locked: boolean, lockedTitle: string): HTMLButtonElement {
@@ -94,20 +94,20 @@ export function renderWardrobe(next: SettingsSnapshot): void {
     }),
   );
   const procedural = next.packs.find((pk) => pk.manifest.id === pet?.species)?.manifest.type === 'procedural';
-  $('wd-who-help').textContent = !pet ? '' : procedural ? `Tap an item to put it on ${petLabel(pet)}. One for the head, one for the face, one for the neck.` : 'Accessories show on the built-in 3D pets.';
+  $('wd-who-help').textContent = !pet ? '' : procedural ? `Tap an item to put it on ${petLabel(pet)}.` : 'Accessories show on built-in 3D pets only.';
   $('wd-next').textContent = nextGiftText(w);
 
   // found together, in gift order; not-yet-found as silhouettes
   const found = FOUND_ACCESSORIES.filter((a) => w.found.includes(a.id));
   const toCome = FOUND_ACCESSORIES.filter((a) => !w.found.includes(a.id));
   $('wd-count').textContent = `${found.length} of ${FOUND_ACCESSORIES.length} found`;
-  $('wd-found').replaceChildren(...found.map((a) => tile(a, w, pet, false, '')), ...toCome.map((a) => tile(a, w, pet, true, 'Not found yet. Spend a little more time together.')));
+  $('wd-found').replaceChildren(...found.map((a) => tile(a, w, pet, false, '')), ...toCome.map((a) => tile(a, w, pet, true, 'Not found yet.')));
 
   // supporter set (honour system)
   const box = $<HTMLInputElement>('wd-supporter');
   box.checked = w.supporter;
   $('wd-thanks').hidden = !w.supporter;
   $('wd-thanks').textContent = SUPPORTER_THANKS;
-  $('wd-kofi-help').textContent = 'Opens Ko-fi in your browser. Every item here is yours either way.';
+  $('wd-kofi-help').textContent = 'Opens Ko-fi; every item is yours either way.';
   $('wd-supporter-grid').replaceChildren(...SUPPORTER_ACCESSORIES.map((a) => tile(a, w, pet, !w.supporter, 'Tick "I\'ve supported Perch" above to unlock')));
 }

@@ -7,7 +7,7 @@ import type { FriendResult, SettingsApi, SettingsSnapshot } from '../../shared/i
 import { CARD_EXT, CARD_MAX_BYTES, CARD_ERROR_COPY } from '../../shared/friends/card.js';
 import { getSpecies } from '../../shared/species/index.js';
 
-const DEFAULT_HELP = 'Or drop a .perchpet file on this window. A visitor stays a few minutes and never takes a pet slot.';
+const DEFAULT_HELP = 'Or drop a .perchpet file here; visitors stay a few minutes.';
 
 const el = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 

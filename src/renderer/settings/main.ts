@@ -44,6 +44,7 @@ import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/me
 import { initHome } from './home.js';
 import { initSupport } from './support.js';
 import { initReport, type ReportPane } from './report.js';
+import { installRowIcons } from './row-icons.js';
 import { renderStream, wireStream } from './stream.js';
 import { renderSeasons } from './seasons.js';
 import { initScrapbook } from './scrapbook.js';
@@ -202,10 +203,10 @@ function ollamaModelHelp(b: ProviderStatus, explicit: string | undefined): strin
   if (explicit) {
     if (!providerUsable(b, explicit)) return `${explicit} is not pulled in Ollama. Choose a small model (under ${cap}).`;
     const size = b.modelSizes?.[explicit] ?? Object.entries(b.modelSizes ?? {}).find(([k]) => k.replace(/:latest$/, '') === explicit.replace(/:latest$/, ''))?.[1];
-    if (size !== undefined && size > OLLAMA_MAX_AUTO_BYTES) return `Warning: ${explicit} is ${formatModelSize(size)}. A model this big can slow or freeze this computer while it loads. A small model (under ${cap}) is safer.`;
+    if (size !== undefined && size > OLLAMA_MAX_AUTO_BYTES) return `Warning: ${explicit} (${formatModelSize(size)}) may freeze this computer; pick one under ${cap}.`;
     return `Using ${explicit}${size !== undefined ? ` (${formatModelSize(size)})` : ''}.`;
   }
-  return b.autoModel ? `Default: ${b.autoModel}` : `Choose a small model (under ${cap}). Perch won't load a bigger one on its own.`;
+  return b.autoModel ? `Default: ${b.autoModel}` : `Choose a small model (under ${cap}).`;
 }
 
 function ollamaModelWarn(b: ProviderStatus, explicit: string | undefined): boolean {
@@ -779,8 +780,8 @@ function render(next: SettingsSnapshot): void {
   const now = Date.now();
   const quietOn = s.dndUntil !== null && s.dndUntil > now;
   $('dndStatus').textContent = quietOn
-    ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Silent and still unless you touch it.`
-    : 'Not quiet right now. Silent and still unless you touch it.';
+    ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
+    : 'Not quiet right now.';
   $<HTMLButtonElement>('dndOff').disabled = !quietOn;
   $<HTMLInputElement>('quietEnabled').checked = s.quietHours.enabled;
   for (const [id, v] of [
@@ -916,7 +917,7 @@ function render(next: SettingsSnapshot): void {
   login.checked = s.launchAtLogin;
   login.disabled = !next.launchAtLoginSupported;
   $('loginNote').textContent = !next.launchAtLoginSupported
-    ? 'Available in the packaged app (macOS and Windows login item, Linux XDG autostart).'
+    ? 'Available in the packaged app.'
     : next.platform === 'linux'
       ? 'Writes ~/.config/autostart/perch.desktop.'
       : 'Starts Perch when you sign in.';
@@ -956,13 +957,13 @@ function renderMenuSections(s: Settings): void {
   );
   $('menuHint').textContent = chosen.length
     ? snap?.platform === 'linux'
-      ? 'The popover is for macOS and Windows. On Linux the tray menu has the same actions.'
-      : 'Click the pet in the menu bar to open the popover. Right-click it for the full menu.'
-    : 'Nothing chosen: the popover shows the status and the footer only.';
+      ? 'On Linux, the tray menu has the same actions.'
+      : 'Click the menu-bar pet; right-click for the full menu.'
+    : 'Nothing chosen: the popover shows only status and footer.';
 }
 
 const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'perchOnWindows', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
-const PERCH_HELP = 'Hops onto the top of a window and rides along when you move it. Perch only sees where windows are, never their titles or what is in them.';
+const PERCH_HELP = 'Rides on top of windows; never reads their titles or contents.';
 
 /** "Perch on windows": off and greyed out where window positions cannot be read (Linux, or the helper failed). */
 function renderWindowPerch(next: SettingsSnapshot): void {
@@ -970,7 +971,7 @@ function renderWindowPerch(next: SettingsSnapshot): void {
   const cb = $<HTMLInputElement>('perchOnWindows');
   cb.disabled = !ok;
   if (!ok) cb.checked = false;
-  $('perchOnWindowsHelp').textContent = ok ? PERCH_HELP : 'Not available on this system. The pet stays on the ground.';
+  $('perchOnWindowsHelp').textContent = ok ? PERCH_HELP : 'Not available on this system.';
 }
 
 const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
@@ -1124,7 +1125,7 @@ function renderHousehold(next: SettingsSnapshot): void {
   const atCap = s.pets.length >= petCap(s.maxPets);
   $<HTMLButtonElement>('hh-add').disabled = atCap;
   sel.disabled = atCap;
-  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Pick who joins. Two pets is the most for now.';
+  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Up to two pets for now.';
   const away = $('hh-away');
   $('hh-away-group').hidden = s.petsAway.length === 0;
   away.replaceChildren(
@@ -1227,6 +1228,7 @@ initFriends(api);
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 const support = initSupport(api);
 reportPane = initReport();
+installRowIcons();
 initWardrobe({ petsAct });
 buildNav();
 api.onChanged(render);

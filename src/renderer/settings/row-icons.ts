@@ -1,0 +1,119 @@
+/**
+ * A small icon badge before each Den row heading, so a pane is easy to scan. Icons are matched by the heading's text,
+ * so rows built later by the panes' scripts get one too (a MutationObserver). Rows without a match stay plain.
+ */
+export const ROW_ICONS: Readonly<Record<string, string>> = {
+  'A line about them': '✏️',
+  'Add a pet': '🐣',
+  'At most': '🔢',
+  Attention: '👀',
+  Background: '🖼️',
+  Banter: '💬',
+  'Break reminders': '🧘',
+  'Bring back': '↩️',
+  'By asking': '🙋',
+  Celebrate: '🎉',
+  Channel: '📺',
+  'Chase the cursor': '🖱️',
+  'Chat commands': '⌨️',
+  'Check for updates automatically': '🔄',
+  Colour: '🎨',
+  'Community pets': '🌍',
+  'Conversation mode': '🗣️',
+  'Download updates automatically': '⬇️',
+  Dressing: '🎩',
+  Every: '⏱️',
+  'Fall asleep after': '😴',
+  From: '🕘',
+  'From the menu bar': '📌',
+  'Gentle mode': '🪶',
+  Hemisphere: '🌏',
+  'How often': '⏱️',
+  "I've supported Perch ♥": '💖',
+  'Keep a diary': '📔',
+  'Kid-safe replies': '🧒',
+  'Launch at login': '🚀',
+  'Mic and camera alerts': '🎙️',
+  Microphone: '🎤',
+  Mischief: '😼',
+  'Moderators only': '🛡️',
+  Motion: '🌀',
+  Name: '🏷️',
+  'Notify me when an update is ready': '🔔',
+  'Open a pet card': '📂',
+  'Open chat with': '💬',
+  'Other gestures': '👆',
+  Paused: '⏸️',
+  Perch: '🐾',
+  'Perch on windows (beta)': '🪟',
+  'Pets folder': '📁',
+  'Play together': '🤝',
+  Provider: '🧠',
+  Quality: '✨',
+  'Quiet hours': '🌙',
+  'Quiet mode': '🤫',
+  'React to coding agents': '🤖',
+  'Recording light': '🔴',
+  'Seasonal events': '🎄',
+  'Share my pet card': '💌',
+  'Share your pet': '📤',
+  Shimeji: '🧸',
+  Shortcut: '⌘',
+  'Show over full-screen apps': '🖥️',
+  'Shy in meetings': '🙈',
+  Size: '📏',
+  'Sleep when idle': '💤',
+  'Smart replies': '💡',
+  Sounds: '🔊',
+  'Speech bubbles': '💭',
+  'Speech model': '🗣️',
+  Speed: '🏃',
+  Status: '📶',
+  'Streamer mode': '🎥',
+  'Support Perch on Ko-fi': '☕',
+  'System notification': '🔔',
+  'System notifications': '🔔',
+  'Tap does': '👆',
+  'Thank-you card at milestones': '💝',
+  'The pet’s voice': '🐤',
+  'The window': '🪟',
+  'To talk': '🎙️',
+  'Too much': '🫨',
+  'Update channel': '🧪',
+  Updates: '🔄',
+  Volume: '🎚️',
+  'Walk around': '🚶',
+  'What happened?': '🐞',
+  Workday: '💼',
+  'Your own pets': '🐾',
+  'Your quips': '📝',
+};
+
+function decorate(label: HTMLElement): void {
+  if (label.dataset.iconDone) return;
+  const text = (label.firstChild?.nodeType === Node.TEXT_NODE ? label.firstChild.textContent : label.textContent)?.trim() ?? '';
+  const icon = ROW_ICONS[text];
+  label.dataset.iconDone = '1';
+  if (!icon) return;
+  const badge = document.createElement('span');
+  badge.className = 'row-icon';
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = icon;
+  label.prepend(badge);
+}
+
+export function installRowIcons(root: ParentNode = document): void {
+  const sweep = (n: ParentNode) => n.querySelectorAll<HTMLElement>('.pane .row .label').forEach(decorate);
+  sweep(root);
+  const panes = document.getElementById('panes');
+  if (!panes) return;
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      sweep(panes);
+    });
+  }).observe(panes, { childList: true, subtree: true });
+}

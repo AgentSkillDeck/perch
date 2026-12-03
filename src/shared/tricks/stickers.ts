@@ -5,7 +5,7 @@ const STICKERS = ['⭐', '🐾', '🌸', '✨', '🍀', '💫', '🍩', '🧡', 
 export const stickers: Trick = {
   id: 'stickers',
   name: 'Stickers',
-  description: 'Leaves a few stickers on screen that fade after a while. Click one to remove it early.',
+  description: 'Leaves stickers that fade; click one to remove it.',
   motion: 'hold',
   holdMs: 1200,
   run(ctx) {
