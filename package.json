@@ -21,6 +21,7 @@
     "build:renderer": "vite build",
     "dist": "npm run build && electron-builder",
     "dist:dir": "npm run build && electron-builder --dir",
+    "dist:steam": "npm run build && tsx scripts/steam/build-depot.ts",
     "gen:pets": "tsx scripts/gen-pets.ts",
     "gen": "npm run gen:species && npm run gen:social && npm run gen:seasons && npm run gen:pets",
     "gen:species": "tsx scripts/gen-species.ts",

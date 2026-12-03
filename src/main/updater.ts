@@ -6,6 +6,7 @@
  *   one line and stay off.
  * - Windows: NSIS, unsigned. Linux: the AppImage replaces itself; .deb and anything else only notify (the UI's
  *   "Download" opens the release page).
+ * - Steam builds (src/shared/distribution.ts) never load electron-updater: Steam updates them.
  * - Every request goes through the `electron-updater` session partition, where `webRequest` cancels anything not on
  *   github.com / *.githubusercontent.com (loopback only for the dev fake-server test). electron-updater checks the
  *   sha512 from latest*.yml before it hands a file to the installer.
@@ -18,6 +19,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater';
 import type { SettingsStore } from './settings-store.js';
+import { distribution } from './distribution.js';
 import type { Settings } from '../shared/settings.js';
 import {
   allowPrereleaseFor,
@@ -158,7 +160,10 @@ export class Updater {
   async start(): Promise<void> {
     const feed = process.env[TEST_FEED_ENV];
     this.testFeed = !app.isPackaged && feed ? path.resolve(feed) : null;
+    const dist = distribution();
+    if (dist.signal) console.log(`[perch updates] Steam build (${dist.signal}); electron-updater stays off`);
     const { mode, reason } = updateModeFor({
+      steam: dist.distribution === 'steam',
       platform: process.platform,
       packaged: app.isPackaged,
       appImage: !!process.env.APPIMAGE,

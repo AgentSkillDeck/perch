@@ -1,0 +1,14 @@
+// Depot for the mac build: everything in dist-steam/depots/mac-universal/ (npm run dist:steam on that OS).
+"DepotBuild"
+{
+	"DepotID" "<DEPOT_ID_MAC>"
+	"FileMapping"
+	{
+		"LocalPath" "mac-universal/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	// never ship these (scripts/steam/depot-layout.ts FORBIDDEN_IN_DEPOT)
+	"FileExclusion" "steam_appid.txt"
+	"FileExclusion" "app-update.yml"
+}

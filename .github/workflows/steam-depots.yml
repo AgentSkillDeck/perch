@@ -1,0 +1,83 @@
+# Builds the Steam depots for Windows and Linux (design/steam/CHECKLIST.md) and smoke-tests each one. Manual only:
+# nothing is uploaded to Steam from here. Download the artifacts, untar them into dist-steam/depots/ and upload with
+# steamcmd. The macOS depot is built
+# on the maintainer's Mac (`npm run dist:steam`) so it can be signed and notarized.
+name: steam-depots
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or branch to build, for example v0.2.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  depot:
+    name: depot ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: win-x64, os: windows-latest, platform: win, exe: dist-steam/depots/win-x64/Perch.exe, args: "--enable-unsafe-swiftshader" }
+          - { name: linux-x64, os: ubuntu-24.04, platform: linux, exe: dist-steam/depots/linux-x64/perch, args: "--ozone-platform=x11 --enable-unsafe-swiftshader" }
+    defaults:
+      run:
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build the depot
+        run: npm run dist:steam -- --platform ${{ matrix.platform }}
+      - name: Smoke test the depot (must start, load the overlay, quit 0, and report a Steam build)
+        if: runner.os == 'Windows'
+        timeout-minutes: 6
+        env:
+          SMOKE_EXPECT_DISTRIBUTION: steam
+        run: scripts/smoke-test.sh "${{ matrix.exe }}" ${{ matrix.args }}
+      - name: Smoke test the depot (Xvfb)
+        if: runner.os == 'Linux'
+        timeout-minutes: 6
+        env:
+          SMOKE_EXPECT_DISTRIBUTION: steam
+        run: |
+          command -v xvfb-run >/dev/null || { sudo apt-get update && sudo apt-get install -y xvfb; }
+          # smoke only: a copy with the SUID sandbox helper, so the uploaded depot keeps normal permissions
+          cp -a dist-steam/depots/linux-x64 "$RUNNER_TEMP/linux-smoke"
+          sudo chown root:root "$RUNNER_TEMP/linux-smoke/chrome-sandbox"
+          sudo chmod 4755 "$RUNNER_TEMP/linux-smoke/chrome-sandbox"
+          xvfb-run -a -s "-screen 0 1920x1080x24" scripts/smoke-test.sh "$RUNNER_TEMP/linux-smoke/perch" ${{ matrix.args }}
+      # a tarball, because artifact zips drop Unix permissions (the Linux depot needs its executable bits)
+      - name: Pack the depot
+        run: tar -czf "steam-depot-${{ matrix.name }}.tar.gz" -C dist-steam/depots "${{ matrix.name }}" "${{ matrix.name }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-${{ matrix.name }}
+          path: steam-depot-${{ matrix.name }}.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload the smoke log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-smoke-${{ matrix.name }}
+          path: |
+            smoke.log
+            smoke-result.json
+          if-no-files-found: ignore
+          retention-days: 7

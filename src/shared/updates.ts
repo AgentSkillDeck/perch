@@ -6,6 +6,8 @@
  * Integration notes: docs/integration/autoupdate.md.
  */
 
+import { STEAM_UPDATES_REASON } from './distribution.js';
+
 export const UPDATE_CHANNELS = ['stable', 'beta'] as const;
 export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
 export const UPDATE_CHANNEL_LABELS: Record<UpdateChannel, string> = { stable: 'Stable', beta: 'Beta' };
@@ -273,12 +275,15 @@ export interface ModeInput {
   macTeamId: string | null;
   /** The local fake-server test (dev builds only). */
   testFeed: boolean;
+  /** A Steam copy (src/shared/distribution.ts): Steam updates it, so electron-updater must never run. */
+  steam?: boolean;
 }
 
 export const PERCH_TEAM_ID = 'S99G3X6RPM';
 
 /** How the updater runs on this install, and why not when it doesn't. */
 export function updateModeFor(i: ModeInput): { mode: UpdateMode; reason: string | null } {
+  if (i.steam) return { mode: 'disabled', reason: STEAM_UPDATES_REASON };
   if (!i.packaged && !i.testFeed) return { mode: 'disabled', reason: 'Updates are off in development builds.' };
   if (i.platform === 'darwin') {
     if (i.testFeed) return { mode: 'auto', reason: null };

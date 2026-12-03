@@ -61,7 +61,7 @@ jobs:
       run:
         shell: bash
     env:
-      # No code-signing certificate exists for Windows, so the installer is unsigned (SmartScreen warns).
+      # macOS-only switch (no keychain lookups on these runners). Windows signing is optional and set up per step below.
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
       - uses: actions/checkout@v4
@@ -74,13 +74,50 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Package (unsigned)
+      - name: Package (Windows signed only when signing secrets exist)
+        id: package
+        env:
+          # Optional Windows code signing (docs/WINDOWS_SIGNING.md). With none of these set the build is unsigned, as
+          # before. Secrets reach only the Windows jobs, and only as env vars: scripts/release/win-signing.mjs writes
+          # variable NAMES to its files, never values.
+          PERCH_AZURE_TENANT_ID: ${{ startsWith(matrix.name, 'win-') && secrets.AZURE_TENANT_ID || '' }}
+          PERCH_AZURE_CLIENT_ID: ${{ startsWith(matrix.name, 'win-') && secrets.AZURE_CLIENT_ID || '' }}
+          PERCH_AZURE_CLIENT_SECRET: ${{ startsWith(matrix.name, 'win-') && secrets.AZURE_CLIENT_SECRET || '' }}
+          PERCH_AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ startsWith(matrix.name, 'win-') && vars.AZURE_TRUSTED_SIGNING_ENDPOINT || '' }}
+          PERCH_AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ startsWith(matrix.name, 'win-') && vars.AZURE_TRUSTED_SIGNING_ACCOUNT || '' }}
+          PERCH_AZURE_TRUSTED_SIGNING_PROFILE: ${{ startsWith(matrix.name, 'win-') && vars.AZURE_TRUSTED_SIGNING_PROFILE || '' }}
+          PERCH_AZURE_TRUSTED_SIGNING_PUBLISHER: ${{ startsWith(matrix.name, 'win-') && vars.AZURE_TRUSTED_SIGNING_PUBLISHER || '' }}
+          PERCH_WIN_CSC_LINK: ${{ startsWith(matrix.name, 'win-') && secrets.WIN_CSC_LINK || '' }}
+          PERCH_WIN_CSC_KEY_PASSWORD: ${{ startsWith(matrix.name, 'win-') && secrets.WIN_CSC_KEY_PASSWORD || '' }}
         run: |
           VERSION="${TAG#v}"
+          sign_args=()
+          sign_mode=none
+          if [[ "${{ matrix.name }}" == win-* ]]; then
+            sign_mode=$(node scripts/release/win-signing.mjs plan --args-file .sign-args --exports-file .sign-exports.sh)
+            source .sign-exports.sh
+            while IFS= read -r a; do sign_args+=("$a"); done < .sign-args
+          fi
+          echo "Windows signing: $sign_mode"
+          echo "sign_mode=$sign_mode" >> "$GITHUB_OUTPUT"
           npx electron-builder ${{ matrix.args }} --publish never \
             -c.directories.output=release-out \
             -c.extraMetadata.version="$VERSION" \
-            -c.artifactName='Perch-${version}-${os}-${arch}.${ext}'
+            -c.artifactName='Perch-${version}-${os}-${arch}.${ext}' \
+            "${sign_args[@]}"
+      - name: Verify Windows signatures
+        if: startsWith(matrix.name, 'win-') && steps.package.outputs.sign_mode != 'none'
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem release-out -Filter *.exe) + @(Get-ChildItem release-out -Recurse -Filter Perch.exe | Where-Object { $_.DirectoryName -like '*unpacked*' })
+          if ($files.Count -lt 2) { Write-Error "expected the installer and the unpacked Perch.exe"; exit 1 }
+          $bad = 0
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            Write-Host "$($f.Name): $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { $bad++ }
+          }
+          if ($bad -gt 0) { Write-Error "$bad file(s) are not validly signed"; exit 1 }
       - name: Collect installers
         run: |
           mkdir release-assets
