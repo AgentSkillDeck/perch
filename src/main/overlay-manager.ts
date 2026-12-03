@@ -99,10 +99,9 @@ export class OverlayManager {
     if (process.platform !== 'linux') {
       this.rearmTimer = setInterval(() => this.rearmForwarding(), REARM_FORWARDING_MS);
       this.rearmTimer.unref?.();
-      app.on('did-become-active', () => this.rearmForwarding());
-      app.on('did-resign-active', () => this.rearmForwarding());
-      app.on('browser-window-blur', () => this.rearmForwarding());
-      app.on('browser-window-focus', () => this.rearmForwarding());
+      for (const ev of ['did-become-active', 'did-resign-active', 'browser-window-blur', 'browser-window-focus'] as const) {
+        (app.on as ((e: string, fn: () => void) => void) | undefined)?.call(app, ev, () => this.rearmForwarding());
+      }
     }
     // PERCH_THEME=light|dark pins the appearance inside Perch only (screenshots / tests); unset follows the OS.
     const forced = process.env.PERCH_THEME;

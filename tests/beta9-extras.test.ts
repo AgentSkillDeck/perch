@@ -18,7 +18,7 @@ describe('overlay mouse-forwarding self-heal', () => {
   it('re-arms click-through-with-forwarding on a timer and on app (de)activation', () => {
     const src = read('src/main/overlay-manager.ts');
     expect(src).toMatch(/setInterval\(\(\) => this\.rearmForwarding\(\), REARM_FORWARDING_MS\)/);
-    expect(src).toMatch(/did-become-active/);
+    expect(src).toMatch(/'did-become-active'/);
     expect(src).toMatch(/o\.interactive \|\| !o\.shown\) continue;\s*o\.win\.setIgnoreMouseEvents\(true, \{ forward: true \}\)/);
   });
 });
