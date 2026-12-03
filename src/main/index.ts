@@ -31,6 +31,7 @@ import { PetController } from './pet-controller.js';
 import { Household } from './household.js';
 import { BehaviourStore } from './behaviour-store.js';
 import { FullscreenWatch } from './fullscreen.js';
+import { windowWatch } from './window-watch.js';
 import { SettingsStore } from './settings-store.js';
 import { openSettingsWindow } from './settings-window.js';
 import { PerchTray } from './tray.js';
@@ -501,6 +502,9 @@ function main(): void {
       const deps = { store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
+      // "Perch on windows": the Den shows "not available" once window positions cannot be read; the helper ends with us
+      windowWatch.onStatus = () => pushSettingsChanged(deps);
+      app.on('before-quit', () => windowWatch.stop());
       menu = installMenu({
         store: s,
         packs,

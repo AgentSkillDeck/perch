@@ -15,6 +15,7 @@ import type { Brain } from './brain/index.js';
 import type { Household } from './household.js';
 import { isPetId } from '../shared/household/ids.js';
 import { parsePetsAction } from '../shared/household/pets-actions.js';
+import { windowWatch } from './window-watch.js';
 
 export interface IpcDeps {
   store: SettingsStore;
@@ -64,6 +65,7 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
     launchAtLoginSupported: launchAtLoginSupported() && (app.isPackaged || process.platform === 'linux'),
     brains: deps.brain.statuses(),
     pane: lastPane(),
+    windowPerchAvailable: windowWatch.available(),
   };
 }
 

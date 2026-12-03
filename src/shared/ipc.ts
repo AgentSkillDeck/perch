@@ -295,6 +295,8 @@ export interface SettingsSnapshot {
   brains: ProviderStatus[];
   /** the pane to show first (the tray's deep link, else the last used one) */
   pane: string;
+  /** "Perch on windows" can read window positions here (false: Linux, or the helper failed) */
+  windowPerchAvailable?: boolean;
 }
 
 export type ImportResult = { ok: true; id: string; name: string } | { ok: false; error: string } | { ok: false; cancelled: true };
