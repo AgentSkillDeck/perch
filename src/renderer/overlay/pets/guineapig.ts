@@ -634,7 +634,6 @@ export function createGuineaPig(): PetRig {
     update,
     mouth: mouthAnchor,
     head,
-    head,
     legs,
     dispose: () => disposeGroup(root),
   };
