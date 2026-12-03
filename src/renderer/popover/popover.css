@@ -739,3 +739,28 @@ input:focus-visible {
   opacity: 0.75;
   padding: 0 0 4px 2px;
 }
+
+/* ---------- the milestone thank-you card (src/renderer/popover/main.ts renderSupportCard) ---------- */
+#support-card {
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+#support-card[hidden] {
+  display: none;
+}
+#support-card .banner-buttons {
+  align-self: flex-end;
+}
+.support-body {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.foot-btn .heart {
+  color: #e0457b;
+}

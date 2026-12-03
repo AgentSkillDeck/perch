@@ -8,6 +8,7 @@ import type { HomeState, MenuAction } from '../../shared/popover.js';
 import { formatWatched } from '../../shared/day-stats.js';
 import { Pet3D } from '../overlay/pet3d.js';
 import type { PetColorChoice } from '../../shared/pet-palette.js';
+import { renderSupportCard } from './support.js';
 
 const FPS = 24;
 const REFRESH_MS = 5000;
@@ -172,6 +173,7 @@ export function initHome(api: SettingsApi, isActive: () => boolean): HomeHandle 
         }),
       );
     quickButtons(m.name, m.play.favourite.emoji);
+    renderSupportCard($('homeSupport'), m.support, api, () => window.setTimeout(() => void refresh(), 300));
   }
 
   let quickBuilt = '';

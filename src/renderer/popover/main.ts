@@ -475,6 +475,29 @@ function renderBanner(s: MenuState): void {
   box.hidden = false;
 }
 
+// ---------- the milestone thank-you card (src/shared/support.ts): same tinted box as the banner ----------
+
+function renderSupportCard(s: MenuState): void {
+  const box = $('support-card');
+  const c = s.support;
+  if (!c) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const title = el('div', 'banner-line', c.title);
+  const body = el('div', 'support-body', c.body);
+  const later = el('button', 'chip', 'Not now');
+  later.title = 'No more cards like this';
+  later.addEventListener('click', () => act({ type: 'supportCard', answer: 'notnow' }));
+  const thanks = el('button', 'chip primary', '♥ Say thanks');
+  thanks.addEventListener('click', () => act({ type: 'supportCard', answer: 'thanks' }));
+  const buttons = el('div', 'banner-buttons');
+  buttons.append(later, thanks);
+  box.replaceChildren(title, body, buttons);
+  box.hidden = false;
+}
+
 // ---------- render ----------
 
 function render(): void {
@@ -504,6 +527,7 @@ function render(): void {
   pause.title = s.paused ? 'Resume' : 'Pause';
   pause.setAttribute('aria-label', pause.title);
   renderBanner(s);
+  renderSupportCard(s);
 
   // keep the volume slider / colour picker under the pointer while it is dragged or typed in
   if (draggingVolume || picker2?.busy()) return;
@@ -521,6 +545,7 @@ function render(): void {
 
 $('den').addEventListener('click', () => act({ type: 'openDen' }));
 $('web').addEventListener('click', () => act({ type: 'website' }));
+$('support').addEventListener('click', () => act({ type: 'openDen', pane: 'support' }));
 $('check-updates').addEventListener('click', () => act({ type: 'checkUpdates' }));
 $('quit').addEventListener('click', () => act({ type: 'quit' }));
 $('pause').addEventListener('click', () => state && act({ type: 'pause', on: !state.paused }));

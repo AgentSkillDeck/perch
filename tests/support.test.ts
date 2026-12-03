@@ -24,7 +24,7 @@ import {
 import { SUPPORTERS_EMPTY, cleanSupporterName, parseSupporters } from '../src/shared/supporters';
 import { IPC_READONLY_KEYS, defaultSettings, migrate, pickIpcWritable, sanitizeSettings } from '../src/shared/settings';
 import { HOME_ACTION_TYPES, parseMenuAction } from '../src/shared/popover';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const T0 = Date.UTC(2026, 0, 1, 12);
@@ -225,5 +225,20 @@ describe('supporters list', () => {
     expect(cleanSupporterName('a‮b\u0000c\nd')).toBe('abc d');
     expect(cleanSupporterName('x'.repeat(100)).length).toBe(40);
     expect(parseSupporters(Array.from({ length: 3000 }, (_, i) => `n${i}`)).length).toBe(2000);
+  });
+});
+
+describe('release notes footer', () => {
+  const dir = join(__dirname, '../docs/release-notes');
+  const FOOTER = 'Perch is free. If it made your days nicer: ☕ [ko-fi.com/laxsociety](https://ko-fi.com/laxsociety)';
+  /** published before the footer existed; never edited */
+  const PUBLISHED = new Set(['v0.1.0-beta.1.md', 'v0.1.0-beta.2.md', 'v0.1.0-beta.3.md', 'v0.1.0-beta.4.md', 'v0.1.0-beta.5.md', 'v0.1.0-beta.6.md', 'v0.1.0-beta.7.md']);
+  it('the template ends with the one-line Ko-fi footer', () => {
+    expect(readFileSync(join(dir, '_TEMPLATE.md'), 'utf8').trimEnd().endsWith(FOOTER)).toBe(true);
+  });
+  it('every new release note ends with it too', () => {
+    for (const f of readdirSync(dir).filter((n) => /^v.*\.md$/.test(n) && !PUBLISHED.has(n))) {
+      expect(readFileSync(join(dir, f), 'utf8').trimEnd().endsWith(FOOTER), f).toBe(true);
+    }
   });
 });
