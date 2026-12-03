@@ -238,9 +238,10 @@ export class PetController {
     private readonly overlays: OverlayManager,
     private readonly brain: Brain,
     private readonly demo: boolean,
-    opts: { behaviourFile?: string; helplines?: Helplines; petId?: string; household?: Household; bstore?: BehaviourStore; spawn?: { x: number; displayId: number } } = {},
+    opts: { behaviourFile?: string; helplines?: Helplines; petId?: string; household?: Household; bstore?: BehaviourStore; spawn?: { x: number; displayId: number }; guest?: PetInstance } = {},
   ) {
     const s = store.get();
+    this.guest = opts.guest ?? null;
     this.petId = opts.petId ?? s.pets[0]?.id ?? LEAD_PET_ID;
     this.hh = opts.household ?? null;
     this.pack = packs.resolve(this.inst().species);
@@ -259,9 +260,12 @@ export class PetController {
   }
 
   private readonly unsubscribe: () => void;
+  /** a visiting pet (pet card, src/shared/friends): its entry lives here, never in settings.pets */
+  private readonly guest: PetInstance | null;
 
   /** This pet's household entry (the lead falls back to pets[0]). */
   inst(): PetInstance {
+    if (this.guest) return this.guest;
     const s = this.store.get();
     return s.pets.find((p) => p.id === this.petId) ?? s.pets[0] ?? { id: this.petId, species: s.petId, color: null, name: '', size: null, position: null, addedAt: 0 };
   }
@@ -452,7 +456,8 @@ export class PetController {
     if (this.hh) {
       cfg.leadId = this.petId;
       cfg.companions = this.hh.companions().map((pc) => {
-        return { petId: pc.petId, pack: this.packs.info(pc.currentPack), color: pc.inst().color, name: pc.petName() };
+        const guestWear = this.hh?.isGuest(pc.petId) ? pc.inst().wear : undefined; // a visitor wears its card's accessories
+        return { petId: pc.petId, pack: this.packs.info(pc.currentPack), color: pc.inst().color, name: pc.petName(), ...(guestWear ? { wear: guestWear } : {}) };
       });
     }
     return cfg;

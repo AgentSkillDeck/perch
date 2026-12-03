@@ -10,7 +10,7 @@
  */
 import { screen } from 'electron';
 import type { PlayView, ToyMessage } from '../shared/ipc.js';
-import { effectiveBreakReminders, LEAD_PET_ID, type Settings } from '../shared/settings.js';
+import { effectiveBreakReminders, LEAD_PET_ID, MAX_PETS_NOW, type PetInstance, type Settings } from '../shared/settings.js';
 import { defaultBudget, refill, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { defaultActivity, type ActivityState } from '../shared/behaviour/activity.js';
 import type { Personality } from '../shared/behaviour/vocab.js';
@@ -34,6 +34,9 @@ import { initialRefresh, refreshPlan, respondRefresh, stepRefresh, type RefreshS
 import { pickPlayLine, playPool, type PlayLineUse, type PlayTrigger } from '../shared/attention/lines.js';
 import { ATTENTION } from '../shared/attention/generated.js';
 import { applyPetsAction, type PetsAction, type PetsResult } from '../shared/household/pets-actions.js';
+import { newPetId } from '../shared/household/ids.js';
+import { canHost, pickLine, startVisit, stepVisit, VISIT_BYE, VISIT_HELLO, type HostResult, type Visit, type VisitAction, type VisitEvent } from '../shared/friends/visit.js';
+import { cardWear, type PetCard } from '../shared/friends/card.js';
 import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import type { BehaviourStore } from './behaviour-store.js';
@@ -79,6 +82,14 @@ export interface HouseholdDeps {
   onPetsChanged?: () => void;
 }
 
+/** What the Den shows about the visitor. */
+export interface VisitorInfo {
+  name: string;
+  species: string;
+  bio: string;
+  leaving: boolean;
+}
+
 export class Household {
   leadId: string;
   lead!: PetController;
@@ -114,6 +125,16 @@ export class Household {
   private shyReturnTimers: NodeJS.Timeout[] = [];
   private banterTimers: NodeJS.Timeout[] = [];
   private readonly t0 = Date.now();
+  /** a visiting pet from a pet card (src/shared/friends): its controller sits in `comps`, its entry only here */
+  private readonly guests = new Map<string, PetInstance>();
+  private visit: Visit | null = null;
+  private visitCard: PetCard | null = null;
+  /** the joint the visit started is running */
+  private visitRun = false;
+  /** where the visitor is walking (in or out): re-issued until it is there (a new pet lands first, and a fall drops a walk) */
+  private visitWalk: { x: number; tries: number } | null = null;
+  /** a visitor arrived, changed phase or left (the Den's "Visiting now" row; set by src/main/friends.ts) */
+  onVisitChanged: (() => void) | null = null;
 
   constructor(private readonly deps: HouseholdDeps) {
     const s = deps.store.get();
@@ -122,6 +143,7 @@ export class Household {
     this.restore();
     deps.store.onChange((settings, keys) => {
       if (keys.includes('pets')) this.syncPets(settings);
+      if (keys.includes('paused') && settings.paused) this.visitEvent({ type: 'interrupt' }, Date.now()); // the visitor leaves at once
     });
   }
 
@@ -152,6 +174,15 @@ export class Household {
     return [...this.comps.values()];
   }
 
+  /** The household's own pets (no visitor): menus, the cap and pets:* actions. */
+  residents(): PetController[] {
+    return this.all().filter((pc) => !this.guests.has(pc.petId));
+  }
+
+  isGuest(id: string): boolean {
+    return this.guests.has(id);
+  }
+
   /** settings.pets changed: create and dispose controllers to match. The lead stays pets[0]'s controller. */
   private syncPets(s: Settings, initial = false): void {
     const ids = s.pets.map((p) => p.id);
@@ -171,7 +202,7 @@ export class Household {
       this.leadId = this.lead.petId; // reordered: the running lead keeps its jobs until the next launch
     }
     for (const [id, pc] of this.comps) {
-      if (!ids.includes(id)) {
+      if (!ids.includes(id) && !this.guests.has(id)) {
         this.endRunFor(id);
         pc.dispose();
         this.comps.delete(id);
@@ -244,6 +275,7 @@ export class Household {
   }
 
   stop(): void {
+    if (this.visit) this.removeGuest(this.visit.guestId);
     for (const t of [...this.shyReturnTimers, ...this.banterTimers]) clearTimeout(t);
     for (const pc of this.comps.values()) pc.stop();
     this.persist(Date.now());
@@ -372,6 +404,7 @@ export class Household {
   setFullscreen(on: boolean): void {
     if (this.fullscreen === on) return;
     this.fullscreen = on;
+    if (on) this.visitEvent({ type: 'interrupt' }, Date.now());
     if (on) this.interruptAll(false);
   }
 
@@ -393,7 +426,7 @@ export class Household {
 
   /** A pet is at a decision point with a solo pick: maybe a joint behaviour instead (SPEC §3.3). True = taken. */
   offerJoint(id: string, soloId: string, score: number, now: number): boolean {
-    if (this.comps.size === 0 || this.deps.demo) return false;
+    if (this.comps.size === 0 || this.deps.demo || this.visit) return false; // a visit drives its own joints
     const ctx = this.directorCtx(now);
     if (ctx.blocked || !ctx.social.enabled) return false;
     const world = this.world(now);
@@ -410,6 +443,7 @@ export class Household {
   }
 
   private startRun(c: JointCandidate, world: World, now: number): boolean {
+    if (this.guests.size && !this.visitRun && c.pets.some((id) => this.guests.has(id))) return false; // only the visit pairs with a guest
     const def = jointDef(c.defId);
     if (!def) return false;
     if (!canStartJoint(this.budget, def, this.gates(now), now, !!c.introduction)) return false;
@@ -599,11 +633,16 @@ export class Household {
     this.lastTickAt = now;
     this.budget = refill(this.budget, now);
     const s = this.deps.store.get();
+    if (this.visit && (s.paused || this.lead.isShy() || this.fullscreen)) this.visitEvent({ type: 'interrupt' }, now);
     if (s.paused || this.lead.isShy()) return null;
     let want: number | null = null;
+    if (this.visit) {
+      this.stepVisitTick(now);
+      want = SCRIPT_TICK_MS;
+    }
 
     // the social director: the first meeting greet, then whatever the pets' own decision points offer
-    if (this.comps.size > 0 && !this.deps.demo && now - this.directorCheckAt > 2000) {
+    if (this.comps.size > 0 && !this.deps.demo && !this.visit && now - this.directorCheckAt > 2000) {
       this.directorCheckAt = now;
       if (!this.run && s.social.enabled) {
         const world = this.world(now);
@@ -636,6 +675,7 @@ export class Household {
 
     // queued script steps
     if (this.pumpQueues(now)) want = Math.min(want ?? SCRIPT_TICK_MS, SCRIPT_TICK_MS);
+    if (this.visit) want = Math.min(want ?? SCRIPT_TICK_MS, SCRIPT_TICK_MS);
     this.publishPlay();
     if (now % 60_000 < 260) this.persist(now);
     return want;
@@ -650,7 +690,7 @@ export class Household {
     const s = this.deps.store.get();
     const v = this.vnow(now);
     const world = this.world(now);
-    const pets: SeekerPet[] = world.pets.map((p) => ({ id: p.id, species: p.species, needs: p.needs, mood: p.mood, asleep: p.asleep, available: p.available, x: p.x, width: p.width, displayId: p.displayId }));
+    const pets: SeekerPet[] = world.pets.filter((p) => !this.guests.has(p.id)).map((p) => ({ id: p.id, species: p.species, needs: p.needs, mood: p.mood, asleep: p.asleep, available: p.available, x: p.x, width: p.width, displayId: p.displayId }));
     const c = this.cursor();
     let cursor: { x: number; displayId: number } | null = null;
     if (c) {
@@ -874,7 +914,7 @@ export class Household {
   }
 
   private pickPlayer(kind: string): PetController | null {
-    const all = this.all().filter((p) => !p.isShy());
+    const all = this.residents().filter((p) => !p.isShy());
     if (kind === 'laser') return all.find((p) => laserAllowed(p.species())) ?? null;
     if (kind === 'tug') return all.find((p) => tugAllowed(p.species())) ?? null;
     // the pet that most wants to play
@@ -1019,7 +1059,7 @@ export class Household {
   private nearestTo(t: Toy): PetController | null {
     let best: PetController | null = null;
     let d = Infinity;
-    for (const pc of this.all()) {
+    for (const pc of this.residents()) {
       const st = pc.stateView();
       if (st.displayId !== t.displayId || st.mode === 'sleep') continue;
       const dist = Math.abs(st.x - t.x);
@@ -1152,9 +1192,208 @@ export class Household {
     pc.speak(line.say, undefined, line.emoji);
   }
 
+  // ---------------------------------------------------------------- visits (pet cards, src/shared/friends)
+
+  /** The visitor, for the Den. */
+  visitor(): VisitorInfo | null {
+    if (!this.visit || !this.visitCard) return null;
+    const pc = this.pet(this.visit.guestId);
+    return { name: pc?.petName() ?? this.visitCard.name, species: this.visitCard.species, bio: this.visitCard.bio, leaving: ['wave', 'leave', 'gone'].includes(this.visit.phase) };
+  }
+
+  /** Can a guest come in right now? (One at a time; visitors do not count toward the pet cap.) */
+  mayHost(guestName: string): HostResult {
+    const s = this.deps.store.get();
+    return canHost({ visiting: this.visit !== null, paused: s.paused, shy: this.lead.isShy(), fullscreen: this.fullscreen, pets: this.residents().length, maxOnScreen: MAX_PETS_NOW + 1 }, guestName);
+  }
+
+  /** A pet card's pet comes to visit: it walks in from the nearer screen edge beside the lead. */
+  hostVisit(card: PetCard): HostResult {
+    const ok = this.mayHost(card.name);
+    if (!ok.ok) return ok;
+    const s = this.deps.store.get();
+    const id = newPetId(Math.random, [...s.pets, ...s.petsAway].map((p) => p.id).concat([...this.comps.keys()]));
+    const inst: PetInstance = { id, species: card.species, color: card.color, name: card.name, size: null, position: null, addedAt: 0, wear: cardWear(card.accessories) };
+    this.guests.set(id, inst);
+    const d = this.deps;
+    // no bstore: a memory-only store, so nothing about the visitor is saved
+    const pc = new PetController(d.store, d.packs, d.overlays, d.brain, d.demo, { petId: id, household: this, helplines: d.helplines, spawn: this.edgePoint(), guest: inst });
+    this.comps.set(id, pc);
+    pc.start();
+    this.visitCard = card;
+    this.interruptAll(true);
+    const now = Date.now();
+    const st = startVisit(id, now, Math.random);
+    this.visit = st.visit;
+    this.applyVisit(st.actions, now);
+    this.deps.overlays.broadcastConfig(this.lead.config());
+    for (const p of this.all()) p.republish();
+    this.lead.kick();
+    this.deps.onPetsChanged?.();
+    this.onVisitChanged?.();
+    return ok;
+  }
+
+  /** "Say goodbye" in the Den: the visitor waves and walks out. */
+  sendVisitorHome(): void {
+    if (this.visit) this.visitEvent({ type: 'sendHome' }, Date.now());
+  }
+
+  /** Where a visitor comes in: the lead's display edge with more room. */
+  private edgePoint(): { x: number; displayId: number } | undefined {
+    const st = this.lead.stateView();
+    const d = this.deps.overlays.displays().find((x) => x.id === st.displayId);
+    if (!d) return undefined;
+    const w = this.lead.dims().width;
+    const left = d.workArea.x + w / 2;
+    const right = d.workArea.x + d.workArea.width - w / 2;
+    return { x: st.x - left > right - st.x ? left : right, displayId: d.id };
+  }
+
+  private stepVisitTick(now: number): void {
+    const v = this.visit;
+    if (!v) return;
+    const pc = this.pet(v.guestId);
+    if (!pc) {
+      this.removeGuest(v.guestId);
+      return;
+    }
+    // the walk in or out: done once the guest stands at its target (a few tries; the phase deadline backs it up)
+    if ((v.phase === 'arrive' || v.phase === 'leave') && !this.queues.has(v.guestId) && !pc.busy()) {
+      const st = pc.stateView();
+      const w = this.visitWalk;
+      if (!w || Math.abs(st.x - w.x) < 12 || w.tries >= 4) {
+        this.visitWalk = null;
+        this.visitEvent({ type: 'arrived' }, now);
+        return;
+      }
+      if (st.mode !== 'fall' && st.mode !== 'drag') {
+        w.tries++;
+        const face = v.phase === 'arrive' ? () => pc.face(this.lead.stateView().x >= pc.stateView().x ? 1 : -1) : () => undefined;
+        this.enqueue(v.guestId, [{ type: 'goTo', x: w.x, run: false }, { type: 'call', fn: face }], true);
+      }
+    }
+    if (v.jointPending && this.visitRun && !this.run) {
+      this.visitRun = false;
+      this.visitEvent({ type: 'jointEnded' }, now);
+      return;
+    }
+    this.visitEvent({ type: 'tick' }, now);
+  }
+
+  private visitEvent(ev: VisitEvent, now: number): void {
+    if (!this.visit) return;
+    const s = this.deps.store.get();
+    const before = this.visit.phase;
+    const r = stepVisit(this.visit, ev, now, { reducedMotion: this.lead.reducedMotion(), travelAllowed: s.walkAround && !s.paused });
+    this.visit = r.visit;
+    this.applyVisit(r.actions, now);
+    if (this.visit && this.visit.phase !== before) this.onVisitChanged?.();
+  }
+
+  private applyVisit(actions: readonly VisitAction[], now: number): void {
+    const v = this.visit;
+    if (!v) return;
+    const guest = this.pet(v.guestId);
+    for (const a of actions) {
+      if (a.type === 'remove') {
+        this.removeGuest(v.guestId);
+        return;
+      }
+      if (!guest) continue;
+      const g = guest.stateView();
+      const host = this.lead.stateView();
+      const towardHost: 1 | -1 = host.x >= g.x ? 1 : -1;
+      switch (a.type) {
+        case 'walkIn': {
+          // stop beside the lead, on the side the guest comes from
+          const gap = (this.lead.dims().width + guest.dims().width) * 0.75;
+          const world = this.world(now);
+          const me = world.pets.find((p) => p.id === v.guestId);
+          const x = host.x - towardHost * gap;
+          this.visitWalk = { x: me ? clampToFloor(x, me, world.floors) : x, tries: 0 }; // walked by stepVisitTick
+          break;
+        }
+        case 'startJoint': {
+          this.visitRun = true;
+          if (!this.jointBetween(a.defId, v.guestId, this.leadId, now)) {
+            this.visitRun = false;
+            this.visitEvent({ type: 'jointFailed' }, now);
+            return;
+          }
+          break;
+        }
+        case 'hello':
+          this.enqueue(v.guestId, [{ type: 'call', fn: () => guest.face(towardHost) }, { type: 'anim', anim: this.animFor(guest, 'wave'), holdMs: 1500 }], true);
+          guest.speak(pickLine(VISIT_HELLO, Math.random));
+          break;
+        case 'wave':
+          if (this.run?.run.pets.includes(v.guestId)) this.endRunFor(v.guestId);
+          this.visitRun = false;
+          this.enqueue(v.guestId, [{ type: 'call', fn: () => guest.face(towardHost) }, { type: 'anim', anim: this.animFor(guest, 'wave'), holdMs: 1800 }], true);
+          guest.speak(pickLine(VISIT_BYE, Math.random));
+          break;
+        case 'walkOut': {
+          const world = this.world(now);
+          const f = world.floors[g.displayId];
+          const half = guest.dims().width / 2;
+          const x = f ? (g.x - f.left < f.right - g.x ? f.left + half : f.right - half) : g.x;
+          if (this.run?.run.pets.includes(v.guestId)) this.endRunFor(v.guestId);
+          this.visitWalk = { x, tries: 0 };
+          this.queues.delete(v.guestId);
+          break;
+        }
+      }
+    }
+  }
+
+  /** A visit joint between the guest and the lead, outside the director (user-initiated, so no token gate). */
+  private jointBetween(defId: string, a: string, b: string, now: number): boolean {
+    const def = jointDef(defId);
+    if (!def || this.run || this.game) return false;
+    const pa = this.pet(a);
+    const pb = this.pet(b);
+    if (!pa || !pb || pb.isShy() || pa.isShy()) return false;
+    if (pb.stateView().mode === 'sleep') pb.wake();
+    const world = this.world(now);
+    for (const p of world.pets) if (p.id === a || p.id === b) p.available = true;
+    const roles = { [a]: def.roles[0].id, [b]: def.roles[1]?.id ?? def.roles[0].id };
+    const c: JointCandidate = { defId, special: null, pets: [a, b], roles, score: 1, durationMs: def.durationMs[0], introduction: defId === 'greet' };
+    return this.startRun(c, world, now);
+  }
+
+  /** The visit is over: the guest goes, and nothing about it stays (director memory pruned, no saved state). */
+  private removeGuest(id: string): void {
+    const pc = this.comps.get(id);
+    if (this.run?.run.pets.includes(id)) this.endRunFor(id, false);
+    this.queues.delete(id);
+    if (pc) {
+      pc.dispose();
+      this.comps.delete(id);
+      this.deps.overlays.removeCompanion(id);
+    }
+    this.guests.delete(id);
+    this.visit = null;
+    this.visitCard = null;
+    this.visitRun = false;
+    this.visitWalk = null;
+    const pairs = Object.fromEntries(Object.entries(this.director.pairs).filter(([k]) => !k.split('|').includes(id)));
+    const gain = { ...this.director.gain };
+    delete gain[id];
+    this.director = { ...this.director, pairs, gain };
+    for (const k of Object.keys(this.lastTouched)) if (k === id) delete this.lastTouched[k];
+    if (this.lead) {
+      this.deps.overlays.broadcastConfig(this.lead.config());
+      for (const p of this.all()) p.republish();
+    }
+    this.deps.onPetsChanged?.();
+    this.onVisitChanged?.();
+  }
+
   // ---------------------------------------------------------------- shy and interrupts
 
   hideShy(reason: 'camera' | 'screenShare' | null): void {
+    this.visitEvent({ type: 'interrupt' }, Date.now()); // a visitor goes home rather than hide and come back
     for (const t of this.shyReturnTimers) clearTimeout(t);
     this.shyReturnTimers = [];
     this.interruptAll(true);
@@ -1197,6 +1436,7 @@ export class Household {
       play: JSON.parse(this.lastPlayJson) as unknown,
       fullscreen: this.fullscreen,
       budget: this.budget.tokens,
+      visit: this.visit ? { phase: this.visit.phase, guest: this.visit.guestId, jointPending: this.visit.jointPending } : null,
     };
   }
 

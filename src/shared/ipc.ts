@@ -9,6 +9,7 @@ import type { ProviderStatus } from './brain-types.js';
 import type { PowerProfile } from './power.js';
 import type { HomeState, MenuAction } from './popover.js';
 import type { PetColorChoice } from './pet-palette.js';
+import type { Wear } from './wardrobe.js';
 import type { StreamBackground } from './stream/view.js';
 import type { TwitchStatus } from './stream/irc.js';
 
@@ -85,6 +86,8 @@ export interface CompanionInfo {
   /** colour choice id or custom colour, null = species default */
   color: PetColorChoice | null;
   name: string;
+  /** a visitor's own accessories (its pet card); a resident's come from settings.pets and the wardrobe */
+  wear?: Wear;
 }
 
 /** What the overlay draws for a game or an attention step: the toy and the laser dot, only while one is live. */
@@ -306,7 +309,12 @@ export interface SettingsSnapshot {
   windowPerchAvailable?: boolean;
   /** streamer mode and the Twitch chat link, for the Den's indicator (absent before main wires it) */
   stream?: { twitch: TwitchStatus; window: boolean };
+  /** a pet card's visitor on the desk now (design/desk-friends.md), else null */
+  visitor?: { name: string; species: string; bio: string; leaving: boolean } | null;
 }
+
+/** A desk-friends action (pet card save, open, goodbye): a short line for the Den, or cancelled. */
+export type FriendResult = { ok: boolean; message: string } | { ok: false; cancelled: true };
 
 export type ImportResult = { ok: true; id: string; name: string } | { ok: false; error: string } | { ok: false; cancelled: true };
 
@@ -334,6 +342,11 @@ export interface SettingsApi {
   petsAction(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; reason?: string } | null>;
   /** streamer mode: bring the "Perch for OBS" window to the front */
   showStreamWindow(): void;
+  /** desk friends: save a pet card (grown-up check in kid-safe mode), open one, a dropped card's text, goodbye */
+  exportCard(petId: string, bio: string): Promise<FriendResult | null>;
+  openCard(): Promise<FriendResult | null>;
+  importCardText(text: string): Promise<FriendResult | null>;
+  sendVisitorHome(): Promise<FriendResult | null>;
 }
 
 export const CH = {

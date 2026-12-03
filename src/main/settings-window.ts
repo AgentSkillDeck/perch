@@ -97,10 +97,16 @@ async function showInDock(): Promise<void> {
  * copy and paste work in the Den's text fields, instead of Electron's default menu (Reload, DevTools, Help links).
  */
 let appMenuSet = false;
+/** File › Open Pet Card… (src/main/friends.ts sets it) */
+let openCard: (() => void) | null = null;
+export function setOpenCardHandler(fn: () => void): void {
+  openCard = fn;
+}
 function ensureAppMenu(): void {
   if (appMenuSet || process.platform !== 'darwin') return;
   appMenuSet = true;
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
+  const file: Electron.MenuItemConstructorOptions = { label: 'File', submenu: [{ label: 'Open Pet Card…', accelerator: 'CmdOrCtrl+O', click: () => openCard?.() }, { type: 'separator' }, { role: 'close' }] };
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, file, { role: 'editMenu' }, { role: 'windowMenu' }]));
 }
 
 function hideFromDock(): void {

@@ -158,7 +158,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
 /** The avatar row and the household games (multi-pet). */
 function householdState(d: StateDeps, focus: PetController, s: Settings): Pick<MenuState, 'household' | 'games'> {
   const hh = d.household;
-  const all = hh ? hh.all() : [d.pet];
+  const all = hh ? hh.residents() : [d.pet]; // a visitor (pet card) is not in the avatar row or the cap
   const cap = petCap(s.maxPets);
   return {
     household: {

@@ -197,6 +197,24 @@
             <input type="checkbox" class="switch" role="switch" id="socialBanter" />
           </label>
         </div>
+        <div class="group" id="friends-group">
+          <div class="row" data-k="desk friends pet card share save export">
+            <div class="text"><span class="label">Share my pet card</span><span class="help" id="card-save-help">A small file with your pet's kind, colour and name. A friend opens it and your pet visits their desk for a few minutes.</span></div>
+            <span class="hh-add"><select id="card-pet" aria-label="Pet"></select><button type="button" id="card-save">Save card…</button></span>
+          </div>
+          <div class="row" data-k="pet card bio line about">
+            <div class="text"><span class="label">A line about them</span><span class="help">Optional. Your friend sees it when they open the card.</span></div>
+            <input type="text" id="card-bio" maxlength="80" autocomplete="off" placeholder="Likes boxes and naps." />
+          </div>
+          <div class="row" data-k="desk friends open pet card visitor visit import">
+            <div class="text"><span class="label">Open a pet card</span><span class="help" id="card-help">Or drop a .perchpet file on this window. A visitor stays a few minutes and never takes a pet slot.</span></div>
+            <button type="button" id="card-open" class="secondary">Open…</button>
+          </div>
+          <div class="row" id="visitor-row" hidden>
+            <div class="text"><span class="label" id="visitor-label"></span><span class="help" id="visitor-help"></span></div>
+            <button type="button" id="visitor-bye" class="secondary">Say goodbye</button>
+          </div>
+        </div>
       </section>
 
       <!-- ============ Wardrobe (src/renderer/settings/wardrobe.ts) ============ -->

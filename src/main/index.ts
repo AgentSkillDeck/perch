@@ -25,6 +25,7 @@ if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', dis
 
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
+import { registerFriends } from './friends.js';
 import { OverlayManager } from './overlay-manager.js';
 import { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
@@ -590,6 +591,7 @@ function main(): void {
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
       registerPetGalleryIpc(deps);
+      registerFriends({ store: s, packs, overlays: ov, household: hh, yieldDialog, openDen: openSettings, push: () => pushSettingsChanged(deps) });
       s.onChange(() => pushSettingsChanged(deps));
       // "Perch on windows": the Den shows "not available" once window positions cannot be read; the helper ends with us
       windowWatch.onStatus = () => pushSettingsChanged(deps);

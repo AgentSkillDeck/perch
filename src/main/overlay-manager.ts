@@ -461,12 +461,12 @@ export class OverlayManager {
   }
 
   /** While capturing, keep the compose field and the user's own words out of the picture (they may be private). */
-  async hideChatForCapture(displayId: number): Promise<() => void> {
+  async hideChatForCapture(displayId: number, extraSelectors = ''): Promise<() => void> {
     const o = this.overlays.get(displayId);
     if (!o || !o.ready || o.win.isDestroyed()) return () => {};
     const wc = o.win.webContents;
     try {
-      const key = await wc.insertCSS('#chat, #thread, #msg-user, #bubble-user { visibility: hidden !important; }');
+      const key = await wc.insertCSS(`#chat, #thread, #msg-user, #bubble-user${extraSelectors ? `, ${extraSelectors}` : ''} { visibility: hidden !important; }`);
       return () => {
         if (!wc.isDestroyed()) void wc.removeInsertedCSS(key).catch(() => {});
       };

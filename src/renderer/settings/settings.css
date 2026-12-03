@@ -1156,3 +1156,16 @@ input[type='range'] {
     color: var(--accent) !important;
   }
 }
+
+/* Desk friends (Pets pane): a dropped pet card, and a refusal line */
+#card-bio {
+  width: 220px;
+}
+.help.friends-error {
+  color: var(--danger);
+}
+body.friends-drop #friends-group {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}

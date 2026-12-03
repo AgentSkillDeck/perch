@@ -46,6 +46,7 @@ import { initSupport } from './support.js';
 import { renderStream, wireStream } from './stream.js';
 import { renderSeasons } from './seasons.js';
 import { initScrapbook } from './scrapbook.js';
+import { initFriends, renderFriends } from './friends.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 import { initWardrobe, renderWardrobe } from './wardrobe.js';
@@ -703,6 +704,7 @@ function render(next: SettingsSnapshot): void {
   $<HTMLInputElement>('socialBanter').disabled = !s.social.enabled;
   renderHousehold(next);
   renderWardrobe(next);
+  renderFriends(next);
   const quips = $<HTMLTextAreaElement>('quips');
   if (document.activeElement !== quips) quips.value = s.quips.join('\n');
 
@@ -1163,6 +1165,7 @@ window.setInterval(() => {
 
 const scrapbook = initScrapbook();
 initGallery(api, window.perchGallery);
+initFriends(api);
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 const support = initSupport(api);
 initWardrobe({ petsAct });
