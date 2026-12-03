@@ -204,5 +204,13 @@ export function giftLine(item: Accessory, n: number): string {
   return f(item.name.toLowerCase());
 }
 
+/** The Den's wardrobe bridge (src/preload/settings.ts → src/main/wardrobe.ts). */
+export interface WardrobeApi {
+  /** the honour-system tick */
+  setSupporter(on: boolean): Promise<{ ok: boolean } | null>;
+  /** open Ko-fi in the browser (a grown-up confirms first in kid-safe mode) */
+  openKofi(): Promise<{ ok: boolean } | null>;
+}
+
 /** The honour-system copy (Den). */
 export const SUPPORTER_THANKS = 'Thank you! We trust you.';

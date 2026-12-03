@@ -131,6 +131,33 @@
         </div>
       </section>
 
+      <!-- ============ Wardrobe (src/renderer/settings/wardrobe.ts) ============ -->
+      <section class="pane" data-pane="wardrobe" hidden>
+        <header class="pane-head"><h1>Wardrobe</h1><p class="blurb"></p></header>
+        <div class="group">
+          <div class="row" data-k="wardrobe dress who pet hats accessories">
+            <div class="text"><span class="label">Dressing</span><span class="help" id="wd-who-help"></span></div>
+            <div id="wd-pets" class="seg" role="radiogroup" aria-label="Which pet"></div>
+          </div>
+          <div class="row" data-k="gift found next days together">
+            <div class="text"><span class="label">Found together <span class="muted" id="wd-count"></span></span><span class="help" id="wd-next"></span></div>
+          </div>
+          <div class="wd-grid" id="wd-found" data-k="hat beanie bow bandana scarf crown glasses sunglasses headphones collar chef wizard flower"></div>
+        </div>
+        <h2>Supporter set</h2>
+        <div class="group">
+          <label class="row" data-k="supporter support thanks honour donate ko-fi heart golden bow coffee">
+            <div class="text"><span class="label">I've supported Perch ♥</span><span class="help">Tick this if you've chipped in. We don't check, we trust you. It unlocks three thank-you items, and nothing here is better than what your pets find.</span><span class="help wd-thanks" id="wd-thanks" hidden></span></div>
+            <input type="checkbox" class="switch" role="switch" id="wd-supporter" />
+          </label>
+          <div class="wd-grid" id="wd-supporter-grid"></div>
+          <div class="row" data-k="ko-fi kofi support donate tip coffee">
+            <div class="text"><span class="label">Support Perch on Ko-fi</span><span class="help" id="wd-kofi-help"></span></div>
+            <button type="button" class="secondary" id="wd-kofi">Ko-fi ☕</button>
+          </div>
+        </div>
+      </section>
+
       <section class="pane" data-pane="relief" hidden>
         <header class="pane-head"><h1>Stress relief</h1><p class="blurb"></p></header>
         <div class="group">
