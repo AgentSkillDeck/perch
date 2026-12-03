@@ -25,6 +25,7 @@ if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', dis
 
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
+import { registerFriends } from './friends.js';
 import { OverlayManager } from './overlay-manager.js';
 import { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
@@ -589,6 +590,7 @@ function main(): void {
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
       registerPetGalleryIpc(deps);
+      registerFriends({ store: s, packs, household: hh, yieldDialog, push: () => pushSettingsChanged(deps) });
       s.onChange(() => pushSettingsChanged(deps));
       // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
       const leadPet = controller;

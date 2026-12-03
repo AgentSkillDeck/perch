@@ -70,6 +70,7 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
     brains: deps.brain.statuses(),
     pane: lastPane(),
     stream: deps.streamStatus?.(),
+    visitor: deps.household?.visitor() ?? null,
   };
 }
 
