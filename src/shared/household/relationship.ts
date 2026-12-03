@@ -109,7 +109,8 @@ export interface OutcomeDef {
 export function applyJointOutcome(r: Relationship, def: OutcomeDef, outcome: 'completed' | 'interrupted', now: number, contestDecided = true): Relationship {
   const out: Relationship = { ...r, familiarity: Math.min(R.familiarity.cap, r.familiarity + R.familiarity.perJoint), lastJointAt: now };
   if (outcome === 'interrupted') return out;
-  const contact = def.category === 'contact' || def.id === 'napNear' || def.id === 'napPile';
+  // the scuffle always ends nose to nose (the make-up beat): it counts as contact, so play-fights grow fondness
+  const contact = def.category === 'contact' || def.id === 'napNear' || def.id === 'napPile' || def.id === 'scuffle';
   out.fondness = Math.min(R.fondness.cap, r.fondness + (contact ? R.fondness.perContactJoint : R.fondness.perOtherJoint));
   if (def.category === 'play') out.playfulness = Math.min(R.playfulness.cap, r.playfulness + R.playfulness.perPlayJoint);
   if (def.category === 'contest' && contestDecided) out.rivalry = Math.min(R.rivalry.cap, r.rivalry + R.rivalry.perContestOutcome);

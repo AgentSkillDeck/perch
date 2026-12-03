@@ -4,13 +4,15 @@
  * controllers (the state machine's additive goTo/face actions and the existing react/behave paths).
  *
  * Phase 1 scripts: greet (+ penguinBow, introduction), tag (+ catDogChase), followLeader (+ duckWaddleLine),
- * stareContest (+ catJudgeOff), copycat, napNear. Every travel target is clamped to the pet's own display.
+ * stareContest (+ catJudgeOff), copycat, napNear. Temperament pair play: scuffle (+ pillow-bonks for gentle pairs),
+ * pounce, showOff (chemistry.ts). Every travel target is clamped to the pet's own display.
  */
 import { getSpecies } from '../species/index.js';
 import type { Rng } from '../state-machine.js';
 import { jointDef, type JointCandidate, type JointEnd } from './director.js';
 import { SOCIAL } from './social-generated.js';
 import { clampToFloor, type World, type WorldPet } from './world.js';
+import { SHOW_OFF_FLIERS, SHOW_OFF_MOVE, audienceReaction, gentlePair, scuffleOutcome } from './chemistry.js';
 
 export interface SyncSpec {
   kind: 'breath' | 'dance' | 'binky';
@@ -27,6 +29,10 @@ export type JointAction =
   | { type: 'suppress'; what: ('blink' | 'glance')[] }
   | { type: 'squash'; amount: number }
   | { type: 'gaitStyle'; style: 'waddle' | null }
+  /** a hidden effect trick on this pet (dust cloud, stars, hearts): particles only */
+  | { type: 'fx'; trick: string }
+  /** fly a path (feet points, global DIP); `calm` is the in-place anim when flying is not allowed (reduced motion) */
+  | { type: 'fly'; path: { x: number; y: number }[]; anim: string; calm: string }
   /** hand the pet back to its own chooser */
   | { type: 'release' };
 
@@ -59,6 +65,11 @@ export interface JointRun {
     holdMs?: number;
     banterDone?: boolean;
     target?: Record<string, number>;
+    /** scuffle: both dizzy (true) or a winner (`winner`, loser in `loser`); gentle: pillow-bonks */
+    tie?: boolean;
+    winner?: string | null;
+    gentle?: boolean;
+    bonks?: number;
   };
   sync: SyncSpec | null;
 }
@@ -152,6 +163,12 @@ export function stepJoint(run: JointRun, world: World, now: number, rng: Rng): S
       return stepCopycat(run, world, now, rng);
     case 'napNear':
       return stepNap(run, world, now, rng);
+    case 'scuffle':
+      return stepScuffle(run, world, now, rng);
+    case 'pounce':
+      return stepPounce(run, world, now, rng);
+    case 'showOff':
+      return stepShowOff(run, world, now, rng);
     default:
       return finish(run, 'interrupted', []);
   }
@@ -543,4 +560,235 @@ function stepNap(run: JointRun, w: World, now: number, _rng: Rng): StepResult {
       return finish(run, 'completed', []);
   }
   return idle(run);
+}
+
+// ---------------------------------------------------------------------------
+// scuffle (+ pillow-bonks): a cartoon play-fight that always ends in a make-up
+// ---------------------------------------------------------------------------
+
+const BONKS = 4;
+
+function contactX(mover: WorldPet, other: WorldPet, w: World): number {
+  const side = mover.x <= other.x ? -1 : 1;
+  return clampToFloor(other.x + side * (other.width / 2 + mover.width / 2 - 4), mover, w.floors);
+}
+
+function makeUp(run: JointRun, aId: string, bId: string, now: number): StepResult {
+  return {
+    run: to(run, 'makeup', now),
+    actions: [
+      out(aId, { type: 'face', toward: bId }),
+      out(bId, { type: 'face', toward: aId }),
+      out(aId, { type: 'anim', anim: 'sniff', holdMs: 1000 }),
+      out(bId, { type: 'anim', anim: 'sniff', holdMs: 1000 }),
+      out(aId, { type: 'fx', trick: 'hearts' }),
+      out(bId, { type: 'fx', trick: 'hearts' }),
+    ],
+    banter: true,
+    end: null,
+  };
+}
+
+function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult {
+  const [aId] = roleOf(run, 'instigator');
+  const bId = other(run, aId);
+  const a = pet(w, aId);
+  const b = pet(w, bId);
+  const since = now - run.phaseAt;
+  switch (run.phase) {
+    case 'start': {
+      const gentle = gentlePair(a.species, b.species);
+      if (run.reducedMotion) {
+        // a short bump-and-giggle in place: no tumble, no travel
+        return { run: to(run, 'rmBump', now, { gentle, tie: true }), actions: [out(aId, { type: 'face', toward: bId }), out(bId, { type: 'face', toward: aId }), out(aId, { type: 'anim', anim: 'reach', holdMs: 500 }), out(bId, { type: 'squash', amount: 0.2 })], banter: false, end: null };
+      }
+      return { run: to(run, 'invite', now, { gentle }), actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'anim', anim: 'bow', holdMs: 700 }), out(bId, { type: 'face', toward: aId }), out(bId, { type: 'anim', anim: 'stare', holdMs: 700 })], banter: false, end: null };
+    }
+    case 'rmBump':
+      if (since < 600) return idle(run);
+      return { run: to(run, 'rmGiggle', now), actions: [out(aId, { type: 'anim', anim: 'happy', holdMs: 900 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 900 })], banter: false, end: null };
+    case 'rmGiggle':
+      if (since < 1000) return idle(run);
+      return makeUp(run, aId, bId, now);
+    case 'invite': {
+      if (since < 800) return idle(run);
+      const x = contactX(a, b, w);
+      return { run: to(run, 'approach', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: run.data.gentle ? 'walk' : 'run' })], banter: false, end: null };
+    }
+    case 'approach': {
+      const touching = boxGap(a, b) < CONTACT_GAP_PX + 8;
+      if (!arrived(w, run) && !touching && since < PHASE_TIMEOUT_MS) return idle(run);
+      if (run.data.gentle) {
+        // pillow-bonks: alternating soft boops, then a giggle
+        return { run: to(run, 'bonk', now, { target: undefined, bonks: 0, tie: true }), actions: [out(aId, { type: 'face', toward: bId }), out(bId, { type: 'face', toward: aId })], banter: false, end: null };
+      }
+      // the cartoon dust cloud: both whirl inside it, stars fly out; nobody is hit
+      return {
+        run: to(run, 'cloud', now, { target: undefined }),
+        actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'fx', trick: 'scuffle' }), out(aId, { type: 'anim', anim: 'spin', holdMs: 2200 }), out(bId, { type: 'anim', anim: 'spin', holdMs: 2200 })],
+        banter: false,
+        end: null,
+      };
+    }
+    case 'bonk': {
+      if (since < 550) return idle(run);
+      const n = run.data.bonks ?? 0;
+      if (n >= BONKS) return { run: to(run, 'giggle', now), actions: [out(aId, { type: 'anim', anim: 'happy', holdMs: 1000 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 1000 })], banter: false, end: null };
+      const [who, hit] = n % 2 === 0 ? [aId, bId] : [bId, aId];
+      return { run: to(run, 'bonk', now, { bonks: n + 1 }), actions: [out(who, { type: 'anim', anim: 'reach', holdMs: 400 }), out(hit, { type: 'squash', amount: 0.25 }), out(hit, { type: 'fx', trick: 'boing' })], banter: false, end: null };
+    }
+    case 'giggle':
+      if (since < 1100) return idle(run);
+      return makeUp(run, aId, bId, now);
+    case 'cloud': {
+      if (since < 2300) return idle(run);
+      const o = scuffleOutcome(a, b, rng);
+      if (o.kind === 'tie') {
+        return {
+          run: to(run, 'result', now, { tie: true, winner: null, loser: null }),
+          actions: [out(aId, { type: 'anim', anim: 'dizzy', holdMs: 1800 }), out(bId, { type: 'anim', anim: 'dizzy', holdMs: 1800 }), out(aId, { type: 'fx', trick: 'dizzy' }), out(bId, { type: 'fx', trick: 'dizzy' })],
+          banter: false,
+          end: null,
+        };
+      }
+      // the winner struts, the loser sulks (briefly: the make-up comes next)
+      return {
+        run: to(run, 'result', now, { tie: false, winner: o.winner, loser: o.loser }),
+        actions: [out(o.winner, { type: 'anim', anim: 'dance', holdMs: 1500 }), out(o.loser, { type: 'anim', anim: 'offended', holdMs: 1700 })],
+        banter: false,
+        end: null,
+      };
+    }
+    case 'result':
+      if (since < 1900) return idle(run);
+      return makeUp(run, aId, bId, now);
+    case 'makeup':
+      if (since < 1300) return idle(run);
+      return finish(run, 'completed', [], { contestDecided: run.data.tie === false });
+  }
+  return idle(run);
+}
+
+// ---------------------------------------------------------------------------
+// pounce: stalk, wiggle, pounce, a startled hop and a short chase
+// ---------------------------------------------------------------------------
+
+function stepPounce(run: JointRun, w: World, now: number, rng: Rng): StepResult {
+  const [pId] = roleOf(run, 'pouncer');
+  const tId = other(run, pId);
+  const p = pet(w, pId);
+  const t = pet(w, tId);
+  const since = now - run.phaseAt;
+  switch (run.phase) {
+    case 'start':
+      return { run: to(run, 'crouch', now), actions: [out(pId, { type: 'face', toward: tId }), out(pId, { type: 'lookAt', target: tId }), out(pId, { type: 'anim', anim: 'stare', holdMs: 1200 })], banter: false, end: null };
+    case 'crouch': {
+      if (since < 1300) return idle(run);
+      const side = p.x <= t.x ? -1 : 1;
+      const x = clampToFloor(t.x + side * 2 * Math.max(p.width, t.width), p, w.floors);
+      if (Math.abs(x - p.x) < ARRIVE_PX * 2) return { run: to(run, 'wiggle', now), actions: [out(pId, { type: 'anim', anim: 'stare', holdMs: 500 })], banter: false, end: null };
+      return { run: to(run, 'stalk', now, { target: { [pId]: x } }), actions: [out(pId, { type: 'goTo', x, speed: 'walk' })], banter: false, end: null };
+    }
+    case 'stalk':
+      if (!arrived(w, run) && since < PHASE_TIMEOUT_MS) return idle(run);
+      return { run: to(run, 'wiggle', now, { target: undefined }), actions: [out(pId, { type: 'face', toward: tId }), out(pId, { type: 'anim', anim: 'stare', holdMs: 500 })], banter: false, end: null };
+    case 'wiggle': {
+      if (since < 600) return idle(run);
+      const x = contactX(p, t, w);
+      return { run: to(run, 'leap', now, { target: { [pId]: x } }), actions: [out(pId, { type: 'goTo', x, speed: 'run' })], banter: false, end: null };
+    }
+    case 'leap':
+      if (!arrived(w, run) && boxGap(p, t) >= CONTACT_GAP_PX + 8 && since < 4000) return idle(run);
+      return { run: to(run, 'startle', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'hop', holdMs: 500 }), out(tId, { type: 'face', toward: pId }), out(tId, { type: 'anim', anim: 'happy', holdMs: 600 })], banter: false, end: null };
+    case 'startle': {
+      if (since < 700) return idle(run);
+      const x = runAwayX(t, p, w, rng);
+      return { run: to(run, 'chase', now, { target: { [tId]: x } }), actions: [out(tId, { type: 'goTo', x, speed: 'run' }), out(pId, { type: 'goTo', x: clampToFloor(x - Math.sign(x - t.x || 1) * (p.width / 2 + t.width / 2 + 10), p, w.floors), speed: 'run' })], banter: false, end: null };
+    }
+    case 'chase':
+      if (!arrived(w, run) && since < 3500) return idle(run);
+      return { run: to(run, 'end', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'happy', holdMs: 800 }), out(tId, { type: 'anim', anim: 'happy', holdMs: 800 })], banter: true, end: null };
+    case 'end':
+      if (since < 1000) return idle(run);
+      return finish(run, 'completed', []);
+  }
+  return idle(run);
+}
+
+// ---------------------------------------------------------------------------
+// showOff: the dragon or the duck flies a loop over its audience; others do their move
+// ---------------------------------------------------------------------------
+
+/** A loop up and over `aud` (a full loop-the-loop for the dragon, an arc for the duck), landing on its far side. */
+export function showOffPath(perf: WorldPet, aud: WorldPet, w: World): { path: { x: number; y: number }[]; landX: number } {
+  const floor = w.floors[perf.displayId]?.y ?? perf.y;
+  const dir = aud.x >= perf.x ? 1 : -1;
+  const landX = clampToFloor(aud.x + dir * (aud.width / 2 + perf.width / 2 + 24), perf, w.floors);
+  const r = Math.max(50, perf.height * 0.8);
+  const cx = aud.x;
+  const cy = floor - aud.height - perf.height * 0.5 - r;
+  const path: { x: number; y: number }[] = [];
+  // climb to the near side of the loop
+  const startX = clampToFloor(cx - dir * r, perf, w.floors);
+  for (let i = 1; i <= 6; i++) {
+    const k = i / 6;
+    path.push({ x: perf.x + (startX - perf.x) * k, y: perf.y + (cy - perf.y) * Math.sin((k * Math.PI) / 2) });
+  }
+  if (perf.species === 'dragon') {
+    // loop-the-loop: from the near side, over the top, down the far side, under, and up the near side again
+    for (let i = 1; i <= 16; i++) {
+      const th = Math.PI + (i / 16) * 2 * Math.PI; // screen y grows down: the first quarter goes up and over
+      path.push({ x: cx + dir * r * Math.cos(th), y: cy + r * Math.sin(th) });
+    }
+  }
+  // over the top and down to the far side
+  for (let i = 1; i <= 8; i++) {
+    const k = i / 8;
+    const x = startX + (landX - startX) * k;
+    const y = cy - Math.sin(k * Math.PI) * r * 0.6 + (floor - cy) * k * k;
+    path.push({ x, y: Math.min(floor, y) });
+  }
+  path.push({ x: landX, y: floor });
+  return { path, landX };
+}
+
+function stepShowOff(run: JointRun, w: World, now: number, _rng: Rng): StepResult {
+  const [pId] = roleOf(run, 'performer');
+  const aId = other(run, pId);
+  const p = pet(w, pId);
+  const a = pet(w, aId);
+  const since = now - run.phaseAt;
+  switch (run.phase) {
+    case 'start':
+      return { run: to(run, 'glance', now), actions: [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'anim', anim: 'stare', holdMs: 600 }), out(aId, { type: 'lookAt', target: pId })], banter: false, end: null };
+    case 'glance': {
+      if (since < 700) return idle(run);
+      if (SHOW_OFF_FLIERS.has(p.species) && !run.reducedMotion) {
+        const { path, landX } = showOffPath(p, a, w);
+        return { run: to(run, 'flying', now, { target: { [pId]: landX } }), actions: [out(pId, { type: 'fly', path, anim: 'fly', calm: 'flap' }), out(aId, { type: 'anim', anim: 'stare', holdMs: 1500 })], banter: false, end: null };
+      }
+      const move = SHOW_OFF_MOVE[p.species] ?? 'spin';
+      return { run: to(run, 'move', now), actions: [out(pId, { type: 'anim', anim: move, holdMs: 1800 })], banter: false, end: null };
+    }
+    case 'flying': {
+      const floor = w.floors[p.displayId]?.y ?? p.y;
+      const landed = p.y >= floor - 1 && since > 800;
+      if (!(landed && arrived(w, run)) && !(landed && since > 2500) && since < 20_000) return idle(run);
+      return react(run, pId, aId, a, now);
+    }
+    case 'move':
+      if (since < 1900) return idle(run);
+      return react(run, pId, aId, a, now);
+    case 'bow':
+      if (since < 1500) return idle(run);
+      return finish(run, 'completed', []);
+  }
+  return idle(run);
+}
+
+function react(run: JointRun, pId: string, aId: string, a: WorldPet, now: number): StepResult {
+  const verdict = audienceReaction(a.species);
+  const actions: PetActionOut[] = [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'anim', anim: 'bow', holdMs: 800 }), out(aId, { type: 'anim', anim: verdict, holdMs: verdict === 'groom' ? 1400 : 900 })];
+  if (verdict === 'happy') actions.push(out(aId, { type: 'fx', trick: 'hearts' }));
+  return { run: to(run, 'bow', now, { target: undefined }), actions, banter: true, end: null };
 }

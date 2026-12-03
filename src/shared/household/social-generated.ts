@@ -1171,6 +1171,239 @@ export const SOCIAL: SocialData = {
       ],
       "reducedMotion": "Hider sits behind the seeker's back; seeker turns around; both happy.",
       "variants": []
+    },
+    {
+      "id": "scuffle",
+      "phase": 1,
+      "kind": "jointSetPiece",
+      "category": "contest",
+      "pets": [
+        2,
+        2
+      ],
+      "roles": [
+        {
+          "id": "instigator",
+          "front": true
+        },
+        {
+          "id": "partner",
+          "front": false
+        }
+      ],
+      "base": 0.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.8
+        },
+        "tiredness": {
+          "kind": "down",
+          "strength": 0.8
+        }
+      },
+      "traits": {
+        "energetic": 0.6,
+        "bold": 0.6,
+        "silly": 0.4
+      },
+      "rel": {
+        "playfulness": {
+          "kind": "up",
+          "strength": 0.8
+        },
+        "familiarity": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "requires": {
+        "sameDisplay": true,
+        "maxStartDistance": 6,
+        "bothAwake": true,
+        "familiarity": 0.1
+      },
+      "gates": [
+        "social",
+        "roughPlay",
+        "setPiece"
+      ],
+      "cooldownMs": 1800000,
+      "durationMs": [
+        7000,
+        11000
+      ],
+      "window": "merge",
+      "tier": "motion",
+      "banter": "play",
+      "effects": {
+        "boredom": -0.3,
+        "tiredness": 0.06
+      },
+      "beats": [
+        "instigator: play-bow (anim bow) toward partner; partner: stare",
+        "instigator: run to contact",
+        "both: a cartoon dust-cloud tumble with stars (fx scuffle; both anim spin 2.2 s), never a hit",
+        "outcome (chemistry.ts scuffleOutcome): both dizzy (fx dizzy) OR the winner struts (anim dance) and the loser sulks (anim offended)",
+        "make-up: both face each other, nuzzle (anim sniff), hearts; banter (play)",
+        "a gentle pair (hamster, guinea pig, bunny) plays pillow-bonks instead: alternating boops, then a giggle (anim happy), make-up"
+      ],
+      "reducedMotion": "No tumble and no travel: a short bump-and-giggle in place (reach, happy, happy), then the make-up nuzzle.",
+      "variants": [
+        "pillowBonks"
+      ]
+    },
+    {
+      "id": "pounce",
+      "phase": 1,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [
+        2,
+        2
+      ],
+      "roles": [
+        {
+          "id": "pouncer",
+          "front": true
+        },
+        {
+          "id": "target",
+          "front": false
+        }
+      ],
+      "base": 0.5,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.8
+        },
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "bold": 0.6,
+        "silly": 0.6,
+        "energetic": 0.4
+      },
+      "rel": {
+        "playfulness": {
+          "kind": "up",
+          "strength": 0.8
+        },
+        "familiarity": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "requires": {
+        "sameDisplay": true,
+        "maxStartDistance": 8,
+        "bothAwake": true,
+        "familiarity": 0.1
+      },
+      "gates": [
+        "social",
+        "roughPlay",
+        "travel",
+        "setPiece",
+        "notReducedMotion"
+      ],
+      "cooldownMs": 1800000,
+      "durationMs": [
+        6000,
+        10000
+      ],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": {
+        "boredom": -0.3,
+        "tiredness": 0.05,
+        "curiosity": -0.1
+      },
+      "beats": [
+        "pouncer: crouch and stare (anim stare 1.2 s), sneak up to two widths away (walk)",
+        "pouncer: wiggle, then the pounce: run to contact (anim hop on landing)",
+        "target: startled hop (anim happy), runs off a little way; pouncer gives a short chase",
+        "both: happy; banter (play)"
+      ],
+      "reducedMotion": "Not offered (gated notReducedMotion).",
+      "variants": []
+    },
+    {
+      "id": "showOff",
+      "phase": 1,
+      "kind": "jointSetPiece",
+      "category": "mimic",
+      "pets": [
+        2,
+        2
+      ],
+      "roles": [
+        {
+          "id": "performer",
+          "front": true
+        },
+        {
+          "id": "audience",
+          "front": false
+        }
+      ],
+      "base": 0.5,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        },
+        "affection": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "traits": {
+        "silly": 0.6,
+        "bold": 0.6,
+        "sociable": 0.4
+      },
+      "rel": {
+        "familiarity": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "requires": {
+        "sameDisplay": true,
+        "maxStartDistance": 8,
+        "bothAwake": true,
+        "familiarity": 0.05
+      },
+      "gates": [
+        "social",
+        "setPiece"
+      ],
+      "cooldownMs": 2400000,
+      "durationMs": [
+        5000,
+        9000
+      ],
+      "window": "separate",
+      "tier": "ambient",
+      "banter": "play",
+      "effects": {
+        "boredom": -0.25,
+        "affection": -0.1
+      },
+      "beats": [
+        "performer: glance at the audience (anim stare 0.6 s)",
+        "a dragon or a duck flies a loop up and over the audience and lands on its other side; everyone else does its move in place (chemistry.ts SHOW_OFF_MOVE)",
+        "audience: delighted (anim happy, hearts) or, for a cat, grooms as if it saw nothing",
+        "performer: bows (anim bow); banter (play)"
+      ],
+      "reducedMotion": "No flight: the performer flaps or does its move in place; the audience reacts as usual.",
+      "variants": []
     }
   ],
   "specials": [

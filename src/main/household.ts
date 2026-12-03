@@ -9,7 +9,7 @@
  * those functions the live state and applies their actions to the pets.
  */
 import { seekerBias } from '../shared/behaviour/temperament.js';
-import { screen } from 'electron';
+import { app, screen } from 'electron';
 import type { PlayView, ToyMessage } from '../shared/ipc.js';
 import { effectiveBreakReminders, LEAD_PET_ID, MAX_PETS_NOW, type PetInstance, type Settings } from '../shared/settings.js';
 import { defaultBudget, refill, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
@@ -64,7 +64,9 @@ type Step =
   | { type: 'face'; dir: 1 | -1 }
   | { type: 'anim'; anim: string; holdMs: number }
   | { type: 'say'; trigger: PlayTrigger }
-  | { type: 'call'; fn: () => void };
+  | { type: 'call'; fn: () => void }
+  /** fly a path (show-off); done once the pet has landed */
+  | { type: 'fly'; path: { x: number; y: number }[]; anim: string; calm: string };
 
 interface Queue {
   steps: Step[];
@@ -123,6 +125,8 @@ export class Household {
   /** CDP proofs: the attention gates count as open (activity 'present') until then */
   private debugOpenUntil = 0;
   private directorCheckAt = 0;
+  private debugJointAt = 0;
+  private debugJointN = 0;
   private laserCursor: { x: number; y: number } | null = null;
   private fullscreen = false;
   private shyReturnTimers: NodeJS.Timeout[] = [];
@@ -515,6 +519,12 @@ export class Household {
       case 'anim':
         this.enqueue(o.petId, [{ type: 'anim', anim: this.animFor(pc, a.anim), holdMs: a.holdMs }], false);
         break;
+      case 'fx':
+        this.enqueue(o.petId, [{ type: 'call', fn: () => pc.effect(a.trick) }], false);
+        break;
+      case 'fly':
+        this.enqueue(o.petId, [{ type: 'fly', path: a.path, anim: a.anim, calm: a.calm }], false);
+        break;
       case 'release':
         break;
       default:
@@ -665,6 +675,16 @@ export class Household {
         const world = this.world(now);
         const intro = introductionDue(world, this.director, { blocked: this.directorCtx(now).blocked, social: s.social, now });
         if (intro) this.startRun(intro, world, now);
+      }
+      // dev only: PERCH_DEBUG_JOINT=<id>[,<id>…] starts those joint behaviours in turn, ~every 20 s (pair play proofs)
+      const dbg = process.env.PERCH_DEBUG_JOINT;
+      if (dbg && !app.isPackaged && !this.run && now - this.debugJointAt > 20_000) {
+        const ids = dbg.split(',').filter(Boolean);
+        const id = ids[this.debugJointN % ids.length];
+        if (id && this.all().every((pc) => !pc.busy() && pc.stateView().mode !== 'sleep') && this.debugJoint(id)) {
+          this.debugJointAt = now;
+          this.debugJointN++;
+        }
       }
     }
     if (this.run) {
@@ -1173,6 +1193,10 @@ export class Household {
           step.fn();
           q.steps.shift();
           break;
+        case 'fly':
+          pc.flyPath(step.path, step.anim, step.calm);
+          q.inFlight = true;
+          break;
       }
       if (q.steps.length === 0 && !q.inFlight) this.queues.delete(id);
     }
@@ -1183,7 +1207,7 @@ export class Household {
   private animFor(pc: PetController, anim: string, fallback?: string | null): string {
     const sp = getSpecies(pc.species());
     if (!sp) return anim;
-    const known = (sp.actions as readonly string[]).includes(anim) || sp.behaviours.some((b) => b.anim === anim) || ['idle', 'sit', 'happy', 'stare', 'listen', 'think', 'wave', 'reach', 'hop', 'shake', 'offended', 'shrug', 'walk', 'run', 'stretch', 'breathe', 'groom', 'bow', 'chomp'].includes(anim);
+    const known = (sp.actions as readonly string[]).includes(anim) || sp.behaviours.some((b) => b.anim === anim) || ['idle', 'sit', 'happy', 'stare', 'listen', 'think', 'wave', 'reach', 'hop', 'shake', 'offended', 'shrug', 'walk', 'run', 'stretch', 'breathe', 'groom', 'bow', 'chomp', 'dizzy', 'spin', 'dance', 'fly', 'flap'].includes(anim);
     if (known) return anim;
     if (fallback) return fallback;
     return ATTENTION.newAnims.find((a) => a.id === anim)?.fallback ?? 'happy';

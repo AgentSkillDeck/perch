@@ -186,3 +186,59 @@ export const knock: Trick = {
     });
   },
 };
+
+/**
+ * Pair play (household scuffle): the cartoon fight cloud. A churning ball of dust between the two pets with stars and
+ * little sparkles popping out of it for ~2.2 s. Played on the instigator, centred just ahead of it (where the partner is).
+ * Nothing in it is a weapon or a hit: it is the classic comic-strip tumble.
+ */
+export const scuffle: Trick = {
+  id: 'scuffle',
+  name: 'Scuffle',
+  description: 'A cartoon dust-cloud tumble.',
+  motion: 'hold',
+  holdMs: 2200,
+  anim: 'spin',
+  hidden: true,
+  run(ctx) {
+    const cx = ctx.pet.cx + ctx.pet.facing * ctx.pet.width * 0.45;
+    const cy = ctx.pet.feetY - ctx.pet.height * 0.45;
+    const rx = ctx.pet.width * 0.9;
+    const ry = ctx.pet.height * 0.5;
+    ctx.sound('boing');
+    // the cloud: big soft puffs born all over an ellipse, drifting slowly, for ~2 s
+    for (let i = 0; i < 34; i++) {
+      const a = ctx.rng() * Math.PI * 2;
+      const k = Math.sqrt(ctx.rng());
+      ctx.spawn({
+        kind: 'puff',
+        x: cx + Math.cos(a) * rx * k,
+        y: cy + Math.sin(a) * ry * k,
+        vx: range(ctx, -25, 25),
+        vy: range(ctx, -20, 10),
+        ttlMs: range(ctx, 500, 800),
+        size: range(ctx, 14, 24) * ctx.scale,
+        color: ['rgba(236,230,220,0.92)', 'rgba(214,206,194,0.9)', 'rgba(250,248,244,0.95)'][i % 3],
+        delayMs: Math.round((i / 34) * 1600),
+      });
+    }
+    // stars and sparkles flung out of it
+    for (let i = 0; i < 9; i++) {
+      const a = range(ctx, -Math.PI * 0.95, -Math.PI * 0.05);
+      ctx.spawn({
+        kind: 'star',
+        x: cx + Math.cos(a) * rx * 0.6,
+        y: cy + Math.sin(a) * ry * 0.6,
+        vx: Math.cos(a) * range(ctx, 90, 160),
+        vy: Math.sin(a) * range(ctx, 90, 160),
+        gravity: 260,
+        ttlMs: range(ctx, 600, 900),
+        size: range(ctx, 6, 9) * ctx.scale,
+        color: '#ffd166',
+        spin: 8,
+        delayMs: 150 + i * 200,
+      });
+    }
+    ctx.after(1000, () => ctx.sound('boing'));
+  },
+};

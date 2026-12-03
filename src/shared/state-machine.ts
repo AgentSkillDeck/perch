@@ -13,7 +13,7 @@
 import type { BehaviourPick } from './behaviour/chooser.js';
 import { logUniform } from './behaviour/chooser.js';
 import type { Ledge } from './perch-windows.js';
-import { flightBounds, flightSpec, pathLength, planFlight, type FlightPoint } from './behaviour/temperament.js';
+import { clampToBounds, flightBounds, flightSpec, pathLength, planFlight, type FlightPoint } from './behaviour/temperament.js';
 
 export type PetMode = 'idle' | 'walk' | 'run' | 'sit' | 'sleep' | 'drag' | 'fall' | 'trick';
 
@@ -175,7 +175,12 @@ export type PetAction =
   /** "Perch on windows": leap onto a window ledge (walks below it first when it is out of reach); no id = the frontmost */
   | { type: 'hop'; ledgeId?: number }
   /** "Perch on windows": hop down off the ledge */
-  | { type: 'hopDown' };
+  | { type: 'hopDown' }
+  /**
+   * fly a given path (a household show-off loop); clamped to the work area. Without travel (reduced motion, quiet):
+   * `calm` held in place instead.
+   */
+  | { type: 'fly'; id: string; anim: string; path: FlightPoint[]; calm: string; speedMul?: number };
 
 /** Longest patrol leg (§2). */
 export const PATROL_MAX_PX = 600;
@@ -697,6 +702,22 @@ export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng
     case 'hopDown':
       if (s.perch && s.mode !== 'drag' && s.mode !== 'fall') s = unperch(s, 'hop', events);
       break;
+    case 'fly': {
+      if (s.mode === 'drag' || s.mode === 'fall' || s.mode === 'sleep' || isFlying(s)) break;
+      if (!travelAllowed(env0) || action.path.length === 0) {
+        const trick: TrickState = { id: action.id, motion: 'hold', holdMs: 1500, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: action.calm };
+        s = setMode({ ...s, vx: 0, vy: 0, trick }, 'trick');
+        break;
+      }
+      const gd = findDisplay(env0.displays, s.displayId) ?? env0.displays[0];
+      const b = flightBounds(gd, env0.width, env0.height);
+      const path = action.path.map((p) => clampToBounds(p, b));
+      path[path.length - 1] = { ...path[path.length - 1], y: b.floor };
+      const trick: TrickState = { id: action.id, motion: 'flight', holdMs: 0, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: action.anim, path, speed: Math.max(60, env0.runSpeed * (action.speedMul ?? 1.3)), waitMs: 0 };
+      if (s.perch) events.push({ type: 'unperched', reason: 'hop' });
+      s = { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), perch: null };
+      break;
+    }
     case 'teleport': {
       const named = action.displayId !== undefined ? findDisplay(env.displays, action.displayId) : undefined;
       const d = named ?? displayForPoint(env.displays, action.x, action.y, s.displayId);

@@ -15,6 +15,7 @@ import { applyJointOutcome, initialRelationship, type Relationship } from './rel
 import { SOCIAL } from './social-generated.js';
 import type { JointCategory, JointDef, SpecialDef } from './social-types.js';
 import { distanceWidths, type World, type WorldPet } from './world.js';
+import { chemistryMul } from './chemistry.js';
 
 const L = SOCIAL.limits;
 const MIN = 60_000;
@@ -252,6 +253,8 @@ export function jointCandidates(aId: string, world: World, mem: DirectorMemory, 
       score *= proximity(distanceWidths(a, b));
       score *= recencyFactor(def.id, pm.recent);
       score *= moodBias(def, [a, b]);
+      // pair chemistry (species temperament, friendliness, energy): cat and dog scuffle, the duck gets chased
+      score *= chemistryMul(def.id, a, b, pm.rel);
       score *= 0.85 + 0.3 * rng();
       score *= gain;
       if (!(score > 0) || !Number.isFinite(score)) continue;
@@ -401,7 +404,7 @@ export function playTogether(focusId: string, world: World, mem: DirectorMemory,
       if (!gatesOpen(def, { ...ctx, budget: { ...ctx.budget, tokens: { ...ctx.budget.tokens, setPiece: 1 } }, activity: ctx.activity === 'active' ? 'present' : ctx.activity })) continue;
       if (!antiLoopAllows(def, pm, mem, ctx.now, { ignoreHouseholdGap: true })) continue;
       if (def.requires.familiarity !== undefined && pm.rel.familiarity < def.requires.familiarity) continue;
-      const score = def.base * pm.rel.playfulness * (0.9 + 0.2 * rng());
+      const score = def.base * pm.rel.playfulness * chemistryMul(def.id, a2, b2, pm.rel) * (0.9 + 0.2 * rng());
       if (!best || score > best.score) {
         const special = pickSpecial(def, a2, b2, phase, rng);
         best = { defId: def.id, special: special?.id ?? null, pets: [a2.id, b2.id], roles: assignRoles(def, special, a2, b2, pm.rel), score, durationMs: Math.round(logUniform(def.durationMs[0], def.durationMs[1], rng)) };

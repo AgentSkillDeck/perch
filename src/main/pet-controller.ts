@@ -1988,6 +1988,12 @@ export class PetController {
     this.act({ type: 'face', dir });
   }
 
+  /** A household script step: fly a path (the show-off loop); the calm anim in place when travel is off. */
+  flyPath(path: { x: number; y: number }[], anim: string, calm: string): void {
+    if (this.state.mode === 'sleep') this.wake();
+    this.act({ type: 'fly', id: 'scripted:fly', anim, path, calm });
+  }
+
   /** A household script step: hold an anim (rig anim or a species action) for a while. */
   hold(anim: string, holdMs: number): void {
     if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
@@ -2039,6 +2045,7 @@ export class PetController {
 
   /** An overlay effect at this pet (hearts, confetti). */
   effect(id: string): void {
+    if (this.shy) return;
     if (this.reducedMotion() && id !== 'hearts') return;
     this.sendTrick({ id, seed: Math.random() });
   }
