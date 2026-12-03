@@ -202,6 +202,8 @@ export class PetController {
   private helplines: Helplines | null = null;
   /** Den Home / popover: day stats and live-state pushes (src/main/menu). Optional; set by the menu wiring. */
   onStat: ((kind: 'tap' | 'treat' | 'trick' | 'breath') => void) | null = null;
+  /** one petting session ended (a rub let go): counts toward the "500 pats and taps" milestone */
+  onPetted: (() => void) | null = null;
 
   constructor(
     private readonly store: SettingsStore,
@@ -1032,6 +1034,7 @@ export class PetController {
         break;
       }
       case 'rubEnd':
+        if (this.rubActiveSince !== null) this.onPetted?.();
         this.rubActiveSince = null;
         if (this.activeLoop && this.activeLoop === PETTING_LOOP[this.species()]) this.stopLoop();
         this.routeInteraction({ kind: 'rubEnd' }, now);

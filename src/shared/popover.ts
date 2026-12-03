@@ -5,6 +5,7 @@
 import type { MenuUpdate } from './updates.js';
 import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
+import { isSupportLink, type SupportCardView, type SupportLink } from './support.js';
 
 export const POPOVER_WIDTH = 340;
 export const POPOVER_MIN_HEIGHT = 160;
@@ -226,6 +227,8 @@ export interface MenuState {
   };
   /** games the Play section offers for the focus pet / household */
   games?: { fetch: boolean; hide: boolean; laser: boolean; tug: boolean; together: boolean; feedAll: boolean };
+  /** the one milestone thank-you card (src/shared/support.ts); absent = no card */
+  support?: SupportCardView;
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;
@@ -303,16 +306,24 @@ export type MenuAction =
   | { type: 'removePet'; id: string }
   | { type: 'playTogether' }
   | { type: 'feedAll' }
-  | { type: 'game'; game: GameId };
+  | { type: 'game'; game: GameId }
+  /** support: open a fixed link (main holds the URLs; donation links ask a grown-up in kid-safe mode) */
+  | { type: 'supportLink'; link: SupportLink }
+  /** support: copy the website link to the clipboard */
+  | { type: 'supportCopy' }
+  /** the milestone card's buttons */
+  | { type: 'supportCard'; answer: 'thanks' | 'notnow' };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
   'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes', 'checkUpdates',
   'focusPet', 'addPet', 'removePet', 'playTogether', 'feedAll', 'game',
+  'supportLink', 'supportCopy', 'supportCard',
 ] as const satisfies readonly MenuAction['type'][];
 
-/** Den actions: the play subset plus the privacy links (no quit, no settings writes). */
-export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy', 'playTogether', 'feedAll', 'game'] as const satisfies readonly MenuAction['type'][];
+/** Den actions: the play subset, the privacy links and the Support pane (no quit, no settings writes). */
+export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy', 'playTogether', 'feedAll', 'game',
+  'supportLink', 'supportCopy', 'supportCard'] as const satisfies readonly MenuAction['type'][];
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
@@ -338,7 +349,12 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'checkUpdates':
     case 'playTogether':
     case 'feedAll':
+    case 'supportCopy':
       return { type: t };
+    case 'supportLink':
+      return isSupportLink(r.link) ? { type: 'supportLink', link: r.link } : null;
+    case 'supportCard':
+      return r.answer === 'thanks' || r.answer === 'notnow' ? { type: 'supportCard', answer: r.answer } : null;
     case 'focusPet':
     case 'removePet':
       return typeof r.id === 'string' && /^p_[a-z0-9]{6}$/.test(r.id) ? { type: t, id: r.id } : null;
