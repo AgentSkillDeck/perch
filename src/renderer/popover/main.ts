@@ -107,6 +107,7 @@ function playSection(s: MenuState): HTMLElement[] {
     const b = el('button', 'tile');
     b.type = 'button';
     b.title = title;
+    b.dataset.tile = label;
     b.append(el('span', 'em', em), el('span', 'lbl', label));
     if (more) {
       const m = el('span', 'more', '▾');
@@ -165,18 +166,26 @@ function playSection(s: MenuState): HTMLElement[] {
   if (g?.laser) tile('🔴', 'Laser', 'Laser dot for the cat: move the pointer, hold still to make it pounce', () => act({ type: 'game', game: 'laser' }));
   if (g?.tug) tile('🪢', 'Tug', 'Tug of war: press and hold the toy by the dog', () => act({ type: 'game', game: 'tug' }));
   const out = [...heading('play'), tiles];
+  // the picker opens right under the row of the tile that opened it (not below every tile, where it went unnoticed)
+  const place = (p: HTMLElement, opener: string, title: string) => {
+    p.prepend(el('div', 'picker-title', title));
+    const all = [...tiles.children];
+    const i = all.findIndex((t) => (t as HTMLElement).dataset.tile === opener);
+    const end = i < 0 ? all.length - 1 : Math.min(all.length - 1, Math.floor(i / 6) * 6 + 5);
+    all[end].after(p);
+  };
   if (picker === 'feed') {
     const p = el('div', 'picker');
     for (const f of s.play.foods) p.append(chip(`${f.emoji} ${f.name}${f.kind === 'fav' ? ' ⭐' : ''}`, false, () => ((picker = null), act({ type: 'feed', food: f.id })), f.kind === 'fav' ? 'Favourite' : f.kind === 'dislike' ? 'Not a fan' : undefined));
-    out.push(p);
+    place(p, 'Feed', `Pick a food for ${s.name}`);
   } else if (picker === 'feedAll') {
     const p = el('div', 'picker');
     p.append(chip("⭐ Everyone's favourite", false, () => ((picker = null), act({ type: 'feedAll' })), 'Each pet gets its own favourite food'));
-    out.push(p);
+    place(p, 'Feed all', 'Feed every pet');
   } else if (picker === 'trick') {
     const p = el('div', 'picker');
     for (const t of s.play.tricks) p.append(chip(t.name, false, () => ((picker = null), act({ type: 'trick', id: t.id }))));
-    out.push(p);
+    place(p, 'Trick', 'Pick a trick');
   }
   return out;
 }
@@ -261,7 +270,8 @@ function petSection(s: MenuState): HTMLElement[] {
   }
   const hrow = householdRow(s);
   const out = [...heading('pet'), ...(hrow ? [hrow] : [])];
-  if (adding) out.push(el('div', 'hint', 'Pick a pet to add'));
+  // two rows of pet faces read as one list: say what the second row does
+  out.push(el('div', 'sublabel', adding ? 'Pick a pet to add' : `Change ${s.name} into`));
   out.push(av);
   if (s.colors.length || s.customAllowed) {
     const dots = el('div', 'dots');

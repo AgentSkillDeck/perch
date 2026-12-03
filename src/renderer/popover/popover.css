@@ -302,6 +302,31 @@ input:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  /* sits inside the tile grid, right under the row of the tile that opened it */
+  grid-column: 1 / -1;
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--soft);
+  animation: picker-in 0.14s ease-out;
+}
+.picker-title {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 2px 2px;
+}
+@keyframes picker-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .picker { animation: none; }
+}
+.sublabel {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 8px 2px 4px;
 }
 
 /* capsule chips */
