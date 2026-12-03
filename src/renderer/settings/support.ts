@@ -1,6 +1,6 @@
 /**
  * The Den's Support Perch pane, the Supporters credits (Support and About) and the milestone thank-you card on Home.
- * Links are named by id only; main holds the URLs and asks a grown-up first in kid-safe mode (src/main/support.ts).
+ * Links are named by id only; main holds the URLs (src/main/support.ts).
  */
 import type { SettingsApi, SettingsSnapshot } from '../../shared/ipc.js';
 import { GITHUB_SPONSORS_ENABLED, type SupportCardView, type SupportLink } from '../../shared/support.js';
@@ -68,9 +68,7 @@ export function initSupport(api: SettingsApi): SupportPane {
     onSnapshot(snap) {
       const s = snap.settings;
       prompts.checked = s.supportPrompts;
-      $('support-note').textContent = s.kidMode
-        ? 'Opens Ko-fi in your browser. Kid-safe mode is on, so a grown-up is asked first.'
-        : 'Opens Ko-fi in your browser. Any amount, once, whenever you like.';
+      $('support-note').textContent = 'Opens Ko-fi in your browser. Any amount, once, whenever you like.';
     },
   };
 }

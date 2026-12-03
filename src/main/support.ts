@@ -10,7 +10,6 @@ import {
   SHARE_URL,
   TALLY_CAP,
   answerSupportCard,
-  isDonationLink,
   parseTapTally,
   stepSupportCard,
   supportCardCopy,
@@ -32,8 +31,6 @@ export interface SupportDeps {
   meeting(): boolean;
   /** the lead pet's name, for the card */
   petName(): string;
-  /** the grown-up check (kid-safe mode) before a donation link opens; true = go ahead */
-  confirmGrownUp(): Promise<boolean>;
   /** PERCH_SUPPORT_CARD=1 in a dev build: show the card regardless (screenshots) */
   forceCard?: boolean;
 }
@@ -112,7 +109,6 @@ export function installSupport(d: SupportDeps): SupportHandle {
     async openLink(link) {
       const url = supportLinkUrl(link);
       if (!url) return;
-      if (isDonationLink(link) && d.store.get().kidMode && !(await d.confirmGrownUp())) return;
       void shell.openExternal(url);
     },
     copyShareLink() {

@@ -62,9 +62,9 @@ describe('support links', () => {
     expect(parseMenuAction({ type: 'supportCopy', url: 'x' })).toEqual({ type: 'supportCopy' });
     for (const t of ['supportLink', 'supportCopy', 'supportCard']) expect(HOME_ACTION_TYPES as readonly string[]).toContain(t);
   });
-  it('main opens a donation link only after the grown-up check in kid-safe mode', () => {
+  it('main opens a donation link straight away, with no grown-up check (owner decision)', () => {
     const src = readFileSync(join(__dirname, '../src/main/support.ts'), 'utf8');
-    expect(src).toMatch(/if \(isDonationLink\(link\) && d\.store\.get\(\)\.kidMode && !\(await d\.confirmGrownUp\(\)\)\) return;/);
+    expect(src).not.toMatch(/confirmGrownUp/);
   });
 });
 

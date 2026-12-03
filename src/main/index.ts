@@ -609,18 +609,6 @@ function main(): void {
         quiet: (now) => leadPet.dnd(now) || leadPet.quietHours(now),
         meeting: () => leadPet.isShy() || leadPet.isRecording(),
         petName: () => leadPet.petName(),
-        confirmGrownUp: async () => {
-          const g = await yieldDialog(() => dialog.showMessageBox({
-            type: 'question',
-            title: 'Grown-up check',
-            message: 'Kid-safe mode is on. Is a grown-up opening this?',
-            detail: 'This opens a website in your browser where people can send money to support Perch. Perch itself stays free.',
-            buttons: ['Yes, a grown-up agrees', 'Cancel'],
-            defaultId: 1,
-            cancelId: 1,
-          }));
-          return g.response === 0;
-        },
         forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',
       }));
       menu = installMenu({

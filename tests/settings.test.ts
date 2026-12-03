@@ -66,7 +66,7 @@ describe('settings migration', () => {
     expect(s.reducedMotion).toBe('system');
     expect(s.gentleMode).toBe(false);
     expect(s.mischief).toBe(false);
-    expect(s.kidMode).toBe(true);
+    expect(s.kidMode).toBe(false);
     expect(s.petNames).toEqual({});
   });
 
@@ -80,7 +80,7 @@ describe('settings migration', () => {
     expect(s.reducedMotion).toBe('system');
     expect(s.gentleMode).toBe(false);
     expect(s.mischief).toBe(false);
-    expect(s.kidMode).toBe(true);
+    expect(s.kidMode).toBe(false);
     expect(s.petNames).toEqual({ cat: 'Sir bFluffb' });
     const ok = sanitizeSettings({ dndUntil: 1700000000000, quietHours: { enabled: false, start: '23:30', end: '06:15' }, reducedMotion: 'on', kidMode: false, petNames: { duck: "Gerald O'Quack" } });
     expect(ok.dndUntil).toBe(1700000000000);

@@ -297,7 +297,7 @@ export function defaultSettings(): Settings {
     reducedMotion: 'system',
     gentleMode: false,
     mischief: false,
-    kidMode: true,
+    kidMode: false,
     petNames: {},
     conversationMode: true,
     agentsEnabled: true,
