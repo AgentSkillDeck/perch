@@ -472,8 +472,13 @@ export class Watch {
     this.emit({ type: 'recordingLight', on });
   }
 
+  /** Re-run the shy state machine now (streamer mode switched): no wait for the next poll or tick. */
+  reevaluateShy(): void {
+    this.updateShy(this.ws(), this.now());
+  }
+
   private updateShy(settings: WatchSettings, now: number): void {
-    const r = stepShy(this.shy, { enabled: settings.shyInMeetings && settings.privacy, cameraOn: this.edges.camera, screenShareLikely: this.share.likely }, now);
+    const r = stepShy(this.shy, { enabled: settings.shyInMeetings && settings.privacy && !this.host().streamerMode, cameraOn: this.edges.camera, screenShareLikely: this.share.likely }, now);
     this.shy = r.state;
     if (!r.transition) return;
     if ('hide' in r.transition) this.emit({ type: 'shy', on: true, reason: r.transition.reason });

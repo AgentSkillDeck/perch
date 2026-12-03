@@ -41,6 +41,16 @@ export interface OverlayManagerDeps {
   onRepeatedCrash?(): void;
 }
 
+/** A second view of the lead pet (the streamer window, src/main/stream/window.ts): fed what the overlays get. */
+export interface OverlayMirror {
+  pet(snap: PetSnapshot): void;
+  config(cfg: RuntimeConfig): void;
+  trick(msg: TrickMessage): void;
+  /** a message for the lead's overlay (overlay:say, overlay:tint, …); the mirror picks what it shows */
+  send(channel: string, ...args: unknown[]): void;
+  clear(): void;
+}
+
 export const CRASH_LIMIT = 3;
 export const CRASH_WINDOW_MS = 60_000;
 
@@ -66,6 +76,7 @@ export class OverlayManager {
   private rebuildTimer: NodeJS.Timeout | null = null;
   private watchdog: NodeJS.Timeout | null = null;
   private destroyed = false;
+  private mirror: OverlayMirror | null = null;
 
   constructor(private readonly deps: OverlayManagerDeps) {
     const schedule = () => {
@@ -99,6 +110,21 @@ export class OverlayManager {
   /** The controller's config plus main-only runtime flags (system theme). */
   private config(base = this.deps.getConfig()): RuntimeConfig {
     return { ...base, darkTheme: nativeTheme.shouldUseDarkColors };
+  }
+
+  /** Attach (or detach with null) a mirror of the lead pet. */
+  setMirror(m: OverlayMirror | null): void {
+    this.mirror = m;
+  }
+
+  /** The config an overlay gets right now (controller config plus the theme). */
+  currentConfig(): RuntimeConfig {
+    return this.config();
+  }
+
+  /** The lead's latest snapshot. */
+  currentPet(): PetSnapshot {
+    return this.lastPet ?? this.deps.getSnapshot();
   }
 
   displays(): DisplayInfo[] {
@@ -258,6 +284,7 @@ export class OverlayManager {
       return;
     }
     this.lastPet = pet;
+    this.mirror?.pet(pet);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
       // move the window first, then send the pet with the frame it now has: the renderer lays out for both at once
@@ -386,6 +413,7 @@ export class OverlayManager {
   broadcastConfig(base: RuntimeConfig): void {
     this.cachedLeadId = base.leadId;
     const config = this.config(base);
+    this.mirror?.config(config);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
       o.win.webContents.send('overlay:config', config);
@@ -399,17 +427,20 @@ export class OverlayManager {
   }
 
   sendTrick(displayId: number, msg: TrickMessage): void {
+    if (!msg.petId) this.mirror?.trick(msg);
     const o = this.overlays.get(displayId);
     if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:trick', msg);
   }
 
   /** Send any message to the overlay that owns the pet's display. */
   sendToPetDisplay(displayId: number, channel: string, ...args: unknown[]): void {
+    this.mirror?.send(channel, ...args);
     const o = this.overlays.get(displayId);
     if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send(channel, ...args);
   }
 
   clearEffects(): void {
+    this.mirror?.clear();
     for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:clear-effects');
   }
 

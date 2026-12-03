@@ -22,6 +22,7 @@ const api: SettingsApi = {
   home: () => ipcRenderer.invoke('den:home'),
   act: (a) => ipcRenderer.send('den:act', a),
   petsAction: (type, payload) => ipcRenderer.invoke('pets:action', String(type).slice(0, 20), payload),
+  showStreamWindow: () => ipcRenderer.send('stream:show-window'),
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);

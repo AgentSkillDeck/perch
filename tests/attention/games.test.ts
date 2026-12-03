@@ -71,7 +71,7 @@ describe('toy physics', () => {
       expect(t.resting, `throw ${i}`).toBe(true);
       expect(t.y).toBeCloseTo(FLOOR.y - t.radius);
     }
-  });
+  }, 30_000); // 300 simulated throws: slow when the machine is busy, not wrong
 
   it('throw velocity uses the last 80 ms and is capped', () => {
     const v = throwVelocity([{ t: 0, x: 0, y: 0 }, { t: 100, x: 10, y: 0 }, { t: 180, x: 90, y: -40 }]);

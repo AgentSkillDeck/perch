@@ -894,3 +894,67 @@ input[type='range'] {
   color: var(--muted);
   font-size: 12px;
 }
+/* Streamer mode indicator (src/renderer/settings/stream.ts): a pill above the sidebar footer while it is on */
+.stream-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 10px 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, #7c3aed 14%, transparent);
+  color: #6d28d9;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.stream-pill[hidden] {
+  display: none;
+}
+.stream-pill:hover {
+  background: color-mix(in srgb, #7c3aed 22%, transparent);
+}
+.stream-pill .live-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #e11d48;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #e11d48 25%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .stream-pill {
+    background: color-mix(in srgb, #a78bfa 18%, transparent);
+    color: #c4b5fd;
+  }
+  .stream-pill:hover {
+    background: color-mix(in srgb, #a78bfa 28%, transparent);
+  }
+}
+#twitchStatus[data-state='connected']::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  vertical-align: 1px;
+}
+#twitchStatus[data-state='reconnecting']::before,
+#twitchStatus[data-state='connecting']::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #d97706;
+  vertical-align: 1px;
+}
+#twitchChannel {
+  width: 160px;
+}

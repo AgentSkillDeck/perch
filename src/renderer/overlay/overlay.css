@@ -839,3 +839,16 @@ body.rm #pet-wrap.listening-glow::after {
 .cbubble::before {
   display: none;
 }
+
+/* Streamer mode: the "Perch for OBS" window (src/main/stream/window.ts). A view only: no pointer input; the
+   transparent (frameless) window is dragged from anywhere. Chroma green is OBS's Chroma Key default. */
+html.perch-stream[data-stream-bg='green'],
+html.perch-stream[data-stream-bg='green'] body {
+  background: #00ff00;
+}
+html.perch-stream #stage {
+  pointer-events: none;
+}
+html.perch-stream[data-stream-bg='transparent'] body {
+  -webkit-app-region: drag;
+}

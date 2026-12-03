@@ -42,6 +42,7 @@ import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
 import { initSupport } from './support.js';
+import { renderStream, wireStream } from './stream.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
@@ -77,6 +78,7 @@ const ICONS: Record<string, { bg: string; svg: string }> = {
   brain: { bg: '#2a1f61', svg: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/>' },
   agents: { bg: '#0f766e', svg: '<path d="M2 3h10v8H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 6l2 1.5L4 9M7 9h3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
   privacy: { bg: '#be3455', svg: '<path d="M7 1.5l4.5 1.8v3.4c0 2.8-1.9 5-4.5 5.8-2.6-.8-4.5-3-4.5-5.8V3.3z" fill="currentColor"/>' },
+  stream: { bg: '#7c3aed', svg: '<rect x="1.5" y="3" width="11" height="7.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="6.75" r="1.7" fill="currentColor"/><path d="M5 12.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' },
   sounds: { bg: '#c2410c', svg: '<path d="M2 5.5h2.5L8 2.5v9L4.5 8.5H2z" fill="currentColor"/><path d="M9.5 5a2.5 2.5 0 0 1 0 4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
   behaviour: { bg: '#2f3f68', svg: '<circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
   support: { bg: '#d63a6a', svg: '<path d="M7 12.2S1.8 8.9 1.8 5.3A2.7 2.7 0 0 1 7 4.1a2.7 2.7 0 0 1 5.2 1.2C12.2 8.9 7 12.2 7 12.2z" fill="currentColor"/>' },
@@ -631,6 +633,7 @@ function render(next: SettingsSnapshot): void {
   if (first) showPane(next.pane);
 
   renderPets(next);
+  renderStream(next);
   home.onSnapshot(next);
   support.onSnapshot(next);
   renderMenuSections(s);
@@ -1129,6 +1132,7 @@ $('docs-link').addEventListener('click', (e) => {
   e.preventDefault();
   api.openDocs('pet-format');
 });
+wireStream(api, set, (id) => showPane(id, true));
 
 // refresh the "Quiet until" line once a minute so it expires on screen
 window.setInterval(() => {
