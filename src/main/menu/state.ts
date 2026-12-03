@@ -39,6 +39,8 @@ export interface StateDeps {
   update?(): MenuUpdate | undefined;
   /** the milestone thank-you card, if one is due (src/main/support.ts) */
   supportCard?(): SupportCardView | undefined;
+  /** the quiet anniversary card (src/main/share), if due */
+  yearCard?(): { title: string; text: string } | undefined;
 }
 
 /** A swatch colour for a preset: the species body colour, else a hue from the id. */
@@ -149,6 +151,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     ...(update ? { update } : {}),
     ...(support ? { support } : {}),
     ...householdState(d, pet, s),
+    ...yearCardState(d),
   };
 }
 
@@ -177,4 +180,10 @@ function householdState(d: StateDeps, focus: PetController, s: Settings): Pick<M
 
 export function buildHomeState(d: StateDeps, now = Date.now()): HomeState {
   return { menu: buildMenuState(d, now), needs: needBars(d.pet.needsView()), stats: d.stats(), recent: d.pet.recentLines().slice(-5).reverse() };
+}
+
+/** The anniversary card, kept out of the object when there is none. */
+function yearCardState(d: StateDeps): Pick<MenuState, 'yearCard'> {
+  const yearCard = d.yearCard?.();
+  return yearCard ? { yearCard } : {};
 }

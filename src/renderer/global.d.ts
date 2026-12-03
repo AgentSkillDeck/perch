@@ -1,6 +1,7 @@
 import type { OverlayApi, SettingsApi } from '../shared/ipc.js';
 import type { PopoverApi } from '../shared/popover.js';
 import type { UpdatesApi } from '../shared/updates.js';
+import type { ScrapbookApi } from '../shared/scrapbook.js';
 
 declare global {
   interface Window {
@@ -9,6 +10,8 @@ declare global {
     perchMenu: PopoverApi;
     /** Auto-update API (Den About pane, popover banner). docs/integration/autoupdate.md */
     perchUpdates: UpdatesApi;
+    /** The Den's Scrapbook pane: captures, milestones and the year card (src/main/share) */
+    perchScrapbook: ScrapbookApi;
   }
 }
 

@@ -150,6 +150,8 @@ function playSection(s: MenuState): HTMLElement[] {
   tile('🫧', 'Breathe', 'Breathe along for a minute', () => act({ type: 'breathe' }));
   tile('🎉', 'Party', 'Party!', () => act({ type: 'party' }));
   tile('📍', 'Here', 'Bring the pet to this screen', () => act({ type: 'bringHere' }));
+  tile('📸', 'Photo', `A photo of just ${s.name}, saved to Pictures › Perch (${s.platform === 'darwin' ? '⌃⌥P' : 'Ctrl+Alt+P'})`, () => act({ type: 'snap' }));
+  tile('🎬', 'Clip', `A 4-second clip of ${s.name} as a GIF, saved to Pictures › Perch`, () => act({ type: 'clip' }));
   const g = s.games;
   if (g?.together) tile('🤝', 'Together', 'Play together', () => act({ type: 'playTogether' }));
   // like Feed, a plain click never drops food: it opens a one-choice list (each pet's favourite) to confirm
@@ -498,6 +500,28 @@ function renderSupportCard(s: MenuState): void {
   box.hidden = false;
 }
 
+// ---------- the quiet anniversary card (src/main/share): once a year, one tap away, easy to put away ----------
+
+function renderYearCard(s: MenuState): void {
+  const box = $('year-card');
+  const y = s.yearCard;
+  if (!y) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const top = el('div', 'banner-top');
+  const close = el('button', 'chip', '✕');
+  close.title = 'Put it away until next year';
+  close.setAttribute('aria-label', close.title);
+  close.addEventListener('click', () => act({ type: 'yearCardDismiss' }));
+  top.append(el('div', 'banner-line', y.title), close);
+  const open = el('button', 'chip primary', 'See our year');
+  open.addEventListener('click', () => act({ type: 'yearCardOpen' }));
+  box.replaceChildren(top, el('div', 'banner-notes', y.text), open);
+  box.hidden = false;
+}
+
 // ---------- render ----------
 
 function render(): void {
@@ -528,6 +552,7 @@ function render(): void {
   pause.setAttribute('aria-label', pause.title);
   renderBanner(s);
   renderSupportCard(s);
+  renderYearCard(s);
 
   // keep the volume slider / colour picker under the pointer while it is dragged or typed in
   if (draggingVolume || picker2?.busy()) return;

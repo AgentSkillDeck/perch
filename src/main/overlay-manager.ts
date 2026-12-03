@@ -439,6 +439,42 @@ export class OverlayManager {
     if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send(channel, ...args);
   }
 
+  /**
+   * 📸 Capture part of Perch's own overlay window (src/main/share): `rect` is global DIP. Only the overlay's web
+   * contents are read (capturePage), never the screen, so the desktop behind the pet is transparent and no
+   * screen-recording permission is involved. Returns the captured part and where it sits inside `rect`, or null when
+   * the rect is off the window.
+   */
+  async captureRegion(displayId: number, rect: Rect): Promise<{ image: Electron.NativeImage; at: Rect } | null> {
+    const o = this.overlays.get(displayId);
+    if (!o || !o.ready || !o.shown || o.win.isDestroyed()) return null;
+    const wb = o.win.getBounds();
+    const x0 = Math.max(rect.x, wb.x);
+    const y0 = Math.max(rect.y, wb.y);
+    const x1 = Math.min(rect.x + rect.width, wb.x + wb.width);
+    const y1 = Math.min(rect.y + rect.height, wb.y + wb.height);
+    if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+    const local = { x: Math.round(x0 - wb.x), y: Math.round(y0 - wb.y), width: Math.round(x1 - x0), height: Math.round(y1 - y0) };
+    const image = await o.win.webContents.capturePage(local);
+    if (image.isEmpty()) return null;
+    return { image, at: { x: x0 - rect.x, y: y0 - rect.y, width: x1 - x0, height: y1 - y0 } };
+  }
+
+  /** While capturing, keep the compose field and the user's own words out of the picture (they may be private). */
+  async hideChatForCapture(displayId: number): Promise<() => void> {
+    const o = this.overlays.get(displayId);
+    if (!o || !o.ready || o.win.isDestroyed()) return () => {};
+    const wc = o.win.webContents;
+    try {
+      const key = await wc.insertCSS('#chat, #thread, #msg-user, #bubble-user { visibility: hidden !important; }');
+      return () => {
+        if (!wc.isDestroyed()) void wc.removeInsertedCSS(key).catch(() => {});
+      };
+    } catch {
+      return () => {};
+    }
+  }
+
   clearEffects(): void {
     this.mirror?.clear();
     for (const o of this.overlays.values()) if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:clear-effects');

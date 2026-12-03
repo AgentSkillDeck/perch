@@ -47,6 +47,38 @@
         <div class="group row-plain" id="recent" data-k="recent lines said lately"></div>
       </section>
 
+      <!-- ============ Scrapbook (src/renderer/settings/scrapbook.ts, src/main/share) ============ -->
+      <section class="pane" data-pane="scrapbook" hidden>
+        <header class="pane-head"><h1>Scrapbook</h1><p class="blurb"></p></header>
+        <div class="sb-actions row-plain" data-k="scrapbook photo clip capture gif snapshot picture shortcut">
+          <button id="sbPhoto" type="button">📸 Take a photo</button>
+          <button id="sbClip" type="button" class="secondary">🎬 Record a clip</button>
+          <button id="sbFolder" type="button" class="secondary">Open folder</button>
+        </div>
+        <p class="hint" id="sbFolderHint">Photos are just the pet, never your screen. Shortcuts: Ctrl+Alt+P for a photo, Ctrl+Alt+Shift+P for a clip.</p>
+        <h2>Moments</h2>
+        <p class="hint" id="sbDiaryOff" hidden>The diary is off, so no new moments are noted.</p>
+        <div class="sb-moments row-plain" id="sbMoments" data-k="moments milestones first day trick food coma game"></div>
+        <h2>Photos &amp; clips</h2>
+        <div class="sb-grid row-plain" id="sbGrid" data-k="photos clips captures pictures gallery"></div>
+        <h2>Your year</h2>
+        <div class="sb-year row-plain" data-k="year card a year with recap yearly share">
+          <canvas id="sbCard" width="1080" height="1350" aria-label="Your year together, as a card"></canvas>
+          <div class="sb-year-side">
+            <p class="hint">Days together, treats, naps and the favourite trick, from the diary. It stays on this computer until you share the file yourself.</p>
+            <button id="sbCardSave" type="button" disabled>Save the card</button>
+            <button id="sbSupport" type="button" class="secondary" hidden>Add the support line (grown-ups)</button>
+            <p class="hint" id="sbCardStatus" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="group">
+          <div class="row" data-k="diary history keep daily days record">
+            <div class="text"><span class="label">Keep a diary</span><span class="help">A few numbers a day (taps, treats, tricks, naps, games) for the moments and the card. No names or window titles. Stays on this computer; about two years are kept.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="keepDiary" />
+          </div>
+        </div>
+      </section>
+
       <!-- ============ Pet ============ -->
       <section class="pane" data-pane="pet">
         <header class="pane-head"><h1>Pet</h1><p class="blurb"></p></header>

@@ -958,3 +958,93 @@ input[type='range'] {
 #twitchChannel {
   width: 160px;
 }
+/* Scrapbook pane (src/renderer/settings/scrapbook.ts) */
+.sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sb-moments {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.sb-moment {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.sb-moment-em {
+  font-size: 22px;
+}
+.sb-moment-title {
+  font-weight: 650;
+  font-size: 12.5px;
+}
+.sb-moment-when {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.sb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.sb-item {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sb-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.sb-ph {
+  font-size: 30px;
+}
+.sb-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.sb-year {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+#sbCard {
+  width: 216px;
+  height: 270px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.sb-year-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sb-year-side .hint {
+  margin: 0;
+}

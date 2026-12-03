@@ -218,6 +218,8 @@ export interface Settings {
   seasonalEvents: boolean;
   /** Which seasons apply: 'auto' follows the time zone (src/shared/seasons/events.ts). */
   hemisphere: HemisphereSetting;
+  /** Keep a small daily diary (counts only) for the Scrapbook and the yearly card. Local, default on. */
+  keepDiary: boolean;
 }
 
 /**
@@ -311,6 +313,7 @@ export function defaultSettings(): Settings {
     twitchModsOnly: false,
     seasonalEvents: true,
     hemisphere: 'auto',
+    keepDiary: true,
   };
 }
 
@@ -467,6 +470,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.gentleMode = bool(r.gentleMode, out.gentleMode);
   out.mischief = bool(r.mischief, out.mischief);
   out.kidMode = bool(r.kidMode, out.kidMode);
+  out.keepDiary = bool(r.keepDiary, out.keepDiary);
   if (isRecord(r.petNames)) {
     const names: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.petNames)) {
