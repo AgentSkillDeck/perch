@@ -152,6 +152,11 @@ Nothing, unless one of these is on:
 - **Smart replies** (off by default) run your own AI CLI (Claude Code, Codex, Gemini) or a local Ollama; those tools
   talk to their own services with your login. See above.
 - **Voice commands** (off by default) download the Whisper model from Hugging Face once, then run offline.
+- **Twitch chat commands** (off by default; Den ▸ Streaming). The main process opens one WebSocket to
+  `irc-ws.chat.twitch.tv` and reads one channel's chat anonymously (`justinfan` login, no account, no token). It
+  never writes to the chat. Only `!treat`, `!pet`, `!trick` and `!dance` do anything; other chat text is dropped.
+  In kid-safe mode a grown-up confirms before it turns on. Streamer mode itself (the "Perch for OBS" window) stays on
+  this computer. See [docs/STREAMING.md](docs/STREAMING.md).
 
 ## Build
 
