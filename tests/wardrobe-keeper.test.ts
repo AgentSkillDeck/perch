@@ -54,6 +54,25 @@ describe('WardrobeKeeper', () => {
     expect(spoken).toEqual([]);
   });
 
+  it('a supporter item left on after the box is unticked never blocks a gift', () => {
+    const { store, k, advance } = setup();
+    k.check();
+    store.update({ wardrobe: { ...store.get().wardrobe, supporter: true } });
+    store.update({ pets: [{ ...store.get().pets[0], wear: { head: 'golden-bow' } }] });
+    store.update({ wardrobe: { ...store.get().wardrobe, supporter: false } });
+    for (let d = 0; d < 2; d++) {
+      advance(1);
+      k.check();
+    }
+    advance(1);
+    const id = k.check();
+    k.stop();
+    expect(id).toBe(FOUND_ACCESSORIES[1].id);
+    const slot = FOUND_ACCESSORIES[1].slot;
+    expect(store.get().pets[0].wear?.[slot]).toBe(id);
+    expect(Object.values(store.get().pets[0].wear ?? {})).not.toContain('golden-bow');
+  });
+
   it('the next gift comes on the 4th day of use', () => {
     const { store, k, advance } = setup();
     k.check();

@@ -7,7 +7,7 @@
  * within that), plus a check at start.
  */
 import { dialog, shell, type IpcMain, type IpcMainInvokeEvent } from 'electron';
-import { equip, giftLine, markFound, nextGift, recordActiveDay, type WardrobeState } from '../shared/wardrobe.js';
+import { effectiveWear, equip, giftLine, markFound, nextGift, recordActiveDay, type WardrobeState } from '../shared/wardrobe.js';
 import type { PetsAction, PetsResult } from '../shared/household/pets-actions.js';
 import type { SettingsStore } from './settings-store.js';
 
@@ -68,7 +68,11 @@ export class WardrobeKeeper {
     this.deps.store.update({ wardrobe: w });
     // the item appears: the lead pet puts it on (its slot's old item goes back in the wardrobe)
     const lead = this.deps.store.get().pets[0];
-    if (lead) this.deps.petsAction({ type: 'update', id: lead.id, wear: equip(lead.wear, gift.id) });
+    // (only what is wearable now goes with it: a supporter item left on after the box was unticked would be refused)
+    if (lead) {
+      const r = this.deps.petsAction({ type: 'update', id: lead.id, wear: equip(effectiveWear(lead.wear, w), gift.id) });
+      if (!r.ok) console.warn(`[perch wardrobe] could not put on ${gift.id}: ${r.reason}`);
+    }
     this.deps.speak(giftLine(gift, n), 'happy', ['✨', '💖']);
     // another one may still be due (an upgrade with days already counted): not in the same breath
     this.schedule(nextGift(w) ? RETRY_MS : CHECK_MS);
