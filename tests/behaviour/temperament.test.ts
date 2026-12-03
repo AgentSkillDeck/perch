@@ -13,7 +13,7 @@ import {
   type TemperCtx,
 } from '../../src/shared/behaviour/temperament.js';
 import { apply, animationFor, createPet, floorY, isFlying, step, type DisplayInfo, type PetEnv, type PetEvent, type PetState } from '../../src/shared/state-machine.js';
-import { chooseBehaviour, emptyMemory, type ChooserCtx } from '../../src/shared/behaviour/chooser.js';
+import { chooseBehaviour, emptyMemory, recordPick, type ChooserCtx } from '../../src/shared/behaviour/chooser.js';
 import { defaultBudget } from '../../src/shared/behaviour/budget.js';
 import { getSpecies, SPECIES_IDS } from '../../src/shared/species/index.js';
 import type { BehaviourDef } from '../../src/shared/species/types.js';
@@ -358,6 +358,22 @@ describe('the chooser with temperament', () => {
     let none = 0;
     for (let i = 0; i < 400; i++) if (chooseBehaviour(sp, ctx({ scoreMul: off }), emptyMemory(), rng).def.id === 'skyGlide') none++;
     expect(none).toBe(0);
+  });
+
+  it('cooldowns: after a glide, never another before its cooldown; afterwards it can come back', () => {
+    const sp = getSpecies('dragon')!;
+    const def = sp.behaviours.find((b) => b.id === 'skyGlide')!;
+    const rng = seededRng(21);
+    const now = ctx().now;
+    // something else in between, so recency does not mask the cooldown
+    const mem = recordPick(recordPick(emptyMemory(), 'skyGlide', now), 'perch', now + 1000);
+    for (const t of [now + 60_000, now + def.cooldownMs / 2, now + def.cooldownMs - 1000]) {
+      for (let i = 0; i < 200; i++) expect(chooseBehaviour(sp, ctx({ now: t, budget: defaultBudget(t) }), mem, rng).def.id).not.toBe('skyGlide');
+    }
+    const later = now + def.cooldownMs + 60_000;
+    let back = 0;
+    for (let i = 0; i < 400; i++) if (chooseBehaviour(sp, ctx({ now: later, budget: defaultBudget(later) }), mem, rng).def.id === 'skyGlide') back++;
+    expect(back).toBeGreaterThan(0);
   });
 
   it('a tired dragon rarely glides (energy dependence)', () => {

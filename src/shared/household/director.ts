@@ -67,6 +67,9 @@ export interface DirectorCtx {
   blocked: boolean;
   /** max phase of behaviours and specials to consider (default ENABLED_PHASE) */
   phase?: number;
+  /** a full-screen app is frontmost / a meeting (camera, mic, screen share) is on: nothing that moves starts */
+  fullscreen?: boolean;
+  meeting?: boolean;
 }
 
 export interface JointCandidate {
@@ -127,6 +130,8 @@ function gatesOpen(def: JointDef, ctx: DirectorCtx): boolean {
   }
   // visual-noise rule (SPEC §2.8): while the user is active, nothing with travel starts
   if (ctx.activity === 'active' && def.tier === 'motion') return false;
+  // nor over a full-screen app or in a meeting (a scuffle cloud over a video, a loop-the-loop over a call)
+  if ((ctx.fullscreen || ctx.meeting) && def.tier === 'motion') return false;
   return true;
 }
 

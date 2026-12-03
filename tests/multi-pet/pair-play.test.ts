@@ -247,6 +247,23 @@ describe('pair play in the director', () => {
     expect(noRough.map((c) => c.defId)).not.toContain('pounce');
   });
 
+  it('full screen or a meeting: no scuffle, pounce or show-off starts (same gates as solo big moves)', () => {
+    const cat = wpet('c', 'cat', 300);
+    const dog = wpet('d', 'dog', 400);
+    const mem = emptyDirectorMemory();
+    const key = Object.keys(recordJointStart(mem, cand('greet', [cat, dog], ['approacher', 'greeted']), world(T0, [cat, dog]), T0).pairs)[0];
+    mem.pairs[key] = { ...pairMemory(mem, cat, dog, T0), rel };
+    const pair = new Set(['scuffle', 'pounce', 'showOff']);
+    let open = 0;
+    for (let s = 1; s < 30; s++) {
+      for (const over of [{ fullscreen: true }, { meeting: true }]) {
+        for (const c of jointCandidates('c', world(T0, [cat, dog]), mem, ctx(T0, over), mulberry32(s))) expect(pair.has(c.defId), `${c.defId} with ${JSON.stringify(over)}`).toBe(false);
+      }
+      open += jointCandidates('c', world(T0, [cat, dog]), mem, ctx(T0), mulberry32(s)).filter((c) => pair.has(c.defId)).length;
+    }
+    expect(open).toBeGreaterThan(0);
+  });
+
   it('reduced motion offers the scuffle (as a bump-and-giggle) but never the pounce', () => {
     const cat = wpet('c', 'cat', 300);
     const dog = wpet('d', 'dog', 400);

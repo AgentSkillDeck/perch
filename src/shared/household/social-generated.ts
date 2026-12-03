@@ -1390,7 +1390,7 @@ export const SOCIAL: SocialData = {
         9000
       ],
       "window": "separate",
-      "tier": "ambient",
+      "tier": "motion",
       "banter": "play",
       "effects": {
         "boredom": -0.25,

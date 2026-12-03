@@ -440,6 +440,8 @@ export class Household {
       budget: this.budget,
       gates: this.gates(now),
       blocked: this.run !== null || this.game !== null || ladderBlocksJoints(this.ladder),
+      fullscreen: this.fullscreen,
+      meeting: this.lead.isRecording() && !s.streamerMode,
     };
   }
 

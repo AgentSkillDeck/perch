@@ -502,7 +502,7 @@
       "cooldownMs": 2400000,
       "durationMs": [5000, 9000],
       "window": "separate",
-      "tier": "ambient",
+      "tier": "motion",
       "banter": "play",
       "effects": { "boredom": -0.25, "affection": -0.1 },
       "beats": [
