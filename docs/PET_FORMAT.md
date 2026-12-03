@@ -128,6 +128,14 @@ my-pet/
 
 `model` must be one of the built-in rigs. Colours come from the tray's Pet › Colour menu.
 
+## Shimeji-ee characters
+
+**Import Shimeji…** (Den › Pet) converts a Shimeji-ee folder or `.zip` (`shime1.png` … `shime46.png`, optional `conf/actions.xml`) into a sprite pack like the one above. The frame mapping is in docs/GALLERY_INDEX.md.
+
+## Sharing a pet
+
+Den › Gallery lists community pets from a public GitHub repo. To submit yours, follow docs/GALLERY_INDEX.md.
+
 ## Limits and safety
 
 - Only `.json`, `.png`, `.webp`, `.jpg`, `.glb`, `.gltf`, `.bin` files are copied on import; every file is capped at 16 MB.
