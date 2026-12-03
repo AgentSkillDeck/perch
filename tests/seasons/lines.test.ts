@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../helpers/rng.js';
 import { checkSeasonCorpus, checkSeasonFile, pickSeasonLine, seasonPool, SET_TRIGGERS, type SeasonLineFile } from '../../src/shared/seasons/lines.js';
-import { SEASON_SETS } from '../../src/shared/seasons/events.js';
+import { primarySets, SEASON_SETS } from '../../src/shared/seasons/events.js';
 import { SPECIES_IDS } from '../../src/shared/species/index.js';
 import { generateSeasonsSource } from '../../scripts/lib/gen-social-core.js';
 
@@ -97,5 +97,23 @@ describe('pickSeasonLine', () => {
       expect(l.id).not.toBe(recent[recent.length - 1]);
       recent = [...recent, l.id].slice(-12);
     }
+  });
+});
+
+describe('which set speaks', () => {
+  it('a trick line comes only from the trick’s own event', () => {
+    const rng = mulberry32(5);
+    for (const sp of ['dog', 'cat', 'penguin']) {
+      for (let i = 0; i < 40; i++) {
+        const l = pickSeasonLine(seasonPool(sp), { sets: ['winter'], trigger: 'trick', bodyMood: 'playful', kidMode: true }, [], slots, rng)!;
+        expect(l.set).toBe('winter');
+      }
+    }
+  });
+
+  it('a birthday hello is about the birthday; other days mix the active seasons', () => {
+    expect(primarySets({ sets: ['birthday', 'winter', 'festive'] })).toEqual(['birthday']);
+    expect(primarySets({ sets: ['winter', 'festive'] })).toEqual(['winter', 'festive']);
+    expect(primarySets({ sets: ['festive'] })).toEqual(['festive']);
   });
 });

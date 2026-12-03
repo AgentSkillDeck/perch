@@ -60,7 +60,7 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "set": "winter",
         "trigger": "idle",
         "mood": "sleepy",
-        "action": "sleep",
+        "action": "sit",
         "say": "Burrow weather. I'll be in the hay.",
         "emoji": []
       },
@@ -352,7 +352,7 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "set": "winter",
         "trigger": "idle",
         "mood": "sleepy",
-        "action": "sleep",
+        "action": "sit",
         "say": "Cold day. Professional loafing in progress.",
         "emoji": [
           "💤"
@@ -1514,7 +1514,7 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "set": "winter",
         "trigger": "idle",
         "mood": "sleepy",
-        "action": "sleep",
+        "action": "sit",
         "say": "Slow frog season. Very slow. Extremely slow.",
         "emoji": []
       },
@@ -1830,7 +1830,7 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "set": "winter",
         "trigger": "idle",
         "mood": "sleepy",
-        "action": "sleep",
+        "action": "sit",
         "say": "Hay pile. Me inside it. Perfect winter.",
         "emoji": []
       },
@@ -2128,7 +2128,7 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "set": "winter",
         "trigger": "idle",
         "mood": "sleepy",
-        "action": "sleep",
+        "action": "sit",
         "say": "Nesting season. Do not disturb the nest.",
         "emoji": []
       },
@@ -2722,7 +2722,7 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "set": "winter",
         "trigger": "idle",
         "mood": "sleepy",
-        "action": "sleep",
+        "action": "sit",
         "say": "Winter nap. A cosy blob in a heap.",
         "emoji": []
       },

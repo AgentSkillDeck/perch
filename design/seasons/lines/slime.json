@@ -57,7 +57,7 @@
       "set": "winter",
       "trigger": "idle",
       "mood": "sleepy",
-      "action": "sleep",
+      "action": "sit",
       "say": "Winter nap. A cosy blob in a heap.",
       "emoji": []
     },

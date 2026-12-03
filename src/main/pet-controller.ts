@@ -38,7 +38,7 @@ import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type In
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
-import { resolveHemisphere, seasonalTrickIds, seasonView, type SeasonView } from '../shared/seasons/events.js';
+import { EVENTS, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
 import { pickSeasonLine, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
 import { Notification } from 'electron';
 import type { PetMessage, WatchEvent } from '../shared/watch/types.js';
@@ -177,7 +177,7 @@ export class PetController {
   private lastMorningDay: string | null = null;
   /** season lines said lately (src/shared/seasons/lines.ts), and the season the overlay was last sent */
   private seasonRecent: string[] = [];
-  private seasonKeySent = '';
+  private seasonKeySent: string | null = null;
   private seasonCheckedAt = 0;
   private lastWelcomeBackAt = 0;
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
@@ -428,7 +428,6 @@ export class PetController {
       powerProfile: this.powerProfile,
       season: this.season(Date.now(), false),
     };
-    this.seasonKeySent = cfg.season?.key ?? '';
     if (this.hh) {
       cfg.leadId = this.petId;
       cfg.companions = this.hh.companions().map((pc) => {
@@ -738,30 +737,34 @@ export class PetController {
     const rm = this.reducedMotion();
     if (rm) this.playReaction('greet', now);
     else this.startTrick(mine.trick, false);
-    if (!this.seasonLine('greet', mine)) this.sayLine('morning');
+    // said over the trick: no action of its own (an action would replace the trick's hold)
+    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine('morning');
     // a companion's birthday: it celebrates too, a moment later
     for (const pc of this.hh?.companions() ?? []) {
       const theirs = pc.season(now);
       if (!theirs?.events.includes('birthday')) continue;
       setTimeout(() => {
         if (!rm) pc.startTrick(theirs.trick, false);
-        pc.seasonLine('greet', theirs);
+        pc.seasonLine('greet', theirs, ['birthday'], rm);
       }, 2500);
     }
     return true;
   }
 
-  /** Say a season line for the moment (same gates as sayLine). False when nothing was said. */
-  seasonLine(trigger: SeasonTrigger, view: SeasonView | null = this.season(Date.now())): boolean {
+  /**
+   * Say a season line for the moment (same gates as sayLine) from `sets` (default: every active set). `act` false
+   * drops the line's action (said over a running trick). False when nothing was said.
+   */
+  seasonLine(trigger: SeasonTrigger, view: SeasonView | null = this.season(Date.now()), sets?: readonly SeasonSet[], act = true): boolean {
     if (!view) return false;
     const s = this.store.get();
     if (!s.speechBubbles) return false;
     const now = Date.now();
     if (this.dnd(now) || this.quietHours(now)) return false;
-    const line = pickSeasonLine(seasonPool(this.species()), { sets: view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
+    const line = pickSeasonLine(seasonPool(this.species()), { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
     if (!line) return false;
     this.seasonRecent = [...this.seasonRecent, line.id].slice(-12);
-    this.perform(line.say, line.action, null, line.emoji);
+    this.perform(line.say, act ? line.action : 'none', null, line.emoji);
     return true;
   }
 
@@ -953,7 +956,13 @@ export class PetController {
     // a new day may start or end an event: the overlay redraws its decoration (one config push a day at most)
     if (now - this.seasonCheckedAt > SEASON_CHECK_MS) {
       this.seasonCheckedAt = now;
-      if ((this.season(now, false)?.key ?? '') !== this.seasonKeySent) this.overlays.broadcastConfig(this.config());
+      const key = this.season(now, false)?.key ?? '';
+      if (key !== this.seasonKeySent) {
+        // the first check after launch only records the key (the overlay got today's season with its init)
+        const first = this.seasonKeySent === null;
+        this.seasonKeySent = key;
+        if (!first) this.overlays.broadcastConfig(this.config());
+      }
     }
     const idle = this.state.mode === 'idle' || this.state.mode === 'sit';
     if (idle && this.state.sinceInteractionMs > 40 * 60_000 && this.activity.activity === 'present' && can(this.budget, 'bubble', gates, now) && Math.random() < 0.002) {
@@ -1309,8 +1318,13 @@ export class PetController {
     this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.animFor?.(this.species()) ?? trick.anim });
     this.sendTrick({ id, seed: Math.random() });
     if (talk && SEASON_TRICK_IDS.has(id)) {
-      const view = this.season(Date.now());
-      if (view?.trick === id) this.seasonLine('trick', view);
+      // a line from the trick's own event (never a present line over the snow shake), on the bubble budget
+      const now = Date.now();
+      const view = this.season(now);
+      const owner = EVENTS.find((e) => e.trick === id)?.id;
+      if (view && owner && view.events.includes(owner) && can(this.budget, 'bubble', this.gates(now), now) && this.seasonLine('trick', view, [owner], false)) {
+        this.budget = spend(this.budget, 'bubble', now);
+      }
     }
     this.currentReaction = null;
     if (id === 'breathe') this.onStat?.('breath');

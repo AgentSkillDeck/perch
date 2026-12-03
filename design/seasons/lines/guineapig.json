@@ -55,7 +55,7 @@
       "set": "winter",
       "trigger": "idle",
       "mood": "sleepy",
-      "action": "sleep",
+      "action": "sit",
       "say": "Hay pile. Me inside it. Perfect winter.",
       "emoji": []
     },

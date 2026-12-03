@@ -55,7 +55,7 @@
       "set": "winter",
       "trigger": "idle",
       "mood": "sleepy",
-      "action": "sleep",
+      "action": "sit",
       "say": "Burrow weather. I'll be in the hay.",
       "emoji": []
     },

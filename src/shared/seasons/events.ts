@@ -210,6 +210,14 @@ export function seasonView(date: Date, input: SeasonInput): SeasonView | null {
   };
 }
 
+/**
+ * The greeting's sets: a birthday hello is about the birthday only; otherwise every active season (a December
+ * hello in the north may be wintry or festive).
+ */
+export function primarySets(view: Pick<SeasonView, 'sets'>): SeasonSet[] {
+  return view.sets[0] === 'birthday' ? ['birthday'] : view.sets.filter((x) => x !== 'birthday');
+}
+
 /** The tricks events offer (hidden from the Tricks list; offered by the pet while their event is on). */
 export function seasonalTrickIds(): string[] {
   return [...new Set(EVENTS.map((e) => e.trick))];

@@ -55,7 +55,7 @@
       "set": "winter",
       "trigger": "idle",
       "mood": "sleepy",
-      "action": "sleep",
+      "action": "sit",
       "say": "Cold day. Professional loafing in progress.",
       "emoji": [
         "💤"

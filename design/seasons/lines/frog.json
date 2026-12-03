@@ -37,7 +37,7 @@
       "set": "winter",
       "trigger": "idle",
       "mood": "sleepy",
-      "action": "sleep",
+      "action": "sit",
       "say": "Slow frog season. Very slow. Extremely slow.",
       "emoji": []
     },
