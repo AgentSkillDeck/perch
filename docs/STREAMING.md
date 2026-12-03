@@ -6,6 +6,10 @@ you like, viewers can also give the pet a treat from **Twitch chat**.
 
 Both are off by default. Find them in the Den ▸ **Streaming**.
 
+![The Streaming pane in the Den](screenshots/streaming/den-streaming-light.png)
+
+![The Perch for OBS window on chroma green](screenshots/streaming/stream-window-green.png)
+
 ## Streamer mode
 
 Turn on **Streamer mode** in the Den ▸ Streaming. The "Perch for OBS" window opens.
@@ -66,6 +70,8 @@ Use **Window Capture (Xcomposite)** on X11, or **Screen Capture (PipeWire)** and
 2. Under **Effect Filters**, click **+** and choose **Chroma Key**.
 3. Leave **Key Color Type** on **Green**. Perch uses pure green (#00FF00).
 4. If a thin green edge remains around the pet, raise **Similarity** a little (to about 420), or raise **Smoothness**.
+   On a Mac with a wide-colour display the captured green can be slightly off pure #00FF00. If the background doesn't
+   fully disappear, set **Key Color Type** to **Custom** and pick the colour from the preview.
 5. Close the window, then move and scale the source in your scene.
 
 To crop to just the pet, hold **Alt** (Option on a Mac) and drag the edges of the source.

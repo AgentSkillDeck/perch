@@ -88,7 +88,6 @@ export class StreamWindow implements OverlayMirror {
       if (this.win !== win) return;
       this.ready = true;
       this.sendInit();
-      if (!win.isVisible()) win.showInactive();
     });
     win.webContents.on('render-process-gone', (_e, d) => {
       console.error('[perch stream] renderer gone:', d.reason);
@@ -111,6 +110,9 @@ export class StreamWindow implements OverlayMirror {
       }
     });
     void win.loadFile(this.deps.htmlPath);
+    // shown at once (without taking focus), not on did-finish-load: a never-shown window may not finish its first
+    // load at all on macOS, and the solid background makes an early show look fine
+    win.showInactive();
   }
 
   close(): void {
