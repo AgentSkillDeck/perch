@@ -325,26 +325,16 @@ export class Effects3D {
     const g = new THREE.Group();
     const disposables: { dispose(): void }[] = [];
     if (b.kind === 'treat') {
-      // a small puck lying face-on to the camera with the emoji printed on both faces
+      // just the food itself: the emoji as a flat picture that always faces you (no plate or puck under it)
       const r = b.radius;
-      const face = emojiTexture(b.emoji ?? '🍪');
-      const back = face.clone();
-      back.wrapS = THREE.RepeatWrapping;
-      back.repeat.x = -1;
-      back.offset.x = 1;
-      back.needsUpdate = true;
-      const side = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.6 });
-      const top = new THREE.MeshStandardMaterial({ color: 0xffffff, map: face, transparent: true, roughness: 0.5 });
-      const bottom = new THREE.MeshStandardMaterial({ color: 0xffffff, map: back, transparent: true, roughness: 0.5 });
-      const puckBase = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 0.45, 28), [side, new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.6 })]);
-      puckBase.rotation.x = Math.PI / 2;
-      // emoji faces as thin discs just above each cap (so the tinted puck shows around the glyph)
-      const puck = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r * 0.92, r * 0.47, 28), [new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.6, transparent: true, opacity: 0 }), top, bottom]);
-      puck.rotation.x = Math.PI / 2;
-      g.add(puckBase, puck);
-      disposables.push(face, back, side, top, bottom, puckBase.geometry, puck.geometry);
-      for (const m of puckBase.material as THREE.Material[]) disposables.push(m);
-      disposables.push((puck.material as THREE.Material[])[0]); // the invisible side band (review M12)
+      const face = emojiTexture(b.emoji ?? '🍪', 256);
+      // a flat, unlit plane facing the camera, so the eat / spin animations (group rotation and scale) still apply
+      const mat = new THREE.MeshBasicMaterial({ map: face, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      // the glyph fills ~72% of its texture: at 2.8 r it is about 2 r tall, a little bigger than the old puck
+      const plane = new THREE.PlaneGeometry(r * 2.8, r * 2.8);
+      const food = new THREE.Mesh(plane, mat);
+      g.add(food);
+      disposables.push(face, mat, plane);
     } else {
       const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 18, 14), new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4 }));
       const stripe = new THREE.Mesh(new THREE.TorusGeometry(b.radius * 0.98, b.radius * 0.1, 6, 24), new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 }));
