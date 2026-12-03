@@ -283,6 +283,8 @@ const homeState = () => ({
     play: { favourite: { id: 'fish', emoji: '🐟', name: 'Fish' }, foods: [], tricks: [] }, pets: [], colors: [],
     sound: { on: true, volume: 0.6, shy: true, shyAvailable: true, quietUntil: null, quietLabel: 'Not quiet' },
     replies: { on: false, provider: 'Auto · built-in lines' }, agents: { enabled: true, rows: [], more: 0 }, privacy: { alerts: true, mic: false, camera: false, note: '', keepwatch: false },
+    // CAPTURE_SUPPORT_CARD=1: the one milestone thank-you card (src/shared/support.ts) on Home
+    ...(process.env.CAPTURE_SUPPORT_CARD ? { support: { milestone: 'days30', title: 'Mochi and you: 30 days together 🐾', body: 'Perch is free and made by one person. If it has made your days a little nicer, you can say thanks.' } } : {}),
   },
   needs: { energy: 0.72, affection: 0.55, curiosity: 0.38 },
   stats: { day: '2026-12-01', taps: 23, treats: 3, tricks: 7, breaths: 2, agentMs: 47 * 60_000 },
@@ -294,7 +296,7 @@ groups.settings = async (filter) => {
   // light and dark at the default window size goes to docs/screenshots/app; the minimum size (720x480) set goes to
   // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
-  const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'about'];
+  const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'support', 'about'];
   const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
