@@ -44,9 +44,9 @@ export interface NavGroup {
 }
 export const NAV_GROUPS: readonly NavGroup[] = [
   { id: 'pet', label: 'Your pet', panes: ['home', 'scrapbook', 'pet', 'pets', 'wardrobe', 'gallery'], open: true },
-  { id: 'play', label: 'Play & care', panes: ['tricks', 'relief', 'feeding'], open: false },
-  { id: 'talk', label: 'Talk & smarts', panes: ['chat', 'brain', 'agents'], open: false },
-  { id: 'settings', label: 'Settings', panes: ['behaviour', 'sounds', 'privacy', 'stream', 'menubar'], open: false },
+  { id: 'play', label: 'Play & care', panes: ['tricks', 'relief', 'feeding'], open: true },
+  { id: 'talk', label: 'Talk & smarts', panes: ['chat', 'brain', 'agents'], open: true },
+  { id: 'settings', label: 'Settings', panes: ['behaviour', 'sounds', 'privacy', 'stream', 'menubar'], open: true },
   { id: 'help', label: 'Help & thanks', panes: ['report', 'support', 'about'], open: true },
 ];
 

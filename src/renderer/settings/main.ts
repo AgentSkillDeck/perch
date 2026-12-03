@@ -245,18 +245,59 @@ function rowText(el: HTMLElement): string {
   return `${el.dataset.k ?? ''} ${el.textContent ?? ''}`.toLowerCase();
 }
 
+/** Other words people type for the same thing (search matches either). */
+const SEARCH_SYNONYMS: Readonly<Record<string, string>> = {
+  delete: 'send home remove',
+  remove: 'send home',
+  hotkey: 'shortcut',
+  keyboard: 'shortcut',
+  donate: 'ko-fi support coffee',
+  donation: 'ko-fi support coffee',
+  tip: 'ko-fi support',
+  coffee: 'ko-fi',
+  christmas: 'seasonal events',
+  xmas: 'seasonal events',
+  halloween: 'seasonal events',
+  birthday: 'seasonal events',
+  holiday: 'seasonal events',
+  color: 'colour',
+  behavior: 'behaviour',
+  mute: 'sounds quiet',
+  silent: 'quiet sounds',
+  dnd: 'quiet',
+  bug: 'report',
+  feedback: 'report',
+  login: 'launch at login',
+  startup: 'launch at login',
+};
+
+/**
+ * A row matches when every word of the query starts a word in the row (so "hat" finds hats, not "what" or "that"),
+ * or the query, or one of its synonyms, appears as a phrase.
+ */
+function rowMatches(text: string, query: string): boolean {
+  if (!query) return true;
+  const words = text.split(/[^a-z0-9\u00c0-\u024f-]+/).filter(Boolean);
+  const startsAWord = (q: string) => words.some((w) => w.startsWith(q) || w.split('-').some((part) => part.startsWith(q)));
+  const qs = query.split(/\s+/).filter(Boolean);
+  if (qs.every(startsAWord)) return true;
+  if (query.length > 3 && text.includes(query)) return true;
+  const syn = SEARCH_SYNONYMS[query];
+  return !!syn && syn.split(' ').some((w) => startsAWord(w));
+}
+
 function applySearch(q: string): void {
   const query = q.trim().toLowerCase();
   const counts = new Map<string, number>();
   for (const pane of document.querySelectorAll<HTMLElement>('.pane')) {
     const id = pane.dataset.pane!;
     let n = 0;
-    const items = pane.querySelectorAll<HTMLElement>('.row, .row-plain, .hint');
+    const items = pane.querySelectorAll<HTMLElement>('.row, .row-plain, .hint, .kofi-hero, .help-tile');
     for (const el of items) {
-      const hit = !query || rowText(el).includes(query);
+      const hit = rowMatches(rowText(el), query);
       el.classList.toggle('hidden-by-search', !hit);
       if (hit && query && el.classList.contains('row')) n++;
-      if (hit && query && el.classList.contains('row-plain')) n++;
+      if (hit && query && (el.classList.contains('row-plain') || el.classList.contains('kofi-hero') || el.classList.contains('help-tile'))) n++;
     }
     // groups and headings with nothing left are hidden too
     for (const g of pane.querySelectorAll<HTMLElement>('.group')) {
