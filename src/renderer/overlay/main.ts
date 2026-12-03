@@ -1191,6 +1191,18 @@ function showBubble(text: string, ms: number, force = false): void {
   showPetMessage(text, ms);
 }
 
+/**
+ * The break-offer button under the pointer, found by position: the pet's canvas can overlap the bubble (the pet
+ * stands at the bubble's tail), so the click's DOM target is the canvas, not the button.
+ */
+function choiceAt(x: number, y: number): HTMLButtonElement | null {
+  for (const b of bubbleEl.querySelectorAll<HTMLButtonElement>('button[data-choice]')) {
+    const r = rectOf(b);
+    if (x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2) return b;
+  }
+  return null;
+}
+
 function threadHit(x: number, y: number): boolean {
   if (threadEl.hidden || threadEl.classList.contains('leave')) return false;
   const r = rectOf(threadEl);
@@ -1801,7 +1813,7 @@ window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const x = ptX(e);
   const y = ptY(e);
-  const choice = (e.target as HTMLElement | null)?.closest?.('button[data-choice]') as HTMLButtonElement | null;
+  const choice = choiceAt(x, y);
   if (choice && threadHit(x, y)) {
     e.preventDefault();
     perch.choice(choice.dataset.choice ?? '');

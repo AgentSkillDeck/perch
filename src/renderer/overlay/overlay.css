@@ -191,6 +191,8 @@ body {
   pointer-events: auto;
   opacity: 0;
   will-change: transform, opacity;
+  /* above the pet (and the toy), like the companions' bubbles: the pet's canvas must never cover the offer buttons */
+  z-index: 5;
 }
 #thread[hidden] {
   display: none;
