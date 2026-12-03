@@ -147,7 +147,7 @@ describe('anniversaries', () => {
 
 describe('keepDiary setting', () => {
   it('defaults on, survives junk and missing fields', async () => {
-    const { defaultSettings, sanitizeSettings } = await import('../src/shared/settings');
+    const { defaultSettings, sanitizeSettings } = await import('../src/shared/settings.js');
     expect(defaultSettings().keepDiary).toBe(true);
     expect(sanitizeSettings({ keepDiary: 'nope' }).keepDiary).toBe(true);
     expect(sanitizeSettings({}).keepDiary).toBe(true);

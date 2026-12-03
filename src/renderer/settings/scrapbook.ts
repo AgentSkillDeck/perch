@@ -99,13 +99,27 @@ export async function drawYearCard(canvas: HTMLCanvasElement, card: YearCardPayl
 
   // the pet
   const portrait = await loadImage(card.portrait);
-  const py = y + 10;
+  const py = y + 16;
   const size = 330;
   if (portrait) {
-    const k = Math.min(size / portrait.width, size / portrait.height);
+    // the portrait is an opaque studio shot: show it as a little framed photo
+    const k = Math.max(size / portrait.width, size / portrait.height);
     const pw = portrait.width * k;
     const ph = portrait.height * k;
+    const fx = W / 2 - size / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(122,90,67,0.25)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, fx - 14, py - 14, size + 28, size + 28, 44);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, fx, py, size, size, 32);
+    ctx.clip();
     ctx.drawImage(portrait, W / 2 - pw / 2, py + (size - ph) / 2, pw, ph);
+    ctx.restore();
   } else {
     ctx.font = `220px ${FONT}`;
     ctx.fillText(SPECIES_EMOJI[card.species] ?? '🐾', W / 2, py + 260);
