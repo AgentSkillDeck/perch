@@ -140,12 +140,11 @@ export type CardBlock = 'off' | 'kid' | 'dismissed' | 'quiet' | 'meeting' | null
 /**
  * Why no card may show right now (null = nothing blocks it). These hold for an active card too.
  *
- * Kid-safe mode blocks the card entirely (the research's "never ask in kid-safe mode"). Kid-safe is on by default,
- * so on a default install the card never shows; to change that, drop the `kid` line here and its test.
+ * Kid-safe mode does not block the card: it is a thank-you, not a payment, and kid-safe is on by default, so blocking
+ * it would hide it from nearly everyone. Its donation link still goes through the grown-up check in kid-safe mode.
  */
 export function cardBlock(card: SupportCardState, ctx: SupportContext): CardBlock {
   if (!ctx.promptsOn) return 'off';
-  if (ctx.kidMode) return 'kid';
   if (card.dismissed) return 'dismissed';
   if (ctx.quiet) return 'quiet';
   if (ctx.meeting) return 'meeting';

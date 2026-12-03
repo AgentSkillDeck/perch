@@ -115,11 +115,9 @@ describe('the milestone card', () => {
     const on = stepSupportCard(card, ctx());
     expect(visibleSupportCard(on, ctx({ promptsOn: false }))).toBeNull();
   });
-  it('never in kid-safe mode (one named rule)', () => {
+  it('kid-safe mode still shows the thank-you card (its donation link is gated, not the card)', () => {
     const card = defaultSupportCard();
-    expect(cardBlock(card, ctx({ kidMode: true }))).toBe('kid');
-    expect(stepSupportCard(card, ctx({ kidMode: true }))).toBe(card);
-    expect(visibleSupportCard(stepSupportCard(card, ctx()), ctx({ kidMode: true }))).toBeNull();
+    expect(cardBlock(card, ctx({ kidMode: true }))).toBeNull();
   });
   it('"Not now" dismisses it for good', () => {
     const on = stepSupportCard(defaultSupportCard(), ctx());
