@@ -838,7 +838,9 @@ export class PetController {
       } else if (ev.type === 'landed') {
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
-        if (landed.reaction || (this.windowFall && !this.shy)) this.playSoundOf('throwLand', now);
+        if (landed.reaction) this.playSoundOf('throwLand', now);
+        // fell off a window that closed or went away: the same landing as a throw (pose + its sound)
+        else if (this.windowFall && !this.shy) this.playReaction('throwLand', now);
         this.windowFall = false;
         if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
           this.sendTrick({ id: 'shake', seed: Math.random() });
