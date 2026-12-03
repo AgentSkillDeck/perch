@@ -11,8 +11,9 @@ shift
 [ -f "$exe" ] || { echo "::error::no executable at $exe"; exit 1; }
 seconds="${SMOKE_SECONDS:-5}"
 limit="${SMOKE_TIMEOUT:-180}"
-result="$(pwd)/smoke-result.json"
-log="$(pwd)/smoke.log"
+# relative on purpose: Perch inherits this cwd, and a native Windows exe should not get an MSYS /d/a/... path
+result="smoke-result.json"
+log="smoke.log"
 rm -f "$result" "$log"
 
 cmd=("$exe" "--smoke-test=$seconds" "$@")

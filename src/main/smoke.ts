@@ -62,25 +62,43 @@ export function installSmokeTest(seconds: number): SmokeHandle {
 
   const deadline = setTimeout(() => fail(SMOKE_EXIT.noOverlay, `no overlay loaded within ${SMOKE_LOAD_DEADLINE_SECONDS} s`), SMOKE_LOAD_DEADLINE_SECONDS * 1000);
   let loaded = false;
+  const succeedAfter = (secs: number) => {
+    log(`overlay loaded after ${Date.now() - started} ms; ${distribution().distribution} build; staying up ${secs} s`);
+    setTimeout(() => {
+      if (done) return;
+      done = true;
+      log('ok; quitting');
+      result(true, SMOKE_EXIT.ok, 'overlay loaded and Perch quit cleanly');
+      app.quit();
+      setTimeout(() => {
+        console.error('[perch smoke] FAILED: still running 30 s after quit');
+        result(false, SMOKE_EXIT.quitHung, 'still running 30 s after quit');
+        app.exit(SMOKE_EXIT.quitHung);
+      }, 30_000).unref();
+    }, secs * 1000);
+  };
   const watch = (win: BrowserWindow) => {
     const wc = win.webContents;
+    // A missing or broken overlay page still fires did-finish-load (for Chromium's error page), so also watch for the
+    // main-frame load failure and check that the real overlay markup is there.
+    wc.on('did-fail-load', (_e, code, desc, url, isMainFrame) => {
+      if (isMainFrame && code !== -3 /* ERR_ABORTED: a reload or redirect */ && isOverlayUrl(url)) fail(SMOKE_EXIT.noOverlay, `overlay page failed to load: ${desc} (${code})`);
+    });
+    wc.on('console-message', (e) => {
+      if (e.level === 'error' && isOverlayUrl(wc.getURL())) console.error('[perch smoke] overlay console error:', String(e.message).slice(0, 300));
+    });
     wc.on('did-finish-load', () => {
       if (loaded || done || !isOverlayUrl(wc.getURL())) return;
-      loaded = true;
-      clearTimeout(deadline);
-      log(`overlay loaded after ${Date.now() - started} ms; ${distribution().distribution} build; staying up ${seconds} s`);
-      setTimeout(() => {
-        if (done) return;
-        done = true;
-        log('ok; quitting');
-        result(true, SMOKE_EXIT.ok, 'overlay loaded and Perch quit cleanly');
-        app.quit();
-        setTimeout(() => {
-          console.error('[perch smoke] FAILED: still running 30 s after quit');
-          result(false, SMOKE_EXIT.quitHung, 'still running 30 s after quit');
-          app.exit(SMOKE_EXIT.quitHung);
-        }, 30_000).unref();
-      }, seconds * 1000);
+      void wc
+        .executeJavaScript("!!document.getElementById('pet3d')", true)
+        .catch(() => false)
+        .then((hasPet) => {
+          if (loaded || done) return;
+          if (!hasPet) return fail(SMOKE_EXIT.noOverlay, 'the overlay finished loading without its pet canvas (an error page?)');
+          loaded = true;
+          clearTimeout(deadline);
+          succeedAfter(seconds);
+        });
     });
     wc.on('render-process-gone', (_e, details) => {
       if (isOverlayUrl(wc.getURL())) fail(SMOKE_EXIT.overlayCrashed, `overlay renderer gone: ${details.reason}`);

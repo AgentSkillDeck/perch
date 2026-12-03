@@ -152,5 +152,10 @@ There is no Steamworks SDK in Perch, on purpose. Perch does not need it to run f
 
 - [ ] Every GitHub release becomes a Steam build: run the steam-depots workflow, then the mac depot, then steamcmd, then set it live. Keep the version numbers identical.
 - [ ] Post release notes as a Steam **event** (that is where players read them). Keep them short and warm; credit supporters by name only if they agreed.
+- [ ] Before selling the "pets' sounds as a little album" in the Supporter Pack, check every clip in `resources/sounds/CREDITS.md`:
+  - each licence must allow commercial sale (no NonCommercial terms);
+  - the ElevenLabs plan the generated takes came from must permit selling its output.
+
+  Leave out any clip that fails either check.
 - [ ] Supporter Pack DLC: a separate DLC App ID with a content-only depot. It is "Free with optional Supporter Pack (cosmetic only, honour-based mirror of the in-app supporter set)". **Never** add exclusive pets or features.
 - [ ] Reply to early reviews, especially Windows bug reports, within a day. First-week reviews stay at the top.

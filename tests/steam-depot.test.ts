@@ -49,7 +49,7 @@ describe('workflows', () => {
   it('release signing is optional and never puts secrets in a run script', () => {
     expect(release).toContain('node scripts/release/win-signing.mjs plan');
     expect(release).toContain("steps.package.outputs.sign_mode != 'none'");
-    for (const line of release.split('\n').filter((l) => l.includes('secrets.') && !l.includes('GITHUB_TOKEN'))) {
+    for (const line of release.split(/\r?\n/).filter((l) => l.includes('secrets.') && !l.includes('GITHUB_TOKEN'))) {
       expect(line, line).toMatch(/^\s+PERCH_[A-Z_]+: \$\{\{ startsWith\(matrix\.name, 'win-'\) && secrets\.[A-Z_]+ \|\| '' \}\}$/);
     }
   });
