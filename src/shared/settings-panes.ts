@@ -11,8 +11,11 @@ export interface SettingsPane {
 
 export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'home', label: 'Home', blurb: 'How your pet is doing today.' },
+  { id: 'scrapbook', label: 'Scrapbook', blurb: 'Photos, clips and little milestones, and your year together on one card.' },
   { id: 'pet', label: 'Pet', blurb: 'Who sits on your desktop, in which colour, and what it is called.' },
+  { id: 'gallery', label: 'Gallery', blurb: 'Pets made by the Perch community. Nothing is downloaded until you ask.' },
   { id: 'pets', label: 'Pets', blurb: 'Everyone in the household: add a second pet, rename, resize, send one home or bring it back.' },
+  { id: 'wardrobe', label: 'Wardrobe', blurb: 'Hats and little things your pets find for you as you spend time together.' },
   { id: 'tricks', label: 'Tricks & Tap', blurb: 'What a tap does, and which tricks the random pick can choose.' },
   { id: 'relief', label: 'Stress relief', blurb: 'How rough the play gets, reminders to stretch, and motion.' },
   { id: 'feeding', label: 'Feeding', blurb: 'Treats, favourites and the food coma.' },
@@ -20,9 +23,11 @@ export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'brain', label: 'AI brain', blurb: 'Smart replies through an AI tool already on this computer.' },
   { id: 'agents', label: 'Coding agents', blurb: 'Reactions to Claude Code, Codex, Gemini and friends working in a terminal.' },
   { id: 'privacy', label: 'Privacy & btw', blurb: 'Mic and camera alerts, shy mode in meetings, and the odd useful aside.' },
+  { id: 'stream', label: 'Streaming', blurb: 'Put your pet on stream with OBS, and let Twitch chat send treats.' },
   { id: 'sounds', label: 'Sounds', blurb: 'Recorded animal clips and synthesised effects.' },
   { id: 'behaviour', label: 'Behaviour & Quiet hours', blurb: 'Walking, sleeping, size and speed, and when to stay quiet.' },
   { id: 'menubar', label: 'Menu bar', blurb: 'What the menu-bar popover shows. The order stays the same.' },
+  { id: 'support', label: 'Support Perch', blurb: 'Perch is free. Here is how to say thanks, if you would like to.' },
   { id: 'about', label: 'About', blurb: 'Version, updates, launch at login and where things live on disk.' },
 ];
 
@@ -50,10 +55,23 @@ export const DEEP_LINK_ALIASES: Readonly<Record<string, string>> = {
   mic: 'chat',
   watch: 'privacy',
   btw: 'privacy',
+  streaming: 'stream',
+  streamer: 'stream',
+  obs: 'stream',
+  twitch: 'stream',
   menu: 'menubar',
   popover: 'menubar',
   updates: 'about',
+  photos: 'scrapbook',
+  year: 'scrapbook',
+  shimeji: 'pet',
+  community: 'gallery',
   login: 'about',
+  donate: 'support',
+  kofi: 'support',
+  thanks: 'support',
+  hats: 'wardrobe',
+  accessories: 'wardrobe',
 };
 
 /** The pane a deep link opens: a pane id, a known alias, or null for no / unknown link (the last used pane). */

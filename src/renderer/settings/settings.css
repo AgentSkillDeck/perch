@@ -602,6 +602,42 @@ label.row {
   right: 4px;
 }
 
+/* ---------- Gallery pane ---------- */
+.gallery-status {
+  margin: 0 0 14px;
+  padding: 18px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+}
+.gallery-status p {
+  margin: 0 0 6px;
+}
+.gallery-status .gallery-title {
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 14px;
+}
+.gallery-cards {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.gallery-card a.species {
+  color: var(--link);
+}
+.gallery-card .gallery-desc {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gallery-card button {
+  margin-top: 4px;
+}
+
 /* ---------- models list ---------- */
 .model-row input[type='text'] {
   width: 220px;
@@ -843,4 +879,280 @@ input[type='range'] {
   flex-wrap: wrap;
   gap: 8px;
   padding: 0 14px 12px;
+}
+
+/* ---------- Support Perch (src/renderer/settings/support.ts) ---------- */
+.support-goals {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.supporter-names {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.supporter-names li {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-size: 12px;
+}
+/* the milestone thank-you card on Home: a quiet tinted box, no animation */
+.support-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+}
+.support-card[hidden] {
+  display: none;
+}
+.support-card .text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.support-card-title {
+  font-weight: 600;
+}
+.support-card-body {
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Streamer mode indicator (src/renderer/settings/stream.ts): a pill above the sidebar footer while it is on */
+.stream-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 10px 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, #7c3aed 14%, transparent);
+  color: #6d28d9;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.stream-pill[hidden] {
+  display: none;
+}
+.stream-pill:hover {
+  background: color-mix(in srgb, #7c3aed 22%, transparent);
+}
+.stream-pill .live-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #e11d48;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #e11d48 25%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .stream-pill {
+    background: color-mix(in srgb, #a78bfa 18%, transparent);
+    color: #c4b5fd;
+  }
+  .stream-pill:hover {
+    background: color-mix(in srgb, #a78bfa 28%, transparent);
+  }
+}
+#twitchStatus[data-state='connected']::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  vertical-align: 1px;
+}
+#twitchStatus[data-state='reconnecting']::before,
+#twitchStatus[data-state='connecting']::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #d97706;
+  vertical-align: 1px;
+}
+#twitchChannel {
+  width: 160px;
+}
+/* Scrapbook pane (src/renderer/settings/scrapbook.ts) */
+.sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sb-moments {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.sb-moment {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.sb-moment-em {
+  font-size: 22px;
+}
+.sb-moment-title {
+  font-weight: 650;
+  font-size: 12.5px;
+}
+.sb-moment-when {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.sb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.sb-item {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sb-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.sb-ph {
+  font-size: 30px;
+}
+.sb-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.sb-year {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+#sbCard {
+  width: 216px;
+  height: 270px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.sb-year-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sb-year-side .hint {
+  margin: 0;
+}
+/* ---------- wardrobe (src/renderer/settings/wardrobe.ts) ---------- */
+.wd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+.wd-grid:empty {
+  display: none;
+}
+.wd-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+}
+.wd-tile:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--fg) 4%, var(--bg));
+}
+.wd-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.wd-tile.worn {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+.wd-tile .wd-name {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+.wd-tile .wd-slot {
+  font-size: 11px;
+  color: var(--muted);
+}
+.wd-tile.worn .wd-slot {
+  color: var(--accent-deep);
+}
+/* not found yet: the same icon as a flat silhouette */
+.wd-tile.locked {
+  cursor: default;
+  opacity: 1;
+}
+.wd-tile.locked svg * {
+  fill: var(--line-strong) !important;
+  stroke: var(--line-strong) !important;
+  fill-opacity: 1 !important;
+}
+.wd-tile.locked .wd-name {
+  color: var(--muted);
+}
+.wd-thanks {
+  color: var(--accent-deep) !important;
+  font-weight: 500;
+}
+@media (prefers-color-scheme: dark) {
+  .wd-tile.worn .wd-slot,
+  .wd-thanks {
+    color: var(--accent) !important;
+  }
 }

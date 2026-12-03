@@ -25,6 +25,10 @@
       </header>
       <!-- the auto-update banner goes here (docs/integration/menu-den.md) -->
       <div id="update-banner" hidden></div>
+      <!-- the one milestone thank-you card (src/shared/support.ts); empty and hidden almost always -->
+      <div id="support-card" hidden></div>
+      <!-- the yearly "A year with <pet>" card (src/main/share) -->
+      <div id="year-card" hidden></div>
       <div id="sections"></div>
       <footer class="foot">
         <button type="button" class="foot-btn" id="den" title="Open the Den (⌘,)"><span class="em">🏠</span> Den <kbd id="den-key">⌘,</kbd></button>
@@ -32,6 +36,7 @@
         <button type="button" class="foot-btn icon" id="pause" title="Pause"></button>
         <button type="button" class="foot-btn icon" id="check-updates" title="Check for updates" aria-label="Check for updates"><span class="em">⟳</span></button>
         <button type="button" class="foot-btn icon" id="web" title="Perch website" aria-label="Perch website"><span class="em">🌐</span></button>
+        <button type="button" class="foot-btn icon" id="support" title="Support Perch" aria-label="Support Perch"><span class="em heart">♥</span></button>
         <button type="button" class="foot-btn" id="quit" title="Quit Perch"><span class="em">⏻</span> Quit</button>
       </footer>
     </div>

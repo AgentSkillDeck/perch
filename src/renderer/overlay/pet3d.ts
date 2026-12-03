@@ -12,6 +12,8 @@ import { approach, disposeGroup, SquashSpring, squishScale, substeps } from './p
 const NO_MICRO: string[] = [];
 import { fitHeightFor } from './pets/fit.js';
 import { PetStage, visibleRegion } from './pets/stage.js';
+import { dress } from './accessories.js';
+import { sameWear, wearIsEmpty, type Wear } from '../../shared/wardrobe.js';
 
 export type EyeLook = { x: number; y: number } | null;
 
@@ -228,6 +230,14 @@ export class Pet3D {
   }
   private customColor = false;
   private lastPack: PackInfo | null = null;
+  private wear: Wear = {};
+
+  /** What the pet wears (src/shared/wardrobe.ts). Kept across rig reloads; glTF pets have no head anchor and stay bare. */
+  setWear(wear: Wear): void {
+    if (sameWear(wear, this.wear)) return;
+    this.wear = { ...wear };
+    if (this.rig) dress(this.rig, this.rigId, this.wear);
+  }
 
   /** Load the pack's model. Resolves when the rig is in the scene. */
   async load(pack: PackInfo, colorId: PetColorChoice | undefined): Promise<void> {
@@ -277,6 +287,8 @@ export class Pet3D {
     this.shadow.visible = this.quality === 'high';
     // camera fit height: the rig's nominal height, or more when its rest-pose box reaches higher (bunny ears, gallery issue 1)
     this.stage.attach(rig, fitHeightFor(rig, this.box));
+    // dressed after the fit: a tall hat never shrinks the pet (the canvas overhang grows to show it instead)
+    if (!wearIsEmpty(this.wear)) dress(rig, id, this.wear);
     this.applyCanvasSize();
   }
 

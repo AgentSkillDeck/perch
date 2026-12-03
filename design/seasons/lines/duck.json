@@ -1,0 +1,297 @@
+{
+  "$comment": "Season lines (duck): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts duck",
+  "species": "duck",
+  "version": 1,
+  "lines": [
+    {
+      "id": "duck-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The pond is frozen. I've filed a complaint.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Snow! It's like bread, but cold and disappointing.",
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Winter morning. Feathers fluffed. Ready for duty.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting on one foot. The other one's cold.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Slid on ice. Meant to. Nobody saw. Right?",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Respectfully, who approved this temperature?",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Big waggle! Snow off the tail. Very efficient.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Flapped the snow away. Waterproof, baby.",
+      "emoji": [
+        "💦"
+      ]
+    },
+    {
+      "id": "duck-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Shake, shake, shake. Ninja-grade snow removal.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! Is there festive bread?",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Holiday month. I'll be patrolling the snack table.",
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Lights are up. I supervised. Loudly.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wore a ribbon. Felt fancy. Quacked twice.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Watching the twinkly lights. Very calming. Honk.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Somebody hid the cookies. This is a crime.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! Shaped like bread? Please be bread.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ripped it open with my bill. Bread confirmed.",
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Unwrapped with stealth. Ninja gift operations.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spooky week. I'm going as a slightly scarier duck.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "duck-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Pumpkins on the porch. Suspicious. Watching them.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Costume week. I'm a ninja. As always.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! Quack! In that order. Terrifying.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hissed at the pumpkin. Legally, I won.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Hid behind a pumpkin. Perfect ninja ambush.",
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Birthday duck in the house! Bread, please.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "It's my birthday. I'll accept tributes.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year waddling near you. Good year.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "duck-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party flap! Wings everywhere! Confetti!",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Cake? Is it bread cake? I'll allow it.",
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Candles! Fire! Wait, it's fine. Party.",
+      "emoji": []
+    }
+  ]
+}

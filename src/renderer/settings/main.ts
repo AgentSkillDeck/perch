@@ -37,12 +37,18 @@ import { UPDATE_CHANNELS, UPDATE_CHANNEL_LABELS, type UpdateChannel, type Update
 import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watch/types.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName, getSpecies } from '../../shared/species/index.js';
+import { initGallery } from './gallery.js';
 import { AT_CAP_TOOLTIP, LAST_PET_TOOLTIP } from '../../shared/household/pets-actions.js';
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
+import { initSupport } from './support.js';
+import { renderStream, wireStream } from './stream.js';
+import { renderSeasons } from './seasons.js';
+import { initScrapbook } from './scrapbook.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
+import { initWardrobe, renderWardrobe } from './wardrobe.js';
 
 const api = window.perchSettings;
 
@@ -66,8 +72,11 @@ function speciesOf(pack: PackInfo): string {
 
 const ICONS: Record<string, { bg: string; svg: string }> = {
   home: { bg: '#e2672b', svg: '<path d="M2 7L7 2.5 12 7v5H8.5V9h-3v3H2z" fill="currentColor"/>' },
+  scrapbook: { bg: '#be3455', svg: '<rect x="1.5" y="3.5" width="11" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7.5" r="2" fill="currentColor"/><path d="M4.5 3.5l1-1.5h3l1 1.5" fill="currentColor"/>' },
   menubar: { bg: '#4b5563', svg: '<rect x="1.5" y="2" width="11" height="2.2" rx=".6" fill="currentColor"/><rect x="5" y="5.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' },
   pets: { bg: '#d9772b', svg: '<circle cx="4.6" cy="5" r="2.1" fill="currentColor"/><circle cx="9.6" cy="5.6" r="1.8" fill="currentColor"/><path d="M1 12a3.6 3.6 0 0 1 7.2 0zM6.7 12a2.95 3 0 0 1 5.9 0z" fill="currentColor"/>' },
+  gallery: { bg: '#be3455', svg: '<rect x="1.5" y="2" width="11" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="5.6" r="1.2" fill="currentColor"/><path d="M2.5 11l3.2-3.2 2 2 1.6-1.6 2.2 2.3z" fill="currentColor"/>' },
+  wardrobe: { bg: '#8e5bd6', svg: '<path d="M7 1.6 L10.6 10.4 H3.4 Z" fill="currentColor"/><rect x="2" y="10" width="10" height="2" rx="1" fill="currentColor"/><circle cx="7" cy="1.8" r="1.3" fill="currentColor"/>' },
   pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
   tricks: { bg: '#ffb224', svg: '<path d="M7 1l1.6 3.6L12.5 5l-2.8 2.6.8 3.9L7 9.6l-3.5 1.9.8-3.9L1.5 5l3.9-.4z" fill="currentColor"/>' },
   relief: { bg: '#ff8296', svg: '<path d="M7 12.5S1.5 9 1.5 5.2A2.8 2.8 0 0 1 7 4a2.8 2.8 0 0 1 5.5 1.2C12.5 9 7 12.5 7 12.5z" fill="currentColor"/>' },
@@ -76,8 +85,10 @@ const ICONS: Record<string, { bg: string; svg: string }> = {
   brain: { bg: '#2a1f61', svg: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/>' },
   agents: { bg: '#0f766e', svg: '<path d="M2 3h10v8H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 6l2 1.5L4 9M7 9h3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
   privacy: { bg: '#be3455', svg: '<path d="M7 1.5l4.5 1.8v3.4c0 2.8-1.9 5-4.5 5.8-2.6-.8-4.5-3-4.5-5.8V3.3z" fill="currentColor"/>' },
+  stream: { bg: '#7c3aed', svg: '<rect x="1.5" y="3" width="11" height="7.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="6.75" r="1.7" fill="currentColor"/><path d="M5 12.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' },
   sounds: { bg: '#c2410c', svg: '<path d="M2 5.5h2.5L8 2.5v9L4.5 8.5H2z" fill="currentColor"/><path d="M9.5 5a2.5 2.5 0 0 1 0 4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
   behaviour: { bg: '#2f3f68', svg: '<circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
+  support: { bg: '#d63a6a', svg: '<path d="M7 12.2S1.8 8.9 1.8 5.3A2.7 2.7 0 0 1 7 4.1a2.7 2.7 0 0 1 5.2 1.2C12.2 8.9 7 12.2 7 12.2z" fill="currentColor"/>' },
   about: { bg: '#5f6572', svg: '<circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 6.2v3.5M7 4.4v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
 };
 
@@ -156,6 +167,7 @@ function showPane(id: string, remember = false): void {
   home?.sync();
   if (id === 'brain') ensureBrainsScanned();
   if (id === 'privacy') void refreshPrivacyStatus();
+  if (id === 'scrapbook') scrapbook?.refresh();
 }
 
 /** Privacy pane: whether the watch can see the mic and camera (from the same state the popover shows). */
@@ -629,7 +641,9 @@ function render(next: SettingsSnapshot): void {
   if (first) showPane(next.pane);
 
   renderPets(next);
+  renderStream(next);
   home.onSnapshot(next);
+  support.onSnapshot(next);
   renderMenuSections(s);
 
   // tricks & tap
@@ -675,6 +689,7 @@ function render(next: SettingsSnapshot): void {
   // "Fall asleep after" only matters while Sleep when idle is on; with it off the pet stays awake (except in quiet hours)
   $<HTMLInputElement>('idleToSleepMinutes').disabled = !s.sleepWhenIdle;
   $('idleToSleepRow').hidden = !s.sleepWhenIdle;
+  renderSeasons(s, set);
   const vol = $<HTMLInputElement>('soundVolume');
   if (document.activeElement !== vol) vol.value = String(Math.round(s.soundVolume * 100));
   vol.disabled = !s.sounds;
@@ -687,6 +702,7 @@ function render(next: SettingsSnapshot): void {
   $<HTMLInputElement>('socialBanter').checked = s.social.banter;
   $<HTMLInputElement>('socialBanter').disabled = !s.social.enabled;
   renderHousehold(next);
+  renderWardrobe(next);
   const quips = $<HTMLTextAreaElement>('quips');
   if (document.activeElement !== quips) quips.value = s.quips.join('\n');
 
@@ -885,7 +901,7 @@ function renderMenuSections(s: Settings): void {
     : 'Nothing chosen: the popover shows the status and the footer only.';
 }
 
-const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'perchOnWindows', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify'] as const;
+const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'perchOnWindows', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
 const PERCH_HELP = 'Hops onto the top of a window and rides along when you move it. Perch only sees where windows are, never their titles or what is in them.';
 
 /** "Perch on windows": off and greyed out where window positions cannot be read (Linux, or the helper failed). */
@@ -1138,13 +1154,18 @@ $('docs-link').addEventListener('click', (e) => {
   e.preventDefault();
   api.openDocs('pet-format');
 });
+wireStream(api, set, (id) => showPane(id, true));
 
 // refresh the "Quiet until" line once a minute so it expires on screen
 window.setInterval(() => {
   if (snap && !document.hidden) render(snap);
 }, 60_000);
 
+const scrapbook = initScrapbook();
+initGallery(api, window.perchGallery);
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
+const support = initSupport(api);
+initWardrobe({ petsAct });
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));

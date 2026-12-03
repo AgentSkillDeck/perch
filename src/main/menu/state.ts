@@ -20,6 +20,7 @@ import type { Household } from '../household.js';
 import { petCap } from '../../shared/settings.js';
 import { AT_CAP_TOOLTIP } from '../../shared/household/pets-actions.js';
 import { laserAllowed, tugAllowed } from '../../shared/attention/games.js';
+import type { SupportCardView } from '../../shared/support.js';
 
 const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Built-in lines' };
 
@@ -36,6 +37,10 @@ export interface StateDeps {
   stats(): DayStats;
   /** the update banner, if any (Updater.menuUpdate) */
   update?(): MenuUpdate | undefined;
+  /** the milestone thank-you card, if one is due (src/main/support.ts) */
+  supportCard?(): SupportCardView | undefined;
+  /** the quiet anniversary card (src/main/share), if due */
+  yearCard?(): { title: string; text: string } | undefined;
 }
 
 /** A swatch colour for a preset: the species body colour, else a hue from the id. */
@@ -97,6 +102,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   const currentColor = typeof choice === 'string' ? choice : choice === undefined ? colours[0]?.id : undefined;
   const privacy = d.privacy();
   const quietOn = s.dndUntil !== null && s.dndUntil > now;
+  const support = d.supportCard?.();
   return {
     platform: process.platform,
     name,
@@ -143,7 +149,9 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     },
     privacy: { alerts: s.watch.privacy, mic: privacy.mic, camera: privacy.camera, note: privacy.note, keepwatch: privacy.keepwatch },
     ...(update ? { update } : {}),
+    ...(support ? { support } : {}),
     ...householdState(d, pet, s),
+    ...yearCardState(d),
   };
 }
 
@@ -172,4 +180,10 @@ function householdState(d: StateDeps, focus: PetController, s: Settings): Pick<M
 
 export function buildHomeState(d: StateDeps, now = Date.now()): HomeState {
   return { menu: buildMenuState(d, now), needs: needBars(d.pet.needsView()), stats: d.stats(), recent: d.pet.recentLines().slice(-5).reverse() };
+}
+
+/** The anniversary card, kept out of the object when there is none. */
+function yearCardState(d: StateDeps): Pick<MenuState, 'yearCard'> {
+  const yearCard = d.yearCard?.();
+  return yearCard ? { yearCard } : {};
 }

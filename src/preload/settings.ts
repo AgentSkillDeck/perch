@@ -3,6 +3,9 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { SettingsApi, SettingsSnapshot } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
 import type { UpdatesApi, UpdateState } from '../shared/updates.js';
+import type { ScrapbookApi } from '../shared/scrapbook.js';
+import type { GalleryApi } from '../shared/pet-gallery.js';
+import type { WardrobeApi } from '../shared/wardrobe.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -22,9 +25,17 @@ const api: SettingsApi = {
   home: () => ipcRenderer.invoke('den:home'),
   act: (a) => ipcRenderer.send('den:act', a),
   petsAction: (type, payload) => ipcRenderer.invoke('pets:action', String(type).slice(0, 20), payload),
+  showStreamWindow: () => ipcRenderer.send('stream:show-window'),
 };
 
 contextBridge.exposeInMainWorld('perchSettings', api);
+
+// Den › Wardrobe (src/main/wardrobe.ts): the honour-system supporter tick and the Ko-fi link.
+const wardrobe: WardrobeApi = {
+  setSupporter: (on: boolean) => ipcRenderer.invoke('wardrobe:supporter', on === true),
+  openKofi: () => ipcRenderer.invoke('wardrobe:kofi'),
+};
+contextBridge.exposeInMainWorld('perchWardrobe', wardrobe);
 
 // Auto-update (docs/integration/autoupdate.md). Channel names are inlined: a sandboxed preload cannot require
 // ../shared at runtime. Keep them in step with UPDATES_CH in src/shared/updates.ts (a test checks this).
@@ -39,3 +50,29 @@ const updates: UpdatesApi = {
 };
 
 contextBridge.exposeInMainWorld('perchUpdates', updates);
+
+// The Scrapbook pane (src/main/share). Channel names inlined like the updates ones; keep them in step with
+// SCRAPBOOK_CH in src/shared/scrapbook.ts (a test checks this).
+const scrapbook: ScrapbookApi = {
+  state: () => ipcRenderer.invoke('scrapbook:state'),
+  reveal: (name: string) => ipcRenderer.send('scrapbook:reveal', String(name).slice(0, 120)),
+  openFolder: () => ipcRenderer.send('scrapbook:open-folder'),
+  card: () => ipcRenderer.invoke('scrapbook:card'),
+  saveCard: (png: Uint8Array) => ipcRenderer.invoke('scrapbook:save-card', png instanceof Uint8Array ? png : new Uint8Array(0)),
+  supportGate: () => ipcRenderer.invoke('scrapbook:support-gate'),
+  capture: (kind: 'photo' | 'clip') => ipcRenderer.send('scrapbook:capture', kind === 'clip' ? 'clip' : 'photo'),
+};
+
+contextBridge.exposeInMainWorld('perchScrapbook', scrapbook);
+// Den › Gallery and "Import Shimeji…" (src/main/pet-gallery-ipc.ts). Channel names inlined: keep in step with GALLERY_CH.
+const gallery: GalleryApi = {
+  view: () => ipcRenderer.invoke('gallery:view'),
+  browse: () => ipcRenderer.invoke('gallery:browse'),
+  preview: (id: string) => ipcRenderer.invoke('gallery:preview', String(id).slice(0, 64)),
+  install: (id: string) => ipcRenderer.invoke('gallery:install', String(id).slice(0, 64)),
+  openAuthor: (id: string) => ipcRenderer.invoke('gallery:open-author', String(id).slice(0, 64)),
+  openRepo: () => ipcRenderer.invoke('gallery:open-repo'),
+  importShimeji: () => ipcRenderer.invoke('packs:import-shimeji'),
+};
+
+contextBridge.exposeInMainWorld('perchGallery', gallery);

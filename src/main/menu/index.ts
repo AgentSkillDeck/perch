@@ -23,8 +23,10 @@ import type { PetController } from '../pet-controller.js';
 import type { SettingsStore } from '../settings-store.js';
 import { settingsWindow } from '../settings-window.js';
 import { Popover } from './popover-window.js';
+import type { Share } from '../share/index.js';
 import type { Household } from '../household.js';
 import { buildHomeState, buildMenuState, type StateDeps } from './state.js';
+import type { SupportHandle } from '../support.js';
 
 export const DEN_CH = { act: 'den:act', home: 'den:home' } as const;
 
@@ -48,6 +50,10 @@ export interface MenuDeps {
   statsFile?: string;
   /** the auto-updater, for the popover banner (main only; the popover has no updates:* IPC) */
   updates?: { menuUpdate(): MenuUpdate | undefined; restart(): void; later(): void; openRelease(): void; checkNow(): void };
+  /** supporting Perch: the tap tally, the milestone card and the support links (src/main/support.ts) */
+  support?: SupportHandle;
+  /** 📸 photos, 🎬 clips and the anniversary card (src/main/share) */
+  share?: Share | null;
 }
 
 export interface MenuHandle {
@@ -103,7 +109,9 @@ export function installMenu(d: MenuDeps): MenuHandle {
   d.pet.onStat = (kind: StatKind) => {
     stats = bumpStat(stats, kind, Date.now());
     saveStats();
+    if (kind === 'tap') d.support?.bump();
   };
+  d.pet.onPetted = () => d.support?.bump();
 
   // ---- popover ----
   // the popover's actions are for the focus pet (the avatar row's ring); the lead by default
@@ -119,6 +127,8 @@ export function installMenu(d: MenuDeps): MenuHandle {
     privacy: d.privacy,
     stats: currentStats,
     update: () => d.updates?.menuUpdate(),
+    supportCard: () => d.support?.card(),
+    yearCard: () => d.share?.yearCardBanner(),
   };
   // PERCH_SHOW_POPOVER=1: open (and keep open) at the top-right of the primary work area, for screenshots and probes
   // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)
@@ -274,6 +284,36 @@ export function installMenu(d: MenuDeps): MenuHandle {
         popover.hide();
         d.updates?.checkNow();
         break;
+      case 'supportLink':
+        popover.hide(); // the grown-up check takes focus, and the browser opens anyway
+        void d.support?.openLink(a.link);
+        break;
+      case 'supportCopy':
+        d.support?.copyShareLink();
+        break;
+      case 'supportCard':
+        d.support?.answer(a.answer);
+        if (a.answer === 'thanks') {
+          popover.hide();
+          d.openDen('support');
+        }
+        break;
+      case 'snap':
+        popover.hide();
+        void d.share?.photo(pet);
+        break;
+      case 'clip':
+        popover.hide();
+        void d.share?.clip(pet);
+        break;
+      case 'yearCardOpen':
+        popover.hide();
+        d.share?.yearCardSeen();
+        d.openDen('scrapbook');
+        break;
+      case 'yearCardDismiss':
+        d.share?.yearCardSeen();
+        break;
     }
     popover.push();
   };
@@ -314,6 +354,7 @@ export function installMenu(d: MenuDeps): MenuHandle {
     runAction,
     destroy() {
       offStore();
+      d.support?.flush();
       if (agentSince !== null) stats = addAgentTime(stats, Date.now() - agentSince, Date.now());
       if (d.statsFile) {
         try {

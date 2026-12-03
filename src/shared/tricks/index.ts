@@ -19,6 +19,7 @@ import { breathe } from './breathe.js';
 import { bubblewrap } from './bubblewrap.js';
 import { party } from './party.js';
 import { treat } from './treat.js';
+import { SEASON_TRICKS } from './seasonal.js';
 import { boing, dizzy, faint, firepuff, offended, purr, tailchase } from './reactions.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeMode, PetTransform, PetRectInfo } from './types.js';
@@ -29,6 +30,7 @@ export const ALL_TRICKS: readonly Trick[] = [
   breathe, bubblewrap, party,
   offended, dizzy, faint, purr, boing, tailchase, firepuff,
   treat,
+  ...SEASON_TRICKS,
 ];
 /** Tap tricks offered in menus and to Random (no hidden reactions, no stress-relief items). */
 export const TRICKS: readonly Trick[] = ALL_TRICKS.filter((t) => !t.hidden && !t.relief);

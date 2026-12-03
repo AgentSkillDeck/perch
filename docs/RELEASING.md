@@ -102,6 +102,9 @@ Notes on these:
 - [ ] `package.json` version equals the base of the release version (`0.1.0` for `0.1.0-beta.1`).
 - [ ] Release notes exist at `docs/release-notes/v<version>.md` and are committed. They are used as the body of the
       draft. Check the asset names in the install steps.
+- [ ] The notes start from `docs/release-notes/_TEMPLATE.md` and end with its one-line Ko-fi footer
+      (`Perch is free. If it made your days nicer: ☕ …`). `tests/support.test.ts` fails without it. Never edit
+      notes that are already published.
 - [ ] `resources/helplines.json` review status is honest in the notes (the "untested" list).
 
 ### 2. Commit times (do this before any push)

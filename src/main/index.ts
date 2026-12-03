@@ -33,7 +33,8 @@ import { BehaviourStore } from './behaviour-store.js';
 import { FullscreenWatch } from './fullscreen.js';
 import { windowWatch } from './window-watch.js';
 import { SettingsStore } from './settings-store.js';
-import { openSettingsWindow } from './settings-window.js';
+import { openSettingsWindow, settingsWindow } from './settings-window.js';
+import { registerWardrobeIpc, WardrobeKeeper } from './wardrobe.js';
 import { PerchTray } from './tray.js';
 import { Brain, helplinesFromApp } from './brain/index.js';
 import { cliSpawnHooks } from './brain/cli.js';
@@ -47,8 +48,12 @@ import { pickWatchLine } from '../shared/watch/lines.js';
 import { PowerWatcher } from './power.js';
 import { POWER_LIMITS } from '../shared/power.js';
 import { installMenu, type MenuHandle } from './menu/index.js';
+import { installSupport } from './support.js';
+import { Share } from './share/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
+import { StreamMode } from './stream/index.js';
+import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -105,7 +110,12 @@ function main(): void {
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
   let menu: MenuHandle | null = null;
+  let share: Share | null = null;
   let updater: Updater | null = null;
+  let wardrobe: WardrobeKeeper | null = null;
+  // set once Support is installed (later in startup); the wardrobe's Ko-fi button goes through it
+  let supportHandle: ReturnType<typeof installSupport> | null = null;
+  const supportLinks = (link: 'kofi') => supportHandle?.openLink(link);
   /** Every Settings/Den window may read and drive the updater (updates:* IPC, docs/integration/autoupdate.md). */
   const openSettingsWin = (pane?: string) => {
     menu?.hidePopover();
@@ -131,10 +141,13 @@ function main(): void {
   let quitting = false;
   app.on('before-quit', (e) => {
     updater?.stop();
+    wardrobe?.stop();
     household?.stop();
     pet?.stop();
     menu?.destroy();
     menu = null;
+    share?.destroy();
+    share = null;
     store?.flushSync();
     overlays?.destroy();
     tray?.destroy();
@@ -214,6 +227,19 @@ function main(): void {
       const hh = household;
       controller = hh.createLead();
       pet = controller;
+      // Share the moment (src/main/share): the daily diary, 📸 photos and 🎬 clips of the pet, the Scrapbook
+      share = new Share({ store: s, packs, overlays, lead: () => hh.lead, demo: DEMO });
+      share.installIpc();
+      const theShare = share;
+      share.onChanged = () => menu?.refresh();
+      // Ctrl+Alt+P: a photo of the pet; Ctrl+Alt+Shift+P: a short clip
+      for (const [accel, kind] of [['Control+Alt+P', 'photo'], ['Control+Alt+Shift+P', 'clip']] as const) {
+        try {
+          if (!globalShortcut.register(accel, () => void (kind === 'photo' ? theShare.photo(hh.lead) : theShare.clip(hh.lead)))) console.warn('[perch] could not register', accel);
+        } catch (err) {
+          console.warn('[perch] bad capture shortcut:', (err as Error).message);
+        }
+      }
       const ov = overlays;
       ov.sync();
       hh.startCompanions();
@@ -458,7 +484,8 @@ function main(): void {
           // the cameraOn bubble shows for a moment before the pet leaves
           shyTimer = setTimeout(() => {
             shyTimer = null;
-            if (watch.snapshot().shy) pet0.hideShy(e.reason);
+            // streamer mode may have come on during the 2.5 s: it overrides shy (docs/STREAMING.md)
+            if (watch.snapshot().shy && !s.get().streamerMode) pet0.hideShy(e.reason);
           }, 2500);
         } else pet0.returnFromShy();
       });
@@ -498,13 +525,97 @@ function main(): void {
         onState: () => menu?.refresh(),
       });
       registerUpdatesIpc(updater, ipcMain);
+
+      // The wardrobe (src/main/wardrobe.ts): a found accessory about every 3 days of use; local, never bought.
+      wardrobe = new WardrobeKeeper({
+        store: s,
+        holdGifts: () => {
+          const now = Date.now();
+          return pet0.isShy() || pet0.dnd(now) || pet0.quietHours(now) || s.get().paused;
+        },
+        speak: (text, action, emoji) => pet0.speak(text, action, emoji),
+        petsAction: (a) => hh.petsAction(a),
+      });
+      registerWardrobeIpc(ipcMain, {
+        store: s,
+        fromSettings: (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender,
+        yieldDialog,
+        openKofi: () => supportLinks?.('kofi') ?? Promise.resolve(),
+      });
+      wardrobe.start();
       void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
-      const deps = { store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
+      // Streamer mode + Twitch chat (src/main/stream, docs/STREAMING.md). Streamer mode overrides shy: the camera is on
+      // while streaming. Twitch chat leaves the computer, so kid-safe mode asks a grown-up first.
+      const enableTwitchChat = async (on: boolean): Promise<void> => {
+        if (on && s.get().kidMode) {
+          const g = await yieldDialog(() => dialog.showMessageBox({
+            type: 'warning',
+            title: 'Grown-up check',
+            message: 'Kid-safe mode is on. Is a grown-up turning on Twitch chat?',
+            detail: 'Perch will connect to Twitch and read one channel\'s chat, without logging in. Viewers can then make the pet do a treat, pets, a trick or a dance. Nothing is ever sent to the chat, and chat words never reach the pet.',
+            buttons: ['Yes, a grown-up agrees', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1,
+          }));
+          if (g.response !== 0) {
+            s.update({ twitchChat: false });
+            return;
+          }
+        }
+        s.update({ twitchChat: on });
+      };
+      let pushStream: () => void = () => undefined;
+      const stream = new StreamMode({
+        store: s,
+        overlays: ov,
+        pet: controller,
+        preloadPath: paths.overlayPreload,
+        htmlPath: paths.overlayHtml,
+        demo: DEMO,
+        onStatus: () => pushStream(),
+      });
+      app.on('before-quit', () => stream.stop());
+      s.onChange((_next, changed) => {
+        if (!changed.includes('streamerMode')) return;
+        watch.reevaluateShy();
+        if (s.get().streamerMode && pet0.isShy()) pet0.returnFromShy();
+        // going live during quiet hours: the pet was put to sleep by the clock, so wake it for the stream
+        if (s.get().streamerMode && pet0.stateView().mode === 'sleep') pet0.wake();
+        pet0.republish(); // the recording dot and quiet flag follow streamer mode
+      });
+      const deps = {
+        store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
+        enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
+      };
+      pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
+      registerPetGalleryIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
       // "Perch on windows": the Den shows "not available" once window positions cannot be read; the helper ends with us
       windowWatch.onStatus = () => pushSettingsChanged(deps);
       app.on('before-quit', () => windowWatch.stop());
+      // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
+      const leadPet = controller;
+      const support = (supportHandle = installSupport({
+        store: s,
+        tallyFile: DEMO ? undefined : path.join(app.getPath('userData'), 'support.json'),
+        quiet: (now) => leadPet.dnd(now) || leadPet.quietHours(now),
+        meeting: () => leadPet.isShy() || leadPet.isRecording(),
+        petName: () => leadPet.petName(),
+        confirmGrownUp: async () => {
+          const g = await yieldDialog(() => dialog.showMessageBox({
+            type: 'question',
+            title: 'Grown-up check',
+            message: 'Kid-safe mode is on. Is a grown-up opening this?',
+            detail: 'This opens a website in your browser where people can send money to support Perch. Perch itself stays free.',
+            buttons: ['Yes, a grown-up agrees', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1,
+          }));
+          return g.response === 0;
+        },
+        forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',
+      }));
       menu = installMenu({
         store: s,
         packs,
@@ -524,6 +635,7 @@ function main(): void {
         enableSmartReplies,
         setQuiet,
         statsFile: DEMO ? undefined : path.join(app.getPath('userData'), 'day-stats.json'),
+        share,
         updates: {
           menuUpdate: () => updater?.menuUpdate(),
           restart: () => updater?.restart(),
@@ -531,6 +643,7 @@ function main(): void {
           openRelease: () => updater?.openRelease(),
           checkNow: () => checkForUpdatesFromMenu(),
         },
+        support,
       });
       const theMenu = menu;
 

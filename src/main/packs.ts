@@ -61,6 +61,15 @@ export class PackManager {
     return existsSync(path.join(this.portraitsDir, `${species}.png`)) ? `${PET_SCHEME}://portrait/${species}.png` : '';
   }
 
+  /** The rendered portrait file for the pack's species, or null (the Scrapbook's year card draws it). */
+  portraitFile(pack: LoadedPack): string | null {
+    const m = pack.manifest;
+    const species = m.type === 'procedural' ? (m.model ?? m.id) : m.id;
+    if (!/^[a-z][a-z0-9_-]*$/.test(species)) return null;
+    const f = path.join(this.portraitsDir, `${species}.png`);
+    return existsSync(f) ? f : null;
+  }
+
   /** Call after app.whenReady(). Serves perch-pet://<id>/<file>, path-traversal safe. */
   registerProtocol(): void {
     protocol.handle(PET_SCHEME, async (request) => {
@@ -149,12 +158,18 @@ export class PackManager {
     };
   }
 
-  /** Import a pack from a folder or a .zip. Returns the installed pack. Throws PackError with a user-facing message. */
-  async importFrom(sourcePath: string): Promise<LoadedPack> {
+  /**
+   * Import a pack from a folder or a .zip. Returns the installed pack. Throws PackError with a user-facing message.
+   * `expectId` (the gallery): refuse, before anything is written, a pet.json whose id is not the one the index named.
+   */
+  async importFrom(sourcePath: string, opts: { expectId?: string } = {}): Promise<LoadedPack> {
     const stat = await fs.stat(sourcePath).catch(() => null);
     if (!stat) throw new PackError(`"${sourcePath}" does not exist.`);
     const files = stat.isDirectory() ? await readFolderPack(sourcePath) : await readZipPack(sourcePath);
     const manifest = parseAndValidate(files);
+    if (opts.expectId !== undefined && manifest.id !== opts.expectId) {
+      throw new PackError(`The pack's pet.json id is "${manifest.id}", not "${opts.expectId}" as the gallery says, so it was not installed.`);
+    }
     if (manifest.type === 'sprite') {
       const sheet = manifest.sheet ?? '';
       const sheetBytes = files.get(sheet);

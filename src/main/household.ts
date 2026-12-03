@@ -360,7 +360,8 @@ export class Household {
       quietHours: this.lead.quietHours(now),
       silentUntil: this.budget.silentUntil,
       shy: this.lead.isShy(),
-      meeting: this.lead.isRecording(),
+      // streamer mode: the mic is on for the whole stream, which is not a meeting
+      meeting: this.lead.isRecording() && !s.streamerMode,
       fullscreen: this.fullscreen,
       activity: this.activity.activity,
       paused: s.paused,
@@ -856,6 +857,7 @@ export class Household {
         this.game = null;
         this.publishPlay();
         pc.hold('bow', 1500);
+        PetController.historySink?.({ kind: 'game', species: pc.species() });
         return true;
       }
       case 'hide': {
@@ -867,6 +869,7 @@ export class Household {
     }
     this.lead.kick();
     this.publishPlay();
+    PetController.historySink?.({ kind: 'game', species: pc.species() });
     return true;
   }
 

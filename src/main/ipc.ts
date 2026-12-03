@@ -33,6 +33,11 @@ export interface IpcDeps {
   onBrainsChanged?: () => void;
   /** the overlay's "Enable" action on the mic-off note */
   openSettings?: (pane?: string) => void;
+  /** Twitch chat on goes through the grown-up dialog while kid-safe is on (src/main/stream) */
+  enableTwitchChat?(on: boolean): Promise<void>;
+  /** streamer mode and the chat link, for the Den's indicator */
+  streamStatus?(): NonNullable<SettingsSnapshot['stream']>;
+  showStreamWindow?(): void;
 }
 
 function topFrame(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
@@ -66,12 +71,14 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
     brains: deps.brain.statuses(),
     pane: lastPane(),
     windowPerchAvailable: windowWatch.available(),
+    stream: deps.streamStatus?.(),
   };
 }
 
 /** Bundled docs the Settings page may ask to open (GitHub, allow-listed host). */
 const DOC_URLS: Record<string, string> = {
   'pet-format': 'https://github.com/AgentSkillDeck/perch/blob/main/docs/PET_FORMAT.md',
+  streaming: 'https://github.com/AgentSkillDeck/perch/blob/main/docs/STREAMING.md',
 };
 
 export function pushSettingsChanged(deps: IpcDeps): void {
@@ -255,6 +262,10 @@ export function registerIpc(deps: IpcDeps): void {
         await deps.enableSmartReplies(p.smartReplies);
         delete p.smartReplies;
       }
+      if (p.twitchChat === true && !store.get().twitchChat && deps.enableTwitchChat) {
+        await deps.enableTwitchChat(true);
+        delete p.twitchChat;
+      }
       if (typeof p.micEnabled === 'boolean' && p.micEnabled !== store.get().micEnabled) {
         await deps.enableMic(p.micEnabled);
         delete p.micEnabled;
@@ -273,6 +284,10 @@ export function registerIpc(deps: IpcDeps): void {
     const snap = snapshotFor(deps);
     pushSettingsChanged(deps);
     return snap;
+  });
+
+  ipcMain.on('stream:show-window', (e) => {
+    if (fromSettings(e)) deps.showStreamWindow?.();
   });
 
   ipcMain.on('settings:pane', (e, pane: unknown) => {

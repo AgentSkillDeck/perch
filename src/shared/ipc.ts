@@ -1,6 +1,7 @@
 /**
  * Typed contract between main, preload and the renderers.
  */
+import type { SeasonView } from './seasons/events.js';
 import type { PetManifest } from './pet-format.js';
 import type { Settings } from './settings.js';
 import type { PetMode, Rect } from './state-machine.js';
@@ -8,6 +9,8 @@ import type { ProviderStatus } from './brain-types.js';
 import type { PowerProfile } from './power.js';
 import type { HomeState, MenuAction } from './popover.js';
 import type { PetColorChoice } from './pet-palette.js';
+import type { StreamBackground } from './stream/view.js';
+import type { TwitchStatus } from './stream/irc.js';
 
 export type { Rect };
 
@@ -39,6 +42,8 @@ export interface OverlayInit {
   debug?: boolean;
   /** the window's rect, display-local (the window follows the pet; null/absent = hidden) */
   frame?: Rect;
+  /** the streamer window (src/main/stream/window.ts): a view only, on a chroma green or transparent background */
+  stream?: { background: StreamBackground };
 }
 
 /** How far the overlay's visible UI (bubble, chat field) reaches past the pet box, CSS px (src/main/overlay-frame.ts). */
@@ -69,6 +74,8 @@ export interface RuntimeConfig {
   companions?: CompanionInfo[];
   /** the lead pet's instance id (snapshots without a petId are the lead's) */
   leadId?: string;
+  /** today's seasonal event (src/shared/seasons/events.ts), null = none or events off; drives the edge decoration */
+  season?: SeasonView | null;
 }
 
 /** A non-lead pet the overlay draws next to the lead (its own rig, bubble and hit area). */
@@ -297,6 +304,8 @@ export interface SettingsSnapshot {
   pane: string;
   /** "Perch on windows" can read window positions here (false: Linux, or the helper failed) */
   windowPerchAvailable?: boolean;
+  /** streamer mode and the Twitch chat link, for the Den's indicator (absent before main wires it) */
+  stream?: { twitch: TwitchStatus; window: boolean };
 }
 
 export type ImportResult = { ok: true; id: string; name: string } | { ok: false; error: string } | { ok: false; cancelled: true };
@@ -316,13 +325,15 @@ export interface SettingsApi {
   /** remember the pane the user is on (reopened there next time) */
   setPane(pane: string): void;
   /** open a bundled doc on GitHub (main holds the URL table; the page only names the doc) */
-  openDocs(doc: 'pet-format'): void;
+  openDocs(doc: 'pet-format' | 'streaming'): void;
   /** the Den's Home pane: needs, today's numbers, recent lines (null if refused) */
   home(): Promise<HomeState | null>;
   /** a Home quick action (play subset of MenuAction only; main validates) */
   act(a: MenuAction): void;
   /** the Pets pane: an allow-listed pets:* action (src/shared/household/pets-actions.ts) */
   petsAction(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; reason?: string } | null>;
+  /** streamer mode: bring the "Perch for OBS" window to the front */
+  showStreamWindow(): void;
 }
 
 export const CH = {

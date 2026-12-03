@@ -1,0 +1,295 @@
+{
+  "$comment": "Season lines (dog): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dog",
+  "species": "dog",
+  "version": 1,
+  "lines": [
+    {
+      "id": "dog-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Snow! The yard is new! Everything is new!",
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "dog-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Morning! Did you see outside? It's all white!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Cold nose day. Best kind of day.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I tried to catch a snowflake. It vanished. Rude.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Big paws, cold floor. I'll lie on your feet.",
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "dog-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Heater spot. Taken. By me. Happily.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Full-body shake! Snow everywhere! You're welcome!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ears flapping, snow flying. Did it get on you?",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Snow angel! Well, snow dog. Very wiggly.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "dog-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! Things smell like cookies!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dog-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Shiny paper? Crinkly bags? Best month ever!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Everyone's home more! I love this month!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something smells like cookies. I'm on patrol.",
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "dog-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Lights went on. I barked once. Felt right.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting by the lights. Tail going slow.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! Is it for me? It's for me!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Paper ripped! Ribbon in my mouth! Gift found!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "It was a ball! Best present! Throw it?",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "dog-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkins on doorsteps! Can I sniff all of them?",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "dog-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Costume week! I'm a dog. Again. Love it.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Strange shapes everywhere! I'll guard you. Bravely.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! Wait. Was that scary? I wagged.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Growled at the pumpkin. It didn't move. Respect.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Trick or treat? I'll take treat. Obviously.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Birthday! Mine! Is there cake? Is there cake?",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dog-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "One more year with you. Best years ever.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "dog-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "My special day! I'll accept belly rubs.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party for me! Confetti! I'll chase all of it!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Cake smells amazing. I'll be very good. Mostly.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thanks for my birthday. You're my favourite.",
+      "emoji": []
+    }
+  ]
+}

@@ -696,6 +696,7 @@ export function createDragon(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head,
     dispose: () => disposeGroup(root),
   };
 }

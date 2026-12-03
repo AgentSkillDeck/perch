@@ -10,6 +10,7 @@ import { Effects3D } from './effects3d.js';
 import { GestureTracker, LONG_PRESS_MS } from './gestures.js';
 import { Pet3D } from './pet3d.js';
 import { zzzPlacement } from './zzz.js';
+import { SeasonEdge } from './season-edge.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
@@ -24,6 +25,7 @@ import { approach } from './pets/rig-utils.js';
 import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
 import { capFps, effectiveQuality } from '../../shared/power.js';
 import { derivePalette } from '../../shared/pet-palette.js';
+import { defaultWardrobe, effectiveWear, type Wear } from '../../shared/wardrobe.js';
 
 const perch = window.perch;
 
@@ -104,6 +106,7 @@ function reducedMotion(): boolean {
 
 // pet rain copies: a fresh rig for 3D pets, a textured plane of the idle frame for 2D ones (gallery issue 3)
 // no MSAA on the full-screen layer whatever the quality: small fast particles do not need it (perf/REPORT.md fix 4)
+const seasonEdge = new SeasonEdge(stage);
 const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), false);
 effects.viewSize = () => ({ width: viewW(), height: viewH() });
 
@@ -136,6 +139,12 @@ function companionEnv(): ConstructorParameters<typeof CompanionView>[1] {
   };
 }
 
+/** What one pet shows (wardrobe): its equipped items that are wearable now. */
+function wearOf(cfg: RuntimeConfig, petId: string): Wear {
+  const p = cfg.settings.pets.find((x) => x.id === petId);
+  return effectiveWear(p?.wear, cfg.settings.wardrobe ?? defaultWardrobe());
+}
+
 function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
   const want = new Map((cfg.companions ?? []).map((c) => [c.petId, c]));
   for (const [id, v] of companions) {
@@ -151,9 +160,13 @@ function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
       companions.set(id, v);
       const snap = pendingCompanion.get(id);
       pendingCompanion.delete(id);
+      v.setWear(wearOf(cfg, id));
       void v.setInfo(info, true).then(() => snap && v!.apply(snap));
       if (snap) v.apply(snap);
-    } else void v.setInfo(info, qualityChanged);
+    } else {
+      v.setWear(wearOf(cfg, id));
+      void v.setInfo(info, qualityChanged);
+    }
   }
 }
 
@@ -530,6 +543,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   if (cfg.darkTheme === undefined) delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = cfg.darkTheme ? 'dark' : 'light';
   document.body.classList.toggle('rm', reducedMotion());
+  applySeasonEdge();
   if (!threadEl.hidden) {
     refreshSender();
     measureThread();
@@ -567,6 +581,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
       pet3dCanvas.hidden = true;
       return;
     }
+    pet3d.setWear(wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
     is3d = true;
     petCanvas.hidden = true;
     pet3dCanvas.hidden = false;
@@ -947,6 +962,33 @@ function workBox(): { left: number; top: number; right: number; bottom: number }
   const ox = init.workArea.x - init.bounds.x;
   const oy = init.workArea.y - init.bounds.y;
   return { left: Math.max(0, ox), top: Math.max(0, oy), right: Math.min(W, ox + init.workArea.width), bottom: Math.min(H, oy + init.workArea.height) };
+}
+
+/**
+ * The season decoration along the bottom of the work area (season-edge.ts): drawn once per change, then static. When
+ * snow first appears a short, light snowfall settles onto it (not under reduced motion, Low quality or battery).
+ */
+function applySeasonEdge(): void {
+  const kind = config?.season?.edge ?? null;
+  const before = seasonEdge.kind;
+  const box = workBox();
+  seasonEdge.apply(kind, box, window.devicePixelRatio || 1);
+  if (kind !== 'snow' || before === 'snow' || reducedMotion() || isLow() || !init) return;
+  const w = box.right - box.left;
+  for (let i = 0; i < 36; i++) {
+    effects.spawn({
+      kind: 'puff',
+      x: box.left + Math.random() * w,
+      y: box.bottom - 260 - Math.random() * 200,
+      vx: (Math.random() - 0.5) * 20,
+      vy: 50 + Math.random() * 40,
+      ttlMs: 4200 + Math.random() * 1200,
+      size: 2 + Math.random() * 2,
+      color: '#ffffff',
+      wobble: 10,
+      delayMs: Math.random() * 1500,
+    });
+  }
 }
 
 /** Measure the thread at its natural width, then pin the width so clamping near an edge never re-wraps the text. */
@@ -2302,8 +2344,19 @@ function cancelListening(): void {
 
 // ---------- IPC ----------
 
+let streamInputBlocked = false;
 perch.onInit((i, cfg, snap) => {
   init = i;
+  // the streamer window (src/main/stream/window.ts): a view only, on chroma green or transparent
+  if (i.stream) {
+    document.documentElement.classList.add('perch-stream');
+    document.documentElement.dataset.streamBg = i.stream.background;
+    if (!streamInputBlocked) {
+      streamInputBlocked = true;
+      // viewers watch, they do not touch: no gesture, hover or key ever starts in this window
+      for (const t of ['mousemove', 'pointerdown', 'pointermove', 'pointerup', 'keydown', 'wheel'] as const) window.addEventListener(t, (e) => e.stopPropagation(), true);
+    }
+  }
   stage.style.width = `${i.bounds.width}px`;
   stage.style.height = `${i.bounds.height}px`;
   if (i.frame) {

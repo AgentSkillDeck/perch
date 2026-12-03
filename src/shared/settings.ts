@@ -8,6 +8,11 @@ import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColor
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 import { isPetId, newPetId } from './household/ids.js';
 import { hashString, seededRng } from './behaviour/clock.js';
+import { defaultSupportCard, sanitizeFirstRunAt, sanitizeSupportCard, type SupportCardState } from './support.js';
+import { sanitizeStreamBackground, type StreamBackground } from './stream/view.js';
+import { sanitizeChannel } from './stream/irc.js';
+import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
+import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -71,6 +76,8 @@ export interface PetInstance {
   position: { x: number; y: number; displayId: number } | null;
   /** ms epoch, for "friends for N days" */
   addedAt: number;
+  /** wardrobe items this pet wears, one per slot (src/shared/wardrobe.ts); absent = bare */
+  wear?: Wear;
 }
 
 export interface SocialSettings {
@@ -196,6 +203,30 @@ export interface Settings {
   updateNotify: boolean;
   /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
   updateBubbleShownFor: string | null;
+  /** First launch (ms epoch), set once by main; null until then. "30 days together" counts from here. Main-owned. */
+  firstRunAt: number | null;
+  /** The one milestone thank-you card (src/shared/support.ts). Off turns every support prompt off; the Den's pane stays. */
+  supportPrompts: boolean;
+  /** The milestone card's bookkeeping (src/shared/support.ts). Main-owned: changed only through the card's buttons. */
+  supportCard: SupportCardState;
+  /** Streamer mode (docs/STREAMING.md): a capturable "Perch for OBS" window; overrides shy, meeting and quiet hours. Default off. */
+  streamerMode: boolean;
+  /** The streamer window's background: chroma green (default) or transparent. */
+  streamBackground: StreamBackground;
+  /** Twitch chat commands (!treat, !pet, !trick, !dance): read-only anonymous IRC. Default off; kid-safe asks a grown-up. */
+  twitchChat: boolean;
+  /** The Twitch channel (login name) to read, '' = none. */
+  twitchChannel: string;
+  /** Only the broadcaster and moderators may use the commands. */
+  twitchModsOnly: boolean;
+  /** Seasonal events (winter snow, festive season, Halloween, the pet's birthday): free, yearly, local. Default on. */
+  seasonalEvents: boolean;
+  /** Which seasons apply: 'auto' follows the time zone (src/shared/seasons/events.ts). */
+  hemisphere: HemisphereSetting;
+  /** Keep a small daily diary (counts only) for the Scrapbook and the yearly card. Local, default on. */
+  keepDiary: boolean;
+  /** Found accessories, days of use and the supporter tick (src/shared/wardrobe.ts). Main-owned. */
+  wardrobe: WardrobeState;
 }
 
 /**
@@ -205,7 +236,7 @@ export interface Settings {
  * `updateBubbleShownFor` (main sets it when the bubble shows).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -280,6 +311,18 @@ export function defaultSettings(): Settings {
     autoDownloadUpdates: true,
     updateNotify: false,
     updateBubbleShownFor: null,
+    firstRunAt: null,
+    supportPrompts: true,
+    supportCard: defaultSupportCard(),
+    streamerMode: false,
+    streamBackground: 'green',
+    twitchChat: false,
+    twitchChannel: '',
+    twitchModsOnly: false,
+    seasonalEvents: true,
+    hemisphere: 'auto',
+    keepDiary: true,
+    wardrobe: defaultWardrobe(),
   };
 }
 
@@ -437,6 +480,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.gentleMode = bool(r.gentleMode, out.gentleMode);
   out.mischief = bool(r.mischief, out.mischief);
   out.kidMode = bool(r.kidMode, out.kidMode);
+  out.keepDiary = bool(r.keepDiary, out.keepDiary);
   if (isRecord(r.petNames)) {
     const names: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.petNames)) {
@@ -461,6 +505,17 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
   if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
   else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
+  if (r.firstRunAt !== undefined) out.firstRunAt = sanitizeFirstRunAt(r.firstRunAt, out.firstRunAt);
+  out.supportPrompts = bool(r.supportPrompts, out.supportPrompts);
+  if (r.supportCard !== undefined) out.supportCard = sanitizeSupportCard(r.supportCard, out.supportCard);
+  out.streamerMode = bool(r.streamerMode, out.streamerMode);
+  out.streamBackground = sanitizeStreamBackground(r.streamBackground, out.streamBackground);
+  out.twitchChat = bool(r.twitchChat, out.twitchChat);
+  if (typeof r.twitchChannel === 'string') out.twitchChannel = r.twitchChannel.trim() === '' ? '' : sanitizeChannel(r.twitchChannel) || out.twitchChannel;
+  out.twitchModsOnly = bool(r.twitchModsOnly, out.twitchModsOnly);
+  out.seasonalEvents = bool(r.seasonalEvents, out.seasonalEvents);
+  if (typeof r.hemisphere === 'string' && (HEMISPHERE_SETTINGS as readonly string[]).includes(r.hemisphere)) out.hemisphere = r.hemisphere as HemisphereSetting;
+  if (r.wardrobe !== undefined) out.wardrobe = sanitizeWardrobe(r.wardrobe);
   return out;
 }
 
@@ -524,7 +579,10 @@ export function sanitizePetInstance(v: unknown): PetInstance | null {
   const name = typeof v.name === 'string' ? sanitizePetName(v.name) : '';
   const size = typeof v.size === 'number' && (SIZES as readonly number[]).includes(v.size) ? (v.size as PetSize) : null;
   const addedAt = typeof v.addedAt === 'number' && Number.isFinite(v.addedAt) && v.addedAt >= 0 ? Math.round(v.addedAt) : 0;
-  return { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+  const out: PetInstance = { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+  const wear = sanitizeWear(v.wear);
+  if (!wearIsEmpty(wear)) out.wear = wear;
+  return out;
 }
 
 /** Drops bad entries, dedupes ids (first wins), clamps to `cap`. */

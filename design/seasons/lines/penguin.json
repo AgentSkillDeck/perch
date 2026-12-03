@@ -1,0 +1,297 @@
+{
+  "$comment": "Season lines (penguin): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts penguin",
+  "species": "penguin",
+  "version": 1,
+  "lines": [
+    {
+      "id": "penguin-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ah, snow. At last, proper weather.",
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Good morning. Winter has arrived, as scheduled.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "It's cold out. I'm perfectly comfortable. Thank you.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Everyone's wearing scarves. Welcome to my world.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Brisk. Bracing. Exactly how I like it.",
+      "emoji": [
+        "🧊"
+      ]
+    },
+    {
+      "id": "penguin-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Practised my slide. Formally, it was flawless.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Belly slide through the snow. Splendid form.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snow angel, penguin style. Wings out, very neat.",
+      "emoji": [
+        "❄️"
+      ]
+    },
+    {
+      "id": "penguin-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "A small shake. Snow off. Tuxedo restored.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season. I've been wearing a tuxedo all year.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "The holidays. Fortunately, I'm dressed for it.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Lights are up. Tastefully arranged, I trust.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Among penguins, a gift pebble is very serious.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Admiring the lights. Quietly. With decorum.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is there a festive fish? Asking formally.",
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present. Opening it with proper care.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Unwrapped. A fish. Impeccable taste.",
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Slid into the wrapping paper. Accidentally. Ahem.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spooky week. My costume? Still a tuxedo.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "penguin-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Pumpkin season. I'll attend, formally.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Halloween week. I've prepared a polite boo.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo. Pardon me. Was that adequate?",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Waddled past the pumpkins. Composed. Unafraid.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A dramatic flap! The pumpkin was startled.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "My birthday. I'll allow a modest celebration.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "penguin-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year together. Most agreeable.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "penguin-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Today marks my birthday. Fish would be appropriate.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Confetti! I'll dance. Just a little.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Cake, served cold. Exactly right.",
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my day. Very kind.",
+      "emoji": []
+    }
+  ]
+}

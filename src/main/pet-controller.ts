@@ -5,6 +5,7 @@ import { POWER_LIMITS, effectiveQuality, type PowerProfile } from '../shared/pow
 import { travelFps } from '../shared/travel.js';
 import { strideFor } from '../shared/gait.js';
 import { petBox } from '../shared/pet-format.js';
+import type { HistoryEvent, HistoryKind } from '../shared/history.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
 import {
   animationFor,
@@ -41,6 +42,8 @@ import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type In
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
+import { EVENTS, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
+import { pickSeasonLine, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
 import { Notification } from 'electron';
 import type { PetMessage, WatchEvent } from '../shared/watch/types.js';
 import type { Brain } from './brain/index.js';
@@ -93,6 +96,10 @@ export function travelTickMs(fps: number): number {
   return Math.max(FAST_TICK_MS, Math.round(1000 / Math.max(1, fps)));
 }
 const DEMO_INTERVAL_MS = 3000;
+/** The season tricks (hidden; offered while their event is on). */
+const SEASON_TRICK_IDS: ReadonlySet<string> = new Set(seasonalTrickIds());
+/** How often the lead checks whether a new day started or ended an event. */
+const SEASON_CHECK_MS = 60_000;
 const IDLE_POLL_MS = 5000;
 const BATCH_POLL_MS = 30_000;
 const CURSOR_POLITE_PX = 250;
@@ -172,6 +179,10 @@ export class PetController {
   private sessionStart = Date.now();
   private awakeSince = Date.now();
   private lastMorningDay: string | null = null;
+  /** season lines said lately (src/shared/seasons/lines.ts), and the season the overlay was last sent */
+  private seasonRecent: string[] = [];
+  private seasonKeySent: string | null = null;
+  private seasonCheckedAt = 0;
   private lastWelcomeBackAt = 0;
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
   private cheekFill = 0;
@@ -213,6 +224,13 @@ export class PetController {
   private helplines: Helplines | null = null;
   /** Den Home / popover: day stats and live-state pushes (src/main/menu). Optional; set by the menu wiring. */
   onStat: ((kind: 'tap' | 'treat' | 'trick' | 'breath') => void) | null = null;
+  /** one petting session ended (a rub let go): counts toward the "500 pats and taps" milestone */
+  onPetted: (() => void) | null = null;
+  /** The daily diary (src/main/share): every controller in the household reports here. Counts and species only. */
+  static historySink: ((ev: HistoryEvent) => void) | null = null;
+  private hist(kind: HistoryKind, trick?: string): void {
+    PetController.historySink?.({ kind, species: this.species(), trick });
+  }
 
   constructor(
     private readonly store: SettingsStore,
@@ -414,6 +432,8 @@ export class PetController {
   }
 
   quietHours(now = Date.now()): boolean {
+    // streamer mode: the pet stays awake for the stream, whatever the clock says (docs/STREAMING.md)
+    if (this.store.get().streamerMode) return false;
     return inQuietHours(this.store.get().quietHours, localMinutes(now));
   }
 
@@ -427,6 +447,7 @@ export class PetController {
       quips: settings.quips.length ? settings.quips : this.pack.manifest.quips,
       reducedMotion: this.reducedMotion(),
       powerProfile: this.powerProfile,
+      season: this.season(Date.now(), false),
     };
     if (this.hh) {
       cfg.leadId = this.petId;
@@ -479,7 +500,7 @@ export class PetController {
       if (z) snap.z = z;
     }
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
-    if (this.recording) snap.recording = true;
+    if (this.recording && !settings.streamerMode) snap.recording = true;
     if (this.shy) snap.visible = false;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
@@ -769,8 +790,73 @@ export class PetController {
     else this.lastWelcomeBackAt = now;
     if (this.dnd(now) || this.quietHours(now)) return;
     this.needs = applyNeedEffects(this.needs, { affection: -0.1 });
+    if (kind === 'morning' && this.seasonGreet(now)) return;
     this.playReaction('greet', now);
     this.sayLine(kind);
+  }
+
+  // ---------- seasons (src/shared/seasons) ----------
+
+  /** Today's season for this pet (its birthday included unless `withBirthday` is false), or null. */
+  season(now: number, withBirthday = true): SeasonView | null {
+    const s = this.store.get();
+    let tz: string | undefined;
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      tz = undefined;
+    }
+    return seasonView(new Date(now), { enabled: s.seasonalEvents, hemisphere: resolveHemisphere(s.hemisphere, tz), addedAt: withBirthday ? this.inst().addedAt : 0 });
+  }
+
+  /**
+   * The first hello of an event day: the event's trick (not under reduced motion) and a season greeting instead of
+   * the usual wave. A pet whose birthday it is does its own birthday trick; otherwise only the lead performs, so two
+   * pets never fire at once. False when no event is on (the caller greets as usual).
+   */
+  private seasonGreet(now: number): boolean {
+    const mine = this.season(now);
+    if (!mine) return false;
+    const rm = this.reducedMotion();
+    if (rm) this.playReaction('greet', now);
+    else this.startTrick(mine.trick, false);
+    // said over the trick: no action of its own (an action would replace the trick's hold)
+    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine('morning');
+    // a companion's birthday: it celebrates too, a moment later
+    for (const pc of this.hh?.companions() ?? []) {
+      const theirs = pc.season(now);
+      if (!theirs?.events.includes('birthday')) continue;
+      setTimeout(() => {
+        if (!rm) pc.startTrick(theirs.trick, false);
+        pc.seasonLine('greet', theirs, ['birthday'], rm);
+      }, 2500);
+    }
+    return true;
+  }
+
+  /**
+   * Say a season line for the moment (same gates as sayLine) from `sets` (default: every active set). `act` false
+   * drops the line's action (said over a running trick). False when nothing was said.
+   */
+  seasonLine(trigger: SeasonTrigger, view: SeasonView | null = this.season(Date.now()), sets?: readonly SeasonSet[], act = true): boolean {
+    if (!view) return false;
+    const s = this.store.get();
+    if (!s.speechBubbles) return false;
+    const now = Date.now();
+    if (this.dnd(now) || this.quietHours(now)) return false;
+    const line = pickSeasonLine(seasonPool(this.species()), { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
+    if (!line) return false;
+    this.seasonRecent = [...this.seasonRecent, line.id].slice(-12);
+    this.perform(line.say, act ? line.action : 'none', null, line.emoji);
+    return true;
+  }
+
+  /** While an event is on, Random sometimes picks its trick (never when Random is turned off for it). */
+  private seasonTrickPick(): string | null {
+    if (this.reducedMotion()) return null;
+    const view = this.season(Date.now());
+    if (!view || Math.random() >= 0.2) return null;
+    return this.disabledForRandom().includes(view.trick) ? null : view.trick;
   }
 
   // ---------- tick loop ----------
@@ -821,6 +907,7 @@ export class PetController {
     const { state, events } = step(this.state, dt, env);
     this.state = state;
     if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
+    if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)
     const nb = state.behaviour;
     if (this.hh && state.mode === 'walk' && nb && !nb.id.startsWith('scripted:') && state.walkTargetX !== null && (before.behaviour?.id !== nb.id || before.behaviour?.startedAt !== nb.startedAt)) {
@@ -960,10 +1047,21 @@ export class PetController {
         this.playReaction('greet', now);
       }
     }
+    // a new day may start or end an event: the overlay redraws its decoration (one config push a day at most)
+    if (now - this.seasonCheckedAt > SEASON_CHECK_MS) {
+      this.seasonCheckedAt = now;
+      const key = this.season(now, false)?.key ?? '';
+      if (key !== this.seasonKeySent) {
+        // the first check after launch only records the key (the overlay got today's season with its init)
+        const first = this.seasonKeySent === null;
+        this.seasonKeySent = key;
+        if (!first) this.overlays.broadcastConfig(this.config());
+      }
+    }
     const idle = this.state.mode === 'idle' || this.state.mode === 'sit';
     if (idle && this.state.sinceInteractionMs > 40 * 60_000 && this.activity.activity === 'present' && can(this.budget, 'bubble', gates, now) && Math.random() < 0.002) {
       this.budget = spend(this.budget, 'bubble', now);
-      this.sayLine('idle');
+      if (!(this.seasonKeySent && Math.random() < 0.5 && this.seasonLine('idle'))) this.sayLine('idle');
     }
   }
 
@@ -1006,6 +1104,7 @@ export class PetController {
 
   private act(action: Parameters<typeof apply>[1]): void {
     const { state } = apply(this.state, action, this.env());
+    if (this.state.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     this.state = state;
     this.publish();
     if (isActive(this.state)) this.schedule(fastTickMs(this.powerProfile));
@@ -1055,6 +1154,7 @@ export class PetController {
       case 'tap':
       case 'doubleTap': {
         this.onStat?.('tap');
+        this.hist('tap');
         const wasAsleep = this.state.mode === 'sleep';
         const quiet = this.quietHours(now);
         this.maybeMutedHint(now);
@@ -1106,6 +1206,7 @@ export class PetController {
         if (this.rubActiveSince === null) {
           this.rubActiveSince = now;
           this.startPettingSound(now);
+          this.hist('pet');
         }
         const out = this.routeInteraction({ kind: 'rub', intensity: g.value ?? 0.5, activeMs: now - this.rubActiveSince }, now);
         if (out.reaction === 'petLong') this.playReaction('petLong', now);
@@ -1115,6 +1216,7 @@ export class PetController {
         break;
       }
       case 'rubEnd':
+        if (this.rubActiveSince !== null) this.onPetted?.();
         this.rubActiveSince = null;
         if (this.activeLoop && this.activeLoop === PETTING_LOOP[this.species()]) this.stopLoop();
         this.routeInteraction({ kind: 'rubEnd' }, now);
@@ -1132,7 +1234,8 @@ export class PetController {
     const settings = this.store.get();
     const sp = this.speciesDef();
     if (out.reaction === 'tap' && out.runTapDoes) {
-      const trick = pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
+      const seasonal = settings.tapDoes === 'random' ? this.seasonTrickPick() : null;
+      const trick = seasonal ? getTrick(seasonal) : pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
       this.playSoundOf('tap', now);
       if (trick) this.startTrick(trick.id);
       else this.playReaction('tap', now, true); // the tap sound already played
@@ -1295,12 +1398,14 @@ export class PetController {
 
   /** A random trick from the same pool a tap uses (reduced motion and the speech-bubble switch respected). */
   randomTrick(): boolean {
+    const seasonal = this.seasonTrickPick();
+    if (seasonal && this.startTrick(seasonal)) return true;
     const t = pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId);
     return t ? this.startTrick(t.id) : false;
   }
 
-  /** Run a trick by id: state machine first, then the overlay effect. */
-  startTrick(id: string): boolean {
+  /** Run a trick by id: state machine first, then the overlay effect. A season trick says a line unless `talk` is false. */
+  startTrick(id: string, talk = true): boolean {
     if (isAction(id)) id = mapActionForReducedMotion(id, this.reducedMotion());
     const trick = getTrick(id);
     if (!trick) return false;
@@ -1308,11 +1413,21 @@ export class PetController {
     if (this.state.mode === 'trick' && this.state.trick?.id === 'squish' && id !== 'boing') return false;
     if (!trick.hidden) this.lastTrickId = id;
     if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
-    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.anim });
+    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.animFor?.(this.species()) ?? trick.anim });
     this.sendTrick({ id, seed: Math.random() });
+    if (talk && SEASON_TRICK_IDS.has(id)) {
+      // a line from the trick's own event (never a present line over the snow shake), on the bubble budget
+      const now = Date.now();
+      const view = this.season(now);
+      const owner = EVENTS.find((e) => e.trick === id)?.id;
+      if (view && owner && view.events.includes(owner) && can(this.budget, 'bubble', this.gates(now), now) && this.seasonLine('trick', view, [owner], false)) {
+        this.budget = spend(this.budget, 'bubble', now);
+      }
+    }
     this.currentReaction = null;
     if (id === 'breathe') this.onStat?.('breath');
     else if (!trick.hidden) this.onStat?.('trick');
+    if (!trick.hidden && id !== 'breathe' && id !== 'treat') this.hist('trick', id);
     return true;
   }
 
@@ -1362,6 +1477,7 @@ export class PetController {
     this.sendTrick({ id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
     if (species === 'guineapig' && this.soundsAllowed(now)) this.sfx('call'); // it hears food: a wheek
     this.onStat?.('treat');
+    this.hist('treat');
     // the fetch motion waits for the overlay's fetchTarget; if the pet never got there (no target, or the treat
     // trick's 5 s hold ran out first), eat where it stands rather than leave the food on the floor
     setTimeout(() => {
@@ -1412,6 +1528,7 @@ export class PetController {
       this.stash = 0;
     }
     this.sayLine('foodComa', 1);
+    this.hist('coma');
     const anim = species === 'bunny' || species === 'guineapig' ? 'melt' : 'coma'; // a side flop / a full-body flop
     setTimeout(() => {
       this.act({ type: 'react', id: 'anim:coma', anim, holdMs: COMA_NAP_MS });
@@ -1430,7 +1547,8 @@ export class PetController {
 
   /** A mic/camera alert is a reaction to the world: no budget spend, shown even in DND, but not while shy. */
   watchAlert(device: 'mic' | 'camera', message: PetMessage): void {
-    if (this.shy || !this.store.get().speechBubbles) return;
+    // streamer mode: the mic and camera are on for the whole stream; no privacy bubbles in front of an audience
+    if (this.shy || !this.store.get().speechBubbles || this.store.get().streamerMode) return;
     const now = Date.now();
     this.say({ text: message.text, emoji: message.emoji });
     const species = this.species();
@@ -1495,7 +1613,7 @@ export class PetController {
   /** A "btw" info already passed the Watch's gates and `gate()`; the host spends the bubble bucket and says it. */
   btw(e: Extract<WatchEvent, { type: 'btw' }>): void {
     const now = Date.now();
-    if (this.shy || this.dnd(now) || this.quietHours(now)) return;
+    if (this.shy || this.dnd(now) || this.quietHours(now) || this.store.get().streamerMode) return;
     this.budget = spend(this.budget, 'bubble', now);
     const action = e.message.action && isAction(e.message.action) ? e.message.action : undefined;
     this.perform(e.message.text, action, null, e.message.emoji);
@@ -1504,7 +1622,8 @@ export class PetController {
   /** The Watch's `gate` dep: may an unprompted btw show right now? */
   btwAllowed(): boolean {
     const now = Date.now();
-    return !this.shy && can(this.budget, 'bubble', this.gates(now), now);
+    // streamer mode: no btw asides on stream (they can name apps and project folders)
+    return !this.shy && !this.store.get().streamerMode && can(this.budget, 'bubble', this.gates(now), now);
   }
 
   // ---- coding agents (src/main/agents; read-only process poll) ----

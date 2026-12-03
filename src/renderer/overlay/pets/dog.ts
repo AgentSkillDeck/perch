@@ -560,6 +560,7 @@ export function createDog(): PetRig {
     applyPalette,
     update,
     mouth: mouthAnchor,
+    head,
     legs,
     dispose: () => disposeGroup(root),
   };

@@ -1,0 +1,299 @@
+{
+  "$comment": "Season lines (hamster): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts hamster",
+  "species": "hamster",
+  "version": 1,
+  "lines": [
+    {
+      "id": "hamster-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Snow! I've stockpiled seeds. I was ready for this.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Cold morning. Cheeks full. Emergency rations.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Winter outside. Bedding pile inside. I win.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Counting my winter seeds. Still seventeen.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ran on the wheel to stay warm. Toasty.",
+      "emoji": [
+        "🐹"
+      ]
+    },
+    {
+      "id": "hamster-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Nesting season. Do not disturb the nest.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shook off the snow! Tiny blizzard!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brrr shimmy! Even my whiskers shook.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snow cleared. Back to important business.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! So much paper to shred!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Holiday month. I'll hide snacks in the decorations.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "The busiest month. I'm on top of it.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Stuffed a whole bauble in my cheek. Kidding.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting by the lights. Cheeks at rest.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Gift-wrapped a sunflower seed. For you.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! Shredding the paper first!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapped! Then wrapped myself in the paper.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Gift opened in record time. Tiny paws, big skill.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkin week! A seed mountain inside each one.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "hamster-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Costume week! I'm a very small bear.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Spooky season. I'm hiding food. Just in case.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! Tiny squeak! Very frightening!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Raided the pumpkin. Seeds secured.",
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "hamster-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bravely stared at the pumpkin. It blinked first.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "My birthday! Twice the seeds, please.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. Best roommate.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Birthday on the schedule. I'll take the day.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party zoom! Round and round!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Cake! Into the cheek pouch it goes. For later.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thanks for my party. Little squeak of joy.",
+      "emoji": []
+    }
+  ]
+}

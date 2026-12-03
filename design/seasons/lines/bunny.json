@@ -1,0 +1,293 @@
+{
+  "$comment": "Season lines (bunny): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts bunny",
+  "species": "bunny",
+  "version": 1,
+  "lines": [
+    {
+      "id": "bunny-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Snow outside. My nose says cold. My fluff says fine.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Morning! The world went white overnight.",
+      "emoji": [
+        "🐰"
+      ]
+    },
+    {
+      "id": "bunny-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Cold day. I'm extra round today. Insulation.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Watching the snow. Ears tucked. Cosy loaf.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "My feet are fuzzy boots. Built for this.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Burrow weather. I'll be in the hay.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shook off the snow. Ears did a little flap.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Binky in the snow! Bits went everywhere.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snow removed. Fluff restored. Nose twitching normally.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! Paper bags to hop into!",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "bunny-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Twinkly lights. My nose twitches at every blink.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is there a carrot wreath this month? Asking for me.",
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "bunny-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found ribbon. Chewed ribbon. Sorry about the ribbon.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lights on, room warm. Perfect loaf conditions.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive greens? I'll take those as a snack.",
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "bunny-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! I'll dig into it nose first.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wrapping paper is my favourite food group. Kidding.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Gift opened. Box declared my new house.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkin week! I'd like to nibble one.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "bunny-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Costume season. My costume is a loaf.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Spooky week. One thump means I'm brave.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! That was a tiny boo. Still counts.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Thump! The pumpkin knows who's in charge.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hid in the pumpkin. Peekaboo, ears first.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "My birthday! Extra binkies today. It's the law.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "bunny-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year of hopping near you. Lovely.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "bunny-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Birthday bunny reporting. Carrot cake, please.",
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "bunny-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party binky! Highest one this year!",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Confetti on my ears. Wearing it all day.",
+      "emoji": []
+    },
+    {
+      "id": "bunny-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my day. Nose boop for you.",
+      "emoji": []
+    }
+  ]
+}
