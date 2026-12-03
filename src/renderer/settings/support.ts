@@ -16,6 +16,7 @@ function renderSupporters(box: HTMLElement): void {
   if (!SUPPORTERS.length) {
     const r = document.createElement('div');
     r.className = 'row';
+    r.dataset.k = 'supporters credits thanks names pet parents';
     r.innerHTML = '<div class="text"><span class="help"></span></div>';
     r.querySelector('.help')!.textContent = `${SUPPORTERS_EMPTY} 🐾`;
     box.replaceChildren(r);
@@ -23,6 +24,7 @@ function renderSupporters(box: HTMLElement): void {
   }
   const list = document.createElement('div');
   list.className = 'row row-stack';
+  list.dataset.k = 'supporters credits thanks names pet parents';
   const names = document.createElement('ul');
   names.className = 'supporter-names';
   for (const n of SUPPORTERS) {

@@ -4,7 +4,7 @@
  *
  * The card's rules, all checked here:
  *   - it follows a real milestone: 30 days together (from the first launch) or 500 taps and pets in total;
- *   - each milestone shows at most once, and "Not now" ends the cards for good;
+ *   - one card, ever (MAX_CARDS), for the first milestone reached; "Not now" ends the cards for good;
  *   - never in the first 7 days, never within 90 days of the last card;
  *   - never in quiet hours, Quiet mode or a meeting, never in kid-safe mode, never when the user switched prompts off;
  *   - it shows only inside the menu-bar panel or the Den, never over the desktop. No badge, no counter.
@@ -63,6 +63,11 @@ export const DAYS_MILESTONE = 30;
 export const TAPS_MILESTONE = 500;
 /** at most one card per 90 days */
 export const COOLDOWN_DAYS = 90;
+/**
+ * How many cards, ever. One: "a thank-you card, shown once". The 90-day cooldown and the second milestone are built
+ * and tested for the day this is raised.
+ */
+export const MAX_CARDS = 1;
 /** an unanswered card stops showing after two weeks (the milestone stays used) */
 export const CARD_SHOW_DAYS = 14;
 
@@ -157,11 +162,12 @@ export function cooldownLeftDays(card: SupportCardState, now: number): number {
  * Step the card state for `ctx`: expire an old unanswered card, and start a new one when a milestone is due and
  * nothing blocks it. Returns the same object when nothing changes (so callers can skip a write).
  */
-export function stepSupportCard(card: SupportCardState, ctx: SupportContext): SupportCardState {
+export function stepSupportCard(card: SupportCardState, ctx: SupportContext, maxCards: number = MAX_CARDS): SupportCardState {
   if (card.active !== null && card.lastShownAt !== null && ctx.now - card.lastShownAt >= CARD_SHOW_DAYS * DAY_MS) {
     return { ...card, active: null };
   }
   if (card.active !== null) return card;
+  if (card.shown.length >= maxCards) return card;
   if (cardBlock(card, ctx) !== null) return card;
   if (ctx.firstRunAt === null || ctx.now - ctx.firstRunAt < SETTLE_DAYS * DAY_MS) return card;
   if (cooldownLeftDays(card, ctx.now) > 0) return card;

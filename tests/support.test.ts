@@ -5,6 +5,7 @@ import {
   DAY_MS,
   GITHUB_SPONSORS_ENABLED,
   KOFI_URL,
+  MAX_CARDS,
   answerSupportCard,
   cardBlock,
   cooldownLeftDays,
@@ -136,18 +137,23 @@ describe('the milestone card', () => {
     // the same milestone never returns
     expect(stepSupportCard(done, ctx({ now: T0 + days(400) }))).toBe(done);
   });
-  it('at most one card per 90 days', () => {
-    const on = stepSupportCard(defaultSupportCard(), ctx());
+  it('one card, ever, by default: the other milestone never brings a second', () => {
+    expect(MAX_CARDS).toBe(1);
+    const done = answerSupportCard(stepSupportCard(defaultSupportCard(), ctx()), 'thanks');
+    expect(stepSupportCard(done, ctx({ now: T0 + days(1000), taps: 100_000 }))).toBe(done);
+  });
+  it('with a higher cap: at most one card per 90 days', () => {
+    const on = stepSupportCard(defaultSupportCard(), ctx(), 2);
     const done = answerSupportCard(on, 'thanks');
     const day40 = T0 + days(40);
     expect(cooldownLeftDays(done, day40 + days(1))).toBe(COOLDOWN_DAYS - 1);
-    expect(stepSupportCard(done, ctx({ now: day40 + days(89), taps: 600 }))).toBe(done);
-    const second = stepSupportCard(done, ctx({ now: day40 + days(COOLDOWN_DAYS), taps: 600 }));
+    expect(stepSupportCard(done, ctx({ now: day40 + days(89), taps: 600 }), 2)).toBe(done);
+    const second = stepSupportCard(done, ctx({ now: day40 + days(COOLDOWN_DAYS), taps: 600 }), 2);
     expect(second.active).toBe('taps500');
     expect(second.shown).toEqual(['days30', 'taps500']);
     // both milestones used: nothing more, ever
     const end = answerSupportCard(second, 'thanks');
-    expect(stepSupportCard(end, ctx({ now: day40 + days(1000), taps: 100_000 }))).toBe(end);
+    expect(stepSupportCard(end, ctx({ now: day40 + days(1000), taps: 100_000 }), 5)).toBe(end);
   });
   it('an unanswered card stops showing after two weeks and counts as shown', () => {
     const on = stepSupportCard(defaultSupportCard(), ctx());
