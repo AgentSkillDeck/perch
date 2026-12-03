@@ -205,6 +205,8 @@ export function createDuck(): PetRig {
     const step = Math.sin(p.gait);
     const happy = anim === 'happy' || p.pet > 0.3;
     const panic = anim === 'fall' || anim === 'drag';
+    // fly (temperament shortFlight): side-on, wings beating hard, feet tucked back, body leaning into the flight
+    const flying = anim === 'fly';
     const side = p.facing === 1 ? 1 : -1;
     /** stable id of this anim instance, so one-shot kicks fire once per play */
     const animStart = Math.round((time - t) * 10);
@@ -307,6 +309,11 @@ export function createDuck(): PetRig {
       if (flapT >= 0) {
         rx = lerp(rx, -0.6, flapAir) - flapAnt * 0.8; // knees bend in the wind-up, tuck in the air
       }
+      if (flying) {
+        rx = -1.1 + Math.sin(time * 3 + ph) * 0.08;
+        ly = 0.2;
+        rate = 12;
+      }
       if (stare) rx = 0.35;
       if (ninjaK > 0 && i === 0) rx = lerp(rx, -0.5, ninjaK); // stance
       if (sitK > 0.01) {
@@ -350,6 +357,11 @@ export function createDuck(): PetRig {
       if (beating) {
         rz = s * (0.9 + Math.sin(time * TAU * 10) * 0.8);
         rate = 40;
+      }
+      if (flying) {
+        rz = s * (1.05 + Math.sin(time * TAU * 7) * 0.95);
+        rx = -0.25;
+        rate = 45;
       }
       if (protest) {
         rz = s * 0.5; // wings on hips
@@ -529,12 +541,13 @@ export function createDuck(): PetRig {
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     if (p.pet > 0.3) targetY = Math.abs(Math.sin(time * 7)) * 0.03;
     if (flapT >= 0) targetY = 0.15 * flapAir;
+    if (flying) targetY = 0.05 + Math.sin(time * TAU * 7) * 0.025; // each wing beat lifts it a touch
     bob = flapT >= 0 || stare ? targetY : approach(bob, targetY, 20, dt);
     root.position.y = bob;
 
     // facing / spin
     let yawTarget = p.facing === 1 ? 1.05 : -1.05;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
+    if (!moving && !flying && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
     if (offBack) yawTarget += Math.PI * side; // turns its back
@@ -557,6 +570,10 @@ export function createDuck(): PetRig {
       rollT = Math.cos(time * 3) * 0.15;
     }
     if (anim === 'run') pitchT = 0.12;
+    if (flying) {
+      pitchT = 0.28 + Math.sin(time * TAU * 7) * 0.04;
+      rollT = Math.sin(time * 2.2) * 0.06;
+    }
     if (p.pet > 0.3) rollT = Math.sin(time * 7) * 0.08 * p.pet;
     if (isOff) pitchT = protest ? 0.25 : 0.05;
     if (stare) pitchT = 0.1;

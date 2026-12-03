@@ -32,6 +32,11 @@ export const SPEEDS = ['lazy', 'normal', 'zoomy'] as const;
 export type Speed = (typeof SPEEDS)[number];
 export const SPEED_LABELS: Record<Speed, string> = { lazy: 'Lazy', normal: 'Normal', zoomy: 'Zoomy' };
 
+/** Species temperament (behaviour/temperament.ts): how often a pet does its signature things (fly, glide, zoom, knock). */
+export const TEMPERS = ['lively', 'calm', 'off'] as const;
+export type Temper = (typeof TEMPERS)[number];
+export const TEMPER_LABELS: Record<Temper, string> = { lively: 'Lively', calm: 'Calm', off: 'Off' };
+
 export const BRAIN_PROVIDERS = ['auto', 'claude', 'codex', 'gemini', 'ollama', 'local'] as const;
 export type BrainProviderChoice = (typeof BRAIN_PROVIDERS)[number];
 export const VOICE_MODES = ['off', 'gibberish', 'speak'] as const;
@@ -113,6 +118,8 @@ export interface Settings {
   disabledTricks: string[];
   size: PetSize;
   speed: Speed;
+  /** Personality: lively (default), calm (rarer, smaller), off (no signature behaviours) */
+  temperament: Temper;
   walkAround: boolean;
   sleepWhenIdle: boolean;
   chaseCursor: boolean;
@@ -257,6 +264,7 @@ export function defaultSettings(): Settings {
     disabledTricks: [],
     size: 1,
     speed: 'normal',
+    temperament: 'lively',
     walkAround: true,
     sleepWhenIdle: true,
     chaseCursor: true,
@@ -370,6 +378,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (Array.isArray(r.disabledTricks)) out.disabledTricks = [...new Set(stringList(r.disabledTricks, 64))];
   if (typeof r.size === 'number' && (SIZES as readonly number[]).includes(r.size)) out.size = r.size as PetSize;
   if (typeof r.speed === 'string' && (SPEEDS as readonly string[]).includes(r.speed)) out.speed = r.speed as Speed;
+  if (typeof r.temperament === 'string' && (TEMPERS as readonly string[]).includes(r.temperament)) out.temperament = r.temperament as Temper;
   out.walkAround = bool(r.walkAround, out.walkAround);
   out.sleepWhenIdle = bool(r.sleepWhenIdle, out.sleepWhenIdle);
   out.chaseCursor = bool(r.chaseCursor, out.chaseCursor);

@@ -351,3 +351,13 @@ export function pathLength(from: { x: number; y: number }, pts: readonly FlightP
   }
   return len;
 }
+
+/**
+ * A signature's own visual effect: a hidden reaction trick (src/shared/tricks/reactions.ts) sent to the overlay at
+ * `at` (0..1) of the behaviour. Particles only: no motion of its own, and nothing when the overlay draws nothing.
+ */
+export const BEHAVIOUR_FX: Record<string, Record<string, { trick: string; at: number }>> = {
+  dragon: { sneezeFire: { trick: 'firepuff', at: 0.6 } },
+  frog: { tongueSnap: { trick: 'catchfly', at: 0 } },
+  cat: { knockOff: { trick: 'knock', at: 0.55 } },
+};

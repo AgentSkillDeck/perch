@@ -8,6 +8,7 @@
  * Everything that decides is pure and tested (src/shared/household, src/shared/attention); this file only feeds
  * those functions the live state and applies their actions to the pets.
  */
+import { seekerBias } from '../shared/behaviour/temperament.js';
 import { screen } from 'electron';
 import type { PlayView, ToyMessage } from '../shared/ipc.js';
 import { effectiveBreakReminders, LEAD_PET_ID, MAX_PETS_NOW, type PetInstance, type Settings } from '../shared/settings.js';
@@ -402,6 +403,20 @@ export class Household {
     };
   }
 
+  /** The interrupt gates (full screen, meeting, quiet…) for a controller's temperament checks. */
+  interruptState(now: number): InterruptCtx {
+    return this.interruptCtx(now);
+  }
+
+  /**
+   * Another pet is doing a big move (a flight, zoomies) or a moving joint behaviour runs: no second big move now, so
+   * two pets never sweep the screen at once.
+   */
+  otherBigMove(id: string): boolean {
+    if (this.run && jointDef(this.run.run.defId)?.tier === 'motion') return true;
+    return this.all().some((pc) => pc.petId !== id && pc.bigMoveActive());
+  }
+
   /** The fullscreen detector's verdict (src/main/fullscreen.ts) feeds the attention gates. */
   setFullscreen(on: boolean): void {
     if (this.fullscreen === on) return;
@@ -692,7 +707,7 @@ export class Household {
     const s = this.deps.store.get();
     const v = this.vnow(now);
     const world = this.world(now);
-    const pets: SeekerPet[] = world.pets.filter((p) => !this.guests.has(p.id)).map((p) => ({ id: p.id, species: p.species, needs: p.needs, mood: p.mood, asleep: p.asleep, available: p.available, x: p.x, width: p.width, displayId: p.displayId }));
+    const pets: SeekerPet[] = world.pets.filter((p) => !this.guests.has(p.id)).map((p) => ({ id: p.id, species: p.species, needs: p.needs, mood: p.mood, asleep: p.asleep, available: p.available, x: p.x, width: p.width, displayId: p.displayId, bias: seekerBias(p.species, s.temperament) }));
     const c = this.cursor();
     let cursor: { x: number; displayId: number } | null = null;
     if (c) {

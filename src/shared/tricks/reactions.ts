@@ -145,3 +145,44 @@ export const firepuff: Trick = {
     });
   },
 };
+
+/** Frog signature (tongueSnap): a fly buzzes in front of its mouth, then is gone with the snap. */
+export const catchfly: Trick = {
+  id: 'catchfly',
+  name: 'Catch a fly',
+  description: 'A fly buzzes by. Not for long.',
+  motion: 'hold',
+  holdMs: 1200,
+  anim: 'tongue',
+  hidden: true,
+  run(ctx) {
+    const x = ctx.mouth.x + ctx.pet.facing * ctx.pet.width * 0.55;
+    const y = ctx.mouth.y - ctx.pet.height * 0.15;
+    ctx.spawn({ kind: 'emoji', text: '🪰', x, y, vx: -ctx.pet.facing * 25, vy: 8, ttlMs: 650, size: 12 * ctx.scale, wobble: 10, fade: false });
+    ctx.after(650, () => {
+      for (let i = 0; i < 4; i++) ctx.spawn({ kind: 'spark', x: ctx.mouth.x, y: ctx.mouth.y, vx: range(ctx, -40, 40), vy: range(ctx, -50, -10), ttlMs: 350, size: 3 * ctx.scale, color: '#fff3b0' });
+    });
+  },
+};
+
+/** Cat signature (knockOff): a little cup by its paw gets pushed off and falls to the floor. */
+export const knock: Trick = {
+  id: 'knock',
+  name: 'Knock it off',
+  description: 'Someone pushed the cup.',
+  motion: 'hold',
+  holdMs: 1500,
+  anim: 'refusePush',
+  hidden: true,
+  run(ctx) {
+    const dir = ctx.pet.facing;
+    const x = ctx.pet.cx + dir * ctx.pet.width * 0.45;
+    const y = ctx.pet.feetY - ctx.pet.height * 0.18;
+    // the cup sits there a moment, then the push sends it over the edge
+    ctx.spawn({ kind: 'emoji', text: '☕', x, y, vx: 0, vy: 0, ttlMs: 500, size: 14 * ctx.scale, fade: false });
+    ctx.after(500, () => {
+      ctx.spawn({ kind: 'emoji', text: '☕', x, y, vx: dir * 140, vy: -120, gravity: 1400, ttlMs: 1600, size: 14 * ctx.scale, spin: dir * 8, floorY: ctx.view.height - 2, bounce: 0.3 });
+      ctx.sound('pop');
+    });
+  },
+};

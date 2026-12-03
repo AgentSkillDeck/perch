@@ -14,6 +14,7 @@ import {
   cursorOnDisplay,
   displaySetChanged,
   isActive,
+  isFlying,
   planHop,
   reconcileDisplays,
   speedsFor,
@@ -40,6 +41,7 @@ import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetSt
 import { classifyActivity, defaultActivity, returnGreeting, type ActivityState } from '../shared/behaviour/activity.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
+import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
 import { EVENTS, isNewYearMidnight, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
@@ -191,6 +193,10 @@ export class PetController {
   private cheekFill = 0;
   private stash = 0;
   private curiositySpikeAt = 0;
+  /** temperament: when the pet last ate (the hamster stuffs its cheeks after, the guinea pig wheeks when it has been a while) */
+  private lastFedAt = Date.now();
+  /** dev only (PERCH_DEBUG_TEMPER=<behaviour id>): when to force that behaviour next */
+  private debugTemperAt = Date.now() + 4000;
   private rubActiveSince: number | null = null;
   private quietNapTimer: NodeJS.Timeout | null = null;
   private comaTimer: NodeJS.Timeout | null = null;
@@ -577,7 +583,7 @@ export class PetController {
         activity: this.activity.activity,
         budget: this.budget,
         gates: this.gates(now),
-        scoreMul: this.scoreMul(),
+        scoreMul: mergeScoreMul(this.scoreMul(), temperScoreMul(this.temperCtx(now))),
       },
       this.memory,
       Math.random,
@@ -620,7 +626,67 @@ export class PetController {
         if (this.state.behaviour?.id === id) this.startLoop(loop, pick.durationMs);
       }, 400);
     }
+    this.behaviourFx(sp.id, pick);
     return pick;
+  }
+
+  /** A signature's own effect (the dragon's fire puff, the frog's fly, the cat's cup), part-way into the behaviour. */
+  private behaviourFx(species: string, pick: BehaviourPick): void {
+    const fx = BEHAVIOUR_FX[species]?.[pick.def.id];
+    if (!fx) return;
+    const id = pick.def.id;
+    setTimeout(() => {
+      if (this.state.behaviour?.id === id && !this.shy) this.sendTrick({ id: fx.trick, seed: Math.random() });
+    }, Math.max(0, fx.at * pick.durationMs));
+  }
+
+  /** What the temperament gates need that the chooser cannot see (behaviour/temperament.ts). */
+  private temperCtx(now: number): TemperCtx {
+    const s = this.store.get();
+    const ic = this.hh?.interruptState(now);
+    return {
+      species: this.species(),
+      level: s.temperament,
+      activity: this.activity.activity,
+      fullscreen: ic?.fullscreen ?? false,
+      meeting: ic?.meeting ?? false,
+      otherBigMove: this.hh?.otherBigMove(this.petId) ?? false,
+      kidMode: s.kidMode,
+      sinceFedMs: now - this.lastFedAt,
+    };
+  }
+
+  /** A big signature move (a flight, zoomies) is under way: the household lets only one pet do that at a time. */
+  bigMoveActive(): boolean {
+    const st = this.state;
+    if (isFlying(st)) return true;
+    const id = st.behaviour?.id;
+    return !!id && (st.mode === 'trick' || st.mode === 'walk') && isBigMove(this.species(), id);
+  }
+
+  /**
+   * A flight in the air must come down when it may no longer go on: quiet, quiet hours, shy, a meeting or full screen
+   * starting mid-flight. Cancelling drops the pet softly (fall physics) where it is.
+   */
+  private groundIfNeeded(now: number): void {
+    if (!isFlying(this.state)) return;
+    const ic = this.hh?.interruptState(now);
+    if (this.dnd(now) || this.quietHours(now) || this.shy || ic?.meeting || ic?.fullscreen || this.store.get().temperament === 'off') this.act({ type: 'cancelTrick' });
+  }
+
+  /** Dev only: PERCH_DEBUG_TEMPER=<behaviour id> plays that behaviour every ~12 s, skipping budget and activity. */
+  private debugTemper(now: number): void {
+    const id = process.env.PERCH_DEBUG_TEMPER;
+    if (!id || app.isPackaged || now < this.debugTemperAt) return;
+    const st = this.state;
+    if (st.mode !== 'idle' && st.mode !== 'sit') return;
+    if (this.hh?.holds(this.petId)) return;
+    const def = this.speciesDef()?.behaviours.find((b) => b.id === id);
+    if (!def) return;
+    this.debugTemperAt = now + 12_000;
+    const pick: BehaviourPick = { def, variant: 0, durationMs: Math.round((def.durationMs[0] + def.durationMs[1]) / 2), score: 1 };
+    this.act({ type: 'behave', pick });
+    this.behaviourFx(this.species(), pick);
   }
 
   private env(displays: DisplayInfo[] = this.overlays.displays(), now = Date.now()): PetEnv {
@@ -649,6 +715,8 @@ export class PetController {
       travelAllowed: this.travelAllowed(now),
       nowMs: now,
       ledges: this.windowLedges(displays, now),
+      species: sp?.id,
+      flightScale: flightScale(s.temperament),
     };
   }
 
@@ -927,6 +995,8 @@ export class PetController {
 
     const displays = this.overlays.displays();
     this.reconcileLayout(displays);
+    this.groundIfNeeded(now);
+    if (process.env.PERCH_DEBUG_TEMPER) this.debugTemper(now);
     const env = this.env(displays, now);
     const before = this.state;
     const { state, events } = step(this.state, dt, env);
@@ -1492,6 +1562,7 @@ export class PetController {
     const food = (foodId && foodFor(species, foodId)) || favouriteFor(species);
     const { state, out } = routeFeed(this.feedState, species, food.id, now);
     this.feedState = state;
+    if (!out.declined) this.lastFedAt = now;
     if (out.declined) {
       this.playReaction('gentle', now);
       this.sayLine(out.line.trigger, out.line.level, "I'm full. Ask me again in a bit.");

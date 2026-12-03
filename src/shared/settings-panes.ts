@@ -68,6 +68,7 @@ export const DEEP_LINK_ALIASES: Readonly<Record<string, string>> = {
   general: 'home',
   size: 'behaviour',
   speed: 'behaviour',
+  personality: 'behaviour',
   quality: 'behaviour',
   quiet: 'behaviour',
   tap: 'tricks',

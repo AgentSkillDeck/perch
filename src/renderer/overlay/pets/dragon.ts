@@ -258,6 +258,8 @@ export function createDragon(): PetRig {
     }
     const moving = anim === 'walk' || anim === 'run';
     const pleased = anim === 'happy' || p.pet > 0.3;
+    // fly (temperament skyGlide / hover): big slow wing beats, arms and feet tucked, tail streaming, leaning in
+    const flying = anim === 'fly';
     const hopFreq = anim === 'run' ? 5.5 : 3.4;
     const side = p.facing === 1 ? 1 : -1;
     /** stable id of this anim instance, so one-shot kicks fire once per play */
@@ -356,6 +358,7 @@ export function createDragon(): PetRig {
     // rise 0.06..0.17 with a wobble (the overlay canvas clips anything higher)
     if (flapT >= 0) targetY = flapAir * (0.115 + 0.04 * Math.sin(time * 13) + 0.015 * Math.sin(time * 31));
     if (puffT >= 0) targetY = 0.08 * bump(phase(puffT, 1.2, 0.3));
+    if (flying) targetY = 0.04 + Math.sin(flapA) * 0.03; // each beat lifts it
     bob = flapT >= 0 || puffT >= 0 ? targetY : approach(bob, targetY, 18, dt);
     hopSquash = approach(hopSquash, stretch, 22, dt);
     root.position.y = bob;
@@ -371,6 +374,10 @@ export function createDragon(): PetRig {
       flapRate = 9 * TAU;
       flapAmp = 1.0;
       base = 0.3;
+    } else if (flying) {
+      flapRate = 3.2 * TAU;
+      flapAmp = 1.0;
+      base = 0.45;
     } else if (fluff) {
       flapRate = 5 * TAU;
       flapAmp = 0.8;
@@ -385,7 +392,8 @@ export function createDragon(): PetRig {
       let rz = s * (-(base + flap) + 0.9 * fold);
       let ry = s * (-0.6 - 0.5 * fold + 0.3 * fast);
       let tz = s * (-0.25 - flap * 0.8 + 1.4 * fold);
-      let rate = bigFlap || fluff ? 40 : 20;
+      let rate = bigFlap || fluff || flying ? 40 : 20;
+      if (flying) ry = s * -0.15; // wings spread wide, not folded back
       if (spread > 0) {
         rz = lerp(rz, s * 0.15, spread);
         ry = lerp(ry, s * 0.1, spread);
@@ -451,6 +459,10 @@ export function createDragon(): PetRig {
         rz = -1.1;
         rx = -1.6; // hand to chin
       }
+      if (flying) {
+        rz = s * 0.25;
+        rx = -0.9;
+      }
       if (flapT >= 0) {
         // arms tucked while airborne; right arm brushes the chest for the dust-off
         if (flapAir > 0) rz = s * (0.1 + 0.4 * flapAir);
@@ -499,6 +511,7 @@ export function createDragon(): PetRig {
       }
       if (anim === 'dance') rx = Math.sin(time * 7 + i * Math.PI) * 0.6;
       if (flapAir > 0) rx = -0.8 * flapAir;
+      if (flying) rx = -1.2 + Math.sin(time * 2 + i) * 0.08;
       if (heroK > 0) rz = lerp(rz, s * 0.3, heroK);
       if (comaK > 0) {
         rx = lerp(rx, -0.9 + 0.2 * Math.sin(time * 1.5 + i), comaK); // feet in the air
@@ -513,7 +526,7 @@ export function createDragon(): PetRig {
     const tailRate = pleased || anim === 'dance' ? 9 : moving ? 6 : anim === 'tailchase' ? 10 : 1.8;
     const tailAmp = pleased || anim === 'tailchase' ? 0.5 : moving ? 0.3 : 0.18;
     const curl = anim === 'sleep' ? 1 : 0.6 * perchK;
-    const droop = anim === 'drag' || anim === 'fall' ? 1 : 0;
+    const droop = anim === 'drag' || anim === 'fall' || flying ? 1 : 0;
     for (let i = 0; i < tailSegs.length; i++) {
       const seg = tailSegs[i];
       const ry = Math.sin(time * tailRate - i * 0.7) * tailAmp * (i === 0 ? 0.5 : 1) * 0.6 + curl * 0.55;
@@ -552,6 +565,7 @@ export function createDragon(): PetRig {
       headPitch += Math.abs(Math.sin(time * 7)) * -0.15;
     }
     if (anim === 'tailchase') headYaw = -1.2;
+    if (flying) headPitch += -0.2; // chin up, looking where it goes
     if (anim === 'sleep') headPitch += 0.55;
     if (anim === 'happy') headPitch += -0.1 + Math.sin(t * 7) * 0.08;
     if (p.pet > 0.05) headPitch += -0.25 * p.pet;
@@ -642,7 +656,7 @@ export function createDragon(): PetRig {
 
     // facing
     let yawTarget = p.facing === 1 ? 1.05 : -1.05;
-    if (!moving && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
+    if (!moving && !flying && anim !== 'tailchase' && anim !== 'spin') yawTarget *= 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 7;
     if (offBack) yawTarget += Math.PI * side; // turns its back
@@ -662,6 +676,10 @@ export function createDragon(): PetRig {
     }
     if (anim === 'fall') pitch = Math.sin(time * 4) * 0.25;
     if (moving) pitch = -hopSquash * 0.5;
+    if (flying) {
+      pitch = 0.3 + Math.sin(flapA) * 0.05;
+      roll = Math.sin(time * 1.7) * 0.08;
+    }
     if (bigFlap) {
       roll = Math.sin(time * 11) * 0.05 * flapAir;
       pitch = -0.08 * flapAir;

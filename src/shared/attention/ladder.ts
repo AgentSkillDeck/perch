@@ -45,6 +45,8 @@ export interface SeekerPet {
   x: number;
   width: number;
   displayId: number;
+  /** species temperament: the dog seeks attention sooner (>1), the cat later (<1); default 1 */
+  bias?: number;
 }
 
 export interface LadderInput {
@@ -112,8 +114,9 @@ export function pickSeeker(pets: readonly SeekerPet[]): SeekerPet | null {
   let score = -1;
   for (const p of pets) {
     if (p.asleep || !p.available) continue;
-    if (p.needs.boredom < A.needThreshold && p.needs.affection < A.needThreshold) continue;
-    const s = p.needs.boredom + p.needs.affection;
+    const k = p.bias ?? 1;
+    if (p.needs.boredom * k < A.needThreshold && p.needs.affection * k < A.needThreshold) continue;
+    const s = (p.needs.boredom + p.needs.affection) * k;
     if (s > score) [best, score] = [p, s];
   }
   return best;

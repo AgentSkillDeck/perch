@@ -17,6 +17,9 @@ import {
   SIZE_LABELS,
   SIZES,
   SPEED_LABELS,
+  TEMPERS,
+  TEMPER_LABELS,
+  type Temper,
   SPEEDS,
   VOICE_MODES,
   WHISPER_MODELS,
@@ -811,6 +814,7 @@ function render(next: SettingsSnapshot): void {
   // segmented controls
   renderSeg($('size'), SIZES, (v) => SIZE_LABELS[v], s.size, (v) => set({ size: v as PetSize }));
   renderSeg($('speed'), SPEEDS, (v) => SPEED_LABELS[v], s.speed, (v) => set({ speed: v as Speed }));
+  renderSeg($('temperament'), TEMPERS, (v) => TEMPER_LABELS[v], s.temperament, (v) => set({ temperament: v as Temper }));
   renderSeg($('quality'), QUALITIES, (v) => QUALITY_LABELS[v], s.quality, (v) => set({ quality: v as Quality }));
   renderSeg($('reducedMotion'), REDUCED_MOTION, (v) => REDUCED_MOTION_LABELS[v], s.reducedMotion, (v) => set({ reducedMotion: v as ReducedMotion }));
   renderSeg($('voiceMode'), VOICE_MODES, (v) => VOICE_MODE_LABELS[v], s.voiceMode, (v) => set({ voiceMode: v as VoiceMode }));

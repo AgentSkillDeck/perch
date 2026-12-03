@@ -384,3 +384,35 @@ describe('the chooser with temperament', () => {
     }
   });
 });
+
+describe('temperament wiring', () => {
+  it('the ladder picks the keener seeker (dog over cat at equal needs), and a bias lowers its threshold', async () => {
+    const { pickSeeker } = await import('../../src/shared/attention/ladder.js');
+    const needs = { tiredness: 0.2, boredom: 0.55, affection: 0.55, curiosity: 0.3 };
+    const base = { mood: 'content' as const, asleep: false, available: true, x: 0, width: 80, displayId: 1, needs };
+    const cat = { ...base, id: 'c', species: 'cat', bias: seekerBias('cat', 'lively') };
+    const dog = { ...base, id: 'd', species: 'dog', bias: seekerBias('dog', 'lively') };
+    expect(pickSeeker([cat, dog])?.id).toBe('d');
+    const low = { tiredness: 0.2, boredom: 0.45, affection: 0.45, curiosity: 0.3 };
+    expect(pickSeeker([{ ...dog, needs: low, bias: 1 }])).toBeNull();
+    expect(pickSeeker([{ ...dog, needs: low }])?.id).toBe('d');
+  });
+
+  it('settings: Personality defaults to lively and sanitises', async () => {
+    const { defaultSettings, sanitizeSettings } = await import('../../src/shared/settings.js');
+    expect(defaultSettings().temperament).toBe('lively');
+    expect(sanitizeSettings({ ...defaultSettings(), temperament: 'calm' }).temperament).toBe('calm');
+    expect(sanitizeSettings({ ...defaultSettings(), temperament: 'wild' }).temperament).toBe('lively');
+  });
+
+  it('the signature effects are real hidden tricks', async () => {
+    const { getTrick } = await import('../../src/shared/tricks/index.js');
+    const { BEHAVIOUR_FX } = await import('../../src/shared/behaviour/temperament.js');
+    for (const [species, m] of Object.entries(BEHAVIOUR_FX)) {
+      for (const [id, fx] of Object.entries(m)) {
+        expect(getTrick(fx.trick)?.hidden, `${species}/${id} → ${fx.trick}`).toBe(true);
+        expect(getSpecies(species)!.behaviours.some((b) => b.id === id)).toBe(true);
+      }
+    }
+  });
+});
