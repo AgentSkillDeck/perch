@@ -42,7 +42,7 @@ import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type In
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
-import { EVENTS, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
+import { EVENTS, isNewYearMidnight, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
 import { pickSeasonLine, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
 import { Notification } from 'electron';
 import type { PetMessage, WatchEvent } from '../shared/watch/types.js';
@@ -856,6 +856,21 @@ export class PetController {
     return true;
   }
 
+  /**
+   * Local midnight on 1 January, seen by the once-a-minute season check (no timer of its own): the lead counts the
+   * new year in with the countdown trick (not under reduced motion) and a New Year line. DND, quiet hours and the
+   * speech-bubble switch are respected by seasonLine; nothing happens if the app wakes later in the day.
+   */
+  private newYearMidnight(now: number): void {
+    if (!isNewYearMidnight(new Date(now))) return;
+    const view = this.season(now, false);
+    if (!view?.events.includes('newyear')) return;
+    if (this.dnd(now) || this.quietHours(now)) return;
+    if (!this.reducedMotion()) this.startTrick('countdown', false);
+    else this.playReaction('greet', now);
+    if (can(this.budget, 'bubble', this.gates(now), now) && this.seasonLine('trick', view, ['newyear'], false)) this.budget = spend(this.budget, 'bubble', now);
+  }
+
   /** While an event is on, Random sometimes picks its trick (never when Random is turned off for it). */
   private seasonTrickPick(): string | null {
     if (this.reducedMotion()) return null;
@@ -1061,6 +1076,7 @@ export class PetController {
         const first = this.seasonKeySent === null;
         this.seasonKeySent = key;
         if (!first) this.overlays.broadcastConfig(this.config());
+        if (!first) this.newYearMidnight(now);
       }
     }
     const idle = this.state.mode === 'idle' || this.state.mode === 'sit';

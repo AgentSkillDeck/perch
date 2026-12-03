@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (dog): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dog",
+  "$comment": "Season lines (dog): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dog",
   "species": "dog",
   "version": 1,
   "lines": [
@@ -290,6 +290,130 @@
       "action": "none",
       "say": "Thanks for my birthday. You're my favourite.",
       "emoji": []
+    },
+    {
+      "id": "dog-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Merry Christmas! Is it presents time? Is it now?",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dog-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Christmas! I asked for one bone. A big one.",
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "dog-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "It's Christmas, and you're home. Best gift already.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "dog-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Jingle! Jingle! I made the bells go! Again?",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "A tree indoors? Amazing! I won't sniff it. Much.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Shook my bells for you. Happy Christmas, friend.",
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "dog-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! New walks! New smells! Let's go!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dog-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "My resolution: catch the ball every time. Probably.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "dog-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A whole year with you ahead. I'm wagging already.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "dog-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three! Two! One! Happy New Year! Woof!",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sparkles in the sky! I barked at them politely.",
+      "emoji": []
+    },
+    {
+      "id": "dog-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Counted with you, nose to nose. Good start.",
+      "emoji": [
+        "🐾"
+      ]
     }
   ]
 }

@@ -9,6 +9,9 @@
  * - North: Winter runs 1 December to the end of February (snow, winter and festive lines in December).
  * - South: December is summer, so there is no snow; the Festive season (1 December to 1 January) has fairy lights,
  *   a present and festive lines that never mention cold.
+ * - Christmas (24 to 26 December) and New Year (31 December and 1 January) are both hemispheres and outrank winter
+ *   and the festive season on their days: their own decoration (a few small trees on the lights, or on the snow in
+ *   the north; confetti and streamers), trick and lines. Their lines never mention snow or cold (the south shares them).
  * - Halloween (25 to 31 October, both hemispheres) and the birthday (that one day) are small: lines and a visual.
  */
 
@@ -19,13 +22,18 @@ export type Hemisphere = 'north' | 'south';
 export const HEMISPHERE_LABELS: Record<HemisphereSetting, string> = { auto: 'Auto', north: 'North', south: 'South' };
 
 /** Line sets in design/seasons/lines: one per event. */
-export const SEASON_SETS = ['winter', 'festive', 'halloween', 'birthday'] as const;
+export const SEASON_SETS = ['winter', 'festive', 'christmas', 'newyear', 'halloween', 'birthday'] as const;
 export type SeasonSet = (typeof SEASON_SETS)[number];
 
 export type EventId = SeasonSet;
 
 /** The static decoration along the bottom of the overlay (src/renderer/overlay/season-edge.ts). */
-export type EdgeKind = 'snow' | 'lights' | 'pumpkins';
+export type EdgeKind = 'snow' | 'lights' | 'pumpkins' | 'christmas' | 'christmas-snow' | 'newyear' | 'newyear-snow';
+
+/** The decorations drawn on a snow drift (the overlay's one-off snowfall settles onto any of them). */
+export function edgeHasSnow(kind: EdgeKind | null | undefined): boolean {
+  return kind === 'snow' || kind === 'christmas-snow' || kind === 'newyear-snow';
+}
 
 /** Month 1..12, day 1..31. */
 export type MonthDay = readonly [month: number, day: number];
@@ -47,6 +55,8 @@ export interface EventDef {
   /** a higher priority wins the decoration and the trick when two events overlap */
   priority: number;
   edge: EdgeKind | null;
+  /** the decoration to use instead while `with` is also on (Christmas trees on the northern snow) */
+  edgeWith?: { with: EventId; edge: EdgeKind };
   /** the event's trick (src/shared/tricks/seasonal.ts) */
   trick: string;
 }
@@ -55,7 +65,7 @@ export const EVENTS: readonly EventDef[] = [
   {
     id: 'birthday',
     label: 'Pet birthday',
-    blurb: 'Every year on the day your pet moved in: cake, confetti and a few words.',
+    blurb: 'Cake and confetti on the day your pet moved in.',
     window: null,
     hemispheres: ['north', 'south'],
     priority: 40,
@@ -63,9 +73,31 @@ export const EVENTS: readonly EventDef[] = [
     trick: 'birthday',
   },
   {
+    id: 'newyear',
+    label: 'New Year',
+    blurb: 'Confetti and a countdown, 31 December to 1 January.',
+    window: { from: [12, 31], to: [1, 1] },
+    hemispheres: ['north', 'south'],
+    priority: 36,
+    edge: 'newyear',
+    edgeWith: { with: 'winter', edge: 'newyear-snow' },
+    trick: 'countdown',
+  },
+  {
+    id: 'christmas',
+    label: 'Christmas',
+    blurb: 'Little trees and jingling bells, 24 to 26 December.',
+    window: { from: [12, 24], to: [12, 26] },
+    hemispheres: ['north', 'south'],
+    priority: 35,
+    edge: 'christmas',
+    edgeWith: { with: 'winter', edge: 'christmas-snow' },
+    trick: 'jingle',
+  },
+  {
     id: 'halloween',
     label: 'Halloween',
-    blurb: 'The last week of October: pumpkins and a few spooky-ish lines.',
+    blurb: 'Pumpkins and spooky-ish lines in late October.',
     window: { from: [10, 25], to: [10, 31] },
     hemispheres: ['north', 'south'],
     priority: 30,
@@ -75,7 +107,7 @@ export const EVENTS: readonly EventDef[] = [
   {
     id: 'winter',
     label: 'Winter',
-    blurb: 'December to February: snow along the bottom of the screen and a snowy trick.',
+    blurb: 'Snow along the screen from December to February.',
     window: { from: [12, 1], to: [2, 29] },
     hemispheres: ['north'],
     priority: 20,
@@ -85,7 +117,7 @@ export const EVENTS: readonly EventDef[] = [
   {
     id: 'festive',
     label: 'Festive season',
-    blurb: 'December: festive lines, and in the south fairy lights and a present (it is summer there).',
+    blurb: 'Festive lines and fairy lights all December.',
     window: { from: [12, 1], to: [1, 1] },
     hemispheres: ['north', 'south'],
     priority: 10,
@@ -198,7 +230,8 @@ export interface SeasonView {
 export function seasonView(date: Date, input: SeasonInput): SeasonView | null {
   const ev = activeEvents(date, input);
   if (ev.length === 0) return null;
-  const edge = ev.find((e) => e.edge)?.edge ?? null;
+  const top = ev.find((e) => e.edge);
+  const edge = top ? (top.edgeWith && ev.some((e) => e.id === top.edgeWith!.with) ? top.edgeWith.edge : top.edge) : null;
   const day = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
   return {
     events: ev.map((e) => e.id),
@@ -210,12 +243,23 @@ export function seasonView(date: Date, input: SeasonInput): SeasonView | null {
   };
 }
 
+/** Sets whose day is about them alone: when one leads, the hello comes from it only. */
+const SINGLE_TOPIC: ReadonlySet<SeasonSet> = new Set(['birthday', 'christmas', 'newyear']);
+
 /**
- * The greeting's sets: a birthday hello is about the birthday only; otherwise every active season (a December
- * hello in the north may be wintry or festive).
+ * The greeting's sets: a birthday, Christmas or New Year hello is about that day only; otherwise every active season
+ * (a December hello in the north may be wintry or festive).
  */
 export function primarySets(view: Pick<SeasonView, 'sets'>): SeasonSet[] {
-  return view.sets[0] === 'birthday' ? ['birthday'] : view.sets.filter((x) => x !== 'birthday');
+  return SINGLE_TOPIC.has(view.sets[0]) ? [view.sets[0]] : view.sets.filter((x) => x !== 'birthday');
+}
+
+/**
+ * Is this local time the first minutes of New Year's Day (00:00 to 00:05, 1 January)? The controller's once-a-minute
+ * season check sees the day change then and counts the new year in; a later wake (8 am) is an ordinary hello.
+ */
+export function isNewYearMidnight(date: Date): boolean {
+  return date.getMonth() === 0 && date.getDate() === 1 && date.getHours() === 0 && date.getMinutes() < 5;
 }
 
 /** The tricks events offer (hidden from the Tricks list; offered by the pet while their event is on). */

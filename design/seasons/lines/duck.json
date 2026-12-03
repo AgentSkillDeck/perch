@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (duck): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts duck",
+  "$comment": "Season lines (duck): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts duck",
   "species": "duck",
   "version": 1,
   "lines": [
@@ -292,6 +292,126 @@
       "action": "none",
       "say": "Candles! Fire! Wait, it's fine. Party.",
       "emoji": []
+    },
+    {
+      "id": "duck-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Merry Christmas! Did anyone wrap bread? Asking.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Christmas. I quacked one carol. It was perfect.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "It's Christmas! A tree with bread ornaments? Dreaming.",
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Jingle quack! Jingle quack! That's the whole song.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A bell rang! Was it me? It was me. Festive.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Waddled round the tree. Twice. Tradition now.",
+      "emoji": [
+        "🦆"
+      ]
+    },
+    {
+      "id": "duck-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! New puddles to splash! Big plans!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "duck-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "My resolution: more bread. Ambitious. Achievable.",
+      "emoji": [
+        "🍞"
+      ]
+    },
+    {
+      "id": "duck-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A whole new year. I'll honk at all of it.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one, QUACK! Happy New Year!",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fireworks! I flapped at them. They flapped back.",
+      "emoji": []
+    },
+    {
+      "id": "duck-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The countdown! The suspense! The honk!",
+      "emoji": [
+        "🦆"
+      ]
     }
   ]
 }

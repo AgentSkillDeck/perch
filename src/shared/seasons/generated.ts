@@ -293,6 +293,130 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Thank you for my day. Nose boop for you.",
         "emoji": []
+      },
+      {
+        "id": "bunny-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Merry Christmas! I'll binky round the tree!",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "bunny-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "It's Christmas. Soft lights and you. Lovely day.",
+        "emoji": [
+          "🐰"
+        ]
+      },
+      {
+        "id": "bunny-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Christmas! I left a carrot out for... me.",
+        "emoji": [
+          "🥕"
+        ]
+      },
+      {
+        "id": "bunny-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Jingle binky! The bells go when I jump!",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Hid behind the little tree. Ears gave me away.",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A tiny tree and tiny bells. Thumping gently.",
+        "emoji": [
+          "🌸"
+        ]
+      },
+      {
+        "id": "bunny-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! New hops! Highest binkies yet!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "bunny-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "My resolution: eat every green leaf. Starting now.",
+        "emoji": [
+          "🥬"
+        ]
+      },
+      {
+        "id": "bunny-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A new year next to you. Can't wait.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "bunny-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one, binky! Happy New Year!",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "The fireworks made my ears stand right up.",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Counted down by nose twitches. Very precise.",
+        "emoji": [
+          "🐰"
+        ]
       }
     ]
   },
@@ -583,6 +707,124 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Confetti, for me. As is proper.",
         "emoji": []
+      },
+      {
+        "id": "cat-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Christmas. The tree is up, and so am I. Halfway.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "cat-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Merry Christmas. I'll be under the tree, supervising.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "It's Christmas! Every bauble is a toy, in my view.",
+        "emoji": [
+          "🧶"
+        ]
+      },
+      {
+        "id": "cat-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Jingle bells. I rang one. Then ignored it. Festive.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "A tiny tree beside me. Clearly placed in my honour.",
+        "emoji": [
+          "😼"
+        ]
+      },
+      {
+        "id": "cat-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Bells on my collar? Fine. Just for today.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "New Year. My resolution: more naps. Already ahead.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "cat-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "sit",
+        "say": "The coming year? I'll spend it on this exact cushion.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Next year had better bring more sunbeams. I'm watching.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one... I blinked. Happy New Year.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Fireworks? Loud. Shiny. I'll allow them once a year.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Counted down with you. Mostly I watched your face.",
+        "emoji": [
+          "😼"
+        ]
       }
     ]
   },
@@ -877,6 +1119,130 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Thanks for my birthday. You're my favourite.",
         "emoji": []
+      },
+      {
+        "id": "dog-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Merry Christmas! Is it presents time? Is it now?",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "dog-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Christmas! I asked for one bone. A big one.",
+        "emoji": [
+          "🦴"
+        ]
+      },
+      {
+        "id": "dog-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "It's Christmas, and you're home. Best gift already.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "dog-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Jingle! Jingle! I made the bells go! Again?",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "A tree indoors? Amazing! I won't sniff it. Much.",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Shook my bells for you. Happy Christmas, friend.",
+        "emoji": [
+          "🐾"
+        ]
+      },
+      {
+        "id": "dog-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! New walks! New smells! Let's go!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "dog-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "My resolution: catch the ball every time. Probably.",
+        "emoji": [
+          "🎾"
+        ]
+      },
+      {
+        "id": "dog-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A whole year with you ahead. I'm wagging already.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "dog-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three! Two! One! Happy New Year! Woof!",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Sparkles in the sky! I barked at them politely.",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Counted with you, nose to nose. Good start.",
+        "emoji": [
+          "🐾"
+        ]
       }
     ]
   },
@@ -1177,6 +1543,128 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "💎"
         ]
+      },
+      {
+        "id": "dragon-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Merry Christmas. The tree's star clearly belongs in my hoard.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "dragon-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Christmas! A whole day of glittering gifts. Splendid.",
+        "emoji": [
+          "🐉"
+        ]
+      },
+      {
+        "id": "dragon-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "It's Christmas. I'll keep the candles glowing. Gently.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Breathed a tiny puff of sparkles at the tree. Careful.",
+        "emoji": [
+          "🔥"
+        ]
+      },
+      {
+        "id": "dragon-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Bells ring, gold sparkles. A fitting Christmas for me.",
+        "emoji": [
+          "💎"
+        ]
+      },
+      {
+        "id": "dragon-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Jingled my tail. Turns out dragons are very jingly.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Hear ye! A new year. The hoard expands.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "dragon-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! My resolution: one more shiny thing a day.",
+        "emoji": [
+          "💎"
+        ]
+      },
+      {
+        "id": "dragon-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "A fresh year. I promise to scorch fewer things.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one... I did the fireworks myself!",
+        "emoji": [
+          "🔥"
+        ]
+      },
+      {
+        "id": "dragon-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Behold, sky sparkles. Rather like my scales.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Counted down with a small puff each. Smoky but fun.",
+        "emoji": []
       }
     ]
   },
@@ -1473,6 +1961,126 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Candles! Fire! Wait, it's fine. Party.",
         "emoji": []
+      },
+      {
+        "id": "duck-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Merry Christmas! Did anyone wrap bread? Asking.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "duck-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Christmas. I quacked one carol. It was perfect.",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "It's Christmas! A tree with bread ornaments? Dreaming.",
+        "emoji": [
+          "🍞"
+        ]
+      },
+      {
+        "id": "duck-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Jingle quack! Jingle quack! That's the whole song.",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "A bell rang! Was it me? It was me. Festive.",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Waddled round the tree. Twice. Tradition now.",
+        "emoji": [
+          "🦆"
+        ]
+      },
+      {
+        "id": "duck-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! New puddles to splash! Big plans!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "duck-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "My resolution: more bread. Ambitious. Achievable.",
+        "emoji": [
+          "🍞"
+        ]
+      },
+      {
+        "id": "duck-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "A whole new year. I'll honk at all of it.",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one, QUACK! Happy New Year!",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Fireworks! I flapped at them. They flapped back.",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "The countdown! The suspense! The honk!",
+        "emoji": [
+          "🦆"
+        ]
       }
     ]
   },
@@ -1771,6 +2379,126 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Confetti on my head. Leaving it there.",
         "emoji": []
+      },
+      {
+        "id": "frog-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "Merry Christmas. The tree is very green. Like me.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "frog-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Christmas! A tree inside. Frogs approve of trees.",
+        "emoji": [
+          "💚"
+        ]
+      },
+      {
+        "id": "frog-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "It's Christmas. I've been a good frog. Mostly ribbits.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Jingle hop! The bells ring when I land.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "calm",
+        "action": "none",
+        "say": "Sat by the little tree. Same green. We matched.",
+        "emoji": [
+          "🍃"
+        ]
+      },
+      {
+        "id": "frog-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Rang a bell with my tongue. Festive. Slightly sticky.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! A fresh lily pad of a year.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "frog-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "sit",
+        "say": "A new year. I'll take it one hop at a time.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Resolution: catch more flies. Easy. I'm good at this.",
+        "emoji": [
+          "🪰"
+        ]
+      },
+      {
+        "id": "frog-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one, ribbit! Happy New Year!",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "calm",
+        "action": "none",
+        "say": "Fireworks, like big fireflies. Quietly lovely.",
+        "emoji": [
+          "💚"
+        ]
+      },
+      {
+        "id": "frog-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Counting down by hops. Ran out of hops at two.",
+        "emoji": []
       }
     ]
   },
@@ -2066,6 +2794,130 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "mood": "gentle",
         "action": "none",
         "say": "Thank you for my little party. Wheek.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Merry Christmas! Wheek wheek! The tree is so pretty!",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "guineapig-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "It's Christmas. Fresh hay and you nearby. Perfect.",
+        "emoji": [
+          "🌿"
+        ]
+      },
+      {
+        "id": "guineapig-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Christmas! Red pepper, green pepper. Festive salad.",
+        "emoji": [
+          "🫑"
+        ]
+      },
+      {
+        "id": "guineapig-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Popcorned by the tree! The bells rang too!",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Jingled the bells by accident. Wheeked to cover it.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A little tree for a little pig. Thank you.",
+        "emoji": [
+          "🥬"
+        ]
+      },
+      {
+        "id": "guineapig-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! Wheeks for every month ahead!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "guineapig-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "My resolution: more cucumber. Very serious goal.",
+        "emoji": [
+          "🥒"
+        ]
+      },
+      {
+        "id": "guineapig-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A new year with you. I'm purring already.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "guineapig-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one, popcorn! Happy New Year!",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "The fireworks popcorned. So did I. Twinsies.",
+        "emoji": [
+          "🍿"
+        ]
+      },
+      {
+        "id": "guineapig-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Counted down with tiny wheeks. A soft new year.",
         "emoji": []
       }
     ]
@@ -2365,6 +3217,130 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Thanks for my party. Little squeak of joy.",
         "emoji": []
+      },
+      {
+        "id": "hamster-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Merry Christmas! I stashed a gift in my cheek!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "hamster-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Christmas Day. Every snack accounted for. Mostly.",
+        "emoji": [
+          "💼"
+        ]
+      },
+      {
+        "id": "hamster-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "It's Christmas! I wrapped one seed. For you.",
+        "emoji": [
+          "🌻"
+        ]
+      },
+      {
+        "id": "hamster-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Jingle zoom! Round the little tree, twice!",
+        "emoji": []
+      },
+      {
+        "id": "hamster-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Tried to fit a bell in my cheek. Too jingly.",
+        "emoji": []
+      },
+      {
+        "id": "hamster-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Tree inspected. Bells tested. Christmas approved.",
+        "emoji": [
+          "🐹"
+        ]
+      },
+      {
+        "id": "hamster-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! New wheel records to set!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "hamster-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "My resolution: a bigger seed stash. Plan ready.",
+        "emoji": [
+          "💼"
+        ]
+      },
+      {
+        "id": "hamster-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "A fresh year means a fresh wheel record. Training now.",
+        "emoji": [
+          "🌻"
+        ]
+      },
+      {
+        "id": "hamster-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one, squeak! Happy New Year!",
+        "emoji": []
+      },
+      {
+        "id": "hamster-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Fireworks! Cheeks puffed in surprise. Still full.",
+        "emoji": []
+      },
+      {
+        "id": "hamster-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Countdown completed on schedule. Efficient year ahead.",
+        "emoji": [
+          "🐹"
+        ]
       }
     ]
   },
@@ -2660,6 +3636,124 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "mood": "gentle",
         "action": "none",
         "say": "Thank you for my day. Very kind.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Merry Christmas. Formal wear, as always, appropriate.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "penguin-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "Christmas Day. I've polished my best pebble for you.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "It's Christmas! A festive fish would complete my day.",
+        "emoji": [
+          "🐟"
+        ]
+      },
+      {
+        "id": "penguin-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "A small bell. Rung with dignity. Merry Christmas.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "The tree is straight. I checked. Twice. Excellent.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Jingled while waddling. Could not stop. Ahem.",
+        "emoji": [
+          "🐟"
+        ]
+      },
+      {
+        "id": "penguin-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Happy New Year. I trust you've dressed for it.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "penguin-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "A new year. My resolution: remain impeccably neat.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! May it be full of good fish.",
+        "emoji": [
+          "🐟"
+        ]
+      },
+      {
+        "id": "penguin-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one. A dignified hooray. Happy New Year.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Fireworks. Colourful, punctual. I approve.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Counted down, then did a tiny flipper dance.",
         "emoji": []
       }
     ]
@@ -2961,6 +4055,130 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "💧"
         ]
+      },
+      {
+        "id": "slime-season-031",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Merry Christmas! I'm wobbling in red and green today.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "slime-season-032",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Christmas! I could be a bauble. Hang me up.",
+        "emoji": [
+          "🫧"
+        ]
+      },
+      {
+        "id": "slime-season-033",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "It's Christmas. Tree lights glowing through me. Cosy.",
+        "emoji": [
+          "💚"
+        ]
+      },
+      {
+        "id": "slime-season-034",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Bells inside me! Jingle, squish, jingle!",
+        "emoji": []
+      },
+      {
+        "id": "slime-season-035",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Bounced next to the tree. It bounced too. Kind of.",
+        "emoji": []
+      },
+      {
+        "id": "slime-season-036",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "calm",
+        "action": "none",
+        "say": "Little tree, little bells, little me. Perfect.",
+        "emoji": [
+          "💧"
+        ]
+      },
+      {
+        "id": "slime-season-037",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New Year! Fresh goo, fresh start!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "slime-season-038",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "My resolution: absorb more berries. Achievable.",
+        "emoji": [
+          "🫐"
+        ]
+      },
+      {
+        "id": "slime-season-039",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "A whole new year. I'll wobble into it gently.",
+        "emoji": [
+          "💚"
+        ]
+      },
+      {
+        "id": "slime-season-040",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Three, two, one, SPLAT! Happy New Year!",
+        "emoji": []
+      },
+      {
+        "id": "slime-season-041",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Fireworks made me sparkle. Now I'm part firework.",
+        "emoji": [
+          "🫧"
+        ]
+      },
+      {
+        "id": "slime-season-042",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "calm",
+        "action": "none",
+        "say": "Counted down by wobbling. One wobble per number.",
+        "emoji": []
       }
     ]
   }

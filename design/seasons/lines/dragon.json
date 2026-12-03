@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (dragon): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dragon",
+  "$comment": "Season lines (dragon): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dragon",
   "species": "dragon",
   "version": 1,
   "lines": [
@@ -296,6 +296,128 @@
       "emoji": [
         "💎"
       ]
+    },
+    {
+      "id": "dragon-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Merry Christmas. The tree's star clearly belongs in my hoard.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Christmas! A whole day of glittering gifts. Splendid.",
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "It's Christmas. I'll keep the candles glowing. Gently.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Breathed a tiny puff of sparkles at the tree. Careful.",
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Bells ring, gold sparkles. A fitting Christmas for me.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Jingled my tail. Turns out dragons are very jingly.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Hear ye! A new year. The hoard expands.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dragon-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! My resolution: one more shiny thing a day.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "A fresh year. I promise to scorch fewer things.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one... I did the fireworks myself!",
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Behold, sky sparkles. Rather like my scales.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Counted down with a small puff each. Smoky but fun.",
+      "emoji": []
     }
   ]
 }

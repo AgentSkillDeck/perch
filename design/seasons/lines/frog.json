@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (frog): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts frog",
+  "$comment": "Season lines (frog): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts frog",
   "species": "frog",
   "version": 1,
   "lines": [
@@ -293,6 +293,126 @@
       "mood": "calm",
       "action": "none",
       "say": "Confetti on my head. Leaving it there.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Merry Christmas. The tree is very green. Like me.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "frog-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Christmas! A tree inside. Frogs approve of trees.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "It's Christmas. I've been a good frog. Mostly ribbits.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Jingle hop! The bells ring when I land.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Sat by the little tree. Same green. We matched.",
+      "emoji": [
+        "🍃"
+      ]
+    },
+    {
+      "id": "frog-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rang a bell with my tongue. Festive. Slightly sticky.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! A fresh lily pad of a year.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "frog-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A new year. I'll take it one hop at a time.",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Resolution: catch more flies. Easy. I'm good at this.",
+      "emoji": [
+        "🪰"
+      ]
+    },
+    {
+      "id": "frog-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one, ribbit! Happy New Year!",
+      "emoji": []
+    },
+    {
+      "id": "frog-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Fireworks, like big fireflies. Quietly lovely.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "frog-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Counting down by hops. Ran out of hops at two.",
       "emoji": []
     }
   ]

@@ -2,7 +2,7 @@
  * Season lines (design/seasons/lines/<species>.json, embedded by scripts/gen-seasons.ts). Pure.
  *
  * Like the play lines, these are hand-written and never sent to the LLM batch: the shipped pool is the only source.
- * Each line belongs to one event's set (winter, festive, halloween, birthday) and one moment:
+ * Each line belongs to one event's set (winter, festive, christmas, newyear, halloween, birthday) and one moment:
  * - greet: the first hello of an event day
  * - idle: an occasional aside while the pet sits around
  * - trick: said while doing the event's trick
@@ -22,6 +22,8 @@ export type SeasonTrigger = (typeof SEASON_TRIGGERS)[number];
 export const SET_TRIGGERS: Readonly<Record<SeasonSet, readonly SeasonTrigger[]>> = {
   winter: ['greet', 'idle', 'trick'],
   festive: ['greet', 'idle', 'trick'],
+  christmas: ['greet', 'trick'],
+  newyear: ['greet', 'trick'],
   halloween: ['greet', 'trick'],
   birthday: ['greet', 'trick'],
 };

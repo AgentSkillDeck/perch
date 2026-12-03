@@ -50,7 +50,7 @@ const SNOW_ANIMS: Readonly<Record<string, string>> = {
 export const snowshake: Trick = {
   id: 'snowshake',
   name: 'Snow shake',
-  description: 'Winter: shakes the snow off (a belly slide for the penguin, a warm puff for the dragon).',
+  description: 'Winter: shakes the snow off.',
   motion: 'hold',
   holdMs: 1600,
   anim: 'happy',
@@ -142,4 +142,56 @@ export const birthday: Trick = {
   },
 };
 
-export const SEASON_TRICKS: readonly Trick[] = [snowshake, present, spooky, birthday];
+const BELLS = ['#ffd166', '#f4c430', '#ffe8a3'];
+
+export const jingle: Trick = {
+  id: 'jingle',
+  name: 'Jingle',
+  description: 'Christmas: a tree and jingling bells.',
+  motion: 'hold',
+  holdMs: 1600,
+  anim: 'happy',
+  hidden: true,
+  run(ctx) {
+    const s = ctx.scale;
+    ctx.sticker({ x: ctx.pet.cx - ctx.pet.facing * 0.7 * ctx.pet.width, y: ctx.pet.feetY - 16 * s, text: '🎄', size: 32 * s, ttlMs: 3200 });
+    wiggle(ctx, 600);
+    // two bells ring above the pet, one after the other, each with a puff of golden sparkles
+    for (let i = 0; i < 2; i++) {
+      const x = ctx.pet.cx + (i === 0 ? -0.45 : 0.45) * ctx.pet.width;
+      const y = Math.max(20 * s, ctx.pet.y - range(ctx, 14, 30) * s);
+      ctx.after(i * 300, () => {
+        ctx.sticker({ x, y, text: '🔔', size: 22 * s, ttlMs: 1400, rotation: i === 0 ? -0.3 : 0.3 });
+        for (let k = 0; k < 8; k++) {
+          const a = range(ctx, 0, Math.PI * 2);
+          const v = range(ctx, 40, 120) * Math.sqrt(s);
+          ctx.spawn({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, gravity: 120, drag: 1, ttlMs: range(ctx, 600, 900), size: range(ctx, 2, 3.5) * s, color: pick(ctx, BELLS) });
+        }
+      });
+    }
+    ctx.after(700, () => ctx.sticker({ x: ctx.pet.cx, y: ctx.pet.y - 18 * s, text: '⭐', size: 24 * s, ttlMs: 1800 }));
+  },
+};
+
+export const countdown: Trick = {
+  id: 'countdown',
+  name: 'Countdown',
+  description: 'New Year: a countdown and fireworks.',
+  motion: 'hold',
+  holdMs: 3000,
+  anim: 'happy',
+  hidden: true,
+  run(ctx) {
+    const s = ctx.scale;
+    const y = Math.max(24 * s, ctx.pet.y - 22 * s);
+    // keycap emoji: they draw in colour like the other stickers (a bare digit would take the page's text colour)
+    ['3️⃣', '2️⃣', '1️⃣'].forEach((n, i) => ctx.after(i * 450, () => ctx.sticker({ x: ctx.pet.cx, y, text: n, size: 28 * s, ttlMs: 440 })));
+    ctx.after(1350, () => {
+      ctx.sticker({ x: ctx.pet.cx, y, text: '🎉', size: 30 * s, ttlMs: 1800 });
+      ctx.runTrick('confetti');
+      ctx.runTrick('fireworks');
+    });
+  },
+};
+
+export const SEASON_TRICKS: readonly Trick[] = [snowshake, present, spooky, birthday, jingle, countdown];

@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (slime): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts slime",
+  "$comment": "Season lines (slime): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts slime",
   "species": "slime",
   "version": 1,
   "lines": [
@@ -296,6 +296,130 @@
       "emoji": [
         "💧"
       ]
+    },
+    {
+      "id": "slime-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Merry Christmas! I'm wobbling in red and green today.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Christmas! I could be a bauble. Hang me up.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "It's Christmas. Tree lights glowing through me. Cosy.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Bells inside me! Jingle, squish, jingle!",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bounced next to the tree. It bounced too. Kind of.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Little tree, little bells, little me. Perfect.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! Fresh goo, fresh start!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "My resolution: absorb more berries. Achievable.",
+      "emoji": [
+        "🫐"
+      ]
+    },
+    {
+      "id": "slime-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "A whole new year. I'll wobble into it gently.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one, SPLAT! Happy New Year!",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fireworks made me sparkle. Now I'm part firework.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Counted down by wobbling. One wobble per number.",
+      "emoji": []
     }
   ]
 }

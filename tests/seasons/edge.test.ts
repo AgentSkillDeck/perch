@@ -19,6 +19,19 @@ describe('season edge (static decoration)', () => {
     for (const h of Object.values(EDGE_HEIGHT)) expect(h).toBeLessThanOrEqual(32);
   });
 
+  it('every decoration has a strip height, and the new tricks are hidden season tricks', () => {
+    for (const k of ['snow', 'lights', 'pumpkins', 'christmas', 'christmas-snow', 'newyear', 'newyear-snow'] as const) expect(EDGE_HEIGHT[k]).toBeGreaterThan(0);
+    // the snowy variants leave room for the snow drift under the trees / confetti
+    expect(EDGE_HEIGHT['christmas-snow']).toBeGreaterThan(EDGE_HEIGHT.snow);
+    expect(EDGE_HEIGHT['newyear-snow']).toBeGreaterThan(EDGE_HEIGHT.snow);
+    for (const id of ['jingle', 'countdown']) {
+      const t = getTrick(id)!;
+      expect(t, id).toBeDefined();
+      expect(t.hidden).toBe(true);
+      expect(t.holdMs).toBeLessThanOrEqual(3000);
+    }
+  });
+
   it('the snow trick reuses each rig’s own anims', () => {
     const t = getTrick('snowshake')!;
     expect(t.animFor?.('penguin')).toBe('slide');

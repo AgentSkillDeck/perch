@@ -12,6 +12,7 @@ import { GestureTracker, LONG_PRESS_MS } from './gestures.js';
 import { Pet3D } from './pet3d.js';
 import { zzzPlacement } from './zzz.js';
 import { SeasonEdge } from './season-edge.js';
+import { edgeHasSnow } from '../../shared/seasons/events.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
@@ -997,7 +998,7 @@ function applySeasonEdge(): void {
   const before = seasonEdge.kind;
   const box = workBox();
   seasonEdge.apply(kind, box, window.devicePixelRatio || 1);
-  if (kind !== 'snow' || before === 'snow' || reducedMotion() || isLow() || !init) return;
+  if (!edgeHasSnow(kind) || edgeHasSnow(before) || reducedMotion() || isLow() || !init) return;
   const w = box.right - box.left;
   for (let i = 0; i < 36; i++) {
     effects.spawn({

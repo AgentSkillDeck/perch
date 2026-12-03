@@ -219,7 +219,7 @@ export interface Settings {
   twitchChannel: string;
   /** Only the broadcaster and moderators may use the commands. */
   twitchModsOnly: boolean;
-  /** Seasonal events (winter snow, festive season, Halloween, the pet's birthday): free, yearly, local. Default on. */
+  /** Seasonal events (winter snow, festive season, Christmas, New Year, Halloween, the pet's birthday): free, yearly, local. Default on. */
   seasonalEvents: boolean;
   /** Which seasons apply: 'auto' follows the time zone (src/shared/seasons/events.ts). */
   hemisphere: HemisphereSetting;

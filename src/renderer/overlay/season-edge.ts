@@ -1,6 +1,7 @@
 /**
  * The seasonal decoration along the bottom of the work area (src/shared/seasons/events.ts EdgeKind): snow settled on
- * the edge, a string of fairy lights, or a few pumpkins in the corners.
+ * the edge, a string of fairy lights, a few pumpkins in the corners, little Christmas trees in the corners (on the
+ * lights, or on the snow), or New Year streamers and confetti (on the snow in the north).
  *
  * Cost: it is a static 2D canvas, drawn ONCE when the kind, the work box or the pixel ratio changes, and never again
  * (no CSS animation, no timer, no per-frame work), so a pet at rest still presents 0 frames (render-tiers.ts). It
@@ -16,7 +17,15 @@ export interface EdgeBox {
 }
 
 /** Strip height per kind, CSS px. */
-export const EDGE_HEIGHT: Readonly<Record<EdgeKind, number>> = { snow: 18, lights: 22, pumpkins: 30 };
+export const EDGE_HEIGHT: Readonly<Record<EdgeKind, number>> = {
+  snow: 18,
+  lights: 22,
+  pumpkins: 30,
+  christmas: 30,
+  'christmas-snow': 30,
+  newyear: 28,
+  'newyear-snow': 28,
+};
 
 /** Deterministic 0..1 noise so a redraw (resize, display change) gives the same drift. */
 function rand(seed: number): () => number {
@@ -126,6 +135,79 @@ function drawPumpkins(g: CanvasRenderingContext2D, w: number, h: number): void {
   });
 }
 
+/** A few emoji standing on a baseline in both corners, clear of the middle where the pet usually walks. */
+function cornerEmoji(g: CanvasRenderingContext2D, w: number, base: number, size: number, glyphs: readonly string[], insets: readonly number[]): void {
+  g.font = `${Math.round(size)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+  g.textBaseline = 'bottom';
+  g.textAlign = 'center';
+  insets.forEach((d, i) => {
+    const glyph = glyphs[i % glyphs.length];
+    const s = i % 2 === 1 ? 0.72 : 1;
+    for (const x of [d, w - d]) {
+      g.save();
+      g.translate(x, base);
+      g.scale(s, s);
+      g.fillText(glyph, 0, 0);
+      g.restore();
+    }
+  });
+}
+
+/** Christmas: little trees (and a present) in the corners, on the fairy lights or on the snow. */
+function drawChristmas(g: CanvasRenderingContext2D, w: number, h: number, snow: boolean): void {
+  const snowH = EDGE_HEIGHT.snow;
+  if (snow) {
+    g.save();
+    g.translate(0, h - snowH);
+    drawSnow(g, w, snowH);
+    g.restore();
+  } else {
+    drawLights(g, w, EDGE_HEIGHT.lights);
+  }
+  // trees stand in the snow (a few px in), or on the floor of the strip
+  cornerEmoji(g, w, snow ? h - 4 : h, h * 0.8, ['🎄', '🎁', '🎄'], [18, 42, 66]);
+}
+
+const CONFETTI = ['#ff5d8f', '#ffd166', '#5ad17a', '#5bc0ff', '#c792ea', '#ff9f43'];
+
+/** New Year: two scalloped streamers along the top of the strip and confetti scattered below (or on the snow). */
+function drawNewYear(g: CanvasRenderingContext2D, w: number, h: number, snow: boolean): void {
+  const snowH = EDGE_HEIGHT.snow;
+  if (snow) {
+    g.save();
+    g.translate(0, h - snowH);
+    drawSnow(g, w, snowH);
+    g.restore();
+  }
+  const streamer = (span: number, sag: number, phase: number, color: string) => {
+    const y = (x: number) => 2 + sag * Math.sin((((x + phase) % span) / span) * Math.PI);
+    g.beginPath();
+    for (let x = 0; x <= w; x += 4) (x === 0 ? g.moveTo(x, y(x)) : g.lineTo(x, y(x)));
+    g.strokeStyle = color;
+    g.lineWidth = 2.4;
+    g.lineCap = 'round';
+    g.stroke();
+  };
+  streamer(140, 7, 0, 'rgba(255, 209, 102, 0.95)');
+  streamer(110, 5, 55, 'rgba(199, 146, 234, 0.9)');
+  // confetti: small rotated bits, denser in the corners, resting on the snow or the floor of the strip
+  const r = rand(23);
+  const top = snow ? h - snowH + 6 : 12;
+  for (let x = 6; x < w; x += 7 + r() * 22) {
+    const u = w > 0 ? x / w : 0;
+    const corner = Math.max(0, 1 - Math.min(u, 1 - u) * 6);
+    if (r() > 0.45 + 0.5 * corner) continue;
+    const y = top + r() * (h - top - 3);
+    g.save();
+    g.translate(x, y);
+    g.rotate(r() * Math.PI);
+    g.fillStyle = CONFETTI[Math.floor(r() * CONFETTI.length)];
+    g.fillRect(-2.2, -1.1, 4.4, 2.2);
+    g.restore();
+  }
+  cornerEmoji(g, w, h, h * 0.7, ['🎉', '🎈'], [18, 42]);
+}
+
 /** The edge canvas: mount once, `apply` on every config / layout change; it redraws only when something changed. */
 export class SeasonEdge {
   private readonly canvas: HTMLCanvasElement;
@@ -167,7 +249,9 @@ export class SeasonEdge {
       g.clearRect(0, 0, width, h);
       if (kind === 'snow') drawSnow(g, width, h);
       else if (kind === 'lights') drawLights(g, width, h);
-      else drawPumpkins(g, width, h);
+      else if (kind === 'pumpkins') drawPumpkins(g, width, h);
+      else if (kind === 'christmas' || kind === 'christmas-snow') drawChristmas(g, width, h, kind === 'christmas-snow');
+      else if (kind === 'newyear' || kind === 'newyear-snow') drawNewYear(g, width, h, kind === 'newyear-snow');
     }
     c.hidden = false;
   }

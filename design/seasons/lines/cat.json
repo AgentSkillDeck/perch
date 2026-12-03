@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (cat): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cat",
+  "$comment": "Season lines (cat): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cat",
   "species": "cat",
   "version": 1,
   "lines": [
@@ -286,6 +286,124 @@
       "action": "none",
       "say": "Confetti, for me. As is proper.",
       "emoji": []
+    },
+    {
+      "id": "cat-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Christmas. The tree is up, and so am I. Halfway.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cat-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Merry Christmas. I'll be under the tree, supervising.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "It's Christmas! Every bauble is a toy, in my view.",
+      "emoji": [
+        "🧶"
+      ]
+    },
+    {
+      "id": "cat-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Jingle bells. I rang one. Then ignored it. Festive.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "A tiny tree beside me. Clearly placed in my honour.",
+      "emoji": [
+        "😼"
+      ]
+    },
+    {
+      "id": "cat-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bells on my collar? Fine. Just for today.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "New Year. My resolution: more naps. Already ahead.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "cat-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "The coming year? I'll spend it on this exact cushion.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Next year had better bring more sunbeams. I'm watching.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one... I blinked. Happy New Year.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fireworks? Loud. Shiny. I'll allow them once a year.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Counted down with you. Mostly I watched your face.",
+      "emoji": [
+        "😼"
+      ]
     }
   ]
 }

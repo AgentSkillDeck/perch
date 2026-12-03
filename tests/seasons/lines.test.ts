@@ -56,6 +56,19 @@ describe('season lines (design/seasons/lines)', () => {
     expect(checkSeasonCorpus([good, { ...good, species: 'dog' }]).length).toBe(good.lines.length);
   });
 
+  it('Christmas and New Year lines are said in both hemispheres, so they never mention snow or cold', () => {
+    const wintry = /\b(snow\w*|cold\w*|ice|icy|frost\w*|freez\w*|brr+|winter\w*|chilly|mittens?|sledg?e?\w*)\b/i;
+    for (const sp of SPECIES_IDS) {
+      const lines = seasonPool(sp).filter((l) => l.set === 'christmas' || l.set === 'newyear');
+      expect(lines.filter((l) => l.set === 'christmas').length, `${sp} christmas`).toBeGreaterThanOrEqual(6);
+      expect(lines.filter((l) => l.set === 'newyear').length, `${sp} newyear`).toBeGreaterThanOrEqual(6);
+      for (const l of lines) {
+        expect(wintry.test(l.say), `${l.id}: ${l.say}`).toBe(false);
+        expect(l.emoji.some((e) => e.startsWith('❄') || e === '🧊'), l.id).toBe(false);
+      }
+    }
+  });
+
   it('every set covers its moments for every species', () => {
     for (const sp of SPECIES_IDS) {
       const pool = seasonPool(sp);
@@ -115,5 +128,8 @@ describe('which set speaks', () => {
     expect(primarySets({ sets: ['birthday', 'winter', 'festive'] })).toEqual(['birthday']);
     expect(primarySets({ sets: ['winter', 'festive'] })).toEqual(['winter', 'festive']);
     expect(primarySets({ sets: ['festive'] })).toEqual(['festive']);
+    expect(primarySets({ sets: ['christmas', 'winter', 'festive'] })).toEqual(['christmas']);
+    expect(primarySets({ sets: ['newyear', 'festive'] })).toEqual(['newyear']);
+    expect(primarySets({ sets: ['birthday', 'christmas', 'festive'] })).toEqual(['birthday']);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (penguin): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts penguin",
+  "$comment": "Season lines (penguin): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts penguin",
   "species": "penguin",
   "version": 1,
   "lines": [
@@ -291,6 +291,124 @@
       "mood": "gentle",
       "action": "none",
       "say": "Thank you for my day. Very kind.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Merry Christmas. Formal wear, as always, appropriate.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "penguin-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Christmas Day. I've polished my best pebble for you.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "It's Christmas! A festive fish would complete my day.",
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A small bell. Rung with dignity. Merry Christmas.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "The tree is straight. I checked. Twice. Excellent.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Jingled while waddling. Could not stop. Ahem.",
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Happy New Year. I trust you've dressed for it.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "penguin-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "A new year. My resolution: remain impeccably neat.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! May it be full of good fish.",
+      "emoji": [
+        "🐟"
+      ]
+    },
+    {
+      "id": "penguin-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one. A dignified hooray. Happy New Year.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fireworks. Colourful, punctual. I approve.",
+      "emoji": []
+    },
+    {
+      "id": "penguin-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Counted down, then did a tiny flipper dance.",
       "emoji": []
     }
   ]
