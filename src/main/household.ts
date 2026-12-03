@@ -36,7 +36,7 @@ import { ATTENTION } from '../shared/attention/generated.js';
 import { applyPetsAction, type PetsAction, type PetsResult } from '../shared/household/pets-actions.js';
 import { newPetId } from '../shared/household/ids.js';
 import { canHost, pickLine, startVisit, stepVisit, VISIT_BYE, VISIT_HELLO, type HostResult, type Visit, type VisitAction, type VisitEvent } from '../shared/friends/visit.js';
-import type { PetCard } from '../shared/friends/card.js';
+import { cardWear, type PetCard } from '../shared/friends/card.js';
 import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import type { BehaviourStore } from './behaviour-store.js';
@@ -1213,7 +1213,7 @@ export class Household {
     if (!ok.ok) return ok;
     const s = this.deps.store.get();
     const id = newPetId(Math.random, [...s.pets, ...s.petsAway].map((p) => p.id).concat([...this.comps.keys()]));
-    const inst: PetInstance = { id, species: card.species, color: card.color, name: card.name, size: null, position: null, addedAt: 0 };
+    const inst: PetInstance = { id, species: card.species, color: card.color, name: card.name, size: null, position: null, addedAt: 0, wear: cardWear(card.accessories) };
     this.guests.set(id, inst);
     const d = this.deps;
     // no bstore: a memory-only store, so nothing about the visitor is saved

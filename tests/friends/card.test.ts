@@ -7,6 +7,7 @@ import {
   CARD_KIND,
   CARD_MAX_BYTES,
   cardFileName,
+  cardWear,
   parseCard,
   pngSize,
   PORTRAIT_MAX_BYTES,
@@ -151,6 +152,12 @@ describe('pet card: import validation', () => {
     const sw = parseCard(card({ name: 'Damn', bio: 'damn good cat' }), { kidMode: true });
     expect(sw.ok && sw.card.name).toBe('');
     expect(sw.ok && sw.card.bio).toBe('');
+  });
+
+  it('turns accessory ids into what the visitor wears: known items, one per slot', () => {
+    expect(cardWear(['golden-bow', 'heart-pin', 'no-such-hat'])).toEqual({ head: 'golden-bow', neck: 'heart-pin' });
+    const two = cardWear(['golden-bow', 'golden-bow']);
+    expect(Object.keys(two)).toEqual(['head']);
   });
 
   it('reads PNG sizes', () => {

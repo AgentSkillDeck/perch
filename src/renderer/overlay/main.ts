@@ -141,6 +141,8 @@ function companionEnv(): ConstructorParameters<typeof CompanionView>[1] {
 
 /** What one pet shows (wardrobe): its equipped items that are wearable now. */
 function wearOf(cfg: RuntimeConfig, petId: string): Wear {
+  const guest = cfg.companions?.find((c) => c.petId === petId)?.wear; // a visitor (pet card) brings its own
+  if (guest) return guest;
   const p = cfg.settings.pets.find((x) => x.id === petId);
   return effectiveWear(p?.wear, cfg.settings.wardrobe ?? defaultWardrobe());
 }

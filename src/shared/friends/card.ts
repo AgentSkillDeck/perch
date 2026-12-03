@@ -10,6 +10,7 @@ import { sanitizeColorChoice, type PetColorChoice } from '../pet-palette.js';
 import { sanitizePetName } from '../settings.js';
 import { filterOutput } from '../safety.js';
 import { getSpecies } from '../species/index.js';
+import { getAccessory, type Wear } from '../wardrobe.js';
 
 export const CARD_KIND = 'perch-pet-card';
 export const CARD_VERSION = 1;
@@ -86,6 +87,16 @@ export function sanitizeAccessories(v: unknown): string[] {
   for (const x of v.slice(0, 64)) {
     if (typeof x === 'string' && ACCESSORY_RE.test(x) && !out.includes(x)) out.push(x);
     if (out.length >= ACCESSORIES_MAX) break;
+  }
+  return out;
+}
+
+/** A card's accessory ids → what the visitor wears: known items only, one per slot (the first wins). */
+export function cardWear(ids: readonly string[]): Wear {
+  const out: Wear = {};
+  for (const id of ids) {
+    const a = getAccessory(id);
+    if (a && !out[a.slot]) out[a.slot] = a.id;
   }
   return out;
 }

@@ -445,7 +445,8 @@ export class PetController {
     if (this.hh) {
       cfg.leadId = this.petId;
       cfg.companions = this.hh.companions().map((pc) => {
-        return { petId: pc.petId, pack: this.packs.info(pc.currentPack), color: pc.inst().color, name: pc.petName() };
+        const guestWear = this.hh?.isGuest(pc.petId) ? pc.inst().wear : undefined; // a visitor wears its card's accessories
+        return { petId: pc.petId, pack: this.packs.info(pc.currentPack), color: pc.inst().color, name: pc.petName(), ...(guestWear ? { wear: guestWear } : {}) };
       });
     }
     return cfg;

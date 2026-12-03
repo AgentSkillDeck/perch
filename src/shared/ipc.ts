@@ -9,6 +9,7 @@ import type { ProviderStatus } from './brain-types.js';
 import type { PowerProfile } from './power.js';
 import type { HomeState, MenuAction } from './popover.js';
 import type { PetColorChoice } from './pet-palette.js';
+import type { Wear } from './wardrobe.js';
 import type { StreamBackground } from './stream/view.js';
 import type { TwitchStatus } from './stream/irc.js';
 
@@ -85,6 +86,8 @@ export interface CompanionInfo {
   /** colour choice id or custom colour, null = species default */
   color: PetColorChoice | null;
   name: string;
+  /** a visitor's own accessories (its pet card); a resident's come from settings.pets and the wardrobe */
+  wear?: Wear;
 }
 
 /** What the overlay draws for a game or an attention step: the toy and the laser dot, only while one is live. */

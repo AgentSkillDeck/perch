@@ -13,6 +13,7 @@ import { buildCard, base64ToBytes, pngSize, bytesToBase64, validPortrait, CARD_E
 import type { FriendResult } from '../shared/ipc.js';
 import type { PetInstance } from '../shared/settings.js';
 import { getSpecies } from '../shared/species/index.js';
+import { effectiveWear } from '../shared/wardrobe.js';
 import type { Household } from './household.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { PetController } from './pet-controller.js';
@@ -32,8 +33,6 @@ export interface FriendsDeps {
   push(): void;
   /** open the Den on a pane (the dev aid's Den shot) */
   openDen?(pane: string): void;
-  /** wardrobe ids the pet wears, if a wardrobe exists (cosmetic; empty when none) */
-  accessories?(petId: string): string[];
 }
 
 // macOS: double-clicking a .perchpet (electron-builder fileAssociations) can arrive before the app is ready
@@ -109,7 +108,7 @@ async function makeCard(d: FriendsDeps, inst: PetInstance, bio: unknown): Promis
   const pc = d.household.pet(inst.id);
   const live = s.paused ? null : await livePortrait(d.overlays, pc);
   return buildCard(
-    { species: inst.species, color: inst.color, name: pc?.petName() ?? inst.name, bio: cleanText(bio, BIO_MAX), accessories: d.accessories?.(inst.id) ?? [], portraitPng: live ?? portraitFor(d.packs, inst.species) },
+    { species: inst.species, color: inst.color, name: pc?.petName() ?? inst.name, bio: cleanText(bio, BIO_MAX), accessories: Object.values(effectiveWear(inst.wear, s.wardrobe)), portraitPng: live ?? portraitFor(d.packs, inst.species) },
     { kidMode: s.kidMode },
   );
 }

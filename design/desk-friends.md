@@ -31,14 +31,14 @@ A `.perchpet` is one UTF-8 JSON object:
  "color": "cream" | { "custom": { "body": "#…", "belly": "#…", "markings": "#…", "eyes": "#…" } } | null,
  "name": "Biscuit",
  "bio": "Loves walks and squeaky toys.",
- "accessories": ["scarf"],
+ "accessories": ["golden-bow"],
  "portrait": "<base64 PNG, no data: prefix>" | null
 }
 ```
 
 - **Only these fields.** There are no ids, positions, dates, paths, needs, memory, owner names or machine details. `buildCard` is the only writer and it takes only these inputs.
 - **The portrait** is the pet as it looks now (its own colours). It's taken from Perch's own overlay window with `captureRegion`, which the Share feature also uses, never from the screen, at most 256 px. Every speech bubble, the emoji floaters and the season edge are hidden for that frame, so no chat text can end up in a card. If that can't run (paused, hiding, off-screen), the species' gallery portrait is used instead.
-- **Accessories** are wardrobe ids. Export reads them from an optional `accessories(petId)` hook in `FriendsDeps`, which the wardrobe can wire in. Import keeps them, but the visitor doesn't draw them yet (§6).
+- **Accessories** are wardrobe ids: what the pet wears now (`effectiveWear`). The visitor wears them on the host's desk (`cardWear`: known items only, one per slot), whether or not the host has found them. Nothing is added to the host's wardrobe.
 
 **Import checks** (`parseCard`, every one unit-tested in `tests/friends/card.test.ts`):
 
@@ -159,7 +159,6 @@ The pet-card flow above is the safe first step. LAN visits reuse all of it.
 
 ## 6. Other follow-ups
 
-- **Accessories on visitors.** Draw a visitor's wardrobe items when the wardrobe lands (the ids already travel on the card).
 - **Postcard frame.** A supporter's "postcard" frame for their card, cosmetic and honour-system (research item #9's donation link).
 - **Second pet.** Let the visitor greet the second pet too, after the first.
 - **Visitor-specific banter.** The pair banter (`design/multi-pet/lines`) is used as is. Visitor lines such as "Nice desk!" would make visits feel more distinct.
