@@ -88,11 +88,14 @@ export class Share {
     PetController.historySink = (ev) => this.record(ev);
   }
 
-  /** The day Perch was first set up here, from the settings file's birth time (local only), if older than today. */
+  /**
+   * The day Perch was first set up here, from the userData folder's birth time (local only), if older than today.
+   * The folder, not settings.json: the settings file is replaced on every save.
+   */
   private installedSince(): string | undefined {
     if (this.d.demo) return undefined;
     try {
-      const st = statSync(path.join(app.getPath('userData'), 'settings.json'));
+      const st = statSync(app.getPath('userData'));
       const t = st.birthtimeMs > 0 ? st.birthtimeMs : st.mtimeMs;
       return t > 0 ? localDayKey(t) : undefined;
     } catch {
@@ -202,8 +205,13 @@ export class Share {
   }
 
   private captureAllowed(pc: PetController): boolean {
-    const s = this.d.store.get();
-    return !this.busy && !s.paused && !pc.isShy();
+    if (this.busy) {
+      console.warn('[perch share] a capture is already running');
+      return false; // one capture at a time; the first one's toast follows
+    }
+    const why = this.d.store.get().paused ? 'Perch is paused.' : pc.isShy() ? `${pc.petName()} is hiding while the camera or screen share is on.` : '';
+    if (why) this.toast('No photo just now', why, null);
+    return !why;
   }
 
   /** 📸 A still PNG of the pet (transparent background), trimmed to the pet. */
@@ -216,9 +224,9 @@ export class Share {
       await sleep(180); // the popover closes and the chat field hides before the picture
       const fresh = pc.snapshot();
       const r = await this.d.overlays.captureRegion(fresh.displayId, captureRect(fresh, false));
-      if (!r) return this.failed(pc);
+      if (!r) return this.failed(pc, 'the pet is off its overlay window');
       const img = trimTransparent(toPixels(r.image));
-      if (!img) return this.failed(pc);
+      if (!img) return this.failed(pc, 'the picture was empty');
       const { width } = img.getSize();
       const out = width > 1024 ? img.resize({ width: 1024, quality: 'best' }) : img;
       const file = await this.writeCapture('png', pc.species(), out.toPNG(), out);
@@ -226,7 +234,7 @@ export class Share {
       return file;
     } catch (err) {
       console.warn('[perch share] photo failed:', (err as Error).message);
-      return this.failed(pc);
+      return this.failed(pc, (err as Error).message);
     } finally {
       restore();
       this.busy = false;
@@ -285,14 +293,15 @@ export class Share {
       return file;
     } catch (err) {
       console.warn('[perch share] clip failed:', (err as Error).message);
-      return this.failed(pc);
+      return this.failed(pc, (err as Error).message);
     } finally {
       restore();
       this.busy = false;
     }
   }
 
-  private failed(pc: PetController): null {
+  private failed(pc: PetController, why = 'nothing visible'): null {
+    console.warn(`[perch share] capture failed: ${why}`);
     this.toast(`Couldn't catch ${pc.petName()} just then`, 'Try again in a moment, while it is on screen.', null);
     return null;
   }
