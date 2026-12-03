@@ -131,6 +131,8 @@ export class Household {
   private visitCard: PetCard | null = null;
   /** the joint the visit started is running */
   private visitRun = false;
+  /** where the visitor is walking (in or out): re-issued until it is there (a new pet lands first, and a fall drops a walk) */
+  private visitWalk: { x: number; tries: number } | null = null;
   /** a visitor arrived, changed phase or left (the Den's "Visiting now" row; set by src/main/friends.ts) */
   onVisitChanged: (() => void) | null = null;
 
@@ -1055,7 +1057,7 @@ export class Household {
   private nearestTo(t: Toy): PetController | null {
     let best: PetController | null = null;
     let d = Infinity;
-    for (const pc of this.all()) {
+    for (const pc of this.residents()) {
       const st = pc.stateView();
       if (st.displayId !== t.displayId || st.mode === 'sleep') continue;
       const dist = Math.abs(st.x - t.x);
@@ -1254,10 +1256,20 @@ export class Household {
       this.removeGuest(v.guestId);
       return;
     }
-    // the walk in or out is done when the guest's queue has drained
-    if ((v.phase === 'arrive' || v.phase === 'leave') && now - v.phaseAt > 300 && !this.queues.has(v.guestId) && !pc.busy()) {
-      this.visitEvent({ type: 'arrived' }, now);
-      return;
+    // the walk in or out: done once the guest stands at its target (a few tries; the phase deadline backs it up)
+    if ((v.phase === 'arrive' || v.phase === 'leave') && !this.queues.has(v.guestId) && !pc.busy()) {
+      const st = pc.stateView();
+      const w = this.visitWalk;
+      if (!w || Math.abs(st.x - w.x) < 12 || w.tries >= 4) {
+        this.visitWalk = null;
+        this.visitEvent({ type: 'arrived' }, now);
+        return;
+      }
+      if (st.mode !== 'fall' && st.mode !== 'drag') {
+        w.tries++;
+        const face = v.phase === 'arrive' ? () => pc.face(this.lead.stateView().x >= pc.stateView().x ? 1 : -1) : () => undefined;
+        this.enqueue(v.guestId, [{ type: 'goTo', x: w.x, run: false }, { type: 'call', fn: face }], true);
+      }
     }
     if (v.jointPending && this.visitRun && !this.run) {
       this.visitRun = false;
@@ -1297,7 +1309,7 @@ export class Household {
           const world = this.world(now);
           const me = world.pets.find((p) => p.id === v.guestId);
           const x = host.x - towardHost * gap;
-          this.enqueue(v.guestId, [{ type: 'goTo', x: me ? clampToFloor(x, me, world.floors) : x, run: false }, { type: 'call', fn: () => guest.face(towardHost) }], true);
+          this.visitWalk = { x: me ? clampToFloor(x, me, world.floors) : x, tries: 0 }; // walked by stepVisitTick
           break;
         }
         case 'startJoint': {
@@ -1325,7 +1337,8 @@ export class Household {
           const half = guest.dims().width / 2;
           const x = f ? (g.x - f.left < f.right - g.x ? f.left + half : f.right - half) : g.x;
           if (this.run?.run.pets.includes(v.guestId)) this.endRunFor(v.guestId);
-          this.enqueue(v.guestId, [{ type: 'goTo', x, run: false }], true);
+          this.visitWalk = { x, tries: 0 };
+          this.queues.delete(v.guestId);
           break;
         }
       }
@@ -1361,6 +1374,7 @@ export class Household {
     this.visit = null;
     this.visitCard = null;
     this.visitRun = false;
+    this.visitWalk = null;
     const pairs = Object.fromEntries(Object.entries(this.director.pairs).filter(([k]) => !k.split('|').includes(id)));
     const gain = { ...this.director.gain };
     delete gain[id];
@@ -1419,6 +1433,7 @@ export class Household {
       play: JSON.parse(this.lastPlayJson) as unknown,
       fullscreen: this.fullscreen,
       budget: this.budget.tokens,
+      visit: this.visit ? { phase: this.visit.phase, guest: this.visit.guestId, jointPending: this.visit.jointPending } : null,
     };
   }
 

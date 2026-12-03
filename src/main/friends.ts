@@ -13,6 +13,9 @@ import { buildCard, base64ToBytes, CARD_ERROR_COPY, CARD_EXT, CARD_MAX_BYTES, ca
 import type { FriendResult } from '../shared/ipc.js';
 import { getSpecies } from '../shared/species/index.js';
 import type { Household } from './household.js';
+import type { OverlayManager } from './overlay-manager.js';
+import type { PetController } from './pet-controller.js';
+import { captureRect } from './share/index.js';
 import type { PackManager } from './packs.js';
 import type { SettingsStore } from './settings-store.js';
 import { setOpenCardHandler, settingsWindow } from './settings-window.js';
@@ -20,11 +23,14 @@ import { setOpenCardHandler, settingsWindow } from './settings-window.js';
 export interface FriendsDeps {
   store: SettingsStore;
   packs: PackManager;
+  overlays: OverlayManager;
   household: Household;
   /** run a native dialog with the overlays out of the way (index.ts yieldDialog) */
   yieldDialog<T>(fn: () => T | Promise<T>): Promise<T>;
   /** push a fresh snapshot to the Den */
   push(): void;
+  /** open the Den on a pane (the dev aid's Den shot) */
+  openDen?(pane: string): void;
   /** wardrobe ids the pet wears, if a wardrobe exists (cosmetic; empty when none) */
   accessories?(petId: string): string[];
 }
@@ -38,8 +44,47 @@ app.on('open-file', (e, file) => {
   if (openHandler) openHandler(file);
   else pendingOpen.push(file);
 });
+// Windows and Linux: the file comes as an argument, to the first launch or to the running Perch (second-instance)
+const cardArg = (argv: readonly string[]): string | undefined => argv.find((x) => !x.startsWith('-') && x.toLowerCase().endsWith(`.${CARD_EXT}`));
+app.on('second-instance', (_e, argv) => {
+  const file = cardArg(argv);
+  if (!file) return;
+  if (openHandler) openHandler(file);
+  else pendingOpen.push(file);
+});
+if (process.platform !== 'darwin') {
+  const first = cardArg(process.argv.slice(1));
+  if (first) pendingOpen.push(first);
+}
 
 const PORTRAIT_SIDE = 256;
+
+/** At most 256 px on the long side, as PNG bytes within the card's limit, else null. */
+function portraitBytes(img: Electron.NativeImage): Uint8Array | null {
+  if (img.isEmpty()) return null;
+  const { width, height } = img.getSize();
+  const k = PORTRAIT_SIDE / Math.max(width, height, 1);
+  const out = k < 1 ? img.resize({ width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)), quality: 'good' }) : img;
+  const png = out.toPNG();
+  return png.length > 0 && png.length <= PORTRAIT_MAX_BYTES ? new Uint8Array(png) : null;
+}
+
+/** The pet as it looks now (its own colours): Perch's own overlay window only, never the screen. */
+async function livePortrait(overlays: OverlayManager, pc: PetController | null): Promise<Uint8Array | null> {
+  if (!pc || pc.isShy()) return null;
+  try {
+    const snap = pc.snapshot();
+    const restore = await overlays.hideChatForCapture(snap.displayId);
+    try {
+      const r = await overlays.captureRegion(snap.displayId, captureRect(snap, false));
+      return r ? portraitBytes(r.image) : null;
+    } finally {
+      restore();
+    }
+  } catch {
+    return null;
+  }
+}
 
 /** The species portrait (resources/portraits in a build, the gallery shots in dev), 256 px PNG, else null. */
 function portraitFor(packs: PackManager, species: string): Uint8Array | null {
@@ -48,10 +93,8 @@ function portraitFor(packs: PackManager, species: string): Uint8Array | null {
   for (const dir of dirs) {
     const file = path.join(dir, `${species}.png`);
     if (!existsSync(file)) continue;
-    const img = nativeImage.createFromPath(file);
-    if (img.isEmpty()) continue;
-    const png = img.resize({ width: PORTRAIT_SIDE, height: PORTRAIT_SIDE, quality: 'good' }).toPNG();
-    if (png.length <= PORTRAIT_MAX_BYTES) return new Uint8Array(png);
+    const png = portraitBytes(nativeImage.createFromPath(file));
+    if (png) return png;
   }
   return null;
 }
@@ -89,7 +132,7 @@ export function registerFriends(d: FriendsDeps): void {
       if (g.response !== 0) return { ok: false, cancelled: true };
     }
     const card = buildCard(
-      { species: inst.species, color: inst.color, name, bio: cleanText(bio, BIO_MAX), accessories: d.accessories?.(inst.id) ?? [], portraitPng: portraitFor(d.packs, inst.species) },
+      { species: inst.species, color: inst.color, name, bio: cleanText(bio, BIO_MAX), accessories: d.accessories?.(inst.id) ?? [], portraitPng: (!s.paused && (await livePortrait(d.overlays, pc))) || portraitFor(d.packs, inst.species) },
       { kidMode: s.kidMode },
     );
     const parent = settingsWindow();
@@ -177,7 +220,51 @@ export function registerFriends(d: FriendsDeps): void {
     return { ok: true, message: '' };
   });
 
+  if (!app.isPackaged) debugVisit(d);
+
   setOpenCardHandler(() => void report(openDialog()));
   openHandler = (file) => void report(importFile(file));
   for (const f of pendingOpen.splice(0)) openHandler(f);
+}
+
+/**
+ * Dev aid (unpackaged builds only): PERCH_DEBUG_VISIT=<card file> hosts that card 3 s after launch, without the
+ * dialog; PERCH_DEBUG_VISIT_SHOTS=<dir> saves Perch's own overlay around the pets every 1.5 s of the visit (the
+ * overlay window's contents, never the screen).
+ */
+function debugVisit(d: FriendsDeps): void {
+  const file = process.env.PERCH_DEBUG_VISIT;
+  if (!file) return;
+  const hh = d.household;
+  setTimeout(async () => {
+    const r = parseCard(await fs.readFile(file, 'utf8').catch(() => ''), { kidMode: d.store.get().kidMode });
+    console.log('[perch friends] debug visit:', JSON.stringify(r.ok ? hh.hostVisit(r.card) : r));
+  }, 3000);
+  const dir = process.env.PERCH_DEBUG_VISIT_SHOTS;
+  let n = 0;
+  let stayTicks = 0;
+  const timer = setInterval(async () => {
+    const st = hh.debugState() as { visit: { phase: string } | null; run: { def: string } | null };
+    if (!st.visit) return;
+    console.log('[perch friends] visit', st.visit.phase, st.run?.def ?? '-', hh.all().map((pc) => Math.round(pc.stateView().x)).join(','));
+    if (st.visit.phase === 'stay' && ++stayTicks === 4) hh.sendVisitorHome(); // "Say goodbye" after ~6 s
+    if (dir && n === 3) d.openDen?.('pets');
+    const den = settingsWindow();
+    if (dir && n === 8 && den && !den.isDestroyed()) {
+      await den.webContents.executeJavaScript("document.getElementById('visitor-row')?.scrollIntoView({ block: 'end' })").catch(() => undefined);
+      const img = await den.webContents.capturePage();
+      await fs.writeFile(path.join(dir, 'den-pets-visiting.png'), img.toPNG()).catch(() => undefined);
+    }
+    if (!dir) return;
+    const pets = hh.all().map((pc) => pc.snapshot());
+    const lead = pets[0];
+    const boxes = pets.filter((p) => p.displayId === lead.displayId).map((p) => captureRect(p, true));
+    const x0 = Math.min(...boxes.map((b) => b.x));
+    const y0 = Math.min(...boxes.map((b) => b.y));
+    const x1 = Math.max(...boxes.map((b) => b.x + b.width));
+    const y1 = Math.max(...boxes.map((b) => b.y + b.height));
+    const cap = await d.overlays.captureRegion(lead.displayId, { x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
+    if (cap) await fs.writeFile(path.join(dir, `visit-${String(n++).padStart(3, '0')}-${st.visit.phase}.png`), cap.image.toPNG()).catch(() => undefined);
+  }, 1500);
+  app.on('before-quit', () => clearInterval(timer));
 }

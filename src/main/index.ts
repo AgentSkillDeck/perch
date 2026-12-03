@@ -590,7 +590,7 @@ function main(): void {
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
       registerPetGalleryIpc(deps);
-      registerFriends({ store: s, packs, household: hh, yieldDialog, push: () => pushSettingsChanged(deps) });
+      registerFriends({ store: s, packs, overlays: ov, household: hh, yieldDialog, openDen: openSettings, push: () => pushSettingsChanged(deps) });
       s.onChange(() => pushSettingsChanged(deps));
       // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
       const leadPet = controller;

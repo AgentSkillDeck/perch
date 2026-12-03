@@ -28,6 +28,12 @@ extraResources:
       - "!_candidates/**"
       - "!preview.html"
 asar: true
+# Desk friends (design/desk-friends.md): double-click a pet card to have that pet visit. Opening one only reads it.
+fileAssociations:
+  - ext: perchpet
+    name: Perch pet card
+    description: A Perch pet card
+    role: Viewer
 npmRebuild: false
 # English UI only: drop Chromium's other locale .pak / .lproj files (perf). "en" keeps en-US.pak and en.lproj.
 electronLanguages: [en]
