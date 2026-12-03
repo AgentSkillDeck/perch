@@ -467,6 +467,15 @@ describe('taps never spawn a process', () => {
   });
 });
 
+it('quickLine keeps the agent and banter names it was given (agent lines named the agent)', async () => {
+  const { brain } = makeBrain([fakeProvider('claude', true)]);
+  const spy = vi.spyOn(brain.cache, 'quickLine');
+  brain.quickLine('cat', 'agentWorking', { slots: { agent: 'Claude Code', other: 'Biscuit' } });
+  const slots = spy.mock.calls[0][2].slots;
+  expect(slots).toMatchObject({ agent: 'Claude Code', other: 'Biscuit', tap_count: 0 });
+  expect(typeof slots?.name).toBe('string');
+});
+
 describe('batch scheduler (§7.6)', () => {
   function env(_brain: unknown, over: Partial<BatchEnv> = {}, now = 1_700_000_000_000): BatchEnv {
     return { smartReplies: true, uptimeMs: 10 * 60_000, activity: 'away', systemIdleMs: 0, onBattery: false, quietHours: false, dnd: false, species: 'cat', bodyMood: 'content', now, ...over };

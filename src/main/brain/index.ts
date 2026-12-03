@@ -459,7 +459,8 @@ export class Brain {
   }
 
   private slotsFor(species: SpeciesDef, partial: Partial<Slots> | undefined, now: Date): Slots {
-    return { name: partial?.name ?? this.petName(species), tap_count: partial?.tap_count ?? 0, time_of_day: partial?.time_of_day ?? timeOfDay(now) };
+    // keep every slot the caller filled ({agent} for agent lines, {other} for banter), defaults for the rest
+    return { ...partial, name: partial?.name ?? this.petName(species), tap_count: partial?.tap_count ?? 0, time_of_day: partial?.time_of_day ?? timeOfDay(now) };
   }
 
   // ---- sync line pool --------------------------------------------------------
