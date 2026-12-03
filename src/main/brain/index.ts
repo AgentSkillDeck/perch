@@ -121,6 +121,10 @@ export interface LiveRequest {
   history?: readonly BrainTurn[];
   reducedMotion?: boolean;
   now?: Date;
+  /** this pet's name (a second pet's own name); default: the species' saved name */
+  petName?: string;
+  /** "Make one like my pet": the <your_life> block (memoriesPromptBlock), '' for an ordinary pet. Live chat only. */
+  memories?: string;
 }
 
 export interface BatchRequest {
@@ -530,7 +534,8 @@ export class Brain {
     const species = getSpecies(req.species);
     if (!species) return null;
     const kidMode = this.kidMode();
-    const name = this.petName(species);
+    const name = req.petName ? sanitizeName(req.petName, species.defaultName) : this.petName(species);
+    const memories = req.memories || undefined;
     const text = sanitizeUserText(req.text);
     if (!text) return this.fallbackLine(species, req, started);
     try {
@@ -543,7 +548,7 @@ export class Brain {
         const provider = this.pickProvider();
         if (!provider || provider.id === 'local') return this.fallbackLine(species, req, started);
         providerId = provider.id;
-        const system = renderSystemPrompt(species, { petName: name, kidMode });
+        const system = renderSystemPrompt(species, { petName: name, kidMode, memories });
         const rendered = renderUserPromptWithMeta({
           species,
           petName: name,
@@ -571,7 +576,7 @@ export class Brain {
           timeoutMs,
           schema: replySchema(species),
           kind: 'live',
-          fewShot: provider.id === 'ollama' ? { system: renderSystemPromptWithoutExamples(species, { petName: name, kidMode }), messages: fewShotMessages(species) } : undefined,
+          fewShot: provider.id === 'ollama' ? { system: renderSystemPromptWithoutExamples(species, { petName: name, kidMode, memories }), messages: fewShotMessages(species) } : undefined,
           extraCall: () => this.liveLimiter.take(),
         };
         const prompt: Prompt = { system, user: rendered.text };

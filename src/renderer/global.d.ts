@@ -4,6 +4,7 @@ import type { UpdatesApi } from '../shared/updates.js';
 import type { ScrapbookApi } from '../shared/scrapbook.js';
 import type { GalleryApi } from '../shared/pet-gallery.js';
 import type { WardrobeApi } from '../shared/wardrobe.js';
+import type { MyPetApi } from '../shared/my-pet/api.js';
 
 declare global {
   interface Window {
@@ -18,6 +19,8 @@ declare global {
     perchGallery: GalleryApi;
     /** Den › Wardrobe: supporter tick and Ko-fi link (src/main/wardrobe.ts) */
     perchWardrobe?: WardrobeApi;
+    /** Den › Pets › Make one like my pet: photo picker, kept photo, save (src/main/my-pet.ts) */
+    perchMyPet?: MyPetApi;
   }
 }
 

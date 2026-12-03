@@ -46,6 +46,9 @@ import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type F
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
 import { EVENTS, isNewYearMidnight, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
 import { pickSeasonLine, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
+import { gentleFor, personalityFor } from '../shared/my-pet/profile.js';
+import { chooseMemoryLine, initialMemoryState, memorialSafe, memoriesPromptBlock, memoryLineCandidates, memoryTriggerFor, recordLine, type MemoryLineState } from '../shared/my-pet/memory-lines.js';
+import type { Personality } from '../shared/behaviour/vocab.js';
 import { Notification } from 'electron';
 import type { PetMessage, WatchEvent } from '../shared/watch/types.js';
 import type { Brain } from './brain/index.js';
@@ -149,6 +152,8 @@ export class PetController {
   private positionSavedAt = 0;
   private history: BrainTurn[] = [];
   private recentSaid: string[] = [];
+  /** "Make one like my pet": memory lines are a treat (src/shared/my-pet/memory-lines.ts) */
+  private memoryLines: MemoryLineState = initialMemoryState();
   private stretchAt = Date.now();
   private chatBusy = false;
   private pendingChat: { text: string; source: 'message' | 'voice' } | null = null;
@@ -389,6 +394,16 @@ export class PetController {
     return getSpecies(this.species());
   }
 
+  /** The species' traits with this pet's "Make one like my pet" dials applied (unchanged without them). */
+  personality(sp: SpeciesDef): Personality {
+    return personalityFor(sp.personality, this.inst().profile);
+  }
+
+  /** "They're no longer with us": gentle, softer lines, no faint gag. */
+  private memorial(): boolean {
+    return this.inst().profile?.memorial === true;
+  }
+
   petName(): string {
     const s = this.store.get();
     const own = this.inst().name;
@@ -504,7 +519,7 @@ export class PetController {
       visible: true,
       paused: settings.paused || this.suspended,
       mood: this.mood(),
-      tempo: sp ? Math.round(tempoFor(this.needs, this.ruffle, sp.personality) * 100) / 100 : 1,
+      tempo: sp ? Math.round(tempoFor(this.needs, this.ruffle, this.personality(sp)) * 100) / 100 : 1,
       bonkLevel: this.interactions.bonkLevel,
       quiet: this.dnd(now) || this.quietHours(now),
     };
@@ -574,7 +589,7 @@ export class PetController {
         now,
         needs: this.needs,
         mood: this.mood(),
-        personality: sp.personality,
+        personality: this.personality(sp),
         travelAllowed: this.travelAllowed(now),
         reducedMotion: this.reducedMotion(),
         mischief: s.mischief,
@@ -1209,7 +1224,7 @@ export class PetController {
 
   private routeInteraction(ev: Parameters<typeof route>[1], now: number): ReactionOut {
     const s = this.store.get();
-    const r = route(this.interactions, ev, now, { gentle: s.gentleMode, reducedMotion: this.reducedMotion() }, Math.random);
+    const r = route(this.interactions, ev, now, { gentle: gentleFor(s.gentleMode, this.inst().profile), reducedMotion: this.reducedMotion() }, Math.random);
     this.interactions = r.state;
     this.needs = applyNeedEffects(this.needs, r.out.needFx);
     if (r.out.ruffleDelta) this.ruffle = Math.min(1, this.ruffle + r.out.ruffleDelta);
@@ -2116,14 +2131,34 @@ export class PetController {
     if (!s.speechBubbles) return;
     const now = Date.now();
     if (this.dnd(now) || this.quietHours(now)) return;
-    const line = this.brain.quickLine(this.species(), trigger, { level, bodyMood: this.mood(), kidMode: s.kidMode, slots: this.slots() });
+    // a memory of the real pet now and then (at most 1 in 6 lines, never the same memory twice in a row)
+    const profile = this.inst().profile;
+    const moment = profile ? memoryTriggerFor(trigger) : null;
+    if (profile && moment) {
+      const m = chooseMemoryLine(this.memoryLines, memoryLineCandidates(profile, moment, { species: this.species(), kidMode: s.kidMode, memorial: profile.memorial }), Math.random);
+      if (m) {
+        this.memoryLines = recordLine(this.memoryLines, m.key);
+        this.perform(m.say, m.action, null);
+        return;
+      }
+    }
+    let line = this.brain.quickLine(this.species(), trigger, { level, bodyMood: this.mood(), kidMode: s.kidMode, slots: this.slots() });
+    // a memorial pet skips the faint gags and "where were you" lines (re-pick; the cache moves past a used line)
+    for (let i = 0; i < 3 && line && profile?.memorial && !memorialSafe(line.say); i++) {
+      line = this.brain.quickLine(this.species(), trigger, { level, bodyMood: this.mood(), kidMode: s.kidMode, slots: this.slots() });
+    }
+    if (line && profile?.memorial && !memorialSafe(line.say)) line = null;
     if (line) {
+      if (profile) this.memoryLines = recordLine(this.memoryLines, null);
       this.perform(line.say, line.action, null, line.emoji);
       return;
     }
     const quips = this.config().quips;
     const text = fallback ?? quips[Math.floor(Math.random() * quips.length)];
-    if (text) this.say({ text });
+    if (text) {
+      if (profile) this.memoryLines = recordLine(this.memoryLines, null);
+      this.say({ text });
+    }
   }
 
   /** Kid mode (safety.md §5): never repeat digits, handles, or a place/school after "I live in" / "my school is". */
@@ -2186,6 +2221,9 @@ export class PetController {
         recentLines: this.recentSaid,
         history: this.history.slice(-4),
         reducedMotion: this.reducedMotion(),
+        // "Make one like my pet": the memories go to the user's own AI account, only with Smart replies on
+        petName: this.petName(),
+        memories: memoriesPromptBlock(this.inst().profile, { kidMode: s.kidMode }),
       });
       if (reply?.crisis) {
         this.crisis('selfharm', Date.now());

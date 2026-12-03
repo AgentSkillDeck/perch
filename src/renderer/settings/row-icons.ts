@@ -4,6 +4,7 @@
  */
 export const ROW_ICONS: Readonly<Record<string, string>> = {
   'A line about them': '✏️',
+  'A little halo': '😇',
   'Add a pet': '🐣',
   'At most': '🔢',
   Attention: '👀',
@@ -18,6 +19,20 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'Chat commands': '⌨️',
   'Check for updates automatically': '🔄',
   Colour: '🎨',
+  Cheeky: '😜',
+  'Closest kind of pet': '🐾',
+  Cuddly: '🤗',
+  Energy: '⚡',
+  'Favourite food': '🍗',
+  'Favourite spot': '🛋️',
+  'Favourite toy': '🧸',
+  'Include the photo': '🖼️',
+  'Keep a small copy of the photo': '📷',
+  'Make one like my pet': '💛',
+  'Their name': '🏷️',
+  "They're no longer with us": '🌟',
+  'Things they did': '📝',
+  'Where they go': '🏡',
   'Community pets': '🌍',
   'Conversation mode': '🗣️',
   'Download updates automatically': '⬇️',
@@ -100,6 +115,11 @@ function decorate(label: HTMLElement): void {
   badge.setAttribute('aria-hidden', 'true');
   badge.textContent = icon;
   label.prepend(badge);
+}
+
+/** Decorate the row headings under `root` now (the "Make one like my pet" sheet lives outside the panes). */
+export function decorateRowLabels(root: ParentNode): void {
+  root.querySelectorAll<HTMLElement>('.row .label').forEach(decorate);
 }
 
 export function installRowIcons(root: ParentNode = document): void {

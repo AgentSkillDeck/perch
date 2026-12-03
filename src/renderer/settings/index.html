@@ -41,6 +41,8 @@
         </div>
         <!-- the one milestone thank-you card (src/renderer/settings/support.ts); empty and hidden almost always -->
         <div id="homeSupport" class="support-card" hidden></div>
+        <!-- "Remember them" (src/renderer/settings/my-pet.ts): a memorial pet's card, when there is one -->
+        <div id="homeRemember" class="row-plain mp-remember-list" data-k="remember them memorial in memory real pet photo memories" hidden></div>
         <h2>Today</h2>
         <div class="stats row-plain" id="stats" data-k="today stats taps treats tricks breaths agents watched"></div>
         <h2>Lately</h2>
@@ -56,6 +58,10 @@
           <button id="sbFolder" type="button" class="secondary">Open folder</button>
         </div>
         <p class="hint" id="sbFolderHint">Photos show only the pet, never your screen.</p>
+        <div id="sbRememberBox" hidden>
+          <h2>Remember them</h2>
+          <div class="row-plain mp-remember-list" id="sbRemember" data-k="remember them memorial in memory real pet photo memories my dog my cat"></div>
+        </div>
         <h2>Moments</h2>
         <p class="hint" id="sbDiaryOff" hidden>The diary is off, so no new moments are noted.</p>
         <div class="sb-moments row-plain" id="sbMoments" data-k="moments milestones first day trick food coma game"></div>
@@ -180,6 +186,12 @@
       <!-- ============ Pets (the household) ============ -->
       <section class="pane" data-pane="pets" hidden>
         <header class="pane-head"><h1>Pets</h1><p class="blurb"></p></header>
+        <div class="group mp-entry">
+          <div class="row" data-k="make one like my pet real pet my own pet my dog my cat photo picture colour from photo memorial remember them memories in memory passed away no longer with us personality favourite toy food">
+            <div class="text"><span class="label">Make one like my pet</span><span class="help" id="mp-entry-help">Their look from a photo, their ways and their stories. All on this computer.</span></div>
+            <button type="button" id="mp-open">Start…</button>
+          </div>
+        </div>
         <h2>Your pets</h2>
         <div class="group" id="hh-list"></div>
         <div class="group">
@@ -209,6 +221,10 @@
             <div class="text"><span class="label">Share my pet card</span><span class="help" id="card-save-help">A small file that lets your pet visit a friend's desk.</span></div>
             <span class="hh-add"><select id="card-pet" aria-label="Pet"></select><button type="button" id="card-save">Save card…</button></span>
           </div>
+          <label class="row" id="card-photo-row" data-k="pet card include photo real pet picture share" hidden>
+            <div class="text"><span class="label">Include the photo</span><span class="help">Off by default; the photo stays here unless you tick this.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="card-photo" />
+          </label>
           <div class="row" data-k="pet card bio line about">
             <div class="text"><span class="label">A line about them</span><span class="help">Optional; your friend sees it.</span></div>
             <input type="text" id="card-bio" maxlength="80" autocomplete="off" placeholder="Likes boxes and naps." />
@@ -725,6 +741,138 @@
         <p class="muted">Try another word, or clear the search.</p>
       </div>
     </main>
+
+    <!-- ============ Make one like my pet (src/renderer/settings/my-pet.ts): a short guided sheet, every step skippable ============ -->
+    <div id="mp-sheet" class="mp-sheet" role="dialog" aria-modal="true" aria-labelledby="mp-title" hidden>
+      <div class="mp-card">
+        <header class="mp-head">
+          <h1 id="mp-title">Make one like my pet</h1>
+          <ol class="mp-steps" aria-label="Steps">
+            <li data-step="0">Who</li>
+            <li data-step="1">Look</li>
+            <li data-step="2">Personality</li>
+            <li data-step="3">Memories</li>
+          </ol>
+          <button type="button" class="mp-close secondary small" id="mp-close" aria-label="Close">✕</button>
+        </header>
+
+        <div class="mp-body">
+          <!-- 1. Who -->
+          <section class="mp-step" data-step="0">
+            <p class="hint">Everything here stays on this computer. Skip anything you like.</p>
+            <div class="group">
+              <div class="row">
+                <div class="text"><span class="label">Their name</span><span class="help">What you called them.</span></div>
+                <input type="text" id="mp-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Biscuit" />
+              </div>
+            </div>
+            <h2>Closest kind of pet</h2>
+            <div id="mp-species" class="cards mp-species" role="radiogroup" aria-label="Closest kind of pet"></div>
+            <div class="group">
+              <label class="row">
+                <div class="text"><span class="label">They're no longer with us</span><span class="help">Gentle and soft-spoken, with a Remember them card in the Scrapbook.</span></div>
+                <input type="checkbox" class="switch" role="switch" id="mp-memorial" />
+              </label>
+              <label class="row" id="mp-halo-row" hidden>
+                <div class="text"><span class="label">A little halo</span><span class="help">A tiny gold ring and a star. Take it off any time.</span></div>
+                <input type="checkbox" class="switch" role="switch" id="mp-halo" />
+              </label>
+            </div>
+          </section>
+
+          <!-- 2. Look -->
+          <section class="mp-step" data-step="1" hidden>
+            <div class="mp-look">
+              <div class="mp-photo-col">
+                <div class="mp-photo" id="mp-photo-box">
+                  <canvas id="mp-photo" width="320" height="240" aria-label="Your photo. Tap the coat, the belly and any markings."></canvas>
+                  <div class="mp-photo-empty" id="mp-photo-empty">
+                    <span class="mp-photo-emoji" aria-hidden="true">📷</span>
+                    <span>Choose a photo, then tap their coat, belly and markings.</span>
+                  </div>
+                </div>
+                <div class="actions pad">
+                  <button type="button" id="mp-choose">Choose a photo…</button>
+                  <button type="button" class="secondary" id="mp-auto" disabled>Pick automatically</button>
+                  <button type="button" class="danger" id="mp-forget" hidden>Forget the photo</button>
+                </div>
+                <p class="hint" id="mp-photo-note">Your photo is never uploaded. A small copy is kept for this pet only.</p>
+              </div>
+              <div class="mp-preview-col">
+                <canvas id="mp-preview3d" width="200" height="200" aria-label="Preview"></canvas>
+                <div class="mp-swatches" id="mp-swatches" role="radiogroup" aria-label="Which colour your next tap sets"></div>
+                <p class="hint" id="mp-tap-hint">Tap the photo to set the coat.</p>
+              </div>
+            </div>
+            <div class="group">
+              <label class="row">
+                <div class="text"><span class="label">Keep a small copy of the photo</span><span class="help">For the Remember them card. Off keeps only the colours.</span></div>
+                <input type="checkbox" class="switch" role="switch" id="mp-keep" checked />
+              </label>
+            </div>
+          </section>
+
+          <!-- 3. Personality -->
+          <section class="mp-step" data-step="2" hidden>
+            <p class="hint">The middle is a typical <span id="mp-kind">pet</span>. Slide towards how yours was.</p>
+            <div class="group">
+              <div class="row row-stack">
+                <div class="text"><span class="label">Energy</span><span class="help">Naps a lot, or zooms about.</span></div>
+                <div class="mp-slider"><span>Sleepy</span><input type="range" id="mp-energy" min="0" max="1" step="0.05" value="0.5" aria-label="Energy: sleepy to zoomy" /><span>Zoomy</span></div>
+              </div>
+              <div class="row row-stack">
+                <div class="text"><span class="label">Cuddly</span><span class="help">Does their own thing, or never leaves your side.</span></div>
+                <div class="mp-slider"><span>Independent</span><input type="range" id="mp-cuddly" min="0" max="1" step="0.05" value="0.5" aria-label="Cuddly: independent to velcro" /><span>Velcro</span></div>
+              </div>
+              <div class="row row-stack">
+                <div class="text"><span class="label">Cheeky</span><span class="help">Good as gold, or up to something.</span></div>
+                <div class="mp-slider"><span>Angel</span><input type="range" id="mp-cheeky" min="0" max="1" step="0.05" value="0.5" aria-label="Cheeky: angel to troublemaker" /><span>Troublemaker</span></div>
+              </div>
+            </div>
+            <div class="actions pad"><button type="button" class="secondary small" id="mp-dials-reset">Back to the middle</button></div>
+          </section>
+
+          <!-- 4. Memories -->
+          <section class="mp-step" data-step="3" hidden>
+            <p class="hint">Short is best. Now and then they'll bring one up.</p>
+            <div class="group">
+              <div class="row">
+                <div class="text"><span class="label">Favourite toy</span><span class="help">Comes up when you play.</span></div>
+                <input type="text" id="mp-toy" maxlength="32" autocomplete="off" placeholder="squeaky duck" />
+              </div>
+              <div class="row">
+                <div class="text"><span class="label">Favourite food</span><span class="help">Comes up when you feed them.</span></div>
+                <input type="text" id="mp-food" maxlength="32" autocomplete="off" placeholder="roast chicken" />
+              </div>
+              <div class="row">
+                <div class="text"><span class="label">Favourite spot</span><span class="help">Where they always curled up.</span></div>
+                <input type="text" id="mp-spot" maxlength="32" autocomplete="off" placeholder="sunny windowsill" />
+              </div>
+              <div class="row row-stack">
+                <div class="text"><span class="label">Things they did</span><span class="help">Up to six, one each, like "stole socks".</span></div>
+                <div class="mp-things" id="mp-things"></div>
+              </div>
+            </div>
+            <div class="mp-say" id="mp-say" aria-live="polite" hidden></div>
+            <p class="hint" id="mp-brain-note">Memories stay on this computer. With Smart replies on, they also go to your own AI account so replies can use them.</p>
+            <div class="group">
+              <div class="row">
+                <div class="text"><span class="label">Where they go</span><span class="help" id="mp-where-help">A new pet, or one you have now.</span></div>
+                <select id="mp-where" aria-label="Where they go"></select>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="mp-foot">
+          <span class="mp-status" id="mp-status" aria-live="polite"></span>
+          <button type="button" class="secondary" id="mp-back">Back</button>
+          <button type="button" class="secondary" id="mp-skip">Skip</button>
+          <button type="button" id="mp-next">Next</button>
+          <button type="button" id="mp-save" hidden>Save</button>
+        </footer>
+      </div>
+    </div>
 
     <script type="module" src="./main.ts"></script>
   </body>

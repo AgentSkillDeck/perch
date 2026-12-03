@@ -1491,3 +1491,318 @@ body.friends-drop #friends-group {
 .row .text:has(.row-icon) > .help {
   padding-left: 31px;
 }
+
+/* ---------- Make one like my pet (src/renderer/settings/my-pet.ts) ---------- */
+.mp-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: color-mix(in srgb, #0b0f17 38%, transparent);
+}
+.mp-sheet[hidden] {
+  display: none;
+}
+.mp-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(660px, 100%);
+  max-height: min(640px, 100%);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+.mp-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.mp-head h1 {
+  margin: 0;
+  font-size: 17px;
+}
+.mp-close {
+  grid-column: 2;
+  grid-row: 1;
+}
+.mp-steps {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mp;
+}
+.mp-steps li {
+  counter-increment: mp;
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  text-align: center;
+  cursor: default;
+}
+.mp-steps li::before {
+  content: counter(mp) '. ';
+}
+.mp-steps li.done {
+  color: var(--fg);
+}
+.mp-steps li.on {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.mp-body {
+  overflow: auto;
+  padding: 12px 16px 4px;
+}
+.mp-step[hidden] {
+  display: none;
+}
+.mp-step .hint {
+  margin-top: 0;
+}
+.mp-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.mp-status {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mp-species {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  margin-bottom: 12px;
+}
+.mp-species .card .thumb,
+.mp-species .card .thumb img {
+  width: 72px;
+  height: 72px;
+}
+.mp-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.mp-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  overflow: hidden;
+}
+.mp-photo canvas {
+  display: none;
+  max-width: 100%;
+  max-height: 280px;
+  cursor: crosshair;
+}
+.mp-photo.has-photo {
+  border-style: solid;
+}
+.mp-photo.has-photo canvas {
+  display: block;
+}
+.mp-photo.has-photo .mp-photo-empty {
+  display: none;
+}
+.mp-photo-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+.mp-photo-emoji {
+  font-size: 28px;
+}
+.mp-preview-col {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+}
+#mp-preview3d {
+  width: 200px;
+  height: 200px;
+  border-radius: 12px;
+  background: radial-gradient(90% 70% at 50% 85%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+}
+.mp-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+.mp-swatch {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 500;
+}
+.mp-swatch[aria-checked='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.mp-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+}
+.mp-dot.empty {
+  background: repeating-linear-gradient(45deg, transparent 0 3px, color-mix(in srgb, var(--fg) 14%, transparent) 3px 5px);
+}
+.mp-swatch .x {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  font-size: 9px;
+  color: var(--muted);
+}
+.mp-slider {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mp-slider span:last-child {
+  text-align: right;
+}
+.mp-slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.mp-things {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.mp-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px 10px;
+}
+.mp-say[hidden] {
+  display: none;
+}
+.mp-say-label {
+  width: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mp-bubble {
+  padding: 5px 10px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+/* Remember them (Scrapbook, Home): a quiet warm card, no animation */
+.mp-remember-list {
+  display: grid;
+  gap: 10px;
+}
+.mp-remember-list[hidden],
+#sbRememberBox[hidden] {
+  display: none;
+}
+.mp-remember {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, #e9c46a 45%, var(--line));
+  background: color-mix(in srgb, #e9c46a 9%, var(--card));
+}
+.mp-remember.compact {
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+}
+.mp-remember-pic {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.mp-remember-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mp-remember-pic.portrait img {
+  object-fit: contain;
+}
+.mp-remember-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mp-remember-kicker {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.mp-remember-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+.mp-remember-facts {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.mp-remember-things {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+}
+.mp-remember-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  .mp-look {
+    grid-template-columns: 1fr;
+  }
+}

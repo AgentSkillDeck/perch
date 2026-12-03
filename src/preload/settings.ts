@@ -7,6 +7,7 @@ import type { ScrapbookApi } from '../shared/scrapbook.js';
 import type { GalleryApi } from '../shared/pet-gallery.js';
 import type { WardrobeApi } from '../shared/wardrobe.js';
 import type { BugReportApi } from '../shared/bug-report.js';
+import type { MyPetApi, PhotoMode } from '../shared/my-pet/api.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -27,7 +28,7 @@ const api: SettingsApi = {
   act: (a) => ipcRenderer.send('den:act', a),
   petsAction: (type, payload) => ipcRenderer.invoke('pets:action', String(type).slice(0, 20), payload),
   showStreamWindow: () => ipcRenderer.send('stream:show-window'),
-  exportCard: (petId: string, bio: string) => ipcRenderer.invoke('friends:export', String(petId).slice(0, 16), String(bio).slice(0, 400)),
+  exportCard: (petId: string, bio: string, includePhoto?: boolean) => ipcRenderer.invoke('friends:export', String(petId).slice(0, 16), String(bio).slice(0, 400), includePhoto === true),
   openCard: () => ipcRenderer.invoke('friends:open'),
   importCardText: (text: string) => ipcRenderer.invoke('friends:import-text', String(text)),
   sendVisitorHome: () => ipcRenderer.invoke('friends:send-home'),
@@ -90,3 +91,13 @@ const gallery: GalleryApi = {
 };
 
 contextBridge.exposeInMainWorld('perchGallery', gallery);
+
+// Den › Pets › Make one like my pet (src/main/my-pet.ts). Channel names inlined: keep in step with MY_PET_CH.
+const myPet: MyPetApi = {
+  choosePhoto: () => ipcRenderer.invoke('mypet:choose-photo'),
+  photo: (petId: string) => ipcRenderer.invoke('mypet:photo', String(petId).slice(0, 16)),
+  forgetPhoto: (petId: string) => ipcRenderer.invoke('mypet:forget-photo', String(petId).slice(0, 16)),
+  apply: (request: unknown, photo: Uint8Array | null, mode: PhotoMode) =>
+    ipcRenderer.invoke('mypet:apply', request, photo instanceof Uint8Array ? photo : null, mode === 'replace' || mode === 'forget' ? mode : 'keep'),
+};
+contextBridge.exposeInMainWorld('perchMyPet', myPet);

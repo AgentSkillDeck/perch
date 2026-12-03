@@ -33,6 +33,8 @@ export interface FriendsDeps {
   push(): void;
   /** open the Den on a pane (the dev aid's Den shot) */
   openDen?(pane: string): void;
+  /** "Make one like my pet": this pet's kept photo (src/main/my-pet.ts), for "Include the photo" */
+  photoFor?(petId: string): Promise<Uint8Array | null>;
 }
 
 // macOS: double-clicking a .perchpet (electron-builder fileAssociations) can arrive before the app is ready
@@ -103,12 +105,14 @@ function portraitFor(packs: PackManager, species: string): Uint8Array | null {
 }
 
 /** A household pet → its card: the live portrait if it can be taken, else the species portrait. */
-async function makeCard(d: FriendsDeps, inst: PetInstance, bio: unknown): Promise<PetCard> {
+async function makeCard(d: FriendsDeps, inst: PetInstance, bio: unknown, includePhoto = false): Promise<PetCard> {
   const s = d.store.get();
   const pc = d.household.pet(inst.id);
   const live = s.paused ? null : await livePortrait(d.overlays, pc);
+  // the real pet's photo travels only when the user ticked "Include the photo"
+  const photoJpeg = includePhoto && d.photoFor ? await d.photoFor(inst.id) : null;
   return buildCard(
-    { species: inst.species, color: inst.color, name: pc?.petName() ?? inst.name, bio: cleanText(bio, BIO_MAX), accessories: Object.values(effectiveWear(inst.wear, s.wardrobe)), portraitPng: live ?? portraitFor(d.packs, inst.species) },
+    { species: inst.species, color: inst.color, name: pc?.petName() ?? inst.name, bio: cleanText(bio, BIO_MAX), accessories: Object.values(effectiveWear(inst.wear, s.wardrobe)), portraitPng: live ?? portraitFor(d.packs, inst.species), profile: inst.profile ?? null, photoJpeg, includePhoto },
     { kidMode: s.kidMode },
   );
 }
@@ -127,13 +131,13 @@ export function registerFriends(d: FriendsDeps): void {
   };
 
   /** "Share my pet card": build, (grown-up check in kid-safe mode), save. */
-  const exportCard = async (petId: unknown, bio: unknown): Promise<FriendResult> => {
+  const exportCard = async (petId: unknown, bio: unknown, includePhoto: unknown): Promise<FriendResult> => {
     const s = d.store.get();
     const inst = s.pets.find((p) => p.id === petId) ?? s.pets[0];
     if (!inst) return { ok: false, message: 'There is no pet to share.' };
     const pc = hh.pet(inst.id);
     const name = pc?.petName() ?? inst.name;
-    const card = await makeCard(d, inst, bio);
+    const card = await makeCard(d, inst, bio, includePhoto === true);
     const parent = settingsWindow();
     const opts = {
       title: 'Save pet card',
@@ -209,7 +213,7 @@ export function registerFriends(d: FriendsDeps): void {
     await box({ type: 'info', title: 'Pet card', message: r.message, buttons: ['OK'] });
   };
 
-  ipcMain.handle('friends:export', (e, petId: unknown, bio: unknown) => (fromSettings(e) ? exportCard(petId, bio) : null));
+  ipcMain.handle('friends:export', (e, petId: unknown, bio: unknown, includePhoto: unknown) => (fromSettings(e) ? exportCard(petId, bio, includePhoto) : null));
   ipcMain.handle('friends:open', (e) => (fromSettings(e) ? openDialog() : null));
   ipcMain.handle('friends:import-text', (e, text: unknown) => (fromSettings(e) ? importText(text) : null));
   ipcMain.handle('friends:send-home', (e) => {

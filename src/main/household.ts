@@ -34,7 +34,7 @@ import { makeToy, toyKindFor, type Toy, type ToyFloor } from '../shared/attentio
 import { initialRefresh, refreshPlan, respondRefresh, stepRefresh, type RefreshState } from '../shared/attention/refresh.js';
 import { pickPlayLine, playPool, type PlayLineUse, type PlayTrigger } from '../shared/attention/lines.js';
 import { ATTENTION } from '../shared/attention/generated.js';
-import { applyPetsAction, type PetsAction, type PetsResult } from '../shared/household/pets-actions.js';
+import { adoptPet, applyPetsAction, type AdoptRequest, type AdoptResult, type PetsAction, type PetsResult } from '../shared/household/pets-actions.js';
 import { newPetId } from '../shared/household/ids.js';
 import { canHost, pickLine, startVisit, stepVisit, VISIT_BYE, VISIT_HELLO, type HostResult, type Visit, type VisitAction, type VisitEvent } from '../shared/friends/visit.js';
 import { cardWear, type PetCard } from '../shared/friends/card.js';
@@ -258,6 +258,14 @@ export class Household {
     return r;
   }
 
+  /** "Make one like my pet" (src/main/my-pet.ts): add / swap / reuse and dress in one write, the same keys as petsAction. */
+  adopt(req: AdoptRequest): AdoptResult {
+    const s = this.deps.store.get();
+    const r = adoptPet(s, req, Date.now(), Math.random, (id) => getSpecies(id)?.defaultName ?? '');
+    if (r.ok) this.deps.store.update({ pets: r.settings.pets, petsAway: r.settings.petsAway, petId: r.settings.petId, petPosition: r.settings.petPosition, petColors: r.settings.petColors, petNames: r.settings.petNames });
+    return r;
+  }
+
   savePosition(id: string, pos: { x: number; y: number; displayId: number }): void {
     const s = this.deps.store.get();
     const i = s.pets.findIndex((p) => p.id === id);
@@ -377,7 +385,7 @@ export class Household {
       asleep: st.mode === 'sleep',
       available: pc.available(now) && !this.holds(pc.petId) && !pc.isShy(),
       needs: { ...pc.needsView() },
-      personality: sp?.personality ?? DEFAULT_PERSONALITY,
+      personality: sp ? pc.personality(sp) : DEFAULT_PERSONALITY,
       mood: pc.mood(),
     };
   }
@@ -1257,7 +1265,7 @@ export class Household {
     if (!ok.ok) return ok;
     const s = this.deps.store.get();
     const id = newPetId(Math.random, [...s.pets, ...s.petsAway].map((p) => p.id).concat([...this.comps.keys()]));
-    const inst: PetInstance = { id, species: card.species, color: card.color, name: card.name, size: null, position: null, addedAt: 0, wear: cardWear(card.accessories) };
+    const inst: PetInstance = { id, species: card.species, color: card.color, name: card.name, size: null, position: null, addedAt: 0, wear: cardWear(card.accessories), ...(card.profile ? { profile: card.profile } : {}) };
     this.guests.set(id, inst);
     const d = this.deps;
     // no bstore: a memory-only store, so nothing about the visitor is saved

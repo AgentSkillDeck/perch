@@ -347,7 +347,7 @@ export interface SettingsApi {
   /** streamer mode: bring the "Perch for OBS" window to the front */
   showStreamWindow(): void;
   /** desk friends: save a pet card (grown-up check in kid-safe mode), open one, a dropped card's text, goodbye */
-  exportCard(petId: string, bio: string): Promise<FriendResult | null>;
+  exportCard(petId: string, bio: string, includePhoto?: boolean): Promise<FriendResult | null>;
   openCard(): Promise<FriendResult | null>;
   importCardText(text: string): Promise<FriendResult | null>;
   sendVisitorHome(): Promise<FriendResult | null>;

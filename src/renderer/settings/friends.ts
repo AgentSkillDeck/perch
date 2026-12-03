@@ -27,7 +27,9 @@ export function initFriends(api: SettingsApi): void {
     save.disabled = true;
     const pet = el<HTMLSelectElement>('card-pet')?.value ?? '';
     const bio = el<HTMLInputElement>('card-bio')?.value ?? '';
-    say('card-save-help', await api.exportCard(pet, bio), '');
+    const photo = el<HTMLInputElement>('card-photo');
+    const includePhoto = !!photo && !el('card-photo-row')?.hidden && photo.checked;
+    say('card-save-help', await api.exportCard(pet, bio, includePhoto), '');
     save.disabled = false;
   });
   open.addEventListener('click', async () => {

@@ -55,6 +55,7 @@ import { initFriends, renderFriends } from './friends.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 import { initWardrobe, renderWardrobe } from './wardrobe.js';
+import { initMyPet } from './my-pet.js';
 
 const api = window.perchSettings;
 
@@ -808,6 +809,7 @@ function render(next: SettingsSnapshot): void {
   renderHousehold(next);
   renderWardrobe(next);
   renderFriends(next);
+  myPet.onSnapshot(next);
   const quips = $<HTMLTextAreaElement>('quips');
   if (document.activeElement !== quips) quips.value = s.quips.join('\n');
 
@@ -1160,7 +1162,8 @@ function renderHousehold(next: SettingsSnapshot): void {
       remove.addEventListener('click', () => void petsAct('pets:remove', { id: p.id }));
       const ctl = document.createElement('span');
       ctl.className = 'hh-ctl';
-      ctl.append(species, size, remove);
+      const story = myPet.rowButton(p);
+      ctl.append(...(story ? [story] : []), species, size, remove);
       row.append(img, text, ctl);
       return row;
     }),
@@ -1275,6 +1278,7 @@ const support = initSupport(api);
 reportPane = initReport();
 installRowIcons();
 initWardrobe({ petsAct });
+const myPet = initMyPet(api, window.perchMyPet);
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));
