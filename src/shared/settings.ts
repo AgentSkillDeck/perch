@@ -8,6 +8,8 @@ import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColor
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 import { isPetId, newPetId } from './household/ids.js';
 import { hashString, seededRng } from './behaviour/clock.js';
+import { sanitizeStreamBackground, type StreamBackground } from './stream/view.js';
+import { sanitizeChannel } from './stream/irc.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -194,6 +196,16 @@ export interface Settings {
   updateNotify: boolean;
   /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
   updateBubbleShownFor: string | null;
+  /** Streamer mode (docs/STREAMING.md): a capturable "Perch for OBS" window; overrides shy, meeting and quiet hours. Default off. */
+  streamerMode: boolean;
+  /** The streamer window's background: chroma green (default) or transparent. */
+  streamBackground: StreamBackground;
+  /** Twitch chat commands (!treat, !pet, !trick, !dance): read-only anonymous IRC. Default off; kid-safe asks a grown-up. */
+  twitchChat: boolean;
+  /** The Twitch channel (login name) to read, '' = none. */
+  twitchChannel: string;
+  /** Only the broadcaster and moderators may use the commands. */
+  twitchModsOnly: boolean;
 }
 
 /**
@@ -277,6 +289,11 @@ export function defaultSettings(): Settings {
     autoDownloadUpdates: true,
     updateNotify: false,
     updateBubbleShownFor: null,
+    streamerMode: false,
+    streamBackground: 'green',
+    twitchChat: false,
+    twitchChannel: '',
+    twitchModsOnly: false,
   };
 }
 
@@ -457,6 +474,11 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
   if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
   else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
+  out.streamerMode = bool(r.streamerMode, out.streamerMode);
+  out.streamBackground = sanitizeStreamBackground(r.streamBackground, out.streamBackground);
+  out.twitchChat = bool(r.twitchChat, out.twitchChat);
+  if (typeof r.twitchChannel === 'string') out.twitchChannel = r.twitchChannel.trim() === '' ? '' : sanitizeChannel(r.twitchChannel) || out.twitchChannel;
+  out.twitchModsOnly = bool(r.twitchModsOnly, out.twitchModsOnly);
   return out;
 }
 
