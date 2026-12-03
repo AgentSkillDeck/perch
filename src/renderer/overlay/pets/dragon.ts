@@ -375,9 +375,10 @@ export function createDragon(): PetRig {
       flapAmp = 1.0;
       base = 0.3;
     } else if (flying) {
+      // big slow beats, swept back so they stay visible from the side
       flapRate = 3.2 * TAU;
-      flapAmp = 1.0;
-      base = 0.45;
+      flapAmp = 1.1;
+      base = 0.65;
     } else if (fluff) {
       flapRate = 5 * TAU;
       flapAmp = 0.8;
@@ -393,7 +394,12 @@ export function createDragon(): PetRig {
       let ry = s * (-0.6 - 0.5 * fold + 0.3 * fast);
       let tz = s * (-0.25 - flap * 0.8 + 1.4 * fold);
       let rate = bigFlap || fluff || flying ? 40 : 20;
-      if (flying) ry = s * -0.15; // wings spread wide, not folded back
+      if (flying) {
+        // wings raised over the back (the membranes reach up, not out at the camera) and beating from there
+        rz = s * (0.95 + Math.sin(flapA) * 0.65);
+        ry = s * -1.2; // turned so the membrane faces sideways: seen from the side, not edge-on
+        tz = s * (0.25 + Math.sin(flapA - 0.7) * 0.45);
+      }
       if (spread > 0) {
         rz = lerp(rz, s * 0.15, spread);
         ry = lerp(ry, s * 0.1, spread);

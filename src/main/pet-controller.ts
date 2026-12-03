@@ -679,7 +679,8 @@ export class PetController {
     const id = process.env.PERCH_DEBUG_TEMPER;
     if (!id || app.isPackaged || now < this.debugTemperAt) return;
     const st = this.state;
-    if (st.mode !== 'idle' && st.mode !== 'sit') return;
+    const walking = st.mode === 'walk' && !!st.behaviour && !st.behaviour.id.startsWith('scripted:');
+    if (st.mode !== 'idle' && st.mode !== 'sit' && !walking) return;
     if (this.hh?.holds(this.petId)) return;
     const def = this.speciesDef()?.behaviours.find((b) => b.id === id);
     if (!def) return;

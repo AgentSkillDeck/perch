@@ -359,7 +359,7 @@ export function createDuck(): PetRig {
         rate = 40;
       }
       if (flying) {
-        rz = s * (1.05 + Math.sin(time * TAU * 7) * 0.95);
+        rz = s * (1.85 + Math.sin(time * TAU * 5) * 0.95); // from out to the side up over the back, so the beat reads side-on
         rx = -0.25;
         rate = 45;
       }
@@ -541,7 +541,7 @@ export function createDuck(): PetRig {
     if (anim === 'dance') targetY = Math.abs(Math.sin(time * 8)) * 0.1;
     if (p.pet > 0.3) targetY = Math.abs(Math.sin(time * 7)) * 0.03;
     if (flapT >= 0) targetY = 0.15 * flapAir;
-    if (flying) targetY = 0.05 + Math.sin(time * TAU * 7) * 0.025; // each wing beat lifts it a touch
+    if (flying) targetY = 0.05 + Math.sin(time * TAU * 5) * 0.025; // each wing beat lifts it a touch
     bob = flapT >= 0 || stare ? targetY : approach(bob, targetY, 20, dt);
     root.position.y = bob;
 
@@ -571,7 +571,7 @@ export function createDuck(): PetRig {
     }
     if (anim === 'run') pitchT = 0.12;
     if (flying) {
-      pitchT = 0.28 + Math.sin(time * TAU * 7) * 0.04;
+      pitchT = 0.28 + Math.sin(time * TAU * 5) * 0.04;
       rollT = Math.sin(time * 2.2) * 0.06;
     }
     if (p.pet > 0.3) rollT = Math.sin(time * 7) * 0.08 * p.pet;
