@@ -1086,7 +1086,7 @@ export class Household {
           y = st.y - pc.dims().height * 0.32;
         }
       }
-      view = { toy: { x: Math.round(x), y: Math.round(y), kind: toy.kind, displayId: toy.displayId, size: Math.round(toy.radius * 2), held: toy.held }, laser: null };
+      view = { toy: { x: Math.round(x), y: Math.round(y), kind: toy.kind, displayId: toy.displayId, size: Math.round(toy.radius * 2), held: toy.held, carriedBy: toy.carriedBy ?? null }, laser: null };
     }
     if (g?.kind === 'tug' && this.looseToy) {
       const pc = this.pet(g.petId);

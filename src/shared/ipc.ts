@@ -92,7 +92,8 @@ export interface CompanionInfo {
 
 /** What the overlay draws for a game or an attention step: the toy and the laser dot, only while one is live. */
 export interface PlayView {
-  toy: { x: number; y: number; kind: string; displayId: number; size: number; held: boolean } | null;
+  /** carriedBy: the pet holding it in its mouth (fetch); the overlay then draws it at that pet's mouth */
+  toy: { x: number; y: number; kind: string; displayId: number; size: number; held: boolean; carriedBy?: string | null } | null;
   laser: { x: number; y: number; displayId: number } | null;
   /** tug: the pet holding the other end (the overlay draws the rope to its mouth) */
   tugPetId?: string | null;

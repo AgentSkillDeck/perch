@@ -1,4 +1,5 @@
 import { volumeGain } from '../../shared/settings.js';
+import { mouthFrom } from './mouth.js';
 import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
@@ -218,9 +219,14 @@ function applyPlay(v: PlayView | null): void {
     const l = toLocal(toy.x, toy.y);
     toyEl.dataset.kind = toy.kind;
     toyEl.textContent = TOY_GLYPH[toy.kind] ?? '';
-    toyEl.style.width = toyEl.style.height = `${toy.size}px`;
-    toyEl.style.fontSize = `${Math.round(toy.size * 0.9)}px`;
-    toyEl.style.transform = `translate(${(l.x - toy.size / 2).toFixed(1)}px, ${(l.y - toy.size / 2).toFixed(1)}px)`;
+    // carried in a pet's mouth: draw it at that pet's real mouth, a little smaller, so it is clearly held
+    const carrier = toy.carriedBy ? carrierMouth(toy.carriedBy) : null;
+    const size = carrier ? Math.round(toy.size * 0.85) : toy.size;
+    const at = carrier ?? l;
+    toyEl.classList.toggle('carried', !!carrier);
+    toyEl.style.width = toyEl.style.height = `${size}px`;
+    toyEl.style.fontSize = `${Math.round(size * 0.9)}px`;
+    toyEl.style.transform = `translate(${(at.x - size / 2).toFixed(1)}px, ${(at.y - size / 2).toFixed(1)}px)`;
   }
   const dot = v?.laser && v.laser.displayId === id ? v.laser : null;
   laserEl.hidden = !dot;
@@ -229,6 +235,14 @@ function applyPlay(v: PlayView | null): void {
     laserEl.style.transform = `translate(${(l.x - 5).toFixed(1)}px, ${(l.y - 5).toFixed(1)}px)`;
   }
   scheduleShape();
+}
+
+/** The mouth of the pet carrying the toy, in window px (the lead or a companion on this display). */
+function carrierMouth(petId: string): { x: number; y: number } | null {
+  const c = companions.get(petId);
+  if (c) return c.visible ? c.mouthAnchor() : null;
+  if (!pet || !petVisible) return null;
+  return mouthFrom(headAnchor(), pet.facing, petRect.width);
 }
 
 function toyHit(x: number, y: number): boolean {

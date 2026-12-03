@@ -7,6 +7,7 @@
  * Coalescing: when the lead draws a frame, a companion with a twitch keyframe due within 150 ms draws in the same
  * task (one presented frame, not two), and the reverse. That is what keeps a second pet near +0 at rest.
  */
+import { mouthFrom } from './mouth.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { CompanionInfo, PetSnapshot, Rect } from '../../shared/ipc.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
@@ -253,6 +254,13 @@ export class CompanionView {
     if (this.wrapCss === this.wrapApplied) return;
     this.wrapApplied = this.wrapCss;
     this.wrap.style.transform = this.wrapCss;
+  }
+
+  /** Where this pet's mouth is, in window CSS px (a carried ball sits here); null when not drawn in 3D. */
+  mouthAnchor(): { x: number; y: number } | null {
+    if (!this.pet3d || !this.snap) return null;
+    const a = this.pet3d.headAnchor();
+    return mouthFrom({ x: this.rect.x + a.x, y: this.rect.y + a.y }, this.snap.facing, this.rect.width);
   }
 
   private placeZzz(): void {
