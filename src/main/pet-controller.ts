@@ -119,6 +119,8 @@ export const STASH_MAX = 4;
 
 /** Trick ids that are "species flavour" reactions the old ambient() used; kept hidden for the demo. */
 const DEMO_SKIP = new Set(['breathe', 'party']);
+/** how many recent tricks a random pick avoids (tap, menu, chat) */
+const RECENT_TRICKS = 4;
 
 /**
  * Owns the pet's global state: runs the state machine on a timer, derives
@@ -131,7 +133,8 @@ export class PetController {
   private timer: NodeJS.Timeout | null = null;
   private lastTick = Date.now();
   private lastSnapshotJson = '';
-  private lastTrickId: string | undefined;
+  /** the last few tricks (most recent last): a random pick never repeats them while others are left */
+  private recentTricks: string[] = [];
   private cursor: { x: number; y: number } | null = null;
   private cursorSampledAt = 0;
   private cursorPrev: { x: number; y: number; at: number } | null = null;
@@ -876,6 +879,8 @@ export class PetController {
     if (this.reducedMotion()) return null;
     const view = this.season(Date.now());
     if (!view || Math.random() >= 0.2) return null;
+    // not again while it's one of the last few tricks
+    if (this.recentTricks.includes(view.trick)) return null;
     return this.disabledForRandom().includes(view.trick) ? null : view.trick;
   }
 
@@ -1256,12 +1261,14 @@ export class PetController {
     const sp = this.speciesDef();
     if (out.reaction === 'tap' && out.runTapDoes) {
       const seasonal = settings.tapDoes === 'random' ? this.seasonTrickPick() : null;
-      const trick = seasonal ? getTrick(seasonal) : pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.lastTrickId);
+      const trick = seasonal ? getTrick(seasonal) : pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.recentTricks);
       this.playSoundOf('tap', now);
       if (trick) this.startTrick(trick.id);
       else this.playReaction('tap', now, true); // the tap sound already played
     } else if (out.reaction === 'doubleTap') {
-      const id = sp?.doubleTapTrick ?? 'confetti';
+      // the species' own double-tap trick, unless it was one of the last few: then something else
+      let id = sp?.doubleTapTrick ?? 'confetti';
+      if (this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id ?? id;
       this.playSoundOf('doubleTap', now);
       if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);
     } else if (out.reaction) {
@@ -1421,7 +1428,7 @@ export class PetController {
   randomTrick(): boolean {
     const seasonal = this.seasonTrickPick();
     if (seasonal && this.startTrick(seasonal)) return true;
-    const t = pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId);
+    const t = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks);
     return t ? this.startTrick(t.id) : false;
   }
 
@@ -1432,7 +1439,9 @@ export class PetController {
     if (!trick) return false;
     if (this.state.mode === 'drag' || this.state.mode === 'fall') return false;
     if (this.state.mode === 'trick' && this.state.trick?.id === 'squish' && id !== 'boing') return false;
-    if (!trick.hidden) this.lastTrickId = id;
+    if (!trick.hidden) {
+      this.recentTricks = [...this.recentTricks.filter((t) => t !== id), id].slice(-RECENT_TRICKS);
+    }
     if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
     this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.animFor?.(this.species()) ?? trick.anim });
     this.sendTrick({ id, seed: Math.random() });
@@ -2155,7 +2164,7 @@ export class PetController {
     const line = this.brain.quickLine(this.species(), 'fallback', { bodyMood: this.mood(), kidMode: this.store.get().kidMode, slots: this.slots() });
     const text = line?.say ?? this.config().quips[0] ?? 'hi!';
     this.pushHistory({ role: 'pet', text });
-    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.lastTrickId)?.id, null, line?.emoji);
+    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id, null, line?.emoji);
   }
 
   /** Voice commands recognised locally (no brain). */

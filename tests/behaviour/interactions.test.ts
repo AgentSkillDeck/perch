@@ -64,21 +64,21 @@ describe('interactions', () => {
     expect(lone.out.runTapDoes).toBe(false);
   });
 
-  it('22. eight rapid taps reach bonk5; the 4th faint within an hour plays as bonk3 with a walk-away', () => {
+  it('22. nine rapid taps reach bonk5 (every 3rd bonk is a trick instead); the 4th faint within an hour plays as bonk3 with a walk-away', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 8].map(bonkLevelFor)).toEqual([0, 0, 1, 2, 3, 4, 4, 5]);
     let st: InteractionState = defaultInteractionState();
     const results: ReactionOut[] = [];
     for (let ladder = 0; ladder < 4; ladder++) {
       const base = ladder * 20_000;
-      const times = Array.from({ length: 8 }, (_, i) => base + i * 200);
+      const times = Array.from({ length: 9 }, (_, i) => base + i * 200);
       const r = tapsAt(times, st);
       st = r.state;
-      results.push(r.outs[7]);
-      expect(r.outs.map((o) => o.reaction)).toEqual(['tap', 'tap', 'bonk1', 'bonk2', 'bonk3', 'bonk4', 'bonk4', ladder < 3 ? 'bonk5' : 'bonk3']);
+      results.push(r.outs[8]);
+      expect(r.outs.map((o) => o.reaction)).toEqual(['tap', 'tap', 'bonk1', 'bonk2', 'tap', 'bonk4', 'bonk4', 'tap', ladder < 3 ? 'bonk5' : 'bonk3']);
       // recovery after the faint (or 4 s without taps)
-      const early = tickInteractions(st, times[7] + 1000);
+      const early = tickInteractions(st, times[8] + 1000);
       expect(early.out).toBeNull();
-      const rec = tickInteractions(st, times[7] + 5000);
+      const rec = tickInteractions(st, times[8] + 5000);
       expect(rec.out?.reaction).toBe('recover');
       if (ladder < 3) expect(rec.out?.line).toEqual({ trigger: 'bonk', level: 5 });
       else expect(rec.out?.line).toBeNull();
@@ -91,8 +91,8 @@ describe('interactions', () => {
     expect(results[3].walkAway).toBe(true);
     expect(st.faintTimes.length).toBe(3);
     // an hour later the cap has rolled off
-    const later = tapsAt(Array.from({ length: 8 }, (_, i) => 3_700_000 + i * 200), st);
-    expect(later.outs[7].reaction).toBe('bonk5');
+    const later = tapsAt(Array.from({ length: 9 }, (_, i) => 3_700_000 + i * 200), st);
+    expect(later.outs[8].reaction).toBe('bonk5');
     expect(later.state.ruffle).toBeLessThanOrEqual(1);
   });
 
@@ -115,8 +115,10 @@ describe('interactions', () => {
     }
     expect(outs[3].reaction).toBe('bonk2');
     expect(outs[3].walkAway).toBe(false);
-    expect(outs[4].reaction).toBe('bonk2');
-    expect(outs[4].walkAway).toBe(true);
+    expect(outs[4].reaction).toBe('tap'); // every 3rd bonk is a trick instead
+    expect(outs[4].runTapDoes).toBe(true);
+    expect(outs[5].reaction).toBe('bonk2');
+    expect(outs[5].walkAway).toBe(true);
     expect(outs[11].reaction).toBe('bonk2');
   });
 
@@ -259,4 +261,28 @@ describe('interactions', () => {
       expect(c.out.reaction).toBeNull();
     }
   });
+});
+
+describe('fast clicking still gets tricks', () => {
+  it('a long burst of quick clicks runs a trick at least every 3rd click', () => {
+    const times = Array.from({ length: 20 }, (_, i) => i * 150);
+    const { outs } = tapsAt(times, defaultInteractionState());
+    let gap = 0;
+    for (const o of outs) {
+      gap = o.runTapDoes ? 0 : gap + 1;
+      expect(gap).toBeLessThan(3);
+    }
+  });
+});
+
+
+it('fast double taps also get a trick every few clicks', () => {
+  let st = defaultInteractionState();
+  let gap = 0;
+  for (let i = 0; i < 12; i++) {
+    const r = route(st, { kind: 'doubleTap' }, i * 300, OPTS, () => 0.9);
+    st = r.state;
+    gap = r.out.runTapDoes || r.out.reaction === 'doubleTap' ? 0 : gap + 1;
+    expect(gap).toBeLessThan(3);
+  }
 });

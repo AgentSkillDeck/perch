@@ -201,3 +201,16 @@ describe('each trick runs against a fake context', () => {
     expect(calls.some((c) => c.op === 'shake')).toBe(true);
   });
 });
+
+describe('random tricks do not repeat', () => {
+  it('avoids the last few tricks while others are left', () => {
+    const pool = enabledTricks([]).map((t) => t.id);
+    const recent = pool.slice(0, 4);
+    for (let i = 0; i < 50; i++) expect(recent).not.toContain(pickTrick('random', [], Math.random, recent)?.id);
+  });
+  it('with only a few tricks on, still never the very last one', () => {
+    const keep = enabledTricks([]).map((t) => t.id).slice(0, 2);
+    const off = trickIds().filter((id) => !keep.includes(id));
+    for (let i = 0; i < 20; i++) expect(pickTrick('random', off, Math.random, [keep[0], keep[1]])?.id).toBe(keep[0]);
+  });
+});

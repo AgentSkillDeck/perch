@@ -62,12 +62,22 @@ export function pickTrick(
   tapDoes: string,
   disabled: readonly string[],
   rng: () => number = Math.random,
-  avoidId?: string,
+  /** the last trick, or the last few (most recent last): none of them comes again while others are left */
+  avoid?: string | readonly string[],
 ): Trick | null {
   if (tapDoes !== 'random') return getTrick(tapDoes) ?? null;
   let pool = enabledTricks(disabled);
   if (pool.length === 0) return null;
-  if (pool.length > 1 && avoidId) pool = pool.filter((t) => t.id !== avoidId);
+  const recent = avoid === undefined ? [] : typeof avoid === 'string' ? [avoid] : [...avoid];
+  // skip as many recent tricks as the pool allows, always at least the very last one
+  for (let k = recent.length; k > 0; k--) {
+    const skip = new Set(recent.slice(-k));
+    const left = pool.filter((t) => !skip.has(t.id));
+    if (left.length > 0) {
+      pool = left;
+      break;
+    }
+  }
   return pool[Math.floor(rng() * pool.length) % pool.length];
 }
 

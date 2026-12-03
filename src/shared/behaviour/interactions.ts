@@ -52,6 +52,8 @@ export interface InteractionState {
   petNapDone: boolean;
   /** the `pet` line plays once per session */
   petLineDone: boolean;
+  /** bonks since the last trick: fast clicking still gets a trick every TRICK_EVERY_BONKS clicks (optional: older saved states) */
+  bonksSinceTrick?: number;
 }
 
 export interface ReactionOut {
@@ -82,6 +84,8 @@ export const THROW_SPEED = 900;
 export const THROW_WINDOW_MS = 60_000;
 export const DIZZY_ON_THROW_N = 3;
 export const TAP_LINE_EVERY = 3;
+/** Clicking fast makes the pet dizzy or grumpy, but every this-many bonks it does a trick anyway (owner: "at least it runs after 3 or 4"). */
+export const TRICK_EVERY_BONKS = 3;
 export const TAP_LINE_GAP_MS = 8000;
 export const PET_LONG_MS = 45_000;
 export const PET_NAP_MS = 90_000;
@@ -107,6 +111,7 @@ export function defaultInteractionState(): InteractionState {
     petLongDone: false,
     petNapDone: false,
     petLineDone: false,
+    bonksSinceTrick: 0,
   };
 }
 
@@ -138,9 +143,14 @@ function handleTaps(st: InteractionState, isDouble: boolean, now: number, gentle
   s.tapCount += 1;
 
   const rawLevel = bonkLevelFor(s.streak);
-  if (rawLevel === 0) {
+  const sinceTrick = (s.bonksSinceTrick ?? 0) + 1;
+  // a fast-clicking streak still gets a trick every few clicks
+  const trickAnyway = rawLevel > 0 && sinceTrick >= TRICK_EVERY_BONKS;
+  if (rawLevel === 0 || trickAnyway) {
     s.bonkLevel = 0;
-    if (isDouble) {
+    s.bonksSinceTrick = 0;
+    s.faintAt = null; // a trick wakes a fainted pet
+    if (isDouble && !trickAnyway) {
       out.reaction = 'doubleTap';
       out.needFx = { ...INTERACTION_EFFECTS.doubleTap };
       if (rng() < 0.5) {
@@ -160,6 +170,7 @@ function handleTaps(st: InteractionState, isDouble: boolean, now: number, gentle
   }
 
   // bonk
+  s.bonksSinceTrick = sinceTrick;
   out.needFx = { ...INTERACTION_EFFECTS.bonk };
   out.ruffleDelta = RUFFLE_PER_BONK;
   s.ruffle = clampRuffle(s.ruffle + RUFFLE_PER_BONK);
