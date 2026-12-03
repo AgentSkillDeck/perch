@@ -50,6 +50,7 @@ Ten pets, each with its own moves, colours and quirks. Full gallery with every t
 - Every pet's behaviour comes from a data file (`design/species/<id>.json`): needs (tiredness, boredom, affection, curiosity) drift in real time, a body mood is derived from them, and a utility chooser picks what to do next (loaf, groom, stretch, slow-blink, wander, patrol, chatter, zoomies, naps, a rare knock-something-off if you allow mischief). Nothing is ever a crisis: there is no hunger, no sickness, no guilt.
 - It walks along the bottom of the screen with legs that step in time with the distance it travels (no foot sliding), turns into the walk, glances at your cursor, blinks, twitches an ear, breathes.
 - Drag it anywhere and throw it; it tumbles, bounces and dusts itself off. A third throw in a minute makes it dizzy first.
+- **Perch on windows (beta, off by default; Den ▸ Behaviour)**: now and then the pet hops onto the top of your frontmost window, walks along it and rides along when you move the window. Close or minimise the window and it falls, lands with a thump and dusts itself off. Throw it at a window and it can land there too. It never perches on a full-screen app, never sleeps up there (it hops down first) and stays on the ground while shy, quiet, in quiet hours or with reduced motion. Plainly: **while this is on and the pet is awake, Perch asks a small helper for the position and size of the windows on screen about twice a second** (macOS: `osascript` reading `CGWindowListCopyWindowInfo`'s bounds columns; Windows: PowerShell with `EnumWindows`). It never reads window titles, app names or what is in the windows, so macOS asks for no Screen Recording permission. Linux is not supported; the Den says "Not available on this system".
 
 **Touch**
 - Tap → "Tap does" trick. Double tap → the species' own trick (confetti, fireworks, hearts). Press and hold → **squish** (jelly spring with three overshoots on release, hearts if you held long). Hover and rub back and forth → **petting** (eyes close, purr, 45 s gets kneading, 90 s and it naps). Drag → pick up and throw.
@@ -198,7 +199,8 @@ Honest list. Everything below compiles and is covered by unit tests where the lo
 - **Agents:** the poller was exercised against this machine's real process list (Claude Code sessions were detected); the quiet/long-run/celebrate reactions ran only in unit tests with a simulated clock.
 - **Mic UI:** the voice-first compose field was driven by screenshots; real capture and the OS permission prompt were not exercised in this session.
 - **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
-- Not in v1: perching on other apps' windows, more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.
+- **Perch on windows:** the macOS helper was run from Electron on one Mac (first snapshot in about 250 ms, about 2 ms per snapshot after that); the hop, ride and fall logic is unit-tested with synthetic windows. The Windows helper (PowerShell + C#) has not been run on Windows. The no-Screen-Recording claim rests on Apple's documented rule (only `kCGWindowName` is gated); the test Mac already had that permission for the terminal, so it was not checked on a Mac without it.
+- Not in v1: more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.
 
 ## License
 
