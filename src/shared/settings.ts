@@ -8,6 +8,7 @@ import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColor
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 import { isPetId, newPetId } from './household/ids.js';
 import { hashString, seededRng } from './behaviour/clock.js';
+import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -71,6 +72,8 @@ export interface PetInstance {
   position: { x: number; y: number; displayId: number } | null;
   /** ms epoch, for "friends for N days" */
   addedAt: number;
+  /** wardrobe items this pet wears, one per slot (src/shared/wardrobe.ts); absent = bare */
+  wear?: Wear;
 }
 
 export interface SocialSettings {
@@ -194,6 +197,8 @@ export interface Settings {
   updateNotify: boolean;
   /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
   updateBubbleShownFor: string | null;
+  /** Found accessories, days of use and the supporter tick (src/shared/wardrobe.ts). Main-owned. */
+  wardrobe: WardrobeState;
 }
 
 /**
@@ -203,7 +208,7 @@ export interface Settings {
  * `updateBubbleShownFor` (main sets it when the bubble shows).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -277,6 +282,7 @@ export function defaultSettings(): Settings {
     autoDownloadUpdates: true,
     updateNotify: false,
     updateBubbleShownFor: null,
+    wardrobe: defaultWardrobe(),
   };
 }
 
@@ -457,6 +463,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
   if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
   else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
+  if (r.wardrobe !== undefined) out.wardrobe = sanitizeWardrobe(r.wardrobe);
   return out;
 }
 
@@ -520,7 +527,10 @@ export function sanitizePetInstance(v: unknown): PetInstance | null {
   const name = typeof v.name === 'string' ? sanitizePetName(v.name) : '';
   const size = typeof v.size === 'number' && (SIZES as readonly number[]).includes(v.size) ? (v.size as PetSize) : null;
   const addedAt = typeof v.addedAt === 'number' && Number.isFinite(v.addedAt) && v.addedAt >= 0 ? Math.round(v.addedAt) : 0;
-  return { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+  const out: PetInstance = { id: v.id, species: v.species, color, name, size, position: sanitizePos(v.position), addedAt };
+  const wear = sanitizeWear(v.wear);
+  if (!wearIsEmpty(wear)) out.wear = wear;
+  return out;
 }
 
 /** Drops bad entries, dedupes ids (first wins), clamps to `cap`. */

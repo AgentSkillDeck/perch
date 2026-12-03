@@ -18,6 +18,7 @@ import { placeBubble, type BubblePet } from '../../shared/household/bubble-layou
 import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
 import { GestureTracker, type GestureCallbacks } from './gestures.js';
 import { Pet3D } from './pet3d.js';
+import { sameWear, type Wear } from '../../shared/wardrobe.js';
 import { zzzPlacement } from './zzz.js';
 
 const ZZZ_AFTER_MS = 90_000;
@@ -169,6 +170,18 @@ export class CompanionView {
     return (sp?.colors.find((x) => x.id === preset) ?? sp?.colors[0])?.body ?? '#9a9a9a';
   }
 
+  private wear: Wear = {};
+
+  /** What this pet wears (wardrobe); applied now if the rig is up, else when it loads. */
+  setWear(wear: Wear): void {
+    if (sameWear(wear, this.wear)) return;
+    this.wear = { ...wear };
+    if (this.pet3d) {
+      this.pet3d.setWear(this.wear);
+      this.schedule(true, true);
+    }
+  }
+
   /** New or changed config: (re)load the rig when the pack, colour or quality changed. */
   async setInfo(info: CompanionInfo, qualityChanged: boolean): Promise<void> {
     const prev = this.info;
@@ -187,6 +200,7 @@ export class CompanionView {
         this.pet3d = new Pet3D(this.canvas, this.env.quality());
         this.pet3d.onContextRestored = () => this.schedule(true, true);
         this.pet3d.setReducedMotion(this.env.reducedMotion());
+        this.pet3d.setWear(this.wear);
         if (this.snap) this.pet3d.setSize(this.snap.width, this.snap.height);
         this.loading = this.pet3d.load(info.pack, info.color ?? undefined);
         await this.loading;
