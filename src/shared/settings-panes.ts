@@ -34,6 +34,26 @@ export const SETTINGS_PANES: readonly SettingsPane[] = [
 
 export const DEFAULT_PANE = 'home';
 
+/** The sidebar's collapsible groups. Every pane is in exactly one (a test checks this). */
+export interface NavGroup {
+  id: string;
+  label: string;
+  panes: readonly string[];
+  /** open on first run */
+  open: boolean;
+}
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { id: 'pet', label: 'Your pet', panes: ['home', 'scrapbook', 'pet', 'pets', 'wardrobe', 'gallery'], open: true },
+  { id: 'play', label: 'Play & care', panes: ['tricks', 'relief', 'feeding'], open: false },
+  { id: 'talk', label: 'Talk & smarts', panes: ['chat', 'brain', 'agents'], open: false },
+  { id: 'settings', label: 'Settings', panes: ['behaviour', 'sounds', 'privacy', 'stream', 'menubar'], open: false },
+  { id: 'help', label: 'Help & thanks', panes: ['report', 'support', 'about'], open: true },
+];
+
+export function navGroupOf(pane: string): NavGroup | undefined {
+  return NAV_GROUPS.find((g) => g.panes.includes(pane));
+}
+
 export function isSettingsPane(id: unknown): id is string {
   return typeof id === 'string' && SETTINGS_PANES.some((p) => p.id === id);
 }

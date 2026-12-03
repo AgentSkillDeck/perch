@@ -31,7 +31,7 @@ import {
   type Speed,
   type VoiceMode,
 } from '../../shared/settings.js';
-import { DEFAULT_PANE, SETTINGS_PANES, isSettingsPane } from '../../shared/settings-panes.js';
+import { DEFAULT_PANE, NAV_GROUPS, SETTINGS_PANES, isSettingsPane, navGroupOf } from '../../shared/settings-panes.js';
 import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS, type WatchSettings } from '../../shared/watch/settings.js';
 import { UPDATE_CHANNELS, UPDATE_CHANNEL_LABELS, type UpdateChannel, type UpdateState } from '../../shared/updates.js';
 import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watch/types.js';
@@ -100,30 +100,80 @@ let activePane = DEFAULT_PANE;
 /** Den › Report a bug (set once the panes are wired, below) */
 let reportPane: ReportPane | null = null;
 
+const NAV_OPEN_KEY = 'perch.nav.open';
+function loadNavOpen(): Set<string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(NAV_OPEN_KEY) ?? 'null') as unknown;
+    if (Array.isArray(v)) return new Set(v.filter((x): x is string => typeof x === 'string'));
+  } catch {
+    /* default below */
+  }
+  return new Set(NAV_GROUPS.filter((g) => g.open).map((g) => g.id));
+}
+const navOpen = loadNavOpen();
+function setGroupOpen(id: string, open: boolean, remember = true): void {
+  const g = nav.querySelector<HTMLElement>(`.nav-group[data-group="${id}"]`);
+  if (!g) return;
+  g.classList.toggle('open', open);
+  g.querySelector('.nav-group-head')?.setAttribute('aria-expanded', String(open));
+  if (!remember) return;
+  if (open) navOpen.add(id);
+  else navOpen.delete(id);
+  try {
+    localStorage.setItem(NAV_OPEN_KEY, JSON.stringify([...navOpen]));
+  } catch {
+    /* private mode: fine */
+  }
+}
+
+function navButton(p: (typeof SETTINGS_PANES)[number]): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.className = 'nav-item';
+  b.type = 'button';
+  b.role = 'option';
+  b.dataset.pane = p.id;
+  b.tabIndex = -1;
+  const icon = document.createElement('span');
+  icon.className = 'icon';
+  icon.style.background = ICONS[p.id]?.bg ?? '#888';
+  icon.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[p.id]?.svg ?? ''}</svg>`;
+  const label = document.createElement('span');
+  label.className = 'nav-label';
+  label.textContent = p.label;
+  const count = document.createElement('span');
+  count.className = 'count';
+  count.hidden = true;
+  b.append(icon, label, count);
+  b.addEventListener('click', () => showPane(p.id, true));
+  return b;
+}
+
+/** The sidebar: panes in collapsible groups (NAV_GROUPS); the open groups are remembered. */
 function buildNav(): void {
+  const byId = new Map(SETTINGS_PANES.map((p) => [p.id, p]));
   nav.replaceChildren(
-    ...SETTINGS_PANES.map((p) => {
-      const b = document.createElement('button');
-      b.className = 'nav-item';
-      b.type = 'button';
-      b.role = 'option';
-      b.dataset.pane = p.id;
-      b.tabIndex = -1;
-      const icon = document.createElement('span');
-      icon.className = 'icon';
-      icon.style.background = ICONS[p.id]?.bg ?? '#888';
-      icon.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[p.id]?.svg ?? ''}</svg>`;
-      const label = document.createElement('span');
-      label.className = 'nav-label';
-      label.textContent = p.label;
-      const count = document.createElement('span');
-      count.className = 'count';
-      count.hidden = true;
-      b.append(icon, label, count);
-      b.addEventListener('click', () => showPane(p.id, true));
-      return b;
+    ...NAV_GROUPS.map((g) => {
+      const box = document.createElement('div');
+      box.className = 'nav-group';
+      box.dataset.group = g.id;
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'nav-group-head';
+      head.tabIndex = -1;
+      head.innerHTML = '<span class="chev" aria-hidden="true">›</span>';
+      head.append(document.createTextNode(g.label));
+      head.addEventListener('click', () => setGroupOpen(g.id, !box.classList.contains('open')));
+      const items = document.createElement('div');
+      items.className = 'nav-group-items';
+      for (const id of g.panes) {
+        const p = byId.get(id);
+        if (p) items.append(navButton(p));
+      }
+      box.append(head, items);
+      return box;
     }),
   );
+  for (const g of NAV_GROUPS) setGroupOpen(g.id, navOpen.has(g.id), false);
   nav.tabIndex = 0;
   for (const p of SETTINGS_PANES) {
     const head = document.querySelector<HTMLElement>(`.pane[data-pane="${p.id}"] .blurb`);
@@ -167,6 +217,8 @@ function showPane(id: string, remember = false): void {
   activePane = id;
   for (const el of document.querySelectorAll<HTMLElement>('.pane')) el.hidden = el.dataset.pane !== id;
   for (const b of nav.querySelectorAll<HTMLButtonElement>('.nav-item')) b.setAttribute('aria-selected', String(b.dataset.pane === id));
+  const grp = navGroupOf(id);
+  if (grp && !navOpen.has(grp.id)) setGroupOpen(grp.id, true);
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
   home?.sync();
@@ -228,6 +280,7 @@ function applySearch(q: string): void {
     c.textContent = String(n);
     b.classList.toggle('dim', !!query && n === 0);
   }
+  nav.classList.toggle('searching', !!query); // every group shows while searching
   const none = $('no-results');
   none.hidden = !query || total > 0;
   $('no-results-q').textContent = q.trim();
@@ -251,7 +304,7 @@ search.addEventListener('keydown', (e) => {
   }
 });
 nav.addEventListener('keydown', (e) => {
-  const ids = SETTINGS_PANES.map((p) => p.id);
+  const ids = NAV_GROUPS.flatMap((g) => g.panes);
   const i = ids.indexOf(activePane);
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     const j = e.key === 'ArrowDown' ? Math.min(ids.length - 1, i + 1) : Math.max(0, i - 1);
@@ -923,7 +976,7 @@ function renderWindowPerch(next: SettingsSnapshot): void {
 const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
-const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Gibberish', speak: 'Speak' };
+const VOICE_MODE_LABELS: Record<VoiceMode, string> = { off: 'Silent', gibberish: 'Pet sounds', speak: 'Speak' };
 const CHAT_OPENS_WITH_LABELS: Record<ChatOpensWith, string> = { voice: 'Voice', keyboard: 'Keyboard' };
 const QUALITY_LABELS: Record<Quality, string> = { low: 'Low', high: 'High' };
 const WHISPER_LABELS: Record<string, string> = {

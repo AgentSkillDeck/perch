@@ -1,4 +1,5 @@
 import { volumeGain } from '../../shared/settings.js';
+import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import { CompanionView, COALESCE_MS } from './companion.js';
@@ -16,7 +17,7 @@ import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
 import { Sfx } from '../voice/sfx.js';
 import { ClipPlayer } from '../voice/clips.js';
-import { cancelSpeech, gibberish, speak } from '../voice/tts.js';
+import { cancelSpeech, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroCtx, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
@@ -338,6 +339,21 @@ function soundsOn(): boolean {
 function synthFor(key: string): Parameters<Sfx['play']>[0] | null {
   const synth = key.split('/')[1]?.replace(/\d+$/, '');
   return synth && (sfx.ids as string[]).includes(synth) ? (synth as Parameters<Sfx['play']>[0]) : null;
+}
+/**
+ * "Pet sounds" voice (the voiceMode id stays 'gibberish' for old settings files): when a pet says something (a reply,
+ * an alert, a reminder) it makes one short sound of its own, a meow, quack or squeak, instead of a synthesised babble.
+ */
+let petVoiceAt = 0;
+function petVoice(sp: string): void {
+  const now = performance.now();
+  if (now - petVoiceAt < 1500) return; // a burst of lines makes one sound, not a chorus
+  petVoiceAt = now;
+  const id = SPECIES_CALL[sp];
+  if (!id) return;
+  const clip = clipFor(sp, id);
+  if (clip) playSound(`clip:${clip}`);
+  else if ((sfx.ids as string[]).includes(id)) playSound(id);
 }
 function playSound(id: string): void {
   // stops are honoured even with sounds off, so a loop never outlives the setting (review M11)
@@ -1319,7 +1335,7 @@ function say(msg: SayMessage): void {
     if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
     if (mode === 'speak') speak(text, c.species);
-    else if (mode === 'gibberish') gibberish(text, c.species, audioContext());
+    else if (mode === 'gibberish') petVoice(c.species);
     scheduleShape();
     return;
   }
@@ -1345,7 +1361,7 @@ function say(msg: SayMessage): void {
     if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
     if (mode === 'speak') speak(text, species());
-    else if (mode === 'gibberish') gibberish(text, species(), audioContext());
+    else if (mode === 'gibberish') petVoice(species());
     if (spokenTurn) maybeFollowUp();
   } else if (bubbleEl.classList.contains('typing')) {
     hideThread();

@@ -128,6 +128,50 @@ body[data-platform='darwin'] .drag-strip {
 #nav:focus {
   outline: none;
 }
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 4px;
+}
+.nav-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px 3px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: default;
+}
+.nav-group-head:hover {
+  color: var(--fg);
+  background: transparent;
+}
+.nav-group-head .chev {
+  display: inline-block;
+  font-size: 13px;
+  transition: transform 0.15s ease;
+}
+.nav-group.open .nav-group-head .chev,
+#nav.searching .nav-group-head .chev {
+  transform: rotate(90deg);
+}
+.nav-group-items {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+}
+.nav-group.open .nav-group-items,
+#nav.searching .nav-group-items {
+  display: flex;
+}
 .nav-item {
   display: flex;
   align-items: center;
