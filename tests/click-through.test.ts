@@ -60,8 +60,9 @@ describe('renderer: the compose never makes the whole display interactive', () =
     expect(src).toMatch(/perch\.onForceIgnore\(\(\) => \{\n  interactive = false;/);
   });
 
-  it('hit regions reach main on mac/win while interactive (the watchdog map)', () => {
-    expect(fn('scheduleShape')).toMatch(/if \(init\?\.platform !== 'linux' && !interactive\) return;/);
+  it('hit regions reach main: always on macOS (the pointer rescue), on Windows while interactive (the watchdog map)', () => {
+    expect(fn('scheduleShape')).toMatch(/if \(init\?\.platform === 'win32' && !interactive\) return;/);
+    expect(fn('scheduleShape')).toMatch(/perch\.setShape\(\{ full: false, rects, hits \}\)/);
   });
 });
 

@@ -1664,8 +1664,12 @@ function scheduleShape(): void {
   shapeTimer = window.setTimeout(() => {
     shapeTimer = null;
     syncExtents();
-    if (init?.platform !== 'linux' && !interactive) return;
+    // macOS needs the map all the time (main's pointer rescue); Windows only while the window takes clicks
+    if (init?.platform === 'win32' && !interactive) return;
     const rects: Rect[] = [];
+    const hits: Rect[] = [];
+    const core = (r: Rect, k: number): Rect => ({ x: r.x + r.width * k, y: r.y + r.height * k, width: r.width * (1 - 2 * k), height: r.height * (1 - 2 * k) });
+    if (petVisible) hits.push(core(petRect, 0.15));
     if (petVisible) {
       const pad = 8;
       const dr = petDrawRect();
@@ -1675,27 +1679,33 @@ function scheduleShape(): void {
       if (el.hidden) continue;
       const r = rectOf(el);
       rects.push({ x: r.left - 4, y: r.top - 4, width: r.width + 8, height: r.height + 16 });
+      hits.push({ x: r.left, y: r.top, width: r.width, height: r.height });
     }
     rects.push(...effects.interactiveRects());
     for (const c of companions.values()) {
       if (!c.visible) continue;
       const dr = c.drawRect();
       rects.push({ x: dr.x - 8, y: dr.y - 56, width: dr.width + 16, height: dr.height + 88 });
+      hits.push(core(dr, 0.25));
       const b = c.bubbleRect();
-      if (b) rects.push({ x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8 });
+      if (b) {
+        rects.push({ x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8 });
+        hits.push({ ...b });
+      }
     }
     if (!toyEl.hidden) {
       const r = rectOf(toyEl);
       rects.push({ x: r.left - 8, y: r.top - 8, width: r.width + 16, height: r.height + 16 });
+      hits.push({ x: r.left, y: r.top, width: r.width, height: r.height });
     }
-    for (const r of rects) {
+    for (const r of [...rects, ...hits]) {
       r.x -= frame.x; // setShape is window-local
       r.y -= frame.y;
     }
-    const json = JSON.stringify(rects);
+    const json = JSON.stringify([rects, hits]);
     if (json !== lastShapeJson) {
       lastShapeJson = json;
-      perch.setShape({ full: false, rects });
+      perch.setShape({ full: false, rects, hits });
     }
   }, 50);
 }
@@ -2487,6 +2497,12 @@ perch.onForceIgnore(() => {
   // the window is click-through now: a release can never arrive, so drop whatever is held
   cancelAllGestures();
   petWrap.classList.remove('grab');
+});
+// main's pointer rescue (macOS had stopped sending pointer moves): the window takes clicks now; keep the flag in step so
+// the next real mousemove re-runs the hit test and hands clicks back if the pointer isn't on anything
+perch.onForceInteractive(() => {
+  interactive = true;
+  warmAudio();
 });
 perch.onDialog((open) => {
   if (open) {

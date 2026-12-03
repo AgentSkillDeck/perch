@@ -152,7 +152,10 @@ export function registerIpc(deps: IpcDeps): void {
     if (id === null || !isRecord(shape)) return;
     let msg: ShapeMessage;
     if (shape.full === true) msg = { full: true };
-    else if (Array.isArray(shape.rects)) msg = { full: false, rects: shape.rects.filter(isRect).slice(0, 64) };
+    else if (Array.isArray(shape.rects)) {
+      msg = { full: false, rects: shape.rects.filter(isRect).slice(0, 64) };
+      if (Array.isArray(shape.hits)) msg.hits = shape.hits.filter(isRect).slice(0, 64);
+    }
     else return;
     overlays.setShape(id, msg);
   });

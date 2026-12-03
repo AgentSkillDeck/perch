@@ -67,3 +67,29 @@ export function watchdogStep(i: WatchdogInput, graceMs = WATCHDOG_GRACE_MS): Wat
   if (i.now - since > graceMs) return { outsideSince: null, force: true };
   return { outsideSince: since, force: false };
 }
+
+/**
+ * macOS pointer rescue. AppKit can silently stop delivering pointer moves to a click-through window (a quick
+ * hide / show drops its background mouse-moved tracking, and re-applying forwarding doesn't bring it back), so the
+ * renderer never learns the pointer is on a pet and the pet can't be clicked, dragged or petted. Main samples the real
+ * cursor instead: when it enters the tight core of a pet, bubble or toy while the window is click-through, the window
+ * takes the clicks. Once per visit (the latch): if the renderer then hands clicks back, it isn't forced again until
+ * the cursor has left every core.
+ */
+export const RESCUE_INTERVAL_MS = 50;
+
+export interface RescueInput {
+  cursor: { x: number; y: number };
+  /** tight hit cores, global */
+  hits: readonly Rect[];
+  interactive: boolean;
+  latched: boolean;
+  /** the overlay is shown and no native dialog is up */
+  live: boolean;
+}
+
+export function rescueStep(i: RescueInput): { latched: boolean; force: boolean } {
+  if (!i.live || !pointInRegions(i.cursor, i.hits, 0)) return { latched: false, force: false };
+  if (i.interactive || i.latched) return { latched: true, force: false };
+  return { latched: true, force: true };
+}

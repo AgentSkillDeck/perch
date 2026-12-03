@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { holdStep, regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { holdStep, regionsToGlobal, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
@@ -25,6 +25,9 @@ interface Overlay {
   shown: boolean;
   /** mac/win: what the renderer can be clicked on (pet, bubble, compose, effect objects), window-local; the watchdog's map */
   regions: Rect[];
+  /** macOS pointer rescue: the tight cores of the pets, bubbles and toy (window-local), and its once-per-visit latch */
+  hits: Rect[];
+  rescueLatched: boolean;
   /** watchdog: when the cursor was first seen outside every region while interactive */
   outsideSince: number | null;
   /** the compose field is open in keyboard mode: the window may take key focus */
@@ -98,6 +101,7 @@ export class OverlayManager {
     // Re-arming is cheap and harmless, so do it every couple of seconds and whenever the app is (de)activated.
     if (process.platform !== 'linux') {
       this.rearmTimer = setInterval(() => this.rearmForwarding(), REARM_FORWARDING_MS);
+      this.startRescue();
       this.rearmTimer.unref?.();
       for (const ev of ['did-become-active', 'did-resign-active', 'browser-window-blur', 'browser-window-focus'] as const) {
         (app.on as ((e: string, fn: () => void) => void) | undefined)?.call(app, ev, () => {
@@ -246,6 +250,8 @@ export class OverlayManager {
       frame: null,
       shown: false,
       regions: [],
+      hits: [],
+      rescueLatched: false,
       outsideSince: null,
       composeFocus: false,
     };
@@ -657,6 +663,7 @@ export class OverlayManager {
     if (!o || o.win.isDestroyed()) return;
     o.shape = shape;
     o.regions = shape.full ? [] : shape.rects.map((r) => ({ ...r }));
+    o.hits = shape.full ? [] : (shape.hits ?? []).map((r) => ({ ...r }));
     if (process.platform === 'linux') this.applyLinuxShape(o);
   }
 
@@ -719,6 +726,41 @@ export class OverlayManager {
   }
 
   private rearmTimer: NodeJS.Timeout | null = null;
+  private rescueTimer: NodeJS.Timeout | null = null;
+
+  /** macOS: watch the real cursor so a pet stays clickable even when AppKit stops reporting pointer moves (click-through.ts). */
+  private startRescue(): void {
+    if (process.platform !== 'darwin' || this.rescueTimer) return;
+    this.rescueTimer = setInterval(() => this.rescueTick(), RESCUE_INTERVAL_MS);
+  }
+
+  private rescueTick(): void {
+    if (this.destroyed) return;
+    let cursor: { x: number; y: number };
+    try {
+      cursor = screen.getCursorScreenPoint();
+    } catch {
+      return;
+    }
+    const dialog = dialogActive();
+    for (const o of this.overlays.values()) {
+      if (o.win.isDestroyed()) continue;
+      const r = rescueStep({
+        cursor,
+        hits: regionsToGlobal(o.hits, o.frame, o.display.bounds),
+        interactive: o.interactive,
+        latched: o.rescueLatched,
+        live: o.shown && o.ready && !dialog,
+      });
+      o.rescueLatched = r.latched;
+      if (!r.force) continue;
+      o.interactive = true;
+      o.outsideSince = null;
+      o.win.setIgnoreMouseEvents(false);
+      o.win.webContents.send('overlay:force-interactive');
+      this.updateWatchdog();
+    }
+  }
 
   /** mac/win: re-apply click-through-with-forwarding to every overlay that is not taking clicks (see the constructor). */
   rearmForwarding(): void {
@@ -732,6 +774,7 @@ export class OverlayManager {
   destroy(): void {
     this.destroyed = true;
     if (this.rearmTimer) clearInterval(this.rearmTimer);
+    if (this.rescueTimer) clearInterval(this.rescueTimer);
     if (this.linuxPoll) clearInterval(this.linuxPoll);
     if (this.watchdog) clearInterval(this.watchdog);
     for (const o of this.overlays.values()) if (!o.win.isDestroyed()) o.win.destroy();

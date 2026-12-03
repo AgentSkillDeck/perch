@@ -31,6 +31,9 @@ const api: OverlayApi = {
   onForceIgnore(cb) {
     ipcRenderer.on('overlay:force-ignore', () => cb());
   },
+  onForceInteractive(cb) {
+    ipcRenderer.on('overlay:force-interactive', () => cb());
+  },
   setCompose(open: boolean, focus: boolean) {
     ipcRenderer.send('overlay:compose', Boolean(open), Boolean(focus));
   },

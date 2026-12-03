@@ -201,7 +201,8 @@ export interface TrickMessage {
   petId?: string;
 }
 
-export type ShapeMessage = { full: true } | { full: false; rects: Rect[] };
+/** rects: generous hit regions (watchdog / Linux shape); hits: the tight core of each pet, bubble and toy (macOS pointer rescue) */
+export type ShapeMessage = { full: true } | { full: false; rects: Rect[]; hits?: Rect[] };
 
 /** main → overlay: the pet says something (from the brain or a local line) and acts. */
 export interface SayMessage {
@@ -254,6 +255,8 @@ export interface OverlayApi {
   setInteractive(interactive: boolean): void;
   /** main forced the window back to click-through (watchdog, display change, compose closed away from the pet) */
   onForceIgnore(cb: () => void): void;
+  /** main saw the pointer on a pet while macOS had stopped reporting it, and took the clicks (overlay-manager rescue) */
+  onForceInteractive(cb: () => void): void;
   /** the chat compose opened (focus = keyboard mode: the window may take key focus) or closed */
   setCompose(open: boolean, focus: boolean): void;
   /** clickable rects, window-local: Linux window shape, mac/win click-through watchdog */
