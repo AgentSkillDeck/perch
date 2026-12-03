@@ -60,6 +60,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'Other gestures': '👆',
   Paused: '⏸️',
   Perch: '🐾',
+  Personality: '🎭',
   'Perch on windows (beta)': '🪟',
   'Pets folder': '📁',
   'Play together': '🤝',
