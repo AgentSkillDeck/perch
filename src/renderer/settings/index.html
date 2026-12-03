@@ -17,6 +17,7 @@
         <input id="search" type="search" placeholder="Search" aria-label="Search the Den" autocomplete="off" spellcheck="false" />
       </div>
       <nav id="nav" role="listbox" aria-label="Sections"></nav>
+      <button type="button" id="streamPill" class="stream-pill" hidden><i class="live-dot" aria-hidden="true"></i><span>Streamer mode is on</span></button>
       <div class="side-foot">
         <picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)" /><img class="brand-mark" src="./mark.svg" alt="" width="18" height="18" /></picture>
         <span>Perch <span id="version" class="muted"></span></span>
@@ -275,7 +276,7 @@
             <input type="checkbox" class="switch" role="switch" id="w-privacy" />
           </label>
           <label class="row" data-k="shy meetings hide camera screen share">
-            <div class="text"><span class="label">Shy in meetings</span><span class="help">Leaves the screen while the camera is on or a screen share is likely.</span></div>
+            <div class="text"><span class="label">Shy in meetings</span><span class="help" id="shyHelp">Leaves the screen while the camera is on or a screen share is likely.</span></div>
             <input type="checkbox" class="switch" role="switch" id="w-shyInMeetings" />
           </label>
           <label class="row" data-k="recording light red dot">
@@ -309,6 +310,47 @@
             <span class="with-unit"><input type="time" id="w-workdayStart" step="60" /> to <input type="time" id="w-workdayEnd" step="60" /></span>
           </div>
         </div>
+      </section>
+
+      <!-- ============ Streaming ============ -->
+      <section class="pane" data-pane="stream" hidden>
+        <header class="pane-head"><h1>Streaming</h1><p class="blurb"></p></header>
+        <div class="group">
+          <label class="row" data-k="streamer mode obs streamlabs window capture stream live">
+            <div class="text"><span class="label">Streamer mode</span><span class="help">Opens a “Perch for OBS” window you can add as a Window Capture. While it’s on, shy mode, meeting quiet and quiet hours step aside, so the pet stays on stream.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="streamerMode" />
+          </label>
+          <div class="row" data-k="background green chroma key transparent">
+            <div class="text"><span class="label">Background</span><span class="help">Green works everywhere with OBS’s Chroma Key filter. Transparent needs no filter, but not every capture keeps it.</span></div>
+            <div class="seg" id="streamBackground" role="radiogroup" aria-label="Background"></div>
+          </div>
+          <div class="row" data-k="show window obs setup help">
+            <div class="text"><span class="label">The window</span><span class="help" id="streamWindowNote">Keep it open (it can sit behind other windows). Closing it turns streamer mode off.</span></div>
+            <div class="actions">
+              <button class="secondary small" id="streamShow" type="button">Show window</button>
+              <button class="secondary small" id="streamDocs" type="button">OBS setup</button>
+            </div>
+          </div>
+        </div>
+        <h2>Twitch chat</h2>
+        <div class="group">
+          <label class="row" data-k="twitch chat commands treat pet trick dance viewers">
+            <div class="text"><span class="label">Chat commands</span><span class="help" id="twitchHelp">Viewers type !treat, !pet, !trick or !dance. Perch only reads chat: no login, and it never writes back.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="twitchChat" />
+          </label>
+          <div class="row" data-k="twitch channel name">
+            <div class="text"><span class="label">Channel</span><span class="help" id="twitchChannelNote">Your Twitch name, or the link to your channel.</span></div>
+            <input type="text" id="twitchChannel" maxlength="80" placeholder="yourname" autocomplete="off" spellcheck="false" />
+          </div>
+          <label class="row" data-k="moderators mods only broadcaster">
+            <div class="text"><span class="label">Moderators only</span><span class="help">Only you and your mods can use the commands.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="twitchModsOnly" />
+          </label>
+          <div class="row" data-k="twitch status connected reconnecting">
+            <div class="text"><span class="label">Status</span><span class="help" id="twitchStatus">Off</span></div>
+          </div>
+        </div>
+        <p class="hint">One action every 5 seconds at most, and one per viewer every 30 seconds. Chat words never reach the pet or the AI brain.</p>
       </section>
 
       <!-- ============ Sounds ============ -->
