@@ -1,0 +1,301 @@
+{
+  "$comment": "Season lines (slime): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts slime",
+  "species": "slime",
+  "version": 1,
+  "lines": [
+    {
+      "id": "slime-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Snow! I'm a little bit slushy today.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Cold morning. I'm extra wobbly. Brr-ble.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Winter. I went thick and jiggly overnight.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ate a snowflake. Now I'm sparkly inside.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting very still so I don't freeze. Wobble.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "slime-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Winter nap. A cosy blob in a heap.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shook off the snow! Jiggle jiggle!",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Snow went in. Snow came out. Bloop.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Absorbed the snow. I'm a slushie now.",
+      "emoji": [
+        "🫧"
+      ]
+    },
+    {
+      "id": "slime-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! I can see the lights through me!",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "slime-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Holiday month. I'll wear a bow. On top.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Shiny month. I'm glowing a little too.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Swallowed a jingle bell. Now I jingle.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lights reflecting off me. I'm decorations now.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive berries! Ate them. Now I'm purple.",
+      "emoji": [
+        "🫐"
+      ]
+    },
+    {
+      "id": "slime-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! I'll just go inside the box.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapped it by squishing. Very effective.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Gift absorbed. Thank you. It's in here now.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spooky week! I'm already a little goo creature.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "slime-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Costume week! I'm going as jelly. Easy.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Pumpkin season. I'll be the scariest blob.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! Blorp! In that order!",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I wobbled menacingly. Did you feel it?",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Glowed in the dark. Spooky blob mode.",
+      "emoji": [
+        "💚"
+      ]
+    },
+    {
+      "id": "slime-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "My birthday! Extra bounce today!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "slime-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. Squishy hug.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "slime-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Birthday blob! I'll be cake shaped.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party bounce! Confetti stuck to me!",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ate the candle. Kidding. Absorbed the frosting.",
+      "emoji": []
+    },
+    {
+      "id": "slime-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "calm",
+      "action": "none",
+      "say": "Thank you. I'm a happy little puddle.",
+      "emoji": [
+        "💧"
+      ]
+    }
+  ]
+}

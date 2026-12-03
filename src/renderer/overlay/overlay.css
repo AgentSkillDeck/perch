@@ -852,3 +852,8 @@ html.perch-stream #stage {
 html.perch-stream[data-stream-bg='transparent'] body {
   -webkit-app-region: drag;
 }
+/* seasonal decoration along the bottom of the work area (season-edge.ts): static, drawn once, takes no clicks */
+#season-edge {
+  position: absolute;
+  pointer-events: none;
+}

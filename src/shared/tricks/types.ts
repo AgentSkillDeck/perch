@@ -148,6 +148,8 @@ export interface Trick {
   holdMs: number;
   /** Rig animation to play while holding (default 'happy'). */
   anim?: string;
+  /** Per-species rig animation (season tricks reuse each rig's own anims); falls back to `anim`. */
+  animFor?(species: string): string;
   /** Hidden tricks are reactions (dizzy, faint…) not offered in menus or Random. */
   hidden?: boolean;
   /** Shown under "Stress relief" instead of "Tricks". */

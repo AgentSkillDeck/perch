@@ -1,0 +1,301 @@
+{
+  "$comment": "Season lines (dragon): winter, festive, halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts dragon",
+  "species": "dragon",
+  "version": 1,
+  "lines": [
+    {
+      "id": "dragon-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Winter has come. The dragon is unbothered. Mostly.",
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Snow dares fall upon my kingdom. Bold.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Cold morning. I shall be the heater today.",
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "My hoard sparkles in winter light. As it should.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Melted a snowflake on purpose. Small victory.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Warming my claws. Toasty little furnace.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snow upon my scales? I'll steam it away.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "One warm puff. The snow surrendered instantly.",
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Behold! I shake off winter itself!",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season. So much glitter for the hoard.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "dragon-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Shiny baubles everywhere. Clearly a tribute.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hark! The month of wrapped treasure begins.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Counting baubles. They're mine now, legally.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting by the lights. Fellow glowing things.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Toasted a marshmallow. Accidentally. Twice.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A wrapped treasure! The hoard grows!",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Unwrapped with great ceremony. Gem inside, surely.",
+      "emoji": [
+        "💎"
+      ]
+    },
+    {
+      "id": "dragon-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Paper went up in one tiny puff. Oops.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Spooky week. Finally, a season worthy of me.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Costume season. I am going as a dragon. Fierce.",
+      "emoji": [
+        "🐉"
+      ]
+    },
+    {
+      "id": "dragon-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkins everywhere. I'll light them for you.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rawrgh! Did that one frighten you? Be honest.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "One tiny puff and the pumpkin glows. Spooky.",
+      "emoji": [
+        "🔥"
+      ]
+    },
+    {
+      "id": "dragon-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "The bravest treasure keeper bows to no pumpkin.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Hear ye! It's my birthday. Gifts to the hoard.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "dragon-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "One more year guarding you. Splendid.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "dragon-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "My birthday. Thank you for keeping a small dragon.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Candles? I'll light them myself. Allow me.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Blew out the candles. Then relit them. Twice.",
+      "emoji": []
+    },
+    {
+      "id": "dragon-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Confetti, like tiny gems. A worthy party.",
+      "emoji": [
+        "💎"
+      ]
+    }
+  ]
+}

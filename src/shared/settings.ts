@@ -11,6 +11,7 @@ import { hashString, seededRng } from './behaviour/clock.js';
 import { defaultSupportCard, sanitizeFirstRunAt, sanitizeSupportCard, type SupportCardState } from './support.js';
 import { sanitizeStreamBackground, type StreamBackground } from './stream/view.js';
 import { sanitizeChannel } from './stream/irc.js';
+import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -213,6 +214,10 @@ export interface Settings {
   twitchChannel: string;
   /** Only the broadcaster and moderators may use the commands. */
   twitchModsOnly: boolean;
+  /** Seasonal events (winter snow, festive season, Halloween, the pet's birthday): free, yearly, local. Default on. */
+  seasonalEvents: boolean;
+  /** Which seasons apply: 'auto' follows the time zone (src/shared/seasons/events.ts). */
+  hemisphere: HemisphereSetting;
 }
 
 /**
@@ -304,6 +309,8 @@ export function defaultSettings(): Settings {
     twitchChat: false,
     twitchChannel: '',
     twitchModsOnly: false,
+    seasonalEvents: true,
+    hemisphere: 'auto',
   };
 }
 
@@ -492,6 +499,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.twitchChat = bool(r.twitchChat, out.twitchChat);
   if (typeof r.twitchChannel === 'string') out.twitchChannel = r.twitchChannel.trim() === '' ? '' : sanitizeChannel(r.twitchChannel) || out.twitchChannel;
   out.twitchModsOnly = bool(r.twitchModsOnly, out.twitchModsOnly);
+  out.seasonalEvents = bool(r.seasonalEvents, out.seasonalEvents);
+  if (typeof r.hemisphere === 'string' && (HEMISPHERE_SETTINGS as readonly string[]).includes(r.hemisphere)) out.hemisphere = r.hemisphere as HemisphereSetting;
   return out;
 }
 
