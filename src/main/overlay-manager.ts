@@ -1,6 +1,9 @@
 import { dialogActive, yieldForDialog } from './dialog-yield.js';
 import { holdStep, regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
+
+/** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
+export const REARM_FORWARDING_MS = 2000;
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
 import { overlayFrame, type Extents } from './overlay-frame.js';
@@ -90,6 +93,17 @@ export class OverlayManager {
     screen.on('display-added', schedule);
     screen.on('display-removed', schedule);
     screen.on('display-metrics-changed', schedule);
+    // mac/win self-heal: macOS can drop a click-through window's mouse-move forwarding (seen in the packaged app after
+    // the app's state changed), and then the renderer never hears the pointer reach a pet: the pets stop responding.
+    // Re-arming is cheap and harmless, so do it every couple of seconds and whenever the app is (de)activated.
+    if (process.platform !== 'linux') {
+      this.rearmTimer = setInterval(() => this.rearmForwarding(), REARM_FORWARDING_MS);
+      this.rearmTimer.unref?.();
+      app.on('did-become-active', () => this.rearmForwarding());
+      app.on('did-resign-active', () => this.rearmForwarding());
+      app.on('browser-window-blur', () => this.rearmForwarding());
+      app.on('browser-window-focus', () => this.rearmForwarding());
+    }
     // PERCH_THEME=light|dark pins the appearance inside Perch only (screenshots / tests); unset follows the OS.
     const forced = process.env.PERCH_THEME;
     nativeTheme.themeSource = forced === 'light' || forced === 'dark' ? forced : 'system';
@@ -701,8 +715,20 @@ export class OverlayManager {
     for (const o of this.overlays.values()) o.win.webContents.openDevTools({ mode: 'detach' });
   }
 
+  private rearmTimer: NodeJS.Timeout | null = null;
+
+  /** mac/win: re-apply click-through-with-forwarding to every overlay that is not taking clicks (see the constructor). */
+  rearmForwarding(): void {
+    if (this.destroyed || process.platform === 'linux' || dialogActive()) return;
+    for (const o of this.overlays.values()) {
+      if (o.win.isDestroyed() || o.interactive || !o.shown) continue;
+      o.win.setIgnoreMouseEvents(true, { forward: true });
+    }
+  }
+
   destroy(): void {
     this.destroyed = true;
+    if (this.rearmTimer) clearInterval(this.rearmTimer);
     if (this.linuxPoll) clearInterval(this.linuxPoll);
     if (this.watchdog) clearInterval(this.watchdog);
     for (const o of this.overlays.values()) if (!o.win.isDestroyed()) o.win.destroy();
