@@ -75,6 +75,24 @@
       "recipe": "Trot gait, butt wiggle, look back over shoulder on arrival."
     },
     {
+      "id": "restlessPatrol", "kind": "locomotion", "base": 0.9,
+      "needs": {"boredom": {"kind": "up", "strength": 0.6}}, "traits": {"energetic": 0.8},
+      "effects": {"boredom": -0.12, "curiosity": -0.05},
+      "cooldownMs": 240000, "durationMs": [6000, 14000], "body": "patrol", "anim": "walk", "gates": ["travel"],
+      "variants": ["trots to the far side of the screen to check on things", "walks the floor end to end, nose down"],
+      "sound": null, "line": null,
+      "recipe": "Temperament signature: the restless walker. A long patrol leg across the screen, nose down, tail up."
+    },
+    {
+      "id": "seekAttention", "kind": "social", "base": 0.8,
+      "needs": {"affection": {"kind": "up", "strength": 0.8}, "boredom": {"kind": "up", "strength": 0.4}}, "traits": {"sociable": 1},
+      "effects": {"affection": -0.15},
+      "cooldownMs": 900000, "durationMs": [4000, 8000], "body": "approachCursor", "anim": "happy", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["trots over to the pointer, sits and wags", "comes to the pointer, sits, looks up hopefully"],
+      "sound": {"id": "call", "at": 0.85}, "line": null,
+      "recipe": "Temperament signature. Trots under the pointer and sits, tail going, looking up. Never while you type, in a meeting or full screen; the attention ladder takes it from there if you keep ignoring it."
+    },
+    {
       "id": "tailChase", "kind": "setPiece", "base": 0.5,
       "needs": { "boredom": { "kind": "up", "strength": 0.8 } }, "traits": { "silly": 1, "energetic": 0.5 },
       "effects": { "boredom": -0.3, "tiredness": 0.05 },

@@ -66,6 +66,15 @@
       "recipe": "Trot to cursor x, rise on hind legs slightly, rotate head 30 deg and rub cheek in 2 strokes, eyes happy. Tail quiver."
     },
     {
+      "id": "pointerSit", "kind": "social", "base": 0.5,
+      "needs": {"curiosity": {"kind": "up", "strength": 0.6}}, "traits": {"curious": 0.8, "sociable": -0.4},
+      "effects": {"curiosity": -0.12},
+      "cooldownMs": 1200000, "durationMs": [5000, 10000], "body": "approachCursor", "anim": "loaf", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["strolls over and sits right under the pointer, not looking at it", "sits near the pointer as if it was always going to sit there"],
+      "sound": null, "line": null,
+      "recipe": "Temperament signature: aloof company. Walks to the pointer, sits beside it, looks away."
+    },
+    {
       "id": "knead", "kind": "ambient", "base": 0.6,
       "needs": { "affection": { "kind": "up", "strength": 0.4 }, "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.5 },
       "effects": { "affection": -0.08, "tiredness": 0.03 },
@@ -105,7 +114,7 @@
       "id": "knockOff", "kind": "rare", "base": 0.4,
       "needs": { "boredom": { "kind": "up", "strength": 0.7 } }, "traits": { "silly": 1 },
       "effects": { "boredom": -0.4 },
-      "cooldownMs": 7200000, "durationMs": [6000, 9000], "body": "hold", "anim": "stare", "gates": ["setPiece", "mischief", "awakeLong"],
+      "cooldownMs": 7200000, "durationMs": [6000, 9000], "body": "hold", "anim": "refusePush", "gates": ["setPiece", "mischief", "awakeLong"],
       "variants": ["a tiny cup appears; stare, glance at user, push", "pushes, cup does not fall, pushes again harder"],
       "sound": { "id": "pop", "at": 0.85 }, "line": null,
       "recipe": "Spawn a small cup sticker beside the pet. Stare 0.8 s, glanceAtUser 0.4 s, one paw taps it twice, then pushes. Cup falls with gravity and bounces off-screen. Pet looks innocent (eyes wide, sit)."

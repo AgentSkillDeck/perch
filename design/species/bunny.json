@@ -86,6 +86,15 @@
       "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."
     },
     {
+      "id": "binkyHops", "kind": "locomotion", "base": 0.6,
+      "needs": {"boredom": {"kind": "up", "strength": 0.6}, "tiredness": {"kind": "down", "strength": 0.7}}, "traits": {"energetic": 0.8, "silly": 0.6},
+      "effects": {"boredom": -0.2, "tiredness": 0.03},
+      "cooldownMs": 600000, "durationMs": [2000, 4000], "body": "flight", "anim": "hop", "gates": [],
+      "variants": ["two happy binky hops along the floor", "three binkies, the last with a twist"],
+      "sound": null, "line": null,
+      "recipe": "Temperament signature. 2-4 binky leaps along the floor (twist at the apex), turning at a wall. Reduced motion: one binky in place."
+    },
+    {
       "id": "zoomies", "kind": "setPiece", "base": 0.4,
       "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.8 } }, "traits": { "energetic": 1, "silly": 0.5 },
       "effects": { "boredom": -0.35, "tiredness": 0.08 },

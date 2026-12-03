@@ -13,6 +13,7 @@
 import type { BehaviourPick } from './behaviour/chooser.js';
 import { logUniform } from './behaviour/chooser.js';
 import type { Ledge } from './perch-windows.js';
+import { flightBounds, flightSpec, pathLength, planFlight, type FlightPoint } from './behaviour/temperament.js';
 
 export type PetMode = 'idle' | 'walk' | 'run' | 'sit' | 'sleep' | 'drag' | 'fall' | 'trick';
 
@@ -48,7 +49,7 @@ export interface DisplayInfo {
   scaleFactor?: number;
 }
 
-export type TrickMotion = 'none' | 'hold' | 'zoomies' | 'fetch';
+export type TrickMotion = 'none' | 'hold' | 'zoomies' | 'fetch' | 'flight';
 
 export interface TrickState {
   id: string;
@@ -62,6 +63,12 @@ export interface TrickState {
   elapsedMs: number;
   /** rig animation while holding (default happy) */
   anim?: string;
+  /** flight: the waypoints (feet point, global DIP); `phase` is the index of the next one */
+  path?: FlightPoint[];
+  /** flight: px/s */
+  speed?: number;
+  /** flight: ms left hovering at the waypoint just reached */
+  waitMs?: number;
 }
 
 /** Behaviour ids of a household-scripted walk (`goTo`): the run variant moves at run speed. */
@@ -120,6 +127,12 @@ export interface PetEnv {
    * a perched pet drops to the floor. null = on, but no fresh window snapshot yet: a perched pet stays where it is.
    */
   ledges?: Ledge[] | null;
+  /** species id: looks up a `flight` behaviour's style (behaviour/temperament.ts FLIGHTS) */
+  species?: string;
+  /** set by ledgeEnv: the real displays under a perched pet's ledge view (a flight off a window uses the whole screen) */
+  groundDisplays?: DisplayInfo[];
+  /** "Personality" calm = 0.5: flights go half as far and high (default 1) */
+  flightScale?: number;
 }
 
 export type PetEvent =
@@ -327,7 +340,7 @@ export function ledgeEnv(env: PetEnv, p: Ledge): PetEnv {
   const displays = env.displays.map((d) =>
     d.id === p.displayId ? { ...d, workArea: { x: p.left, y: d.workArea.y, width: p.right - p.left, height: Math.max(0, p.y - d.workArea.y) } } : d,
   );
-  return { ...env, displays };
+  return { ...env, displays, groundDisplays: env.displays };
 }
 
 export type RideResult = { kind: 'stay' } | { kind: 'ride'; perch: Ledge; x: number } | { kind: 'drop'; reason: 'gone' | 'off' };
@@ -436,13 +449,18 @@ export function createPet(displays: DisplayInfo[], opts?: { x?: number; y?: numb
 
 /** Which sprite animation to show for a state: trick.anim → behaviour.anim (idle/sit) → the mode. */
 /** Anims that are themselves a way of travelling (or flying): they keep showing while the pet translates. */
-export const TRAVEL_ANIMS: ReadonlySet<string> = new Set(['walk', 'run', 'slide', 'bellySlide', 'tumble', 'fall', 'drag']);
+export const TRAVEL_ANIMS: ReadonlySet<string> = new Set(['walk', 'run', 'slide', 'bellySlide', 'tumble', 'fall', 'drag', 'fly', 'hop', 'flap']);
+
+/** Airborne on a planned flight (temperament): no gravity, no floor snapping until it lands. */
+export function isFlying(s: Pick<PetState, 'mode' | 'trick'>): boolean {
+  return s.mode === 'trick' && s.trick?.motion === 'flight';
+}
 
 /** True while the state machine is moving the pet along the ground under its own power. */
 export function isTravelling(s: PetState): boolean {
   if (s.mode === 'walk' || s.mode === 'run') return true;
   if (s.mode !== 'trick' || !s.trick) return false;
-  if (s.trick.motion === 'zoomies') return true;
+  if (s.trick.motion === 'zoomies' || s.trick.motion === 'flight') return true;
   return s.trick.motion === 'fetch' && s.trick.phase > 0 && s.trick.phase < 3;
 }
 
@@ -548,7 +566,8 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
     }
     case 'zoomies': {
       if (!canTravel) return stay();
-      const trick = makeZoomiesTrick(s, env, def.id);
+      // the behaviour's own travel anim (the penguin's belly slide); a plain run otherwise
+      const trick = { ...makeZoomiesTrick(s, env, def.id), ...(TRAVEL_ANIMS.has(def.anim) && def.anim !== 'walk' ? { anim: def.anim } : {}) };
       return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), behaviour };
     }
     case 'sleep': {
@@ -556,6 +575,31 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
       if (s.perch) return unperch(s, 'sleep', events);
       events.push({ type: 'slept' });
       return { ...setMode({ ...s, vx: 0, vy: 0, trick: null }, 'sleep', durationMs), behaviour };
+    }
+    case 'flight': {
+      const spec = env.species ? flightSpec(env.species, def.id) : null;
+      // reduced motion, quiet, the cursor right there: the calm version, in place
+      const calm = (): PetState => {
+        const anim = spec?.calm.anim ?? 'flap';
+        const holdMs = spec?.calm.holdMs ?? 2000;
+        const trick: TrickState = { id: def.id, motion: 'hold', holdMs, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim };
+        return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), behaviour: { ...behaviour, anim, durationMs: holdMs } };
+      };
+      if (!canTravel || !spec) return calm();
+      const gd = findDisplay(env.groundDisplays ?? env.displays, s.displayId) ?? d;
+      const b = flightBounds(gd, env.width, env.height);
+      let ledge: { left: number; right: number; y: number } | null = null;
+      if (spec.ledges && env.ledges && !s.perch && rng() < 0.4) {
+        const l = env.ledges.find((x) => x.displayId === gd.id && perchable(x, env) && x.y > b.top && b.floor - x.y >= 60);
+        if (l) ledge = { left: l.left + env.width / 2 + 4, right: l.right - env.width / 2 - 4, y: l.y };
+      }
+      const path = planFlight(spec.style, { x: s.x, y: s.y }, b, rng, { scale: env.flightScale ?? 1, petHeight: env.height, ledge });
+      if (path.length === 0) return calm();
+      const speed = Math.max(60, env.runSpeed * spec.speedMul);
+      const flyMs = Math.round((pathLength({ x: s.x, y: s.y }, path) / speed) * 1000 + path.reduce((a, p) => a + (p.pauseMs ?? 0), 0));
+      const trick: TrickState = { id: def.id, motion: 'flight', holdMs: 0, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: spec.anim, path, speed, waitMs: 0 };
+      if (s.perch) events.push({ type: 'unperched', reason: 'hop' });
+      return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), perch: null, fallIgnore: s.perch?.id ?? null, behaviour: { ...behaviour, anim: spec.anim, durationMs: flyMs } };
     }
     case 'hold': {
       const trick: TrickState = { id: def.id, motion: 'hold', holdMs: durationMs, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: def.anim };
@@ -636,7 +680,7 @@ export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng
       else if (s.mode !== 'drag' && s.mode !== 'fall') s = setMode({ ...s, trick: null }, 'sleep');
       break;
     case 'hop': {
-      if (s.perch || (s.mode !== 'idle' && s.mode !== 'sit' && s.mode !== 'walk')) break;
+      if (isFlying(s) || s.perch || (s.mode !== 'idle' && s.mode !== 'sit' && s.mode !== 'walk')) break;
       const plan = planHop(s, env, action.ledgeId);
       if (!plan) break;
       if (Math.abs(plan.x - s.x) < 2 || plan.reach) {
@@ -715,12 +759,13 @@ export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng
       if (s.mode === 'trick' && s.trick?.id === 'squish') s = setMode({ ...s, trick: null }, 'idle', 1200);
       break;
     case 'behave': {
-      if (s.mode === 'drag' || s.mode === 'fall') break;
+      if (s.mode === 'drag' || s.mode === 'fall' || isFlying(s)) break;
       s = startPick(s, action.pick, env, rng, events);
       break;
     }
     case 'goTo': {
-      if (s.mode === 'drag' || s.mode === 'fall' || s.mode === 'sleep') break;
+      // a flying pet finishes its flight first (a walk snaps to the floor)
+      if (s.mode === 'drag' || s.mode === 'fall' || s.mode === 'sleep' || isFlying(s)) break;
       const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
       const target = clampToHome(d, env.width / 2, action.x);
       if (Math.abs(target - s.x) < 2) {
@@ -1070,6 +1115,10 @@ export function step(state: PetState, dtMs: number, env0: PetEnv, rng: Rng = Mat
         break;
       }
       t.elapsedMs += dtMs;
+      if (t.motion === 'flight') {
+        stepFlight(s, t, env, d, dt, dtMs, events);
+        break;
+      }
       // Gravity still applies if a trick started mid-air (e.g. after a display hand-off).
       if (s.y < floor) {
         s.vy += GRAVITY * dt;
@@ -1130,6 +1179,53 @@ export function step(state: PetState, dtMs: number, env0: PetEnv, rng: Rng = Mat
   }
 
   return { state: s, events };
+}
+
+/** Longest a flight may last before the pet just drops (a safety net; planned flights take 2-20 s). */
+export const FLIGHT_MAX_MS = 45_000;
+
+/**
+ * Follow the flight path: no gravity, straight segments between waypoints at `speed`, a hover where a waypoint has
+ * `pauseMs`. Every step is clamped to the display's work area (the display may shrink mid-flight). At the end the pet
+ * drops into `fall` a hair above its landing spot, so the normal landing (floor or window ledge, sounds) follows.
+ */
+function stepFlight(s: PetState, t: TrickState, env: PetEnv, d: DisplayInfo, dt: number, dtMs: number, events: PetEvent[]): void {
+  const path = t.path ?? [];
+  const b = flightBounds(d, env.width, env.height);
+  const land = () => {
+    events.push({ type: 'trick-done', id: t.id });
+    Object.assign(s, setMode({ ...s, trick: null, vx: 0, vy: 60 }, 'fall'));
+  };
+  if (t.elapsedMs > FLIGHT_MAX_MS || path.length === 0) return land();
+  if ((t.waitMs ?? 0) > 0) {
+    t.waitMs = Math.max(0, (t.waitMs ?? 0) - dtMs);
+    return;
+  }
+  let budget = (t.speed ?? env.runSpeed) * dt;
+  while (budget > 0 && t.phase < path.length) {
+    const q = path[t.phase];
+    const dx = q.x - s.x;
+    const dy = q.y - s.y;
+    const dist = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 0.5) s.facing = dx > 0 ? 1 : -1;
+    if (dist <= budget) {
+      s.x = q.x;
+      s.y = q.y;
+      budget -= dist;
+      t.phase += 1;
+      if (q.pauseMs) {
+        t.waitMs = q.pauseMs;
+        break;
+      }
+    } else {
+      s.x += (dx / dist) * budget;
+      s.y += (dy / dist) * budget;
+      budget = 0;
+    }
+  }
+  s.x = clamp(s.x, b.left, b.right);
+  s.y = clamp(s.y, b.top, b.floor);
+  if (t.phase >= path.length && !(t.waitMs ?? 0)) land();
 }
 
 /** Pixel speeds for the Speed setting, scaled gently by pet size. */

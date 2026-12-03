@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { advanceGait, gaitCycle, strideFor, TAU } from '../../src/shared/gait.js';
 import { allSpecies } from '../../src/shared/species/index.js';
-import { animationFor, apply, createPet, step, type DisplayInfo, type PetEnv } from '../../src/shared/state-machine.js';
+import { TRAVEL_ANIMS, animationFor, apply, createPet, step, type DisplayInfo, type PetEnv } from '../../src/shared/state-machine.js';
 import { mulberry32 } from '../helpers/rng.js';
 
 const D: DisplayInfo = { id: 1, bounds: { x: 0, y: 0, width: 1600, height: 900 }, workArea: { x: 0, y: 0, width: 1600, height: 860 } };
@@ -43,7 +43,9 @@ describe('a moving pet always shows a locomotion anim', () => {
           s = step(s, 33, env(), rng).state;
           if (s.x !== before) {
             moved++;
-            expect(['walk', 'run'], `${def.id} anim while moving was ${animationFor(s)} (mode ${s.mode})`).toContain(animationFor(s));
+            // walk / run, or the behaviour's own travel anim (the penguin's belly slide)
+            const ok = ['walk', 'run', ...(TRAVEL_ANIMS.has(def.anim) ? [def.anim] : [])];
+            expect(ok, `${def.id} anim while moving was ${animationFor(s)} (mode ${s.mode})`).toContain(animationFor(s));
           }
         }
         expect(moved, `${def.id} never moved`).toBeGreaterThan(0);

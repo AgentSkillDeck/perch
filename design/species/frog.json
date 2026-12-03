@@ -69,7 +69,7 @@
       "id": "bigLeap", "kind": "setPiece", "base": 0.4,
       "needs": { "boredom": { "kind": "up", "strength": 0.8 } }, "traits": { "energetic": 1 },
       "effects": { "boredom": -0.3, "tiredness": 0.06 },
-      "cooldownMs": 2400000, "durationMs": [2500, 4000], "body": "zoomies", "anim": "hop", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "cooldownMs": 2400000, "durationMs": [2500, 4000], "body": "flight", "anim": "hop", "gates": ["setPiece"],
       "variants": ["three huge leaps across the screen", "one enormous leap, lands, sits instantly as if nothing happened"],
       "sound": null, "line": null,
       "recipe": "Long crouch (0.6 s, silent), huge parabolic leaps with full stretch, legs trailing. Lands and returns to sitAndWait pose within 200 ms."

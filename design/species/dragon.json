@@ -30,6 +30,24 @@
       "recipe": "Wings flap at 9 Hz, body rises 10-30 px with wobble, face strained (eyes squeezed). Drop with squash, glanceAtUser, dust off. Success variant weight rises through the day: variant 3 only after 14:00."
     },
     {
+      "id": "skyGlide", "kind": "setPiece", "base": 1.0,
+      "needs": {"boredom": {"kind": "up", "strength": 0.8}, "tiredness": {"kind": "down", "strength": 0.9}}, "traits": {"energetic": 0.8, "curious": 0.4},
+      "effects": {"boredom": -0.35, "tiredness": 0.08},
+      "cooldownMs": 900000, "durationMs": [8000, 20000], "body": "flight", "anim": "fly", "gates": ["setPiece"],
+      "variants": ["glides the whole screen in long arcs, hovers, lands somewhere new", "loops from one side of the screen to the other, pauses mid-air to look around"],
+      "sound": {"id": "call", "at": 0.1}, "line": null,
+      "recipe": "Temperament signature. Takes off, 3-5 long arcs across the whole work area (never over the menu bar or the Dock), hovers 0.6-1.5 s at some peaks, glides down and lands with a flap. One big flight per household at a time. Reduced motion: flaps in place."
+    },
+    {
+      "id": "hover", "kind": "locomotion", "base": 0.6,
+      "needs": {"curiosity": {"kind": "up", "strength": 0.5}, "tiredness": {"kind": "down", "strength": 0.6}}, "traits": {"curious": 0.6},
+      "effects": {"curiosity": -0.1, "boredom": -0.1},
+      "cooldownMs": 360000, "durationMs": [3000, 6000], "body": "flight", "anim": "fly", "gates": [],
+      "variants": ["rises a little and hovers, looking around", "hovers, drifts sideways, settles back down"],
+      "sound": null, "line": null,
+      "recipe": "Temperament signature. Lifts 0.5-1 body height straight up, hovers 1.5-3 s with a small drift, settles back. Reduced motion: flaps in place."
+    },
+    {
       "id": "sneezeFire", "kind": "setPiece", "base": 0.6,
       "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "silly": 1 },
       "effects": { "boredom": -0.2 },

@@ -342,6 +342,44 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."
       },
       {
+        "id": "binkyHops",
+        "kind": "locomotion",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "energetic": 0.8,
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.2,
+          "tiredness": 0.03
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "flight",
+        "anim": "hop",
+        "gates": [],
+        "variants": [
+          "two happy binky hops along the floor",
+          "three binkies, the last with a twist"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Temperament signature. 2-4 binky leaps along the floor (twist at the apex), turning at a wall. Reduced motion: one binky in place."
+      },
+      {
         "id": "zoomies",
         "kind": "setPiece",
         "base": 0.4,
@@ -990,6 +1028,42 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "recipe": "Trot to cursor x, rise on hind legs slightly, rotate head 30 deg and rub cheek in 2 strokes, eyes happy. Tail quiver."
       },
       {
+        "id": "pointerSit",
+        "kind": "social",
+        "base": 0.5,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 0.8,
+          "sociable": -0.4
+        },
+        "effects": {
+          "curiosity": -0.12
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          5000,
+          10000
+        ],
+        "body": "approachCursor",
+        "anim": "loaf",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "strolls over and sits right under the pointer, not looking at it",
+          "sits near the pointer as if it was always going to sit there"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Temperament signature: aloof company. Walks to the pointer, sits beside it, looks away."
+      },
+      {
         "id": "knead",
         "kind": "ambient",
         "base": 0.6,
@@ -1161,7 +1235,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
           9000
         ],
         "body": "hold",
-        "anim": "stare",
+        "anim": "refusePush",
         "gates": [
           "setPiece",
           "mischief",
@@ -1753,6 +1827,83 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "recipe": "Trot gait, butt wiggle, look back over shoulder on arrival."
       },
       {
+        "id": "restlessPatrol",
+        "kind": "locomotion",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.8
+        },
+        "effects": {
+          "boredom": -0.12,
+          "curiosity": -0.05
+        },
+        "cooldownMs": 240000,
+        "durationMs": [
+          6000,
+          14000
+        ],
+        "body": "patrol",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "trots to the far side of the screen to check on things",
+          "walks the floor end to end, nose down"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Temperament signature: the restless walker. A long patrol leg across the screen, nose down, tail up."
+      },
+      {
+        "id": "seekAttention",
+        "kind": "social",
+        "base": 0.8,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "approachCursor",
+        "anim": "happy",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "trots over to the pointer, sits and wags",
+          "comes to the pointer, sits, looks up hopefully"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Temperament signature. Trots under the pointer and sits, tail going, looking up. Never while you type, in a meeting or full screen; the attention ladder takes it from there if you keep ignoring it."
+      },
+      {
         "id": "tailChase",
         "kind": "setPiece",
         "base": 0.5,
@@ -2266,6 +2417,86 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Wings flap at 9 Hz, body rises 10-30 px with wobble, face strained (eyes squeezed). Drop with squash, glanceAtUser, dust off. Success variant weight rises through the day: variant 3 only after 14:00."
+      },
+      {
+        "id": "skyGlide",
+        "kind": "setPiece",
+        "base": 1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.8
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.9
+          }
+        },
+        "traits": {
+          "energetic": 0.8,
+          "curious": 0.4
+        },
+        "effects": {
+          "boredom": -0.35,
+          "tiredness": 0.08
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          8000,
+          20000
+        ],
+        "body": "flight",
+        "anim": "fly",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "glides the whole screen in long arcs, hovers, lands somewhere new",
+          "loops from one side of the screen to the other, pauses mid-air to look around"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Temperament signature. Takes off, 3-5 long arcs across the whole work area (never over the menu bar or the Dock), hovers 0.6-1.5 s at some peaks, glides down and lands with a flap. One big flight per household at a time. Reduced motion: flaps in place."
+      },
+      {
+        "id": "hover",
+        "kind": "locomotion",
+        "base": 0.6,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 0.6
+        },
+        "effects": {
+          "curiosity": -0.1,
+          "boredom": -0.1
+        },
+        "cooldownMs": 360000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "flight",
+        "anim": "fly",
+        "gates": [],
+        "variants": [
+          "rises a little and hovers, looking around",
+          "hovers, drifts sideways, settles back down"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Temperament signature. Lifts 0.5-1 body height straight up, hovers 1.5-3 s with a small drift, settles back. Reduced motion: flaps in place."
       },
       {
         "id": "sneezeFire",
@@ -3043,6 +3274,49 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "recipe": "Wings beat 10 Hz, hops 15 px, lands with squash, wing-tuck, glanceAtUser with chest out."
       },
       {
+        "id": "shortFlight",
+        "kind": "setPiece",
+        "base": 0.8,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.7
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "energetic": 0.8,
+          "silly": 0.4
+        },
+        "effects": {
+          "boredom": -0.25,
+          "tiredness": 0.05
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "flight",
+        "anim": "fly",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "flaps up and flies to another spot, lands with a skid",
+          "flies up onto the top of a window and surveys its kingdom"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "line": null,
+        "recipe": "Temperament signature. Wings beat fast, body levels out, feet tucked; one arc (260-700 px, up to ~3 body heights high) or up onto a window ledge. Lands with the flap landing sound. Reduced motion: flaps in place."
+      },
+      {
         "id": "panicRun",
         "kind": "setPiece",
         "base": 0.4,
@@ -3697,12 +3971,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           2500,
           4000
         ],
-        "body": "zoomies",
+        "body": "flight",
         "anim": "hop",
         "gates": [
-          "setPiece",
-          "travel",
-          "notReducedMotion"
+          "setPiece"
         ],
         "variants": [
           "three huge leaps across the screen",
@@ -6520,12 +6792,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           3000,
           5000
         ],
-        "body": "zoomies",
+        "body": "flight",
         "anim": "hop",
         "gates": [
-          "setPiece",
-          "travel",
-          "notReducedMotion"
+          "setPiece"
         ],
         "variants": [
           "big bounces across the screen",

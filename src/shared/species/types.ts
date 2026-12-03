@@ -7,7 +7,7 @@ import type { Action, Anim, Mood, Need, Needs, Personality, Sound, Trait, Trigge
 export type Curve = { kind: 'up' | 'down' | 'peak'; strength: number };
 export type Gate = 'travel' | 'setPiece' | 'sound' | 'mischief' | 'cursorOnDisplay' | 'awakeLong' | 'notReducedMotion';
 export type BehaviourKind = 'ambient' | 'locomotion' | 'social' | 'setPiece' | 'rare' | 'nap';
-export type BehaviourBody = 'stay' | 'sit' | 'wander' | 'patrol' | 'approachCursor' | 'zoomies' | 'sleep' | 'hold';
+export type BehaviourBody = 'stay' | 'sit' | 'wander' | 'patrol' | 'approachCursor' | 'zoomies' | 'sleep' | 'hold' | 'flight';
 
 export interface SoundCue {
   id: Sound;

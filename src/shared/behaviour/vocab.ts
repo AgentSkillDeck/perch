@@ -46,6 +46,8 @@ export const ANIMS = [
   // feeding (src/shared/food.ts): chomp = eat, coma = on its back and very full, absorb = slime eats,
   // refusePush = cat paws a disliked food away, bury = dog digs a disliked food under
   'chomp', 'coma', 'absorb', 'refusePush', 'bury',
+  // temperament flights (behaviour/temperament.ts): wings out, legs tucked, body level; rigs without wings fall back
+  'fly',
 ] as const;
 export type Anim = (typeof ANIMS)[number];
 

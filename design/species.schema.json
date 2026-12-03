@@ -12,7 +12,7 @@
     "trait": { "enum": ["energetic", "sociable", "curious", "lazy", "silly", "bold"] },
     "anim": {
       "enum": ["idle", "walk", "run", "sit", "sleep", "drag", "fall", "happy", "dizzy", "faint", "squish", "breathe", "listen", "think", "dance", "wave", "spin", "tailchase",
-               "loaf", "groom", "stretch", "yawn", "stare", "sniff", "bow", "flap", "peck", "puff", "shiver", "hop", "slide", "tumble", "offended", "shrug", "knead", "tongue", "gulp", "split", "melt", "reach"]
+               "loaf", "groom", "stretch", "yawn", "stare", "sniff", "bow", "flap", "peck", "puff", "shiver", "hop", "slide", "tumble", "offended", "shrug", "knead", "tongue", "gulp", "split", "melt", "reach", "refusePush", "fly"]
     },
     "action": { "enum": ["none", "hearts", "confetti", "backflip", "fireworks", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"] },
     "sound": { "enum": ["call", "chirp", "purr", "squeak", "boop", "yawn", "sigh", "pop"] },
@@ -82,7 +82,7 @@
           "minItems": 2,
           "maxItems": 2
         },
-        "body": { "enum": ["stay", "sit", "wander", "patrol", "approachCursor", "zoomies", "sleep", "hold"] },
+        "body": { "enum": ["stay", "sit", "wander", "patrol", "approachCursor", "zoomies", "sleep", "hold", "flight"] },
         "anim": { "$ref": "#/$defs/anim" },
         "gates": {
           "type": "array",

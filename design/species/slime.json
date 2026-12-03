@@ -87,7 +87,7 @@
       "id": "megaBounce", "kind": "setPiece", "base": 0.5,
       "needs": { "boredom": { "kind": "up", "strength": 0.8 }, "tiredness": { "kind": "down", "strength": 0.6 } }, "traits": { "energetic": 1 },
       "effects": { "boredom": -0.35, "tiredness": 0.06 },
-      "cooldownMs": 1800000, "durationMs": [3000, 5000], "body": "zoomies", "anim": "hop", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "cooldownMs": 1800000, "durationMs": [3000, 5000], "body": "flight", "anim": "hop", "gates": ["setPiece"],
       "variants": ["big bounces across the screen", "bounces, flattens on a wall, slides down"],
       "sound": null, "line": null,
       "recipe": "Bounces with 2x height, squash 45% on contact. Wall variant: splats on the wall (flat disc), slides down 0.8 s, pops back to round."

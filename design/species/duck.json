@@ -66,6 +66,15 @@
       "recipe": "Wings beat 10 Hz, hops 15 px, lands with squash, wing-tuck, glanceAtUser with chest out."
     },
     {
+      "id": "shortFlight", "kind": "setPiece", "base": 0.8,
+      "needs": {"boredom": {"kind": "up", "strength": 0.7}, "tiredness": {"kind": "down", "strength": 0.8}}, "traits": {"energetic": 0.8, "silly": 0.4},
+      "effects": {"boredom": -0.25, "tiredness": 0.05},
+      "cooldownMs": 1200000, "durationMs": [3000, 6000], "body": "flight", "anim": "fly", "gates": ["setPiece"],
+      "variants": ["flaps up and flies to another spot, lands with a skid", "flies up onto the top of a window and surveys its kingdom"],
+      "sound": {"id": "call", "at": 0.05}, "line": null,
+      "recipe": "Temperament signature. Wings beat fast, body levels out, feet tucked; one arc (260-700 px, up to ~3 body heights high) or up onto a window ledge. Lands with the flap landing sound. Reduced motion: flaps in place."
+    },
+    {
       "id": "panicRun", "kind": "setPiece", "base": 0.4,
       "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "bold": -1, "silly": 0.8 },
       "effects": { "boredom": -0.25, "tiredness": 0.06 },

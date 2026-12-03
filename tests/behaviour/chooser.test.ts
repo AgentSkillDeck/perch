@@ -185,7 +185,9 @@ describe('chooser', () => {
       if (JSON.stringify(dayFlavour('cat', day, ids)) !== JSON.stringify(a)) differs = true;
     }
     expect(differs).toBe(true);
-    expect(dayFlavour('dog', '2026-01-05', ids)).not.toEqual(a);
+    // seeded by species too (any one day may collide by chance: compare a week)
+    const week = (sp: string) => [5, 6, 7, 8, 9, 10, 11].map((d) => JSON.stringify(dayFlavour(sp, `2026-01-${String(d).padStart(2, '0')}`, ids)));
+    expect(week('dog')).not.toEqual(week('cat'));
     expect(dayFlavour('cat', '2026-01-05', [])).toEqual({});
   });
 

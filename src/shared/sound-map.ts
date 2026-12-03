@@ -89,7 +89,13 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
 export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', dragon: 'growl', bunny: 'thump', guineapig: 'chatter' };
 
 /** A one-shot sfx id when a behaviour starts, instead of the behaviour's own generic sound. */
-export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = { duck: { panicRun: 'panic' }, guineapig: { rumbleStrut: 'rumble' } };
+export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
+  duck: { panicRun: 'panic', shortFlight: 'quackquack' },
+  guineapig: { rumbleStrut: 'rumble' },
+  // temperament signatures (behaviour/temperament.ts): a roar on take-off, an excited double bark at the pointer
+  dragon: { skyGlide: 'fire', sneezeFire: 'sneeze' },
+  dog: { seekAttention: 'woofwoof' },
+};
 
 /** Landings by body: fur lands with a soft thump, slime and frog splat, birds and the dragon flap in. */
 const THUMP = ['land/thump1', 'land/thump2'];
