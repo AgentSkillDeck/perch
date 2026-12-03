@@ -116,6 +116,8 @@ export interface Settings {
   walkAround: boolean;
   sleepWhenIdle: boolean;
   chaseCursor: boolean;
+  /** "Perch on windows" (opt-in): the pet hops onto other apps' window tops and rides along (src/main/window-watch.ts) */
+  perchOnWindows: boolean;
   speechBubbles: boolean;
   idleToSleepMinutes: number;
   /** User quips. Empty means "use the pet pack's quips". */
@@ -258,6 +260,7 @@ export function defaultSettings(): Settings {
     walkAround: true,
     sleepWhenIdle: true,
     chaseCursor: true,
+    perchOnWindows: false,
     speechBubbles: true,
     idleToSleepMinutes: 5,
     quips: [],
@@ -370,6 +373,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.walkAround = bool(r.walkAround, out.walkAround);
   out.sleepWhenIdle = bool(r.sleepWhenIdle, out.sleepWhenIdle);
   out.chaseCursor = bool(r.chaseCursor, out.chaseCursor);
+  out.perchOnWindows = bool(r.perchOnWindows, out.perchOnWindows);
   out.speechBubbles = bool(r.speechBubbles, out.speechBubbles);
   if (typeof r.idleToSleepMinutes === 'number' && Number.isFinite(r.idleToSleepMinutes)) {
     out.idleToSleepMinutes = Math.min(240, Math.max(1, Math.round(r.idleToSleepMinutes)));

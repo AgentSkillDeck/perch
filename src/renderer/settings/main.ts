@@ -683,6 +683,7 @@ function render(next: SettingsSnapshot): void {
 
   // switches
   for (const key of BOOL_KEYS) $<HTMLInputElement>(key).checked = s[key];
+  renderWindowPerch(next);
   $('fullscreen-row').hidden = next.platform !== 'darwin';
   $<HTMLInputElement>('idleToSleepMinutes').value = String(s.idleToSleepMinutes);
   // "Fall asleep after" only matters while Sleep when idle is on; with it off the pet stays awake (except in quiet hours)
@@ -900,7 +901,18 @@ function renderMenuSections(s: Settings): void {
     : 'Nothing chosen: the popover shows the status and the footer only.';
 }
 
-const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
+const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'perchOnWindows', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
+const PERCH_HELP = 'Hops onto the top of a window and rides along when you move it. Perch only sees where windows are, never their titles or what is in them.';
+
+/** "Perch on windows": off and greyed out where window positions cannot be read (Linux, or the helper failed). */
+function renderWindowPerch(next: SettingsSnapshot): void {
+  const ok = next.windowPerchAvailable !== false;
+  const cb = $<HTMLInputElement>('perchOnWindows');
+  cb.disabled = !ok;
+  if (!ok) cb.checked = false;
+  $('perchOnWindowsHelp').textContent = ok ? PERCH_HELP : 'Not available on this system. The pet stays on the ground.';
+}
+
 const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };

@@ -31,6 +31,7 @@ import { PetController } from './pet-controller.js';
 import { Household } from './household.js';
 import { BehaviourStore } from './behaviour-store.js';
 import { FullscreenWatch } from './fullscreen.js';
+import { windowWatch } from './window-watch.js';
 import { SettingsStore } from './settings-store.js';
 import { openSettingsWindow, settingsWindow } from './settings-window.js';
 import { registerWardrobeIpc, WardrobeKeeper } from './wardrobe.js';
@@ -590,6 +591,9 @@ function main(): void {
       registerIpc(deps);
       registerPetGalleryIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
+      // "Perch on windows": the Den shows "not available" once window positions cannot be read; the helper ends with us
+      windowWatch.onStatus = () => pushSettingsChanged(deps);
+      app.on('before-quit', () => windowWatch.stop());
       // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
       const leadPet = controller;
       const support = (supportHandle = installSupport({

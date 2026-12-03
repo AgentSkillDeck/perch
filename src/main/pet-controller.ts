@@ -14,6 +14,7 @@ import {
   cursorOnDisplay,
   displaySetChanged,
   isActive,
+  planHop,
   reconcileDisplays,
   speedsFor,
   step,
@@ -21,6 +22,8 @@ import {
   type PetEnv,
   type PetState,
 } from '../shared/state-machine.js';
+import { ledgesFrom, type Ledge } from '../shared/perch-windows.js';
+import { POLL_MS, RIDE_FAST_MS, RIDE_POLL_MS, windowWatch, type WindowSnapshot } from './window-watch.js';
 import { ALL_TRICKS, getTrick, pickTrick } from '../shared/tricks/index.js';
 import { describeIntent, type Intent } from '../shared/intents.js';
 import type { BrainTurn } from '../shared/brain-types.js';
@@ -206,6 +209,14 @@ export class PetController {
   private agentsSeen = false;
   /** privacy watch: hidden and silent while on camera / sharing the screen */
   private shy: { reason: string | null; homeX: number } | null = null;
+  // "Perch on windows" (opt-in): hop timing, the window-fall landing sound, the brief fast poll while riding
+  private nextHopAt = 0;
+  private hopWalkUntil = 0;
+  private hopDownAt = 0;
+  private perchWasOn = false;
+  private windowFall = false;
+  private rideMovedAt = 0;
+  private ledgeCache: { snap: WindowSnapshot; displays: DisplayInfo[]; ledges: Ledge[] } | null = null;
   private recording = false;
   private currentReaction: { key: string; until: number } | null = null;
   private pendingThen: { key: string; at: number } | null = null;
@@ -629,7 +640,69 @@ export class PetController {
       systemIdleMs: this.quietHours(now) ? undefined : this.hh && !this.isLead() ? this.hh.lead.idleMsValue() : this.systemIdleMs,
       travelAllowed: this.travelAllowed(now),
       nowMs: now,
+      ledges: this.windowLedges(displays, now),
     };
+  }
+
+  /**
+   * "Perch on windows": the window ledges for the state machine. undefined = off for now (the setting, no window
+   * positions on this system, shy): a perched pet drops. null = on, waiting for a fresh snapshot: a perched pet holds.
+   * The watcher is polled only while this pet is awake, visible and not paused (a perched pet never sleeps).
+   */
+  private windowLedges(displays: DisplayInfo[], now: number): Ledge[] | null | undefined {
+    const s = this.store.get();
+    if (!s.perchOnWindows || this.shy || !windowWatch.available()) return undefined;
+    if (!s.paused && !this.suspended && this.state.mode !== 'sleep') windowWatch.want(now, now - this.rideMovedAt < RIDE_FAST_MS ? RIDE_POLL_MS : POLL_MS);
+    const snap = windowWatch.latest(now);
+    if (!snap) return windowWatch.alive() ? null : undefined;
+    const c = this.ledgeCache;
+    if (!c || c.snap !== snap || c.displays !== displays) this.ledgeCache = { snap, displays, ledges: ledgesFrom(snap.windows, displays) };
+    return this.ledgeCache!.ledges;
+  }
+
+  /**
+   * "Perch on windows": now and then the pet hops onto the frontmost window (walking below it first), and after a
+   * while hops down again. Never while travel is off (quiet, reduced motion, cursor politeness), in quiet hours, or
+   * while a household script, game or treat owns the pet; a script that starts while it is up there brings it down.
+   */
+  private perchTick(now: number, env: PetEnv): void {
+    const on = env.ledges !== undefined;
+    if (on && !this.perchWasOn) this.nextHopAt = now + 4000; // just switched on: the first hop comes soon
+    this.perchWasOn = on;
+    if (!on) return;
+    const st = this.state;
+    const busy = !!this.hh?.holds(this.petId) || this.pendingFeed !== null;
+    if (st.perch) {
+      this.hopWalkUntil = 0;
+      if (st.mode === 'drag' || st.mode === 'fall') return;
+      if (busy) {
+        this.act({ type: 'hopDown' });
+        return;
+      }
+      if (!this.hopDownAt) this.hopDownAt = now + 90_000 + Math.random() * 150_000;
+      if (now >= this.hopDownAt && (st.mode === 'idle' || st.mode === 'sit') && env.travelAllowed !== false) {
+        this.hopDownAt = 0;
+        this.nextHopAt = now + 60_000 + Math.random() * 120_000;
+        this.act({ type: 'hopDown' });
+      }
+      return;
+    }
+    this.hopDownAt = 0;
+    if (!env.ledges || busy || env.paused || env.travelAllowed === false || this.quietHours(now)) return;
+    if (st.mode !== 'idle' && st.mode !== 'sit') return;
+    // walked below its window for a hop: leap as soon as it is there
+    if (now >= this.hopWalkUntil) {
+      if (!this.nextHopAt) this.nextHopAt = now + 20_000 + Math.random() * 60_000;
+      if (now < this.nextHopAt) return;
+    }
+    this.nextHopAt = 0;
+    this.hopWalkUntil = 0;
+    if (!planHop(st, env)) {
+      this.nextHopAt = now + 15_000;
+      return;
+    }
+    this.act({ type: 'hop' });
+    if (this.state.mode === 'walk') this.hopWalkUntil = now + 25_000;
   }
 
   /** The last cursor sample (household: the companions read the lead's). */
@@ -833,6 +906,7 @@ export class PetController {
     const before = this.state;
     const { state, events } = step(this.state, dt, env);
     this.state = state;
+    if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
     if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)
     const nb = state.behaviour;
@@ -845,10 +919,16 @@ export class PetController {
       this.onTreatReached(now);
     }
     for (const ev of events) {
-      if (ev.type === 'landed') {
+      if (ev.type === 'unperched') {
+        // its window closed, minimised or moved away under it: the fall ends with the landing thump
+        this.windowFall = ev.reason === 'gone' || ev.reason === 'off';
+      } else if (ev.type === 'landed') {
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) this.playSoundOf('throwLand', now);
+        // fell off a window that closed or went away: the same landing as a throw (pose + its sound)
+        else if (this.windowFall && !this.shy) this.playReaction('throwLand', now);
+        this.windowFall = false;
         if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
           this.sendTrick({ id: 'shake', seed: Math.random() });
         }
@@ -873,6 +953,7 @@ export class PetController {
       this.applyReaction(rec.out, now);
     }
 
+    this.perchTick(now, env);
     this.publish();
     if (now - this.positionSavedAt > 10_000 && !isActive(this.state)) {
       this.positionSavedAt = now;
@@ -888,7 +969,9 @@ export class PetController {
     // the household's director, attention ladder, games and break offers ride on the lead's tick (no timer of their own)
     let hhMs: number | null = null;
     if (this.hh && this.isLead()) hhMs = this.hh.tick(now);
-    const ms = tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, this.travelTick(env) ?? fastTickMs(this.powerProfile));
+    let ms = tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, this.travelTick(env) ?? fastTickMs(this.powerProfile));
+    // riding a window that is being moved: keep up with it
+    if (this.state.perch && now - this.rideMovedAt < RIDE_FAST_MS) ms = Math.min(ms, fastTickMs(this.powerProfile));
     this.schedule(hhMs !== null ? Math.min(ms, hhMs) : ms);
   }
 

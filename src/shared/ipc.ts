@@ -302,6 +302,8 @@ export interface SettingsSnapshot {
   brains: ProviderStatus[];
   /** the pane to show first (the tray's deep link, else the last used one) */
   pane: string;
+  /** "Perch on windows" can read window positions here (false: Linux, or the helper failed) */
+  windowPerchAvailable?: boolean;
   /** streamer mode and the Twitch chat link, for the Den's indicator (absent before main wires it) */
   stream?: { twitch: TwitchStatus; window: boolean };
 }

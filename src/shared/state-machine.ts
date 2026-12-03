@@ -12,6 +12,7 @@
 
 import type { BehaviourPick } from './behaviour/chooser.js';
 import { logUniform } from './behaviour/chooser.js';
+import type { Ledge } from './perch-windows.js';
 
 export type PetMode = 'idle' | 'walk' | 'run' | 'sit' | 'sleep' | 'drag' | 'fall' | 'trick';
 
@@ -87,6 +88,10 @@ export interface PetState {
   trick: TrickState | null;
   /** what the chooser committed to; null = legacy */
   behaviour: ActiveBehaviour | null;
+  /** "Perch on windows": the window ledge the pet stands on, as last seen (absent/null = on the floor) */
+  perch?: Ledge | null;
+  /** the window a falling pet just left: it does not land on it again on the way down */
+  fallIgnore?: number | null;
 }
 
 export interface PetEnv {
@@ -110,6 +115,11 @@ export interface PetEnv {
   travelAllowed?: boolean;
   /** ms epoch of this step; feeds ActiveBehaviour.startedAt and the chooser. */
   nowMs?: number;
+  /**
+   * "Perch on windows" (src/shared/perch-windows.ts). Absent = the mode is off (or not wanted now: shy, full screen):
+   * a perched pet drops to the floor. null = on, but no fresh window snapshot yet: a perched pet stays where it is.
+   */
+  ledges?: Ledge[] | null;
 }
 
 export type PetEvent =
@@ -120,7 +130,11 @@ export type PetEvent =
   | { type: 'slept' }
   | { type: 'woke' }
   | { type: 'chase-start' }
-  | { type: 'chase-end' };
+  | { type: 'chase-end' }
+  /** landed on a window ledge */
+  | { type: 'perched'; id: number }
+  /** left a window ledge: `gone` = the window closed, minimised, moved away or got covered; `off` = the mode went off */
+  | { type: 'unperched'; reason: 'gone' | 'off' | 'hop' | 'sleep' };
 
 export type PetAction =
   | { type: 'dragStart' }
@@ -144,7 +158,11 @@ export type PetAction =
   /** household scripts (joint behaviours, attention steps, games): walk (or run) to x on the pet's own display */
   | { type: 'goTo'; x: number; run?: boolean }
   /** household scripts: turn to face a direction */
-  | { type: 'face'; dir: 1 | -1 };
+  | { type: 'face'; dir: 1 | -1 }
+  /** "Perch on windows": leap onto a window ledge (walks below it first when it is out of reach); no id = the frontmost */
+  | { type: 'hop'; ledgeId?: number }
+  /** "Perch on windows": hop down off the ledge */
+  | { type: 'hopDown' };
 
 /** Longest patrol leg (§2). */
 export const PATROL_MAX_PX = 600;
@@ -281,6 +299,111 @@ function displayForPoint(displays: DisplayInfo[], x: number, y: number, prefer?:
   const p = prefer !== undefined ? findDisplay(displays, prefer) : undefined;
   if (p && (rectContains(p.bounds, x, y) || rectContains(p.bounds, x, y - 1))) return p;
   return displayAt(displays, x, y) ?? displayAt(displays, x, y - 1) ?? nearestDisplay(displays, x, y);
+}
+
+// ---------- window ledges ("Perch on windows") ----------
+
+/** How high above a ledge a hop peaks before it drops onto it. */
+export const HOP_APEX = 40;
+/** A hop covers at most this far sideways; farther away the pet walks below the ledge first. */
+export const HOP_REACH = 200;
+/** The highest ledge a pet will hop up to, DIP above its feet. */
+export const MAX_HOP_RISE = 1100;
+/** Hopping down: a small bounce up and forward, then gravity. */
+export const HOP_DOWN_VX = 150;
+export const HOP_DOWN_VY = -320;
+/** Air drag in `fall` (vx *= 1 - FALL_DRAG * dt). */
+const FALL_DRAG = 0.4;
+
+/** Can a pet of this size stand on the ledge: wide enough, and room above it below the top of the work area? */
+export function perchable(l: Ledge, env: Pick<PetEnv, 'displays' | 'width' | 'height'>): boolean {
+  const d = findDisplay(env.displays, l.displayId);
+  if (!d) return false;
+  return l.right - l.left >= env.width && l.y - env.height - HOP_APEX >= d.workArea.y;
+}
+
+/** What a perched pet sees: its display's floor is the ledge and the ledge's ends are its walls. */
+export function ledgeEnv(env: PetEnv, p: Ledge): PetEnv {
+  const displays = env.displays.map((d) =>
+    d.id === p.displayId ? { ...d, workArea: { x: p.left, y: d.workArea.y, width: p.right - p.left, height: Math.max(0, p.y - d.workArea.y) } } : d,
+  );
+  return { ...env, displays };
+}
+
+export type RideResult = { kind: 'stay' } | { kind: 'ride'; perch: Ledge; x: number } | { kind: 'drop'; reason: 'gone' | 'off' };
+
+/**
+ * Follow the window a pet stands on into the newest snapshot. The window moved: the pet moves with it. The window is
+ * gone (closed, minimised, on another Space), its edge under the pet is covered, or the ledge got too narrow or too
+ * high: drop. No fresh snapshot (null): stay.
+ */
+export function ride(p: Ledge, x: number, env: PetEnv): RideResult {
+  if (env.ledges === undefined) return { kind: 'drop', reason: 'off' };
+  if (env.ledges === null) return { kind: 'stay' };
+  const mine = env.ledges.filter((l) => l.id === p.id);
+  if (mine.length === 0) return { kind: 'drop', reason: 'gone' };
+  const nx = x + (mine[0].winX - p.winX);
+  const on = mine.find((l) => nx >= l.left && nx <= l.right && perchable(l, env));
+  if (!on) return { kind: 'drop', reason: 'gone' };
+  const hw = env.width / 2;
+  return { kind: 'ride', perch: on, x: clamp(nx, on.left + hw, on.right - hw) };
+}
+
+/** Leave the ledge. A hop (or going to sleep) jumps forward off it; a lost window just lets go. */
+function unperch(s: PetState, reason: 'gone' | 'off' | 'hop' | 'sleep', events: PetEvent[]): PetState {
+  const id = s.perch?.id ?? null;
+  events.push({ type: 'unperched', reason });
+  const jump = reason === 'hop' || reason === 'sleep';
+  return { ...setMode({ ...s, vx: jump ? s.facing * HOP_DOWN_VX : 0, vy: jump ? HOP_DOWN_VY : 0, trick: null }, 'fall'), perch: null, fallIgnore: id };
+}
+
+export interface HopPlan {
+  ledge: Ledge;
+  /** where the pet lands (or walks to first, when !reach) */
+  x: number;
+  /** close enough to leap now */
+  reach: boolean;
+  vx: number;
+  vy: number;
+}
+
+/**
+ * A hop from the floor onto a ledge on the pet's display: the frontmost window's (or `ledgeId`'s) nearest stretch
+ * that the pet fits on and can reach (MIN_LEDGE_RISE..MAX_HOP_RISE up). The leap is ballistic with the fall physics:
+ * it peaks HOP_APEX above the ledge and comes down on it at `x`. null = nothing suitable.
+ */
+export function planHop(s: PetState, env: PetEnv, ledgeId?: number): HopPlan | null {
+  if (!env.ledges || s.perch) return null;
+  const hw = env.width / 2;
+  const ok = env.ledges.filter((l) => l.displayId === s.displayId && perchable(l, env) && s.y - l.y >= 40 && s.y - l.y <= MAX_HOP_RISE);
+  const id = ledgeId ?? ok[0]?.id;
+  const mine = ok.filter((l) => l.id === id);
+  let best: { ledge: Ledge; x: number } | null = null;
+  for (const l of mine) {
+    const margin = Math.min(24, (l.right - l.left - env.width) / 2);
+    const x = clamp(s.x, l.left + hw + margin, l.right - hw - margin);
+    if (!best || Math.abs(x - s.x) < Math.abs(best.x - s.x)) best = { ledge: l, x };
+  }
+  if (!best) return null;
+  const rise = s.y - best.ledge.y;
+  const vy = -Math.sqrt(2 * GRAVITY * (rise + HOP_APEX));
+  const t = -vy / GRAVITY + Math.sqrt((2 * HOP_APEX) / GRAVITY);
+  const dx = best.x - s.x;
+  // x(t) = vx (1 - e^(-k t)) / k with the fall's air drag k
+  const vx = dx === 0 ? 0 : (dx * FALL_DRAG) / (1 - Math.exp(-FALL_DRAG * t));
+  return { ledge: best.ledge, x: best.x, reach: Math.abs(dx) <= HOP_REACH, vx, vy };
+}
+
+/** The first ledge a falling pet crosses on the way down this step (its centre over it, room to stand), or null. */
+export function landingLedge(env: PetEnv, s: Pick<PetState, 'x' | 'fallIgnore'>, prevY: number, y: number): Ledge | null {
+  if (!env.ledges) return null;
+  let best: Ledge | null = null;
+  for (const l of env.ledges) {
+    if (l.id === s.fallIgnore || l.y < prevY || l.y > y) continue;
+    if (s.x < l.left || s.x > l.right || !perchable(l, env)) continue;
+    if (!best || l.y < best.y) best = l;
+  }
+  return best;
 }
 
 // ---------- construction ----------
@@ -429,6 +552,8 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
       return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), behaviour };
     }
     case 'sleep': {
+      // no sleeping on a window ledge (the window is not watched while the pet sleeps): hop down first
+      if (s.perch) return unperch(s, 'sleep', events);
       events.push({ type: 'slept' });
       return { ...setMode({ ...s, vx: 0, vy: 0, trick: null }, 'sleep', durationMs), behaviour };
     }
@@ -460,9 +585,17 @@ function hardSleepDue(s: PetState, env: PetEnv): boolean {
   return true;
 }
 
-export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng = Math.random): { state: PetState; events: PetEvent[] } {
+export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng = Math.random): { state: PetState; events: PetEvent[] } {
   const events: PetEvent[] = [];
   let s: PetState = { ...state };
+  // a perched pet's floor and walls are its ledge; a drag or a teleport takes it off the ledge first
+  const leaves = action.type === 'dragStart' || action.type === 'dragMove' || action.type === 'dragEnd' || action.type === 'teleport';
+  if (s.perch && leaves) {
+    s.perch = null;
+    if (action.type !== 'dragMove' || state.mode !== 'drag') events.push({ type: 'unperched', reason: 'hop' });
+  }
+  if (leaves) s.fallIgnore = null;
+  const env = s.perch ? ledgeEnv(env0, s.perch) : env0;
   const wasAsleep = s.mode === 'sleep';
   const interaction = action.type !== 'fetchTarget' && action.type !== 'cancelTrick' && action.type !== 'teleport';
   if (interaction) s.sinceInteractionMs = 0;
@@ -498,7 +631,27 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
       if (wasAsleep) s = setMode(s, 'idle', 1500);
       break;
     case 'nap':
-      if (s.mode !== 'drag' && s.mode !== 'fall') s = setMode({ ...s, trick: null }, 'sleep');
+      // no sleeping on a window ledge (the window is not watched while the pet sleeps): hop down first
+      if (s.perch) s = unperch(s, 'sleep', events);
+      else if (s.mode !== 'drag' && s.mode !== 'fall') s = setMode({ ...s, trick: null }, 'sleep');
+      break;
+    case 'hop': {
+      if (s.perch || (s.mode !== 'idle' && s.mode !== 'sit' && s.mode !== 'walk')) break;
+      const plan = planHop(s, env, action.ledgeId);
+      if (!plan) break;
+      if (Math.abs(plan.x - s.x) < 2 || plan.reach) {
+        const facing: 1 | -1 = plan.vx === 0 ? s.facing : plan.vx > 0 ? 1 : -1;
+        s = { ...setMode({ ...s, vx: plan.vx, vy: plan.vy, facing, trick: null }, 'fall'), fallIgnore: null };
+        break;
+      }
+      // too far to leap: walk below it first (the caller asks again once the pet is there)
+      const behaviour: ActiveBehaviour = { id: SCRIPTED_WALK, variant: 0, anim: 'walk', startedAt: env.nowMs ?? 0, durationMs: 20000 };
+      const target = clampToHome(findDisplay(env.displays, s.displayId) ?? env.displays[0], env.width / 2, plan.x);
+      s = { ...setMode({ ...s, trick: null }, 'walk', 20000), walkTargetX: target, facing: target >= s.x ? 1 : -1, behaviour };
+      break;
+    }
+    case 'hopDown':
+      if (s.perch && s.mode !== 'drag' && s.mode !== 'fall') s = unperch(s, 'hop', events);
       break;
     case 'teleport': {
       const named = action.displayId !== undefined ? findDisplay(env.displays, action.displayId) : undefined;
@@ -524,6 +677,12 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
         elapsedMs: 0,
         anim: action.anim,
       };
+      if (action.motion === 'fetch' && s.perch) {
+        // the ball lands on the floor: jump down for it (the trick's gravity does the falling)
+        events.push({ type: 'unperched', reason: 'hop' });
+        s.perch = null;
+        s.fallIgnore = null;
+      }
       if (action.motion === 'zoomies') {
         const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
         const { left, right } = homeWalls(d, env.width / 2);
@@ -537,7 +696,7 @@ export function apply(state: PetState, action: PetAction, env: PetEnv, rng: Rng 
     case 'fetchTarget': {
       if (s.mode === 'trick' && s.trick && s.trick.motion === 'fetch' && s.trick.phase === 0) {
         // the ball is fetched on the pet's own display
-        const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
+        const d = findDisplay(env0.displays, s.displayId) ?? env0.displays[0];
         s.trick = { ...s.trick, phase: 1, targetX: clampToHome(d, env.width / 2, action.x), elapsedMs: 0 };
       }
       break;
@@ -727,16 +886,32 @@ function moveTowards(s: PetState, targetX: number, speed: number, dt: number): b
 /**
  * Advance the simulation by `dtMs`. Returns the new state and any events.
  */
-export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math.random): { state: PetState; events: PetEvent[] } {
+export function step(state: PetState, dtMs: number, env0: PetEnv, rng: Rng = Math.random): { state: PetState; events: PetEvent[] } {
   const events: PetEvent[] = [];
   const s: PetState = { ...state, trick: state.trick ? { ...state.trick } : null };
-  if (env.displays.length === 0) return { state: s, events };
+  if (env0.displays.length === 0) return { state: s, events };
   const dt = Math.min(dtMs, 100) / 1000;
   s.sinceInteractionMs += dtMs;
 
-  if (env.paused && s.mode !== 'drag') {
+  if (env0.paused && s.mode !== 'drag') {
     return { state: s, events };
   }
+
+  // "Perch on windows": ride along with the window, or drop when it is gone; never sleep up there
+  if (s.perch && (s.mode === 'drag' || s.mode === 'fall')) s.perch = null;
+  if (s.perch) {
+    const r = ride(s.perch, s.x, env0);
+    if (r.kind === 'drop') Object.assign(s, unperch(s, r.reason, events));
+    else if (r.kind === 'ride') {
+      if (r.perch.displayId !== s.displayId) events.push({ type: 'display-changed', from: s.displayId, to: r.perch.displayId });
+      s.perch = r.perch;
+      s.displayId = r.perch.displayId;
+      s.x = r.x;
+      s.y = r.perch.y;
+    }
+    if (s.perch && (s.mode === 'sleep' || ((s.mode === 'idle' || s.mode === 'sit') && hardSleepDue(s, env0)))) Object.assign(s, unperch(s, 'sleep', events));
+  }
+  const env = s.perch ? ledgeEnv(env0, s.perch) : env0;
 
   s.modeMs += dtMs;
   let d = resolveDisplay(s, env, events);
@@ -748,12 +923,34 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
       break;
 
     case 'fall': {
+      const prevY = s.y;
       s.vy += GRAVITY * dt;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      s.vx *= 1 - 0.4 * dt;
+      s.vx *= 1 - FALL_DRAG * dt;
       d = resolveDisplay(s, env, events);
       clampToWalls(s, env, d, 0.5);
+      // coming down onto a window ledge ("Perch on windows")
+      const ledge = s.vy > 0 ? landingLedge(env, s, prevY, s.y) : null;
+      if (ledge) {
+        s.y = ledge.y;
+        if (s.vy > BOUNCE_MIN_SPEED) {
+          const impact = s.vy;
+          s.vy = -s.vy * BOUNCE_RESTITUTION;
+          s.vx *= 0.6;
+          events.push({ type: 'bounce', impact });
+        } else {
+          if (ledge.displayId !== s.displayId) events.push({ type: 'display-changed', from: s.displayId, to: ledge.displayId });
+          events.push({ type: 'landed', impact: s.vy });
+          events.push({ type: 'perched', id: ledge.id });
+          const hw = env.width / 2;
+          Object.assign(s, setMode({ ...s, vx: 0, vy: 0, displayId: ledge.displayId, x: clamp(s.x, ledge.left + hw, ledge.right - hw) }, 'idle', 800 + rng() * 1200), {
+            perch: ledge,
+            fallIgnore: null,
+          });
+        }
+        break;
+      }
       const f = floorY(d);
       if (s.y >= f) {
         s.y = f;
@@ -766,6 +963,7 @@ export function step(state: PetState, dtMs: number, env: PetEnv, rng: Rng = Math
           events.push({ type: 'landed', impact: s.vy });
           s.vx = 0;
           s.vy = 0;
+          if (s.fallIgnore !== undefined) s.fallIgnore = null;
           Object.assign(s, setMode(s, 'idle', 800 + rng() * 1200));
         }
       }
