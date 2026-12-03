@@ -41,6 +41,7 @@ import { AT_CAP_TOOLTIP, LAST_PET_TOOLTIP } from '../../shared/household/pets-ac
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
+import { initSupport } from './support.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
@@ -78,6 +79,7 @@ const ICONS: Record<string, { bg: string; svg: string }> = {
   privacy: { bg: '#be3455', svg: '<path d="M7 1.5l4.5 1.8v3.4c0 2.8-1.9 5-4.5 5.8-2.6-.8-4.5-3-4.5-5.8V3.3z" fill="currentColor"/>' },
   sounds: { bg: '#c2410c', svg: '<path d="M2 5.5h2.5L8 2.5v9L4.5 8.5H2z" fill="currentColor"/><path d="M9.5 5a2.5 2.5 0 0 1 0 4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>' },
   behaviour: { bg: '#2f3f68', svg: '<circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 1.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>' },
+  support: { bg: '#d63a6a', svg: '<path d="M7 12.2S1.8 8.9 1.8 5.3A2.7 2.7 0 0 1 7 4.1a2.7 2.7 0 0 1 5.2 1.2C12.2 8.9 7 12.2 7 12.2z" fill="currentColor"/>' },
   about: { bg: '#5f6572', svg: '<circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 6.2v3.5M7 4.4v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
 };
 
@@ -630,6 +632,7 @@ function render(next: SettingsSnapshot): void {
 
   renderPets(next);
   home.onSnapshot(next);
+  support.onSnapshot(next);
   renderMenuSections(s);
 
   // tricks & tap
@@ -1133,6 +1136,7 @@ window.setInterval(() => {
 }, 60_000);
 
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
+const support = initSupport(api);
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));

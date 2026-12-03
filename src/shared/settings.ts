@@ -8,6 +8,7 @@ import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColor
 import { UPDATE_CHANNELS, type UpdateChannel } from './updates.js';
 import { isPetId, newPetId } from './household/ids.js';
 import { hashString, seededRng } from './behaviour/clock.js';
+import { defaultSupportCard, sanitizeFirstRunAt, sanitizeSupportCard, type SupportCardState } from './support.js';
 
 export const SETTINGS_VERSION = 9;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -194,6 +195,12 @@ export interface Settings {
   updateNotify: boolean;
   /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
   updateBubbleShownFor: string | null;
+  /** First launch (ms epoch), set once by main; null until then. "30 days together" counts from here. Main-owned. */
+  firstRunAt: number | null;
+  /** The one milestone thank-you card (src/shared/support.ts). Off turns every support prompt off; the Den's pane stays. */
+  supportPrompts: boolean;
+  /** The milestone card's bookkeeping (src/shared/support.ts). Main-owned: changed only through the card's buttons. */
+  supportCard: SupportCardState;
 }
 
 /**
@@ -203,7 +210,7 @@ export interface Settings {
  * `updateBubbleShownFor` (main sets it when the bubble shows).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway', 'firstRunAt', 'supportCard'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -277,6 +284,9 @@ export function defaultSettings(): Settings {
     autoDownloadUpdates: true,
     updateNotify: false,
     updateBubbleShownFor: null,
+    firstRunAt: null,
+    supportPrompts: true,
+    supportCard: defaultSupportCard(),
   };
 }
 
@@ -457,6 +467,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
   if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
   else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
+  if (r.firstRunAt !== undefined) out.firstRunAt = sanitizeFirstRunAt(r.firstRunAt, out.firstRunAt);
+  out.supportPrompts = bool(r.supportPrompts, out.supportPrompts);
+  if (r.supportCard !== undefined) out.supportCard = sanitizeSupportCard(r.supportCard, out.supportCard);
   return out;
 }
 

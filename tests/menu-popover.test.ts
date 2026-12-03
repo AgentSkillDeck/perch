@@ -138,6 +138,7 @@ describe('popover action allow-list', () => {
       { type: 'quit' }, { type: 'close' }, { type: 'updateRestart' }, { type: 'updateLater' }, { type: 'updateNotes' }, { type: 'checkUpdates' },
       // multi-pet (design/multi-pet/SPEC.md §1.4, design/attention/SPEC.md §6)
       { type: 'focusPet', id: 'p_k2dog1' }, { type: 'addPet', species: 'dog' }, { type: 'removePet', id: 'p_000000' }, { type: 'playTogether' }, { type: 'feedAll' }, { type: 'game', game: 'laser' },
+      { type: 'supportLink', link: 'kofi' }, { type: 'supportCopy' }, { type: 'supportCard', answer: 'thanks' },
     ];
     for (const a of ok) expect(parseMenuAction(a), JSON.stringify(a)).not.toBeNull();
     const types = new Set(ok.map((a) => (a as { type: string }).type));

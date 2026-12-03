@@ -46,6 +46,7 @@ import { pickWatchLine } from '../shared/watch/lines.js';
 import { PowerWatcher } from './power.js';
 import { POWER_LIMITS } from '../shared/power.js';
 import { installMenu, type MenuHandle } from './menu/index.js';
+import { installSupport } from './support.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
 
@@ -501,6 +502,28 @@ function main(): void {
       const deps = { store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
+      // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
+      const leadPet = controller;
+      const support = installSupport({
+        store: s,
+        tallyFile: DEMO ? undefined : path.join(app.getPath('userData'), 'support.json'),
+        quiet: (now) => leadPet.dnd(now) || leadPet.quietHours(now),
+        meeting: () => leadPet.isShy() || leadPet.isRecording(),
+        petName: () => leadPet.petName(),
+        confirmGrownUp: async () => {
+          const g = await yieldDialog(() => dialog.showMessageBox({
+            type: 'question',
+            title: 'Grown-up check',
+            message: 'Kid-safe mode is on. Is a grown-up opening this?',
+            detail: 'This opens a website in your browser where people can send money to support Perch. Perch itself stays free.',
+            buttons: ['Yes, a grown-up agrees', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1,
+          }));
+          return g.response === 0;
+        },
+        forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',
+      });
       menu = installMenu({
         store: s,
         packs,
@@ -527,6 +550,7 @@ function main(): void {
           openRelease: () => updater?.openRelease(),
           checkNow: () => checkForUpdatesFromMenu(),
         },
+        support,
       });
       const theMenu = menu;
 

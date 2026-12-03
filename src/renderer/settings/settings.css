@@ -844,3 +844,53 @@ input[type='range'] {
   gap: 8px;
   padding: 0 14px 12px;
 }
+
+/* ---------- Support Perch (src/renderer/settings/support.ts) ---------- */
+.support-goals {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.supporter-names {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.supporter-names li {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-size: 12px;
+}
+/* the milestone thank-you card on Home: a quiet tinted box, no animation */
+.support-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+}
+.support-card[hidden] {
+  display: none;
+}
+.support-card .text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.support-card-title {
+  font-weight: 600;
+}
+.support-card-body {
+  color: var(--muted);
+  font-size: 12px;
+}
