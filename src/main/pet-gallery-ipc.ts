@@ -55,8 +55,9 @@ function gallerySession(allowLoopback: boolean): Electron.Session {
 export async function importShimejiInteractive(deps: IpcDeps): Promise<ImportResult> {
   let properties: ('openFile' | 'openDirectory')[] = ['openFile', 'openDirectory'];
   if (process.platform !== 'darwin') {
-    const q = await deps.overlays.yieldForDialog(() =>
+    const q = await deps.overlays.yieldForDialog((signal) =>
       dialog.showMessageBox({
+      signal,
         type: 'question',
         title: 'Import a Shimeji',
         message: 'Import a Shimeji from a .zip file or from a folder?',
@@ -84,7 +85,7 @@ export async function importShimejiInteractive(deps: IpcDeps): Promise<ImportRes
     return { ok: true, id: pack.manifest.id, name: pack.manifest.name };
   } catch (err) {
     const message = err instanceof PackError ? err.message : `Import failed: ${(err as Error).message}`;
-    void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Could not import Shimeji', message));
+    void deps.overlays.yieldForDialog((signal) => dialog.showMessageBox({ signal, type: 'error', message: 'Could not import Shimeji', detail: message }));
     return { ok: false, error: message };
   }
 }

@@ -114,7 +114,7 @@ function main(): void {
   let tray: PerchTray | null = null;
   let overlays: OverlayManager | null = null;
   /** Native dialogs while the overlay may be interactive: the overlay steps aside (src/main/dialog-yield.ts). */
-  const yieldDialog = <T,>(fn: () => T | Promise<T>): Promise<T> => (overlays ? overlays.yieldForDialog(fn) : Promise.resolve(fn()));
+  const yieldDialog = <T,>(fn: (signal?: AbortSignal) => T | Promise<T>): Promise<T> => (overlays ? overlays.yieldForDialog(fn) : Promise.resolve(fn()));
   let pet: PetController | null = null;
   let household: Household | null = null;
   let store: SettingsStore | null = null;
@@ -266,7 +266,8 @@ function main(): void {
           s.update({ kidMode: on });
           return;
         }
-        const g = await yieldDialog(() => dialog.showMessageBox({
+        const g = await yieldDialog((signal) => dialog.showMessageBox({
+      signal,
           type: 'warning',
           title: 'Grown-up check',
           message: 'Turn kid-safe replies off?',
@@ -288,7 +289,8 @@ function main(): void {
         const chosen = choice === 'auto' ? theBrain.pickProvider()?.id ?? 'local' : choice;
         if (s.get().kidMode) {
           // Kid-safe replies are on: a grown-up confirms before any text goes to an AI account.
-          const g = await yieldDialog(() => dialog.showMessageBox({
+          const g = await yieldDialog((signal) => dialog.showMessageBox({
+      signal,
             type: 'warning',
             title: 'Grown-up check',
             message: 'Kid-safe replies are on. Is a grown-up turning this on?',
@@ -304,7 +306,8 @@ function main(): void {
         }
         if (!s.get().brainConsentShown) {
           const name = PROVIDER_NAMES[chosen] ?? chosen;
-          const r = await yieldDialog(() => dialog.showMessageBox({
+          const r = await yieldDialog((signal) => dialog.showMessageBox({
+      signal,
             type: 'question',
             title: 'Smart replies',
             message: `Use ${name} for smart replies?`,
@@ -351,12 +354,13 @@ function main(): void {
         if (process.platform === 'darwin') {
           const ok = await yieldDialog(() => systemPreferences.askForMediaAccess('microphone')).catch(() => false);
           if (!ok) {
-            void yieldDialog(() => dialog.showErrorBox('Microphone', 'Perch was not allowed to use the microphone. You can change that in System Settings › Privacy & Security › Microphone.'));
+            void yieldDialog((signal) => dialog.showMessageBox({ signal, type: 'error', message: 'Microphone', detail: 'Perch was not allowed to use the microphone. You can change that in System Settings › Privacy & Security › Microphone.' }));
             s.update({ micEnabled: false });
             return;
           }
         }
-        const r = await yieldDialog(() => dialog.showMessageBox({
+        const r = await yieldDialog((signal) => dialog.showMessageBox({
+      signal,
           type: 'info',
           title: 'Voice commands',
           message: 'Push-to-talk voice commands',
@@ -563,7 +567,8 @@ function main(): void {
       // while streaming. Twitch chat leaves the computer, so kid-safe mode asks a grown-up first.
       const enableTwitchChat = async (on: boolean): Promise<void> => {
         if (on && s.get().kidMode) {
-          const g = await yieldDialog(() => dialog.showMessageBox({
+          const g = await yieldDialog((signal) => dialog.showMessageBox({
+      signal,
             type: 'warning',
             title: 'Grown-up check',
             message: 'Kid-safe mode is on. Is a grown-up turning on Twitch chat?',

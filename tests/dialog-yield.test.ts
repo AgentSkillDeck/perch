@@ -1,5 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { DIALOG_OVERLAY_LEVEL, OVERLAY_LEVEL, yieldForDialog, type YieldWindow } from '../src/main/dialog-yield.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  ABORT_GRACE_MS,
+  DIALOG_OVERLAY_LEVEL,
+  DIALOG_TIMEOUT_MS,
+  OVERLAY_LEVEL,
+  RESIGN_GRACE_MS,
+  cancelOpenDialogs,
+  dialogActive,
+  yieldForDialog,
+  type YieldWindow,
+} from '../src/main/dialog-yield.js';
 
 function fakeWin() {
   const w = {
@@ -65,4 +75,58 @@ describe('overlay yields to native dialogs', () => {
     expect(idx.match(/(?<!=> )dialog\.show(MessageBox|ErrorBox)\(/g)?.length ?? 0).toBeLessThanOrEqual(2);
     expect(ipc.match(/(?<!=> )dialog\.show(MessageBox|ErrorBox)\(/g)?.length ?? 0).toBe(0);
   });
+});
+
+/** a message box that closes (as Cancel) when its signal aborts, like Electron's showMessageBox({ signal }) */
+const box = (signal: AbortSignal) => new Promise<{ response: number }>((res) => signal.addEventListener('abort', () => res({ response: 1 })));
+
+describe('a dialog never stays where nobody can see it', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('closes as Cancel and frees the pets when the user goes to another app or desktop', async () => {
+    vi.useFakeTimers();
+    const w = fakeWin();
+    const p = yieldForDialog(() => [w], box);
+    expect(dialogActive()).toBe(true);
+    cancelOpenDialogs(); // focus stealing right as it opens must not close it
+    vi.advanceTimersByTime(RESIGN_GRACE_MS);
+    cancelOpenDialogs();
+    expect(await p).toEqual({ response: 1 });
+    expect(dialogActive()).toBe(false);
+    expect(w.level).toBe(OVERLAY_LEVEL);
+  });
+
+  it('closes by itself after the timeout', async () => {
+    vi.useFakeTimers();
+    const w = fakeWin();
+    const p = yieldForDialog(() => [w], box);
+    vi.advanceTimersByTime(DIALOG_TIMEOUT_MS);
+    expect(await p).toEqual({ response: 1 });
+    expect(w.level).toBe(OVERLAY_LEVEL);
+  });
+
+  it('a dialog that cannot be closed (a file picker) still gives the pets back', async () => {
+    vi.useFakeTimers();
+    const w = fakeWin();
+    let finish!: () => void;
+    const p = yieldForDialog(() => [w], () => new Promise<void>((r) => (finish = r)));
+    vi.advanceTimersByTime(RESIGN_GRACE_MS);
+    cancelOpenDialogs();
+    expect(w.level).toBe(DIALOG_OVERLAY_LEVEL);
+    vi.advanceTimersByTime(ABORT_GRACE_MS);
+    expect(w.level).toBe(OVERLAY_LEVEL);
+    expect(dialogActive()).toBe(false);
+    finish();
+    await p;
+    expect(w.level).toBe(OVERLAY_LEVEL);
+  });
+});
+
+it('every dialog shown while the pets are up can be closed (passes the signal, no showErrorBox)', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['src/main/ipc.ts', 'src/main/pet-gallery-ipc.ts', 'src/main/friends.ts']) {
+    const src = readFileSync(f, 'utf8');
+    expect(src, f).not.toMatch(/showErrorBox/);
+    expect(src.match(/showMessageBox\(/g)?.length ?? 0, f).toBe(src.match(/showMessageBox\((?:parent, )?\{[^}]*?signal/g)?.length ?? 0);
+  }
 });

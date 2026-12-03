@@ -93,7 +93,8 @@ export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult>
   // make .zip import unreachable (review M1), so they ask first.
   let properties: ('openFile' | 'openDirectory')[] = ['openFile', 'openDirectory'];
   if (process.platform !== 'darwin') {
-    const q = await deps.overlays.yieldForDialog(() => dialog.showMessageBox({
+    const q = await deps.overlays.yieldForDialog((signal) => dialog.showMessageBox({
+      signal,
       type: 'question',
       title: 'Import a pet',
       message: 'Import a pet from a .zip file or from a folder?',
@@ -122,7 +123,7 @@ export async function importPetInteractive(deps: IpcDeps): Promise<ImportResult>
     return { ok: true, id: pack.manifest.id, name: pack.manifest.name };
   } catch (err) {
     const message = err instanceof PackError ? err.message : `Import failed: ${(err as Error).message}`;
-    void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Could not import pet', message));
+    void deps.overlays.yieldForDialog((signal) => dialog.showMessageBox({ signal, type: 'error', message: 'Could not import pet', detail: message }));
     return { ok: false, error: message };
   }
 }
@@ -276,7 +277,7 @@ export function registerIpc(deps: IpcDeps): void {
           await setLaunchAtLogin(p.launchAtLogin);
           p.launchAtLogin = app.isPackaged || process.platform === 'linux' ? isLaunchAtLoginEnabled() : p.launchAtLogin;
         } catch (err) {
-          void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Launch at login', String((err as Error).message ?? err)));
+          void deps.overlays.yieldForDialog((signal) => dialog.showMessageBox({ signal, type: 'error', message: 'Launch at login', detail: String((err as Error).message ?? err) }));
           delete p.launchAtLogin;
         }
       }
@@ -329,7 +330,7 @@ export function registerIpc(deps: IpcDeps): void {
         if (store.get().petId === id) store.update({ petId: 'cat' });
         pet.refreshPack();
       } catch (err) {
-        void deps.overlays.yieldForDialog(() => dialog.showErrorBox('Could not remove pet', String((err as Error).message ?? err)));
+        void deps.overlays.yieldForDialog((signal) => dialog.showMessageBox({ signal, type: 'error', message: 'Could not remove pet', detail: String((err as Error).message ?? err) }));
       }
     }
     const snap = snapshotFor(deps);

@@ -1,4 +1,4 @@
-import { dialogActive, yieldForDialog } from './dialog-yield.js';
+import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
 import { holdStep, regionsToGlobal, watchdogStep, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
@@ -100,7 +100,11 @@ export class OverlayManager {
       this.rearmTimer = setInterval(() => this.rearmForwarding(), REARM_FORWARDING_MS);
       this.rearmTimer.unref?.();
       for (const ev of ['did-become-active', 'did-resign-active', 'browser-window-blur', 'browser-window-focus'] as const) {
-        (app.on as ((e: string, fn: () => void) => void) | undefined)?.call(app, ev, () => this.rearmForwarding());
+        (app.on as ((e: string, fn: () => void) => void) | undefined)?.call(app, ev, () => {
+          // a Perch dialog left behind on another app / desktop would keep the pets unclickable: close it
+          if (ev === 'did-resign-active') cancelOpenDialogs();
+          this.rearmForwarding();
+        });
       }
     }
     // PERCH_THEME=light|dark pins the appearance inside Perch only (screenshots / tests); unset follows the OS.
@@ -497,7 +501,7 @@ export class OverlayManager {
    * Run a native dialog with every overlay out of its way (src/main/dialog-yield.ts): click-through, below modal
    * panels, compose closed, app focused; restored afterwards and the renderer re-runs its hit test.
    */
-  yieldForDialog<T>(fn: () => Promise<T> | T): Promise<T> {
+  yieldForDialog<T>(fn: (signal: AbortSignal) => Promise<T> | T): Promise<T> {
     const live = () => [...this.overlays.values()].filter((o) => !o.win.isDestroyed());
     return yieldForDialog(() => live().map((o) => o.win), fn, {
       before: () => {

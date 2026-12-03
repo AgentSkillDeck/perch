@@ -28,7 +28,7 @@ export interface FriendsDeps {
   overlays: OverlayManager;
   household: Household;
   /** run a native dialog with the overlays out of the way (index.ts yieldDialog) */
-  yieldDialog<T>(fn: () => T | Promise<T>): Promise<T>;
+  yieldDialog<T>(fn: (signal?: AbortSignal) => T | Promise<T>): Promise<T>;
   /** push a fresh snapshot to the Den */
   push(): void;
   /** open the Den on a pane (the dev aid's Den shot) */
@@ -123,7 +123,7 @@ export function registerFriends(d: FriendsDeps): void {
   const fromSettings = (e: IpcMainInvokeEvent): boolean => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender;
   const box = (opts: MessageBoxOptions) => {
     const parent = settingsWindow();
-    return d.yieldDialog(() => (parent && !parent.isDestroyed() ? dialog.showMessageBox(parent, opts) : dialog.showMessageBox(opts)));
+    return d.yieldDialog((signal) => (parent && !parent.isDestroyed() ? dialog.showMessageBox(parent, { ...opts, signal }) : dialog.showMessageBox({ ...opts, signal })));
   };
 
   /** "Share my pet card": build, (grown-up check in kid-safe mode), save. */
