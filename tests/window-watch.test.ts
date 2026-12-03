@@ -2,9 +2,10 @@ import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('electron', () => ({ screen: { screenToDipRect: (_w: unknown, r: unknown) => r } }));
+import { MAC_HELPER, MAX_FAILURES, POLL_MS, REQUEST_TIMEOUT_MS, STALE_MS, WIN_HELPER, WindowWatch } from '../src/main/window-watch.js';
 
-const { MAC_HELPER, MAX_FAILURES, POLL_MS, REQUEST_TIMEOUT_MS, STALE_MS, WIN_HELPER, WindowWatch } = await import('../src/main/window-watch.js');
+// hoisted above the imports by vitest
+vi.mock('electron', () => ({ screen: { screenToDipRect: (_w: unknown, r: unknown) => r } }));
 
 interface Fake {
   stdin: PassThrough;
