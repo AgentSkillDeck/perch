@@ -176,6 +176,7 @@
       <!-- ============ Pets (the household) ============ -->
       <section class="pane" data-pane="pets" hidden>
         <header class="pane-head"><h1>Pets</h1><p class="blurb"></p></header>
+        <h2>Your pets</h2>
         <div class="group" id="hh-list"></div>
         <div class="group">
           <div class="row" data-k="add pet second household">
@@ -187,6 +188,7 @@
           <div class="row"><div class="text"><span class="label">Bring back</span><span class="help">They keep their name and colour.</span></div></div>
           <div id="hh-away"></div>
         </div>
+        <h2>Together</h2>
         <div class="group">
           <label class="row" data-k="together social play joint">
             <div class="text"><span class="label">Play together</span><span class="help">Pets greet, chase and nap together.</span></div>
@@ -197,6 +199,7 @@
             <input type="checkbox" class="switch" role="switch" id="socialBanter" />
           </label>
         </div>
+        <h2>Pet cards</h2>
         <div class="group" id="friends-group">
           <div class="row" data-k="desk friends pet card share save export">
             <div class="text"><span class="label">Share my pet card</span><span class="help" id="card-save-help">A small file that lets your pet visit a friend's desk.</span></div>
@@ -246,6 +249,7 @@
 
       <section class="pane" data-pane="relief" hidden>
         <header class="pane-head"><h1>Stress relief</h1><p class="blurb"></p></header>
+        <h2>Mood</h2>
         <div class="group">
           <label class="row" data-k="gentle mode dizzy faint bonk poke">
             <div class="text"><span class="label">Gentle mode</span><span class="help">No dizziness or fainting from lots of pokes.</span></div>
@@ -256,6 +260,7 @@
             <input type="checkbox" class="switch" role="switch" id="mischief" />
           </label>
         </div>
+        <h2>Breaks</h2>
         <div class="group">
           <label class="row" data-k="break reminders stretch water breathe refresh">
             <div class="text"><span class="label">Break reminders</span><span class="help">Offers a stretch, breath or water after long work.</span></div>
@@ -266,6 +271,7 @@
             <span class="with-unit"><input type="number" id="stretchIntervalMinutes" min="10" max="240" step="5" /> min</span>
           </div>
         </div>
+        <h2>Motion</h2>
         <div class="group">
           <div class="row" data-k="motion reduced zoomies spins flashing particles accessibility">
             <div class="text"><span class="label">Motion</span><span class="help">Reduced skips spins, zoomies and flashing.</span></div>
@@ -298,12 +304,14 @@
       <!-- ============ Chat & Voice ============ -->
       <section class="pane" data-pane="chat" hidden>
         <header class="pane-head"><h1>Chat &amp; Voice</h1><p class="blurb"></p></header>
+        <h2>Voice</h2>
         <div class="group">
           <div class="row" data-k="voice mode speak gibberish pet sounds silent read aloud meow quack">
             <div class="text"><span class="label">The pet’s voice</span><span class="help">How your pet sounds when it talks.</span></div>
             <div id="voiceMode" class="seg" role="radiogroup" aria-label="Voice"></div>
           </div>
         </div>
+        <h2>Talking</h2>
         <div class="group">
           <label class="row" data-k="microphone mic push to talk whisper listen speech">
             <div class="text"><span class="label">Microphone</span><span class="help">Push-to-talk; nothing leaves this computer.</span></div>
@@ -326,6 +334,7 @@
             <select id="whisperModel"></select>
           </div>
         </div>
+        <h2>Your lines</h2>
         <div class="group">
           <div class="row row-stack" data-k="quips lines sayings custom text">
             <div class="text"><span class="label">Your quips</span><span class="help">One per line; empty uses the pet’s own.</span></div>
@@ -382,6 +391,7 @@
       <!-- ============ Privacy & btw ============ -->
       <section class="pane" data-pane="privacy" hidden>
         <header class="pane-head"><h1>Privacy &amp; btw</h1><p class="blurb"></p></header>
+        <h2>Meetings &amp; alerts</h2>
         <div class="group">
           <label class="row" data-k="privacy watch mic camera microphone alert">
             <div class="text"><span class="label">Mic and camera alerts</span><span class="help">Says which app turned the mic or camera on.</span></div>
@@ -400,6 +410,7 @@
             <input type="checkbox" class="switch" role="switch" id="w-systemNotifications" />
           </label>
         </div>
+        <h2>Status</h2>
         <div class="group">
           <div class="row" id="privacyStatusRow" data-k="privacy status watching unavailable keepwatch mic camera system settings">
             <div class="text"><span class="label">Status</span><span class="help" id="privacyStatus">Checking…</span></div>
@@ -484,6 +495,7 @@
       <!-- ============ Behaviour & Quiet hours ============ -->
       <section class="pane" data-pane="behaviour" hidden>
         <header class="pane-head"><h1>Behaviour &amp; Quiet hours</h1><p class="blurb"></p></header>
+        <h2>Moving around</h2>
         <div class="group">
           <div class="row" data-k="attention clingy chill seek ladder invite">
             <div class="text"><span class="label">Attention</span><span class="help">How much the pet asks to play.</span></div>
@@ -509,6 +521,9 @@
             <div class="text"><span class="label">Perch on windows (beta)</span><span class="help" id="perchOnWindowsHelp">Rides on top of windows; never reads their titles or contents.</span></div>
             <input type="checkbox" class="switch" role="switch" id="perchOnWindows" />
           </label>
+        </div>
+        <h2>On screen</h2>
+        <div class="group">
           <label class="row" data-k="speech bubbles text lines">
             <div class="text"><span class="label">Speech bubbles</span><span class="help">Remarks, reactions and replies.</span></div>
             <input type="checkbox" class="switch" role="switch" id="speechBubbles" />
@@ -522,6 +537,7 @@
             <input type="checkbox" class="switch" role="switch" id="paused" />
           </label>
         </div>
+        <h2>Size &amp; look</h2>
         <div class="group">
           <div class="row" data-k="size small normal large huge">
             <div class="text"><span class="label">Size</span></div>
@@ -536,6 +552,7 @@
             <div id="quality" class="seg" role="radiogroup" aria-label="Quality"></div>
           </div>
         </div>
+        <h2>Seasons</h2>
         <div class="group">
           <label class="row" data-k="seasonal events seasons winter snow festive christmas holidays new year countdown fireworks halloween birthday">
             <div class="text"><span class="label">Seasonal events</span><span class="help" id="seasonHelp">Snow, festive days, Halloween and your pet's birthday.</span></div>
@@ -546,6 +563,7 @@
             <div id="hemisphere" class="seg" role="radiogroup" aria-label="Hemisphere"></div>
           </div>
         </div>
+        <h2>Kids</h2>
         <div class="group">
           <label class="row" data-k="kid safe replies children gentle content">
             <div class="text"><span class="label">Kid-safe replies</span><span class="help">Keeps replies gentle; turning it off asks a grown-up.</span></div>
