@@ -120,6 +120,39 @@
               <button id="open-folder" class="secondary">Open pets folder</button>
             </div>
           </div>
+          <div class="row" data-k="shimeji shimeji-ee import shime1 png convert">
+            <div class="text">
+              <span class="label">Shimeji</span>
+              <span class="help">Bring a Shimeji-ee character over: pick its folder or .zip with <code>shime1.png</code> … <code>shime46.png</code>. Perch turns it into a 2D pet. Only import art you are allowed to use.</span>
+            </div>
+            <div class="actions"><button id="import-shimeji" class="secondary">Import Shimeji…</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Gallery (community pets; nothing is fetched until Browse) ============ -->
+      <section class="pane" data-pane="gallery" hidden>
+        <header class="pane-head"><h1>Gallery</h1><p class="blurb"></p></header>
+        <div class="group" data-k="gallery community browse pets download install share">
+          <div class="row">
+            <div class="text">
+              <span class="label">Community pets</span>
+              <span class="help">Browsing fetches a list from GitHub; nothing is downloaded before that. Each pet is checked before it is installed, and pets are pictures only, never programs.</span>
+            </div>
+            <div class="actions"><button id="galleryBrowse">Browse pets</button></div>
+          </div>
+        </div>
+        <p class="hint" id="galleryKidNote" hidden></p>
+        <div id="galleryStatus" class="gallery-status" role="status" hidden></div>
+        <div id="galleryCards" class="cards gallery-cards row-plain" aria-label="Community pets"></div>
+        <div class="group" data-k="share submit your pet gallery pull request github">
+          <div class="row">
+            <div class="text">
+              <span class="label">Share your pet</span>
+              <span class="help">Send it to the gallery repo as a pull request. A person checks every pet before it is listed, and pet makers are credited by name.</span>
+            </div>
+            <div class="actions"><button id="galleryRepo" class="secondary">How to share</button></div>
+          </div>
         </div>
       </section>
 

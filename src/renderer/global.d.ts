@@ -2,6 +2,7 @@ import type { OverlayApi, SettingsApi } from '../shared/ipc.js';
 import type { PopoverApi } from '../shared/popover.js';
 import type { UpdatesApi } from '../shared/updates.js';
 import type { ScrapbookApi } from '../shared/scrapbook.js';
+import type { GalleryApi } from '../shared/pet-gallery.js';
 
 declare global {
   interface Window {
@@ -12,6 +13,8 @@ declare global {
     perchUpdates: UpdatesApi;
     /** The Den's Scrapbook pane: captures, milestones and the year card (src/main/share) */
     perchScrapbook: ScrapbookApi;
+    /** Den › Gallery and Import Shimeji (src/main/pet-gallery-ipc.ts) */
+    perchGallery: GalleryApi;
   }
 }
 

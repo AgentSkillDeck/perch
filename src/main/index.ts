@@ -51,6 +51,7 @@ import { Share } from './share/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
 import { StreamMode } from './stream/index.js';
+import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -563,6 +564,7 @@ function main(): void {
       };
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
+      registerPetGalleryIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
       // supporting Perch (src/main/support.ts): the tap tally, the milestone card, the Ko-fi link behind the grown-up check
       const leadPet = controller;
