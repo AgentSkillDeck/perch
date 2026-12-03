@@ -118,7 +118,7 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
     browse.disabled = s.state === 'loading';
     browse.textContent = s.state === 'idle' ? 'Browse pets' : s.state === 'ready' ? 'Refresh' : 'Try again';
     kidNote.hidden = !kidMode;
-    kidNote.textContent = 'Kid-safe mode is on: a grown-up confirms before browsing or installing, and only pets marked kid-safe are shown.';
+    kidNote.textContent = 'Kid-safe mode is on: only pets marked kid-safe are shown.';
     if (s.state !== 'ready') cards.replaceChildren();
     switch (s.state) {
       case 'idle':

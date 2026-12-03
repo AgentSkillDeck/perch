@@ -24,7 +24,7 @@ import {
   visibleGalleryPacks,
   type GalleryPack,
 } from '../src/shared/pet-gallery';
-import { PetGallery, readCapped, sha256Hex, type FetchLike, type ResponseLike, type GrownUpAsk } from '../src/main/pet-gallery';
+import { PetGallery, readCapped, sha256Hex, type FetchLike, type ResponseLike} from '../src/main/pet-gallery';
 import { PackManager } from '../src/main/packs';
 import { makeZip } from './helpers/make-zip';
 
@@ -227,12 +227,8 @@ function fakeFetch(routes: Record<string, { status?: number; bytes?: Uint8Array 
 describe('PetGallery', () => {
   let packs: PackManager;
   let kid = false;
-  let grownUp = true;
-  let asks: GrownUpAsk[] = [];
   beforeEach(async () => {
     kid = false;
-    grownUp = true;
-    asks = [];
     rmSync(path.join(USER_DATA, 'pets'), { recursive: true, force: true });
     mkdirSync(path.join(USER_DATA, 'pets'), { recursive: true });
     packs = new PackManager();
@@ -245,10 +241,6 @@ describe('PetGallery', () => {
       indexUrl: GALLERY_INDEX_URL,
       kidMode: () => kid,
       installedIds: () => new Set(packs.list().filter((p) => !p.builtIn).map((p) => p.manifest.id)),
-      confirmGrownUp: async (ask) => {
-        asks.push(ask);
-        return grownUp;
-      },
       installZip: async (zip, expectId) => {
         const p = await packs.importFrom(zip, { expectId });
         return { id: p.manifest.id, name: p.manifest.name };
@@ -271,21 +263,14 @@ describe('PetGallery', () => {
     expect(offline).toMatchObject({ state: 'error', message: expect.stringMatching(/reach/) });
   });
 
-  it('kid-safe mode asks a grown-up before browsing (once) and before each install', async () => {
+  it('kid-safe mode browses with no grown-up prompt (owner decision, beta.9)', async () => {
     kid = true;
-    grownUp = false;
     const f = fakeFetch({ [GALLERY_INDEX_URL]: { bytes: new TextEncoder().encode(index([entry()])) } });
     const g = make(f);
-    expect(await g.browse()).toEqual({ state: 'idle' });
-    expect(f.calls).toEqual([]);
-    grownUp = true;
-    await g.browse();
-    await g.browse();
-    expect(asks.filter((a) => a.kind === 'browse')).toHaveLength(2); // the declined one, then the yes; no third ask
-    grownUp = false;
-    expect(await g.install('pixel-fox')).toEqual({ ok: false, cancelled: true });
-    expect(asks.at(-1)).toEqual({ kind: 'install', name: 'Pixel Fox' });
-    expect(f.calls).toEqual([GALLERY_INDEX_URL, GALLERY_INDEX_URL]); // no download without the grown-up
+    expect(await g.browse()).toMatchObject({ state: 'ready' });
+    expect(f.calls).toEqual([GALLERY_INDEX_URL]);
+    const src = readFileSync(path.join(__dirname, '../src/main/pet-gallery.ts'), 'utf8');
+    expect(src).not.toMatch(/confirmGrownUp/);
   });
 
   it('kid-safe mode cannot install a hidden pack by id', async () => {

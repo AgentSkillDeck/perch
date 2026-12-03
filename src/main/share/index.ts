@@ -67,7 +67,8 @@ export class Share {
   private saveTimer: NodeJS.Timeout | null = null;
   private busy = false;
   /** a grown-up said yes to the Ko-fi line on the year card (this session only) */
-  private supportApproved = false;
+  /** the Ko-fi line is always allowed on the year card (no grown-up prompt: owner decision, beta.9) */
+  private supportApproved = true;
   private readonly live = new Set<Notification>();
   private offIpc: (() => void) | null = null;
   /** the popover wants a refresh (the anniversary card changed) */

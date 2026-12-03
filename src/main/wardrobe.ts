@@ -6,7 +6,7 @@
  * Local only: no network, no account, no verification. One unref'd timer, every 20 minutes (a day boundary is noticed
  * within that), plus a check at start.
  */
-import { dialog, shell, type IpcMain, type IpcMainInvokeEvent } from 'electron';
+import { shell, type IpcMain, type IpcMainInvokeEvent } from 'electron';
 import { effectiveWear, equip, giftLine, markFound, nextGift, recordActiveDay, type WardrobeState } from '../shared/wardrobe.js';
 import type { PetsAction, PetsResult } from '../shared/household/pets-actions.js';
 import type { SettingsStore } from './settings-store.js';
@@ -102,20 +102,6 @@ export function registerWardrobeIpc(ipcMain: IpcMain, deps: WardrobeIpcDeps): vo
     if (deps.openKofi) {
       await deps.openKofi();
       return { ok: true };
-    }
-    if (deps.store.get().kidMode) {
-      const g = await deps.yieldDialog(() =>
-        dialog.showMessageBox({
-          type: 'question',
-          title: 'Grown-up check',
-          message: 'Open Ko-fi in your browser?',
-          detail: 'Kid-safe mode is on. This opens a page on the internet where people can send Perch a tip. Is a grown-up here?',
-          buttons: ['Yes, a grown-up agrees', 'Cancel'],
-          defaultId: 1,
-          cancelId: 1,
-        }),
-      );
-      if (g.response !== 0) return { ok: false };
     }
     await shell.openExternal(KOFI_URL);
     return { ok: true };

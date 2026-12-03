@@ -133,18 +133,6 @@ export function registerFriends(d: FriendsDeps): void {
     if (!inst) return { ok: false, message: 'There is no pet to share.' };
     const pc = hh.pet(inst.id);
     const name = pc?.petName() ?? inst.name;
-    if (s.kidMode) {
-      const g = await box({
-        type: 'question',
-        title: 'Grown-up check',
-        message: `Save ${name}'s pet card to share?`,
-        detail: "A pet card is a small file with your pet's kind, colour, name and a short line. Nothing else goes in it. Is a grown-up OK with sharing it?",
-        buttons: ['Yes, a grown-up agrees', 'Cancel'],
-        defaultId: 1,
-        cancelId: 1,
-      });
-      if (g.response !== 0) return { ok: false, cancelled: true };
-    }
     const card = await makeCard(d, inst, bio);
     const parent = settingsWindow();
     const opts = {

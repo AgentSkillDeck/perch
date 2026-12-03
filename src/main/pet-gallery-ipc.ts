@@ -13,7 +13,7 @@ import type { ImportResult } from '../shared/ipc.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { pushSettingsChanged, type IpcDeps } from './ipc.js';
 import { PackError } from './packs.js';
-import { PetGallery, type FetchLike, type GrownUpAsk } from './pet-gallery.js';
+import { PetGallery, type FetchLike } from './pet-gallery.js';
 import { settingsWindow } from './settings-window.js';
 import { importShimeji } from './shimeji-import.js';
 
@@ -49,31 +49,6 @@ function gallerySession(allowLoopback: boolean): Electron.Session {
     });
   }
   return ses;
-}
-
-function grownUpDialog(deps: IpcDeps, ask: GrownUpAsk): Promise<boolean> {
-  const opts =
-    ask.kind === 'browse'
-      ? {
-          message: 'Kid-safe mode is on. Is a grown-up opening the gallery?',
-          detail: 'Browsing downloads a list of pets made by the Perch community from GitHub. Only pets marked kid-safe are shown.',
-        }
-      : {
-          message: `Is a grown-up installing “${ask.name}”?`,
-          detail: 'This downloads a pet made by someone in the Perch community from GitHub. Perch checks it before installing, and pets are pictures only, never programs.',
-        };
-  return deps.overlays
-    .yieldForDialog(() =>
-      dialog.showMessageBox({
-        type: 'question',
-        title: 'Grown-up check',
-        ...opts,
-        buttons: ['Yes, a grown-up agrees', 'Cancel'],
-        defaultId: 1,
-        cancelId: 1,
-      }),
-    )
-    .then((r) => r.response === 0);
 }
 
 /** "Import Shimeji…" from the Den: pick a folder or .zip, convert, install, switch to it. */
@@ -123,7 +98,6 @@ export function registerPetGalleryIpc(deps: IpcDeps): PetGallery {
     allowLoopback: src.allowLoopback,
     kidMode: () => deps.store.get().kidMode,
     installedIds: () => new Set(deps.packs.list().filter((p) => !p.builtIn).map((p) => p.manifest.id)),
-    confirmGrownUp: (ask) => grownUpDialog(deps, ask),
     installZip: async (zip, expectId) => {
       const pack = await deps.packs.importFrom(zip, { expectId });
       return { id: pack.manifest.id, name: pack.manifest.name };

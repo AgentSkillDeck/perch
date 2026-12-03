@@ -108,6 +108,6 @@ export function renderWardrobe(next: SettingsSnapshot): void {
   box.checked = w.supporter;
   $('wd-thanks').hidden = !w.supporter;
   $('wd-thanks').textContent = SUPPORTER_THANKS;
-  $('wd-kofi-help').textContent = s.kidMode ? 'Opens Ko-fi in your browser. Kid-safe mode is on, so a grown-up says yes first.' : 'Opens Ko-fi in your browser. Every item here is yours either way.';
+  $('wd-kofi-help').textContent = 'Opens Ko-fi in your browser. Every item here is yours either way.';
   $('wd-supporter-grid').replaceChildren(...SUPPORTER_ACCESSORIES.map((a) => tile(a, w, pet, !w.supporter, 'Tick "I\'ve supported Perch" above to unlock')));
 }

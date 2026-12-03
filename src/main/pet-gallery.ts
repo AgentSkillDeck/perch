@@ -87,7 +87,6 @@ async function fetchBytes(fetchFn: FetchLike, url: string, max: number, timeoutM
   }
 }
 
-export type GrownUpAsk = { kind: 'browse' } | { kind: 'install'; name: string };
 
 export interface PetGalleryDeps {
   fetch: FetchLike;
@@ -97,8 +96,6 @@ export interface PetGalleryDeps {
   kidMode(): boolean;
   /** ids of packs the user already installed (built-ins never collide: gallery ids are refused if they clash) */
   installedIds(): ReadonlySet<string>;
-  /** the main-process grown-up dialog; true = a grown-up agreed */
-  confirmGrownUp(ask: GrownUpAsk): Promise<boolean>;
   /** the existing importer: install the verified zip, refusing a pet.json whose id is not `expectId` */
   installZip(zipPath: string, expectId: string): Promise<{ id: string; name: string }>;
   /** a fresh temp directory for one download */
@@ -111,7 +108,6 @@ export class PetGallery {
   private index: GalleryPack[] | null = null;
   private skipped = 0;
   private status: GalleryStatus = { state: 'idle' };
-  private browseApproved = false;
   private previews = new Map<string, string | null>();
   private installing = new Set<string>();
 
@@ -125,13 +121,9 @@ export class PetGallery {
     return { state: 'ready', packs: shown.map((p) => packView(p, installed.has(p.id))), hiddenForKids, skipped: this.skipped };
   }
 
-  /** The user clicked "Browse pets" (or "Try again"): fetch the index. Kid-safe mode asks a grown-up once per run. */
+  /** The user clicked "Browse pets" (or "Try again"): fetch the index. Kid-safe mode only filters what is shown (no prompt). */
   async browse(): Promise<GalleryStatus> {
     if (this.status.state === 'loading') return this.view();
-    if (this.deps.kidMode() && !this.browseApproved) {
-      if (!(await this.deps.confirmGrownUp({ kind: 'browse' }))) return this.view();
-      this.browseApproved = true;
-    }
     this.status = { state: 'loading' };
     try {
       const r = await fetchBytes(this.deps.fetch, this.deps.indexUrl, MAX_INDEX_BYTES, this.deps.indexTimeoutMs ?? 15_000, !!this.deps.allowLoopback);
@@ -190,12 +182,11 @@ export class PetGallery {
     return this.entry(id)?.authorUrl ?? null;
   }
 
-  /** Download, verify (size + sha256), then install through the normal importer. Kid-safe mode asks a grown-up first. */
+  /** Download, verify (size + sha256), then install through the normal importer. */
   async install(id: unknown): Promise<GalleryInstallResult> {
     const p = this.entry(id);
     if (!p) return { ok: false, error: 'That pet is not in the gallery list.' };
     if (this.installing.has(p.id)) return { ok: false, cancelled: true };
-    if (this.deps.kidMode() && !(await this.deps.confirmGrownUp({ kind: 'install', name: p.name }))) return { ok: false, cancelled: true };
     this.installing.add(p.id);
     let dir: string | null = null;
     try {
