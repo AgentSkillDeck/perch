@@ -204,8 +204,14 @@ describe('status header', () => {
     expect(statusText(base)).toMatchObject({ title: 'Mochi is content', chip: '🔊 60%', tone: 'awake' });
     expect(statusText({ ...base, mode: 'sleep' }).title).toBe('Mochi is napping 💤');
     expect(statusText({ ...base, workingAgent: { agent: 'Claude Code', where: '~/Project/x' }, agentCount: 2 })).toMatchObject({
-      title: 'Mochi is watching Claude Code 👀', caption: 'In ~/Project/x and 1 more', tone: 'busy',
+      title: 'Mochi is watching Claude Code 👀', caption: 'And 1 more agent at work.', tone: 'busy',
     });
+    // the header never names the working folder
+    for (const where of ['~', '~/Project/x', undefined]) {
+      const t = statusText({ ...base, workingAgent: { agent: 'Codex', where }, agentCount: 1 });
+      expect(t.caption).toBe('Keeping you company.');
+      expect(`${t.title} ${t.caption}`).not.toMatch(/folder|~|Project/);
+    }
     expect(statusText({ ...base, quietUntil: 5000 })).toMatchObject({ title: 'Mochi is keeping quiet 🤫', chip: '🤫 until 08:00' });
     expect(statusText({ ...base, sounds: false }).chip).toBe('🔇 off');
     expect(statusText({ ...base, shy: true, mode: 'sleep' }).title).toBe('Mochi is hiding 🙈');

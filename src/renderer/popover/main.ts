@@ -101,9 +101,54 @@ function chip(label: string, pressed: boolean, onClick: () => void, title?: stri
 
 // ---------- sections ----------
 
+/** quiet disclosures that stay as the owner left them (Play "More", Pet "Change look"); never reset on blur */
+const PREF_MORE = 'perch.popover.playMore';
+const PREF_LOOK = 'perch.popover.lookOpen';
+function pref(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+function setPref(key: string, on: boolean): void {
+  try {
+    localStorage.setItem(key, on ? '1' : '0');
+  } catch {
+    /* storage off: the disclosure just forgets */
+  }
+}
+let moreOpen = pref(PREF_MORE);
+let lookOpen = pref(PREF_LOOK);
+/** the one thing the last click opened: only it plays the reveal animation (render() rebuilds on every push) */
+let reveal: string | null = null;
+function revealOnce(node: HTMLElement, key: string): HTMLElement {
+  if (reveal === key) {
+    node.classList.add('reveal');
+    reveal = null;
+  }
+  return node;
+}
+
+const CHEVRON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** a quiet full-width row that opens a section part: label, a short summary, a chevron that turns */
+function disclosure(label: string, summary: string, open: boolean, onToggle: () => void, cls = ''): HTMLButtonElement {
+  const b = el('button', `disclose${cls ? ` ${cls}` : ''}`);
+  b.type = 'button';
+  b.setAttribute('aria-expanded', String(open));
+  const chev = el('span', 'chev');
+  chev.innerHTML = CHEVRON;
+  b.append(el('span', 'dl', label), el('span', 'ds', summary), chev);
+  b.addEventListener('click', onToggle);
+  return b;
+}
+
 function playSection(s: MenuState): HTMLElement[] {
-  const tiles = el('div', 'tiles');
-  const tile = (em: string, label: string, title: string, onClick: () => void, more?: 'feed' | 'trick') => {
+  // the everyday four are big; the rest sit in a quieter grid behind "More"
+  const main = el('div', 'tiles main-tiles');
+  const extra = el('div', 'tiles extra-tiles');
+  const tile = (where: HTMLElement, em: string, label: string, title: string, onClick: () => void, more?: 'feed' | 'trick') => {
     const b = el('button', 'tile');
     b.type = 'button';
     b.title = title;
@@ -123,6 +168,7 @@ function playSection(s: MenuState): HTMLElement[] {
         pressTimer = window.setTimeout(() => {
           long = true;
           picker = picker === more ? null : more;
+          reveal = 'picker';
           render();
         }, 450);
       });
@@ -137,42 +183,67 @@ function playSection(s: MenuState): HTMLElement[] {
         // Feed always opens the food list (pick what to drop); Trick does a random trick unless ▾ is pressed
         if (more === 'feed' || (e.target as HTMLElement).classList.contains('more')) {
           picker = picker === more ? null : more;
+          reveal = 'picker';
           render();
           return;
         }
         onClick();
       });
     } else b.addEventListener('click', onClick);
-    tiles.append(b);
+    where.append(b);
   };
-  tile('🎤', 'Talk', `Talk to ${s.name}`, () => act({ type: 'talk' }));
-  tile(s.play.favourite.emoji || '🍖', 'Feed', `Choose a food for ${s.name}`, () => act({ type: 'feed' }), 'feed');
-  tile('✨', 'Trick', 'A random trick (▾ to choose)', () => act({ type: 'trick' }), 'trick');
-  tile('🫧', 'Breathe', 'Breathe along for a minute', () => act({ type: 'breathe' }));
-  tile('🎉', 'Party', 'Party!', () => act({ type: 'party' }));
-  tile('📍', 'Here', 'Bring the pet to this screen', () => act({ type: 'bringHere' }));
-  tile('📸', 'Photo', `A photo of just ${s.name}, saved to Pictures › Perch (${s.platform === 'darwin' ? '⌃⌥P' : 'Ctrl+Alt+P'})`, () => act({ type: 'snap' }));
-  tile('🎬', 'Clip', `A 4-second clip of ${s.name} as a GIF, saved to Pictures › Perch`, () => act({ type: 'clip' }));
   const g = s.games;
-  if (g?.together) tile('🤝', 'Together', 'Play together', () => act({ type: 'playTogether' }));
+  tile(main, '🎤', 'Talk', `Talk to ${s.name}`, () => act({ type: 'talk' }));
+  tile(main, s.play.favourite.emoji || '🍖', 'Feed', `Choose a food for ${s.name}`, () => act({ type: 'feed' }), 'feed');
+  tile(main, '✨', 'Trick', 'A random trick (▾ to choose)', () => act({ type: 'trick' }), 'trick');
+  const fetchTile = (where: HTMLElement) => tile(where, '🎾', 'Fetch', `Throw a toy for ${s.name}: drag it and let go`, () => act({ type: 'game', game: 'fetch' }));
+  const hereTile = (where: HTMLElement) => tile(where, '📍', 'Here', 'Bring the pet to this screen', () => act({ type: 'bringHere' }));
+  // the fourth big tile is the game when there is one, else "Here"
+  if (g?.fetch) fetchTile(main);
+  else hereTile(main);
+  tile(extra, '🫧', 'Breathe', 'Breathe along for a minute', () => act({ type: 'breathe' }));
+  tile(extra, '🎉', 'Party', 'Party!', () => act({ type: 'party' }));
+  if (g?.fetch) hereTile(extra);
+  tile(extra, '📸', 'Photo', `A photo of just ${s.name}, saved to Pictures › Perch (${s.platform === 'darwin' ? '⌃⌥P' : 'Ctrl+Alt+P'})`, () => act({ type: 'snap' }));
+  tile(extra, '🎬', 'Clip', `A 4-second clip of ${s.name} as a GIF, saved to Pictures › Perch`, () => act({ type: 'clip' }));
+  if (g?.together) tile(extra, '🤝', 'Together', 'Play together', () => act({ type: 'playTogether' }));
   // like Feed, a plain click never drops food: it opens a one-choice list (each pet's favourite) to confirm
   if (g?.feedAll)
-    tile('🍽️', 'Feed all', 'A favourite for everyone', () => {
+    tile(extra, '🍽️', 'Feed all', 'A favourite for everyone', () => {
       picker = picker === 'feedAll' ? null : 'feedAll';
+      reveal = 'picker';
       render();
     });
-  if (g?.fetch) tile('🎾', 'Fetch', `Throw a toy for ${s.name}: drag it and let go`, () => act({ type: 'game', game: 'fetch' }));
-  if (g?.hide) tile('🙈', 'Hide', `Hide and seek: ${s.name} hides, tap to find`, () => act({ type: 'game', game: 'hide' }));
-  if (g?.laser) tile('🔴', 'Laser', 'Laser dot for the cat: move the pointer, hold still to make it pounce', () => act({ type: 'game', game: 'laser' }));
-  if (g?.tug) tile('🪢', 'Tug', 'Tug of war: press and hold the toy by the dog', () => act({ type: 'game', game: 'tug' }));
-  const out = [...heading('play'), tiles];
+  if (g?.hide) tile(extra, '🙈', 'Hide', `Hide and seek: ${s.name} hides, tap to find`, () => act({ type: 'game', game: 'hide' }));
+  if (g?.laser) tile(extra, '🔴', 'Laser', 'Laser dot for the cat: move the pointer, hold still to make it pounce', () => act({ type: 'game', game: 'laser' }));
+  if (g?.tug) tile(extra, '🪢', 'Tug', 'Tug of war: press and hold the toy by the dog', () => act({ type: 'game', game: 'tug' }));
+
+  // "Feed all" lives in the extra grid: its picker keeps that grid open
+  const showExtra = moreOpen || picker === 'feedAll';
+  const names = [...extra.children].map((t) => (t as HTMLElement).dataset.tile);
+  const toggle = disclosure(showExtra ? 'Less' : 'More', showExtra ? '' : String(names.length), showExtra, () => {
+    moreOpen = !showExtra;
+    setPref(PREF_MORE, moreOpen);
+    if (!moreOpen && picker === 'feedAll') picker = null;
+    reveal = 'more';
+    render();
+  }, 'more-toggle');
+  toggle.title = showExtra ? 'Fewer actions' : `More: ${names.join(', ')}`;
+  const out = [...heading('play', toggle), main];
+  if (showExtra) out.push(revealOnce(extra, 'more'));
   // the picker opens right under the row of the tile that opened it (not below every tile, where it went unnoticed)
   const place = (p: HTMLElement, opener: string, title: string) => {
     p.prepend(el('div', 'picker-title', title));
-    const all = [...tiles.children];
-    const i = all.findIndex((t) => (t as HTMLElement).dataset.tile === opener);
-    const end = i < 0 ? all.length - 1 : Math.min(all.length - 1, Math.floor(i / 6) * 6 + 5);
-    all[end].after(p);
+    revealOnce(p, 'picker');
+    for (const [grid, cols] of [[main, 4], [extra, 4]] as const) {
+      const all = [...grid.children];
+      const i = all.findIndex((t) => (t as HTMLElement).dataset.tile === opener);
+      if (i < 0) continue;
+      const end = Math.min(all.length - 1, Math.floor(i / cols) * cols + cols - 1);
+      all[end].after(p);
+      return;
+    }
+    main.after(p);
   };
   if (picker === 'feed') {
     const p = el('div', 'picker');
@@ -188,6 +259,22 @@ function playSection(s: MenuState): HTMLElement[] {
     place(p, 'Trick', 'Pick a trick');
   }
   return out;
+}
+
+/** "+" at the household limit: a short inline hint under the row, gone after a few seconds */
+const CAP_HINT_MS = 4000;
+let capHint = false;
+let capHintTimer: number | null = null;
+function showCapHint(): void {
+  if (capHintTimer !== null) clearTimeout(capHintTimer);
+  if (!capHint) reveal = 'capHint';
+  capHint = true;
+  render();
+  capHintTimer = window.setTimeout(() => {
+    capHintTimer = null;
+    capHint = false;
+    render();
+  }, CAP_HINT_MS);
 }
 
 /** The household row: every pet (the ring is the one the popover acts on), "+" to add, ✕ to send one home. */
@@ -226,20 +313,37 @@ function householdRow(s: MenuState): HTMLElement | null {
   }
   const add = el('button', 'hpet add', '+');
   add.type = 'button';
-  add.disabled = !h.canAdd;
-  add.title = h.addTip;
-  add.setAttribute('aria-label', h.addTip);
-  add.setAttribute('aria-pressed', String(adding));
+  // at the limit "+" stays a live button: a click explains the limit (a faded dead button read as broken)
+  const atCap = !h.canAdd;
+  add.title = atCap ? `${h.addTip} Send one home in the Den to swap.` : h.addTip;
+  add.setAttribute('aria-label', add.title);
+  if (atCap) add.classList.add('at-cap');
+  else add.setAttribute('aria-pressed', String(adding));
   add.addEventListener('click', () => {
+    if (atCap) {
+      showCapHint();
+      return;
+    }
     adding = !adding;
+    reveal = 'adding';
     render();
   });
-  // a disabled button shows no tooltip on hover in Chromium: wrap it so the reason still reads
   const wrap = el('span', 'add-wrap');
-  wrap.title = h.addTip;
   wrap.append(add);
   row.append(wrap);
-  return row;
+  if (!capHint || !atCap) return row;
+  // the hint sits right under the row and goes away on its own
+  const hint = el('div', 'cap-hint');
+  hint.setAttribute('role', 'status');
+  const n = h.pets.length;
+  hint.append(el('span', '', `${n === 2 ? 'Two' : n} pets is the most for now. Send one home in the Den to swap.`));
+  const open = el('button', 'link-btn on', 'Open Pets');
+  open.type = 'button';
+  open.addEventListener('click', () => act({ type: 'openDen', pane: 'pets' }));
+  hint.append(open);
+  const box = el('div', 'household-wrap');
+  box.append(row, revealOnce(hint, 'capHint'));
+  return box;
 }
 
 function petSection(s: MenuState): HTMLElement[] {
@@ -270,9 +374,47 @@ function petSection(s: MenuState): HTMLElement[] {
   }
   const hrow = householdRow(s);
   const out = [...heading('pet'), ...(hrow ? [hrow] : [])];
+  const currentColour = s.custom ? customLabel(s.custom) : (s.colors.find((c) => c.current)?.name ?? '');
+  const currentPet = s.pets.find((p) => p.current)?.name ?? '';
+  // "Change look": the species faces and the colour dots stay folded away until asked for. Adding a pet always
+  // shows the faces (they are the picker for the new pet); the custom colour picker keeps it open too.
+  const lookVisible = lookOpen || colorOpen;
+  if (!adding) {
+    const d = disclosure('Change look', lookVisible ? '' : currentColour, lookVisible, () => {
+      lookOpen = !lookVisible;
+      if (!lookOpen) colorOpen = false;
+      setPref(PREF_LOOK, lookOpen);
+      reveal = 'look';
+      render();
+    });
+    d.title = `Change ${s.name} into another pet${currentPet ? ` (now ${currentPet})` : ''}, or pick a colour`;
+    // a peek at what is set now: the species face and the colour swatch
+    if (!lookVisible) {
+      const peek = el('span', 'peek');
+      const face = s.pets.find((p) => p.current)?.portraitUrl;
+      if (face) {
+        const img = el('img');
+        img.src = face;
+        img.alt = '';
+        peek.append(img);
+      }
+      const sw = s.custom?.body ?? s.colors.find((c) => c.current)?.swatch;
+      if (sw) {
+        const dot = el('span', 'peek-dot');
+        dot.style.background = sw;
+        peek.append(dot);
+      }
+      d.querySelector('.ds')!.before(peek);
+    }
+    out.push(d);
+  }
+  if (!adding && !lookVisible) return out;
+  const look = el('div', 'look');
   // two rows of pet faces read as one list: say what the second row does
-  out.push(el('div', 'sublabel', adding ? 'Pick a pet to add' : `Change ${s.name} into`));
-  out.push(av);
+  look.append(el('div', 'sublabel', adding ? 'Pick a pet to add' : `Change ${s.name} into`));
+  look.append(av);
+  out.push(revealOnce(look, adding ? 'adding' : 'look'));
+  if (adding) return out;
   if (s.colors.length || s.customAllowed) {
     const dots = el('div', 'dots');
     dots.setAttribute('role', 'radiogroup');
@@ -323,9 +465,8 @@ function petSection(s: MenuState): HTMLElement[] {
       });
       dots.append(add);
     }
-    const name = s.custom ? customLabel(s.custom) : (s.colors.find((c) => c.current)?.name ?? '');
-    dots.append(el('span', 'dot-name', name));
-    out.push(dots);
+    dots.append(el('span', 'dot-name', currentColour));
+    look.append(dots);
     if (colorOpen && s.customAllowed) {
       const initial = s.custom ?? { body: s.colors.find((c) => c.current)?.swatch.startsWith('#') ? s.colors.find((c) => c.current)!.swatch : '#f0953c' };
       if (!picker2 || pickerSpecies !== s.species) {
@@ -337,7 +478,7 @@ function petSection(s: MenuState): HTMLElement[] {
           onSave: (c) => act({ type: 'saveColor', custom: c }),
         });
       } else picker2.set(initial, s.species);
-      out.push(picker2.el);
+      look.append(picker2.el);
     }
   }
   return out;
@@ -348,10 +489,12 @@ function soundSection(s: MenuState): HTMLElement[] {
   const quietOn = snd.quietUntil !== null;
   const status = el('span', `link-btn${quietOn ? ' on' : ''}`, snd.quietLabel);
   const out = [...heading('sound', status)];
-  // Sounds: switch row with the volume slider inline under the title
-  const row = switchRow(snd.on ? '🔊' : '🔇', 'Sounds', '', snd.on, (v) => act({ type: 'sounds', on: v }));
-  const vol = el('div', 'volume');
-  const range = el('input');
+  // Sounds: one line of icon, slider, %, switch
+  const row = el('div', 'srow sound-row');
+  row.title = snd.on ? 'Sounds on' : 'Sounds off';
+  const badge = el('span', 'sicon', snd.on ? '🔊' : '🔇');
+  badge.setAttribute('aria-hidden', 'true');
+  const range = el('input', 'vol');
   range.type = 'range';
   range.min = '0';
   range.max = '100';
@@ -359,29 +502,41 @@ function soundSection(s: MenuState): HTMLElement[] {
   range.value = String(Math.round(snd.volume * 100));
   range.disabled = !snd.on;
   range.setAttribute('aria-label', 'Volume');
+  range.style.setProperty('--v', `${range.value}%`);
   const outp = el('output', '', `${Math.round(snd.volume * 100)}%`);
   range.addEventListener('pointerdown', () => (draggingVolume = true));
   range.addEventListener('pointerup', () => (draggingVolume = false));
   range.addEventListener('input', () => {
     outp.textContent = `${range.value}%`;
+    range.style.setProperty('--v', `${range.value}%`);
     act({ type: 'volume', value: Number(range.value) / 100 });
   });
-  range.addEventListener('click', (e) => e.preventDefault()); // inside the <label>: never toggles the switch
-  vol.append(range, outp);
-  row.querySelector('.txt')!.append(vol);
+  const sw = el('input', 'switch');
+  sw.type = 'checkbox';
+  sw.setAttribute('role', 'switch');
+  sw.setAttribute('aria-label', 'Sounds');
+  sw.checked = snd.on;
+  sw.addEventListener('change', () => act({ type: 'sounds', on: sw.checked }));
+  row.append(badge, range, outp, sw);
   out.push(row);
-  out.push(switchRow('🙈', 'Shy in meetings', snd.shyAvailable ? 'Hides while the camera is on' : 'Needs mic and camera alerts', snd.shy, (v) => act({ type: 'shy', on: v }), !snd.shyAvailable));
-  const chips = el('div', 'chips');
-  chips.setAttribute('role', 'group');
-  chips.setAttribute('aria-label', 'Quiet');
-  chips.append(
-    el('span', 'chips-label', '🤫 Quiet'),
+  const shy = switchRow('🙈', 'Shy in meetings', snd.shyAvailable ? '' : 'Needs mic and camera alerts', snd.shy, (v) => act({ type: 'shy', on: v }), !snd.shyAvailable);
+  shy.title = snd.shyAvailable ? 'Hides while the camera is on' : 'Needs mic and camera alerts';
+  out.push(shy);
+  // Quiet: a segmented control. Main only knows "quiet until", so only Off can show as the chosen one.
+  const quiet = el('div', 'quiet-row');
+  const seg = el('div', 'seg');
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', 'Quiet');
+  seg.append(
     chip('30m', false, () => act({ type: 'quiet', choice: '30m' }), 'Quiet for 30 minutes'),
     chip('1h', false, () => act({ type: 'quiet', choice: '1h' }), 'Quiet for an hour'),
     chip('Tomorrow', false, () => act({ type: 'quiet', choice: 'tomorrow' }), 'Quiet until 08:00 tomorrow'),
     chip('Off', !quietOn, () => act({ type: 'quiet', choice: 'off' }), 'Not quiet'),
   );
-  out.push(chips);
+  const ql = el('span', 'sicon', '🤫');
+  ql.setAttribute('aria-hidden', 'true');
+  quiet.append(ql, el('span', 'qlabel', 'Quiet'), seg);
+  out.push(quiet);
   return out;
 }
 
@@ -572,10 +727,10 @@ function render(): void {
     const sec = el('section', 'section');
     sec.dataset.section = id;
     sec.append(...BUILDERS[id](s));
-    nodes.push(sec, el('div', 'divider'));
+    nodes.push(sec);
   }
-  if (!s.sections.length) nodes.push(el('div', 'divider'));
   root.replaceChildren(...nodes);
+  reveal = null;
 }
 
 $('den').addEventListener('click', () => act({ type: 'openDen' }));
@@ -603,7 +758,13 @@ window.addEventListener('blur', () => {
   adding = false;
   colorOpen = false;
   draggingVolume = false;
+  capHint = false;
 });
+
+// a sideways scroll position must never stick (the panel has no horizontal content to scroll to)
+window.addEventListener('scroll', () => {
+  if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
+}, { passive: true });
 
 // main sizes the window to the content
 const ro = new ResizeObserver(() => api.setHeight(Math.ceil($('root').getBoundingClientRect().height)));
@@ -615,9 +776,14 @@ api.onState((s) => {
 });
 
 // capture harness hook (scripts/capture): open an ⓘ or a picker from outside
-(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | null; color?: boolean }) => void }).__perchMenu = (o) => {
+(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | 'feedAll' | null; color?: boolean; look?: boolean; more?: boolean; adding?: boolean; capHint?: boolean; title?: string }) => void }).__perchMenu = (o) => {
   if (o.info) for (const id of o.info) infoOpen.add(id);
   if (o.picker !== undefined) picker = o.picker;
   if (o.color !== undefined) colorOpen = o.color;
+  if (o.look !== undefined) lookOpen = o.look;
+  if (o.more !== undefined) moreOpen = o.more;
+  if (o.adding !== undefined) adding = o.adding;
+  if (o.title !== undefined && state) state = { ...state, status: { ...state.status, title: o.title } };
+  if (o.capHint) return showCapHint();
   render();
 };

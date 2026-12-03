@@ -137,9 +137,10 @@ export function statusText(i: StatusInput): StatusText {
   if (i.shy) return { title: `${i.name} is hiding 🙈`, caption: 'Back when the camera or screen share stops.', chip, tone: 'quiet' };
   if (i.mode === 'sleep') return { title: `${i.name} is napping 💤`, caption: 'Tap it to wake it up.', chip, tone: 'asleep' };
   if (i.workingAgent) {
-    const more = i.agentCount > 1 ? ` and ${i.agentCount - 1} more` : '';
-    const where = !i.workingAgent.where ? 'Working' : i.workingAgent.where === '~' ? 'In your home folder' : `In ${i.workingAgent.where}`;
-    return { title: `${i.name} is watching ${i.workingAgent.agent} 👀`, caption: where + more, chip, tone: 'busy' };
+    // never the working folder: the header is glanced at in screen shares, and the path says little anyway
+    const others = i.agentCount - 1;
+    const caption = others > 0 ? `And ${others} more ${others === 1 ? 'agent' : 'agents'} at work.` : 'Keeping you company.';
+    return { title: `${i.name} is watching ${i.workingAgent.agent} 👀`, caption, chip, tone: 'busy' };
   }
   if (quietManual) return { title: `${i.name} is keeping quiet 🤫`, caption: `Still and silent until ${fmt(i.quietUntil!)}.`, chip, tone: 'quiet' };
   if (i.quietHours) return { title: `${i.name} is keeping quiet 🤫`, caption: 'Quiet hours: still and silent.', chip, tone: 'quiet' };
