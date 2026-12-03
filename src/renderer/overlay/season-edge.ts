@@ -59,14 +59,15 @@ function drawSnow(g: CanvasRenderingContext2D, w: number, h: number): void {
   g.closePath();
   const grad = g.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(1, '#e3ecf7');
+  grad.addColorStop(0.45, '#f1f5fb');
+  grad.addColorStop(1, '#d5e0ee');
   g.fillStyle = grad;
   g.fill();
   // a soft blue-grey rim so the snow reads on a white desktop too
   g.beginPath();
   prof.forEach((y, i) => (i === 0 ? g.moveTo(0, y) : g.lineTo(i * step, y)));
-  g.strokeStyle = 'rgba(110, 135, 170, 0.35)';
-  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(95, 120, 160, 0.55)';
+  g.lineWidth = 1.2;
   g.stroke();
   // a few flakes resting on top
   const r = rand(11);

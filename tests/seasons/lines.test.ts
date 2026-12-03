@@ -41,7 +41,7 @@ describe('season lines (design/seasons/lines)', () => {
       lines: [
         ...good.lines.filter((l) => !(l.set === 'halloween' && l.trigger === 'greet')),
         { id: 'cat-season-900', set: 'winter', trigger: 'idle', mood: 'calm', action: 'none', say: 'A ghost made of snow. Boo.', emoji: [] },
-        { id: 'cat-season-901', set: 'winter', trigger: 'idle', mood: 'calm', action: 'fly', say: 'Snow is fine I suppose', emoji: ['🎃'] },
+        { id: 'cat-season-901', set: 'winter', trigger: 'idle', mood: 'calm', action: 'fly' as never, say: 'Snow is fine I suppose', emoji: ['🎃'] },
         { id: 'bad', set: 'spring' as never, trigger: 'idle', mood: 'calm', action: 'none', say: good.lines[0].say, emoji: [] },
       ],
     };

@@ -767,6 +767,7 @@ export class PetController {
 
   /** While an event is on, Random sometimes picks its trick (never when Random is turned off for it). */
   private seasonTrickPick(): string | null {
+    if (this.reducedMotion()) return null;
     const view = this.season(Date.now());
     if (!view || Math.random() >= 0.2) return null;
     return this.disabledForRandom().includes(view.trick) ? null : view.trick;

@@ -19,7 +19,7 @@ function snowBurst(ctx: TrickContext, n: number, delayMs = 0): void {
       gravity: 700,
       drag: 0.6,
       ttlMs: range(ctx, 700, 1200),
-      size: range(ctx, 4, 8) * s,
+      size: range(ctx, 2.5, 5) * s,
       color: pick(ctx, ['#ffffff', '#f2f7ff', '#e6f0ff']),
       floorY: ctx.pet.feetY,
       bounce: 0.1,
