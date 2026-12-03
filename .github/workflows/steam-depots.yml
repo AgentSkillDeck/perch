@@ -1,5 +1,6 @@
 # Builds the Steam depots for Windows and Linux (design/steam/CHECKLIST.md) and smoke-tests each one. Manual only:
-# nothing is uploaded to Steam from here. Download the artifacts and upload them with steamcmd. The macOS depot is built
+# nothing is uploaded to Steam from here. Download the artifacts, untar them into dist-steam/depots/ and upload with
+# steamcmd. The macOS depot is built
 # on the maintainer's Mac (`npm run dist:steam`) so it can be signed and notarized.
 name: steam-depots
 on:
@@ -61,12 +62,13 @@ jobs:
           sudo chown root:root "$RUNNER_TEMP/linux-smoke/chrome-sandbox"
           sudo chmod 4755 "$RUNNER_TEMP/linux-smoke/chrome-sandbox"
           xvfb-run -a -s "-screen 0 1920x1080x24" scripts/smoke-test.sh "$RUNNER_TEMP/linux-smoke/perch" ${{ matrix.args }}
+      # a tarball, because artifact zips drop Unix permissions (the Linux depot needs its executable bits)
+      - name: Pack the depot
+        run: tar -czf "steam-depot-${{ matrix.name }}.tar.gz" -C dist-steam/depots "${{ matrix.name }}" "${{ matrix.name }}.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: steam-depot-${{ matrix.name }}
-          path: |
-            dist-steam/depots/${{ matrix.name }}
-            dist-steam/depots/${{ matrix.name }}.txt
+          path: steam-depot-${{ matrix.name }}.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Upload the smoke log on failure

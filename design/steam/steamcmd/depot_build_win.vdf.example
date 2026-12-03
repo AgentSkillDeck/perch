@@ -1,0 +1,14 @@
+// Depot for the win build: everything in dist-steam/depots/win-x64/ (npm run dist:steam on that OS).
+"DepotBuild"
+{
+	"DepotID" "<DEPOT_ID_WIN>"
+	"FileMapping"
+	{
+		"LocalPath" "win-x64/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	// never ship these (scripts/steam/depot-layout.ts FORBIDDEN_IN_DEPOT)
+	"FileExclusion" "steam_appid.txt"
+	"FileExclusion" "app-update.yml"
+}

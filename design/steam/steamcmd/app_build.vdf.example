@@ -1,0 +1,18 @@
+// steamcmd app build script for Perch (design/steam/CHECKLIST.md, step 6).
+// Copy to app_build_<APPID>.vdf next to the depot scripts, replace every <...>, and keep it out of git if you add
+// anything private. Paths are relative to this file.
+"AppBuild"
+{
+	"AppID" "<APPID>"
+	"Desc" "Perch <VERSION>"
+	// Upload to a private beta branch first ("internal"); set it live from the Steamworks site after testing.
+	"SetLive" "internal"
+	"ContentRoot" "../../../dist-steam/depots/"
+	"BuildOutput" "../../../dist-steam/steamcmd-output/"
+	"Depots"
+	{
+		"<APPID+1>" "depot_build_win.vdf"
+		"<APPID+2>" "depot_build_mac.vdf"
+		"<APPID+3>" "depot_build_linux.vdf"
+	}
+}

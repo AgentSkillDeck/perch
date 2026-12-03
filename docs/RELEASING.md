@@ -183,8 +183,11 @@ never sees drafts. The release stays a pre-release.
 ## What is not done in CI
 
 - macOS (needs the local Developer ID certificate and notary credentials; no signing secrets exist in GitHub).
-- Windows code signing (no certificate). Users click **More info**, then **Run anyway** in SmartScreen. The
-  installer will keep triggering this until a certificate is bought, and reputation takes time even then.
+- Windows code signing, until the secrets exist. release.yml signs with Azure Trusted Signing or a .pfx as soon as
+  they are set, and checks the signatures; [WINDOWS_SIGNING.md](WINDOWS_SIGNING.md) has the steps. Until then users
+  click **More info**, then **Run anyway** in SmartScreen, and reputation takes time even after signing.
+- Smoke tests: ci.yml launches the packaged Windows x64 and Linux x64 apps with `--smoke-test` on every push (start,
+  load the overlay, quit 0). That is not a hardware test; see the real-hardware pass in WINDOWS_SIGNING.md.
 - Auto-update feeds are uploaded but never published by CI: the workflow uploads `latest.yml` (the win-x64 and
   win-arm64 ymls merged by `scripts/release/update-info.mjs merge`), `latest-linux*.yml` and the exe blockmaps to
   the draft; mac.sh uploads `latest-mac.yml` and the zip blockmaps. Installed copies see the release once
