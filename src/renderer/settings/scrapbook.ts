@@ -1,0 +1,257 @@
+/**
+ * The Den's Scrapbook pane: 📸 photos and 🎬 clips saved in Pictures/Perch, the milestone moments from the diary,
+ * and the "A year with <pet>" card, drawn here on a 1080x1350 canvas and saved by main (window.perchScrapbook,
+ * src/main/share). Main sends thumbnails and the portrait as data URLs, so the canvas is never tainted.
+ */
+import type { ScrapbookState, YearCardPayload } from '../../shared/scrapbook.js';
+import { YEAR_CARD_HEIGHT, YEAR_CARD_WIDTH } from '../../shared/year-card.js';
+
+const $ = <T extends HTMLElement>(id: string): T => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`missing #${id}`);
+  return el as T;
+};
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+const SPECIES_EMOJI: Record<string, string> = {
+  cat: '🐱', dog: '🐶', dragon: '🐲', duck: '🦆', penguin: '🐧', frog: '🐸', slime: '🟢', bunny: '🐰', hamster: '🐹', guineapig: '🐹',
+};
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  if (!src) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+/** Wrap `text` into lines no wider than `max` px with the context's current font. */
+function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(next).width > max && cur) {
+      lines.push(cur);
+      cur = w;
+    } else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+
+/** Draw the card. Warm paper, the portrait, four tiles, a sign-off and (maybe) the support line. */
+export async function drawYearCard(canvas: HTMLCanvasElement, card: YearCardPayload): Promise<void> {
+  const W = YEAR_CARD_WIDTH;
+  const H = YEAR_CARD_HEIGHT;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const d = card.data;
+  // paper
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#fff4e8');
+  g.addColorStop(1, '#ffe3cc');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  // soft sun behind the pet
+  const sun = ctx.createRadialGradient(W / 2, 360, 20, W / 2, 360, 300);
+  sun.addColorStop(0, 'rgba(255,148,70,0.35)');
+  sun.addColorStop(1, 'rgba(255,148,70,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, 700);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#1a1206';
+  ctx.font = `800 76px ${FONT}`;
+  const titleLines = wrap(ctx, d.title, W - 140);
+  let y = 132;
+  for (const l of titleLines.slice(0, 2)) {
+    ctx.fillText(l, W / 2, y);
+    y += 84;
+  }
+  ctx.fillStyle = '#7a5a43';
+  ctx.font = `500 34px ${FONT}`;
+  ctx.fillText(d.subtitle, W / 2, y - 22);
+
+  // the pet
+  const portrait = await loadImage(card.portrait);
+  const py = y + 10;
+  const size = 330;
+  if (portrait) {
+    const k = Math.min(size / portrait.width, size / portrait.height);
+    const pw = portrait.width * k;
+    const ph = portrait.height * k;
+    ctx.drawImage(portrait, W / 2 - pw / 2, py + (size - ph) / 2, pw, ph);
+  } else {
+    ctx.font = `220px ${FONT}`;
+    ctx.fillText(SPECIES_EMOJI[card.species] ?? '🐾', W / 2, py + 260);
+  }
+
+  // four tiles
+  const tx = 70;
+  const tw = (W - 2 * tx - 30) / 2;
+  const th = 200;
+  let ty = py + size + 30;
+  d.tiles.forEach((t, i) => {
+    const x = tx + (i % 2) * (tw + 30);
+    const yy = ty + Math.floor(i / 2) * (th + 30);
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    roundRect(ctx, x, yy, tw, th, 28);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.font = `52px ${FONT}`;
+    ctx.fillText(t.emoji, x + 30, yy + 72);
+    ctx.fillStyle = '#1a1206';
+    ctx.font = `800 ${t.value.length > 9 ? 46 : 64}px ${FONT}`;
+    ctx.fillText(t.value.length > 16 ? `${t.value.slice(0, 15)}…` : t.value, x + 30, yy + 142);
+    ctx.fillStyle = '#7a5a43';
+    ctx.font = `500 28px ${FONT}`;
+    ctx.fillText(wrap(ctx, t.label, tw - 60)[0] ?? '', x + 30, yy + 180);
+  });
+  ty += 2 * th + 30 + 62;
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#4a3423';
+  ctx.font = `500 32px ${FONT}`;
+  if (d.extra) {
+    for (const l of wrap(ctx, d.extra, W - 160).slice(0, 2)) {
+      ctx.fillText(l, W / 2, ty);
+      ty += 42;
+    }
+  }
+  ty += 14;
+  ctx.fillStyle = '#1a1206';
+  ctx.font = `italic 600 34px ${FONT}`;
+  for (const l of wrap(ctx, d.closing, W - 160).slice(0, 2)) {
+    ctx.fillText(l, W / 2, ty);
+    ty += 44;
+  }
+
+  // footer: the brand, then the gentle line about Ko-fi (in Kid-safe mode only after a grown-up's yes)
+  ctx.fillStyle = '#7a5a43';
+  ctx.font = `500 26px ${FONT}`;
+  const foot = d.support ? wrap(ctx, `☕ ${d.support}`, W - 180) : [];
+  let fy = H - 56;
+  for (const l of [...foot].reverse()) {
+    ctx.fillText(l, W / 2, fy);
+    fy -= 34;
+  }
+  ctx.font = `800 30px ${FONT}`;
+  ctx.fillStyle = '#e2672b';
+  ctx.fillText('perch', W / 2, fy - (foot.length ? 10 : 0));
+}
+
+export interface ScrapbookPane {
+  refresh(): void;
+}
+
+export function initScrapbook(): ScrapbookPane {
+  const sb = window.perchScrapbook;
+  const grid = $('sbGrid');
+  const moments = $('sbMoments');
+  const canvas = $<HTMLCanvasElement>('sbCard');
+  const save = $<HTMLButtonElement>('sbCardSave');
+  const support = $<HTMLButtonElement>('sbSupport');
+  const status = $('sbCardStatus');
+  let card: YearCardPayload | null = null;
+  let loading = false;
+
+  const renderState = (s: ScrapbookState) => {
+    $('sbFolderHint').textContent = `Saved in ${s.folder}. Only Perch's own pictures are shown here.`;
+    $('sbDiaryOff').hidden = !s.diaryOff;
+    moments.replaceChildren(
+      ...s.moments.map((m) => {
+        const c = el('div', 'sb-moment');
+        c.append(el('span', 'sb-moment-em', m.emoji), el('span', 'sb-moment-title', m.title), el('span', 'sb-moment-when', m.when));
+        return c;
+      }),
+    );
+    if (!s.items.length) {
+      grid.replaceChildren(el('p', 'hint', 'No photos yet. Press 📸 above, or ⌃⌥P (Ctrl+Alt+P) any time.'));
+      return;
+    }
+    grid.replaceChildren(
+      ...s.items.map((it) => {
+        const b = el('button', 'sb-item');
+        b.type = 'button';
+        b.title = `${it.name}: show it in its folder`;
+        if (it.thumb) {
+          const img = el('img');
+          img.alt = it.kind === 'gif' ? 'A clip' : 'A photo';
+          img.src = it.thumb;
+          b.append(img);
+        } else b.append(el('span', 'sb-ph', it.kind === 'gif' ? '🎬' : '📸'));
+        if (it.kind === 'gif') b.append(el('span', 'sb-badge', 'GIF'));
+        b.addEventListener('click', () => sb.reveal(it.name));
+        return b;
+      }),
+    );
+  };
+
+  const showCard = async (c: YearCardPayload | null) => {
+    card = c;
+    if (!c) return;
+    await drawYearCard(canvas, c);
+    support.hidden = !c.data.supportGated;
+    save.disabled = false;
+  };
+
+  const refresh = () => {
+    if (loading) return;
+    loading = true;
+    void Promise.all([sb.state().then((s) => s && renderState(s)), sb.card().then(showCard)])
+      .catch(() => {})
+      .finally(() => (loading = false));
+  };
+
+  $('sbPhoto').addEventListener('click', () => {
+    sb.capture('photo');
+    window.setTimeout(refresh, 1500);
+  });
+  $('sbClip').addEventListener('click', () => {
+    sb.capture('clip');
+    window.setTimeout(refresh, 7000);
+  });
+  $('sbFolder').addEventListener('click', () => sb.openFolder());
+  support.addEventListener('click', () => void sb.supportGate().then(showCard));
+  save.addEventListener('click', () => {
+    if (!card) return;
+    save.disabled = true;
+    status.textContent = 'Saving…';
+    canvas.toBlob(async (blob) => {
+      const name = blob ? await sb.saveCard(new Uint8Array(await blob.arrayBuffer())).catch(() => null) : null;
+      status.textContent = name ? `Saved as ${name}.` : 'Could not save the card.';
+      save.disabled = false;
+      refresh();
+    }, 'image/png');
+  });
+  // refresh when the window comes back (a photo taken from the popover meanwhile)
+  window.addEventListener('focus', () => {
+    if (!$('panes').querySelector<HTMLElement>('.pane[data-pane="scrapbook"]')?.hidden) refresh();
+  });
+  return { refresh };
+}

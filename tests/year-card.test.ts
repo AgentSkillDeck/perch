@@ -101,3 +101,19 @@ describe('scrapbook', () => {
     ]);
   });
 });
+
+describe('scrapbook IPC', () => {
+  it('the Den preload uses the SCRAPBOOK_CH names (sandboxed preloads cannot import them)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { SCRAPBOOK_CH } = await import('../src/shared/scrapbook');
+    const src = readFileSync('src/preload/settings.ts', 'utf8');
+    for (const ch of Object.values(SCRAPBOOK_CH)) expect(src).toContain(`'${ch}'`);
+  });
+
+  it('accepts only PNG bytes for the card', async () => {
+    const { isPng } = await import('../src/shared/scrapbook');
+    expect(isPng(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]))).toBe(true);
+    expect(isPng(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0]))).toBe(false);
+    expect(isPng(new Uint8Array(0))).toBe(false);
+  });
+});

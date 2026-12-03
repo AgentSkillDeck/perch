@@ -226,6 +226,8 @@ export interface MenuState {
   };
   /** games the Play section offers for the focus pet / household */
   games?: { fetch: boolean; hide: boolean; laser: boolean; tug: boolean; together: boolean; feedAll: boolean };
+  /** the quiet "A year with <pet>" card near the anniversary (src/main/share); absent = none */
+  yearCard?: { title: string; text: string };
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;
@@ -303,16 +305,23 @@ export type MenuAction =
   | { type: 'removePet'; id: string }
   | { type: 'playTogether' }
   | { type: 'feedAll' }
-  | { type: 'game'; game: GameId };
+  | { type: 'game'; game: GameId }
+  /** 📸 a photo / 🎬 a short clip of the focus pet, saved to Pictures/Perch (src/main/share) */
+  | { type: 'snap' }
+  | { type: 'clip' }
+  /** the quiet anniversary card: open the Scrapbook's year card, or put it away until next year */
+  | { type: 'yearCardOpen' }
+  | { type: 'yearCardDismiss' };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
   'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes', 'checkUpdates',
   'focusPet', 'addPet', 'removePet', 'playTogether', 'feedAll', 'game',
+  'snap', 'clip', 'yearCardOpen', 'yearCardDismiss',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset plus the privacy links (no quit, no settings writes). */
-export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy', 'playTogether', 'feedAll', 'game'] as const satisfies readonly MenuAction['type'][];
+export const HOME_ACTION_TYPES = ['talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'openPrivacy', 'playTogether', 'feedAll', 'game', 'snap', 'clip'] as const satisfies readonly MenuAction['type'][];
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
@@ -338,6 +347,10 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'checkUpdates':
     case 'playTogether':
     case 'feedAll':
+    case 'snap':
+    case 'clip':
+    case 'yearCardOpen':
+    case 'yearCardDismiss':
       return { type: t };
     case 'focusPet':
     case 'removePet':

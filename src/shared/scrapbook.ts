@@ -4,7 +4,7 @@
  */
 import { localDayKey } from './day-stats.js';
 import type { HistoryFile } from './history.js';
-import { plainDay } from './year-card.js';
+import { plainDay, type YearCardData } from './year-card.js';
 
 export type CaptureKind = 'png' | 'gif';
 
@@ -79,4 +79,49 @@ export interface ScrapbookState {
   folder: string;
   /** the diary is switched off in the Den */
   diaryOff: boolean;
+}
+
+/** The year card as the Den receives it: the words and numbers, plus the portrait as a data URL (no canvas taint). */
+export interface YearCardPayload {
+  data: YearCardData;
+  petName: string;
+  species: string;
+  /** data:image/png;base64 portrait, or '' (the Den draws an emoji instead) */
+  portrait: string;
+  /** the anniversary this card is for (1, 2, …), or null when made on demand */
+  anniversary: number | null;
+}
+
+/** IPC channels of the Den's Scrapbook pane. The sandboxed preload inlines these; a test checks they match. */
+export const SCRAPBOOK_CH = {
+  state: 'scrapbook:state',
+  reveal: 'scrapbook:reveal',
+  openFolder: 'scrapbook:open-folder',
+  card: 'scrapbook:card',
+  saveCard: 'scrapbook:save-card',
+  supportGate: 'scrapbook:support-gate',
+  capture: 'scrapbook:capture',
+} as const;
+
+/** Biggest year-card PNG main accepts from the Den. */
+export const MAX_CARD_BYTES = 12 * 1024 * 1024;
+
+/** True for bytes that start with the PNG signature. */
+export function isPng(b: Uint8Array): boolean {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  return b.length > 8 && sig.every((v, i) => b[i] === v);
+}
+
+/** Preload API exposed to the Den as window.perchScrapbook. */
+export interface ScrapbookApi {
+  state(): Promise<ScrapbookState | null>;
+  /** show a saved capture in Finder / Explorer (by file name; main checks it) */
+  reveal(name: string): void;
+  openFolder(): void;
+  card(): Promise<YearCardPayload | null>;
+  /** save the drawn card (PNG bytes); resolves to the saved file name, or null */
+  saveCard(png: Uint8Array): Promise<string | null>;
+  /** Kid-safe: ask a grown-up before the Ko-fi line goes on the card; resolves to the new card */
+  supportGate(): Promise<YearCardPayload | null>;
+  capture(kind: 'photo' | 'clip'): void;
 }

@@ -116,5 +116,8 @@ describe('encodeGif', () => {
   it('flattens transparency onto the backdrop', () => {
     const px = flatten(new Uint8Array([0, 0, 0, 0, 255, 0, 0, 255, 0, 0, 0, 128]), { r: 200, g: 100, b: 50 });
     expect([...px]).toEqual([200, 100, 50, 255, 255, 0, 0, 255, 100, 50, 25, 255]);
+    // premultiplied: a half-transparent red is stored as 128,0,0,128
+    const pm = flatten(new Uint8Array([128, 0, 0, 128]), { r: 200, g: 100, b: 50 }, true);
+    expect([...pm]).toEqual([228, 50, 25, 255]);
   });
 });

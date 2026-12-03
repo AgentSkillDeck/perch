@@ -41,6 +41,7 @@ import { AT_CAP_TOOLTIP, LAST_PET_TOOLTIP } from '../../shared/household/pets-ac
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
 import { initHome } from './home.js';
+import { initScrapbook } from './scrapbook.js';
 import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
@@ -66,6 +67,7 @@ function speciesOf(pack: PackInfo): string {
 
 const ICONS: Record<string, { bg: string; svg: string }> = {
   home: { bg: '#e2672b', svg: '<path d="M2 7L7 2.5 12 7v5H8.5V9h-3v3H2z" fill="currentColor"/>' },
+  scrapbook: { bg: '#be3455', svg: '<rect x="1.5" y="3.5" width="11" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7.5" r="2" fill="currentColor"/><path d="M4.5 3.5l1-1.5h3l1 1.5" fill="currentColor"/>' },
   menubar: { bg: '#4b5563', svg: '<rect x="1.5" y="2" width="11" height="2.2" rx=".6" fill="currentColor"/><rect x="5" y="5.5" width="6.5" height="6.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' },
   pets: { bg: '#d9772b', svg: '<circle cx="4.6" cy="5" r="2.1" fill="currentColor"/><circle cx="9.6" cy="5.6" r="1.8" fill="currentColor"/><path d="M1 12a3.6 3.6 0 0 1 7.2 0zM6.7 12a2.95 3 0 0 1 5.9 0z" fill="currentColor"/>' },
   pet: { bg: '#ff9446', svg: '<path d="M3 6l2-3 2 3h2l2-3 2 3v3a5 5 0 0 1-10 0z" fill="currentColor"/>' },
@@ -156,6 +158,7 @@ function showPane(id: string, remember = false): void {
   home?.sync();
   if (id === 'brain') ensureBrainsScanned();
   if (id === 'privacy') void refreshPrivacyStatus();
+  if (id === 'scrapbook') scrapbook?.refresh();
 }
 
 /** Privacy pane: whether the watch can see the mic and camera (from the same state the popover shows). */
@@ -884,7 +887,7 @@ function renderMenuSections(s: Settings): void {
     : 'Nothing chosen: the popover shows the status and the footer only.';
 }
 
-const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify'] as const;
+const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
 const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
@@ -1132,6 +1135,7 @@ window.setInterval(() => {
   if (snap && !document.hidden) render(snap);
 }, 60_000);
 
+const scrapbook = initScrapbook();
 const home = initHome(api, () => activePane === 'home' && !$('panes').querySelector<HTMLElement>('.pane[data-pane="home"]')!.hidden);
 buildNav();
 api.onChanged(render);

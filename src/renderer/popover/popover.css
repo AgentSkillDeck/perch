@@ -656,6 +656,21 @@ input:focus-visible {
   overflow: hidden;
 }
 
+/* the yearly card (renderYearCard): same quiet box as the update banner */
+#year-card {
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+#year-card[hidden] {
+  display: none;
+}
+
 /* household row (multi-pet): bigger avatars with names, the focus ring, "+" to add, ✕ to send home */
 .household {
   display: flex;

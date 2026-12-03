@@ -46,6 +46,7 @@ import { pickWatchLine } from '../shared/watch/lines.js';
 import { PowerWatcher } from './power.js';
 import { POWER_LIMITS } from '../shared/power.js';
 import { installMenu, type MenuHandle } from './menu/index.js';
+import { Share } from './share/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
 
@@ -104,6 +105,7 @@ function main(): void {
   let store: SettingsStore | null = null;
   let brain: Brain | null = null;
   let menu: MenuHandle | null = null;
+  let share: Share | null = null;
   let updater: Updater | null = null;
   /** Every Settings/Den window may read and drive the updater (updates:* IPC, docs/integration/autoupdate.md). */
   const openSettingsWin = (pane?: string) => {
@@ -134,6 +136,8 @@ function main(): void {
     pet?.stop();
     menu?.destroy();
     menu = null;
+    share?.destroy();
+    share = null;
     store?.flushSync();
     overlays?.destroy();
     tray?.destroy();
@@ -213,6 +217,19 @@ function main(): void {
       const hh = household;
       controller = hh.createLead();
       pet = controller;
+      // Share the moment (src/main/share): the daily diary, 📸 photos and 🎬 clips of the pet, the Scrapbook
+      share = new Share({ store: s, packs, overlays, lead: () => hh.lead, demo: DEMO });
+      share.installIpc();
+      const theShare = share;
+      share.onChanged = () => menu?.refresh();
+      // Ctrl+Alt+P: a photo of the pet; Ctrl+Alt+Shift+P: a short clip
+      for (const [accel, kind] of [['Control+Alt+P', 'photo'], ['Control+Alt+Shift+P', 'clip']] as const) {
+        try {
+          if (!globalShortcut.register(accel, () => void (kind === 'photo' ? theShare.photo(hh.lead) : theShare.clip(hh.lead)))) console.warn('[perch] could not register', accel);
+        } catch (err) {
+          console.warn('[perch] bad capture shortcut:', (err as Error).message);
+        }
+      }
       const ov = overlays;
       ov.sync();
       hh.startCompanions();
@@ -520,6 +537,7 @@ function main(): void {
         enableSmartReplies,
         setQuiet,
         statsFile: DEMO ? undefined : path.join(app.getPath('userData'), 'day-stats.json'),
+        share,
         updates: {
           menuUpdate: () => updater?.menuUpdate(),
           restart: () => updater?.restart(),

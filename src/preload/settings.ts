@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { SettingsApi, SettingsSnapshot } from '../shared/ipc.js';
 import type { Settings } from '../shared/settings.js';
 import type { UpdatesApi, UpdateState } from '../shared/updates.js';
+import type { ScrapbookApi } from '../shared/scrapbook.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -39,3 +40,17 @@ const updates: UpdatesApi = {
 };
 
 contextBridge.exposeInMainWorld('perchUpdates', updates);
+
+// The Scrapbook pane (src/main/share). Channel names inlined like the updates ones; keep them in step with
+// SCRAPBOOK_CH in src/shared/scrapbook.ts (a test checks this).
+const scrapbook: ScrapbookApi = {
+  state: () => ipcRenderer.invoke('scrapbook:state'),
+  reveal: (name: string) => ipcRenderer.send('scrapbook:reveal', String(name).slice(0, 120)),
+  openFolder: () => ipcRenderer.send('scrapbook:open-folder'),
+  card: () => ipcRenderer.invoke('scrapbook:card'),
+  saveCard: (png: Uint8Array) => ipcRenderer.invoke('scrapbook:save-card', png instanceof Uint8Array ? png : new Uint8Array(0)),
+  supportGate: () => ipcRenderer.invoke('scrapbook:support-gate'),
+  capture: (kind: 'photo' | 'clip') => ipcRenderer.send('scrapbook:capture', kind === 'clip' ? 'clip' : 'photo'),
+};
+
+contextBridge.exposeInMainWorld('perchScrapbook', scrapbook);

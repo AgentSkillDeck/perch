@@ -11,6 +11,7 @@ export interface SettingsPane {
 
 export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'home', label: 'Home', blurb: 'How your pet is doing today.' },
+  { id: 'scrapbook', label: 'Scrapbook', blurb: 'Photos, clips and little milestones, and your year together on one card.' },
   { id: 'pet', label: 'Pet', blurb: 'Who sits on your desktop, in which colour, and what it is called.' },
   { id: 'pets', label: 'Pets', blurb: 'Everyone in the household: add a second pet, rename, resize, send one home or bring it back.' },
   { id: 'tricks', label: 'Tricks & Tap', blurb: 'What a tap does, and which tricks the random pick can choose.' },
@@ -53,6 +54,8 @@ export const DEEP_LINK_ALIASES: Readonly<Record<string, string>> = {
   menu: 'menubar',
   popover: 'menubar',
   updates: 'about',
+  photos: 'scrapbook',
+  year: 'scrapbook',
   login: 'about',
 };
 

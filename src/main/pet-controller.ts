@@ -5,6 +5,7 @@ import { POWER_LIMITS, effectiveQuality, type PowerProfile } from '../shared/pow
 import { travelFps } from '../shared/travel.js';
 import { strideFor } from '../shared/gait.js';
 import { petBox } from '../shared/pet-format.js';
+import type { HistoryEvent, HistoryKind } from '../shared/history.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
 import {
   animationFor,
@@ -202,6 +203,11 @@ export class PetController {
   private helplines: Helplines | null = null;
   /** Den Home / popover: day stats and live-state pushes (src/main/menu). Optional; set by the menu wiring. */
   onStat: ((kind: 'tap' | 'treat' | 'trick' | 'breath') => void) | null = null;
+  /** The daily diary (src/main/share): every controller in the household reports here. Counts and species only. */
+  static historySink: ((ev: HistoryEvent) => void) | null = null;
+  private hist(kind: HistoryKind, trick?: string): void {
+    PetController.historySink?.({ kind, species: this.species(), trick });
+  }
 
   constructor(
     private readonly store: SettingsStore,
@@ -747,6 +753,7 @@ export class PetController {
     const before = this.state;
     const { state, events } = step(this.state, dt, env);
     this.state = state;
+    if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)
     const nb = state.behaviour;
     if (this.hh && state.mode === 'walk' && nb && !nb.id.startsWith('scripted:') && state.walkTargetX !== null && (before.behaviour?.id !== nb.id || before.behaviour?.startedAt !== nb.startedAt)) {
@@ -923,6 +930,7 @@ export class PetController {
 
   private act(action: Parameters<typeof apply>[1]): void {
     const { state } = apply(this.state, action, this.env());
+    if (this.state.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     this.state = state;
     this.publish();
     if (isActive(this.state)) this.schedule(fastTickMs(this.powerProfile));
@@ -972,6 +980,7 @@ export class PetController {
       case 'tap':
       case 'doubleTap': {
         this.onStat?.('tap');
+        this.hist('tap');
         const wasAsleep = this.state.mode === 'sleep';
         const quiet = this.quietHours(now);
         this.maybeMutedHint(now);
@@ -1023,6 +1032,7 @@ export class PetController {
         if (this.rubActiveSince === null) {
           this.rubActiveSince = now;
           this.startPettingSound(now);
+          this.hist('pet');
         }
         const out = this.routeInteraction({ kind: 'rub', intensity: g.value ?? 0.5, activeMs: now - this.rubActiveSince }, now);
         if (out.reaction === 'petLong') this.playReaction('petLong', now);
@@ -1230,6 +1240,7 @@ export class PetController {
     this.currentReaction = null;
     if (id === 'breathe') this.onStat?.('breath');
     else if (!trick.hidden) this.onStat?.('trick');
+    if (!trick.hidden && id !== 'breathe' && id !== 'treat') this.hist('trick', id);
     return true;
   }
 
@@ -1279,6 +1290,7 @@ export class PetController {
     this.sendTrick({ id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
     if (species === 'guineapig' && this.soundsAllowed(now)) this.sfx('call'); // it hears food: a wheek
     this.onStat?.('treat');
+    this.hist('treat');
     // the fetch motion waits for the overlay's fetchTarget; if the pet never got there (no target, or the treat
     // trick's 5 s hold ran out first), eat where it stands rather than leave the food on the floor
     setTimeout(() => {
@@ -1329,6 +1341,7 @@ export class PetController {
       this.stash = 0;
     }
     this.sayLine('foodComa', 1);
+    this.hist('coma');
     const anim = species === 'bunny' || species === 'guineapig' ? 'melt' : 'coma'; // a side flop / a full-body flop
     setTimeout(() => {
       this.act({ type: 'react', id: 'anim:coma', anim, holdMs: COMA_NAP_MS });

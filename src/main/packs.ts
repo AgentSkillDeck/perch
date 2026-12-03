@@ -61,6 +61,15 @@ export class PackManager {
     return existsSync(path.join(this.portraitsDir, `${species}.png`)) ? `${PET_SCHEME}://portrait/${species}.png` : '';
   }
 
+  /** The rendered portrait file for the pack's species, or null (the Scrapbook's year card draws it). */
+  portraitFile(pack: LoadedPack): string | null {
+    const m = pack.manifest;
+    const species = m.type === 'procedural' ? (m.model ?? m.id) : m.id;
+    if (!/^[a-z][a-z0-9_-]*$/.test(species)) return null;
+    const f = path.join(this.portraitsDir, `${species}.png`);
+    return existsSync(f) ? f : null;
+  }
+
   /** Call after app.whenReady(). Serves perch-pet://<id>/<file>, path-traversal safe. */
   registerProtocol(): void {
     protocol.handle(PET_SCHEME, async (request) => {

@@ -144,3 +144,13 @@ describe('anniversaries', () => {
     expect(yearCardDue(h, at('2026-06-01'))).toBeNull();
   });
 });
+
+describe('keepDiary setting', () => {
+  it('defaults on, survives junk and missing fields', async () => {
+    const { defaultSettings, sanitizeSettings } = await import('../src/shared/settings');
+    expect(defaultSettings().keepDiary).toBe(true);
+    expect(sanitizeSettings({ keepDiary: 'nope' }).keepDiary).toBe(true);
+    expect(sanitizeSettings({}).keepDiary).toBe(true);
+    expect(sanitizeSettings({ keepDiary: false }).keepDiary).toBe(false);
+  });
+});

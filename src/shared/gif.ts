@@ -275,14 +275,15 @@ export function encodeGif(frames: readonly GifFrame[], width: number, height: nu
   }
 }
 
-/** Flatten premultiplied-or-straight RGBA onto an opaque backdrop (straight alpha). */
-export function flatten(rgba: Uint8Array, bg: { r: number; g: number; b: number }): Uint8Array {
+/** Flatten RGBA onto an opaque backdrop. `premultiplied`: the colour is already multiplied by alpha (Skia bitmaps). */
+export function flatten(rgba: Uint8Array, bg: { r: number; g: number; b: number }, premultiplied = false): Uint8Array {
   const out = new Uint8Array(rgba.length);
   for (let i = 0; i < rgba.length; i += 4) {
     const a = rgba[i + 3] / 255;
-    out[i] = Math.round(rgba[i] * a + bg.r * (1 - a));
-    out[i + 1] = Math.round(rgba[i + 1] * a + bg.g * (1 - a));
-    out[i + 2] = Math.round(rgba[i + 2] * a + bg.b * (1 - a));
+    const m = premultiplied ? 1 : a;
+    out[i] = Math.min(255, Math.round(rgba[i] * m + bg.r * (1 - a)));
+    out[i + 1] = Math.min(255, Math.round(rgba[i + 1] * m + bg.g * (1 - a)));
+    out[i + 2] = Math.min(255, Math.round(rgba[i + 2] * m + bg.b * (1 - a)));
     out[i + 3] = 255;
   }
   return out;

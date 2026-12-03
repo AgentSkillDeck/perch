@@ -856,6 +856,7 @@ export class Household {
         this.game = null;
         this.publishPlay();
         pc.hold('bow', 1500);
+        PetController.historySink?.({ kind: 'game', species: pc.species() });
         return true;
       }
       case 'hide': {
@@ -867,6 +868,7 @@ export class Household {
     }
     this.lead.kick();
     this.publishPlay();
+    PetController.historySink?.({ kind: 'game', species: pc.species() });
     return true;
   }
 
