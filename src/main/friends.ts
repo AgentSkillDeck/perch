@@ -9,8 +9,9 @@
 import { app, dialog, ipcMain, nativeImage, type IpcMainInvokeEvent, type MessageBoxOptions } from 'electron';
 import { existsSync, promises as fs } from 'node:fs';
 import path from 'node:path';
-import { buildCard, base64ToBytes, CARD_ERROR_COPY, CARD_EXT, CARD_MAX_BYTES, cardFileName, cleanText, BIO_MAX, parseCard, PORTRAIT_MAX_BYTES, serializeCard, type PetCard } from '../shared/friends/card.js';
+import { buildCard, base64ToBytes, pngSize, bytesToBase64, validPortrait, CARD_ERROR_COPY, CARD_EXT, CARD_MAX_BYTES, cardFileName, cleanText, BIO_MAX, parseCard, serializeCard, type PetCard } from '../shared/friends/card.js';
 import type { FriendResult } from '../shared/ipc.js';
+import type { PetInstance } from '../shared/settings.js';
 import { getSpecies } from '../shared/species/index.js';
 import type { Household } from './household.js';
 import type { OverlayManager } from './overlay-manager.js';
@@ -65,8 +66,9 @@ function portraitBytes(img: Electron.NativeImage): Uint8Array | null {
   const { width, height } = img.getSize();
   const k = PORTRAIT_SIDE / Math.max(width, height, 1);
   const out = k < 1 ? img.resize({ width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)), quality: 'good' }) : img;
-  const png = out.toPNG();
-  return png.length > 0 && png.length <= PORTRAIT_MAX_BYTES ? new Uint8Array(png) : null;
+  const png = new Uint8Array(out.toPNG({ scaleFactor: 1 }));
+  // the same check import runs: a portrait that would be dropped is not used (the caller falls back)
+  return validPortrait(bytesToBase64(png)) ? png : null;
 }
 
 /** The pet as it looks now (its own colours): Perch's own overlay window only, never the screen. */
@@ -74,9 +76,11 @@ async function livePortrait(overlays: OverlayManager, pc: PetController | null):
   if (!pc || pc.isShy()) return null;
   try {
     const snap = pc.snapshot();
-    const restore = await overlays.hideChatForCapture(snap.displayId);
+    // the card leaves the computer: no bubbles at all (the companions' too), only the pet
+    const restore = await overlays.hideChatForCapture(snap.displayId, '.cbubble, #emoji-floaters, #season-edge');
     try {
-      const r = await overlays.captureRegion(snap.displayId, captureRect(snap, false));
+      await new Promise((r) => setTimeout(r, 180)); // a frame with the bubbles hidden (as Share's photo waits)
+      const r = await overlays.captureRegion(snap.displayId, captureRect(pc.snapshot(), false));
       return r ? portraitBytes(r.image) : null;
     } finally {
       restore();
@@ -97,6 +101,17 @@ function portraitFor(packs: PackManager, species: string): Uint8Array | null {
     if (png) return png;
   }
   return null;
+}
+
+/** A household pet → its card: the live portrait if it can be taken, else the species portrait. */
+async function makeCard(d: FriendsDeps, inst: PetInstance, bio: unknown): Promise<PetCard> {
+  const s = d.store.get();
+  const pc = d.household.pet(inst.id);
+  const live = s.paused ? null : await livePortrait(d.overlays, pc);
+  return buildCard(
+    { species: inst.species, color: inst.color, name: pc?.petName() ?? inst.name, bio: cleanText(bio, BIO_MAX), accessories: d.accessories?.(inst.id) ?? [], portraitPng: live ?? portraitFor(d.packs, inst.species) },
+    { kidMode: s.kidMode },
+  );
 }
 
 function speciesName(species: string): string {
@@ -131,10 +146,7 @@ export function registerFriends(d: FriendsDeps): void {
       });
       if (g.response !== 0) return { ok: false, cancelled: true };
     }
-    const card = buildCard(
-      { species: inst.species, color: inst.color, name, bio: cleanText(bio, BIO_MAX), accessories: d.accessories?.(inst.id) ?? [], portraitPng: (!s.paused && (await livePortrait(d.overlays, pc))) || portraitFor(d.packs, inst.species) },
-      { kidMode: s.kidMode },
-    );
+    const card = await makeCard(d, inst, bio);
     const parent = settingsWindow();
     const opts = {
       title: 'Save pet card',
@@ -233,6 +245,17 @@ export function registerFriends(d: FriendsDeps): void {
  * overlay window's contents, never the screen).
  */
 function debugVisit(d: FriendsDeps): void {
+  const out = process.env.PERCH_DEBUG_CARD_OUT;
+  if (out) {
+    // the export path without its dialogs: build the first pet's card, save it, read it back
+    setTimeout(async () => {
+      const card = await makeCard(d, d.store.get().pets[0], 'Likes boxes and naps.');
+      await fs.writeFile(out, serializeCard(card), 'utf8');
+      const back = parseCard(await fs.readFile(out, 'utf8'), { kidMode: true });
+      const bytes = back.ok && back.card.portrait ? base64ToBytes(back.card.portrait) : null;
+      console.log('[perch friends] debug card:', JSON.stringify({ ok: back.ok, dropped: back.ok ? back.dropped : null, name: back.ok ? back.card.name : null, portrait: bytes ? { bytes: bytes.length, ...pngSize(bytes) } : null }));
+    }, 4000);
+  }
   const file = process.env.PERCH_DEBUG_VISIT;
   if (!file) return;
   const hh = d.household;

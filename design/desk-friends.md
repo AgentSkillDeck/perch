@@ -37,7 +37,7 @@ A `.perchpet` is one UTF-8 JSON object:
 ```
 
 - **Only these fields.** There are no ids, positions, dates, paths, needs, memory, owner names or machine details. `buildCard` is the only writer and it takes only these inputs.
-- **The portrait** is the pet as it looks now (its own colours). It's taken from Perch's own overlay window with `captureRegion`, which the Share feature also uses, never from the screen, at most 256 px. If that can't run (paused, hiding, off-screen), the species' gallery portrait is used instead.
+- **The portrait** is the pet as it looks now (its own colours). It's taken from Perch's own overlay window with `captureRegion`, which the Share feature also uses, never from the screen, at most 256 px. Every speech bubble, the emoji floaters and the season edge are hidden for that frame, so no chat text can end up in a card. If that can't run (paused, hiding, off-screen), the species' gallery portrait is used instead.
 - **Accessories** are wardrobe ids. Export reads them from an optional `accessories(petId)` hook in `FriendsDeps`, which the wardrobe can wire in. Import keeps them, but the visitor doesn't draw them yet (§6).
 
 **Import checks** (`parseCard`, every one unit-tested in `tests/friends/card.test.ts`):

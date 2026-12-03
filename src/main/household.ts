@@ -143,6 +143,7 @@ export class Household {
     this.restore();
     deps.store.onChange((settings, keys) => {
       if (keys.includes('pets')) this.syncPets(settings);
+      if (keys.includes('paused') && settings.paused) this.visitEvent({ type: 'interrupt' }, Date.now()); // the visitor leaves at once
     });
   }
 
@@ -403,6 +404,7 @@ export class Household {
   setFullscreen(on: boolean): void {
     if (this.fullscreen === on) return;
     this.fullscreen = on;
+    if (on) this.visitEvent({ type: 'interrupt' }, Date.now());
     if (on) this.interruptAll(false);
   }
 
@@ -1391,6 +1393,7 @@ export class Household {
   // ---------------------------------------------------------------- shy and interrupts
 
   hideShy(reason: 'camera' | 'screenShare' | null): void {
+    this.visitEvent({ type: 'interrupt' }, Date.now()); // a visitor goes home rather than hide and come back
     for (const t of this.shyReturnTimers) clearTimeout(t);
     this.shyReturnTimers = [];
     this.interruptAll(true);
