@@ -2,6 +2,8 @@
 
 A small 3D pet that lives on top of your desktop. Tap it, squish it, throw it, feed it, talk to it. It has needs and moods, it watches your AI coding agents work and tells you when they're done, and it taps you on the shoulder when the mic or camera turns on. Everything is set from a menu-bar / system-tray icon.
 
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/laxsociety)
+
 Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands.
 
 > Status: developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
@@ -206,6 +208,14 @@ Honest list. Everything below compiles and is covered by unit tests where the lo
 - **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
 - **Perch on windows:** the macOS helper was run from Electron on one Mac (first snapshot in about 250 ms, about 2 ms per snapshot after that); the hop, ride and fall logic is unit-tested with synthetic windows. The Windows helper (PowerShell + C#) has not been run on Windows. The no-Screen-Recording claim rests on Apple's documented rule (only `kCGWindowName` is gated); the test Mac already had that permission for the terminal, so it was not checked on a Mac without it.
 - Not in v1: more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.
+
+## Support
+
+Perch is free, with no ads and no tracking. If it makes your desk a little happier, you can tip on [Ko-fi](https://ko-fi.com/laxsociety) or see [other ways to help](https://agentskilldeck.github.io/perch/support/).
+
+<img src="docs/kofi-qr.png" alt="QR code for the Lax Society Ko-fi page (ko-fi.com/laxsociety)" width="140">
+
+<sub>Scan to support on Ko-fi</sub>
 
 ## License
 
