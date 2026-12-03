@@ -403,6 +403,8 @@ export class PetController {
   }
 
   quietHours(now = Date.now()): boolean {
+    // streamer mode: the pet stays awake for the stream, whatever the clock says (docs/STREAMING.md)
+    if (this.store.get().streamerMode) return false;
     return inQuietHours(this.store.get().quietHours, localMinutes(now));
   }
 
@@ -468,7 +470,7 @@ export class PetController {
       if (z) snap.z = z;
     }
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
-    if (this.recording) snap.recording = true;
+    if (this.recording && !settings.streamerMode) snap.recording = true;
     if (this.shy) snap.visible = false;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
@@ -1347,7 +1349,8 @@ export class PetController {
 
   /** A mic/camera alert is a reaction to the world: no budget spend, shown even in DND, but not while shy. */
   watchAlert(device: 'mic' | 'camera', message: PetMessage): void {
-    if (this.shy || !this.store.get().speechBubbles) return;
+    // streamer mode: the mic and camera are on for the whole stream; no privacy bubbles in front of an audience
+    if (this.shy || !this.store.get().speechBubbles || this.store.get().streamerMode) return;
     const now = Date.now();
     this.say({ text: message.text, emoji: message.emoji });
     const species = this.species();
@@ -1412,7 +1415,7 @@ export class PetController {
   /** A "btw" info already passed the Watch's gates and `gate()`; the host spends the bubble bucket and says it. */
   btw(e: Extract<WatchEvent, { type: 'btw' }>): void {
     const now = Date.now();
-    if (this.shy || this.dnd(now) || this.quietHours(now)) return;
+    if (this.shy || this.dnd(now) || this.quietHours(now) || this.store.get().streamerMode) return;
     this.budget = spend(this.budget, 'bubble', now);
     const action = e.message.action && isAction(e.message.action) ? e.message.action : undefined;
     this.perform(e.message.text, action, null, e.message.emoji);
@@ -1421,7 +1424,8 @@ export class PetController {
   /** The Watch's `gate` dep: may an unprompted btw show right now? */
   btwAllowed(): boolean {
     const now = Date.now();
-    return !this.shy && can(this.budget, 'bubble', this.gates(now), now);
+    // streamer mode: no btw asides on stream (they can name apps and project folders)
+    return !this.shy && !this.store.get().streamerMode && can(this.budget, 'bubble', this.gates(now), now);
   }
 
   // ---- coding agents (src/main/agents; read-only process poll) ----

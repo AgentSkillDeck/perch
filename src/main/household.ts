@@ -360,7 +360,8 @@ export class Household {
       quietHours: this.lead.quietHours(now),
       silentUntil: this.budget.silentUntil,
       shy: this.lead.isShy(),
-      meeting: this.lead.isRecording(),
+      // streamer mode: the mic is on for the whole stream, which is not a meeting
+      meeting: this.lead.isRecording() && !s.streamerMode,
       fullscreen: this.fullscreen,
       activity: this.activity.activity,
       paused: s.paused,

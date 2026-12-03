@@ -93,4 +93,6 @@ export interface WatchHostSettings {
   stretchReminders: boolean;
   petNames?: Record<string, string>;
   watch?: unknown;
+  /** Streamer mode overrides shy mode: the camera is on while streaming (docs/STREAMING.md). */
+  streamerMode?: boolean;
 }

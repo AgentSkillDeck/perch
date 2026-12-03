@@ -8,6 +8,9 @@
 
 export const TWITCH_IRC_URL = 'wss://irc-ws.chat.twitch.tv:443';
 
+/** What the Den shows for the chat link. */
+export type TwitchStatus = 'off' | 'connecting' | 'connected' | 'reconnecting';
+
 export interface IrcMessage {
   tags: Record<string, string>;
   /** the prefix without the leading ':' (e.g. `nick!nick@nick.tmi.twitch.tv`), or null */

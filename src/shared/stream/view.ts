@@ -6,7 +6,7 @@
  * (hops, falls, being carried) maps to height above the window's floor.
  */
 
-import type { Rect } from '../ipc.js';
+import type { Rect } from '../state-machine.js';
 
 export const STREAM_BACKGROUNDS = ['green', 'transparent'] as const;
 export type StreamBackground = (typeof STREAM_BACKGROUNDS)[number];

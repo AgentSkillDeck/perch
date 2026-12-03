@@ -48,6 +48,7 @@ import { POWER_LIMITS } from '../shared/power.js';
 import { installMenu, type MenuHandle } from './menu/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
+import { StreamMode } from './stream/index.js';
 
 const DEMO = process.argv.includes('--demo') || process.env.PERCH_DEMO === '1';
 const FAKE_BRAIN = process.env.PERCH_FAKE_BRAIN === '1';
@@ -457,7 +458,8 @@ function main(): void {
           // the cameraOn bubble shows for a moment before the pet leaves
           shyTimer = setTimeout(() => {
             shyTimer = null;
-            if (watch.snapshot().shy) pet0.hideShy(e.reason);
+            // streamer mode may have come on during the 2.5 s: it overrides shy (docs/STREAMING.md)
+            if (watch.snapshot().shy && !s.get().streamerMode) pet0.hideShy(e.reason);
           }, 2500);
         } else pet0.returnFromShy();
       });
@@ -498,7 +500,48 @@ function main(): void {
       });
       registerUpdatesIpc(updater, ipcMain);
       void updater.start().catch((err) => console.error('[perch updates] could not start:', err));
-      const deps = { store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings };
+      // Streamer mode + Twitch chat (src/main/stream, docs/STREAMING.md). Streamer mode overrides shy: the camera is on
+      // while streaming. Twitch chat leaves the computer, so kid-safe mode asks a grown-up first.
+      const enableTwitchChat = async (on: boolean): Promise<void> => {
+        if (on && s.get().kidMode) {
+          const g = await yieldDialog(() => dialog.showMessageBox({
+            type: 'warning',
+            title: 'Grown-up check',
+            message: 'Kid-safe mode is on. Is a grown-up turning on Twitch chat?',
+            detail: 'Perch will connect to Twitch and read one channel\'s chat, without logging in. Viewers can then make the pet do a treat, pets, a trick or a dance. Nothing is ever sent to the chat, and chat words never reach the pet.',
+            buttons: ['Yes, a grown-up agrees', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1,
+          }));
+          if (g.response !== 0) {
+            s.update({ twitchChat: false });
+            return;
+          }
+        }
+        s.update({ twitchChat: on });
+      };
+      let pushStream: () => void = () => undefined;
+      const stream = new StreamMode({
+        store: s,
+        overlays: ov,
+        pet: controller,
+        preloadPath: paths.overlayPreload,
+        htmlPath: paths.overlayHtml,
+        demo: DEMO,
+        onStatus: () => pushStream(),
+      });
+      app.on('before-quit', () => stream.stop());
+      s.onChange((_next, changed) => {
+        if (!changed.includes('streamerMode')) return;
+        watch.reevaluateShy();
+        if (s.get().streamerMode && pet0.isShy()) pet0.returnFromShy();
+        pet0.republish(); // the recording dot and quiet flag follow streamer mode
+      });
+      const deps = {
+        store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
+        enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
+      };
+      pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
       s.onChange(() => pushSettingsChanged(deps));
       menu = installMenu({

@@ -2302,8 +2302,19 @@ function cancelListening(): void {
 
 // ---------- IPC ----------
 
+let streamInputBlocked = false;
 perch.onInit((i, cfg, snap) => {
   init = i;
+  // the streamer window (src/main/stream/window.ts): a view only, on chroma green or transparent
+  if (i.stream) {
+    document.documentElement.classList.add('perch-stream');
+    document.documentElement.dataset.streamBg = i.stream.background;
+    if (!streamInputBlocked) {
+      streamInputBlocked = true;
+      // viewers watch, they do not touch: no gesture, hover or key ever starts in this window
+      for (const t of ['mousemove', 'pointerdown', 'pointermove', 'pointerup', 'keydown', 'wheel'] as const) window.addEventListener(t, (e) => e.stopPropagation(), true);
+    }
+  }
   stage.style.width = `${i.bounds.width}px`;
   stage.style.height = `${i.bounds.height}px`;
   if (i.frame) {
