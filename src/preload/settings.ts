@@ -76,6 +76,9 @@ const scrapbook: ScrapbookApi = {
   copyCard: (png: Uint8Array) => ipcRenderer.invoke('scrapbook:copy-card', png instanceof Uint8Array ? png : new Uint8Array(0)),
   supportGate: () => ipcRenderer.invoke('scrapbook:support-gate'),
   capture: (kind: 'photo' | 'clip') => ipcRenderer.send('scrapbook:capture', kind === 'clip' ? 'clip' : 'photo'),
+  verticalSource: (name: string, opts: { includePhoto: boolean }) => ipcRenderer.invoke('scrapbook:vertical-source', String(name).slice(0, 120), { includePhoto: opts?.includePhoto === true }),
+  saveVideo: (mp4: Uint8Array, name: string) => ipcRenderer.invoke('scrapbook:save-video', mp4 instanceof Uint8Array ? mp4 : new Uint8Array(0), String(name).slice(0, 120)),
+  copyVideo: (mp4: Uint8Array, name: string) => ipcRenderer.invoke('scrapbook:copy-video', mp4 instanceof Uint8Array ? mp4 : new Uint8Array(0), String(name).slice(0, 120)),
 };
 
 contextBridge.exposeInMainWorld('perchScrapbook', scrapbook);

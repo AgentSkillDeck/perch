@@ -9,7 +9,8 @@
  */
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, Notification, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { readdir, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import { localDayKey } from '../../shared/day-stats.js';
@@ -20,6 +21,8 @@ import {
   type ScrapbookItem, type ScrapbookState, type YearCardPayload,
 } from '../../shared/scrapbook.js';
 import { getTrick } from '../../shared/tricks/index.js';
+import { introPhoto, isMp4, MAX_VIDEO_BYTES, petForCapture, VERTICAL_FILE, verticalFileName, type VerticalSource } from '../../shared/vertical-clip.js';
+import { readPhoto } from '../my-pet.js';
 import { buildYearCard, YEAR_CARD_HEIGHT, YEAR_CARD_WIDTH } from '../../shared/year-card.js';
 import type { Rect } from '../../shared/ipc.js';
 import type { OverlayManager } from '../overlay-manager.js';
@@ -36,7 +39,14 @@ export interface ShareDeps {
   lead(): PetController;
   /** demo mode: no diary file, captures go to a temp folder */
   demo: boolean;
+  /** every pet at home (whose clip is it?); the lead alone when not given */
+  pets?(): PetController[];
+  /** run a native dialog with the overlays out of the way (index.ts yieldDialog) */
+  yieldDialog?<T>(fn: () => T | Promise<T>): Promise<T>;
 }
+
+/** the macOS pasteboard type for a file (Electron's raw OS clipboard format) */
+const FILE_URL_FORMAT = 'electron application/osclipboard;format="public.file-url"';
 
 const trickName = (id: string) => getTrick(id)?.name ?? id;
 /** how many captures the scrapbook lists (newest first) */
@@ -339,7 +349,100 @@ export class Share {
       moments: milestoneMoments(this.history, trickName),
       folder: dir.startsWith(home) ? `~${dir.slice(home.length)}` : dir,
       diaryOff: !this.d.store.get().keepDiary,
+      photoOf: (await readPhoto(app.getPath('userData'), this.d.lead().petId)) ? this.d.lead().petName() : null,
+      canCopyFile: process.platform === 'darwin',
     };
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // vertical "Meet my Perch" clips (src/shared/vertical-clip.ts; made in the Den, saved here)
+  // ---------------------------------------------------------------------------------------------------------------
+
+  /**
+   * The GIF a vertical clip is made from: a saved 🎬 clip by name, or 'meet' (record a fresh one of the lead pet
+   * first). The real pet's photo goes along only when the user ticked "Include the photo".
+   */
+  async verticalSource(name: unknown, opts: unknown): Promise<VerticalSource | { error: string } | null> {
+    const includePhoto = !!opts && typeof opts === 'object' && (opts as { includePhoto?: unknown }).includePhoto === true;
+    let file: string | null;
+    let pc = this.d.lead();
+    if (name === 'meet') {
+      file = await this.clip(pc);
+      if (!file) return { error: `Couldn't catch ${pc.petName()} just then. Try again in a moment.` };
+    } else {
+      if (typeof name !== 'string' || !isCaptureFile(name) || !name.endsWith('.gif')) return null;
+      file = path.join(this.folder(), name);
+      pc = petForCapture(name, pc, this.d.pets?.() ?? [pc]);
+    }
+    let gif: Buffer;
+    try {
+      gif = await readFile(file);
+    } catch {
+      return { error: 'That clip has gone from its folder.' };
+    }
+    const photo = introPhoto(includePhoto, await readPhoto(app.getPath('userData'), pc.petId));
+    return { gif: new Uint8Array(gif), petName: pc.petName(), species: pc.species(), photo, fileName: verticalFileName(pc.petName(), pc.species(), Date.now()) };
+  }
+
+  /** Movies, else Pictures, else Downloads: where the save dialog starts. */
+  private videoFolder(): string {
+    for (const base of ['videos', 'pictures', 'downloads'] as const) {
+      try {
+        const p = app.getPath(base);
+        if (p && existsSync(p)) return p;
+      } catch {
+        /* try the next */
+      }
+    }
+    return app.getPath('home');
+  }
+
+  private validVideo(raw: unknown, name: unknown): { bytes: Uint8Array; name: string } | null {
+    const bytes = raw instanceof Uint8Array ? raw : null;
+    if (!bytes || bytes.length > MAX_VIDEO_BYTES || !isMp4(bytes) || typeof name !== 'string' || !VERTICAL_FILE.test(name)) return null;
+    return { bytes, name };
+  }
+
+  /** Save the made MP4 where the user picks (the dialog starts in Movies). */
+  async saveVideo(raw: unknown, name: unknown): Promise<string | null> {
+    const v = this.validVideo(raw, name);
+    if (!v) return null;
+    const parent = settingsWindow();
+    const opts: Electron.SaveDialogOptions = {
+      title: 'Save your clip',
+      defaultPath: path.join(this.videoFolder(), v.name),
+      filters: [{ name: 'MP4 video', extensions: ['mp4'] }],
+      properties: ['createDirectory', 'showOverwriteConfirmation'],
+    };
+    const show = () => (parent ? dialog.showSaveDialog(parent, opts) : dialog.showSaveDialog(opts));
+    const r = this.d.yieldDialog ? await this.d.yieldDialog(show) : await show();
+    if (r.canceled || !r.filePath) return null;
+    const file = r.filePath.toLowerCase().endsWith('.mp4') ? r.filePath : `${r.filePath}.mp4`;
+    try {
+      await writeFile(file, v.bytes);
+    } catch (err) {
+      console.warn('[perch share] could not save the clip:', (err as Error).message);
+      return null;
+    }
+    this.toast('Saved your clip 🎬', 'Click to show it in its folder.', file);
+    return path.basename(file);
+  }
+
+  /** macOS: the made MP4 onto the clipboard as a file (kept in the temp folder), ready to paste in a message. */
+  async copyVideo(raw: unknown, name: unknown): Promise<boolean> {
+    const v = this.validVideo(raw, name);
+    if (!v || process.platform !== 'darwin') return false;
+    try {
+      const dir = path.join(app.getPath('temp'), 'Perch clips');
+      await rm(dir, { recursive: true, force: true }); // only the newest copy is kept
+      mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, v.name);
+      await writeFile(file, v.bytes);
+      await clipboard.write([new ClipboardItem({ [FILE_URL_FORMAT]: new Blob([pathToFileURL(file).href], { type: 'text/plain' }) })]);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   yearCard(): YearCardPayload {
@@ -426,6 +529,9 @@ export class Share {
     });
     ipcMain.handle(SCRAPBOOK_CH.saveCard, (e, png: unknown) => (fromDen(e) ? this.saveCard(png) : null));
     ipcMain.handle(SCRAPBOOK_CH.copyCard, (e, png: unknown) => (fromDen(e) ? this.copyCard(png) : false));
+    ipcMain.handle(SCRAPBOOK_CH.verticalSource, (e, name: unknown, opts: unknown) => (fromDen(e) ? this.verticalSource(name, opts) : null));
+    ipcMain.handle(SCRAPBOOK_CH.saveVideo, (e, mp4: unknown, name: unknown) => (fromDen(e) ? this.saveVideo(mp4, name) : null));
+    ipcMain.handle(SCRAPBOOK_CH.copyVideo, (e, mp4: unknown, name: unknown) => (fromDen(e) ? this.copyVideo(mp4, name) : false));
     const onReveal = (e: IpcMainEvent, name: unknown) => {
       if (fromDen(e)) this.reveal(name);
     };
@@ -441,7 +547,8 @@ export class Share {
     ipcMain.on(SCRAPBOOK_CH.openFolder, onOpen);
     ipcMain.on(SCRAPBOOK_CH.capture, onCapture);
     this.offIpc = () => {
-      for (const ch of [SCRAPBOOK_CH.state, SCRAPBOOK_CH.card, SCRAPBOOK_CH.supportGate, SCRAPBOOK_CH.saveCard, SCRAPBOOK_CH.copyCard]) ipcMain.removeHandler(ch);
+      for (const ch of [SCRAPBOOK_CH.state, SCRAPBOOK_CH.card, SCRAPBOOK_CH.supportGate, SCRAPBOOK_CH.saveCard, SCRAPBOOK_CH.copyCard, SCRAPBOOK_CH.verticalSource, SCRAPBOOK_CH.saveVideo, SCRAPBOOK_CH.copyVideo])
+        ipcMain.removeHandler(ch);
       ipcMain.off(SCRAPBOOK_CH.reveal, onReveal);
       ipcMain.off(SCRAPBOOK_CH.openFolder, onOpen);
       ipcMain.off(SCRAPBOOK_CH.capture, onCapture);
