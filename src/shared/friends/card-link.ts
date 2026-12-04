@@ -32,6 +32,8 @@ export const LINK_ERROR_COPY: Record<LinkError, string> = {
   'not-json': 'That link does not hold a pet card. It may have been cut short.',
   'not-a-card': 'That link does not hold a pet card. It may have been cut short.',
   'no-card': 'This link has no pet in it. Ask your friend to copy it again.',
+  'newer-version': 'That card is from a newer Perch than this page. Get the latest Perch to open it.',
+  'unknown-species': 'That pet is a kind this page does not know yet. Get the latest Perch to meet them.',
 };
 
 export function toBase64Url(bytes: Uint8Array): string {
