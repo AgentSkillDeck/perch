@@ -24,6 +24,8 @@ const SLOTS = ['body', 'belly', 'markings', 'eyes'] as const;
 type Slot = (typeof SLOTS)[number];
 const SLOT_LABEL: Record<Slot, string> = { body: 'Coat', belly: 'Belly', markings: 'Markings', eyes: 'Eyes' };
 const STEPS = 4;
+/** A photo smaller than this (px tall) is shown scaled up so it can be tapped. */
+const MIN_PHOTO_SHOW = 200;
 
 interface Draft {
   /** 'new', or the pet being edited / turned into them */
@@ -323,6 +325,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
   // ------------------------------------------------------------ photo
 
   function clearPhoto(): void {
+    photoCanvas.style.width = '';
     photoCanvas.width = 320;
     photoCanvas.height = 240;
     photoCtx.clearRect(0, 0, 320, 240);
@@ -338,6 +341,9 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
     const ch = Math.max(1, Math.round(h * k));
     photoCanvas.width = cw;
     photoCanvas.height = ch;
+    // a tiny photo still shows big enough to tap (CSS scales the canvas; taps map through its on-screen size)
+    const up = Math.max(1, Math.min(MIN_PHOTO_SHOW / ch, (MIN_PHOTO_SHOW * 1.6) / cw));
+    photoCanvas.style.width = up > 1 ? `${Math.round(cw * up)}px` : '';
     photoCtx.drawImage(src, 0, 0, cw, ch);
     photoBase = photoCtx.getImageData(0, 0, cw, ch);
     pixels = { data: photoBase.data, width: cw, height: ch };
@@ -345,6 +351,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
     $<HTMLButtonElement>('mp-auto').disabled = false;
     $('mp-forget').hidden = false;
     drawMarks();
+    renderSwatches(); // the tap hint now says to tap the photo
   }
 
   async function drawPhotoFrom(url: string, isNew: boolean): Promise<void> {
@@ -454,7 +461,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
         const dot = el('span', 'mp-dot');
         const hex = draft.colour[k];
         if (hex) dot.style.background = hex;
-        else dot.classList.add('empty');
+        else dot.classList.add('mp-dot-empty'); // not 'empty': the Den's .empty (empty states) adds a 60px margin
         b.append(dot, el('span', 'mp-swatch-label', SLOT_LABEL[k]));
         b.title = hex ? `${SLOT_LABEL[k]} ${hex}. Tap the photo to change it.` : `Tap the photo to set the ${SLOT_LABEL[k].toLowerCase()}.`;
         b.addEventListener('click', () => {
