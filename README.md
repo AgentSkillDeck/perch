@@ -1,6 +1,31 @@
 <p align="center"><img src="assets/brand/logo.svg#gh-light-mode-only" alt="Perch" height="72"><img src="assets/brand/logo-dark.svg#gh-dark-mode-only" alt="Perch" height="72"></p>
 
-A small 3D pet that lives on top of your desktop. Tap it, squish it, throw it, feed it, talk to it. It has needs and moods, it watches your AI coding agents work and tells you when they're done, and it taps you on the shoulder when the mic or camera turns on. Everything is set from a menu-bar / system-tray icon.
+<p align="center"><img src="docs/screenshots/readme-hero.gif" alt="Perch: a corgi and a cat on the desktop play-fight in a dust cloud, then make up with hearts" width="640"></p>
+
+<p align="center"><b>A free 3D desktop pet for Mac, Windows and Linux.</b> A little virtual pet that walks along your screen, lives in your menu bar, and lets you know when your coding agent is done.</p>
+
+<p align="center">
+  <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/github/v/release/AgentSkillDeck/perch?label=download&color=f59e0b" alt="Latest release"></a>
+  <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/macOS-dmg-111827?logo=apple&logoColor=white" alt="Download for macOS"></a>
+  <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/Windows-exe-0078d4?logo=windows&logoColor=white" alt="Download for Windows"></a>
+  <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/Linux-AppImage%20%7C%20deb-e95420?logo=linux&logoColor=white" alt="Download for Linux"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/AgentSkillDeck/perch?color=4b5563" alt="Apache-2.0 licence"></a>
+</p>
+
+<p align="center"><a href="https://agentskilldeck.github.io/perch/"><b>Website</b></a> · <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><b>Download the latest release</b></a> · <a href="docs/GALLERY.md">Gallery</a> · <a href="https://agentskilldeck.github.io/perch/support/">Support</a></p>
+
+## What it does
+
+- **Ten 3D pets** with their own walks, voices and moods: a cat, corgi, baby dragon, duck, penguin, frog, slime, bunny, hamster and guinea pig.
+- **Tap it, squish it, throw it.** Tricks, petting, bonks and a pet that tumbles and lands on its feet.
+- **Two pets at once** that chase, play-fight and make up.
+- **Make one like your own pet:** colours from a photo, their ways and the little things they did.
+- **Feed it** its favourite. No hunger, no sickness, no guilt.
+- **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
+- **Taps you on the shoulder** when the mic or camera turns on.
+- **Private by default:** no account, no tracking, no network unless you turn it on.
+
+Everything is set from a menu-bar / system-tray icon.
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/laxsociety)
 
@@ -43,7 +68,7 @@ Ten pets, each with its own moves, colours and quirks. Full gallery with every t
 |---|---|
 | ![](docs/screenshots/app/popover-defaults-light.png) | ![](docs/screenshots/app/den-home-dark.png) |
 
-## What it does
+## Features in detail
 
 **A 3D pet with a personality**
 - Ten procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster and **Nugget** the guinea pig. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
@@ -207,7 +232,7 @@ Honest list. Everything below compiles and is covered by unit tests where the lo
 - **Mic UI:** the voice-first compose field was driven by screenshots; real capture and the OS permission prompt were not exercised in this session.
 - **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
 - **Perch on windows:** the macOS helper was run from Electron on one Mac (first snapshot in about 250 ms, about 2 ms per snapshot after that); the hop, ride and fall logic is unit-tested with synthetic windows. The Windows helper (PowerShell + C#) has not been run on Windows. The no-Screen-Recording claim rests on Apple's documented rule (only `kCGWindowName` is gated); the test Mac already had that permission for the terminal, so it was not checked on a Mac without it.
-- Not in v1: more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.
+- Not yet: more than two pets at once, GIF/Aseprite import, Windows and Linux code signing, always-on listening.
 
 ## Support
 
