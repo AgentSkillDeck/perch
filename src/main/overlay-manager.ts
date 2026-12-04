@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { holdStep, regionsToGlobal, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { distanceToRegions, holdStep, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
@@ -731,23 +731,37 @@ export class OverlayManager {
   /** macOS: watch the real cursor so a pet stays clickable even when AppKit stops reporting pointer moves (click-through.ts). */
   private startRescue(): void {
     if (process.platform !== 'darwin' || this.rescueTimer) return;
-    this.rescueTimer = setInterval(() => this.rescueTick(), RESCUE_INTERVAL_MS);
+    this.rescueTimer = setTimeout(() => this.rescueTick(), RESCUE_INTERVAL_MS);
   }
 
+  /** One rescue poll, then the next one: sooner the nearer the cursor is to a pet (click-through.ts rescueDelayMs). */
   private rescueTick(): void {
     if (this.destroyed) return;
+    let near = Infinity;
+    try {
+      near = this.rescuePoll();
+    } finally {
+      if (!this.destroyed) this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near));
+    }
+  }
+
+  /** Returns the cursor's distance to the nearest hit core (global px), Infinity with none. */
+  private rescuePoll(): number {
     let cursor: { x: number; y: number };
     try {
       cursor = screen.getCursorScreenPoint();
     } catch {
-      return;
+      return 0; // poll again soon
     }
     const dialog = dialogActive();
+    let near = Infinity;
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
+      const hits = regionsToGlobal(o.hits, o.frame, o.display.bounds);
+      near = Math.min(near, distanceToRegions(cursor, hits));
       const r = rescueStep({
         cursor,
-        hits: regionsToGlobal(o.hits, o.frame, o.display.bounds),
+        hits,
         interactive: o.interactive,
         latched: o.rescueLatched,
         live: o.shown && o.ready && !dialog,
@@ -760,6 +774,7 @@ export class OverlayManager {
       o.win.webContents.send('overlay:force-interactive');
       this.updateWatchdog();
     }
+    return near;
   }
 
   /** mac/win: re-apply click-through-with-forwarding to every overlay that is not taking clicks (see the constructor). */
@@ -774,7 +789,7 @@ export class OverlayManager {
   destroy(): void {
     this.destroyed = true;
     if (this.rearmTimer) clearInterval(this.rearmTimer);
-    if (this.rescueTimer) clearInterval(this.rescueTimer);
+    if (this.rescueTimer) clearTimeout(this.rescueTimer);
     if (this.linuxPoll) clearInterval(this.linuxPoll);
     if (this.watchdog) clearInterval(this.watchdog);
     for (const o of this.overlays.values()) if (!o.win.isDestroyed()) o.win.destroy();
