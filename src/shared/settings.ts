@@ -15,7 +15,7 @@ import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js
 import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 import { sanitizePetProfile, type PetProfile } from './my-pet/profile.js';
 
-export const SETTINGS_VERSION = 9;
+export const SETTINGS_VERSION = 10;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
 export const DEFAULT_SOUND_VOLUME = 0.6;
 export const VOLUME_STEPS = [0.25, 0.5, 0.75, 1] as const;
@@ -206,8 +206,10 @@ export interface Settings {
   watch: WatchSettings;
   /** Popover sections the user chose (src/shared/menu-sections.ts): canonical order, may be empty. */
   menuSections: MenuSectionId[];
-  /** Auto-update channel. 'beta' also takes pre-releases (allowPrerelease follows it). Default beta while only betas exist. */
+  /** Auto-update channel. 'beta' also takes pre-releases (allowPrerelease follows it). Default stable (since 0.1.2). */
   updateChannel: UpdateChannel;
+  /** True once the user has picked a channel themselves (the store sets it); a later default change leaves such a choice alone. */
+  updateChannelTouched: boolean;
   /** Check GitHub for a new version 30 s after launch and every ~6 h. Default on. */
   autoCheckUpdates: boolean;
   /** Download a found update in the background (installs on quit). Default on. */
@@ -246,10 +248,10 @@ export interface Settings {
  * Settings a renderer may write over IPC. Never: `version` (migration bookkeeping), `petPosition` (the controller
  * owns it), `brainConsentShown` (the consent dialog in main sets it; a page must not be able to skip it) and the
  * sound bookkeeping flags (`soundsTouched`, `soundHintShown`; the store and the controller set them) and the updater's
- * `updateBubbleShownFor` (main sets it when the bubble shows).
+ * `updateBubbleShownFor` (main sets it when the bubble shows) and `updateChannelTouched` (the store sets it).
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -320,7 +322,8 @@ export function defaultSettings(): Settings {
     watch: defaultWatchSettings(),
     chatOpensWith: 'keyboard',
     menuSections: [...DEFAULT_MENU_SECTIONS],
-    updateChannel: 'beta',
+    updateChannel: 'stable',
+    updateChannelTouched: false,
     autoCheckUpdates: true,
     autoDownloadUpdates: true,
     updateNotify: false,
@@ -515,6 +518,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   else if (r.chatOpensWith === undefined) out.chatOpensWith = out.micEnabled ? 'voice' : 'keyboard';
   if (Array.isArray(r.menuSections)) out.menuSections = menuSelection(r.menuSections);
   if (typeof r.updateChannel === 'string' && (UPDATE_CHANNELS as readonly string[]).includes(r.updateChannel)) out.updateChannel = r.updateChannel as UpdateChannel;
+  out.updateChannelTouched = bool(r.updateChannelTouched, out.updateChannelTouched);
   out.autoCheckUpdates = bool(r.autoCheckUpdates, out.autoCheckUpdates);
   out.autoDownloadUpdates = bool(r.autoDownloadUpdates, out.autoDownloadUpdates);
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
@@ -568,6 +572,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 6) data = migrateV6toV7(data);
   if (version <= 7) data = migrateV7toV8(data);
   if (version <= 8) data = migrateV8toV9(data);
+  if (version <= 9) data = migrateV9toV10(data);
 
   // Shape-keyed steps (any version, idempotent): beta.4's household and break reminders.
   data = foldStretchReminders(data);
@@ -793,13 +798,17 @@ function migrateV6toV7(d: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Version 8 adds the updater settings. Nobody had them before, so every install starts on the defaults: the beta
- * channel (only pre-releases exist so far), automatic checks and downloads on, the notification off. A stray value
- * from a hand-edited file is still read (sanitizeSettings validates it).
+ * Version 8 adds the updater settings. Nobody had them before, so every install starts on the defaults: the stable
+ * channel (it was beta while only pre-releases existed; a file still below v8 never saw a channel, so it gets
+ * today's default), automatic checks and downloads on, the notification off. A stray value from a hand-edited file
+ * is still read (sanitizeSettings validates it).
  */
 function migrateV7toV8(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 8 };
-  if (out.updateChannel === undefined) out.updateChannel = 'beta';
+  if (out.updateChannel === undefined) {
+    out.updateChannel = 'stable';
+    out.updateChannelTouched = false; // the default, not a choice (v10 reads an untagged stable as picked)
+  }
   if (out.autoCheckUpdates === undefined) out.autoCheckUpdates = true;
   if (out.autoDownloadUpdates === undefined) out.autoDownloadUpdates = true;
   if (out.updateNotify === undefined) out.updateNotify = false;
@@ -810,6 +819,17 @@ function migrateV7toV8(d: Record<string, unknown>): Record<string, unknown> {
 function migrateV8toV9(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 9 };
   if (Array.isArray(out.menuSections)) out.menuSections = out.menuSections.filter((id) => id !== 'agents');
+  return out;
+}
+
+/**
+ * Version 10 records whether the user picked the update channel (`updateChannelTouched`). v8 and v9 defaulted to
+ * beta and never recorded a choice, so a beta there may be the default or a pick: it stays beta. Stable was never
+ * the default before, so a v8/v9 file on stable chose it.
+ */
+function migrateV9toV10(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, version: 10 };
+  if (typeof out.updateChannelTouched !== 'boolean') out.updateChannelTouched = out.updateChannel === 'stable';
   return out;
 }
 

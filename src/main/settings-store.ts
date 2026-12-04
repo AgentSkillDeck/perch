@@ -57,6 +57,8 @@ export class SettingsStore {
   update(partial: Partial<Settings>): Settings {
     // switching Sounds on or off is an explicit choice: record it so no later default change overrides it
     if (partial.sounds !== undefined && partial.sounds !== this.settings.sounds) partial = { ...partial, soundsTouched: true };
+    // picking an update channel is an explicit choice too: a later default change leaves it alone
+    if (partial.updateChannel !== undefined && partial.updateChannel !== this.settings.updateChannel) partial = { ...partial, updateChannelTouched: true };
     // a legacy single-pet write (petId, petColors, petNames, petPosition) reaches the lead pet (pets[0])
     const next = legacyToLead(this.settings, partial, sanitizeSettings({ ...this.settings, ...partial }, this.settings));
     const changed = (Object.keys(next) as (keyof Settings)[]).filter(
