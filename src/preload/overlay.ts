@@ -28,6 +28,9 @@ const api: OverlayApi = {
   setInteractive(interactive: boolean) {
     ipcRenderer.send('overlay:set-interactive', Boolean(interactive));
   },
+  pointerSeen() {
+    ipcRenderer.send('overlay:pointer-seen');
+  },
   onForceIgnore(cb) {
     ipcRenderer.on('overlay:force-ignore', () => cb());
   },

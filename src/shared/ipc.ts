@@ -255,6 +255,8 @@ export interface OverlayApi {
   onTrick(cb: (msg: TrickMessage) => void): void;
   onClearEffects(cb: () => void): void;
   setInteractive(interactive: boolean): void;
+  /** the overlay heard a pointer move (sent at most once per shared/pointer-seen.ts POINTER_SEEN_MS): forwarding works */
+  pointerSeen(): void;
   /** main forced the window back to click-through (watchdog, display change, compose closed away from the pet) */
   onForceIgnore(cb: () => void): void;
   /** main saw the pointer on a pet while macOS had stopped reporting it, and took the clicks (overlay-manager rescue) */

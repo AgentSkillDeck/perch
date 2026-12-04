@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allPetsAsleep, distanceToRegions, RESCUE_INTERVAL_MS, RESCUE_REACH_PX, RESCUE_MAX_MS, RESCUE_MAX_PX_PER_S, rescueDelayMs, rescueStep } from '../src/main/click-through.js';
+import { allPetsAsleep, distanceToRegions, missedMove, MOVE_EPS_PX, POINTER_SEEN_MS, RESCUE_INTERVAL_MS, RESCUE_REACH_PX, RESCUE_MAX_MS, RESCUE_MAX_PX_PER_S, rescueDelayMs, rescueStep } from '../src/main/click-through.js';
+import { shouldReportPointer } from '../src/shared/pointer-seen.js';
 
 const pet = [{ x: 100, y: 100, width: 50, height: 50 }];
 const base = { hits: pet, interactive: false, latched: false, live: true };
@@ -63,5 +64,34 @@ describe('pointer rescue while every pet is asleep', () => {
     expect(allPetsAsleep([{ mode: 'sleep' }, { mode: 'idle' }])).toBe(false);
     expect(allPetsAsleep([null, { mode: 'sleep' }])).toBe(true);
     expect(allPetsAsleep([])).toBe(false);
+  });
+});
+
+describe('pointer rescue: event-driven while the overlay hears the pointer', () => {
+  it('while moves are heard it polls at the backstop rate wherever the cursor is, still inside the ~300 ms promise', () => {
+    for (const d of [0, 40, 300, 5000, Infinity]) expect(rescueDelayMs(d, false, true)).toBe(RESCUE_MAX_MS);
+    expect(RESCUE_MAX_MS).toBeLessThanOrEqual(300);
+    // after a missed move: the old distance-based rate
+    expect(rescueDelayMs(40, false, false)).toBe(RESCUE_INTERVAL_MS);
+  });
+
+  const prev = { x: 500, y: 500, at: 10_000 };
+  it('a move across a live overlay that its renderer did not hear is a missed move', () => {
+    expect(missedMove({ prev, cursor: { x: 600, y: 520 }, covered: true, heardAt: -Infinity })).toBe(true);
+    expect(missedMove({ prev, cursor: { x: 600, y: 520 }, covered: true, heardAt: prev.at - POINTER_SEEN_MS - 1 })).toBe(true);
+  });
+  it('heard moves, a still cursor, jitter, no overlay under the cursor or no earlier sample are not', () => {
+    // the renderer's throttle: a report up to POINTER_SEEN_MS before the interval still covers moves inside it
+    expect(missedMove({ prev, cursor: { x: 600, y: 520 }, covered: true, heardAt: prev.at - POINTER_SEEN_MS })).toBe(false);
+    expect(missedMove({ prev, cursor: { x: 600, y: 520 }, covered: true, heardAt: prev.at + 120 })).toBe(false);
+    expect(missedMove({ prev, cursor: { x: 500, y: 500 }, covered: true, heardAt: -Infinity })).toBe(false);
+    expect(missedMove({ prev, cursor: { x: 500 + MOVE_EPS_PX - 0.5, y: 500 }, covered: true, heardAt: -Infinity })).toBe(false);
+    expect(missedMove({ prev, cursor: { x: 600, y: 520 }, covered: false, heardAt: -Infinity })).toBe(false);
+    expect(missedMove({ prev: null, cursor: { x: 600, y: 520 }, covered: true, heardAt: -Infinity })).toBe(false);
+  });
+  it('the renderer reports the first move at once, then at most one per POINTER_SEEN_MS', () => {
+    expect(shouldReportPointer(5, -Infinity)).toBe(true);
+    expect(shouldReportPointer(1000 + POINTER_SEEN_MS - 1, 1000)).toBe(false);
+    expect(shouldReportPointer(1000 + POINTER_SEEN_MS, 1000)).toBe(true);
   });
 });

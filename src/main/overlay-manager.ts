@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { allPetsAsleep, distanceToRegions, holdStep, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { allPetsAsleep, distanceToRegions, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
@@ -28,6 +28,8 @@ interface Overlay {
   /** macOS pointer rescue: the tight cores of the pets, bubbles and toy (window-local), and its once-per-visit latch */
   hits: Rect[];
   rescueLatched: boolean;
+  /** when this overlay's renderer last said it heard a pointer move (Date.now(); -Infinity: never) */
+  heardAt: number;
   /** watchdog: when the cursor was first seen outside every region while interactive */
   outsideSince: number | null;
   /** the compose field is open in keyboard mode: the window may take key focus */
@@ -252,6 +254,7 @@ export class OverlayManager {
       regions: [],
       hits: [],
       rescueLatched: false,
+      heardAt: -Infinity,
       outsideSince: null,
       composeFocus: false,
     };
@@ -742,7 +745,10 @@ export class OverlayManager {
     this.rescueTimer = setTimeout(() => this.rescueTick(), RESCUE_INTERVAL_MS);
   }
 
-  /** One rescue poll, then the next one: sooner the nearer the cursor is to a pet (click-through.ts rescueDelayMs). */
+  /**
+   * One rescue poll, then the next one. While the overlays hear the pointer it polls 4 times a second; after a missed
+   * move, sooner the nearer the cursor is to a pet (click-through.ts rescueDelayMs).
+   */
   private rescueTick(): void {
     if (this.destroyed) return;
     let near = Infinity;
@@ -750,10 +756,29 @@ export class OverlayManager {
       near = this.rescuePoll();
     } finally {
       if (!this.destroyed) {
-        this.rescueAsleep = this.petsAsleep();
-        this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near, this.rescueAsleep));
+        const forwarding = !this.forwardingLost;
+        this.rescueAsleep = !forwarding && this.petsAsleep();
+        this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near, this.rescueAsleep, forwarding));
       }
     }
+  }
+
+  /** the rescue's previous cursor sample (missed-move check) */
+  private rescuePrev: { x: number; y: number; at: number } | null = null;
+  /** a cursor move went unheard by the overlay under it, and no pointer move has been heard since */
+  private forwardingLost = false;
+
+  /** The renderer heard a pointer move (throttled, shared/pointer-seen.ts): forwarding works, the rescue can relax. */
+  pointerSeen(displayId: number): void {
+    const o = this.overlays.get(displayId);
+    if (!o || this.destroyed) return;
+    o.heardAt = Date.now();
+    this.forwardingLost = false;
+  }
+
+  /** Is the rescue polling fast because a pointer move went unheard? (tests) */
+  isForwardingLost(): boolean {
+    return this.forwardingLost;
   }
 
   /** the pending rescue poll was scheduled at the all-asleep rate */
@@ -788,9 +813,12 @@ export class OverlayManager {
       return 0; // poll again soon
     }
     const dialog = dialogActive();
+    const now = Date.now();
     let near = Infinity;
+    let under: Overlay | null = null;
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
+      if (!under && o.shown && o.ready && o.frame && pointInRegions(cursor, regionsToGlobal([{ ...o.frame, x: 0, y: 0 }], o.frame, o.display.bounds), 0)) under = o;
       const hits = regionsToGlobal(o.hits, o.frame, o.display.bounds);
       near = Math.min(near, distanceToRegions(cursor, hits));
       const r = rescueStep({
@@ -807,6 +835,12 @@ export class OverlayManager {
       o.win.setIgnoreMouseEvents(false);
       o.win.webContents.send('overlay:force-interactive');
       this.updateWatchdog();
+    }
+    const missed = missedMove({ prev: this.rescuePrev, cursor, covered: !!under && !dialog, heardAt: under?.heardAt ?? -Infinity });
+    this.rescuePrev = { x: cursor.x, y: cursor.y, at: now };
+    if (missed && !this.forwardingLost) {
+      this.forwardingLost = true;
+      this.rearmForwarding(); // the 2 s re-arm would get there too; a missed move is the moment it is needed
     }
     return near;
   }

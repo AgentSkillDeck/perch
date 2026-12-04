@@ -332,16 +332,134 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while every pet i
     om.destroy();
   });
 
-  it('back to the normal rate the moment a pet wakes', async () => {
+  it('after a missed move: back to the normal rate the moment a pet wakes', async () => {
     const { om } = await setup();
-    cursorAt = { x: 900, y: 700 };
+    vi.advanceTimersByTime(100);
+    cursorAt = { x: 900, y: 700 }; // moved, and the renderer heard nothing: forwarding is lost
     vi.advanceTimersByTime(2000);
+    expect(om.isForwardingLost()).toBe(true);
     snap = { ...snap, mode: 'idle', anim: 'idle' };
     polls = 0;
     om.broadcastPet(snap as never); // polls once at once, then every 50 ms this close to the pet
     expect(polls).toBe(1);
     vi.advanceTimersByTime(1000);
     expect(polls).toBeGreaterThanOrEqual(15);
+    om.destroy();
+  });
+});
+
+describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay hears the pointer (macOS, event-driven)', () => {
+  const MAIN = { id: 1, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 853 }, scaleFactor: 2 };
+  const core = { x: 680, y: 830, width: 40, height: 40 }; // window-local; the window fills the display (frame 0,0)
+  let snap = { x: 700, y: 886, width: 64, height: 64, visible: true, paused: false, mode: 'idle', anim: 'idle' };
+  let polls = 0;
+  let cursorAt = { x: 0, y: 0 };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    h.FakeWin.all = [];
+    h.state.displays = [MAIN];
+    polls = 0;
+    Object.defineProperty(h.state, 'cursor', { configurable: true, get: () => (polls++, cursorAt), set: (v) => (cursorAt = v) });
+    cursorAt = { x: 900, y: 700 }; // ~200 px from the pet: the old rescue polled 20 times a second here
+    snap = { ...snap, mode: 'idle', anim: 'idle', x: 700 };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(h.state, 'cursor', { configurable: true, writable: true, value: { x: 5000, y: 5000 } });
+  });
+
+  async function setup() {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 32, y: snap.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+    });
+    om.sync();
+    const win = h.FakeWin.all[0];
+    win.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    return { om, win };
+  }
+
+  it('an awake pet with the cursor parked near it: 4 polls a second, not 20', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(1000);
+    polls = 0;
+    vi.advanceTimersByTime(4000);
+    expect(polls).toBeLessThanOrEqual(17);
+    expect(om.isForwardingLost()).toBe(false);
+    om.destroy();
+  });
+
+  it('moves the renderer hears keep the slow rate', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(1000);
+    polls = 0;
+    for (let t = 0; t < 4000; t += 100) {
+      cursorAt = { x: 900 + (t % 400), y: 700 };
+      if (t % 200 === 0) om.pointerSeen(1); // the renderer's throttle: one report per 200 ms of moving
+      vi.advanceTimersByTime(100);
+    }
+    expect(om.isForwardingLost()).toBe(false);
+    expect(polls).toBeLessThanOrEqual(17);
+    om.destroy();
+  });
+
+  it('the click still lands within ~300 ms of the cursor reaching an awake pet, heard or not', async () => {
+    const { om, win } = await setup();
+    vi.advanceTimersByTime(2000);
+    cursorAt = { x: 700, y: 850 }; // onto the core, and macOS forwarded nothing
+    vi.advanceTimersByTime(300);
+    expect(om.isInteractive(1)).toBe(true);
+    expect(win.sent.some((m: unknown[]) => m[0] === 'overlay:force-interactive')).toBe(true);
+    om.destroy();
+  });
+
+  it('a pet walking under a parked cursor is rescued within ~300 ms', async () => {
+    const { om } = await setup();
+    cursorAt = { x: 1000, y: 850 };
+    vi.advanceTimersByTime(2000);
+    om.setShape(1, { full: false, rects: [{ ...core, x: 980 }], hits: [{ ...core, x: 980 }] }); // the pet walked here
+    vi.advanceTimersByTime(300);
+    expect(om.isInteractive(1)).toBe(true);
+    om.destroy();
+  });
+
+  it('a missed move (the cursor moved, the renderer heard nothing): fast polls near the pet and a re-arm, until a move is heard', async () => {
+    const { om, win } = await setup();
+    vi.advanceTimersByTime(1000);
+    win.forward = false; // macOS dropped the forwarding
+    cursorAt = { x: 860, y: 700 };
+    vi.advanceTimersByTime(300);
+    expect(om.isForwardingLost()).toBe(true);
+    expect(win.forward).toBe(true); // re-armed at once, not at the next 2 s re-arm
+    polls = 0;
+    vi.advanceTimersByTime(1000);
+    expect(polls).toBeGreaterThanOrEqual(15); // ~200 px from the pet: the 50 ms rate
+    om.pointerSeen(1); // the renderer hears the pointer again
+    expect(om.isForwardingLost()).toBe(false);
+    vi.advanceTimersByTime(300);
+    polls = 0;
+    vi.advanceTimersByTime(4000);
+    expect(polls).toBeLessThanOrEqual(17);
+    om.destroy();
+  });
+
+  it('a cursor moving over another display, or while the overlay is hidden, is not a missed move', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(1000);
+    for (let i = 0; i < 10; i++) {
+      cursorAt = { x: 2000 + i * 50, y: 300 }; // right of the only display
+      vi.advanceTimersByTime(250);
+    }
+    expect(om.isForwardingLost()).toBe(false);
     om.destroy();
   });
 });
