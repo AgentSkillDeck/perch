@@ -318,6 +318,150 @@ const BUILDERS: Record<string, Builder> = {
     g.rotation.z = -0.12;
     return g;
   },
+  // ---------- v0.1.2: the album's new finds ----------
+  'bucket-hat': () => {
+    const g = new THREE.Group();
+    const canvas = mat(0xe9c46a, { roughness: 0.95 });
+    const crown = dome(0.16, canvas);
+    crown.scale.set(1, 0.75, 1);
+    crown.position.y = 0.0;
+    const brim = cylinder(0.17, 0.25, 0.04, canvas, 26);
+    brim.position.y = -0.005;
+    const band = cylinder(0.162, 0.165, 0.03, mat(0x2a9d8f, { roughness: 0.9 }), 26);
+    band.position.y = 0.025;
+    g.add(crown, brim, band);
+    g.rotation.z = 0.08;
+    return g;
+  },
+  'gum-leaf': () => {
+    const g = new THREE.Group();
+    const leafA = sphere(0.075, mat(0x7fa38a, { roughness: 0.8 }), 0.45, 1, 0.12, 12);
+    leafA.position.set(-0.035, 0.06, 0);
+    leafA.rotation.z = 0.55;
+    const leafB = sphere(0.07, mat(0x9bbfa4, { roughness: 0.8 }), 0.45, 1, 0.12, 12);
+    leafB.position.set(0.04, 0.055, 0.005);
+    leafB.rotation.z = -0.6;
+    const nut = sphere(0.03, mat(0xb07b4f, { roughness: 0.7 }), 1, 1.1, 1, 12);
+    nut.position.set(0, 0.0, 0.02);
+    const cap = cylinder(0.018, 0.026, 0.012, mat(0x6e4a2f), 10);
+    cap.position.set(0, 0.03, 0.02);
+    g.add(leafA, leafB, nut, cap);
+    g.position.set(0.11, -0.02, 0.03);
+    g.rotation.z = -0.35;
+    return g;
+  },
+  'heart-specs': () => {
+    const g = new THREE.Group();
+    const frame = glossy(0xff6f9c, { roughness: 0.25 });
+    const lensM = glossy(0xffd1e0, { transparent: true, opacity: 0.55, roughness: 0.05, depthWrite: false });
+    for (const s of [-1, 1]) {
+      const h = heart(0.12, frame);
+      h.scale.z = 0.25;
+      h.position.set(s * 0.11, 0.005, 0.03);
+      const lens = heart(0.095, lensM);
+      lens.scale.z = 0.2;
+      lens.position.set(s * 0.11, 0.01, 0.045);
+      const arm = box(0.01, 0.01, 0.2, frame);
+      arm.position.set(s * 0.18, 0.01, -0.09);
+      g.add(h, lens, arm);
+    }
+    const bridge = box(0.06, 0.014, 0.014, frame);
+    bridge.position.set(0, 0.02, 0.035);
+    g.add(bridge);
+    return g;
+  },
+  'bow-tie': () => {
+    const g = new THREE.Group();
+    g.add(ring(0.19, 0.012, mat(0x2b2d42)));
+    const tie = bowShape(0.16, mat(0xc1121f, { roughness: 0.6 }), mat(0x8d0e18, { roughness: 0.6 }));
+    tie.position.set(0, -0.03, 0.2);
+    g.add(tie);
+    return g;
+  },
+  'pilot-goggles': () => {
+    const g = new THREE.Group();
+    const brass = mat(0xb8860b, { metalness: 0.4, roughness: 0.35, emissive: 0x2a1c00 });
+    const glass = glossy(0x9ad1e8, { transparent: true, opacity: 0.6, roughness: 0.05, depthWrite: false });
+    for (const s of [-1, 1]) {
+      const rim = cylinder(0.075, 0.08, 0.05, brass, 20);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(s * 0.11, 0, 0.03);
+      const lens = cylinder(0.06, 0.06, 0.012, glass, 20);
+      lens.rotation.x = Math.PI / 2;
+      lens.position.set(s * 0.11, 0, 0.058);
+      g.add(rim, lens);
+    }
+    // the leather strap round the head (mostly hidden behind it)
+    const strap = ring(0.27, 0.014, mat(0x6b4226, { roughness: 0.8 }));
+    strap.position.set(0, 0.0, -0.23);
+    g.add(strap);
+    return g;
+  },
+  'opal-tiara': () => {
+    const g = new THREE.Group();
+    const silver = mat(0xdfe5ee, { metalness: 0.5, roughness: 0.25, emissive: 0x1a1d22 });
+    const band = torus(0.16, 0.012, silver, Math.PI);
+    band.rotation.x = Math.PI / 2;
+    band.position.set(0, -0.02, 0);
+    g.add(band);
+    for (const a of [-0.9, -0.45, 0.45, 0.9]) {
+      const spike = cone(0.016, 0.06, silver, 6);
+      spike.position.set(Math.sin(a) * 0.16, 0.015, Math.cos(a) * 0.16);
+      g.add(spike);
+    }
+    const opal = sphere(0.04, glossy(0x8fe0ee, { roughness: 0.05, iridescence: 1, iridescenceIOR: 1.8, emissive: 0x15303a }), 0.8, 1.1, 0.5, 18);
+    opal.position.set(0, 0.04, 0.16);
+    const fire = sphere(0.018, mat(0xe7a3f0, { emissive: 0x4a1d52 }), 1, 1, 0.4, 10);
+    fire.position.set(-0.008, 0.05, 0.178);
+    const setting = cone(0.03, 0.07, silver, 8);
+    setting.position.set(0, 0.03, 0.155);
+    g.add(setting, opal, fire);
+    return g;
+  },
+  'santa-hat': () => {
+    const g = new THREE.Group();
+    const red = mat(0xd62828, { roughness: 0.85 });
+    const fur = mat(0xfafafa, { roughness: 1 });
+    const lower = cylinder(0.08, 0.15, 0.13, red, 22);
+    lower.position.y = 0.06;
+    const tipG = new THREE.Group();
+    tipG.position.set(0, 0.12, 0);
+    tipG.rotation.z = -0.95;
+    const tip = cone(0.08, 0.17, red, 18);
+    tip.position.y = 0.075;
+    const pom = sphere(0.04, fur, 1, 1, 1, 12);
+    pom.position.y = 0.165;
+    tipG.add(tip, pom);
+    const cuff = torus(0.15, 0.035, fur);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.y = 0.0;
+    g.add(lower, tipG, cuff);
+    g.rotation.z = 0.12;
+    return g;
+  },
+  'pumpkin-hat': () => {
+    const g = new THREE.Group();
+    const orange = mat(0xf28c28, { roughness: 0.7 });
+    const rib = mat(0xe57d1a, { roughness: 0.7 });
+    const body = sphere(0.13, orange, 1, 0.72, 1, 20);
+    body.position.y = 0.075;
+    g.add(body);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const lobe = sphere(0.075, rib, 0.7, 1.15, 0.7, 12);
+      lobe.position.set(Math.sin(a) * 0.08, 0.075, Math.cos(a) * 0.08);
+      g.add(lobe);
+    }
+    const stem = cylinder(0.016, 0.022, 0.06, mat(0x5b7a2e, { roughness: 0.9 }), 8);
+    stem.position.y = 0.18;
+    stem.rotation.z = 0.25;
+    const leaf = sphere(0.04, mat(0x7fb04a, { roughness: 0.8 }), 1, 0.15, 0.55, 10);
+    leaf.position.set(0.045, 0.175, 0.01);
+    leaf.rotation.z = -0.4;
+    g.add(stem, leaf);
+    g.rotation.z = -0.08;
+    return g;
+  },
   // keepsake: a soft gold ring floating above the head with one small star (memorial pets, "Make one like my pet")
   halo: () => {
     const g = new THREE.Group();

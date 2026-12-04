@@ -7,7 +7,9 @@
  * within that), plus a check at start.
  */
 import { shell, type IpcMain, type IpcMainInvokeEvent } from 'electron';
-import { effectiveWear, equip, giftLine, markFound, nextGift, recordActiveDay, type WardrobeState } from '../shared/wardrobe.js';
+import { effectiveWear, equip, giftLine, markFound, recordActiveDay, type Accessory, type WardrobeState } from '../shared/wardrobe.js';
+import { nextGift } from '../shared/album.js';
+import { activeEvents, resolveHemisphere, type EventId } from '../shared/seasons/events.js';
 import type { PetsAction, PetsResult } from '../shared/household/pets-actions.js';
 import type { SettingsStore } from './settings-store.js';
 
@@ -18,10 +20,16 @@ const RETRY_MS = 15 * 60_000;
 
 export interface WardrobeDeps {
   store: SettingsStore;
-  /** DND, quiet hours, shy, paused: the moment waits. Speech bubbles off does not: the item arrives quietly. */
+  /**
+   * DND, quiet hours, shy, a meeting, full screen, paused: the moment waits. Speech bubbles off does not: the item
+   * arrives with its sparkle and no line.
+   */
   holdGifts: () => boolean;
-  /** the lead pet says a line and plays an anim (PetController.speak: skipped when speech bubbles are off) */
-  speak: (text: string, action: string, emoji: string[]) => void;
+  /** the reveal: the lead pet sparkles and shows the find off (calmer under reduced motion), and says the line */
+  reveal: (item: Accessory, line: string) => void;
+  /** the time zone for the hemisphere (seasonal pages); default the system's */
+  timeZone?: () => string | undefined;
+  rng?: () => number;
   /** the validated pets:* path (household.petsAction) */
   petsAction: (a: PetsAction) => PetsResult;
   now?: () => number;
@@ -54,8 +62,10 @@ export class WardrobeKeeper {
     const s = this.deps.store.get();
     let w: WardrobeState = recordActiveDay(s.wardrobe, now);
     if (w !== s.wardrobe) this.deps.store.update({ wardrobe: w });
-    const gift = nextGift(w);
-    if (!gift) {
+    const events = this.events(now);
+    const rng = this.deps.rng ?? Math.random;
+    const due = nextGift(w, { events }, rng);
+    if (!due) {
       this.schedule(CHECK_MS);
       return null;
     }
@@ -63,6 +73,7 @@ export class WardrobeKeeper {
       this.schedule(RETRY_MS);
       return null;
     }
+    const gift = due.item;
     const n = w.found.length;
     w = markFound(w, gift.id);
     this.deps.store.update({ wardrobe: w });
@@ -73,10 +84,22 @@ export class WardrobeKeeper {
       const r = this.deps.petsAction({ type: 'update', id: lead.id, wear: equip(effectiveWear(lead.wear, w), gift.id) });
       if (!r.ok) console.warn(`[perch wardrobe] could not put on ${gift.id}: ${r.reason}`);
     }
-    this.deps.speak(giftLine(gift, n), 'happy', ['✨', '💖']);
-    // another one may still be due (an upgrade with days already counted): not in the same breath
-    this.schedule(nextGift(w) ? RETRY_MS : CHECK_MS);
+    this.deps.reveal(gift, giftLine(gift, n));
+    // at most one find a day: the next check notices tomorrow
+    this.schedule(CHECK_MS);
     return gift.id;
+  }
+
+  /** The seasonal events on now (the seasonal pages' items are found only then). */
+  private events(now: number): EventId[] {
+    const s = this.deps.store.get();
+    let tz: string | undefined;
+    try {
+      tz = this.deps.timeZone ? this.deps.timeZone() : Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      tz = undefined;
+    }
+    return activeEvents(new Date(now), { enabled: s.seasonalEvents, hemisphere: resolveHemisphere(s.hemisphere, tz) }).map((e) => e.id);
   }
 }
 

@@ -1,7 +1,8 @@
 /**
  * The wardrobe (design/research/next-level-love-and-donate.md §3 #2): small procedural accessories the pet finds and
- * gives you after time together. Never bought, never random: the n-th found item arrives on a fixed day of use, in a
- * fixed order. The supporter set is on the honour system (one tick box in the Den; no check, no network).
+ * gives you after time together. Never bought, never traded, never online. A find arrives about every 3 days of use;
+ * since v0.1.2 the album (src/shared/album.ts) picks which one, with rarities, a pity timer and seasonal pages. The
+ * supporter set is on the honour system (one tick box in the Den; no check, no network).
  *
  * Pure: shared by main (gift schedule, validation), the overlay (what to draw) and the Den (the collection grid).
  */
@@ -21,23 +22,50 @@ export interface Accessory {
    * are always wearable and offered where they belong (the halo: "Make one like my pet" for a pet no longer with us)
    */
   set: 'found' | 'supporter' | 'keepsake';
+  /** found items: how rare the find is (default common) */
+  rarity?: Rarity;
+  /** found items: the album page; a seasonal page's items are found only while its event is on (default everyday) */
+  page?: AlbumPage;
+  /**
+   * found items: the catalogue release that added it (default 1). Never dilute: a newer edition's everyday items join
+   * the draw only once every older everyday item is found, so adding items never lowers the odds of one being chased.
+   */
+  edition?: number;
+  /** how the pet says it, with no article ("pair of sunglasses"); default the name in lower case */
+  called?: string;
 }
+
+export const RARITIES = ['common', 'rare', 'veryRare'] as const;
+export type Rarity = (typeof RARITIES)[number];
+export const RARITY_LABELS: Record<Rarity, string> = { common: 'Common', rare: 'Rare', veryRare: 'Very rare' };
+
+export const ALBUM_PAGES = ['everyday', 'festive', 'halloween'] as const;
+export type AlbumPage = (typeof ALBUM_PAGES)[number];
 
 /** Found items, in the order the pets find them. */
 export const FOUND_ACCESSORIES: readonly Accessory[] = [
   { id: 'party-hat', name: 'Party hat', slot: 'head', set: 'found' },
   { id: 'bandana', name: 'Bandana', slot: 'neck', set: 'found' },
-  { id: 'sunglasses', name: 'Sunglasses', slot: 'face', set: 'found' },
+  { id: 'sunglasses', name: 'Sunglasses', slot: 'face', set: 'found', called: 'pair of sunglasses' },
   { id: 'bow', name: 'Bow', slot: 'head', set: 'found' },
   { id: 'beanie', name: 'Beanie', slot: 'head', set: 'found' },
   { id: 'scarf', name: 'Scarf', slot: 'neck', set: 'found' },
   { id: 'flower-crown', name: 'Flower crown', slot: 'head', set: 'found' },
-  { id: 'round-specs', name: 'Round specs', slot: 'face', set: 'found' },
+  { id: 'round-specs', name: 'Round specs', slot: 'face', set: 'found', called: 'pair of round specs' },
   { id: 'bell-collar', name: 'Bell collar', slot: 'neck', set: 'found' },
   { id: 'chef-hat', name: 'Chef hat', slot: 'head', set: 'found' },
-  { id: 'headphones', name: 'Headphones', slot: 'head', set: 'found' },
-  { id: 'tiny-crown', name: 'Tiny crown', slot: 'head', set: 'found' },
-  { id: 'wizard-hat', name: 'Wizard hat', slot: 'head', set: 'found' },
+  { id: 'headphones', name: 'Headphones', slot: 'head', set: 'found', called: 'pair of headphones' },
+  { id: 'tiny-crown', name: 'Tiny crown', slot: 'head', set: 'found', rarity: 'rare' },
+  { id: 'wizard-hat', name: 'Wizard hat', slot: 'head', set: 'found', rarity: 'rare' },
+  // v0.1.2 (edition 2): the album
+  { id: 'bucket-hat', name: 'Bucket hat', slot: 'head', set: 'found', edition: 2 },
+  { id: 'gum-leaf', name: 'Gum leaf clip', slot: 'head', set: 'found', edition: 2 },
+  { id: 'heart-specs', name: 'Heart specs', slot: 'face', set: 'found', edition: 2, called: 'pair of heart specs' },
+  { id: 'bow-tie', name: 'Bow tie', slot: 'neck', set: 'found', edition: 2 },
+  { id: 'pilot-goggles', name: 'Pilot goggles', slot: 'face', set: 'found', edition: 2, rarity: 'rare', called: 'pair of pilot goggles' },
+  { id: 'opal-tiara', name: 'Opal tiara', slot: 'head', set: 'found', edition: 2, rarity: 'veryRare' },
+  { id: 'santa-hat', name: 'Santa hat', slot: 'head', set: 'found', edition: 2, rarity: 'rare', page: 'festive', called: 'Santa hat' },
+  { id: 'pumpkin-hat', name: 'Pumpkin hat', slot: 'head', set: 'found', edition: 2, rarity: 'rare', page: 'halloween' },
 ];
 
 /** The thank-you set: nothing in it is better than a found item. */
@@ -70,11 +98,37 @@ export interface WardrobeState {
   lastActiveDay: string | null;
   /** "I've supported Perch ♥" (honour system) */
   supporter: boolean;
+  /** the activeDays count on the day of the last everyday find (0 = none yet); the next is due GIFT_EVERY_DAYS later */
+  lastFindDay: number;
+  /** the activeDays count on the day of the last find of any kind (0 = none): at most one find a day */
+  lastGiftDay: number;
+  /** everyday finds since the last rare or very rare one (the pity timer) */
+  sinceRare: number;
 }
 
 export function defaultWardrobe(): WardrobeState {
-  return { found: [], activeDays: 0, lastActiveDay: null, supporter: false };
+  return { found: [], activeDays: 0, lastActiveDay: null, supporter: false, lastFindDay: 0, lastGiftDay: 0, sinceRare: 0 };
 }
+
+export function rarityOf(a: Accessory): Rarity {
+  return a.rarity ?? 'common';
+}
+
+export function pageOf(a: Accessory): AlbumPage {
+  return a.page ?? 'everyday';
+}
+
+export function editionOf(a: Accessory): number {
+  return a.edition ?? 1;
+}
+
+/** A rare or very rare find resets the pity timer. */
+export function isRareOrBetter(a: Accessory): boolean {
+  return rarityOf(a) !== 'common';
+}
+
+/** The pity timer: by this many everyday finds in a row, one is rare or better (while any are left to find). */
+export const PITY_FINDS = 5;
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -93,36 +147,18 @@ export function recordActiveDay(w: WardrobeState, now: number): WardrobeState {
 }
 
 /**
- * How many found items `activeDays` days of use have earned: the first on day 1 (so the Wardrobe is never empty for
- * long), then one more every GIFT_EVERY_DAYS days (days 4, 7, 10, …), up to the whole catalogue.
+ * Mark a find (idempotent) and keep the album's bookkeeping: an everyday find moves the 3-day schedule and the pity
+ * timer; a seasonal find is an extra and moves neither. Either way it is today's one find.
  */
-export function earnedCount(activeDays: number): number {
-  if (!(activeDays > 0)) return 0;
-  return Math.min(FOUND_ACCESSORIES.length, Math.floor((activeDays - 1) / GIFT_EVERY_DAYS) + 1);
-}
-
-/** The next gift due now (the first found-set item not yet found, while fewer have been found than earned), or null. */
-export function nextGift(w: WardrobeState): Accessory | null {
-  const have = new Set(w.found);
-  const foundCount = FOUND_ACCESSORIES.filter((a) => have.has(a.id)).length;
-  if (foundCount >= earnedCount(w.activeDays)) return null;
-  return FOUND_ACCESSORIES.find((a) => !have.has(a.id)) ?? null;
-}
-
-/** Days of use until the next gift (0 = due now), or null when everything has been found. */
-export function daysUntilNextGift(w: WardrobeState): number | null {
-  const have = new Set(w.found);
-  const foundCount = FOUND_ACCESSORIES.filter((a) => have.has(a.id)).length;
-  if (foundCount >= FOUND_ACCESSORIES.length) return null;
-  if (foundCount < earnedCount(w.activeDays)) return 0;
-  // the (foundCount+1)-th item arrives on day 1 + foundCount * GIFT_EVERY_DAYS
-  return Math.max(1, 1 + foundCount * GIFT_EVERY_DAYS - w.activeDays);
-}
-
-/** Mark a gift found (idempotent). */
 export function markFound(w: WardrobeState, id: string): WardrobeState {
-  if (w.found.includes(id) || !getAccessory(id)) return w;
-  return { ...w, found: [...w.found, id] };
+  const a = getAccessory(id);
+  if (w.found.includes(id) || !a || a.set !== 'found') return w;
+  const out: WardrobeState = { ...w, found: [...w.found, id], lastGiftDay: w.activeDays };
+  if (pageOf(a) === 'everyday') {
+    out.lastFindDay = w.activeDays;
+    out.sinceRare = isRareOrBetter(a) ? 0 : Math.min(PITY_FINDS - 1, w.sinceRare + 1);
+  }
+  return out;
 }
 
 /** May this item be worn now? Found items once found; supporter items while the supporter box is ticked. */
@@ -195,20 +231,60 @@ export function sanitizeWardrobe(raw: unknown): WardrobeState {
   if (typeof r.activeDays === 'number' && Number.isFinite(r.activeDays)) out.activeDays = Math.min(100_000, Math.max(0, Math.floor(r.activeDays)));
   if (typeof r.lastActiveDay === 'string' && DAY_RE.test(r.lastActiveDay)) out.lastActiveDay = r.lastActiveDay;
   if (typeof r.supporter === 'boolean') out.supporter = r.supporter;
+  const count = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : null);
+  const lastFind = count(r.lastFindDay, out.activeDays);
+  if (lastFind === null) return migrateLegacyWardrobe(out);
+  out.lastFindDay = lastFind;
+  out.lastGiftDay = Math.max(lastFind, count(r.lastGiftDay, out.activeDays) ?? lastFind);
+  out.sinceRare = count(r.sinceRare, PITY_FINDS - 1) ?? 0;
   return out;
 }
 
-/** The pet's line when it hands over a gift (deterministic: the n-th gift uses the n-th line). */
+/**
+ * v0.1.1 → v0.1.2 (the album): the old state had no schedule fields. Its n-th find came on day 1 + (n - 1) × 3, so the
+ * last one counts as found on that day (never later than today): a user who is up to date gets the next find on the
+ * usual day, and a user with all 13 gets the first new one at the next check, then one every 3 days (never a flood).
+ * The pity timer starts from the commons found since the last rare one. Every found id is kept as it was.
+ */
+export function migrateLegacyWardrobe(w: WardrobeState): WardrobeState {
+  const everyday = w.found.map((id) => getAccessory(id)).filter((a): a is Accessory => !!a && pageOf(a) === 'everyday');
+  const k = everyday.length;
+  const lastFindDay = k === 0 ? 0 : Math.min(w.activeDays, 1 + (k - 1) * GIFT_EVERY_DAYS);
+  let sinceRare = 0;
+  for (let i = k - 1; i >= 0 && !isRareOrBetter(everyday[i]); i--) sinceRare++;
+  return { ...w, lastFindDay, lastGiftDay: lastFindDay, sinceRare: Math.min(PITY_FINDS - 1, sinceRare) };
+}
+
+/** "a party hat", "an opal tiara", "a pair of sunglasses", "a Santa hat". */
+export function withArticle(a: Accessory): string {
+  const called = a.called ?? a.name.toLowerCase();
+  return `${/^[aeiou]/i.test(called) ? 'an' : 'a'} ${called}`;
+}
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** The pet's line when it hands over a find (deterministic: the n-th find uses the n-th line of its kind). */
 const GIFT_LINES: readonly ((item: string) => string)[] = [
-  (item) => `I found something for you! A ${item}. Look, I'm wearing it.`,
-  (item) => `look what I found under your desk: a ${item}! it's ours now.`,
-  (item) => `a present, for spending time with me: one ${item}.`,
-  (item) => `I've been saving this. A ${item}! Ta-da.`,
+  (item) => `I found something for you! ${cap(item)}. Look, I'm wearing it.`,
+  (item) => `Look what I found under your desk: ${item}! It's ours now.`,
+  (item) => `A present, for spending time with me: ${item}.`,
+  (item) => `I've been saving this. ${cap(item)}! Ta-da.`,
 ];
+const RARE_LINES: readonly ((item: string) => string)[] = [
+  (item) => `Ooh, a rare find! ${cap(item)}, just for you.`,
+  (item) => `Look what I found. ${cap(item)}! This one's rare.`,
+];
+const VERY_RARE_LINES: readonly ((item: string) => string)[] = [(item) => `I can't believe it. ${cap(item)}! The rarest find of all.`];
+const PAGE_LINES: Record<Exclude<AlbumPage, 'everyday'>, (item: string) => string> = {
+  festive: (item) => `A festive find: ${item}! Happy holidays.`,
+  halloween: (item) => `A spooky find: ${item}! Boo.`,
+};
 
 export function giftLine(item: Accessory, n: number): string {
-  const f = GIFT_LINES[((n % GIFT_LINES.length) + GIFT_LINES.length) % GIFT_LINES.length];
-  return f(item.name.toLowerCase());
+  const page = pageOf(item);
+  const pool = rarityOf(item) === 'veryRare' ? VERY_RARE_LINES : rarityOf(item) === 'rare' ? RARE_LINES : GIFT_LINES;
+  const f = page !== 'everyday' ? PAGE_LINES[page] : pool[((n % pool.length) + pool.length) % pool.length];
+  return f(withArticle(item));
 }
 
 /** The Den's wardrobe bridge (src/preload/settings.ts → src/main/wardrobe.ts). */

@@ -2109,6 +2109,16 @@ export class PetController {
     this.perform(text, action, null, emoji);
   }
 
+  /**
+   * The album's reveal (src/main/wardrobe.ts): sparkles while the pet shows its new find off with a twirl, then the
+   * line. Reduced motion: a few still sparkles and a happy pose, no twirl. No line with speech bubbles off. The keeper
+   * already waits out quiet, shy, meetings, full screen and pauses.
+   */
+  revealFind(line: string): void {
+    this.startTrick(this.reducedMotion() ? 'revealCalm' : 'reveal', false);
+    if (this.store.get().speechBubbles) this.say({ text: line, emoji: ['✨'] });
+  }
+
   /** A household script step: walk or run to x on this pet's display. */
   goTo(x: number, run: boolean): void {
     if (this.state.mode === 'sleep') this.wake();

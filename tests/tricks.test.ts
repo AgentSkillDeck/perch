@@ -214,3 +214,32 @@ describe('random tricks do not repeat', () => {
     for (let i = 0; i < 20; i++) expect(pickTrick('random', off, Math.random, [keep[0], keep[1]])?.id).toBe(keep[0]);
   });
 });
+
+describe('the album reveal', () => {
+  it('reveal and revealCalm are hidden: never offered in menus or Random', () => {
+    for (const id of ['reveal', 'revealCalm']) {
+      expect(getTrick(id)?.hidden, id).toBe(true);
+      expect(trickIds()).not.toContain(id);
+    }
+  });
+
+  it('reveal sparkles round the head and twirls once', () => {
+    const { ctx, calls } = fakeContext();
+    getTrick('reveal')!.run(ctx);
+    const spawns = calls.filter((c) => c.op === 'spawn');
+    expect(spawns.length).toBeGreaterThanOrEqual(8);
+    const tf = calls.find((c) => c.op === 'petTransform')!;
+    const fn = tf.args[1] as (t: number) => { spin?: number };
+    expect(fn(0).spin).toBeCloseTo(0);
+    expect(fn(1).spin).toBeCloseTo(360);
+  });
+
+  it('revealCalm (reduced motion): no twirl, no shake, at most 3 slow sparkles', () => {
+    const { ctx, calls } = fakeContext();
+    getTrick('revealCalm')!.run(ctx);
+    expect(calls.some((c) => c.op === 'petTransform' || c.op === 'shake')).toBe(false);
+    const spawns = calls.filter((c) => c.op === 'spawn').map((c) => c.args[0] as { vx: number; vy: number });
+    expect(spawns.length).toBeLessThanOrEqual(3);
+    for (const p of spawns) expect(Math.hypot(p.vx, p.vy)).toBeLessThanOrEqual(10);
+  });
+});

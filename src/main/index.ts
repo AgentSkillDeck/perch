@@ -546,9 +546,9 @@ function main(): void {
         store: s,
         holdGifts: () => {
           const now = Date.now();
-          return pet0.isShy() || pet0.dnd(now) || pet0.quietHours(now) || s.get().paused;
+          return pet0.isShy() || pet0.dnd(now) || pet0.quietHours(now) || s.get().paused || pet0.isRecording() || hh.isFullscreen();
         },
-        speak: (text, action, emoji) => pet0.speak(text, action, emoji),
+        reveal: (_item, line) => pet0.revealFind(line),
         petsAction: (a) => hh.petsAction(a),
       });
       registerBugReportIpc(ipcMain, {
