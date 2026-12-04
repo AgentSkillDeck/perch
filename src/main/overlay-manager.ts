@@ -296,6 +296,12 @@ export class OverlayManager {
   }
 
   /** Which overlay (by display id) owns a webContents id. */
+  /** The overlay on this display has loaded and been sent its init (the first-run arrival waits for it). */
+  isReady(displayId: number): boolean {
+    const o = this.overlays.get(displayId);
+    return !!o && o.ready && !o.win.isDestroyed();
+  }
+
   displayIdFor(webContentsId: number): number | null {
     for (const [id, o] of this.overlays) if (o.win.webContents.id === webContentsId) return id;
     return null;

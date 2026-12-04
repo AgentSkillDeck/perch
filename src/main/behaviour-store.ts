@@ -8,6 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { sanitizeIntroStage, type IntroStage } from '../shared/first-hello.js';
 
 export interface BehaviourPersist {
   version: 1;
@@ -25,6 +26,8 @@ export interface BehaviourPersist {
   /** hamster cheek fill 0..3 and stash pile 0..4 (kept through sleep; reset by hoard / food coma) */
   cheekFill?: number;
   stash?: number;
+  /** what is left of the first-run introduction (src/shared/first-hello.ts); missing = done (an older pet) */
+  intro?: IntroStage;
 }
 
 export const SAVE_INTERVAL_MS = 60_000;
@@ -88,6 +91,7 @@ export function parsePet(raw: unknown): BehaviourPersist | null {
     tapDay: typeof raw.tapDay === 'string' ? raw.tapDay : '',
     lastMorningDay: typeof raw.lastMorningDay === 'string' ? raw.lastMorningDay : null,
     lastWelcomeBackAt: finite(raw.lastWelcomeBackAt) ? raw.lastWelcomeBackAt : 0,
+    intro: sanitizeIntroStage(raw.intro),
   };
 }
 

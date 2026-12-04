@@ -13,6 +13,7 @@ import { GestureTracker, LONG_PRESS_MS } from './gestures.js';
 import { Pet3D } from './pet3d.js';
 import { zzzPlacement } from './zzz.js';
 import { SeasonEdge } from './season-edge.js';
+import { FloorShadow } from './floor-shadow.js';
 import { edgeHasSnow } from '../../shared/seasons/events.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
@@ -110,6 +111,7 @@ function reducedMotion(): boolean {
 // pet rain copies: a fresh rig for 3D pets, a textured plane of the idle frame for 2D ones (gallery issue 3)
 // no MSAA on the full-screen layer whatever the quality: small fast particles do not need it (perf/REPORT.md fix 4)
 const seasonEdge = new SeasonEdge(stage);
+const floorShadow = new FloorShadow(stage);
 const effects = new Effects3D(fxCanvas, stickersEl, () => (is3d ? pet3d?.makeCopy() ?? null : spriteMiniRig(sprite)), false);
 effects.viewSize = () => ({ width: viewW(), height: viewH() });
 
@@ -408,6 +410,9 @@ function applyPet(snap: PetSnapshot): void {
   const h = viewH();
   // shy hides the pet for real (snap.visible), not just by moving it off-screen (perf/REPORT.md offender 6)
   petVisible = snap.visible && petRect.x + petRect.width > -4 && petRect.x < w + 4 && petRect.y + petRect.height > -4 && petRect.y < h + 4;
+  // falling: the shadow waits on the ground it will land on, not under the feet in mid-air
+  const ground = snap.groundY !== undefined ? toLocal(snap.x, snap.groundY).y : null;
+  pet3d?.setAirborne(floorShadow.update(local.x, local.y, ground, snap.width, petVisible && !snap.paused));
   const rec = document.getElementById('rec-dot');
   if (rec) {
     rec.hidden = !snap.recording || !petVisible;

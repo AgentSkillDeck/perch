@@ -859,3 +859,17 @@ html.perch-stream[data-stream-bg='transparent'] body {
   position: absolute;
   pointer-events: none;
 }
+
+/* a falling pet's shadow on the ground below it (floor-shadow.ts): grows and darkens as the pet comes down */
+.floor-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0));
+  will-change: transform, opacity;
+}
+.floor-shadow[hidden] {
+  display: none;
+}

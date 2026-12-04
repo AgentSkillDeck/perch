@@ -13,6 +13,7 @@ import {
   createPet,
   cursorOnDisplay,
   displaySetChanged,
+  floorY,
   isActive,
   isFlying,
   planHop,
@@ -38,7 +39,9 @@ import { DEFAULT_NEEDS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects
 import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
-import { classifyActivity, defaultActivity, returnGreeting, type ActivityState } from '../shared/behaviour/activity.js';
+import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
+import { fallGroundY } from '../shared/fall-shadow.js';
+import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -194,6 +197,18 @@ export class PetController {
   private seasonKeySent: string | null = null;
   private seasonCheckedAt = 0;
   private lastWelcomeBackAt = 0;
+  /** the first-run introduction (src/shared/first-hello.ts): only a brand-new lead pet starts at 'hello' */
+  private intro: IntroStage = 'done';
+  private introHintAt: number | null = null;
+  private introCheckAt = 0;
+  private readonly startedAt = Date.now();
+  /** the first-run arrival: 'waiting' (not decided yet), 'holding' (lifted, waiting for its overlay), 'falling' */
+  private arrival: 'waiting' | 'holding' | 'falling' | null = null;
+  private arrivalReadyAt: number | null = null;
+  /** while falling: the ground it will land on (global y), for the overlay's floor shadow */
+  private fallGround: number | null = null;
+  /** the name reply's "rename me in the Den" note: once a session */
+  private nameNoteSaid = false;
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
   private cheekFill = 0;
   private stash = 0;
@@ -269,7 +284,7 @@ export class PetController {
     }
     this.bstore = opts.bstore ?? new BehaviourStore(opts.behaviourFile ?? '', this.petId);
     this.helplines = opts.helplines ?? null;
-    if (opts.behaviourFile || opts.bstore) this.restore();
+    if (opts.behaviourFile || opts.bstore) this.restore(true);
     this.unsubscribe = store.onChange((settings, keys) => this.onSettingsChanged(settings, keys));
   }
 
@@ -293,14 +308,22 @@ export class PetController {
     return this.hh;
   }
 
-  private restore(): void {
+  /** `launch`: the controller's first restore (a brand-new pet may introduce itself), not a later adopt(). */
+  private restore(launch = false): void {
     const saved = this.bstore.loadPet(this.petId);
     if (!this.hh) {
       const b = this.bstore.household()?.budget as Partial<BudgetState> | null | undefined;
       const t = Date.now();
       if (b && b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(t), ...b, updatedAt: Math.min(b.updatedAt, t) } as BudgetState, t);
     }
-    if (!saved) return;
+    if (!saved) {
+      // no saved state at all at launch: a brand-new pet. The lead introduces itself (never a guest or a demo pet).
+      // A pet promoted to lead mid-session (adopt) is already on screen: no hello, no drop.
+      this.intro = launch && this.isLead() && !this.guest && !this.demo ? 'hello' : 'done';
+      if (this.intro === 'hello') this.arrival = 'waiting';
+      return;
+    }
+    this.intro = saved.intro ?? 'done';
     const now = Date.now();
     const sp = this.speciesDef();
     const needs: Needs = { ...DEFAULT_NEEDS };
@@ -333,6 +356,7 @@ export class PetController {
       lastWelcomeBackAt: this.lastWelcomeBackAt,
       cheekFill: this.cheekFill,
       stash: this.stash,
+      intro: this.intro,
     };
     this.bstore.savePet(this.petId, data, now);
     if (!this.hh) this.bstore.saveHousehold({ budget: this.budget }, now);
@@ -531,6 +555,7 @@ export class PetController {
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
     if (this.recording && !settings.streamerMode) snap.recording = true;
     if (this.shy) snap.visible = false;
+    if (this.state.mode === 'fall' && this.fallGround !== null) snap.groundY = this.fallGround;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
     return snap;
@@ -870,19 +895,96 @@ export class PetController {
     }
   }
 
-  /** The greeting: wave + a morning / welcomeBack line. At most 1 morning a day, 1 welcomeBack per 2 h. */
+  /** Falling: the window top it will come down on ("Perch on windows"), else its display's floor; null otherwise. */
+  private groundBelow(st: PetState, displays: DisplayInfo[], env: PetEnv): number | null {
+    if (st.mode !== 'fall') return null;
+    const d = displays.find((x) => x.id === st.displayId);
+    if (!d) return null;
+    return fallGroundY(st, d, env);
+  }
+
+  /**
+   * The first-run arrival (src/shared/first-hello.ts): on the first tick a brand-new pet is lifted a little above the
+   * floor and held there until its overlay has loaded, then it drops and lands with the throw landing. Under reduced
+   * motion, in full screen, a meeting, Quiet or a pause it just appears on the floor.
+   */
+  private arrivalTick(now: number, displays: DisplayInfo[]): void {
+    const d = displays.find((x) => x.id === this.state.displayId);
+    const s = this.store.get();
+    const ctx = {
+      reducedMotion: this.reducedMotion(),
+      fullscreen: this.hh?.isFullscreen() ?? false,
+      meeting: this.isRecording() || this.shy !== null,
+      quiet: this.dnd(now) || this.quietHours(now) || s.paused || this.suspended,
+    };
+    if (this.arrival === 'waiting') {
+      const y = d && this.state.mode === 'fall' ? arrivalStartY(d, this.dims().height, ctx) : null;
+      if (y === null) {
+        this.arrival = null;
+        return;
+      }
+      this.state = { ...this.state, y, vx: 0, vy: 0 };
+      this.arrival = 'holding';
+    }
+    if (this.overlays.isReady(this.state.displayId)) this.arrivalReadyAt ??= now;
+    const ready = this.arrivalReadyAt !== null && now - this.arrivalReadyAt >= ARRIVAL_AFTER_READY_MS;
+    if (!ready && now - this.startedAt <= ARRIVAL_GIVE_UP_MS) return;
+    // a meeting or full screen found while it was held (those watches report after launch): no drop, it settles
+    if (d && arrivalStartY(d, this.dims().height, ctx) === null) {
+      this.state = { ...this.state, y: floorY(d), vx: 0, vy: 0 };
+      this.arrival = null;
+      return;
+    }
+    this.arrival = 'falling';
+  }
+
+  /**
+   * The first-run introduction (src/shared/first-hello.ts), checked about once a second: a wave and "Hi, I'm <name>!"
+   * a few seconds after a brand-new pet appears, then once where the toys live (a minute later, or just after the
+   * first tap). Never during a meeting, Quiet, quiet hours, full screen, a pause or asleep: it waits instead.
+   */
+  private introTick(now: number): void {
+    this.introCheckAt = now + 1000;
+    const s = this.store.get();
+    if (this.intro === 'hint' && this.introHintAt === null) this.introHintAt = now + INTRO_HINT_AFTER_TAP_MS * 4; // relaunched in between
+    const gatesOpen =
+      !this.dnd(now) && !this.quietHours(now) && !s.paused && !this.suspended && !(this.hh?.isFullscreen() ?? false) && !this.isRecording() && this.state.mode !== 'sleep' && this.state.mode !== 'drag';
+    const r = introStep(this.intro, { now, startedAt: this.startedAt, hintAt: this.introHintAt, gatesOpen, bubbles: s.speechBubbles });
+    if (r.stage === this.intro) return;
+    this.intro = r.stage;
+    if (r.say === 'hello') {
+      this.introHintAt = now + INTRO_HINT_DELAY_MS;
+      this.lastMorningDay = localDay(now);
+      this.playReaction('greet', now);
+      this.say({ text: introLine(this.petName()) });
+    } else if (r.say === 'hint') {
+      this.say({ text: toysHintLine(process.platform) });
+    }
+    // written at once (twice ever): a quit before the next save must not bring the hello back
+    this.persist(now, true);
+  }
+
+  /**
+   * The greeting: wave + a morning / welcomeBack line. At most 1 morning a day, 1 welcomeBack per 2 h. At launch
+   * (no kind) only the first launch of the day greets: with a morning line from 04:00 to noon, a welcomeBack line
+   * later on (a 9 pm launch never hears "Good morning!"). A brand-new pet introduces itself instead (introTick).
+   */
   private greet(kind?: 'morning' | 'welcomeBack', now = Date.now()): void {
     const today = localDay(now);
     const h = new Date(now).getHours();
+    const launch = !kind;
     if (!kind) {
-      if (h >= 4 && this.lastMorningDay !== today) kind = 'morning';
-      else return;
+      const g = launchGreeting(h, { today, lastMorningDay: this.lastMorningDay, now, lastWelcomeBackAt: this.lastWelcomeBackAt, welcomeGapMs: WELCOME_BACK_GAP_MS, introducing: this.intro !== 'done' });
+      // 'skip': the hello is today's greeting; a morning line on top of it would be two hellos
+      if (g === 'skip') this.lastMorningDay = today;
+      if (g === null || g === 'skip') return;
+      kind = g;
     }
-    if (kind === 'morning') this.lastMorningDay = today;
-    else this.lastWelcomeBackAt = now;
+    if (kind === 'morning' || launch) this.lastMorningDay = today;
+    if (kind === 'welcomeBack') this.lastWelcomeBackAt = now;
     if (this.dnd(now) || this.quietHours(now)) return;
     this.needs = applyNeedEffects(this.needs, { affection: -0.1 });
-    if (kind === 'morning' && this.seasonGreet(now)) return;
+    if ((kind === 'morning' || launch) && this.seasonGreet(now, kind)) return;
     this.playReaction('greet', now);
     this.sayLine(kind);
   }
@@ -906,14 +1008,14 @@ export class PetController {
    * the usual wave. A pet whose birthday it is does its own birthday trick; otherwise only the lead performs, so two
    * pets never fire at once. False when no event is on (the caller greets as usual).
    */
-  private seasonGreet(now: number): boolean {
+  private seasonGreet(now: number, fallback: 'morning' | 'welcomeBack' = 'morning'): boolean {
     const mine = this.season(now);
     if (!mine) return false;
     const rm = this.reducedMotion();
     if (rm) this.playReaction('greet', now);
     else this.startTrick(mine.trick, false);
     // said over the trick: no action of its own (an action would replace the trick's hold)
-    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine('morning');
+    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine(fallback);
     // a companion's birthday: it celebrates too, a moment later
     for (const pc of this.hh?.companions() ?? []) {
       const theirs = pc.season(now);
@@ -936,7 +1038,9 @@ export class PetController {
     if (!s.speechBubbles) return false;
     const now = Date.now();
     if (this.dnd(now) || this.quietHours(now)) return false;
-    const line = pickSeasonLine(seasonPool(this.species()), { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
+    // a 9 pm greeting never opens with "Morning!"
+    const pool = trigger === 'greet' ? fitsHour(seasonPool(this.species()), new Date(now).getHours()) : seasonPool(this.species());
+    const line = pickSeasonLine(pool, { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
     if (!line) return false;
     this.seasonRecent = [...this.seasonRecent, line.id].slice(-12);
     this.perform(line.say, act ? line.action : 'none', null, line.emoji);
@@ -1000,6 +1104,7 @@ export class PetController {
     const s = this.store.get();
     this.sampleCursor(now);
     if (!this.demo && this.isLead()) this.pollActivity(now);
+    if (!this.demo && this.intro !== 'done' && now >= this.introCheckAt) this.introTick(now);
 
     // Needs drift, ruffle decay, day rollover.
     const sp = this.speciesDef();
@@ -1014,9 +1119,14 @@ export class PetController {
     this.groundIfNeeded(now);
     if (process.env.PERCH_DEBUG_TEMPER) this.debugTemper(now);
     const env = this.env(displays, now);
+    if (this.arrival === 'waiting' || this.arrival === 'holding') this.arrivalTick(now, displays);
     const before = this.state;
-    const { state, events } = step(this.state, dt, env);
+    // held in the air until its overlay can show the drop
+    const { state, events } = this.arrival === 'holding' ? { state: this.state, events: [] } : step(this.state, dt, env);
     this.state = state;
+    // picked up mid-drop: that is no longer the arrival
+    if (this.arrival === 'falling' && state.mode === 'drag') this.arrival = null;
+    this.fallGround = this.groundBelow(this.state, displays, env);
     if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
     if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)
@@ -1034,9 +1144,13 @@ export class PetController {
         // its window closed, minimised or moved away under it: the fall ends with the landing thump
         this.windowFall = ev.reason === 'gone' || ev.reason === 'off';
       } else if (ev.type === 'landed') {
+        const arrived = this.arrival === 'falling';
+        if (arrived) this.arrival = null;
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) this.playSoundOf('throwLand', now);
+        // the first-run arrival lands like a throw
+        else if (arrived) this.playReaction('throwLand', now);
         // fell off a window that closed or went away: the same landing as a throw (pose + its sound)
         else if (this.windowFall && !this.shy) this.playReaction('throwLand', now);
         this.windowFall = false;
@@ -1267,6 +1381,8 @@ export class PetController {
       case 'doubleTap': {
         this.onStat?.('tap');
         this.hist('tap');
+        // the first tap after the hello: the toys hint follows shortly, once the tap's own reaction has played
+        if (this.intro === 'hint') this.introHintAt = Math.min(this.introHintAt ?? Infinity, now + INTRO_HINT_AFTER_TAP_MS);
         const wasAsleep = this.state.mode === 'sleep';
         const quiet = this.quietHours(now);
         this.maybeMutedHint(now);
@@ -2204,6 +2320,14 @@ export class PetController {
     }
     this.pushHistory({ role: 'user', text: t });
     if (!s.smartReplies) {
+      // without the AI brain the seed lines do not know the pet's name: answer that one ourselves
+      if (isNameQuestion(t)) {
+        const text = nameReply(this.petName(), !this.nameNoteSaid);
+        this.nameNoteSaid = true;
+        this.pushHistory({ role: 'pet', text });
+        this.perform(text);
+        return;
+      }
       this.localReply();
       return;
     }
