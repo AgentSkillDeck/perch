@@ -30,6 +30,11 @@ Branch `JKL404/lighter-012`, on `origin/main` `594e46c`. Before = `594e46c` (fro
 - Each pet's slow tick (250 ms awake, 1 s asleep) and the rescue's 250 ms backstop ran at whatever phase they started.
   Two pets and the rescue therefore woke main separately, up to 12 times a second.
 - They now land on multiples of their period (`shared/tick-grid.ts`), so they fire in the same wakeup.
+  - A review found that the first version (`15c3f25`) computed the pet's delay from the time at the tick's start, so
+    it fired late by the tick's work time. The fix (see the commit list) computes it when scheduling.
+  - **Checked live** (two pets idle, a hooked test copy, 5 s): the rescue and the lead pet's tick both fire 0-3 ms past
+    the same 250 ms grid points. The companion ticked 5 times in the 5 s, on the same grid.
+  - Whether the operating system really merges them into one wakeup was not measured on its own.
   - The cadence is unchanged.
   - A pet's first quiet tick after a change is at least a fifth of a period away.
   - The rescue never waits more than 250 ms.
@@ -76,10 +81,17 @@ What the numbers say:
   - **idle 2.92 %** (target 2): not met.
   - **two pets idle 2.24 %** (target 3.5): met on battery and Low Power Mode, which caps the frame rate lower than AC.
   - These need a quiet-machine rerun on AC before anyone quotes them.
-- **Renderer and GPU:** the round 1 instrumented data (`perf/data/runs-v011-main/*-instr1.json`) already show what is
-  left.
-  - Asleep has no rAF, no running animations and 0.3 timer callbacks/s in the overlay.
-  - Idle draws 3.4 presents/s, by design: the rest tier with breathing, micro twitches and ambient anims.
+- **Renderer and GPU:**
+  - One instrumented idle run on the final build (`perf/data/runs-v012-r2-after/idle-instr1.json`) shows:
+    - no rAF, no `setInterval`, no running CSS animations;
+    - 2.4 timer callbacks/s in the overlay;
+    - 1.9 presents/s (battery profile; the v0.1.1 AC run had 3.4);
+    - main→overlay IPC unchanged (`overlay:pet` 0.18/s, `overlay:config` 0.09/s).
+  - Main's quiet timers now come out at 247-249 ms (grid-aligned), plus the 100 ms ambient steps.
+  - The new `overlay:pointer-seen` is sent only while the mouse moves over the overlay. With the cursor still there
+    is no heartbeat.
+  - The v0.1.1 asleep instrumented run (`perf/data/runs-v011-main/asleep-instr1.json`) had no rAF, no animations and
+    0.3 timer callbacks/s in the overlay. Asleep was not re-instrumented on this build.
   - No redundant timer, hidden CSS animation or IPC heartbeat was found. What remains is frames that show real motion.
     Cutting them changes what a user sees, so nothing was cut.
 

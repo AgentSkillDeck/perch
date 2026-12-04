@@ -6,7 +6,8 @@
 //   - PERF_INSTRUMENT=1: counts main timers by delay and call site, and injects scripts/perf/inject.js into every
 //     window at did-finish-load, before the overlay receives overlay:init (so before its first pet frame)
 //   - serves POST /eval on 127.0.0.1:$PERF_PORT so scripts/perf/driver.mjs can drive states and read counters
-// Instrumentation off (the default) leaves only the spawn counter and an idle HTTP socket: no timers, no wrappers.
+// Instrumentation off (the default) leaves the spawn counter, a cursor-sample counter (one wrapper on
+// screen.getCursorScreenPoint) and an idle HTTP socket: no timers.
 'use strict';
 const T0 = Date.now();
 const fs = require('node:fs');
