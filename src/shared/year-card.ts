@@ -76,8 +76,10 @@ export function buildYearCard(i: YearCardInput): YearCardData {
   const fmt = i.formatDay ?? plainDay;
   const title = known >= 300 ? `A year with ${name}` : `Our time with ${name}`;
   const fav = favouriteTrick(t.trickIds);
+  // the first day counts as one even before anything is in the diary (and says "1 day", not "1 days")
+  const days = Math.max(1, t.activeDays);
   const tiles: YearCardStat[] = [
-    { emoji: '📅', value: plainNumber(Math.max(1, t.activeDays)), label: t.activeDays === 1 ? 'day together' : 'days together' },
+    { emoji: '📅', value: plainNumber(days), label: days === 1 ? 'day together' : 'days together' },
     { emoji: '🍪', value: plainNumber(t.treats), label: t.treats === 1 ? 'treat shared' : 'treats shared' },
     { emoji: '💤', value: plainNumber(t.naps + t.comas), label: t.naps + t.comas === 1 ? 'nap taken' : 'naps taken' },
     fav ? { emoji: '✨', value: i.trickName(fav.id), label: `favourite trick (${plural(fav.times, 'time', 'times')})` } : { emoji: '✨', value: 'Still learning', label: 'favourite trick' },

@@ -27,6 +27,11 @@ function aYear(): HistoryFile {
 describe('buildYearCard', () => {
   const base = { now: at('2026-12-03'), petName: 'Mochi', species: 'cat', trickName, kidMode: false, supportApproved: false };
 
+  it('a brand-new pet with an empty diary reads "1 day together", not "1 days together"', () => {
+    const c = buildYearCard({ ...base, history: emptyHistory(base.now) });
+    expect(c.tiles[0]).toMatchObject({ value: '1', label: 'day together' });
+  });
+
   it('assembles the year from the last 365 days', () => {
     const c = buildYearCard({ ...base, history: aYear() });
     expect(c.title).toBe('A year with Mochi');
