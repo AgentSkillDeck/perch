@@ -3,13 +3,17 @@
 // /tmp, seeds settings for one state, drives it through scripts/perf/hook.cjs, samples every process of the app tree
 // once a second, and writes one JSON per run. Never changes OS settings, never uses sudo, kills what it starts.
 //
-//   node scripts/perf/driver.mjs state <name> <run#> [--secs 60] [--settle 15] [--instrument] [--nohook]
+//   node scripts/perf/driver.mjs state <name> <run#> [--secs 60] [--settle 15] [--instrument] [--profile] [--nohook]
 //   node scripts/perf/driver.mjs startup <cold|warm> <run#>
 //   node scripts/perf/driver.mjs input <run#>
 //   node scripts/perf/driver.mjs soak [--mins 30]
+//   node scripts/perf/driver.mjs swap [--rounds 6]  (pet swaps + a companion added / removed: GL objects, heap, RSS)
 //   node scripts/perf/driver.mjs baseline           (WindowServer with Perch off)
 //
-// Env: PERF_APP (app dir, default /tmp/perch-perf/app), PERF_OUT (default perf/data/runs)
+// --instrument adds frame counters, estimated presents/s, per-frame work time and main -> overlay IPC per channel;
+// --profile adds a V8 CPU profile and an allocation-sampling profile of the overlay.
+// Env: PERF_APP (app dir, default /tmp/perch-perf/app), PERF_OUT (default perf/data/runs), PERF_PORT (control port,
+// default random), PERF_UD_ROOT (profile dirs, default /tmp/perch-perf)
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +25,8 @@ const APP = process.env.PERF_APP || '/tmp/perch-perf/app';
 const OUT = process.env.PERF_OUT || path.join(REPO, 'perf', 'data', 'runs');
 const ELECTRON = path.join(REPO, 'node_modules', 'electron', 'dist', 'Electron.app', 'Contents', 'MacOS', 'Electron');
 const HOOK = path.join(HERE, 'hook.cjs');
+// profiles live here (PERF_UD_ROOT=/tmp/<name>-prof lets `pkill -f <name>-prof` clean up after a crash)
+const UD_ROOT = process.env.PERF_UD_ROOT || '/tmp/perch-perf';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -75,6 +81,12 @@ const STATES = {
   // multi-pet (design/multi-pet/SPEC.md §5.4): a cat and a dog 600 px apart, at rest (social behaviours off so both
   // stay apart and still; the 1-pet states above are the baseline on the same build)
   idle2: { settings: QUIET({ ...AWAKE, ...TWO }), expect: (s) => s.mode !== 'sleep' && s.visible && !s.paused },
+  // v0.1.1 pass: pair play (tag, restarted whenever it ends), the dragon's flight, the panel pinned open
+  pair: { settings: QUIET({ ...AWAKE, ...TWO }), every: 3000, act: () => `const hh = perf.pc.hh; if (hh && !hh.run) hh.debugJoint('tag'); return !!(hh && hh.run);`, expect: (s) => s.visible && !s.paused },
+  dragon: { settings: QUIET({ ...AWAKE, petId: 'dragon', pets: [{ id: 'p_000000', species: 'dragon', color: null, name: '', size: null, position: null, addedAt: 0 }] }), every: 5500, act: () => `perf.pc.act({ type: 'startTrick', id: 'flightAttempt', motion: 'hold', holdMs: 4000, anim: 'flap' }); return perf.pc.snapshot().anim;`, expect: (s) => s.visible && s.anim === 'flap' },
+  panel: { settings: QUIET(AWAKE), env: { PERCH_SHOW_POPOVER: '1' }, expect: (s) => s.visible },
+  // what-if: asleep without the 2 s mouse-forwarding re-arm in main (overlay-manager.ts)
+  asleepNoRearm: { settings: QUIET({ quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), once: `const o = perf.pc.overlays; if (o.rearmTimer) { clearInterval(o.rearmTimer); o.rearmTimer = null; } return true;`, expect: (s) => s.mode === 'sleep' && s.visible },
   asleep2: { settings: QUIET({ ...TWO, quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), expect: (s) => s.mode === 'sleep' && s.visible },
 };
 
@@ -114,7 +126,7 @@ let child = null;
 let udCurrent = null;
 let port = 0;
 async function launch({ ud, env = {}, instrument = false, hook = true, extraArgs = [] }) {
-  port = 39000 + Math.floor(Math.random() * 2000);
+  port = Number(process.env.PERF_PORT) || 39000 + Math.floor(Math.random() * 2000);
   udCurrent = ud;
   const launchEpoch = Date.now();
   const e = { ...process.env, ...env, PERF_PORT: String(port), PERF_LAUNCH_EPOCH: String(launchEpoch), ELECTRON_ENABLE_LOGGING: '' };
@@ -346,7 +358,7 @@ async function runState(name, run) {
   const settle = Number(opt('--settle', 15));
   const instrument = flag('--instrument');
   const hook = !flag('--nohook');
-  const ud = `/tmp/perch-perf/ud-${name}-${run}-${process.pid}`;
+  const ud = `${UD_ROOT}/ud-${name}-${run}-${process.pid}`;
   fs.rmSync(ud, { recursive: true, force: true });
   seed(ud, st.settings);
   const env = { PERCH_FAKE_BRAIN: '1', ...(st.env ?? {}) };
@@ -363,7 +375,7 @@ async function runState(name, run) {
       if (opt('--css')) await evalOverlay(`document.head.insertAdjacentHTML('beforeend', ${JSON.stringify('<style>' + opt('--css') + '</style>')}); true`);
       await sleep(settle * 1000);
       if (st.once) await evalMain(st.once); // the shy hide waits 0 s here, but re-assert after settle anyway
-      if (instrument) await evalMain(`const w = ${OVERLAY}; await w.webContents.executeJavaScript('window.__perfR && window.__perfR.reset()'); perf.timers.created = 0; perf.timers.byKey = {}; return true;`);
+      if (instrument) await evalMain(`const w = ${OVERLAY}; await w.webContents.executeJavaScript('window.__perfR && window.__perfR.reset()'); perf.timers.created = 0; perf.timers.byKey = {}; perf.ipc = {}; return true;`);
     } else {
       await sleep((settle + 6) * 1000);
     }
@@ -393,7 +405,24 @@ async function runState(name, run) {
           }
         }, 5000)
       : null;
+    // --profile: a V8 CPU profile and an allocation-sampling profile of the overlay renderer over the window
+    const profile = flag('--profile');
+    if (profile) await evalMain(`const w = ${OVERLAY}; const d = w.webContents.debugger; if (!d.isAttached()) d.attach('1.3');
+      await d.sendCommand('Profiler.enable'); await d.sendCommand('Profiler.setSamplingInterval', { interval: 200 }); await d.sendCommand('Profiler.start');
+      await d.sendCommand('HeapProfiler.enable'); await d.sendCommand('HeapProfiler.startSampling', { samplingInterval: 4096 }); return true;`);
     const smp = await sample(pid, secs);
+    let prof = null;
+    if (profile) {
+      prof = await evalMain(`const w = ${OVERLAY}; const d = w.webContents.debugger;
+        const { profile } = await d.sendCommand('Profiler.stop'); const { profile: heap } = await d.sendCommand('HeapProfiler.stopSampling');
+        const self = new Map(); const dt = profile.timeDeltas; const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+        const hits = new Map(); profile.samples.forEach((id, i) => hits.set(id, (hits.get(id) || 0) + (dt[i] || 0)));
+        for (const [id, us] of hits) { const n = byId.get(id); const f = n.callFrame; const k = (f.functionName || '(anon)') + ' ' + f.url.replace(/^.*\//, '') + ':' + f.lineNumber; self.set(k, (self.get(k) || 0) + us); }
+        const total = [...self.values()].reduce((a, b) => a + b, 0);
+        const alloc = new Map(); const walk = (n) => { const f = n.callFrame; const k = (f.functionName || '(anon)') + ' ' + f.url.replace(/^.*\//, '') + ':' + f.lineNumber; alloc.set(k, (alloc.get(k) || 0) + n.selfSize); (n.children || []).forEach(walk); }; walk(heap.head);
+        return { totalMs: total / 1000, selfTop: [...self].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => [k, +(v / 1000).toFixed(1)]),
+          allocTopKB: [...alloc].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, v]) => [k, +(v / 1024).toFixed(1)]) };`, 30000);
+    }
     if (timer) clearInterval(timer);
     if (checker) clearInterval(checker);
     let renderer = null;
@@ -404,17 +433,17 @@ async function runState(name, run) {
       spawns = { total: sp.total - spawns0.total, byCmd: Object.fromEntries(Object.entries(sp.byCmd).map(([k, v]) => [k, v - (spawns0.byCmd[k] ?? 0)]).filter(([, v]) => v > 0)), perMin: +(((sp.total - spawns0.total) / secs) * 60).toFixed(1) };
       if (instrument) {
         renderer = await evalOverlay('window.__perfR ? window.__perfR.snapshot() : null');
-        mainTimers = await evalMain(`return { created: perf.timers.created, perSec: perf.timers.created / ${secs}, top: Object.entries(perf.timers.byKey).sort((a,b)=>b[1]-a[1]).slice(0,15) }`);
+        mainTimers = await evalMain(`return { created: perf.timers.created, perSec: perf.timers.created / ${secs}, top: Object.entries(perf.timers.byKey).sort((a,b)=>b[1]-a[1]).slice(0,15), ipcPerSec: Object.fromEntries(Object.entries(perf.ipc).map(([k, v]) => [k, +(v / ${secs}).toFixed(2)])) }`);
       }
     }
-    result = { mode: 'state', state: name, run, secs, settle, instrument, hook, drift, statesSeen: states.slice(0, 20), spawns, renderer, mainTimers, procs: smp.procs, summary: summarise(smp), per: compact(smp.per), top: smp.top };
+    result = { mode: 'state', state: name, run, secs, settle, instrument, hook, drift, prof, statesSeen: states.slice(0, 20), spawns, renderer, mainTimers, procs: smp.procs, summary: summarise(smp), per: compact(smp.per), top: smp.top };
   } finally {
     if (timer) clearInterval(timer);
     await killAll();
   }
   result.tag = opt('--tag') ?? null;
   result.css = opt('--css') ?? null;
-  write(`${name}${opt('--tag') ? '+' + opt('--tag') : ''}-${instrument ? 'instr' : hook ? 'run' : 'nohook'}${run}`, result);
+  write(`${name}${opt('--tag') ? '+' + opt('--tag') : ''}-${flag('--profile') ? 'prof' : instrument ? 'instr' : hook ? 'run' : 'nohook'}${run}`, result);
 }
 function compact(per) {
   return per.map((p) => [p.t, p.total, p.byKind, p.ws]);
@@ -552,6 +581,54 @@ async function runSoak() {
   write('soak', res);
 }
 
+// Pet swaps and a companion added / removed, in rounds: live GL objects, heap and RSS after each round (leak check).
+async function runSwap() {
+  const rounds = Number(opt('--rounds', 6));
+  const ud = `${UD_ROOT}/ud-swap-${process.pid}`;
+  fs.rmSync(ud, { recursive: true, force: true });
+  seed(ud, QUIET({ ...AWAKE, maxPets: 2 }));
+  const { pid } = await launch({ ud, env: { PERCH_FAKE_BRAIN: '1' }, instrument: true });
+  const pets = ['cat', 'dog', 'bunny', 'dragon', 'duck', 'frog', 'hamster', 'guineapig', 'penguin', 'slime'];
+  const series = [];
+  const probe = async (label) => {
+    const rss = {};
+    for (const r of tree(psAll(), pid)) {
+      const k = kindOf(r.cmd);
+      if (!k.startsWith('child')) rss[k] = +((rss[k] ?? 0) + r.rss / 1024).toFixed(1);
+    }
+    const heap = await evalMain(`const w = ${OVERLAY}; const d = w.webContents.debugger; if (!d.isAttached()) d.attach('1.3');
+      await d.sendCommand('HeapProfiler.collectGarbage'); const u = await d.sendCommand('Runtime.getHeapUsage');
+      const gl = await w.webContents.executeJavaScript('window.__perfR ? window.__perfR.gl : null');
+      return { heapMB: +(u.usedSize / 1048576).toFixed(2), gl, canvases: await w.webContents.executeJavaScript('document.querySelectorAll("canvas").length') };`, 20000);
+    const row = { label, rss, total: +Object.values(rss).reduce((a, b) => a + b, 0).toFixed(1), ...heap };
+    series.push(row);
+    console.log(JSON.stringify(row));
+  };
+  let res;
+  try {
+    await waitReady();
+    await sleep(10000);
+    await probe('start');
+    for (let r = 0; r < rounds; r++) {
+      for (const p of pets) {
+        await evalMain(`perf.pc.store.update({ petId: '${p}' }); return true;`);
+        await sleep(700);
+      }
+      const add = await evalMain(`const r = perf.pc.hh?.petsAction({ type: 'add', species: '${pets[(r + 1) % pets.length]}' }); return r?.added ?? null;`);
+      await sleep(2500);
+      if (add) await evalMain(`perf.pc.hh.petsAction({ type: 'remove', id: ${JSON.stringify(add)} }); return true;`);
+      await sleep(1500);
+      await evalMain(`perf.pc.store.update({ petId: 'cat' }); return true;`);
+      await sleep(3000);
+      await probe('round' + (r + 1));
+    }
+    res = { mode: 'swap', rounds, series };
+  } finally {
+    await killAll();
+  }
+  write('swap', res);
+}
+
 async function runBaseline() {
   const secs = Number(opt('--secs', 60));
   const ws = psAll().find((r) => r.cmd.includes('WindowServer'));
@@ -569,6 +646,7 @@ try {
   else if (mode === 'input') await runInput(Number(a1 ?? 1));
   else if (mode === 'soak') await runSoak();
   else if (mode === 'baseline') await runBaseline();
+  else if (mode === 'swap') await runSwap();
   else {
     console.log('usage: driver.mjs state <name> <run> | startup <cold|warm> <run> | input <run> | soak | baseline');
     process.exit(2);
