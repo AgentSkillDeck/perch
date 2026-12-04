@@ -1,6 +1,6 @@
 /**
- * The first five minutes: the pet introduces itself once, ever, then says once where its toys live; and the launch
- * greeting fits the hour.
+ * The first five minutes: the pet introduces itself once, ever, then says once where its toys live; the launch
+ * greeting fits the hour; and the pet knows its own name when asked without the AI brain.
  *
  * Everything here is pure (no Electron), so the controller only feeds it the clock and the gates.
  */
@@ -98,4 +98,24 @@ export function toysHintLine(platform: string): string {
   // Windows 11 puts a new tray icon under the ^ (hidden icons) at first
   if (platform === 'win32') return 'Psst: my toys are behind the little cat by your clock (try the ^).';
   return 'Psst: my toys are behind the little cat in your tray.';
+}
+
+/** The reply to "what's your name?" without the AI brain; the Den note only the first time. */
+export function nameReply(name: string, firstTime: boolean): string {
+  return firstTime ? `I'm ${name}! You can give me a new name in the Den.` : `I'm ${name}!`;
+}
+
+const NAME_QUESTION =
+  /^(?:(?:and |so |hey |hi |hello |um |oh )*)(?:whats|what is|whats is|wats|what s) (?:your|ur|yer) name|^(?:who are you|who r u|who are u|who you are)\b|^(?:do you have|have you got|got) a name\b|^(?:what do i|what should i|what can i) call you\b|^(?:what do they|what do people) call you\b|^(?:tell me|say) your name\b|^your name\b/;
+
+/** "What's your name?", "who are you", "what do I call you": the pet answers with its own name. */
+export function isNameQuestion(text: string): boolean {
+  const t = text
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^\p{L}\p{N} ]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!t || t.split(' ').length > 8) return false;
+  return NAME_QUESTION.test(t);
 }

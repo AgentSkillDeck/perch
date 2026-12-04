@@ -39,7 +39,7 @@ import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
-import { fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, launchGreeting, toysHintLine, type IntroStage } from '../shared/first-hello.js';
+import { fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -200,6 +200,8 @@ export class PetController {
   private introHintAt: number | null = null;
   private introCheckAt = 0;
   private readonly startedAt = Date.now();
+  /** the name reply's "rename me in the Den" note: once a session */
+  private nameNoteSaid = false;
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
   private cheekFill = 0;
   private stash = 0;
@@ -2257,6 +2259,14 @@ export class PetController {
     }
     this.pushHistory({ role: 'user', text: t });
     if (!s.smartReplies) {
+      // without the AI brain the seed lines do not know the pet's name: answer that one ourselves
+      if (isNameQuestion(t)) {
+        const text = nameReply(this.petName(), !this.nameNoteSaid);
+        this.nameNoteSaid = true;
+        this.pushHistory({ role: 'pet', text });
+        this.perform(text);
+        return;
+      }
       this.localReply();
       return;
     }
