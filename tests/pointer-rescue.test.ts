@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceToRegions, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, RESCUE_MAX_PX_PER_S, rescueDelayMs, rescueStep } from '../src/main/click-through.js';
+import { allPetsAsleep, distanceToRegions, RESCUE_INTERVAL_MS, RESCUE_REACH_PX, RESCUE_MAX_MS, RESCUE_MAX_PX_PER_S, rescueDelayMs, rescueStep } from '../src/main/click-through.js';
 
 const pet = [{ x: 100, y: 100, width: 50, height: 50 }];
 const base = { hits: pet, interactive: false, latched: false, live: true };
@@ -47,5 +47,21 @@ describe('pointer rescue polling rate (cheap while the cursor is far from every 
     for (const d of [60, 300, 800, 1500, 2400]) {
       expect((rescueDelayMs(d) / 1000) * RESCUE_MAX_PX_PER_S).toBeLessThanOrEqual(Math.max(d, (RESCUE_INTERVAL_MS / 1000) * RESCUE_MAX_PX_PER_S) + 1);
     }
+  });
+});
+
+describe('pointer rescue while every pet is asleep', () => {
+  it('polls at RESCUE_MAX_MS wherever the cursor is, until it is within RESCUE_REACH_PX of a core', () => {
+    expect(rescueDelayMs(300, true)).toBe(RESCUE_MAX_MS);
+    expect(rescueDelayMs(Infinity, true)).toBe(RESCUE_MAX_MS);
+    expect(rescueDelayMs(RESCUE_REACH_PX, true)).toBe(RESCUE_INTERVAL_MS);
+    expect(rescueDelayMs(0, true)).toBe(RESCUE_INTERVAL_MS);
+    expect(1000 / RESCUE_MAX_MS).toBeLessThanOrEqual(4);
+  });
+  it('allPetsAsleep needs every known pet asleep', () => {
+    expect(allPetsAsleep([{ mode: 'sleep' }, { mode: 'sleep' }])).toBe(true);
+    expect(allPetsAsleep([{ mode: 'sleep' }, { mode: 'idle' }])).toBe(false);
+    expect(allPetsAsleep([null, { mode: 'sleep' }])).toBe(true);
+    expect(allPetsAsleep([])).toBe(false);
   });
 });

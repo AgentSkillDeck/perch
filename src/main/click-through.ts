@@ -107,11 +107,30 @@ export function distanceToRegions(p: { x: number; y: number }, regions: readonly
   return best;
 }
 
+/**
+ * Every pet asleep: nobody is chasing or reacting to the pointer, so the rescue polls at RESCUE_MAX_MS (4 a second)
+ * wherever the cursor is, and a click on a sleeping pet still lands within ~300 ms. Within RESCUE_REACH_PX of a core
+ * (the cursor is on its way onto a pet) it polls normally again.
+ */
+export const RESCUE_REACH_PX = 100;
+
 /** The delay before the next rescue poll, given how far the cursor is from the nearest hit core (global px). */
-export function rescueDelayMs(distancePx: number): number {
+export function rescueDelayMs(distancePx: number, allAsleep = false): number {
+  if (allAsleep && distancePx > RESCUE_REACH_PX) return RESCUE_MAX_MS;
   if (!(distancePx > 0)) return RESCUE_INTERVAL_MS; // on a core, or NaN: poll fast
   const reach = (distancePx / RESCUE_MAX_PX_PER_S) * 1000;
   return Math.round(Math.min(RESCUE_MAX_MS, Math.max(RESCUE_INTERVAL_MS, reach)));
+}
+
+/** True when every pet's snapshot says asleep (none known: false, poll normally). */
+export function allPetsAsleep(snaps: Iterable<{ mode: string } | null | undefined>): boolean {
+  let any = false;
+  for (const s of snaps) {
+    if (!s) continue;
+    if (s.mode !== 'sleep') return false;
+    any = true;
+  }
+  return any;
 }
 
 export function rescueStep(i: RescueInput): { latched: boolean; force: boolean } {

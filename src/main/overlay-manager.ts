@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { distanceToRegions, holdStep, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { allPetsAsleep, distanceToRegions, holdStep, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
@@ -307,6 +307,7 @@ export class OverlayManager {
       return;
     }
     this.lastPet = pet;
+    this.rescueOnWake(pet);
     this.mirror?.pet(pet);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
@@ -337,6 +338,7 @@ export class OverlayManager {
   /** A non-lead pet: every overlay gets it (each draws it only while its box is on that display). */
   private broadcastCompanion(pet: PetSnapshot): void {
     this.companionSnaps.set(pet.petId!, pet);
+    this.rescueOnWake(pet);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
       const before = o.frame;
@@ -741,8 +743,34 @@ export class OverlayManager {
     try {
       near = this.rescuePoll();
     } finally {
-      if (!this.destroyed) this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near));
+      if (!this.destroyed) {
+        this.rescueAsleep = this.petsAsleep();
+        this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near, this.rescueAsleep));
+      }
     }
+  }
+
+  /** the pending rescue poll was scheduled at the all-asleep rate */
+  private rescueAsleep = false;
+
+  private petsAsleep(): boolean {
+    let lead: PetSnapshot | null = this.lastPet;
+    if (!lead) {
+      try {
+        lead = this.deps.getSnapshot();
+      } catch {
+        return false;
+      }
+    }
+    return allPetsAsleep([lead, ...this.companionSnaps.values()]);
+  }
+
+  /** A pet woke while the rescue polls at the sleep rate: back to the normal rate at once. */
+  private rescueOnWake(pet: PetSnapshot): void {
+    if (!this.rescueAsleep || pet.mode === 'sleep' || !this.rescueTimer || this.destroyed) return;
+    clearTimeout(this.rescueTimer);
+    this.rescueTimer = null;
+    this.rescueTick();
   }
 
   /** Returns the cursor's distance to the nearest hit core (global px), Infinity with none. */
