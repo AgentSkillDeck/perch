@@ -15,11 +15,13 @@
  */
 import { app, Notification, powerMonitor, session, shell, type BrowserWindow, type IpcMainInvokeEvent, type IpcMainEvent, type WebContents } from 'electron';
 import { execFile } from 'node:child_process';
+import os from 'node:os';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater';
 import type { SettingsStore } from './settings-store.js';
 import { distribution } from './distribution.js';
+import { createUpdateLog, type UpdateLog } from './update-log.js';
 import type { Settings } from '../shared/settings.js';
 import {
   allowPrereleaseFor,
@@ -111,6 +113,16 @@ export async function powerContext(onBatteryPower: boolean): Promise<Pick<SkipCo
   return { onBattery: true, batteryPercent: null, lowPowerMode: false };
 }
 
+/** The on-disk updater log (packaged builds; src/main/update-log.ts). Null until start(). */
+let diskLog: UpdateLog | null = null;
+
+/** One updater log line: the console (and the bug report's memory copy) plus, when packaged, the logs folder. */
+function ulog(level: 'info' | 'warn' | 'error', ...parts: unknown[]): void {
+  const text = parts.map(String).join(' ');
+  (level === 'info' ? console.log : level === 'warn' ? console.warn : console.error)('[perch updates]', text);
+  diskLog?.write(level, text);
+}
+
 let current: Updater | null = null;
 
 /** The tray's "Check for updates…": opens the Den's About pane and starts a user check. No-op before startup. */
@@ -158,10 +170,18 @@ export class Updater {
 
   /** Decide the mode, load electron-updater if it can run, and schedule the first check. */
   async start(): Promise<void> {
+    if (app.isPackaged && !diskLog) {
+      try {
+        diskLog = createUpdateLog(app.getPath('logs'), { home: os.homedir() });
+        diskLog.write('info', `Perch ${app.getVersion()} (${process.platform} ${process.arch}) starting the updater`);
+      } catch {
+        diskLog = null;
+      }
+    }
     const feed = process.env[TEST_FEED_ENV];
     this.testFeed = !app.isPackaged && feed ? path.resolve(feed) : null;
     const dist = distribution();
-    if (dist.signal) console.log(`[perch updates] Steam build (${dist.signal}); electron-updater stays off`);
+    if (dist.signal) ulog('info', `Steam build (${dist.signal}); electron-updater stays off`);
     const { mode, reason } = updateModeFor({
       steam: dist.distribution === 'steam',
       platform: process.platform,
@@ -172,7 +192,7 @@ export class Updater {
     });
     this.mode = mode;
     if (mode === 'disabled') {
-      console.log(`[perch updates] disabled: ${reason}`);
+      ulog('info', `disabled: ${reason}`);
       this.set({ status: 'disabled', mode, disabledReason: reason });
       return;
     }
@@ -184,9 +204,9 @@ export class Updater {
     const u = autoUpdater;
     this.updater = u;
     u.logger = {
-      info: (m?: unknown) => console.log('[perch updates]', String(m).slice(0, 300)),
-      warn: (m?: unknown) => console.warn('[perch updates]', String(m).slice(0, 300)),
-      error: (m?: unknown) => console.error('[perch updates]', String(m).slice(0, 300)),
+      info: (m?: unknown) => ulog('info', String(m).slice(0, 300)),
+      warn: (m?: unknown) => ulog('warn', String(m).slice(0, 300)),
+      error: (m?: unknown) => ulog('error', String(m).slice(0, 300)),
       debug: () => undefined,
     };
     // Never set `channel`: it would look for beta*.yml (never uploaded) and silently allow downgrades.
@@ -198,7 +218,7 @@ export class Updater {
     if (this.testFeed) {
       u.forceDevUpdateConfig = true;
       u.updateConfigPath = this.testFeed;
-      console.log('[perch updates] dev fake-server test feed:', this.testFeed);
+      ulog('info', 'dev fake-server test feed:', this.testFeed);
     }
     this.applySettings(this.deps.store.get());
     u.on('checking-for-update', () => this.set({ status: 'checking', error: null, progress: null }));
@@ -207,7 +227,7 @@ export class Updater {
     u.on('download-progress', (p: ProgressInfo) => this.set({ status: 'downloading', progress: Math.max(0, Math.min(100, p.percent)) }));
     u.on('update-downloaded', (info: UpdateInfo) => this.onDownloaded(info));
     u.on('error', (err: Error) => {
-      console.warn('[perch updates] error:', String(err?.message ?? err).split('\n')[0].slice(0, 200));
+      ulog('warn', 'error:', String(err?.message ?? err).split('\n')[0].slice(0, 200));
       // A failed re-check while an update is already downloaded keeps "ready". Any other error after "ready" comes
       // from the install side (Squirrel.Mac rejecting the zip, for example): then "Restart now" could never work, so
       // the UI must show the error instead of a dead "ready".
@@ -272,10 +292,10 @@ export class Updater {
   restart(): void {
     if (!this.updater || this.state.status !== 'ready') return;
     if (this.testFeed) {
-      console.log('[perch updates] fake-server test: restart requested; stopping before the install step');
+      ulog('info', 'fake-server test: restart requested; stopping before the install step');
       return;
     }
-    console.log('[perch updates] restarting to install', this.state.availableVersion);
+    ulog('info', 'restarting to install', this.state.availableVersion);
     // isSilent (NSIS without UI), isForceRunAfter (start Perch again). The before-quit handlers still run.
     setImmediate(() => this.updater?.quitAndInstall(true, true));
   }
@@ -311,7 +331,7 @@ export class Updater {
     const power = await powerContext(powerMonitor.isOnBatteryPower());
     const reason = checkSkipReason({ ...power, ...this.deps.quiet() });
     if (reason) {
-      console.log(`[perch updates] automatic check skipped (${reason}); retrying in 30 min`);
+      ulog('info', `automatic check skipped (${reason}); retrying in 30 min`);
       return this.schedule(SKIPPED_RETRY_MS);
     }
     await this.runCheck();
@@ -362,7 +382,7 @@ export class Updater {
       releaseUrl: releasePageUrl(version),
       error: null,
     });
-    console.log(`[perch updates] ${version} downloaded and verified; installs on quit`);
+    ulog('info', `${version} downloaded and verified; installs on quit`);
     this.announce(version, true);
   }
 
@@ -407,7 +427,7 @@ export class Updater {
     const allowLoopback = !!this.testFeed;
     session.fromPartition(UPDATER_PARTITION, { cache: false }).webRequest.onBeforeRequest((details, cb) => {
       const ok = isAllowedUpdateUrl(details.url, { allowLoopback });
-      if (!ok) console.warn('[perch updates] blocked host:', details.url.slice(0, 120));
+      if (!ok) ulog('warn', 'blocked host:', details.url.slice(0, 120));
       cb({ cancel: !ok });
     });
   }

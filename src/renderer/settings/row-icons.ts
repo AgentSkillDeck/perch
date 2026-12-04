@@ -95,7 +95,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'The window': '🪟',
   'To talk': '🎙️',
   'Too much': '🫨',
-  'Update channel': '🧪',
+  'Get early test versions (beta)': '🧪',
   Updates: '🔄',
   Volume: '🎚️',
   'Walk around': '🚶',

@@ -36,7 +36,7 @@ import {
 } from '../../shared/settings.js';
 import { DEFAULT_PANE, NAV_GROUPS, SETTINGS_PANES, isSettingsPane, navGroupOf } from '../../shared/settings-panes.js';
 import { BTW_FREQUENCY_LABELS, BTW_KIND_LABELS, type WatchSettings } from '../../shared/watch/settings.js';
-import { UPDATE_CHANNELS, UPDATE_CHANNEL_LABELS, type UpdateChannel, type UpdateState } from '../../shared/updates.js';
+import type { UpdateState } from '../../shared/updates.js';
 import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watch/types.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName, getSpecies } from '../../shared/species/index.js';
@@ -700,9 +700,7 @@ function render(next: SettingsSnapshot): void {
   $('version').textContent = `v${next.version}`;
   $('aboutVersion').textContent = `Version ${next.version}`;
   $('updates-version').textContent = next.version;
-  const ch = $<HTMLSelectElement>('updateChannel');
-  if (!ch.options.length) ch.append(...UPDATE_CHANNELS.map((c) => new Option(UPDATE_CHANNEL_LABELS[c], c)));
-  ch.value = s.updateChannel;
+  $<HTMLInputElement>('updateChannel').checked = s.updateChannel === 'beta';
   if (first) showPane(next.pane);
 
   renderPets(next);
@@ -1013,7 +1011,7 @@ function renderSeg<T extends string | number>(root: HTMLElement, values: readonl
 // Static handlers
 // ============================================================================
 
-$<HTMLSelectElement>('updateChannel').addEventListener('change', (e) => set({ updateChannel: (e.target as HTMLSelectElement).value as UpdateChannel }));
+$<HTMLInputElement>('updateChannel').addEventListener('change', (e) => set({ updateChannel: (e.target as HTMLInputElement).checked ? 'beta' : 'stable' }));
 $<HTMLSelectElement>('tapDoes').addEventListener('change', (e) => set({ tapDoes: (e.target as HTMLSelectElement).value }));
 $<HTMLSelectElement>('brainProvider').addEventListener('change', (e) => set({ brainProvider: (e.target as HTMLSelectElement).value as BrainProviderChoice }));
 for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode'] as const) {

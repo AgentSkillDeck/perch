@@ -23,10 +23,11 @@ import {
 import { defaultSettings, migrate, pickIpcWritable, sanitizeSettings, SETTINGS_VERSION } from '../src/shared/settings.js';
 
 describe('update settings and migration', () => {
-  it('defaults: beta channel, auto check and download on, notification off', () => {
+  it('defaults: stable channel, auto check and download on, notification off', () => {
     const s = defaultSettings();
-    expect(SETTINGS_VERSION).toBe(9);
-    expect(s.updateChannel).toBe('beta');
+    expect(SETTINGS_VERSION).toBe(10);
+    expect(s.updateChannel).toBe('stable');
+    expect(s.updateChannelTouched).toBe(false);
     expect(s.autoCheckUpdates).toBe(true);
     expect(s.autoDownloadUpdates).toBe(true);
     expect(s.updateNotify).toBe(false);
@@ -35,23 +36,23 @@ describe('update settings and migration', () => {
 
   it('migrates a v6 file to v8 with the updater defaults and keeps the rest', () => {
     const s = migrate({ version: 6, petId: 'dog', sounds: false, soundsTouched: true, soundVolume: 0.3 });
-    expect(s.version).toBe(9);
+    expect(s.version).toBe(10);
     expect(s.petId).toBe('dog');
     expect(s.sounds).toBe(false);
     expect(s.soundVolume).toBe(0.3);
-    expect(s).toMatchObject({ updateChannel: 'beta', autoCheckUpdates: true, autoDownloadUpdates: true, updateNotify: false, updateBubbleShownFor: null });
+    expect(s).toMatchObject({ updateChannel: 'stable', autoCheckUpdates: true, autoDownloadUpdates: true, updateNotify: false, updateBubbleShownFor: null });
   });
 
   it('migrates a v7 file and keeps explicit updater choices', () => {
     const s = migrate({ version: 7, petId: 'cat', updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
-    expect(s).toMatchObject({ version: 9, updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
+    expect(s).toMatchObject({ version: 10, updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
   });
 
   it('migrates the oldest shape all the way', () => {
     const s = migrate({ pet: 'slime', size: 'large' });
-    expect(s.version).toBe(9);
+    expect(s.version).toBe(10);
     expect(s.petId).toBe('slime');
-    expect(s.updateChannel).toBe('beta');
+    expect(s.updateChannel).toBe('stable');
   });
 
   it('a v8 file round-trips', () => {
@@ -60,15 +61,38 @@ describe('update settings and migration', () => {
   });
 
   it('sanitizes bad values', () => {
-    const s = sanitizeSettings({ updateChannel: 'nightly', autoCheckUpdates: 'yes', updateBubbleShownFor: '<script>' });
-    expect(s.updateChannel).toBe('beta');
+    const s = sanitizeSettings({ updateChannel: 'nightly', autoCheckUpdates: 'yes', updateBubbleShownFor: '<script>', updateChannelTouched: 'yes' });
+    expect(s.updateChannel).toBe('stable');
+    expect(s.updateChannelTouched).toBe(false);
     expect(s.autoCheckUpdates).toBe(true);
     expect(s.updateBubbleShownFor).toBeNull();
   });
 
   it('a renderer can change the channel and toggles but not the bubble bookkeeping', () => {
-    const p = pickIpcWritable({ updateChannel: 'stable', autoDownloadUpdates: false, updateNotify: true, updateBubbleShownFor: '9.9.9' });
+    const p = pickIpcWritable({ updateChannel: 'stable', autoDownloadUpdates: false, updateNotify: true, updateBubbleShownFor: '9.9.9', updateChannelTouched: true });
     expect(p).toEqual({ updateChannel: 'stable', autoDownloadUpdates: false, updateNotify: true });
+  });
+});
+
+describe('settings v10: stable by default, an explicit beta stays beta', () => {
+  it('a v7 file never saw a channel, so it gets stable (untouched)', () => {
+    const s = migrate({ version: 7, petId: 'cat' });
+    expect(s).toMatchObject({ version: 10, updateChannel: 'stable', updateChannelTouched: false });
+  });
+
+  it('a v9 file on beta stays on beta (it may have been picked; v9 never recorded it)', () => {
+    const s = migrate({ ...defaultSettings(), version: 9, updateChannel: 'beta', updateChannelTouched: undefined });
+    expect(s).toMatchObject({ version: 10, updateChannel: 'beta', updateChannelTouched: false });
+  });
+
+  it('a v9 file on stable picked it (beta was the default then) and is marked touched', () => {
+    const s = migrate({ ...defaultSettings(), version: 9, updateChannel: 'stable', updateChannelTouched: undefined });
+    expect(s).toMatchObject({ updateChannel: 'stable', updateChannelTouched: true });
+  });
+
+  it('a touched beta choice survives every later load', () => {
+    const v10 = { ...defaultSettings(), updateChannel: 'beta' as const, updateChannelTouched: true };
+    expect(migrate(JSON.parse(JSON.stringify(v10)))).toEqual(v10);
   });
 });
 

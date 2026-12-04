@@ -127,7 +127,7 @@ The toggles are ordinary settings through `perchSettings.set(...)`:
 | Check for updates automatically | `autoCheckUpdates` | on |
 | Download updates automatically | `autoDownloadUpdates` | on (hide or disable when `mode === 'notify'`) |
 | Notify me when an update is ready | `updateNotify` | off |
-| Channel: Stable / Beta | `updateChannel` (`UPDATE_CHANNELS`, `UPDATE_CHANNEL_LABELS`) | beta |
+| Get early test versions (beta) | `updateChannel` (switch: on = `'beta'`, off = `'stable'`) | stable (since 0.1.2, settings v10) |
 
 Main reacts to changes live: the channel and auto-download apply to the next check, and turning auto-check on
 schedules a check in 30 s. When `mode === 'disabled'`, show `s.message` (the reason) and disable the controls.
@@ -184,6 +184,14 @@ shows the "disabled" reason. If the menu item isn't on that branch, add
   release page. Notify mode never auto-downloads, so the DebUpdater's `pkexec dpkg` path is never reached.
 - **Channel.** `allowPrerelease = (updateChannel === 'beta')`. `autoUpdater.channel` is never set: setting it would
   look for `beta-mac.yml` (never uploaded) and flips `allowDowngrade` to true. `allowDowngrade` stays false.
+  The default is stable since 0.1.2 (settings v10). `updateChannelTouched` (set by the store, read-only over IPC)
+  records a user's own pick from now on. A v8/v9 file on beta stays on beta, because those versions defaulted to beta
+  and never recorded a choice; only files that never had a channel (v7 and older) start on stable.
+- **Log on disk.** Packaged builds also write every `[perch updates]` and electron-updater line to the logs folder
+  (`~/Library/Logs/Perch/updater.log` on macOS, `%APPDATA%\Perch\logs` on Windows, `~/.config/Perch/logs` on Linux),
+  cleaned by the bug report's `redact` (home folder, emails, long ids, URL queries). It rotates to `updater.old.log`
+  at 512 KB, so the pair stays under 1 MB (src/main/update-log.ts). Squirrel.Mac's own install steps are in
+  `~/Library/Caches/dev.jkl404.perch.ShipIt/ShipIt_stderr.log`.
 - **Schedule.** First check 30 s after launch, then 6 h ± 30 min. An automatic check is skipped on battery below
   20 % (`pmset -g batt`, `/sys/class/power_supply/BAT*/capacity`, or `Win32_Battery`), in macOS Low Power Mode
   (`pmset -g`), in manual Quiet (DND) or while shy. A skipped check is retried in 30 min. A user check ignores all of
