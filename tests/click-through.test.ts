@@ -458,11 +458,15 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay
     vi.advanceTimersByTime(300);
     expect(om.isForwardingLost()).toBe(true);
     expect(win.forward).toBe(true); // re-armed at once, not at the next 2 s re-arm
+    const move = (ms: number) => {
+      for (let t = 0; t < ms; t += 50) {
+        cursorAt = { x: 860 + ((t / 50) % 2) * 10, y: 700 }; // still moving, still unheard
+        vi.advanceTimersByTime(50);
+      }
+    };
+    move(300); // the cursor sat still for a moment: the next poll was a backstop one, at most 250 ms away
     polls = 0;
-    for (let t = 0; t < 1000; t += 50) {
-      cursorAt = { x: 860 + ((t / 50) % 2) * 10, y: 700 }; // still moving, still unheard
-      vi.advanceTimersByTime(50);
-    }
+    move(1000);
     expect(polls).toBeGreaterThanOrEqual(15); // ~200 px from the pet: the 50 ms rate
     vi.advanceTimersByTime(300); // the cursor stops: back to the backstop, still lost
     polls = 0;
