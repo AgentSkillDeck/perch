@@ -13,6 +13,7 @@ import {
   createPet,
   cursorOnDisplay,
   displaySetChanged,
+  floorY,
   isActive,
   isFlying,
   planHop,
@@ -39,7 +40,7 @@ import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
-import { fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
+import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -200,6 +201,9 @@ export class PetController {
   private introHintAt: number | null = null;
   private introCheckAt = 0;
   private readonly startedAt = Date.now();
+  /** the first-run arrival: 'waiting' (not decided yet), 'holding' (lifted, waiting for its overlay), 'falling' */
+  private arrival: 'waiting' | 'holding' | 'falling' | null = null;
+  private arrivalReadyAt: number | null = null;
   /** the name reply's "rename me in the Den" note: once a session */
   private nameNoteSaid = false;
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
@@ -311,8 +315,9 @@ export class PetController {
     }
     if (!saved) {
       // no saved state at all at launch: a brand-new pet. The lead introduces itself (never a guest or a demo pet).
-      // A pet promoted to lead mid-session (adopt) is already on screen: no hello.
+      // A pet promoted to lead mid-session (adopt) is already on screen: no hello, no drop.
       this.intro = launch && this.isLead() && !this.guest && !this.demo ? 'hello' : 'done';
+      if (this.intro === 'hello') this.arrival = 'waiting';
       return;
     }
     this.intro = saved.intro ?? 'done';
@@ -887,6 +892,41 @@ export class PetController {
   }
 
   /**
+   * The first-run arrival (src/shared/first-hello.ts): on the first tick a brand-new pet is lifted a little above the
+   * floor and held there until its overlay has loaded, then it drops and lands with the throw landing. Under reduced
+   * motion, in full screen, a meeting, Quiet or a pause it just appears on the floor.
+   */
+  private arrivalTick(now: number, displays: DisplayInfo[]): void {
+    const d = displays.find((x) => x.id === this.state.displayId);
+    const s = this.store.get();
+    const ctx = {
+      reducedMotion: this.reducedMotion(),
+      fullscreen: this.hh?.isFullscreen() ?? false,
+      meeting: this.isRecording() || this.shy !== null,
+      quiet: this.dnd(now) || this.quietHours(now) || s.paused || this.suspended,
+    };
+    if (this.arrival === 'waiting') {
+      const y = d && this.state.mode === 'fall' ? arrivalStartY(d, this.dims().height, ctx) : null;
+      if (y === null) {
+        this.arrival = null;
+        return;
+      }
+      this.state = { ...this.state, y, vx: 0, vy: 0 };
+      this.arrival = 'holding';
+    }
+    if (this.overlays.isReady(this.state.displayId)) this.arrivalReadyAt ??= now;
+    const ready = this.arrivalReadyAt !== null && now - this.arrivalReadyAt >= ARRIVAL_AFTER_READY_MS;
+    if (!ready && now - this.startedAt <= ARRIVAL_GIVE_UP_MS) return;
+    // a meeting or full screen found while it was held (those watches report after launch): no drop, it settles
+    if (d && arrivalStartY(d, this.dims().height, ctx) === null) {
+      this.state = { ...this.state, y: floorY(d), vx: 0, vy: 0 };
+      this.arrival = null;
+      return;
+    }
+    this.arrival = 'falling';
+  }
+
+  /**
    * The first-run introduction (src/shared/first-hello.ts), checked about once a second: a wave and "Hi, I'm <name>!"
    * a few seconds after a brand-new pet appears, then once where the toys live (a minute later, or just after the
    * first tap). Never during a meeting, Quiet, quiet hours, full screen, a pause or asleep: it waits instead.
@@ -1067,9 +1107,13 @@ export class PetController {
     this.groundIfNeeded(now);
     if (process.env.PERCH_DEBUG_TEMPER) this.debugTemper(now);
     const env = this.env(displays, now);
+    if (this.arrival === 'waiting' || this.arrival === 'holding') this.arrivalTick(now, displays);
     const before = this.state;
-    const { state, events } = step(this.state, dt, env);
+    // held in the air until its overlay can show the drop
+    const { state, events } = this.arrival === 'holding' ? { state: this.state, events: [] } : step(this.state, dt, env);
     this.state = state;
+    // picked up mid-drop: that is no longer the arrival
+    if (this.arrival === 'falling' && state.mode === 'drag') this.arrival = null;
     if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
     if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)
@@ -1087,9 +1131,13 @@ export class PetController {
         // its window closed, minimised or moved away under it: the fall ends with the landing thump
         this.windowFall = ev.reason === 'gone' || ev.reason === 'off';
       } else if (ev.type === 'landed') {
+        const arrived = this.arrival === 'falling';
+        if (arrived) this.arrival = null;
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) this.playSoundOf('throwLand', now);
+        // the first-run arrival lands like a throw
+        else if (arrived) this.playReaction('throwLand', now);
         // fell off a window that closed or went away: the same landing as a throw (pose + its sound)
         else if (this.windowFall && !this.shy) this.playReaction('throwLand', now);
         this.windowFall = false;

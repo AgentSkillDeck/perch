@@ -119,3 +119,36 @@ export function isNameQuestion(text: string): boolean {
   if (!t || t.split(' ').length > 8) return false;
   return NAME_QUESTION.test(t);
 }
+
+/** The first-run arrival: a brand-new pet drops in from a little above the floor and lands. */
+export const ARRIVAL_DROP_PX = 140;
+/** a drop shorter than this is not worth it (a short display): the pet just appears */
+export const ARRIVAL_MIN_DROP_PX = 48;
+/** the pet's overlay has loaded: drop this long after, so the pet model is drawn before it falls */
+export const ARRIVAL_AFTER_READY_MS = 150;
+/** the overlay never came: give up and let the pet appear where it is */
+export const ARRIVAL_GIVE_UP_MS = 6000;
+
+export interface ArrivalCtx {
+  reducedMotion: boolean;
+  fullscreen: boolean;
+  meeting: boolean;
+  /** Quiet, quiet hours, a pause or shy */
+  quiet: boolean;
+}
+
+/**
+ * Where the drop starts (the feet y, DIP), or null to just appear on the floor: under reduced motion, in full screen,
+ * a meeting or Quiet, or when the display is too short. The whole pet stays inside the display's top edge.
+ */
+export function arrivalStartY(
+  d: { bounds: { y: number }; workArea: { y: number; height: number } },
+  petHeight: number,
+  ctx: ArrivalCtx,
+): number | null {
+  if (ctx.reducedMotion || ctx.fullscreen || ctx.meeting || ctx.quiet) return null;
+  const floor = d.workArea.y + d.workArea.height;
+  const top = Math.max(d.bounds.y, d.workArea.y) + petHeight; // highest feet y with the head still on screen
+  const drop = Math.min(ARRIVAL_DROP_PX, floor - top);
+  return drop >= ARRIVAL_MIN_DROP_PX ? floor - drop : null;
+}
