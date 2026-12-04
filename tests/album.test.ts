@@ -235,6 +235,23 @@ describe('schedule', () => {
     expect(nextGift(w, NONE, seeded(1))?.seasonal).toBe(false);
   });
 
+  it('a fresh install in the festive season: the party hat on day 1, the Santa hat on day 2, the next everyday find on day 4', () => {
+    const festive = { events: ['festive' as const] };
+    let w = defaultWardrobe();
+    const got: string[] = [];
+    for (let n = 0; n < 4; n++) {
+      w = recordActiveDay(w, day(n));
+      const g = nextGift(w, festive, seeded(5));
+      got.push(g ? g.item.id : '-');
+      if (g) w = markFound(w, g.item.id);
+    }
+    expect(got[0]).toBe(FIRST_FIND);
+    expect(got[1]).toBe('santa-hat');
+    expect(got[2]).toBe('-');
+    expect(got[3]).not.toBe('-');
+    expect(getAccessory(got[3])!.page).toBeUndefined();
+  });
+
   it('seasonal items wait for their season', () => {
     const w = found(['party-hat'], { activeDays: 2, lastFindDay: 1, lastGiftDay: 1 });
     expect(nextGift(w, NONE, seeded(1))).toBeNull();

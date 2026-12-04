@@ -104,7 +104,7 @@ export function drawFind(w: WardrobeState, rng: () => number, catalogue: readonl
 
 /** The activeDays count on which the next everyday find is due (day 1 for the first). */
 export function nextFindDay(w: WardrobeState): number {
-  return w.lastFindDay === 0 && !w.found.length ? 1 : w.lastFindDay + GIFT_EVERY_DAYS;
+  return w.lastFindDay === 0 ? 1 : w.lastFindDay + GIFT_EVERY_DAYS;
 }
 
 /** Seasonal items to find right now (their event is on). */
@@ -123,12 +123,13 @@ export interface DueFind {
 }
 
 /**
- * The find due now, or null: at most one a day; a seasonal item first while its event is on, else the everyday draw
- * once its day has come.
+ * The find due now, or null: at most one a day; after the first everyday find, a seasonal item first while its event
+ * is on, else the everyday draw once its day has come.
  */
 export function nextGift(w: WardrobeState, ctx: FindContext, rng: () => number, catalogue: readonly Accessory[] = FOUND_ACCESSORIES): DueFind | null {
   if (w.activeDays < 1 || w.lastGiftDay >= w.activeDays) return null;
-  const seasonal = inSeasonToFind(w, ctx, catalogue)[0];
+  // the first find is always the everyday party hat; seasonal extras start after it
+  const seasonal = w.lastFindDay > 0 ? inSeasonToFind(w, ctx, catalogue)[0] : undefined;
   if (seasonal) return { item: seasonal, seasonal: true };
   if (w.activeDays < nextFindDay(w)) return null;
   const item = drawFind(w, rng, catalogue);

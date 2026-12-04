@@ -553,6 +553,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  *
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
  * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
+ * The wardrobe migrates by shape instead: a v0.1.1 save (no album fields) gets its schedule and pity timer rebuilt in
+ * sanitizeWardrobe (migrateLegacyWardrobe, src/shared/wardrobe.ts), keeping every found id.
  */
 export function migrate(raw: unknown): Settings {
   if (!isRecord(raw)) return ensurePets(defaultSettings(), {});
