@@ -196,6 +196,9 @@ export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, 
       cur = r.settings;
       id = r.added!;
       replaced = old.id;
+      // editing a remembered pet into another kind: their profile moves to the new one, so the copy in Bring back
+      // becomes a plain pet again (else the Scrapbook shows two Remember them cards for the same pet)
+      if (old.profile) cur = { ...cur, petsAway: cur.petsAway.map((p) => (p.id === old.id ? withoutProfile(p) : p)) };
     } else id = old.id;
   }
   const inst = cur.pets.find((p) => p.id === id)!;
@@ -205,6 +208,13 @@ export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, 
   const r = applyPetsAction(cur, { type: 'update', id, name: req.name, color: req.color, profile: req.profile, wear: sanitizeWear(wear) }, now, rng, speciesDefaultName);
   if (!r.ok) return r;
   return { ok: true, settings: r.settings, id, ...(replaced ? { replaced } : {}) };
+}
+
+function withoutProfile(p: PetInstance): PetInstance {
+  const { profile: _profile, ...rest } = p;
+  if (rest.wear?.head !== 'halo') return rest;
+  const { head: _head, ...wear } = rest.wear;
+  return { ...rest, wear };
 }
 
 /** Parse the sheet's untrusted payload (null = reject). */
