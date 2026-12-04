@@ -2,11 +2,13 @@
 
 ## v0.1.2 pass, "lighter while idle and asleep" (2026-12-04/05 night, for v0.1.3)
 
-Branch `JKL404/lighter-012`, on `origin/main` `594e46c`. Before = `594e46c` (frozen at `/tmp/lighter012-prof/app-before2`).
+Branch `JKL404/lighter-012`, rebased onto `origin/main` `8ddf016` (v0.1.2) with no conflicts. Measured before the
+rebase: before = `594e46c` (frozen at `/tmp/lighter012-prof/app-before2`). v0.1.2's own changes (album, updates,
+pet picker) don't touch the overlay timers or the rescue.
 
 ### What changed
 
-**`92434d5` + `616b5c8`: the pointer rescue is event-driven while the overlay hears the pointer.**
+**`5695161` + `7bff67d`: the pointer rescue is event-driven while the overlay hears the pointer.**
 - Electron has no global cursor-move event (`screen` only reports display changes; the `mouse-*` events in
   `electron.d.ts` belong to `Tray`). Short of a native module, main can only learn that the cursor moved by sampling it.
   So the change is in when main needs to sample *fast*.
@@ -21,17 +23,17 @@ Branch `JKL404/lighter-012`, on `origin/main` `594e46c`. Before = `594e46c` (fro
 - **After a missed move:**
   - Forwarding is re-armed at once, rather than at the next 2 s re-arm.
   - The rescue polls at the old distance-based rate (50 ms near a pet) while the cursor is moving.
-  - A still cursor gets the 250 ms backstop (`616b5c8`). A wrongly flagged miss, such as another window taking the
+  - A still cursor gets the 250 ms backstop (`7bff67d`). A wrongly flagged miss, such as another window taking the
     pointer, can then never keep 20 Hz polling going while the cursor is parked.
   - The next heard move returns the rescue to the normal case.
 - The latch, the force logic and the watchdog are unchanged.
 
-**`15c3f25`: quiet timers on one wall-clock grid.**
+**`b293a36`: quiet timers on one wall-clock grid.**
 - Each pet's slow tick (250 ms awake, 1 s asleep) and the rescue's 250 ms backstop ran at whatever phase they started.
   Two pets and the rescue therefore woke main separately, up to 12 times a second.
 - They now land on multiples of their period (`shared/tick-grid.ts`), so they fire in the same wakeup.
-  - A review found that the first version (`15c3f25`) computed the pet's delay from the time at the tick's start, so
-    it fired late by the tick's work time. The fix (see the commit list) computes it when scheduling.
+  - A review found that the first version (`b293a36`) computed the pet's delay from the time at the tick's start, so
+    it fired late by the tick's work time. The fix (`e83baa2`) computes it when scheduling.
   - **Checked live** (two pets idle, a hooked test copy, 5 s): the rescue and the lead pet's tick both fire 0-3 ms past
     the same 250 ms grid points. The companion ticked 5 times in the 5 s, on the same grid.
   - Whether the operating system really merges them into one wakeup was not measured on its own.
@@ -39,13 +41,13 @@ Branch `JKL404/lighter-012`, on `origin/main` `594e46c`. Before = `594e46c` (fro
   - A pet's first quiet tick after a change is at least a fifth of a period away.
   - The rescue never waits more than 250 ms.
 
-**`2e75c4f`: harness.** Each run now records:
+**`548a7c5`: harness.** Each run now records:
 - the power source and Low Power Mode;
 - the cursor's distance to the nearest pet, at the start and the end of the run;
 - main's cursor samples per second (`hook.cjs` counts `screen.getCursorScreenPoint`). This is the rescue's poll rate,
   plus the pet controller's own reads.
 
-### Measured (round 2: before `594e46c` against after `616b5c8`)
+### Measured (round 2: before `594e46c` against after `7bff67d`)
 
 - **Method:** 3 runs per state, interleaved (before, after, before, after, and so on), each 45 s after a 12 s settle.
 - **Power:** battery with Low Power Mode on (profile `low`), unlike the AC runs of v0.1.1. The two rounds can't be
@@ -95,12 +97,12 @@ What the numbers say:
   - No redundant timer, hidden CSS animation or IPC heartbeat was found. What remains is frames that show real motion.
     Cutting them changes what a user sees, so nothing was cut.
 
-Round 1 (before `594e46c` against `15c3f25`, without the still-cursor bound) is kept in `perf/data/runs-v012-{before,after}/`.
+Round 1 (before `594e46c` against `b293a36`, without the still-cursor bound) is kept in `perf/data/runs-v012-{before,after}/`.
 - Load rose from 8 to above 30 during it, and one after-asleep run had a 20 s burst at 20-30 % from desktop activity.
   Its totals are not used.
 - Its cursor samples/s agree: idle 26-30 before against 7-8 after.
 - One of its two-pet runs sat at 26/s because a move was flagged as missed (most likely Laxman's own Perch overlay
-  taking the pointer over the test copy). `616b5c8` stops a parked cursor from holding that rate.
+  taking the pointer over the test copy). `7bff67d` stops a parked cursor from holding that rate.
 
 ### Checked in the app (test copy, own profile, CDP only)
 
