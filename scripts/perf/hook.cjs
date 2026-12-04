@@ -25,6 +25,7 @@ const perf = (globalThis.__perf = {
   launchEpoch: LAUNCH_EPOCH,
   marks: { hookLoaded: T0 },
   spawns: { total: 0, byCmd: {}, log: [] },
+  cursorSamples: 0, // screen.getCursorScreenPoint calls (the pointer rescue, chase, the watchdog): a counter only
   timers: { created: 0, byKey: {} },
   ipc: {}, // instrumented: main -> renderer sends by channel
 
@@ -117,7 +118,20 @@ function onElectron(electron) {
   mark('electronLoaded');
   if (INSTRUMENT) wrapMainTimers();
   const { app } = electron;
-  app.whenReady().then(() => mark('appReady'));
+  app.whenReady().then(() => {
+    mark('appReady');
+    // count cursor samples (the pointer rescue's poll rate shows here); the screen module exists only once ready
+    try {
+      const scr = electron.screen;
+      const orig = scr.getCursorScreenPoint;
+      scr.getCursorScreenPoint = function () {
+        perf.cursorSamples++;
+        return orig.apply(this, arguments);
+      };
+    } catch {
+      /* never break the app */
+    }
+  });
   app.on('browser-window-created', (_e, win) => {
     const title = () => win.getTitle();
     mark('firstWindowCreated');
