@@ -6,10 +6,11 @@
  * Kid-safe mode: saving a card is sharing, so it goes behind the grown-up check. Opening a card stays allowed
  * (research item #9: "Kid-safe mode should allow Pet cards only"); its name and bio pass the kid-safe filter.
  */
-import { app, dialog, ipcMain, nativeImage, type IpcMainInvokeEvent, type MessageBoxOptions } from 'electron';
+import { app, clipboard, dialog, ipcMain, nativeImage, type IpcMainInvokeEvent, type MessageBoxOptions } from 'electron';
 import { existsSync, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { buildCard, base64ToBytes, photoBytes, pngSize, bytesToBase64, validPortrait, CARD_ERROR_COPY, CARD_EXT, CARD_MAX_BYTES, cardFileName, cleanText, BIO_MAX, parseCard, serializeCard, type PetCard } from '../shared/friends/card.js';
+import { cardLinkFor, copiedMessage } from '../shared/friends/card-link.js';
 import type { FriendResult } from '../shared/ipc.js';
 import type { PetInstance } from '../shared/settings.js';
 import { getSpecies } from '../shared/species/index.js';
@@ -182,6 +183,35 @@ export function registerFriends(d: FriendsDeps): void {
     return { ok: true, message: `Saved ${path.basename(file)}. Send it to a friend; they open it in their Perch.` };
   };
 
+  /**
+   * "Copy link": the card as a web link anyone can open (src/shared/friends/card-link.ts): no photo, no portrait, so
+   * nothing is captured. A link travels further than a file, so in kid-safe mode a grown-up says yes first.
+   */
+  const copyLink = async (petId: unknown, bio: unknown): Promise<FriendResult> => {
+    const s = d.store.get();
+    const inst = s.pets.find((p) => p.id === petId) ?? s.pets[0];
+    if (!inst) return { ok: false, message: 'There is no pet to share.' };
+    if (s.kidMode) {
+      const r = await box({
+        type: 'question',
+        title: 'Grown-up check',
+        message: 'Kid-safe replies are on. Is a grown-up sharing this link?',
+        detail: "Anyone with the link can see your pet's name and the line about them.",
+        buttons: ['Yes, a grown-up agrees', 'Not now'],
+        defaultId: 1,
+        cancelId: 1,
+      });
+      if (r.response !== 0) return { ok: false, cancelled: true };
+    }
+    const pc = hh.pet(inst.id);
+    const { url, dropped, card } = cardLinkFor(
+      { species: inst.species, color: inst.color, name: pc?.petName() ?? inst.name, bio: cleanText(bio, BIO_MAX), accessories: Object.values(effectiveWear(inst.wear, s.wardrobe)), profile: inst.profile ?? null },
+      { kidMode: s.kidMode },
+    );
+    clipboard.writeText(url);
+    return { ok: true, message: copiedMessage(card.name || pc?.petName() || '', dropped) };
+  };
+
   /** A card's text → a visitor (after the host says yes). */
   const importText = async (text: unknown): Promise<FriendResult> => {
     const s = d.store.get();
@@ -242,6 +272,7 @@ export function registerFriends(d: FriendsDeps): void {
   };
 
   ipcMain.handle('friends:export', (e, petId: unknown, bio: unknown, includePhoto: unknown) => (fromSettings(e) ? exportCard(petId, bio, includePhoto) : null));
+  ipcMain.handle('friends:copy-link', (e, petId: unknown, bio: unknown) => (fromSettings(e) ? copyLink(petId, bio) : null));
   ipcMain.handle('friends:open', (e) => (fromSettings(e) ? openDialog() : null));
   ipcMain.handle('friends:import-text', (e, text: unknown) => (fromSettings(e) ? importText(text) : null));
   ipcMain.handle('friends:send-home', (e) => {

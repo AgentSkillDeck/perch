@@ -352,6 +352,8 @@ export interface SettingsApi {
   showStreamWindow(): void;
   /** desk friends: save a pet card (grown-up check in kid-safe mode), open one, a dropped card's text, goodbye */
   exportCard(petId: string, bio: string, includePhoto?: boolean): Promise<FriendResult | null>;
+  /** "Copy link": the pet card as a web link (no photo, no portrait) on the clipboard */
+  copyCardLink(petId: string, bio: string): Promise<FriendResult | null>;
   openCard(): Promise<FriendResult | null>;
   importCardText(text: string): Promise<FriendResult | null>;
   sendVisitorHome(): Promise<FriendResult | null>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCard, CARD_KIND, type PetCard } from '../../src/shared/friends/card.js';
-import { cardParam, decodeCardLink, encodeCardLink, fromBase64Url, LINK_ERROR_COPY, LINK_MAX_CHARS, LINK_PAYLOAD_MAX, toBase64Url, VISIT_URL } from '../../src/shared/friends/card-link.js';
+import { cardLinkFor, copiedMessage, cardParam, decodeCardLink, encodeCardLink, fromBase64Url, LINK_ERROR_COPY, LINK_MAX_CHARS, LINK_PAYLOAD_MAX, toBase64Url, VISIT_URL } from '../../src/shared/friends/card-link.js';
 
 const opts = { kidMode: false };
 const enc = (o: unknown) => toBase64Url(new TextEncoder().encode(JSON.stringify(o)));
@@ -188,5 +188,27 @@ describe('card link: bad links', () => {
 
   it('has warm copy for every refusal', () => {
     for (const reason of ['no-card', 'too-big', 'not-json', 'not-a-card', 'newer-version', 'unknown-species'] as const) expect(LINK_ERROR_COPY[reason].length).toBeGreaterThan(10);
+  });
+});
+
+describe('card link: Copy link in the app', () => {
+  it('never puts the photo or portrait in, even with Include the photo ticked', () => {
+    const { url, card } = cardLinkFor({ species: 'cat', color: 'grey', name: 'Sock', portraitPng: fakePng(256), photoJpeg: fakeJpeg(300), includePhoto: true });
+    expect(card.portrait).toBeNull();
+    expect('photo' in card).toBe(false);
+    const json = new TextDecoder().decode(fromBase64Url(cardParam(url))!);
+    expect(json).not.toContain('photo');
+    expect(JSON.parse(json).portrait).toBeNull();
+  });
+
+  it('applies the kid-safe filter like a card file', () => {
+    const { card } = cardLinkFor({ species: 'cat', color: null, name: 'Sock', bio: 'visit https://example.com now' }, { kidMode: true });
+    expect(card.bio).toBe('');
+  });
+
+  it('says what happened in one warm sentence', () => {
+    expect(copiedMessage('Sock', [])).toBe('Link copied. Anyone can open it to meet Sock; the photo stays here.');
+    expect(copiedMessage('', ['things'])).toMatch(/some memories left out/);
+    expect(copiedMessage('Sock', ['bio'])).toMatch(/a few details left out/);
   });
 });

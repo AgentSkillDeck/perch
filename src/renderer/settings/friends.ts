@@ -32,6 +32,14 @@ export function initFriends(api: SettingsApi): void {
     say('card-save-help', await api.exportCard(pet, bio, includePhoto), '');
     save.disabled = false;
   });
+  const link = el<HTMLButtonElement>('card-link');
+  link?.addEventListener('click', async () => {
+    link.disabled = true;
+    const pet = el<HTMLSelectElement>('card-pet')?.value ?? '';
+    const bio = el<HTMLInputElement>('card-bio')?.value ?? '';
+    say('card-link-help', await api.copyCardLink(pet, bio), '');
+    link.disabled = false;
+  });
   open.addEventListener('click', async () => {
     say('card-help', await api.openCard(), DEFAULT_HELP);
   });

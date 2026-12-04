@@ -11,7 +11,7 @@
  * Decoding never trusts the link: the fragment is size-capped before decoding, the alphabet is strict base64url,
  * the bytes must be valid UTF-8, and the JSON goes through parseCard, the very same check a .perchpet file gets.
  */
-import { CARD_ERROR_COPY, bytesToBase64, parseCard, type CardError, type CardOptions, type PetCard } from './card.js';
+import { CARD_ERROR_COPY, buildCard, bytesToBase64, parseCard, type CardError, type CardInput, type CardOptions, type PetCard } from './card.js';
 import { memoriesEmpty, type PetProfile } from '../my-pet/profile.js';
 
 export const VISIT_URL = 'https://agentskilldeck.github.io/perch/visit/';
@@ -157,4 +157,21 @@ export function decodeCardLink(input: unknown, opts: CardOptions): LinkResult {
   if (!r.ok) return r;
   const dropped = r.dropped.filter((k) => k !== 'photo' && k !== 'portrait');
   return { ok: true, card: linkSafe(r.card), dropped };
+}
+
+/**
+ * "Copy link" (the Den's Desk friends): your pet → its visit link. Built like a card file (the same cleaning and
+ * kid-safe filter), but never with a photo or portrait, whatever the input holds, so nothing is captured for it.
+ */
+export function cardLinkFor(input: CardInput, opts: CardOptions = { kidMode: false }): { url: string; dropped: string[]; card: PetCard } {
+  const card = buildCard({ ...input, portraitPng: null, photoJpeg: null, includePhoto: false }, opts);
+  return { ...encodeCardLink(card), card };
+}
+
+/** The line under the button after a copy. One sentence; says what was left out, if anything. */
+export function copiedMessage(name: string, dropped: readonly string[]): string {
+  const who = name || 'your pet';
+  if (dropped.length === 0) return `Link copied. Anyone can open it to meet ${who}; the photo stays here.`;
+  const what = dropped.includes('profile') || dropped.includes('memories') || dropped.includes('things') ? 'some memories' : 'a few details';
+  return `Link copied, with ${what} left out to keep it short. The card file carries everything.`;
 }

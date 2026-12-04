@@ -29,6 +29,7 @@ const api: SettingsApi = {
   petsAction: (type, payload) => ipcRenderer.invoke('pets:action', String(type).slice(0, 20), payload),
   showStreamWindow: () => ipcRenderer.send('stream:show-window'),
   exportCard: (petId: string, bio: string, includePhoto?: boolean) => ipcRenderer.invoke('friends:export', String(petId).slice(0, 16), String(bio).slice(0, 400), includePhoto === true),
+  copyCardLink: (petId: string, bio: string) => ipcRenderer.invoke('friends:copy-link', String(petId).slice(0, 16), String(bio).slice(0, 400)),
   openCard: () => ipcRenderer.invoke('friends:open'),
   importCardText: (text: string) => ipcRenderer.invoke('friends:import-text', String(text)),
   sendVisitorHome: () => ipcRenderer.invoke('friends:send-home'),
