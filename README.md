@@ -23,13 +23,13 @@
 - **Feed it** its favourite. No hunger, no sickness, no guilt.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
 - **Taps you on the shoulder** when the mic or camera turns on.
-- **Private by default:** no account, no tracking, no network unless you turn it on.
+- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates.
 
 Everything is set from a menu-bar / system-tray icon.
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/laxsociety)
 
-Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands.
+Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands.
 
 > Status: developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
 
