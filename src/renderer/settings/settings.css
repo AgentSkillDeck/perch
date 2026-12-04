@@ -1266,6 +1266,44 @@ input[type='range'] {
 .wd-tile.locked .wd-name {
   color: var(--muted);
 }
+/* the album: one page per season, a small heading over each grid */
+.wd-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wd-page-head .muted {
+  font-weight: 400;
+}
+.wd-page-head + .wd-grid {
+  border-top: 0;
+}
+/* not found yet: a soft silhouette and its hint */
+.wd-tile.locked svg {
+  opacity: 0.55;
+}
+.wd-tile.locked .wd-slot {
+  font-style: italic;
+}
+/* rarity: a small gold mark on rare finds */
+.wd-tile {
+  position: relative;
+}
+.wd-rarity {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 10px;
+  line-height: 1;
+  color: #d9a21b;
+}
+.wd-tile.locked .wd-rarity {
+  color: var(--muted);
+}
 .wd-thanks {
   color: var(--accent-deep) !important;
   font-weight: 500;

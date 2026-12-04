@@ -3,9 +3,7 @@ import {
   ACCESSORIES,
   ACCESSORY_IDS,
   dayKey,
-  daysUntilNextGift,
   defaultWardrobe,
-  earnedCount,
   effectiveWear,
   equip,
   FOUND_ACCESSORIES,
@@ -13,7 +11,6 @@ import {
   giftLine,
   isWearable,
   markFound,
-  nextGift,
   recordActiveDay,
   sanitizeWardrobe,
   sanitizeWear,
@@ -22,6 +19,7 @@ import {
   WEAR_SLOTS,
   type WardrobeState,
 } from '../src/shared/wardrobe.js';
+import { daysUntilNextGift, nextGift, FIRST_FIND } from '../src/shared/album.js';
 import { accessoryFit, allFits, SLOT_ANCHORS } from '../src/shared/wardrobe-fit.js';
 import { SPECIES_IDS } from '../src/shared/species/index.js';
 import { RIGS } from '../src/renderer/overlay/pets/index.js';
@@ -34,11 +32,15 @@ const DAY = 86_400_000;
 /** noon local time, n days after 2026-01-01 (noon keeps DST shifts inside the same day) */
 const day = (n: number) => new Date(2026, 0, 1 + n, 12, 0, 0).getTime();
 
+const NO_EVENTS = { events: [] };
+/** a fixed rng (the album's draw is tested in tests/album.test.ts) */
+const rng = () => 0.5;
+
 /** Run the keeper's daily step for `days` distinct days, handing over every due gift. */
 function live(days: number, w: WardrobeState = defaultWardrobe()): WardrobeState {
   for (let n = 0; n < days; n++) {
     w = recordActiveDay(w, day(n));
-    for (let g = nextGift(w); g; g = nextGift(w)) w = markFound(w, g.id);
+    for (let g = nextGift(w, NO_EVENTS, rng); g; g = nextGift(w, NO_EVENTS, rng)) w = markFound(w, g.item.id);
   }
   return w;
 }
@@ -73,37 +75,30 @@ describe('unlock scheduling', () => {
     expect(recordActiveDay(w, day(30)).activeDays).toBe(3);
   });
 
-  it('first gift on day 1, then one every 3 days of use', () => {
+  it('first find on day 1 (always the party hat), then one every 3 days of use', () => {
     expect(GIFT_EVERY_DAYS).toBe(3);
-    expect([0, 1, 2, 3, 4, 6, 7, 10].map(earnedCount)).toEqual([0, 1, 1, 1, 2, 2, 3, 4]);
-    expect(earnedCount(-1)).toBe(0);
-    expect(earnedCount(Number.NaN)).toBe(0);
     expect(live(0).found).toEqual([]);
-    expect(live(1).found).toEqual([FOUND_ACCESSORIES[0].id]);
+    expect(live(1).found).toEqual([FIRST_FIND]);
     expect(live(3).found).toHaveLength(1);
-    expect(live(4).found).toEqual([FOUND_ACCESSORIES[0].id, FOUND_ACCESSORIES[1].id]);
+    expect(live(4).found).toHaveLength(2);
+    expect(live(7).found).toHaveLength(3);
+    expect(live(10).found).toHaveLength(4);
   });
 
-  it('gifts come in a fixed order, one at a time, and stop when the catalogue runs out', () => {
+  it('one find at a time, never twice, and they stop when the everyday catalogue runs out', () => {
     const w = recordActiveDay(recordActiveDay(defaultWardrobe(), day(0)), day(1));
-    expect(nextGift(w)?.id).toBe(FOUND_ACCESSORIES[0].id);
-    const after = markFound(w, FOUND_ACCESSORIES[0].id);
-    expect(nextGift(after)).toBeNull(); // day 2: nothing more yet
-    const all = live(1 + GIFT_EVERY_DAYS * FOUND_ACCESSORIES.length + 30);
-    expect(all.found).toEqual(FOUND_ACCESSORIES.map((a) => a.id));
-    expect(nextGift(all)).toBeNull();
+    expect(nextGift(w, NO_EVENTS, rng)?.item.id).toBe(FIRST_FIND);
+    const after = markFound(w, FIRST_FIND);
+    expect(nextGift(after, NO_EVENTS, rng)).toBeNull(); // the same day: nothing more
+    const everyday = FOUND_ACCESSORIES.filter((a) => !a.page);
+    const all = live(1 + GIFT_EVERY_DAYS * everyday.length + 30);
+    expect([...all.found].sort()).toEqual(everyday.map((a) => a.id).sort());
+    expect(nextGift(all, NO_EVENTS, rng)).toBeNull();
     expect(daysUntilNextGift(all)).toBeNull();
   });
 
-  it('an upgrade with many days counted owes gifts in order, never skipping', () => {
-    const w: WardrobeState = { ...defaultWardrobe(), activeDays: 10 };
-    expect(earnedCount(10)).toBe(4);
-    expect(nextGift(w)?.id).toBe(FOUND_ACCESSORIES[0].id);
-    expect(daysUntilNextGift(w)).toBe(0);
-  });
-
-  it('days until the next gift', () => {
-    expect(daysUntilNextGift(defaultWardrobe())).toBe(1); // a fresh install: the first gift comes once today is counted
+  it('days until the next find', () => {
+    expect(daysUntilNextGift(defaultWardrobe())).toBe(1); // a fresh install: the first find comes once today is counted
     const w1 = live(1);
     expect(daysUntilNextGift(w1)).toBe(3); // next on day 4
     expect(daysUntilNextGift(live(3))).toBe(1);
@@ -120,6 +115,7 @@ describe('unlock scheduling', () => {
   it('the gift line names the item and is deterministic', () => {
     const a = FOUND_ACCESSORIES[0];
     expect(giftLine(a, 0)).toContain(a.name.toLowerCase());
+    expect(giftLine(a, 0)).toBe("I found something for you! A party hat. Look, I'm wearing it.");
     expect(giftLine(a, 5)).toBe(giftLine(a, 1));
     expect(giftLine(a, -1)).toBeTruthy();
   });
@@ -130,7 +126,8 @@ describe('sanitising', () => {
     expect(sanitizeWardrobe(undefined)).toEqual(defaultWardrobe());
     expect(sanitizeWardrobe('x')).toEqual(defaultWardrobe());
     const w = sanitizeWardrobe({ found: ['party-hat', 'party-hat', 'nope', 7, 'golden-bow', 'scarf'], activeDays: 12.7, lastActiveDay: '2026-12-04', supporter: true, extra: 1 });
-    expect(w).toEqual({ found: ['party-hat', 'scarf'], activeDays: 12, lastActiveDay: '2026-12-04', supporter: true });
+    // (an old save: the album's schedule fields are filled in by the migration; tests/album.test.ts)
+    expect(w).toMatchObject({ found: ['party-hat', 'scarf'], activeDays: 12, lastActiveDay: '2026-12-04', supporter: true });
     expect(sanitizeWardrobe({ activeDays: -4, lastActiveDay: 'yesterday', supporter: 'yes' })).toEqual(defaultWardrobe());
     expect(sanitizeWardrobe({ activeDays: Infinity }).activeDays).toBe(0);
   });
