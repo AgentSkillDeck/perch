@@ -1,5 +1,6 @@
 /**
- * The first five minutes: the launch greeting fits the hour (no "Good morning!" at 9 pm).
+ * The first five minutes: the pet introduces itself once, ever, then says once where its toys live; and the launch
+ * greeting fits the hour.
  *
  * Everything here is pure (no Electron), so the controller only feeds it the clock and the gates.
  */
@@ -15,12 +16,14 @@ export function isMorningHour(hour: number): boolean {
 /**
  * The launch greeting (the first launch of the local day only): a morning line from 04:00 to noon, a welcomeBack
  * line later (at most one per `welcomeGapMs`), nothing before 04:00 or once today's launch greeting was used.
+ * `skip` = the day's greeting is used up without a word (a brand-new pet says its hello instead).
  */
 export function launchGreeting(
   hour: number,
-  ctx: { today: string; lastMorningDay: string | null; now: number; lastWelcomeBackAt: number; welcomeGapMs: number },
-): 'morning' | 'welcomeBack' | null {
+  ctx: { today: string; lastMorningDay: string | null; now: number; lastWelcomeBackAt: number; welcomeGapMs: number; introducing: boolean },
+): 'morning' | 'welcomeBack' | 'skip' | null {
   if (hour < MORNING_FROM_HOUR || ctx.lastMorningDay === ctx.today) return null;
+  if (ctx.introducing) return 'skip';
   if (isMorningHour(hour)) return 'morning';
   return ctx.now - ctx.lastWelcomeBackAt >= ctx.welcomeGapMs ? 'welcomeBack' : null;
 }
@@ -33,4 +36,66 @@ export function mentionsMorning(text: string): boolean {
 /** Lines fit for this hour: outside the morning, the ones that say "morning" (or breakfast, dawn) drop out. */
 export function fitsHour<T extends { say: string }>(lines: readonly T[], hour: number): readonly T[] {
   return isMorningHour(hour) ? lines : lines.filter((l) => !mentionsMorning(l.say));
+}
+
+/**
+ * What is left of the introduction: `hello` (say hi and the name), `hint` (say where the toys live), `done`.
+ * A behaviour file from before this existed has no stage, which reads as `done`: only a brand-new pet says hello.
+ */
+export type IntroStage = 'hello' | 'hint' | 'done';
+
+export function sanitizeIntroStage(v: unknown): IntroStage {
+  return v === 'hello' || v === 'hint' ? v : 'done';
+}
+
+/** The hello waits this long after launch, so it follows the pet appearing instead of landing on top of it. */
+export const INTRO_HELLO_DELAY_MS = 4000;
+/** The toys hint comes this long after the hello, or a few seconds after the first tap, whichever is first. */
+export const INTRO_HINT_DELAY_MS = 60_000;
+export const INTRO_HINT_AFTER_TAP_MS = 5000;
+
+export interface IntroCtx {
+  now: number;
+  /** when the pet started (launch) */
+  startedAt: number;
+  /** when the hint is due (set once the hello was said), or null */
+  hintAt: number | null;
+  /** nothing in the way: no meeting, Quiet, quiet hours, full screen, pause or shy */
+  gatesOpen: boolean;
+  /** speech bubbles are on (with them off there is nothing to say, so the introduction just ends) */
+  bubbles: boolean;
+}
+
+export interface IntroStep {
+  say: 'hello' | 'hint' | null;
+  stage: IntroStage;
+}
+
+/** One step of the introduction. Never says anything with a gate closed; a closed gate only waits. */
+export function introStep(stage: IntroStage, ctx: IntroCtx): IntroStep {
+  if (stage === 'done') return { say: null, stage };
+  if (!ctx.bubbles) return { say: null, stage: 'done' };
+  if (!ctx.gatesOpen) return { say: null, stage };
+  if (stage === 'hello') {
+    if (ctx.now - ctx.startedAt < INTRO_HELLO_DELAY_MS) return { say: null, stage };
+    return { say: 'hello', stage: 'hint' };
+  }
+  if (ctx.hintAt === null || ctx.now < ctx.hintAt) return { say: null, stage };
+  return { say: 'hint', stage: 'done' };
+}
+
+/** "Hi, I'm Mochi! Tap me to say hello." with the pet's current name. */
+export function introLine(name: string): string {
+  return `Hi, I'm ${name}! Tap me to say hello.`;
+}
+
+/**
+ * Where the toys live. The tray icon is the same small sitting cat on every OS (resources/icons/tray*): in the
+ * macOS menu bar, by the clock on Windows (often under the ^ overflow at first), in the panel's tray on Linux.
+ */
+export function toysHintLine(platform: string): string {
+  if (platform === 'darwin') return 'Psst: my toys are behind the little cat up in your menu bar.';
+  // Windows 11 puts a new tray icon under the ^ (hidden icons) at first
+  if (platform === 'win32') return 'Psst: my toys are behind the little cat by your clock (try the ^).';
+  return 'Psst: my toys are behind the little cat in your tray.';
 }

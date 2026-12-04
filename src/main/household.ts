@@ -429,6 +429,11 @@ export class Household {
     return this.all().some((pc) => pc.petId !== id && pc.bigMoveActive());
   }
 
+  /** A fullscreen app is frontmost (the attention gates are closed). */
+  isFullscreen(): boolean {
+    return this.fullscreen;
+  }
+
   /** The fullscreen detector's verdict (src/main/fullscreen.ts) feeds the attention gates. */
   setFullscreen(on: boolean): void {
     if (this.fullscreen === on) return;

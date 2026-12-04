@@ -12,6 +12,7 @@ describe('first hello: the greeting fits the hour', () => {
     now: at(h),
     lastWelcomeBackAt: 0,
     welcomeGapMs: 2 * 3_600_000,
+    introducing: false,
     ...over,
   });
 
@@ -28,6 +29,9 @@ describe('first hello: the greeting fits the hour', () => {
     expect(launchGreeting(21, ctx(21, { lastMorningDay: localDay(at(21)) }))).toBeNull();
     // a welcomeBack less than 2 h ago: quiet
     expect(launchGreeting(21, ctx(21, { lastWelcomeBackAt: at(21) - 3_600_000 }))).toBeNull();
+    // a brand-new pet: its hello is the greeting
+    expect(launchGreeting(8, ctx(8, { introducing: true }))).toBe('skip');
+    expect(launchGreeting(21, ctx(21, { introducing: true }))).toBe('skip');
   });
 
   it('season greetings: no "Morning!" line after noon, for any pet (they stay for the morning)', () => {

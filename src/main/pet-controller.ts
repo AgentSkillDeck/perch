@@ -39,7 +39,7 @@ import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
-import { fitsHour, launchGreeting } from '../shared/first-hello.js';
+import { fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, launchGreeting, toysHintLine, type IntroStage } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -195,6 +195,11 @@ export class PetController {
   private seasonKeySent: string | null = null;
   private seasonCheckedAt = 0;
   private lastWelcomeBackAt = 0;
+  /** the first-run introduction (src/shared/first-hello.ts): only a brand-new lead pet starts at 'hello' */
+  private intro: IntroStage = 'done';
+  private introHintAt: number | null = null;
+  private introCheckAt = 0;
+  private readonly startedAt = Date.now();
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
   private cheekFill = 0;
   private stash = 0;
@@ -270,7 +275,7 @@ export class PetController {
     }
     this.bstore = opts.bstore ?? new BehaviourStore(opts.behaviourFile ?? '', this.petId);
     this.helplines = opts.helplines ?? null;
-    if (opts.behaviourFile || opts.bstore) this.restore();
+    if (opts.behaviourFile || opts.bstore) this.restore(true);
     this.unsubscribe = store.onChange((settings, keys) => this.onSettingsChanged(settings, keys));
   }
 
@@ -294,14 +299,21 @@ export class PetController {
     return this.hh;
   }
 
-  private restore(): void {
+  /** `launch`: the controller's first restore (a brand-new pet may introduce itself), not a later adopt(). */
+  private restore(launch = false): void {
     const saved = this.bstore.loadPet(this.petId);
     if (!this.hh) {
       const b = this.bstore.household()?.budget as Partial<BudgetState> | null | undefined;
       const t = Date.now();
       if (b && b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(t), ...b, updatedAt: Math.min(b.updatedAt, t) } as BudgetState, t);
     }
-    if (!saved) return;
+    if (!saved) {
+      // no saved state at all at launch: a brand-new pet. The lead introduces itself (never a guest or a demo pet).
+      // A pet promoted to lead mid-session (adopt) is already on screen: no hello.
+      this.intro = launch && this.isLead() && !this.guest && !this.demo ? 'hello' : 'done';
+      return;
+    }
+    this.intro = saved.intro ?? 'done';
     const now = Date.now();
     const sp = this.speciesDef();
     const needs: Needs = { ...DEFAULT_NEEDS };
@@ -334,6 +346,7 @@ export class PetController {
       lastWelcomeBackAt: this.lastWelcomeBackAt,
       cheekFill: this.cheekFill,
       stash: this.stash,
+      intro: this.intro,
     };
     this.bstore.savePet(this.petId, data, now);
     if (!this.hh) this.bstore.saveHousehold({ budget: this.budget }, now);
@@ -872,17 +885,45 @@ export class PetController {
   }
 
   /**
+   * The first-run introduction (src/shared/first-hello.ts), checked about once a second: a wave and "Hi, I'm <name>!"
+   * a few seconds after a brand-new pet appears, then once where the toys live (a minute later, or just after the
+   * first tap). Never during a meeting, Quiet, quiet hours, full screen, a pause or asleep: it waits instead.
+   */
+  private introTick(now: number): void {
+    this.introCheckAt = now + 1000;
+    const s = this.store.get();
+    if (this.intro === 'hint' && this.introHintAt === null) this.introHintAt = now + INTRO_HINT_AFTER_TAP_MS * 4; // relaunched in between
+    const gatesOpen =
+      !this.dnd(now) && !this.quietHours(now) && !s.paused && !this.suspended && !(this.hh?.isFullscreen() ?? false) && !this.isRecording() && this.state.mode !== 'sleep' && this.state.mode !== 'drag';
+    const r = introStep(this.intro, { now, startedAt: this.startedAt, hintAt: this.introHintAt, gatesOpen, bubbles: s.speechBubbles });
+    if (r.stage === this.intro) return;
+    this.intro = r.stage;
+    if (r.say === 'hello') {
+      this.introHintAt = now + INTRO_HINT_DELAY_MS;
+      this.lastMorningDay = localDay(now);
+      this.playReaction('greet', now);
+      this.say({ text: introLine(this.petName()) });
+    } else if (r.say === 'hint') {
+      this.say({ text: toysHintLine(process.platform) });
+    }
+    // written at once (twice ever): a quit before the next save must not bring the hello back
+    this.persist(now, true);
+  }
+
+  /**
    * The greeting: wave + a morning / welcomeBack line. At most 1 morning a day, 1 welcomeBack per 2 h. At launch
    * (no kind) only the first launch of the day greets: with a morning line from 04:00 to noon, a welcomeBack line
-   * later on (a 9 pm launch never hears "Good morning!").
+   * later on (a 9 pm launch never hears "Good morning!"). A brand-new pet introduces itself instead (introTick).
    */
   private greet(kind?: 'morning' | 'welcomeBack', now = Date.now()): void {
     const today = localDay(now);
     const h = new Date(now).getHours();
     const launch = !kind;
     if (!kind) {
-      const g = launchGreeting(h, { today, lastMorningDay: this.lastMorningDay, now, lastWelcomeBackAt: this.lastWelcomeBackAt, welcomeGapMs: WELCOME_BACK_GAP_MS });
-      if (g === null) return;
+      const g = launchGreeting(h, { today, lastMorningDay: this.lastMorningDay, now, lastWelcomeBackAt: this.lastWelcomeBackAt, welcomeGapMs: WELCOME_BACK_GAP_MS, introducing: this.intro !== 'done' });
+      // 'skip': the hello is today's greeting; a morning line on top of it would be two hellos
+      if (g === 'skip') this.lastMorningDay = today;
+      if (g === null || g === 'skip') return;
       kind = g;
     }
     if (kind === 'morning' || launch) this.lastMorningDay = today;
@@ -1009,6 +1050,7 @@ export class PetController {
     const s = this.store.get();
     this.sampleCursor(now);
     if (!this.demo && this.isLead()) this.pollActivity(now);
+    if (!this.demo && this.intro !== 'done' && now >= this.introCheckAt) this.introTick(now);
 
     // Needs drift, ruffle decay, day rollover.
     const sp = this.speciesDef();
@@ -1276,6 +1318,8 @@ export class PetController {
       case 'doubleTap': {
         this.onStat?.('tap');
         this.hist('tap');
+        // the first tap after the hello: the toys hint follows shortly, once the tap's own reaction has played
+        if (this.intro === 'hint') this.introHintAt = Math.min(this.introHintAt ?? Infinity, now + INTRO_HINT_AFTER_TAP_MS);
         const wasAsleep = this.state.mode === 'sleep';
         const quiet = this.quietHours(now);
         this.maybeMutedHint(now);
