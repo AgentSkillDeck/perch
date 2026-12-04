@@ -56,6 +56,7 @@ import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 import { initWardrobe, renderWardrobe } from './wardrobe.js';
 import { initMyPet } from './my-pet.js';
+import { rowMatches } from '../../shared/den-search.js';
 
 const api = window.perchSettings;
 
@@ -247,47 +248,6 @@ async function refreshPrivacyStatus(): Promise<void> {
 /** Rows (and card grid / hints) carry data-k keywords; label and help text count too. */
 function rowText(el: HTMLElement): string {
   return `${el.dataset.k ?? ''} ${el.textContent ?? ''}`.toLowerCase();
-}
-
-/** Other words people type for the same thing (search matches either). */
-const SEARCH_SYNONYMS: Readonly<Record<string, string>> = {
-  delete: 'send home remove',
-  remove: 'send home',
-  hotkey: 'shortcut',
-  keyboard: 'shortcut',
-  donate: 'ko-fi support coffee',
-  donation: 'ko-fi support coffee',
-  tip: 'ko-fi support',
-  coffee: 'ko-fi',
-  christmas: 'seasonal events',
-  xmas: 'seasonal events',
-  halloween: 'seasonal events',
-  birthday: 'seasonal events',
-  holiday: 'seasonal events',
-  color: 'colour',
-  behavior: 'behaviour',
-  mute: 'sounds quiet',
-  silent: 'quiet sounds',
-  dnd: 'quiet',
-  bug: 'report',
-  feedback: 'report',
-  login: 'launch at login',
-  startup: 'launch at login',
-};
-
-/**
- * A row matches when every word of the query starts a word in the row (so "hat" finds hats, not "what" or "that"),
- * or the query, or one of its synonyms, appears as a phrase.
- */
-function rowMatches(text: string, query: string): boolean {
-  if (!query) return true;
-  const words = text.split(/[^a-z0-9\u00c0-\u024f-]+/).filter(Boolean);
-  const startsAWord = (q: string) => words.some((w) => w.startsWith(q) || w.split('-').some((part) => part.startsWith(q)));
-  const qs = query.split(/\s+/).filter(Boolean);
-  if (qs.every(startsAWord)) return true;
-  if (query.length > 3 && text.includes(query)) return true;
-  const syn = SEARCH_SYNONYMS[query];
-  return !!syn && syn.split(' ').some((w) => startsAWord(w));
 }
 
 function applySearch(q: string): void {
