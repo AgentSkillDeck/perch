@@ -21,6 +21,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   Colour: '🎨',
   Cheeky: '😜',
   'Closest kind of pet': '🐾',
+  'Copy a link': '🔗',
   Cuddly: '🤗',
   Energy: '⚡',
   'Favourite food': '🍗',

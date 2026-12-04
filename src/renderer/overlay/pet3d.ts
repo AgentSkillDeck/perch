@@ -5,7 +5,8 @@ import type { PackInfo } from '../../shared/ipc.js';
 import { resolveClip } from '../../shared/pet-format.js';
 import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
-import { derivePalette, type PetColorChoice } from '../../shared/pet-palette.js';
+import type { PetColorChoice } from '../../shared/pet-palette.js';
+import { applyColorChoice } from './pets/color.js';
 import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
 import { approach, disposeGroup, SquashSpring, squishScale, substeps } from './pets/rig-utils.js';
 
@@ -17,11 +18,6 @@ import { sameWear, wearIsEmpty, type Wear } from '../../shared/wardrobe.js';
 
 export type EyeLook = { x: number; y: number } | null;
 
-/** One generic colour path for every rig: preset ids go to setColor, custom colours to applyPalette. */
-function applyColorChoice(rig: PetRig, species: string, choice: PetColorChoice): void {
-  if (typeof choice === 'string') rig.setColor(choice);
-  else rig.applyPalette?.(derivePalette(species, choice.custom));
-}
 
 /** A loaded glTF model adapted to the PetRig contract (clips + crossfade). */
 class GltfRig implements PetRig {

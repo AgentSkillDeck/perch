@@ -19,6 +19,7 @@
     "build": "tsx scripts/check-helplines.ts && tsx scripts/copy-portraits.ts && tsx scripts/gen-menu-icons.ts && npm run build:main && npm run build:renderer",
     "build:main": "tsc -p tsconfig.build.json",
     "build:renderer": "vite build",
+    "build:visit": "vite build --config vite.visit.config.ts",
     "dist": "npm run build && electron-builder",
     "dist:dir": "npm run build && electron-builder --dir",
     "dist:steam": "npm run build && tsx scripts/steam/build-depot.ts",
