@@ -24,11 +24,15 @@ describe('quiet timers share a wall-clock grid (one main wakeup for every pet an
     const fires = (start: number, period: number) => {
       const out: number[] = [];
       let t = start;
-      for (let i = 0; i < 8; i++) out.push((t += quietTickDelay(t + 3, period) + 3)); // ~3 ms of tick work each time
+      for (let i = 0; i < 8; i++) {
+        t += 3; // the tick's work; the delay is computed after it, as pet-controller does
+        out.push((t += quietTickDelay(t, period)));
+      }
       return out.slice(2);
     };
-    const a = fires(1_000_013, 250).map((t) => t - (t % 250));
-    const b = fires(1_000_171, 250).map((t) => t - (t % 250));
+    const a = fires(1_000_013, 250);
+    const b = fires(1_000_171, 250);
+    for (const t of [...a, ...b]) expect(t % 250).toBe(0); // exactly on the grid, as the rescue's backstop
     expect(a.filter((t) => b.includes(t)).length).toBeGreaterThanOrEqual(5);
   });
 

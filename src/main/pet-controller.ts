@@ -1209,7 +1209,8 @@ export class PetController {
     if (this.state.perch && now - this.rideMovedAt < RIDE_FAST_MS) ms = Math.min(ms, fastTickMs(this.powerProfile));
     ms = hhMs !== null ? Math.min(ms, hhMs) : ms;
     // the quiet cadences land on a shared wall-clock grid, so every pet's tick and the pointer rescue wake main together
-    this.schedule(ms === SLOW_TICK_MS || ms === QUIET_TICK_MS ? quietTickDelay(now, ms) : ms);
+    // (Date.now() here, not the tick's start: setTimeout counts from now, after the tick's work)
+    this.schedule(ms === SLOW_TICK_MS || ms === QUIET_TICK_MS ? quietTickDelay(Date.now(), ms) : ms);
   }
 
   /** The tick while walking or running on the ground at the travel frame rate; null otherwise (chasing stays fast). */
