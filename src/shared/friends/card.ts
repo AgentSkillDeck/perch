@@ -152,13 +152,59 @@ export function isJpeg(bytes: Uint8Array): boolean {
   return bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 }
 
-/** A base64 photo that is a JPEG within the limit, else null. */
-export function validPhoto(v: unknown): string | null {
+/** Longest side a card photo may claim (checked from its header, before anything decodes it). */
+export const PHOTO_MAX_SIDE = 2048;
+
+/** JPEG width and height from its first SOF marker (null when the markers don't add up). Header bytes only. */
+export function jpegSize(bytes: Uint8Array): { width: number; height: number } | null {
+  if (!isJpeg(bytes)) return null;
+  let i = 2;
+  for (let n = 0; n < 512 && i + 9 < bytes.length; n++) {
+    if (bytes[i] !== 0xff) return null;
+    const marker = bytes[i + 1];
+    if (marker === 0xff) {
+      i++;
+      continue;
+    }
+    const len = (bytes[i + 2] << 8) | bytes[i + 3];
+    if (len < 2) return null;
+    // SOF0..SOF15, except DHT (c4), JPG (c8) and DAC (cc)
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      const height = (bytes[i + 5] << 8) | bytes[i + 6];
+      const width = (bytes[i + 7] << 8) | bytes[i + 8];
+      return width >= 1 && height >= 1 ? { width, height } : null;
+    }
+    if (marker === 0xda || marker === 0xd9) return null; // image data before any frame header
+    i += 2 + len;
+  }
+  return null;
+}
+
+/**
+ * A card photo: raw base64, or a `data:image/jpeg;base64,` / `data:image/png;base64,` URL (never a link to fetch).
+ * The bytes must be a JPEG or PNG within PHOTO_MAX_BYTES whose header says at most PHOTO_MAX_SIDE px a side. Returns
+ * the decoded bytes, or null for anything else.
+ */
+export function photoBytes(v: unknown): Uint8Array | null {
   if (typeof v !== 'string' || v.length === 0) return null;
-  if (v.length > Math.ceil(PHOTO_MAX_BYTES / 3) * 4) return null;
-  const bytes = base64ToBytes(v);
-  if (!bytes || bytes.length > PHOTO_MAX_BYTES || !isJpeg(bytes)) return null;
-  return v;
+  let b64 = v;
+  if (v.startsWith('data:')) {
+    const m = /^data:image\/(?:jpeg|png);base64,/.exec(v);
+    if (!m) return null;
+    b64 = v.slice(m[0].length);
+  }
+  if (b64.length === 0 || b64.length > Math.ceil(PHOTO_MAX_BYTES / 3) * 4) return null;
+  const bytes = base64ToBytes(b64);
+  if (!bytes || bytes.length > PHOTO_MAX_BYTES) return null;
+  const size = isJpeg(bytes) ? jpegSize(bytes) : pngSize(bytes);
+  if (!size || size.width > PHOTO_MAX_SIDE || size.height > PHOTO_MAX_SIDE) return null;
+  return bytes;
+}
+
+/** A card photo (see photoBytes) as the plain base64 the card keeps, else null. */
+export function validPhoto(v: unknown): string | null {
+  const bytes = photoBytes(v);
+  return bytes ? bytesToBase64(bytes) : null;
 }
 
 /** A base64 portrait that is a PNG within the limits, else null. */

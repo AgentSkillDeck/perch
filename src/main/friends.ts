@@ -9,7 +9,7 @@
 import { app, dialog, ipcMain, nativeImage, type IpcMainInvokeEvent, type MessageBoxOptions } from 'electron';
 import { existsSync, promises as fs } from 'node:fs';
 import path from 'node:path';
-import { buildCard, base64ToBytes, pngSize, bytesToBase64, validPortrait, CARD_ERROR_COPY, CARD_EXT, CARD_MAX_BYTES, cardFileName, cleanText, BIO_MAX, parseCard, serializeCard, type PetCard } from '../shared/friends/card.js';
+import { buildCard, base64ToBytes, photoBytes, pngSize, bytesToBase64, validPortrait, CARD_ERROR_COPY, CARD_EXT, CARD_MAX_BYTES, cardFileName, cleanText, BIO_MAX, parseCard, serializeCard, type PetCard } from '../shared/friends/card.js';
 import type { FriendResult } from '../shared/ipc.js';
 import type { PetInstance } from '../shared/settings.js';
 import { getSpecies } from '../shared/species/index.js';
@@ -18,6 +18,7 @@ import type { Household } from './household.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { PetController } from './pet-controller.js';
 import { captureRect } from './share/index.js';
+import { roundBitmap } from '../shared/friends/round-photo.js';
 import type { PackManager } from './packs.js';
 import type { SettingsStore } from './settings-store.js';
 import { setOpenCardHandler, settingsWindow } from './settings-window.js';
@@ -121,6 +122,32 @@ function speciesName(species: string): string {
   return getSpecies(species)?.name ?? species;
 }
 
+/** Side of the round photo in the visit prompt. */
+const PHOTO_ICON_SIDE = 96;
+
+/**
+ * A card's photo as a small round icon for the visit prompt, or undefined. The card's own bytes only (photoBytes:
+ * JPEG or PNG, size and pixel caps checked from the header before decoding); anything malformed gives no photo.
+ */
+export function photoIcon(card: Pick<PetCard, 'photo'>): Electron.NativeImage | undefined {
+  try {
+    const bytes = card.photo ? photoBytes(card.photo) : null;
+    if (!bytes) return undefined;
+    const img = nativeImage.createFromBuffer(Buffer.from(bytes));
+    if (img.isEmpty()) return undefined;
+    const { width, height } = img.getSize();
+    const s = Math.min(width, height);
+    if (s < 1) return undefined;
+    const square = img.crop({ x: Math.floor((width - s) / 2), y: Math.floor((height - s) / 2), width: s, height: s }).resize({ width: PHOTO_ICON_SIDE, height: PHOTO_ICON_SIDE, quality: 'good' });
+    const bmp = square.toBitmap();
+    if (bmp.length !== PHOTO_ICON_SIDE * PHOTO_ICON_SIDE * 4) return undefined;
+    const round = nativeImage.createFromBitmap(Buffer.from(roundBitmap(new Uint8Array(bmp), PHOTO_ICON_SIDE)), { width: PHOTO_ICON_SIDE, height: PHOTO_ICON_SIDE });
+    return round.isEmpty() ? undefined : round;
+  } catch {
+    return undefined;
+  }
+}
+
 export function registerFriends(d: FriendsDeps): void {
   const hh = d.household;
   hh.onVisitChanged = () => d.push();
@@ -165,8 +192,9 @@ export function registerFriends(d: FriendsDeps): void {
     const can = hh.mayHost(guestName);
     if (!can.ok) return { ok: false, message: can.message };
     const host = hh.lead.petName();
-    let icon: Electron.NativeImage | undefined;
-    const bytes = card.portrait ? base64ToBytes(card.portrait) : null;
+    // their real photo (when the card was saved with "Include the photo"), small and round; else the portrait
+    let icon = photoIcon(card);
+    const bytes = !icon && card.portrait ? base64ToBytes(card.portrait) : null;
     if (bytes) {
       const img = nativeImage.createFromBuffer(Buffer.from(bytes));
       if (!img.isEmpty()) icon = img.resize({ width: 96, height: 96 });

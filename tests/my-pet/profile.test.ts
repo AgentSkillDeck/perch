@@ -198,8 +198,9 @@ describe('"Make one like my pet": adopt', () => {
 
 describe('pet card: profile yes, photo only when asked', () => {
   const jpeg = (n: number) => {
+    // SOI, then a SOF0 frame header (384x512) so the photo's size can be read from it, then padding and EOI
     const b = new Uint8Array(n);
-    b.set([0xff, 0xd8, 0xff, 0xe0]);
+    b.set([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x02, 0x00, 0x01, 0x80]);
     b[n - 2] = 0xff;
     b[n - 1] = 0xd9;
     return b;
