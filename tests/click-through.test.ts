@@ -270,3 +270,78 @@ describe('renderer: a lost release never glues the pet to the cursor', () => {
     expect(src).toMatch(/function cancelAllGestures[^]*?toyDown = null;[^]*?companionDown = null;[^]*?gestures\.cancel\(\)/);
   });
 });
+
+describe.skipIf(process.platform !== 'darwin')('pointer rescue while every pet is asleep (macOS)', () => {
+  const MAIN = { id: 1, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 853 }, scaleFactor: 2 };
+  const core = { x: 680, y: 830, width: 40, height: 40 }; // window-local; the window fills the display (frame 0,0)
+  let snap = { x: 700, y: 886, width: 64, height: 64, visible: true, paused: false, mode: 'sleep', anim: 'sleep' };
+  let polls = 0;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    h.FakeWin.all = [];
+    h.state.displays = [MAIN];
+    polls = 0;
+    // count the rescue's cursor samples: the far point is only ever read by it here
+    Object.defineProperty(h.state, 'cursor', { configurable: true, get: () => (polls++, cursorAt), set: (v) => (cursorAt = v) });
+    cursorAt = { x: 1400, y: 100 };
+    snap = { ...snap, mode: 'sleep', anim: 'sleep' };
+  });
+  let cursorAt = { x: 0, y: 0 };
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(h.state, 'cursor', { configurable: true, writable: true, value: { x: 5000, y: 5000 } });
+  });
+
+  async function setup() {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 32, y: snap.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+    });
+    om.sync();
+    const win = h.FakeWin.all[0];
+    win.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    return { om, win };
+  }
+
+  it('polls 4 times a second or less, wherever the cursor is', async () => {
+    const { om } = await setup();
+    cursorAt = { x: 900, y: 700 }; // ~200 px from the pet: inside the normal 50 ms zone
+    vi.advanceTimersByTime(1000); // let the schedule settle on the sleep rate
+    polls = 0;
+    vi.advanceTimersByTime(4000);
+    expect(polls).toBeLessThanOrEqual(17);
+    om.destroy();
+  });
+
+  it('a sleeping pet still takes the click within ~300 ms of the cursor reaching it', async () => {
+    const { om, win } = await setup();
+    vi.advanceTimersByTime(2000);
+    cursorAt = { x: 700, y: 850 }; // onto the core
+    vi.advanceTimersByTime(300);
+    expect(om.isInteractive(1)).toBe(true);
+    expect(win.sent.some((m: unknown[]) => m[0] === 'overlay:force-interactive')).toBe(true);
+    om.destroy();
+  });
+
+  it('back to the normal rate the moment a pet wakes', async () => {
+    const { om } = await setup();
+    cursorAt = { x: 900, y: 700 };
+    vi.advanceTimersByTime(2000);
+    snap = { ...snap, mode: 'idle', anim: 'idle' };
+    polls = 0;
+    om.broadcastPet(snap as never); // polls once at once, then every 50 ms this close to the pet
+    expect(polls).toBe(1);
+    vi.advanceTimersByTime(1000);
+    expect(polls).toBeGreaterThanOrEqual(15);
+    om.destroy();
+  });
+});

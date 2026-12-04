@@ -1,0 +1,545 @@
+diff --git a/src/main/household.ts b/src/main/household.ts
+index fd0a514..257e3a1 100644
+--- a/src/main/household.ts
++++ b/src/main/household.ts
+@@ -45,6 +45,8 @@ import type { OverlayManager } from './overlay-manager.js';
+ import type { PackManager } from './packs.js';
+ import { PetController } from './pet-controller.js';
+ import type { SettingsStore } from './settings-store.js';
++import { TickGrid } from '../shared/tick-align.js';
++import { petsShape, positionOnlyChange } from '../shared/settings-change.js';
+ 
+ const FAST_MS = 33;
+ /** a joint behaviour, a game or a queued script is stepped at least this often */
+@@ -104,6 +106,8 @@ export class Household {
+   private lane: LaneState = emptyLane();
+   private bubbles: BubbleLane = emptyBubbleLane();
+   private director: DirectorMemory = emptyDirectorMemory();
++  /** every pet's next main tick: a tick near another pet's moves onto it, so the overlay presents one frame for both */
++  readonly ticks = new TickGrid();
+   private run: { run: JointRun; cand: JointCandidate } | null = null;
+   private readonly queues = new Map<string, Queue>();
+   private ladder: LadderState = idleLadder();
+@@ -148,8 +152,12 @@ export class Household {
+     this.leadId = s.pets[0]?.id ?? LEAD_PET_ID;
+     this.refresh = initialRefresh(this.vnow(Date.now()));
+     this.restore();
++    let shape = petsShape(s);
+     deps.store.onChange((settings, keys) => {
+-      if (keys.includes('pets')) this.syncPets(settings);
++      // a saved position only: no pet was added, removed or changed (src/shared/settings-change.ts)
++      const moved = positionOnlyChange(keys, shape, settings);
++      shape = petsShape(settings);
++      if (keys.includes('pets') && !moved) this.syncPets(settings);
+       if (keys.includes('paused') && settings.paused) this.visitEvent({ type: 'interrupt' }, Date.now()); // the visitor leaves at once
+     });
+   }
+diff --git a/src/main/pet-controller.ts b/src/main/pet-controller.ts
+index 10d5427..c942e63 100644
+--- a/src/main/pet-controller.ts
++++ b/src/main/pet-controller.ts
+@@ -63,6 +63,7 @@ import type { OverlayManager } from './overlay-manager.js';
+ import type { SettingsStore } from './settings-store.js';
+ import type { Household } from './household.js';
+ import type { VoicePriority } from '../shared/household/voice-lane.js';
++import { petsShape, positionOnlyChange } from '../shared/settings-change.js';
+ 
+ const FAST_TICK_MS = 33;
+ /** A drag that hears nothing for this long lost its release: drop the pet where it is so it never stays glued to the cursor. */
+@@ -270,6 +271,7 @@ export class PetController {
+     this.bstore = opts.bstore ?? new BehaviourStore(opts.behaviourFile ?? '', this.petId);
+     this.helplines = opts.helplines ?? null;
+     if (opts.behaviourFile || opts.bstore) this.restore();
++    this.petsShapeSeen = petsShape(s);
+     this.unsubscribe = store.onChange((settings, keys) => this.onSettingsChanged(settings, keys));
+   }
+ 
+@@ -374,6 +376,7 @@ export class PetController {
+ 
+   /** Removed from the household: stop and stop listening (its state stays in the file for "Bring back"). */
+   dispose(): void {
++    this.hh?.ticks.forget(this.petId);
+     this.stop();
+     this.stopLoop();
+     this.unsubscribe();
+@@ -972,6 +975,8 @@ export class PetController {
+ 
+   private schedule(ms: number): void {
+     if (this.timer) clearTimeout(this.timer);
++    // two or more pets: share ticks (src/shared/tick-align.ts), so their snapshots arrive together and draw as one frame
++    if (this.hh) ms = this.hh.ticks.schedule(this.petId, Date.now(), ms);
+     this.timer = setTimeout(() => this.tick(), ms);
+   }
+ 
+@@ -1947,7 +1952,14 @@ export class PetController {
+     }
+   }
+ 
++  /** petsShape (src/shared/settings-change.ts) at the last settings change */
++  private petsShapeSeen = '';
++
+   private onSettingsChanged(settings: Settings, keys: (keyof Settings)[]): void {
++    // a saved position only (every 10 s while pets move): nothing for this controller or the overlay to redo
++    const moved = positionOnlyChange(keys, this.petsShapeSeen, settings);
++    this.petsShapeSeen = petsShape(settings);
++    if (moved) return;
+     if (keys.includes('petId') || keys.includes('pets')) {
+       const next = this.packs.resolve(this.inst().species);
+       if (next !== this.pack) {
+@@ -2088,6 +2100,7 @@ export class PetController {
+    */
+   adopt(petId: string, where: { x: number; y: number; displayId: number } | null): void {
+     this.persist(Date.now(), true);
++    this.hh?.ticks.forget(this.petId);
+     this.petId = petId;
+     this.pack = this.packs.resolve(this.inst().species);
+     this.needs = { ...DEFAULT_NEEDS };
+diff --git a/src/renderer/overlay/companion.ts b/src/renderer/overlay/companion.ts
+index 8498bba..3108014 100644
+--- a/src/renderer/overlay/companion.ts
++++ b/src/renderer/overlay/companion.ts
+@@ -16,7 +16,7 @@ import { getSpecies } from '../../shared/species/index.js';
+ import { capFps, type PowerProfile } from '../../shared/power.js';
+ import { derivePalette } from '../../shared/pet-palette.js';
+ import { placeBubble, type BubblePet } from '../../shared/household/bubble-layout.js';
+-import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
++import { FPS, GLANCE_RADIUS_PX, HOVER_MS, joinFrame, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
+ import { GestureTracker, type GestureCallbacks } from './gestures.js';
+ import { Pet3D } from './pet3d.js';
+ import { sameWear, type Wear } from '../../shared/wardrobe.js';
+@@ -25,8 +25,7 @@ import { zzzPlacement } from './zzz.js';
+ const ZZZ_AFTER_MS = 90_000;
+ import { approach } from './pets/rig-utils.js';
+ 
+-/** a twitch keyframe this close to another pet's drawn frame is drawn with it */
+-export const COALESCE_MS = 30;
++export { COALESCE_MS } from './render-tiers.js';
+ 
+ export interface CompanionEnv {
+   stage: HTMLElement;
+@@ -342,13 +341,25 @@ export class CompanionView {
+     if (this.timer === null) this.tick();
+   }
+ 
+-  /** The lead just drew: draw a due twitch keyframe with it (one presented frame for both). */
++  /** Another pet just drew: draw a due twitch keyframe or a due settle / ambient frame with it (one presented frame). */
+   piggyback(now: number): void {
+-    if (!this.drawable() || this.timer === null || !this.keyframes.length) return;
+-    if (this.keyframes[0] > now + COALESCE_MS) return;
+-    clearTimeout(this.timer);
++    const s = this.snap;
++    const fps = this.fps(now);
++    const settling = this.dueAt < this.settleUntil;
++    const join = joinFrame({
++      now,
++      drawable: this.drawable(),
++      pending: this.timer !== null,
++      dueAt: this.dueAt,
++      keyframeAt: this.keyframes[0] ?? null,
++      timedDraw: fps > 0 || settling,
++      travelling: s?.mode === 'walk' || s?.mode === 'run',
++      intervalMs: fps > 0 ? 1000 / fps : settling ? 1000 / (this.env.low() ? FPS.wakeLow : FPS.wake) : 0,
++    });
++    if (!join) return;
++    clearTimeout(this.timer!);
+     this.timer = null;
+-    this.keyframes[0] = now;
++    if (join === 'keyframe') this.keyframes[0] = now;
+     this.tick(true);
+   }
+ 
+diff --git a/src/renderer/overlay/main.ts b/src/renderer/overlay/main.ts
+index 669cf6a..cbce75d 100644
+--- a/src/renderer/overlay/main.ts
++++ b/src/renderer/overlay/main.ts
+@@ -3,7 +3,7 @@ import { mouthFrom } from './mouth.js';
+ import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
+ import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
+ import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
+-import { CompanionView, COALESCE_MS } from './companion.js';
++import { CompanionView } from './companion.js';
+ import { breathAt, PATTERNS } from '../../shared/breathing.js';
+ import { getTrick } from '../../shared/tricks/index.js';
+ import { BREATHE_PATTERN } from '../../shared/tricks/breathe.js';
+@@ -25,7 +25,7 @@ import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/
+ import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroCtx, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
+ import { getSpecies } from '../../shared/species/index.js';
+ import { approach } from './pets/rig-utils.js';
+-import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
++import { FPS, GLANCE_RADIUS_PX, HOVER_MS, joinFrame, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
+ import { capFps, effectiveQuality } from '../../shared/power.js';
+ import { derivePalette } from '../../shared/pet-palette.js';
+ import { defaultWardrobe, effectiveWear, type Wear } from '../../shared/wardrobe.js';
+@@ -787,12 +787,24 @@ function tick3d(): void {
+   renderTimer = window.setTimeout(tick3d, delay);
+ }
+ 
+-/** A companion just drew: a lead twitch keyframe due within 150 ms draws in the same task (one presented frame). */
++/** A companion just drew: a due lead twitch keyframe or settle / ambient frame draws in the same task (one presented frame). */
+ function leadPiggyback(now: number): void {
+-  if (renderTimer === null || !keyframes.length || keyframes[0] > now + COALESCE_MS || !drawable()) return;
+-  clearTimeout(renderTimer);
++  const fps = targetFps(now);
++  const settling = renderDueAt < settleUntil;
++  const join = joinFrame({
++    now,
++    drawable: drawable(),
++    pending: renderTimer !== null,
++    dueAt: renderDueAt,
++    keyframeAt: keyframes[0] ?? null,
++    timedDraw: fps > 0 || settling,
++    travelling: travelling(),
++    intervalMs: fps > 0 ? 1000 / fps : settling ? 1000 / (isLow() ? FPS.wakeLow : FPS.wake) : 0,
++  });
++  if (!join) return;
++  clearTimeout(renderTimer!);
+   renderTimer = null;
+-  keyframes[0] = now;
++  if (join === 'keyframe') keyframes[0] = now;
+   tick3d();
+ }
+ 
+diff --git a/src/renderer/overlay/render-tiers.ts b/src/renderer/overlay/render-tiers.ts
+index 7c25fe2..c98ea96 100644
+--- a/src/renderer/overlay/render-tiers.ts
++++ b/src/renderer/overlay/render-tiers.ts
+@@ -198,3 +198,37 @@ export function nextWake(i: LoopInput): number | null {
+   if (i.microAt !== null) next = Math.min(next, i.microAt);
+   return next === Infinity ? null : Math.max(next, now + 1);
+ }
++
++/** A pending frame this close to another pet's drawn frame is drawn with it (one presented frame for both). */
++export const COALESCE_MS = 30;
++
++export interface JoinInput {
++  now: number;
++  /** this pet can draw (visible, 3D, not paused) */
++  drawable: boolean;
++  /** its loop timer is pending */
++  pending: boolean;
++  /** when that timer fires */
++  dueAt: number;
++  /** its next twitch keyframe, if any */
++  keyframeAt: number | null;
++  /** the step at dueAt draws (a settle window, or a non-zero tier) rather than only updating */
++  timedDraw: boolean;
++  /** its frames follow main's snapshots (walking / running): a timer frame here would be an extra one */
++  travelling: boolean;
++  /** its current frame interval, ms (0 at rest) */
++  intervalMs: number;
++}
++
++/**
++ * Another pet just drew a frame: should this one draw now, in the same task, instead of on its own timer a few ms
++ * later (which would present a second frame)? 'keyframe' for a due twitch keyframe, 'timed' for a due settle /
++ * ambient frame (at most half an interval early, so its cadence barely moves and then stays in step), else null.
++ */
++export function joinFrame(i: JoinInput): 'keyframe' | 'timed' | null {
++  if (!i.drawable || !i.pending) return null;
++  if (i.keyframeAt !== null && i.keyframeAt <= i.now + COALESCE_MS) return 'keyframe';
++  if (!i.timedDraw || i.travelling) return null;
++  const early = i.intervalMs > 0 ? Math.min(COALESCE_MS, i.intervalMs / 2) : COALESCE_MS;
++  return i.dueAt <= i.now + early ? 'timed' : null;
++}
+diff --git a/src/shared/settings-change.ts b/src/shared/settings-change.ts
+new file mode 100644
+index 0000000..f0c067c
+--- /dev/null
++++ b/src/shared/settings-change.ts
+@@ -0,0 +1,18 @@
++/**
++ * Saved positions are written to settings every 10 s while a pet moves (`pets[].position`, `petPosition`). Nothing
++ * the overlay draws depends on them (it gets live positions in snapshots), so such a change must not re-broadcast the
++ * whole config: each config push made the overlay redraw a 1.2 s settle window, ~12 presented frames, from every
++ * listener (perf/REPORT.md, v0.1.1 pass). Pure.
++ */
++import type { Settings } from './settings.js';
++
++/** The pets list without positions: equal before and after = only positions changed. */
++export function petsShape(s: Pick<Settings, 'pets'>): string {
++  return JSON.stringify((s.pets ?? []).map(({ position: _p, ...rest }) => rest));
++}
++
++/** True when a settings change only moved saved pet positions (`prevShape`: petsShape before the change). */
++export function positionOnlyChange(keys: readonly (keyof Settings)[], prevShape: string, next: Pick<Settings, 'pets'>): boolean {
++  if (keys.length === 0 || !keys.every((k) => k === 'petPosition' || k === 'pets')) return false;
++  return !keys.includes('pets') || petsShape(next) === prevShape;
++}
+diff --git a/src/shared/tick-align.ts b/src/shared/tick-align.ts
+new file mode 100644
+index 0000000..04650c6
+--- /dev/null
++++ b/src/shared/tick-align.ts
+@@ -0,0 +1,75 @@
++/**
++ * Shared tick grid for a household (perf/REPORT.md, v0.1.1 pass). Pure.
++ *
++ * Every pet's controller ticks on its own timer in main, and every tick that moves a pet sends a snapshot that the
++ * overlay draws at once. Two pets walking at 15 fps on unsynchronised clocks therefore make the overlay present ~30
++ * frames a second, and each presented frame of the full-screen transparent window costs ~0.6-1 % of a core. So each
++ * fast tick is nudged towards the other pets' tick grid until it lands on it: then both timers fire in the same pass,
++ * both snapshots arrive together and the overlay presents one frame for both pets.
++ *
++ * Only small shifts are allowed (ALIGN_EARLY..ALIGN_LATE of the wanted delay), so motion stays even: the state
++ * machine steps by the real dt, and once two pets at the same rate share a tick they stay in step.
++ */
++
++/** A tick may come this much earlier than wanted (fraction of its delay)... */
++export const ALIGN_EARLY = 0.4;
++/** ...or this much later, per tick. Two pets half a period apart lock in two or three ticks. */
++export const ALIGN_LATE = 0.25;
++/** Only fast ticks (moving, playing) are aligned; slow rest ticks draw nothing on their own. */
++export const ALIGN_MAX_MS = 250;
++/** Only pets ticking at about the same rate are aligned (a walker and a runner would just make each other uneven). */
++export const ALIGN_RATE_TOLERANCE = 0.15;
++
++/** Another pet's pending tick (absolute ms) and the delay it was scheduled with (its period while it moves). */
++export interface PendingTick {
++  at: number;
++  period: number;
++}
++
++/**
++ * The delay to use instead of `ms`: nudged towards the nearest tick of another pet (its pending tick, or the ones
++ * after it at its period), at most ALIGN_EARLY * ms earlier or ALIGN_LATE * ms later; `ms` when nothing is near.
++ */
++export function alignTickDelay(now: number, ms: number, others: Iterable<PendingTick>): number {
++  if (!(ms > 0) || ms > ALIGN_MAX_MS) return ms;
++  const want = now + ms;
++  let best: number | null = null;
++  for (const o of others) {
++    if (!Number.isFinite(o.at) || !(o.period > 0)) continue;
++    if (Math.abs(o.period - ms) > ms * ALIGN_RATE_TOLERANCE) continue;
++    // the other pet's grid: its pending tick and the ones that follow at its period
++    for (let k = 0; k < 3; k++) {
++      const t = o.at + k * o.period;
++      if (t <= now) continue;
++      if (best === null || Math.abs(t - want) < Math.abs(best - want)) best = t;
++    }
++  }
++  if (best === null) return ms;
++  const shift = Math.min(ms * ALIGN_LATE, Math.max(-ms * ALIGN_EARLY, best - want));
++  // a target out of reach this tick is approached; only an exact hit fires with it
++  if (Math.abs(best - want) > ms) return ms;
++  return Math.max(1, ms + shift);
++}
++
++/** The household's record of each pet's next tick, with alignment on schedule. */
++export class TickGrid {
++  private readonly due = new Map<string, PendingTick>();
++
++  /** The delay `id` should schedule with, given it wants `ms` from `now`; records its new due time. */
++  schedule(id: string, now: number, ms: number): number {
++    const others: PendingTick[] = [];
++    for (const [k, t] of this.due) if (k !== id) others.push(t);
++    const d = alignTickDelay(now, ms, others);
++    this.due.set(id, { at: now + d, period: ms });
++    return d;
++  }
++
++  forget(id: string): void {
++    this.due.delete(id);
++  }
++
++  /** Test hook. */
++  dueOf(id: string): number | undefined {
++    return this.due.get(id)?.at;
++  }
++}
+diff --git a/tests/join-frame.test.ts b/tests/join-frame.test.ts
+new file mode 100644
+index 0000000..62cf8a8
+--- /dev/null
++++ b/tests/join-frame.test.ts
+@@ -0,0 +1,36 @@
++import { describe, expect, it } from 'vitest';
++import { COALESCE_MS, joinFrame, type JoinInput } from '../src/renderer/overlay/render-tiers.js';
++
++const base: JoinInput = { now: 1000, drawable: true, pending: true, dueAt: 1500, keyframeAt: null, timedDraw: false, travelling: false, intervalMs: 0 };
++const j = (o: Partial<JoinInput>) => joinFrame({ ...base, ...o });
++
++describe('joinFrame: one presented frame for two pets', () => {
++  it('draws a twitch keyframe due within COALESCE_MS with the other pet', () => {
++    expect(j({ keyframeAt: 1000 + COALESCE_MS })).toBe('keyframe');
++    expect(j({ keyframeAt: 1000 + COALESCE_MS + 1 })).toBe(null);
++  });
++
++  it('draws a due settle / ambient frame early, at most half an interval', () => {
++    // 10 fps ambient: up to 30 ms early (COALESCE_MS, under half of 100 ms)
++    expect(j({ timedDraw: true, intervalMs: 100, dueAt: 1029 })).toBe('timed');
++    expect(j({ timedDraw: true, intervalMs: 100, dueAt: 1031 })).toBe(null);
++    // 30 fps: half an interval is 16.7 ms, tighter than COALESCE_MS
++    expect(j({ timedDraw: true, intervalMs: 1000 / 30, dueAt: 1016 })).toBe('timed');
++    expect(j({ timedDraw: true, intervalMs: 1000 / 30, dueAt: 1020 })).toBe(null);
++  });
++
++  it('never adds a frame for a pet at rest (its timer only fires an update-only twitch step)', () => {
++    expect(j({ timedDraw: false, dueAt: 1005 })).toBe(null);
++  });
++
++  it('leaves a travelling pet to its snapshots (a timer frame would be an extra one)', () => {
++    expect(j({ timedDraw: true, travelling: true, intervalMs: 66, dueAt: 1005 })).toBe(null);
++    // a twitch keyframe still joins
++    expect(j({ travelling: true, keyframeAt: 1001 })).toBe('keyframe');
++  });
++
++  it('does nothing for a hidden / paused pet or one with no pending timer', () => {
++    expect(j({ drawable: false, keyframeAt: 1000 })).toBe(null);
++    expect(j({ pending: false, keyframeAt: 1000 })).toBe(null);
++  });
++});
+diff --git a/tests/settings-change.test.ts b/tests/settings-change.test.ts
+new file mode 100644
+index 0000000..9e5ec5e
+--- /dev/null
++++ b/tests/settings-change.test.ts
+@@ -0,0 +1,36 @@
++import { describe, expect, it } from 'vitest';
++import type { PetInstance } from '../src/shared/settings.js';
++import { petsShape, positionOnlyChange } from '../src/shared/settings-change.js';
++
++const pet = (o: Partial<PetInstance> = {}): PetInstance => ({ id: 'p_000000', species: 'cat', color: null, name: '', size: null, position: { x: 10, y: 900, displayId: 1 }, addedAt: 0, ...o });
++
++describe('positionOnlyChange: a saved position does not re-broadcast the overlay config', () => {
++  it('is true when only positions moved', () => {
++    const before = { pets: [pet(), pet({ id: 'p_000001', species: 'dog' })] };
++    const after = { pets: [pet({ position: { x: 400, y: 900, displayId: 1 } }), before.pets[1]] };
++    expect(positionOnlyChange(['pets', 'petPosition'], petsShape(before), after)).toBe(true);
++    expect(positionOnlyChange(['pets'], petsShape(before), after)).toBe(true);
++    expect(positionOnlyChange(['petPosition'], petsShape(before), after)).toBe(true);
++  });
++
++  it('is false when anything else about a pet changed with it', () => {
++    const before = { pets: [pet()] };
++    for (const o of [{ species: 'dog' }, { color: 'black' }, { name: 'Mochi' }, { size: 2 }, { wear: { hat: 'beanie' } }] as Partial<PetInstance>[]) {
++      expect(positionOnlyChange(['pets'], petsShape(before), { pets: [pet({ ...o, position: { x: 5, y: 5, displayId: 1 } })] })).toBe(false);
++    }
++  });
++
++  it('is false when a pet is added, removed or reordered', () => {
++    const a = pet();
++    const b = pet({ id: 'p_000001', species: 'dog' });
++    expect(positionOnlyChange(['pets'], petsShape({ pets: [a] }), { pets: [a, b] })).toBe(false);
++    expect(positionOnlyChange(['pets'], petsShape({ pets: [a, b] }), { pets: [a] })).toBe(false);
++    expect(positionOnlyChange(['pets'], petsShape({ pets: [a, b] }), { pets: [b, a] })).toBe(false);
++  });
++
++  it('is false when another setting changed in the same update', () => {
++    const before = { pets: [pet()] };
++    expect(positionOnlyChange(['pets', 'paused'], petsShape(before), before)).toBe(false);
++    expect(positionOnlyChange([], petsShape(before), before)).toBe(false);
++  });
++});
+diff --git a/tests/tick-align.test.ts b/tests/tick-align.test.ts
+new file mode 100644
+index 0000000..7ef53c0
+--- /dev/null
++++ b/tests/tick-align.test.ts
+@@ -0,0 +1,107 @@
++import { describe, expect, it } from 'vitest';
++import { ALIGN_EARLY, ALIGN_LATE, ALIGN_MAX_MS, alignTickDelay, TickGrid } from '../src/shared/tick-align.js';
++
++const at = (t: number, period = 66) => ({ at: t, period });
++
++describe('alignTickDelay', () => {
++  it('keeps the wanted delay with no other pet ticking', () => {
++    expect(alignTickDelay(1000, 66, [])).toBe(66);
++    expect(alignTickDelay(1000, 66, [at(900, 1000)])).toBe(66); // a past tick of a slow-ticking pet
++  });
++
++  it("lands on another pet's tick within reach", () => {
++    expect(alignTickDelay(1000, 66, [at(1050)])).toBe(50);
++    expect(alignTickDelay(1000, 66, [at(1080)])).toBe(80);
++  });
++
++  it("is nudged at most ALIGN_EARLY / ALIGN_LATE of its delay towards the other pet's grid", () => {
++    // the other pet ticks at 1010, 1076, 1142: 1076 is nearest to the wanted 1066
++    expect(alignTickDelay(1000, 66, [at(1010)])).toBe(76);
++    // its only tick is 34 ms late: this one is nudged by the cap, and the next tick closes the rest
++    expect(alignTickDelay(1000, 66, [at(1100, 66)])).toBeCloseTo(66 + 66 * ALIGN_LATE, 5);
++    // 30 ms early: nudged by the early cap
++    expect(alignTickDelay(1000, 66, [at(1036, 66)])).toBeCloseTo(66 - 66 * ALIGN_EARLY, 5);
++  });
++
++  it('picks the tick closest to the wanted time', () => {
++    expect(alignTickDelay(1000, 100, [at(1065, 100), at(1110, 100), at(1124, 100)])).toBe(110);
++  });
++
++  it('only aligns pets ticking at about the same rate', () => {
++    expect(alignTickDelay(1000, 66, [at(1050, 33)])).toBe(66); // a runner next to a walker
++    expect(alignTickDelay(1000, 66, [at(1050, 250)])).toBe(66); // a pet at rest
++    expect(alignTickDelay(1000, 66, [at(1050, 70)])).toBe(50); // close enough
++  });
++
++  it('leaves slow rest / sleep / paused ticks alone', () => {
++    expect(alignTickDelay(0, 1000, [at(900)])).toBe(1000);
++    expect(alignTickDelay(0, ALIGN_MAX_MS + 1, [at(ALIGN_MAX_MS)])).toBe(ALIGN_MAX_MS + 1);
++  });
++
++  it('ignores junk', () => {
++    expect(alignTickDelay(0, 66, [at(NaN), at(Infinity), at(30, 0)])).toBe(66);
++    expect(alignTickDelay(0, 0, [at(10)])).toBe(0);
++  });
++});
++
++describe('TickGrid', () => {
++  /** Two pets walking at the same rate on clocks that start out of step: simulate their timers. */
++  function simulate(periodA: number, periodB: number, offset: number, ms = 3000): { a: number[]; b: number[] } {
++    const grid = new TickGrid();
++    const next = { a: 0, b: 0 };
++    const fired = { a: [] as number[], b: [] as number[] };
++    next.a = grid.schedule('a', 0, periodA);
++    next.b = offset + grid.schedule('b', offset, periodB);
++    for (let now = 0; now <= ms; now++) {
++      for (const id of ['a', 'b'] as const) {
++        if (Math.round(next[id]) !== now) continue;
++        fired[id].push(now);
++        next[id] = now + grid.schedule(id, now, id === 'a' ? periodA : periodB);
++      }
++    }
++    return fired;
++  }
++
++  it('two pets at the same travel rate lock onto shared ticks (one presented frame for both)', () => {
++    const { a, b } = simulate(66, 66, 31);
++    const shared = b.filter((t) => a.includes(t)).length;
++    // after the first tick or two, every tick of b lands on a tick of a
++    expect(shared).toBeGreaterThanOrEqual(b.length - 2);
++  });
++
++  it('keeps each pet near its own rate (no rushed or starved frames)', () => {
++    const { a, b } = simulate(66, 66, 31);
++    for (const ticks of [a, b]) {
++      const gaps = ticks.slice(1).map((t, i) => t - ticks[i]);
++      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(66 * 0.6 - 1);
++      expect(Math.max(...gaps)).toBeLessThanOrEqual(66 * 1.25 + 1);
++      // the average rate is unchanged
++      const mean = (ticks.at(-1)! - ticks[0]) / gaps.length;
++      expect(mean).toBeGreaterThan(60);
++      expect(mean).toBeLessThan(72);
++    }
++  });
++
++  it('pets at different rates keep their own even spacing', () => {
++    const { a, b } = simulate(66, 33, 17);
++    for (const [ticks, p] of [[a, 66], [b, 33]] as const) {
++      const gaps = ticks.slice(1).map((t, i) => t - ticks[i]);
++      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(p - 1);
++      expect(Math.max(...gaps)).toBeLessThanOrEqual(p + 1);
++    }
++  });
++
++  it('pets at nearly the same rate still lock (66 vs 70 ms)', () => {
++    const { a, b } = simulate(66, 70, 31);
++    const shared = b.filter((t) => a.includes(t)).length;
++    expect(shared / b.length).toBeGreaterThan(0.5);
++  });
++
++  it('forgets a removed pet', () => {
++    const g = new TickGrid();
++    g.schedule('a', 0, 66);
++    g.forget('a');
++    expect(g.dueOf('a')).toBeUndefined();
++    expect(g.schedule('b', 0, 66)).toBe(66);
++  });
++});

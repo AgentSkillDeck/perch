@@ -88,6 +88,51 @@ export interface RescueInput {
   live: boolean;
 }
 
+/**
+ * The rescue polls at RESCUE_INTERVAL_MS only while the cursor could reach a hit core before the next check. Farther
+ * away it waits as long as a fast flick (RESCUE_MAX_PX_PER_S) needs to cover the distance, up to RESCUE_MAX_MS, so a
+ * pointer parked over other apps costs ~5 polls a second instead of 20 (perf/REPORT.md, v0.1.1 pass).
+ */
+export const RESCUE_MAX_MS = 250;
+export const RESCUE_MAX_PX_PER_S = 10_000;
+
+/** Distance from a point to the nearest rect (0 inside one), Infinity with none. */
+export function distanceToRegions(p: { x: number; y: number }, regions: readonly Rect[]): number {
+  let best = Infinity;
+  for (const r of regions) {
+    const dx = Math.max(r.x - p.x, 0, p.x - (r.x + r.width));
+    const dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.height));
+    best = Math.min(best, Math.hypot(dx, dy));
+  }
+  return best;
+}
+
+/**
+ * Every pet asleep: nobody is chasing or reacting to the pointer, so the rescue polls at RESCUE_MAX_MS (4 a second)
+ * wherever the cursor is, and a click on a sleeping pet still lands within ~300 ms. Within RESCUE_REACH_PX of a core
+ * (the cursor is on its way onto a pet) it polls normally again.
+ */
+export const RESCUE_REACH_PX = 100;
+
+/** The delay before the next rescue poll, given how far the cursor is from the nearest hit core (global px). */
+export function rescueDelayMs(distancePx: number, allAsleep = false): number {
+  if (allAsleep && distancePx > RESCUE_REACH_PX) return RESCUE_MAX_MS;
+  if (!(distancePx > 0)) return RESCUE_INTERVAL_MS; // on a core, or NaN: poll fast
+  const reach = (distancePx / RESCUE_MAX_PX_PER_S) * 1000;
+  return Math.round(Math.min(RESCUE_MAX_MS, Math.max(RESCUE_INTERVAL_MS, reach)));
+}
+
+/** True when every pet's snapshot says asleep (none known: false, poll normally). */
+export function allPetsAsleep(snaps: Iterable<{ mode: string } | null | undefined>): boolean {
+  let any = false;
+  for (const s of snaps) {
+    if (!s) continue;
+    if (s.mode !== 'sleep') return false;
+    any = true;
+  }
+  return any;
+}
+
 export function rescueStep(i: RescueInput): { latched: boolean; force: boolean } {
   if (!i.live || !pointInRegions(i.cursor, i.hits, 0)) return { latched: false, force: false };
   if (i.interactive || i.latched) return { latched: true, force: false };

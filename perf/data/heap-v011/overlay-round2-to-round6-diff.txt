@@ -1,0 +1,31 @@
+total MB 9.07 -> 9.81
+   587.5 KB   1968 objs (now 35537) (code)
+    45.5 KB    190 objs (now 1810) (array) (object elements)
+    21.8 KB     16 objs (now 238) (native) system / JSArrayBufferData
+    21.3 KB    118 objs (now 1045) (native) system / WeakArrayList
+    17.6 KB    647 objs (now 6106) Object
+    12.1 KB      4 objs (now 202) (array) (object properties)
+     7.5 KB     80 objs (now 123) (native) WebGLProgram
+     5.8 KB    541 objs (now 18042) (number)
+     4.2 KB    268 objs (now 3105) Array
+     2.6 KB     67 objs (now 6254) (object shape) system / Map
+     2.2 KB     15 objs (now 63) (native) LayoutShift
+     1.8 KB     16 objs (now 229) (native) ArrayBuffer
+     1.6 KB     30 objs (now 126) (native) DOMRectReadOnly
+     1.6 KB    103 objs (now 626) Pt
+     1.4 KB     12 objs (now 171) (native) Float32Array
+     1.3 KB      4 objs (now 18) Ko
+     1.3 KB     18 objs (now 1939) (object shape) system / DescriptorArray
+     1.3 KB     16 objs (now 228) (native) WebGLBuffer
+     1.0 KB    570 objs (now 33351) (string)
+     1.0 KB     36 objs (now 213) wt
+     0.9 KB     60 objs (now 341) (native) system / ProtectedFixedArray
+     0.8 KB     33 objs (now 686) se
+     0.7 KB      4 objs (now 241) (native) blink::HeapVectorBacking<cppgc::internal::BasicMember<blink:
+     0.7 KB     17 objs (now 920) (native) system / PropertyArray
+     0.7 KB     12 objs (now 177) Kt
+     0.6 KB      1 objs (now 1) (native) <canvas id="pet3d" width="220" height="276" data-engine="thr
+     0.6 KB      4 objs (now 63) $t
+     0.6 KB      8 objs (now 357) (array) 
+     0.6 KB     15 objs (now 63) (native) LayoutShiftAttribution
+     0.5 KB      5 objs (now 159) (object shape) system / TransitionArray

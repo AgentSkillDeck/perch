@@ -18,6 +18,11 @@
     canvases: {},
     longTasks: [],
     firstPetDrawAt: null,
+    clearSeq: 0, // every gl.clear (one per rendered frame per canvas)
+    frameWorkMs: [], // duration of each task (timer / RAF / IPC message) that rendered at least one frame
+    inCb: 0,
+    drawTimes: [], // every clear on any canvas: draws closer than one vsync (16.7 ms) share a presented frame
+    renderOnlyMs: [], // a frame drawn outside a timer/RAF (an IPC snapshot): first clear -> end of task's sync code
   };
   window.__perfR = R;
   const CAP = 20000;
@@ -40,10 +45,15 @@
     R.raf++;
     return rafOrig.call(window, (t) => {
       const a = now();
+      const c0 = R.clearSeq;
+      R.inCb++;
       try {
         cb(t);
       } finally {
-        push(R.rafCbMs, now() - a);
+        R.inCb--;
+        const d = now() - a;
+        push(R.rafCbMs, d);
+        if (R.clearSeq !== c0) push(R.frameWorkMs, d);
       }
     });
   };
@@ -57,10 +67,15 @@
       window,
       function () {
         const a = now();
+        const c0 = R.clearSeq;
+        R.inCb++;
         try {
           return fn.apply(this, arguments);
         } finally {
-          push(R.timeoutCbMs, now() - a);
+          R.inCb--;
+          const d = now() - a;
+          push(R.timeoutCbMs, d);
+          if (R.clearSeq !== c0) push(R.frameWorkMs, d);
         }
       },
       d,
@@ -105,6 +120,15 @@
       if (s.lastClear) push(s.intervals, t - s.lastClear);
       s.lastClear = t;
       s.clears++;
+      R.clearSeq++;
+      push(R.drawTimes, t);
+      if (!R.inCb && !R.pendingRender) {
+        R.pendingRender = true;
+        queueMicrotask(() => {
+          R.pendingRender = false;
+          push(R.renderOnlyMs, now() - t);
+        });
+      }
       s.w = this.drawingBufferWidth;
       s.h = this.drawingBufferHeight;
       if (R.firstPetDrawAt === null && /pet3d|pet/i.test(key(this.canvas)) && !/fx|effect/i.test(key(this.canvas))) R.firstPetDrawAt = t;
@@ -152,6 +176,9 @@
     R.rafCbMs = [];
     R.timeoutCbMs = [];
     R.longTasks = [];
+    R.frameWorkMs = [];
+    R.renderOnlyMs = [];
+    R.drawTimes = [];
     for (const s of Object.values(R.canvases)) {
       s.clears = s.draws = 0;
       s.intervals = [];
@@ -168,6 +195,8 @@
         drawsPerSec: +(s.draws / secs).toFixed(1),
         frameIntervalP50: pct(s.intervals, 50),
         frameIntervalP95: pct(s.intervals, 95),
+        frameIntervalP99: pct(s.intervals, 99),
+        frameIntervalMax: s.intervals.length ? Math.max(...s.intervals) : null,
         backing: `${el.width}x${el.height}`,
         css: `${el.clientWidth}x${el.clientHeight}`,
         hidden: el.hidden || getComputedStyle(el).display === 'none',
@@ -184,6 +213,11 @@
       callbackP95Ms: pct(cb, 95),
       callbackMaxMs: cb.length ? Math.max(...cb) : null,
       rafCbP95Ms: pct(R.rafCbMs, 95),
+      // per-frame work: tasks that drew (timer/RAF only; frames drawn inside an IPC handler are not timed here)
+      // estimated presented frames: draws (any canvas) grouped by gaps under one vsync
+      presentsPerSec: +(R.drawTimes.reduce((n, t, i, a) => n + (i === 0 || t - a[i - 1] > 16.7 ? 1 : 0), 0) / secs).toFixed(2),
+      ipcFrameRender: { n: R.renderOnlyMs.length, p50: pct(R.renderOnlyMs, 50), p99: pct(R.renderOnlyMs, 99), max: R.renderOnlyMs.length ? Math.max(...R.renderOnlyMs) : null },
+      frameWork: { n: R.frameWorkMs.length, p50: pct(R.frameWorkMs, 50), p99: pct(R.frameWorkMs, 99), max: R.frameWorkMs.length ? Math.max(...R.frameWorkMs) : null },
       longTasks: R.longTasks.length,
       longTaskMaxMs: R.longTasks.length ? Math.max(...R.longTasks.map((x) => x.ms)) : 0,
       gl: { ...R.gl },

@@ -26,6 +26,8 @@ const perf = (globalThis.__perf = {
   marks: { hookLoaded: T0 },
   spawns: { total: 0, byCmd: {}, log: [] },
   timers: { created: 0, byKey: {} },
+  ipc: {}, // instrumented: main -> renderer sends by channel
+
   eld: null,
   electron: null,
   pc: null,
@@ -120,6 +122,13 @@ function onElectron(electron) {
     const title = () => win.getTitle();
     mark('firstWindowCreated');
     const wc = win.webContents;
+    if (INSTRUMENT) {
+      const send = wc.send;
+      wc.send = function (channel) {
+        perf.ipc[channel] = (perf.ipc[channel] || 0) + 1;
+        return send.apply(this, arguments);
+      };
+    }
     // Registered inside the BrowserWindow constructor, so this listener runs before the app's own did-finish-load
     // handler (which sends overlay:init); the injected counters are in place before the first pet frame.
     if (INSTRUMENT)

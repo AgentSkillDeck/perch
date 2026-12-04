@@ -1,0 +1,31 @@
+total MB 9.07
+    3634 KB   33569 (code)
+    2130 KB     162 (native) system / ExternalStringData
+     522 KB   32781 (string)
+     296 KB     222 (native) system / JSArrayBufferData
+     244 KB    6187 (object shape) system / Map
+     228 KB    1921 (object shape) system / DescriptorArray
+     218 KB    3495 (native) system / FunctionTemplateInfo
+     178 KB    6262 (closure)
+     162 KB    1620 (array) (object elements)
+     155 KB    5459 Object
+     152 KB     198 (array) (object properties)
+     123 KB     349 (array) 
+      89 KB   17501 (number)
+      70 KB     109 (native) system / ArrayList
+      69 KB     927 (native) system / WeakArrayList
+      56 KB     516 (native) blink::ImmutableCSSPropertyValueSet
+      50 KB    2572 (native) system / PropertyCell
+      49 KB     532 (native) blink::StyleRule
+      48 KB       1 (native) system / DoubleStringCache
+      44 KB    2837 Array
+      34 KB     903 (native) system / PropertyArray
+      24 KB     213 (native) ArrayBuffer
+      24 KB    2015 (native) system / AccessorPair
+      18 KB     313 (native) blink::CSSVariableData
+      18 KB     159 (native) Float32Array
+      18 KB    2018 (native) system / AccessorInfo
+      17 KB     212 (native) WebGLBuffer
+      15 KB      15 (native) blink::HeapVectorBacking<blink::RuleData>
+      15 KB     653 se
+      14 KB     366 (object shape) system / PrototypeInfo

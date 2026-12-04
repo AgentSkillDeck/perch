@@ -1,0 +1,31 @@
+total MB 14.68
+    7868 KB   65661 (string)
+    3641 KB   66716 (code)
+     536 KB   13194 (object shape) system / Map
+     427 KB   14708 (closure)
+     360 KB       1 (native) Node / histogram
+     344 KB    1909 (array) (object properties)
+     317 KB    9769 Object
+     265 KB    2625 (object shape) system / DescriptorArray
+     174 KB    3779 (array) (object elements)
+     144 KB      46 (native) system / JSArrayBufferData
+     125 KB    2009 (native) system / FunctionTemplateInfo
+     113 KB     915 (array) 
+     103 KB    6589 Array
+      67 KB     122 (native) Electron / MenuItem
+      64 KB       1 (native) Node / parser_buffer
+      46 KB    1416 (native) system / PropertyArray
+      29 KB     939 TstNode
+      25 KB    2119 (native) system / AccessorPair
+      24 KB     223 (native) system / IrRegExpData
+      23 KB     147 (native) system / ArrayList
+      18 KB   19007 (number)
+      16 KB     414 BuiltinModule
+      15 KB     388 (object shape) system / PrototypeInfo
+      14 KB     186 (object shape) system / TransitionArray
+      14 KB     228 Module
+      10 KB     262 (native) system / FunctionTemplateRareData
+       9 KB     302 system / Context / scope @9235
+       8 KB     685 (symbol) symbol
+       7 KB     210 (object shape) (enum cache)
+       7 KB     258 (native) system / ObjectTemplateInfo

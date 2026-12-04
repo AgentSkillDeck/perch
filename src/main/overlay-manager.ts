@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { holdStep, regionsToGlobal, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { allPetsAsleep, distanceToRegions, holdStep, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
@@ -295,13 +295,13 @@ export class OverlayManager {
     void win.loadFile(this.deps.htmlPath);
   }
 
-  /** Which overlay (by display id) owns a webContents id. */
   /** The overlay on this display has loaded and been sent its init (the first-run arrival waits for it). */
   isReady(displayId: number): boolean {
     const o = this.overlays.get(displayId);
     return !!o && o.ready && !o.win.isDestroyed();
   }
 
+  /** Which overlay (by display id) owns a webContents id. */
   displayIdFor(webContentsId: number): number | null {
     for (const [id, o] of this.overlays) if (o.win.webContents.id === webContentsId) return id;
     return null;
@@ -313,6 +313,7 @@ export class OverlayManager {
       return;
     }
     this.lastPet = pet;
+    this.rescueOnWake(pet);
     this.mirror?.pet(pet);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
@@ -343,6 +344,7 @@ export class OverlayManager {
   /** A non-lead pet: every overlay gets it (each draws it only while its box is on that display). */
   private broadcastCompanion(pet: PetSnapshot): void {
     this.companionSnaps.set(pet.petId!, pet);
+    this.rescueOnWake(pet);
     for (const o of this.overlays.values()) {
       if (!o.ready || o.win.isDestroyed()) continue;
       const before = o.frame;
@@ -737,23 +739,63 @@ export class OverlayManager {
   /** macOS: watch the real cursor so a pet stays clickable even when AppKit stops reporting pointer moves (click-through.ts). */
   private startRescue(): void {
     if (process.platform !== 'darwin' || this.rescueTimer) return;
-    this.rescueTimer = setInterval(() => this.rescueTick(), RESCUE_INTERVAL_MS);
+    this.rescueTimer = setTimeout(() => this.rescueTick(), RESCUE_INTERVAL_MS);
   }
 
+  /** One rescue poll, then the next one: sooner the nearer the cursor is to a pet (click-through.ts rescueDelayMs). */
   private rescueTick(): void {
     if (this.destroyed) return;
+    let near = Infinity;
+    try {
+      near = this.rescuePoll();
+    } finally {
+      if (!this.destroyed) {
+        this.rescueAsleep = this.petsAsleep();
+        this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near, this.rescueAsleep));
+      }
+    }
+  }
+
+  /** the pending rescue poll was scheduled at the all-asleep rate */
+  private rescueAsleep = false;
+
+  private petsAsleep(): boolean {
+    let lead: PetSnapshot | null = this.lastPet;
+    if (!lead) {
+      try {
+        lead = this.deps.getSnapshot();
+      } catch {
+        return false;
+      }
+    }
+    return allPetsAsleep([lead, ...this.companionSnaps.values()]);
+  }
+
+  /** A pet woke while the rescue polls at the sleep rate: back to the normal rate at once. */
+  private rescueOnWake(pet: PetSnapshot): void {
+    if (!this.rescueAsleep || pet.mode === 'sleep' || !this.rescueTimer || this.destroyed) return;
+    clearTimeout(this.rescueTimer);
+    this.rescueTimer = null;
+    this.rescueTick();
+  }
+
+  /** Returns the cursor's distance to the nearest hit core (global px), Infinity with none. */
+  private rescuePoll(): number {
     let cursor: { x: number; y: number };
     try {
       cursor = screen.getCursorScreenPoint();
     } catch {
-      return;
+      return 0; // poll again soon
     }
     const dialog = dialogActive();
+    let near = Infinity;
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
+      const hits = regionsToGlobal(o.hits, o.frame, o.display.bounds);
+      near = Math.min(near, distanceToRegions(cursor, hits));
       const r = rescueStep({
         cursor,
-        hits: regionsToGlobal(o.hits, o.frame, o.display.bounds),
+        hits,
         interactive: o.interactive,
         latched: o.rescueLatched,
         live: o.shown && o.ready && !dialog,
@@ -766,6 +808,7 @@ export class OverlayManager {
       o.win.webContents.send('overlay:force-interactive');
       this.updateWatchdog();
     }
+    return near;
   }
 
   /** mac/win: re-apply click-through-with-forwarding to every overlay that is not taking clicks (see the constructor). */
@@ -780,7 +823,7 @@ export class OverlayManager {
   destroy(): void {
     this.destroyed = true;
     if (this.rearmTimer) clearInterval(this.rearmTimer);
-    if (this.rescueTimer) clearInterval(this.rescueTimer);
+    if (this.rescueTimer) clearTimeout(this.rescueTimer);
     if (this.linuxPoll) clearInterval(this.linuxPoll);
     if (this.watchdog) clearInterval(this.watchdog);
     for (const o of this.overlays.values()) if (!o.win.isDestroyed()) o.win.destroy();
