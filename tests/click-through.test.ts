@@ -398,6 +398,18 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay
     om.destroy();
   });
 
+  it('the 250 ms backstop polls on the shared quiet-tick grid (with the pets\' ticks), never more than 250 ms apart', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(600);
+    const at: number[] = [];
+    Object.defineProperty(h.state, 'cursor', { configurable: true, get: () => (at.push(Date.now()), cursorAt), set: (v) => (cursorAt = v) });
+    vi.advanceTimersByTime(2000);
+    expect(at.length).toBeGreaterThanOrEqual(7);
+    for (const t of at) expect(t % 250).toBe(0);
+    for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeLessThanOrEqual(250);
+    om.destroy();
+  });
+
   it('moves the renderer hears keep the slow rate', async () => {
     const { om } = await setup();
     vi.advanceTimersByTime(1000);

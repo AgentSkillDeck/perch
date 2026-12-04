@@ -1,5 +1,6 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { allPetsAsleep, distanceToRegions, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { allPetsAsleep, distanceToRegions, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { gridDelay } from '../shared/tick-grid.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
@@ -758,7 +759,9 @@ export class OverlayManager {
       if (!this.destroyed) {
         const forwarding = !this.forwardingLost;
         this.rescueAsleep = !forwarding && this.petsAsleep();
-        this.rescueTimer = setTimeout(() => this.rescueTick(), rescueDelayMs(near, this.rescueAsleep, forwarding));
+        const ms = rescueDelayMs(near, this.rescueAsleep, forwarding);
+        // the 250 ms backstop shares the pets' quiet-tick grid (shared/tick-grid.ts): one main wakeup, never later than 250 ms
+        this.rescueTimer = setTimeout(() => this.rescueTick(), ms === RESCUE_MAX_MS ? gridDelay(Date.now(), RESCUE_MAX_MS) : ms);
       }
     }
   }
