@@ -1730,7 +1730,7 @@ body.friends-drop #friends-group {
   border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
 }
-.mp-dot.empty {
+.mp-dot-empty {
   background: repeating-linear-gradient(45deg, transparent 0 3px, color-mix(in srgb, var(--fg) 14%, transparent) 3px 5px);
 }
 .mp-swatch .x {

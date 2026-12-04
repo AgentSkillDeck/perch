@@ -15,6 +15,7 @@ import { isPetId } from '../shared/household/ids.js';
 import { parseAdoptRequest } from '../shared/household/pets-actions.js';
 import { MY_PET_CH, PHOTO_SIDE, type ApplyResult, type ChosenPhoto, type PhotoMode } from '../shared/my-pet/api.js';
 import { filterProfile } from '../shared/my-pet/memory-lines.js';
+import { convertToJpeg } from './photo-convert.js';
 import type { Household } from './household.js';
 import type { SettingsStore } from './settings-store.js';
 import { settingsWindow } from './settings-window.js';
@@ -119,7 +120,9 @@ export function registerMyPet(d: MyPetDeps): void {
       const ext = path.extname(file).toLowerCase();
       const mime = DIRECT[ext];
       if (mime) return { ok: true, bytes: new Uint8Array(await fs.readFile(file)), mime };
-      // HEIC, TIFF: let the system decode it, then hand the Den a JPEG
+      // HEIC, TIFF: nativeImage can't decode these, so macOS converts them (sips); elsewhere try nativeImage
+      const converted = await convertToJpeg(file, 1600);
+      if (converted) return { ok: true, bytes: new Uint8Array(converted), mime: 'image/jpeg' };
       const img = nativeImage.createFromPath(file);
       if (img.isEmpty()) return { ok: false, message: "Perch can't read that photo. Try a JPEG or PNG." };
       const { width, height } = img.getSize();
