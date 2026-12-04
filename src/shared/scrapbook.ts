@@ -4,6 +4,7 @@
  */
 import { localDayKey } from './day-stats.js';
 import type { HistoryFile } from './history.js';
+import type { VerticalOptions, VerticalSource } from './vertical-clip.js';
 import { plainDay, type YearCardData } from './year-card.js';
 
 export type CaptureKind = 'png' | 'gif';
@@ -79,6 +80,10 @@ export interface ScrapbookState {
   folder: string;
   /** the diary is switched off in the Den */
   diaryOff: boolean;
+  /** the lead pet's name when it was made with "Make one like my pet" and its photo is kept, else null */
+  photoOf: string | null;
+  /** the OS can put a file on the clipboard (macOS) */
+  canCopyFile: boolean;
 }
 
 /** The year card as the Den receives it: the words and numbers, plus the portrait as a data URL (no canvas taint). */
@@ -102,6 +107,9 @@ export const SCRAPBOOK_CH = {
   copyCard: 'scrapbook:copy-card',
   supportGate: 'scrapbook:support-gate',
   capture: 'scrapbook:capture',
+  verticalSource: 'scrapbook:vertical-source',
+  saveVideo: 'scrapbook:save-video',
+  copyVideo: 'scrapbook:copy-video',
 } as const;
 
 /** Biggest year-card PNG main accepts from the Den. */
@@ -127,4 +135,10 @@ export interface ScrapbookApi {
   /** Kid-safe: ask a grown-up before the Ko-fi line goes on the card; resolves to the new card */
   supportGate(): Promise<YearCardPayload | null>;
   capture(kind: 'photo' | 'clip'): void;
+  /** the GIF (a saved clip by name, or 'meet': record a fresh one of the lead pet) and what goes with it */
+  verticalSource(name: string, opts: VerticalOptions): Promise<VerticalSource | { error: string } | null>;
+  /** save the made MP4 where the user picks; resolves to the saved file's name, or null */
+  saveVideo(mp4: Uint8Array, name: string): Promise<string | null>;
+  /** put the made MP4 on the clipboard as a file (macOS); resolves to whether it worked */
+  copyVideo(mp4: Uint8Array, name: string): Promise<boolean>;
 }

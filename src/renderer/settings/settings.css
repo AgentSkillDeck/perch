@@ -1204,6 +1204,74 @@ input[type='range'] {
 .sb-year-actions button {
   white-space: nowrap;
 }
+/* vertical "Meet my Perch" clips (src/renderer/settings/vertical-clip.ts) */
+.sb-vert {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sb-vert-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.sb-vert-main .hint {
+  margin: 0;
+}
+.sb-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+#sbVertDone[hidden],
+.sb-check[hidden] {
+  display: none;
+}
+.sb-check input {
+  margin-top: 3px;
+}
+.sb-check > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sb-check .help {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sb-vert-poster {
+  width: 108px;
+  height: 192px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+  flex: none;
+}
+.sb-cell {
+  position: relative;
+}
+.sb-cell .sb-item {
+  width: 100%;
+}
+.sb-vert-btn {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font-size: 10px;
+  font-weight: 650;
+  padding: 2px 6px;
+  border-radius: 6px;
+  min-height: 0;
+  line-height: 1.4;
+}
 /* ---------- wardrobe (src/renderer/settings/wardrobe.ts) ---------- */
 .wd-grid {
   display: grid;

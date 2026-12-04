@@ -4,6 +4,7 @@
  * src/main/share). Main sends thumbnails and the portrait as data URLs, so the canvas is never tainted.
  */
 import type { ScrapbookState, YearCardPayload } from '../../shared/scrapbook.js';
+import { makeVerticalClip, type MadeClip } from './vertical-clip.js';
 import { YEAR_CARD_HEIGHT, YEAR_CARD_WIDTH } from '../../shared/year-card.js';
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -198,6 +199,9 @@ export function initScrapbook(): ScrapbookPane {
   const renderState = (s: ScrapbookState) => {
     $('sbFolderHint').textContent = `Saved in ${s.folder}.`;
     $('sbDiaryOff').hidden = !s.diaryOff;
+    $('sbPhotoOptRow').hidden = !s.photoOf;
+    if (s.photoOf) $('sbPhotoHelp').textContent = `Opens on the photo you used to make ${s.photoOf}, then cuts to their Perch twin.`;
+    canCopy = s.canCopyFile;
     moments.replaceChildren(
       ...s.moments.map((m) => {
         const c = el('div', 'sb-moment');
@@ -222,10 +226,100 @@ export function initScrapbook(): ScrapbookPane {
         } else b.append(el('span', 'sb-ph', it.kind === 'gif' ? '🎬' : '📸'));
         if (it.kind === 'gif') b.append(el('span', 'sb-badge', 'GIF'));
         b.addEventListener('click', () => sb.reveal(it.name));
-        return b;
+        if (it.kind !== 'gif') return b;
+        // a clip: it can also become a vertical video
+        const cell = el('div', 'sb-cell');
+        const v = el('button', 'secondary sb-vert-btn', 'Vertical');
+        v.type = 'button';
+        v.title = 'Make a vertical clip from this one';
+        v.disabled = making;
+        v.addEventListener('click', () => void makeVertical(it.name));
+        cell.append(b, v);
+        return cell;
       }),
     );
   };
+
+  // ---- vertical "Meet my Perch" clips ----
+  const meet = $<HTMLButtonElement>('sbMeet');
+  const includePhoto = $<HTMLInputElement>('sbIncludePhoto');
+  const wm = $<HTMLInputElement>('sbWatermark');
+  const vStatus = $('sbVertStatus');
+  const vDone = $('sbVertDone');
+  const vSave = $<HTMLButtonElement>('sbVertSave');
+  const vCopy = $<HTMLButtonElement>('sbVertCopy');
+  const preview = $<HTMLVideoElement>('sbVertPreview');
+  let previewUrl = '';
+  const showPreview = (m: MadeClip | null) => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = m ? URL.createObjectURL(new Blob([m.mp4 as Uint8Array<ArrayBuffer>], { type: 'video/mp4' })) : '';
+    preview.poster = m?.poster ?? '';
+    if (previewUrl) preview.src = previewUrl;
+    else preview.removeAttribute('src');
+    preview.hidden = !m;
+  };
+  const WM_KEY = 'perch.verticalWatermark';
+  try {
+    wm.checked = localStorage.getItem(WM_KEY) !== 'off';
+  } catch {
+    /* the default: on */
+  }
+  wm.addEventListener('change', () => {
+    try {
+      localStorage.setItem(WM_KEY, wm.checked ? 'on' : 'off');
+    } catch {
+      /* not kept */
+    }
+  });
+  let made: MadeClip | null = null;
+  let making = false;
+  let canCopy = false;
+  const setBusy = (on: boolean) => {
+    making = on;
+    meet.disabled = on;
+    for (const b of grid.querySelectorAll<HTMLButtonElement>('.sb-vert-btn')) b.disabled = on;
+  };
+  const makeVertical = async (name: string) => {
+    if (making) return;
+    setBusy(true);
+    made = null;
+    vDone.hidden = true;
+    showPreview(null);
+    vStatus.textContent = name === 'meet' ? 'Recording a few seconds of your pet…' : 'Getting the clip…';
+    try {
+      const src = await sb.verticalSource(name, { includePhoto: includePhoto.checked && !$('sbPhotoOptRow').hidden });
+      if (!src || 'error' in src) {
+        vStatus.textContent = src && 'error' in src ? src.error : 'That clip could not be opened.';
+        return;
+      }
+      vStatus.textContent = 'Making your video…';
+      made = await makeVerticalClip(src, { watermark: wm.checked, onProgress: (p) => (vStatus.textContent = `Making your video… ${Math.round(p * 100)}%`) });
+      showPreview(made);
+      vDone.hidden = false;
+      vCopy.hidden = !canCopy;
+      vStatus.textContent = `Ready: ${(made.durationMs / 1000).toFixed(1).replace(/\.0$/, '')} seconds, 1080 × 1920. Save it, then share it wherever you like.`;
+    } catch (err) {
+      console.warn('[perch scrapbook] vertical clip failed:', err);
+      vStatus.textContent =
+        (err as Error)?.message === 'no-encoder' ? "This computer can't make MP4 videos here, sorry. Photos and GIF clips still work." : 'Something went wrong making the video. Try again?';
+    } finally {
+      setBusy(false);
+      if (name === 'meet') refresh(); // the fresh clip shows up in the grid
+    }
+  };
+  meet.addEventListener('click', () => void makeVertical('meet'));
+  vSave.addEventListener('click', async () => {
+    if (!made) return;
+    vSave.disabled = true;
+    const saved = await sb.saveVideo(made.mp4, made.fileName).catch(() => null);
+    vSave.disabled = false;
+    if (saved) vStatus.textContent = `Saved as ${saved}.`;
+  });
+  vCopy.addEventListener('click', async () => {
+    if (!made) return;
+    const ok = await sb.copyVideo(made.mp4, made.fileName).catch(() => false);
+    vStatus.textContent = ok ? 'Copied. Paste it into a message or a folder.' : "Couldn't copy it; use Save video instead.";
+  });
 
   const showCard = async (c: YearCardPayload | null) => {
     card = c;

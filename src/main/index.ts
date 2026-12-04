@@ -239,7 +239,7 @@ function main(): void {
       controller = hh.createLead();
       pet = controller;
       // Share the moment (src/main/share): the daily diary, 📸 photos and 🎬 clips of the pet, the Scrapbook
-      share = new Share({ store: s, packs, overlays, lead: () => hh.lead, demo: DEMO });
+      share = new Share({ store: s, packs, overlays, lead: () => hh.lead, demo: DEMO, pets: () => hh.residents(), yieldDialog: (fn) => yieldDialog(fn) });
       share.installIpc();
       const theShare = share;
       share.onChanged = () => menu?.refresh();

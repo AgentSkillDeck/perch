@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data: blob:; font-src 'self'; connect-src 'self' perch-pet: blob: data:; worker-src 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' perch-pet: data: blob:; font-src 'self'; connect-src 'self' perch-pet: blob: data:; media-src blob:; worker-src 'none'"
     />
     <title>Perch</title>
     <link rel="stylesheet" href="./settings.css" />
@@ -61,6 +61,29 @@
         <div id="sbRememberBox" hidden>
           <h2>Remember them</h2>
           <div class="row-plain mp-remember-list" id="sbRemember" data-k="remember them memorial in memory real pet photo memories my dog my cat"></div>
+        </div>
+        <h2>Meet my Perch</h2>
+        <div class="sb-vert row-plain" data-k="meet my perch vertical clip video reel tiktok shorts instagram share mp4 9:16 watermark end card">
+          <div class="sb-vert-main">
+            <p class="hint">A short vertical video of your pet for Reels, TikTok or Shorts. It's made on this computer, and nothing is uploaded.</p>
+            <div class="sb-actions">
+              <button id="sbMeet" type="button">🎬 Meet my Perch</button>
+            </div>
+            <label class="sb-check" id="sbPhotoOptRow" hidden>
+              <input type="checkbox" id="sbIncludePhoto" />
+              <span><span class="label">Include the photo</span><span class="help" id="sbPhotoHelp">Opens on the real photo, then cuts to their Perch twin.</span></span>
+            </label>
+            <label class="sb-check">
+              <input type="checkbox" id="sbWatermark" checked />
+              <span><span class="label">“made with Perch” label</span><span class="help">A small label in the corner; switch it off if you'd rather.</span></span>
+            </label>
+            <p class="hint" id="sbVertStatus" aria-live="polite"></p>
+            <div class="sb-year-actions" id="sbVertDone" hidden>
+              <button id="sbVertSave" type="button">Save video…</button>
+              <button id="sbVertCopy" type="button" class="secondary" hidden>Copy</button>
+            </div>
+          </div>
+          <video id="sbVertPreview" class="sb-vert-poster" muted loop playsinline controls aria-label="Your clip" hidden></video>
         </div>
         <h2>Moments</h2>
         <p class="hint" id="sbDiaryOff" hidden>The diary is off, so no new moments are noted.</p>
