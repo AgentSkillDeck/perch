@@ -87,6 +87,8 @@ const STATES = {
   panel: { settings: QUIET(AWAKE), env: { PERCH_SHOW_POPOVER: '1' }, expect: (s) => s.visible },
   // what-if: asleep without the 2 s mouse-forwarding re-arm in main (overlay-manager.ts)
   asleepNoRearm: { settings: QUIET({ quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), once: `const o = perf.pc.overlays; if (o.rearmTimer) { clearInterval(o.rearmTimer); o.rearmTimer = null; } return true;`, expect: (s) => s.mode === 'sleep' && s.visible },
+  // what-if: asleep without v0.1.0's 20 Hz pointer rescue poll in main (overlay-manager.ts)
+  asleepNoRescue: { settings: QUIET({ quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), once: `const o = perf.pc.overlays; if (o.rescueTimer) { clearInterval(o.rescueTimer); clearTimeout(o.rescueTimer); o.rescueTimer = null; } return true;`, expect: (s) => s.mode === 'sleep' && s.visible },
   asleep2: { settings: QUIET({ ...TWO, quietHours: { enabled: true, start: hhmm(new Date(Date.now() - 3600e3)), end: hhmm(new Date(Date.now() + 3 * 3600e3)) } }), expect: (s) => s.mode === 'sleep' && s.visible },
 };
 

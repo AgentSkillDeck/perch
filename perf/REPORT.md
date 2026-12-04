@@ -1,5 +1,170 @@
 # Perch performance report (macOS, Apple M3)
 
+## v0.1.1 pass (2026-12-04): what costs what now, and the pointer rescue poll
+
+Measured with `scripts/perf/driver.mjs` (frozen app copies, hook loaded, pollers off), **45 s per run after a 12 s
+settle**, on **AC power, Low Power Mode off** (profile `normal`), on the same MacBook Air M3. The user was working on
+the machine during the runs (WindowServer 8-31 %), so CPU varies run to run; frame counts and presents/s are the
+steadier numbers. Raw runs: `perf/data/runs-v011-*` (see the end of this section).
+
+Builds:
+- `old base` = `0927a97` (before tonight's history rewrite), the first baseline.
+- `main` = `fc76073` (v0.1.0) plus the harness commit only (`17a765c`): the before column.
+- `after` = `main` plus the pointer rescue change (`305a6c1`).
+
+### Baseline (`main`, v0.1.0)
+
+| State | Target | CPU % mean (runs) | main / renderer / GPU | RSS MB | pet fps | presents/s | frame work p99 ms | frame interval p50 / p99 ms |
+|---|---|---|---|---|---|---|---|---|
+| One pet idle | <= 2 | 2.62 (3.52, 1.73) | 0.83 / 0.80 / 0.99 | 437-439 | 3.5 | 3.4 | 2.5 | 104 / rest gaps |
+| One pet asleep | <= 0.5 | 1.16 (1.27, 1.29, 0.91) | 0.85 / 0.17 / 0.14 | 419-420 | 0.28 | 0.28 | 1.2 | rest gaps |
+| Two pets idle | <= 3.5 | 4.08 (4.08; old base 3.79, 3.85) | 1.00 / 1.38 / 1.70 | 443 | 4.9 + 2.0 | 5.9 | 2.5 | 106 / rest gaps |
+| Two pets, pair play (tag) | - | 18.83 (instr; old base 12.39, 18.68) | 2.84 / 7.69 / 8.30 | 456 | 17.8 + 19.8 | 24.5 | 3.1 | 38 / 137 |
+| Walking (one pet) | 60 fps asked; 15 by design | 11.75 (instr; old base 8.82, 7.90) | 2.18 / 4.86 / 4.71 | 442 | 15.0 | 15.0 | 2.0 | 68 / 105 (old base 68 / 71) |
+| Dragon flying (flap loop) | - | 14.80 (instr) | 2.22 / 5.88 / 6.71 | 446 | 22.1 | 22.1 | 2.2 | 37 / 107 |
+| Effects (confetti / fireworks every 4 s) | 60 fps asked; 30 by design | 19.73 (instr) | 2.02 / 8.26 / 9.46 | 459 | pet 23.1, fx 22.8 | 24.0 | 2.1 | fx 33 / 889 between bursts |
+| Panel open (pinned popover) | - | old base 2.55, 5.04 | 0.68 / 1.47 / 1.66 | 555-584 | 2.7 | 2.6 | 3.2 | rest gaps |
+
+Frame data come from the instrumented run of each state (`*-instr1.json`):
+- **fps:** gl.clear calls per second on each pet canvas.
+- **presents/s:** an estimate. Draws on any canvas closer than one vsync (16.7 ms) are counted as one presented frame.
+- **frame work:** the duration of each timer or rAF task that drew a frame. Frames drawn inside an IPC snapshot
+  handler are timed from the first clear to the end of the task.
+- **frame interval:** the gap between draws on the lead pet's canvas.
+
+What the numbers say:
+- **Smoothness is fine.**
+  - Per-frame work p99 is 1-3.5 ms in every state, far under 20 ms. There were no long tasks, except one of 77 ms
+    when the first effect created its WebGL context.
+  - A walk draws a steady 15 fps (interval p50 68 ms, p99 71-105 ms against 67 intended).
+  - The interval p99 in idle and asleep states is the gap between rest frames (0 fps at rest, by design), not a hitch.
+- **Effects draw at 30 fps, not 60.**
+  - The `fx` canvas runs at 22.8 fps on average, with interval p50 33 ms.
+  - This is `FPS.motion = 30` in `render-tiers.ts`, a deliberate cap from the earlier passes.
+  - Effects cost 19.7 % at 30 fps. 60 fps would roughly double that, so the cap was left alone.
+- **Two pets:**
+  - Two pets idle are 3.9-4.1 %, against a 3.5 % target.
+  - Pair play (tag) is 18.8 %: the two canvases draw 17.8 + 19.8 fps, which presents as 24.5 frames/s.
+- **The dragon:** a dragon looping its flap (the flight attempt) is 14.8 %, at 22 fps.
+- **Panel open:** the pinned popover adds a 140-170 MB renderer (RSS 555-584 MB in total, old base). Its CPU (2.6-5 %)
+  is in line with idle, because the popover draws only on change.
+- **Memory is over the 400 MB target in every state: 420-456 MB total RSS.**
+  - It splits as main ~198 MB, overlay renderer ~141 MB and GPU ~103 MB.
+  - No change in this pass touches memory. See "Not done".
+- **Asleep is over target (0.9-1.3 %, target 0.5).** The main process is 0.67-0.91 % of that. It was 0.38-0.47 % on
+  the old base.
+
+### What changed
+
+**`305a6c1`: pointer rescue polls only as often as the cursor could reach a pet.**
+- v0.1.0 added a macOS pointer rescue (`overlay-manager.ts`, `click-through.ts`). Main samples the real cursor every
+  50 ms (20 Hz), all the time, asleep included, so that a pet stays clickable when AppKit stops forwarding pointer
+  moves.
+- That timer is the main-process cost that appeared between the old base and `main`.
+- The poll now keeps 50 ms while the cursor is within 500 px of a pet, bubble or toy core.
+- Farther away, it waits only as long as a very fast flick (10,000 px/s) needs to cover the distance, capped at
+  250 ms. With the cursor far from every pet, that is 4 polls a second instead of 20.
+- The rescue still fires before the cursor can arrive, so behaviour is unchanged. The latch and the force logic are
+  untouched.
+- Tests: `tests/pointer-rescue.test.ts` (distance, delays, and the reach bound).
+
+Measured (`main` against the rescue build, runs interleaved, the desktop in use, the cursor wherever the user left it):
+
+| Asleep, one pet | CPU % mean (runs) | main % | idle wakeups/s | rescue polls/s |
+|---|---|---|---|---|
+| `main` (20 Hz poll) | 1.16 (1.27, 1.29, 0.91) | 0.74-0.91 | 2.4-3.8 | 20 |
+| rescue build, cursor 340 px from the pet | 1.10 (1.40, 0.80) | 0.60-1.04 | 2.2-3.6 | 19.4 (still inside the 500 px fast zone) |
+| what-if: no rescue poll at all (the ceiling) | 0.85 (0.91, 0.80) | 0.46-0.51 | 0.2-0.5 | 0 |
+| rescue build, hit cores 5000 px from the cursor (test copy) | - | - | - | 4.0 |
+
+- **On this 1470x956 screen, with the cursor parked 340 px from the pet, the poll stays at 20 Hz, so there is no gain.**
+  The same holds on a small screen wherever the cursor is near the pet.
+- **The gain comes when the cursor is more than 500 px from every pet:** over other apps on a large screen, or on
+  another display. The poll then drops to 4-5 Hz, which recovers most of the 0.3-0.4 points the what-if shows.
+- **The what-if is the honest measure of the v0.1.0 regression.** The 20 Hz rescue poll alone costs main about 0.3-0.4
+  points while asleep.
+  - The next step would be to make it event-driven: poll only after the renderer has stopped hearing pointer moves
+    while the cursor moved.
+  - That changes how the rescue works, so it was left for a design pass.
+
+### Tried and left out (no measurable gain, or a non-issue)
+
+- **A shared main tick for two pets.** Each pet's fast tick was nudged onto the other's tick grid, so both snapshots
+  would arrive together and present as one frame. It was combined with joining a due settle or ambient frame of one
+  pet onto the other's drawn frame.
+  - Pair play went from 23.4 to 22.2 presents/s, which is within noise.
+  - During tag one pet usually walks (a 15 fps travel tick) while the other plays a trick (a 30 Hz tick). Those rates
+    can't share a grid without uneven steps, and the rate guard rightly skips them.
+  - Not shipped. The patch with its tests is kept at `perf/data/v011-unshipped-shared-tick.patch`.
+- **Not re-broadcasting the overlay config on a saved position.** The idle runs showed one config push every ~11 s,
+  and each push makes the overlay draw a 1.2 s settle window.
+  - A stack trace showed these were one-off first-run events of the fresh test profiles: a wardrobe gift, then the
+    pet putting it on. They were not periodic position saves, and a build skipping position-only pushes measured the
+    same config rate.
+  - Not shipped. In normal use there is nothing to fix.
+
+### Walking at 15, 24 and 30 fps (old base, one instrumented run each, same session)
+
+| Stroll cap | Drawn fps | CPU % | frame interval p50 / p99 ms |
+|---|---|---|---|
+| 15 (shipped) | 15.3 | 8.7 | 68 / 71 |
+| 24 | 22.8 | 15.0 | 43 / 79 |
+| 30 | 28.4 | 16.8 | 34 / 57 |
+
+- The variants patch `STROLL_FPS` and the normal profile's `min` in the frozen build: `travelFps` otherwise gives
+  ~16 fps for a stroll whatever the cap.
+- 24 fps adds about 6 points of CPU for every second the pet walks. With the default "walk around", a pet walks for a
+  good part of its awake time, so idle with walking would no longer fit 2 %.
+- **Recommendation:** keep 15 fps for strolls.
+  - If walks look choppy to users, 20 fps on AC only (not on battery or Low Power Mode) is the most to try.
+  - That should be measured with `RUNS=3` on a quiet desktop first.
+
+### Leaks
+
+- The 10 min heap check from the earlier pass still stands.
+- The new swap probe (`driver.mjs swap`: 10 pet swaps a round, plus a companion added and removed, GL objects, heap
+  and RSS per round): 8 rounds (80 swaps, 8 companions added and removed) on the rescue build.
+  - Total RSS rose from 419 to 496 MB over the first five rounds, then levelled off (496-498 MB). The renderer
+    settled at ~165 MB and the GPU at 111.5 MB.
+  - Canvases stayed at 4: no canvas or context is left behind. Each removed companion's context is force-lost, which
+    frees its GPU objects; the GL counters only count creations.
+  - The overlay heap after a forced GC went 4.3 → 6.6 MB over five rounds, then crept +0.06-0.28 MB a round.
+  - That is either warm caches (all ten species' rigs and lines loaded) or a small retained object per companion. A
+    longer run with a heap snapshot diff would tell. **Possible small leak, not proven either way.**
+- The photo picker (Den › Scrapbook) was not covered. It lives in the Den window, which is a separate renderer.
+
+### Not done
+
+- **Memory:** 420-456 MB against < 400.
+  - main ~198 MB is mostly Electron and Chromium itself (Perch's main JS heap is ~12 MB).
+  - The renderer (~141 MB) and GPU (~103 MB) carry one small WebGL context per pet, plus the full-screen effects
+    context once an effect has run.
+  - No safe cut fitted tonight's timebox.
+- **The 30 min soak** was not run.
+- **Drag** was not measured: the harness can't drag without moving the real mouse.
+- **Asleep under 0.5 %** is not met (1.1-1.2 % with the cursor near the pet). See the rescue section for what is left.
+  - The remaining main-process cost is the 1 Hz sleep tick, the 2 s forwarding re-arm (added this week for a real
+    click-through bug, so it was left alone) and Chromium's own threads.
+- **Two pets idle under 3.5 %** is not met. Each pet's twitches and settle windows present their own frames.
+
+### Raw data
+
+| Folder | What it holds |
+|---|---|
+| `perf/data/runs-v011-old-base/` | the first baseline on `0927a97` (idle, asleep, two idle, two asleep, pair, walking, panel, each 2 runs + 1 instrumented) |
+| `perf/data/runs-v011-main/` | `main` (v0.1.0 + harness): every state above plus dragon, effects and the no-rescue what-if |
+| `perf/data/runs-v011-after/` | the rescue build, plus `swap*.json` from the leak probe |
+| `perf/data/runs-v011-walk24/` and `perf/data/runs-v011-walk30/` | the walking variants |
+| `perf/data/runs-v011-shared-tick/` and `perf/data/runs-v011-cfg/` | the two unshipped experiments |
+
+- The first dragon runs on the old base asked for `flightAttempt` as a trick, but it is a species behaviour, so the
+  pet only sat. They were discarded.
+- The dragon state now drives the `flap` anim directly.
+
+Harness (committed in `17a765c`, what-ifs added with this report):
+- `PERF_PORT=9411 PERF_UD_ROOT=/tmp/<name>-prof PERF_APP=<frozen app> node scripts/perf/driver.mjs state <name> <run> [--instrument] [--profile]`
+- `... driver.mjs swap --rounds 8`
+
 ## Opus pass (2026-12-02): 0 fps at rest, speed-driven walking, popover on demand
 
 Measured with `scripts/perf/driver.mjs` (frozen app, hook loaded, pollers off), **3 x 60 s per state, median**, on
