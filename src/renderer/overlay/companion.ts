@@ -24,6 +24,7 @@ import { zzzPlacement } from './zzz.js';
 
 const ZZZ_AFTER_MS = 90_000;
 import { approach } from './pets/rig-utils.js';
+import { FloorShadow } from './floor-shadow.js';
 
 /** a twitch keyframe this close to another pet's drawn frame is drawn with it */
 export const COALESCE_MS = 30;
@@ -52,6 +53,7 @@ export class CompanionView {
   rect: Rect = { x: 0, y: 0, width: 0, height: 0 };
   visible = false;
   readonly wrap: HTMLDivElement;
+  private readonly floorShadow: FloorShadow;
   private canvas: HTMLCanvasElement;
   private readonly zzz: HTMLDivElement;
   readonly bubble: HTMLDivElement;
@@ -104,6 +106,7 @@ export class CompanionView {
     this.bubble.className = 'cbubble bubble';
     this.bubble.hidden = true;
     env.stage.append(this.wrap, this.bubble);
+    this.floorShadow = new FloorShadow(env.stage);
     const g = (type: string, x: number, y: number, extra: { vx?: number; vy?: number; value?: number } = {}) => {
       const p = this.global(x, y);
       send({ type, x: p.x, y: p.y, ...extra });
@@ -231,6 +234,9 @@ export class CompanionView {
     this.visible = snap.visible && !snap.paused && this.rect.x + this.rect.width > -4 && this.rect.x < view.width + 4 && this.rect.y + this.rect.height > -4 && this.rect.y < view.height + 4;
     this.wrap.hidden = !this.visible;
     this.wrap.style.zIndex = String(snap.z ?? 1);
+    // falling: the shadow waits on the ground it will land on
+    const ground = snap.groundY !== undefined ? this.env.toLocal(snap.x, snap.groundY).y : null;
+    this.pet3d?.setAirborne(this.floorShadow.update(local.x, local.y, ground, snap.width, this.visible));
     const now = performance.now();
     const jump = !prev || snap.mode === 'drag' || Math.abs(prev.x - snap.x) > 200 || Math.abs(prev.y - snap.y) > 200;
     if (prev && !jump && snap.mode !== 'fall' && snap.y === prev.y) {
@@ -570,6 +576,7 @@ export class CompanionView {
     if (this.timer !== null) clearTimeout(this.timer);
     if (this.bubbleTimer !== null) clearTimeout(this.bubbleTimer);
     this.pet3d?.dispose();
+    this.floorShadow.remove();
     this.wrap.remove();
     this.bubble.remove();
   }

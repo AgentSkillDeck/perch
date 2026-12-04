@@ -131,6 +131,8 @@ export class Pet3D {
   private rig: PetRig | null = null;
   private rigId = '';
   private shadow: THREE.Mesh;
+  /** falling above its ground: the floor shadow (floor-shadow.ts) is drawn instead of the contact shadow */
+  private airborne = false;
   private key: THREE.DirectionalLight;
   private rim: THREE.DirectionalLight;
   private hemi: THREE.HemisphereLight;
@@ -205,6 +207,11 @@ export class Pet3D {
 
   get currentRig(): PetRig | null {
     return this.rig;
+  }
+
+  /** True while the pet falls well above its ground: the contact shadow hides (the overlay draws one on the ground). */
+  setAirborne(on: boolean): void {
+    this.airborne = on;
   }
 
   setQuality(q: Quality): void {
@@ -483,7 +490,7 @@ export class Pet3D {
     this.shadow.scale.set(1.25 * k * rig.root.scale.x, 0.8 * k * rig.root.scale.x, 1);
     (this.shadow.material as THREE.MeshBasicMaterial).opacity = Math.max(0.25, 1 - lift * 0.7);
     const bottom = visibleRegion(this.stage.fitH, this.stage.baseW, this.stage.baseH, this.stage.over).minY;
-    this.shadow.visible = this.quality === 'high' && 0.005 - off.y > bottom + 0.05;
+    this.shadow.visible = this.quality === 'high' && !this.airborne && 0.005 - off.y > bottom + 0.05;
 
     if (this.disco) {
       const hue = (this.pose.time * 0.5) % 1;

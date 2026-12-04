@@ -40,6 +40,7 @@ import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
+import { fallGroundY } from '../shared/fall-shadow.js';
 import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
@@ -204,6 +205,8 @@ export class PetController {
   /** the first-run arrival: 'waiting' (not decided yet), 'holding' (lifted, waiting for its overlay), 'falling' */
   private arrival: 'waiting' | 'holding' | 'falling' | null = null;
   private arrivalReadyAt: number | null = null;
+  /** while falling: the ground it will land on (global y), for the overlay's floor shadow */
+  private fallGround: number | null = null;
   /** the name reply's "rename me in the Den" note: once a session */
   private nameNoteSaid = false;
   /** hamster: cheek fill 0..3 and stash pile size 0..4 (design/species-additions §4) */
@@ -552,6 +555,7 @@ export class PetController {
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
     if (this.recording && !settings.streamerMode) snap.recording = true;
     if (this.shy) snap.visible = false;
+    if (this.state.mode === 'fall' && this.fallGround !== null) snap.groundY = this.fallGround;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
     return snap;
@@ -891,6 +895,14 @@ export class PetController {
     }
   }
 
+  /** Falling: the window top it will come down on ("Perch on windows"), else its display's floor; null otherwise. */
+  private groundBelow(st: PetState, displays: DisplayInfo[], env: PetEnv): number | null {
+    if (st.mode !== 'fall') return null;
+    const d = displays.find((x) => x.id === st.displayId);
+    if (!d) return null;
+    return fallGroundY(st, d, env);
+  }
+
   /**
    * The first-run arrival (src/shared/first-hello.ts): on the first tick a brand-new pet is lifted a little above the
    * floor and held there until its overlay has loaded, then it drops and lands with the throw landing. Under reduced
@@ -1114,6 +1126,7 @@ export class PetController {
     this.state = state;
     // picked up mid-drop: that is no longer the arrival
     if (this.arrival === 'falling' && state.mode === 'drag') this.arrival = null;
+    this.fallGround = this.groundBelow(this.state, displays, env);
     if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
     if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     // the floor is shared: a new wander/patrol target that would settle on another pet moves aside (SPEC §2.1)

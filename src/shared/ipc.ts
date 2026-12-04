@@ -142,6 +142,8 @@ export interface PetSnapshot {
   petId?: string;
   /** draw order among the pets on a display: higher is in front */
   z?: number;
+  /** falling: the y (global DIP) of the ground it will land on (the floor or a window top), for its shadow */
+  groundY?: number;
 }
 
 /**
