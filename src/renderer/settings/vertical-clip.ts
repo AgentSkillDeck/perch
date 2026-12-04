@@ -5,7 +5,7 @@
  * faster than real time and yields to the page between frames, so the Den stays responsive; main does none of it,
  * so the pets keep moving. Nothing is uploaded.
  */
-import { muxMp4, type Mp4Sample } from '../../shared/mp4.js';
+import { muxMp4, sampleDurations, type Mp4Sample } from '../../shared/mp4.js';
 import { CLIP_BACKDROP } from '../../shared/scrapbook.js';
 import {
   backdropOf, clipPetRegion, clipPlan, contentBox, END_CARD_MS, framePet, PERCH_URL_TEXT, VERTICAL_FPS, VERTICAL_H, VERTICAL_W, WATERMARK_TEXT, type Box, type VerticalSource,
@@ -185,6 +185,14 @@ function drawEndCard(ctx: CanvasRenderingContext2D, name: string, mark: HTMLImag
   ctx.restore();
 }
 
+/** If the encoder makes no progress for this long, give up (the Den says so and the buttons come back). */
+const STALL_MS = 20_000;
+
+function within<T>(p: Promise<T>, ms = STALL_MS): Promise<T> {
+  let t = 0;
+  return Promise.race([p, new Promise<never>((_, reject) => (t = window.setTimeout(() => reject(new Error('stalled')), ms)))]).finally(() => clearTimeout(t));
+}
+
 /** Yield to the page for one task. A MessageChannel hop, which a hidden window does not throttle. */
 function breathe(): Promise<void> {
   return new Promise((resolve) => {
@@ -254,38 +262,39 @@ export async function makeVerticalClip(src: VerticalSource, opts: MakeOptions): 
   let poster = '';
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  for (let f = 0; f < total; f++) {
-    if (failed) throw failed;
-    const t = (f * 1000) / VERTICAL_FPS;
-    if (photo && t < plan.introMs) {
-      drawPhoto(ctx, photo, src.petName, BG);
-    } else if (t < plan.introMs + plan.petMs) {
-      const tp = t - plan.introMs;
-      ctx.fillStyle = BG;
-      ctx.fillRect(0, 0, VERTICAL_W, VERTICAL_H);
-      ctx.drawImage(gifFrameAt(tp), place.dx, place.dy, place.dw, place.dh);
-      if (photo) caption(ctx, `…and their Perch twin`, tp < 2200 ? 1 : 1 - (tp - 2200) / 400);
-      if (opts.watermark) watermark(ctx, mark);
-    } else {
-      drawEndCard(ctx, src.petName, mark, (t - plan.introMs - plan.petMs) / END_CARD_MS);
+  try {
+    for (let f = 0; f < total; f++) {
+      if (failed) throw failed;
+      const t = (f * 1000) / VERTICAL_FPS;
+      if (photo && t < plan.introMs) {
+        drawPhoto(ctx, photo, src.petName, BG);
+      } else if (t < plan.introMs + plan.petMs) {
+        const tp = t - plan.introMs;
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, VERTICAL_W, VERTICAL_H);
+        ctx.drawImage(gifFrameAt(tp), place.dx, place.dy, place.dw, place.dh);
+        if (photo) caption(ctx, `…and their Perch twin`, tp < 2200 ? 1 : 1 - (tp - 2200) / 400);
+        if (opts.watermark) watermark(ctx, mark);
+      } else {
+        drawEndCard(ctx, src.petName, mark, (t - plan.introMs - plan.petMs) / END_CARD_MS);
+      }
+      if (f === midFrame) poster = canvas.toDataURL('image/png');
+      const vf = new VideoFrame(canvas, { timestamp: Math.round(f * frameUs), duration: Math.round(frameUs) });
+      enc.encode(vf, { keyFrame: f % (VERTICAL_FPS * 2) === 0 });
+      vf.close();
+      // let the encoder catch up and the page breathe (not with timers: a hidden Den's timers are throttled)
+      while (enc.encodeQueueSize > 4 && !failed) await within(new Promise((r) => enc.addEventListener('dequeue', r, { once: true })));
+      if (f % 3 === 0) await breathe();
+      opts.onProgress?.((f + 1) / total);
     }
-    if (f === midFrame) poster = canvas.toDataURL('image/png');
-    const vf = new VideoFrame(canvas, { timestamp: Math.round(f * frameUs), duration: Math.round(frameUs) });
-    enc.encode(vf, { keyFrame: f % (VERTICAL_FPS * 2) === 0 });
-    vf.close();
-    // let the encoder catch up and the page breathe (not with timers: a hidden Den's timers are throttled)
-    while (enc.encodeQueueSize > 4 && !failed) await new Promise((r) => enc.addEventListener('dequeue', r, { once: true }));
-    if (f % 3 === 0) await breathe();
-    opts.onProgress?.((f + 1) / total);
+    await within(enc.flush());
+  } finally {
+    if (enc.state !== 'closed') enc.close();
+    for (const b of gif.frames) b.close();
   }
-  await enc.flush();
-  enc.close();
-  for (const b of gif.frames) b.close();
   if (failed) throw failed;
   if (!avcC || !samples.length) throw new Error('no-output');
-  // each sample lasts until the next one starts (an encoder that drops a frame must not shorten the video)
-  const endUs = Math.round(total * frameUs);
-  for (let i = 0; i < samples.length; i++) samples[i].durationUs = Math.max(1, (i + 1 < stamps.length ? stamps[i + 1] : endUs) - stamps[i]);
+  sampleDurations(samples, stamps, Math.round(total * frameUs));
   const mp4 = muxMp4({ width: VERTICAL_W, height: VERTICAL_H, avcC, samples });
   return { mp4, fileName: src.fileName, poster, durationMs: plan.totalMs };
 }

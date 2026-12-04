@@ -4,7 +4,7 @@
  * src/main/share). Main sends thumbnails and the portrait as data URLs, so the canvas is never tainted.
  */
 import type { ScrapbookState, YearCardPayload } from '../../shared/scrapbook.js';
-import { makeVerticalClip, type MadeClip } from './vertical-clip.js';
+import { makeVerticalClip, verticalSupported, type MadeClip } from './vertical-clip.js';
 import { YEAR_CARD_HEIGHT, YEAR_CARD_WIDTH } from '../../shared/year-card.js';
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -287,6 +287,7 @@ export function initScrapbook(): ScrapbookPane {
     showPreview(null);
     vStatus.textContent = name === 'meet' ? 'Recording a few seconds of your pet…' : 'Getting the clip…';
     try {
+      if (!(await verticalSupported())) throw new Error('no-encoder'); // before recording anything
       const src = await sb.verticalSource(name, { includePhoto: includePhoto.checked && !$('sbPhotoOptRow').hidden });
       if (!src || 'error' in src) {
         vStatus.textContent = src && 'error' in src ? src.error : 'That clip could not be opened.';
@@ -301,7 +302,11 @@ export function initScrapbook(): ScrapbookPane {
     } catch (err) {
       console.warn('[perch scrapbook] vertical clip failed:', err);
       vStatus.textContent =
-        (err as Error)?.message === 'no-encoder' ? "This computer can't make MP4 videos here, sorry. Photos and GIF clips still work." : 'Something went wrong making the video. Try again?';
+        (err as Error)?.message === 'no-encoder'
+          ? "This computer can't make MP4 videos here, sorry. Photos and GIF clips still work."
+          : (err as Error)?.message === 'stalled'
+            ? 'Making the video stalled. Keep the Den open and try again?'
+            : 'Something went wrong making the video. Try again?';
     } finally {
       setBusy(false);
       if (name === 'meet') refresh(); // the fresh clip shows up in the grid

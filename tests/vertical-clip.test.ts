@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { muxMp4, topBoxes } from '../src/shared/mp4';
+import { muxMp4, sampleDurations, topBoxes } from '../src/shared/mp4';
 import { SCRAPBOOK_CH } from '../src/shared/scrapbook';
 import {
   clipPlan, contentBox, END_CARD_MS, FEET_Y, FILL_H, FILL_W, framePet, introPhoto, isMp4, petForCapture, speciesOfCapture, VERTICAL_FILE, VERTICAL_H,
@@ -176,5 +176,14 @@ describe('MP4 writer', () => {
     const stss = find('stss');
     expect(u32(stss + 12)).toBe(2); // key frames 1 and 31
     expect([u32(stss + 16), u32(stss + 20)]).toEqual([1, 31]);
+  });
+  it('keeps the full length when the encoder drops a frame (first, middle or last)', () => {
+    const f = 1_000_000 / 30;
+    for (const drop of [0, 5, 29]) {
+      const stamps = Array.from({ length: 30 }, (_, i) => Math.round(i * f)).filter((_, i) => i !== drop);
+      const s = stamps.map(() => ({ data: new Uint8Array(1), durationUs: f, key: false }));
+      sampleDurations(s, stamps, 1_000_000);
+      expect(s.reduce((a, x) => a + x.durationUs, 0), `drop ${drop}`).toBe(1_000_000);
+    }
   });
 });

@@ -21,6 +21,18 @@ export interface Mp4Track {
 
 const TIMESCALE = 90_000;
 
+/**
+ * Each sample lasts until the next one starts; the first from 0, the last until `endUs`. An encoder that drops a
+ * frame (OpenH264 sometimes drops the first) then cannot shorten the video. `stamps` are the samples' timestamps (µs).
+ */
+export function sampleDurations(samples: Mp4Sample[], stamps: readonly number[], endUs: number): void {
+  for (let i = 0; i < samples.length; i++) {
+    const start = i === 0 ? 0 : stamps[i];
+    const next = i + 1 < stamps.length ? stamps[i + 1] : endUs;
+    samples[i].durationUs = Math.max(1, next - start);
+  }
+}
+
 function u32(n: number): number[] {
   return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
 }
