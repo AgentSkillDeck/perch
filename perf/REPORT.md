@@ -1,5 +1,82 @@
 # Perch performance report (macOS, Apple M3)
 
+## v0.1.1 pass, round 2 (2026-12-04 evening): asleep rescue rate, memory, the swap heap creep
+
+### Asleep: the pointer rescue polls 4 times a second while every pet sleeps (`35b64df`)
+
+- While every pet is asleep, the rescue samples the cursor every 250 ms wherever it is.
+- It returns to the normal rate (50 ms near a pet) in two cases:
+  - the cursor comes within 100 px of a pet, bubble or toy core;
+  - a snapshot arrives for a pet that is not asleep. This polls at once.
+- A click on a sleeping pet still lands within ~300 ms.
+- Tests:
+  - `tests/click-through.test.ts` drives a real `OverlayManager` with a mocked Electron:
+    - at most 17 polls in 4 s while asleep (the old code made ~80);
+    - the click lands within 300 ms of the cursor reaching a sleeping pet;
+    - one poll at once on wake, then the normal rate.
+  - `tests/pointer-rescue.test.ts` covers the delay and `allPetsAsleep` helpers.
+
+Asleep, one pet: 3 runs each, interleaved, 45 s after a 12 s settle, AC power. Before is `305a6c1`, after is
+`35b64df`.
+
+| Asleep | CPU % total (runs) | main % | idle wakeups/s |
+|---|---|---|---|
+| before | 1.35, 1.58, 3.60 | 0.98-1.93 | 2.4-4.1 |
+| **after** | **0.94, 1.09, 1.11** | **0.45-0.67** | **0.8-1.0** |
+
+- The main process now sits at the level the earlier no-rescue what-if measured (0.46-0.51).
+- What is left of asleep is the 1 Hz sleep tick, the 2 s forwarding re-arm and Chromium's own threads (main ~0.5), plus
+  renderer and GPU (~0.4). That is still over the 0.5 % target.
+- The before run3 renderer and GPU (1.05 / 0.62) look like desktop noise: WindowServer was busy then.
+- Raw runs: `perf/data/runs-v011-r2-asleep-{before,after}/`.
+
+### Memory: where the 420-456 MB is (no change made)
+
+Heap snapshots were taken by `scripts/perf/heap/heap-probe.mjs` (one pet idle, 10 s after launch). Summaries and the
+probe log are in `perf/data/heap-v011/`.
+
+| Process | RSS MB | What is in it |
+|---|---|---|
+| main | 175-198 | Only **65.6 MB private** (`process.getProcessMemoryInfo`); the rest is shared Electron framework pages. The JS heap is **14.7 MB**: 7.9 MB strings (the generated species, social and season line tables, and the modules' own source text), 3.6 MB compiled code, and 192 modules (3 MB of source). |
+| overlay renderer | 121-141 | The JS heap is **8 MB**: 2.2 MB code, 2.1 MB external strings (the bundles' source), 0.5 MB strings. The rest is Blink, V8 and the compositor, outside the JS heap. |
+| GPU | 95-103 | The pet's WebGL context and compositor surfaces. |
+
+- **No clear, low-risk win.**
+  - The largest JS item that could load lazily is the generated line tables in main, a few MB at most (2-3 % of main's
+    RSS). The pet controller reads them from startup.
+  - The overlay's JS heap is already small.
+  - Most of the RSS is the Electron / Chromium per-process floor, which Perch can't shrink from JS.
+  - Nothing was changed, so there is no before/after RSS.
+- **What would move it:**
+  - **Count physical footprint instead of RSS.** RSS counts shared framework pages once per process. This changes the
+    measure, not the memory, and can only be done honestly in a report.
+  - **One renderer for the popover and the overlay.** That is a design change.
+
+### The overlay heap creep while swapping pets: found, not fixed
+
+The heap was diffed between swap rounds 2 and 6. Each round is 10 species swaps plus a second pet added and removed. A
+GC was forced before each snapshot. The heap went from 9.07 to 9.81 MB:
+
+- **587 KB is compiled code.** V8 optimises more rig functions as they run: warm-up, not a leak.
+- **80 more `WebGLProgram` objects (20 a round, 123 in total), plus 16 `WebGLBuffer`s.** The retainer path
+  (`scripts/perf/heap/retainers.mjs`) shows them held by the **lead pet's own live WebGL context**
+  (`canvas#pet3d` → `WebGL2RenderingContext` → its object list). Removed companions are not the cause: their contexts
+  are force-lost and freed.
+- three.js deletes a GL program only once every material using it is disposed. `disposeGroup(root)` in each rig's
+  `dispose()` frees everything under the rig's root, so some material is created but isn't under the root when the
+  rig is disposed. Candidates:
+  - colour changes that swap materials;
+  - accessory or wear materials;
+  - a pose or eye material replaced at runtime.
+- **Cost:** each program is a compiled shader, small in the JS heap (7.5 KB for the 80) and some KB of driver memory
+  each. RSS levelled off after ~5 rounds in the 8-round swap run (496-498 MB), so this is slow growth for users who
+  swap pets often, not a runaway.
+- **Next step:**
+  - Log `renderer.info.programs.length` after each swap (one line in a debug build).
+  - Bisect species by species to find the material that isn't disposed.
+  - Then dispose it in that rig's `dispose()`, with a test that a swap leaves the program count flat.
+  - This didn't fit in the timebox, so it is not fixed.
+
 ## v0.1.1 pass (2026-12-04): what costs what now, and the pointer rescue poll
 
 Measured with `scripts/perf/driver.mjs` (frozen app copies, hook loaded, pollers off), **45 s per run after a 12 s
