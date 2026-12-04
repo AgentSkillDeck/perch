@@ -532,38 +532,66 @@ input:focus-visible {
   gap: 8px;
   padding: 2px 0 0;
 }
-/* ten pets on one row: a 10-column grid that shrinks the circles a little instead of wrapping the tenth alone */
+/* ten pets as a 5 x 2 grid of big faces with their names: easy to tell apart and easy to hit */
 .avatars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 6px;
   padding: 2px;
 }
 .avatar {
-  width: 100%;
-  max-width: 28px;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   border: 0;
-  padding: 0;
-  background: var(--soft);
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: transform 0.12s var(--ease);
+  padding: 4px 0 2px;
+  background: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.12s var(--ease);
 }
-.avatar img {
-  width: 100%;
-  height: 100%;
+.avatar img,
+.avatar .mono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
   object-fit: cover;
   object-position: 50% 30%;
-  display: block;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s var(--ease);
+}
+.avatar .av-name {
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .avatar:hover {
-  transform: scale(1.08);
+  background: var(--soft);
 }
-.avatar[aria-checked='true'] {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+.avatar:hover img,
+.avatar:hover .mono {
+  transform: scale(1.06);
+}
+.avatar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.avatar[aria-checked='true'] img,
+.avatar[aria-checked='true'] .mono {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+.avatar[aria-checked='true'] .av-name {
+  color: var(--fg);
+  font-weight: 600;
 }
 .avatar .mono {
   font-size: 12px;

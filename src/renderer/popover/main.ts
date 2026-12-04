@@ -363,6 +363,8 @@ function petSection(s: MenuState): HTMLElement[] {
       img.alt = '';
       b.append(img);
     } else b.append(el('span', 'mono', p.name.slice(0, 2)));
+    // the name under each face: ten small faces alone were hard to tell apart and to hit
+    b.append(el('span', 'av-name', p.name));
     b.addEventListener('click', () => {
       if (adding) {
         adding = false;
