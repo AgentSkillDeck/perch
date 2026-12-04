@@ -52,30 +52,24 @@ probe log are in `perf/data/heap-v011/`.
     measure, not the memory, and can only be done honestly in a report.
   - **One renderer for the popover and the overlay.** That is a design change.
 
-### The overlay heap creep while swapping pets: found, not fixed
+### The overlay heap creep while swapping pets: not a leak (corrected in round 3)
 
 The heap was diffed between swap rounds 2 and 6. Each round is 10 species swaps plus a second pet added and removed. A
 GC was forced before each snapshot. The heap went from 9.07 to 9.81 MB:
 
-- **587 KB is compiled code.** V8 optimises more rig functions as they run: warm-up, not a leak.
-- **80 more `WebGLProgram` objects (20 a round, 123 in total), plus 16 `WebGLBuffer`s.** The retainer path
-  (`scripts/perf/heap/retainers.mjs`) shows them held by the **lead pet's own live WebGL context**
-  (`canvas#pet3d` → `WebGL2RenderingContext` → its object list). Removed companions are not the cause: their contexts
-  are force-lost and freed.
-- three.js deletes a GL program only once every material using it is disposed. `disposeGroup(root)` in each rig's
-  `dispose()` frees everything under the rig's root, so some material is created but isn't under the root when the
-  rig is disposed. Candidates:
-  - colour changes that swap materials;
-  - accessory or wear materials;
-  - a pose or eye material replaced at runtime.
-- **Cost:** each program is a compiled shader, small in the JS heap (7.5 KB for the 80) and some KB of driver memory
-  each. RSS levelled off after ~5 rounds in the 8-round swap run (496-498 MB), so this is slow growth for users who
-  swap pets often, not a runaway.
-- **Next step:**
-  - Log `renderer.info.programs.length` after each swap (one line in a debug build).
-  - Bisect species by species to find the material that isn't disposed.
-  - Then dispose it in that rig's `dispose()`, with a test that a swap leaves the program count flat.
-  - This didn't fit in the timebox, so it is not fixed.
+- **587 KB is compiled code:** V8 optimising more rig functions as they run (warm-up).
+- **80 more `WebGLProgram` objects (20 a round), held by the lead pet's live WebGL context.** Round 2 read this as
+  undisposed materials. **Round 3 measured the GL programs directly and found no leak:**
+  - `scripts/perf/heap/program-probe.mjs` wraps `createProgram` / `deleteProgram` in the overlay of a running copy.
+  - Every swap deletes as many programs as it creates: a swap creates 1-3 and deletes 1-7, matching the rig it
+    leaves.
+  - Adding a second pet creates 3, and removing it deletes those 3.
+  - The live program count stays at **1-3 across two full rounds** (output: `perf/data/heap-v011/program-probe.txt`).
+- The 20 extra objects a round equal the programs created per round (18 for the swaps plus 3 for the second pet). They
+  are the wrappers of programs already deleted, still listed by the context: about 100 bytes each in the heap, with no
+  GL memory behind them.
+- **So swapping leaks no material, texture or shader program.** Nothing needed fixing, and no change was made. Overall
+  RSS levelled off after ~5 rounds in the 8-round run (496-498 MB).
 
 ## v0.1.1 pass (2026-12-04): what costs what now, and the pointer rescue poll
 

@@ -1,0 +1,22 @@
+r1 swap->cat       created 0 deleted 0 live 0
+r1 swap->dog       created 2 deleted 2 live 2
+r1 swap->bunny     created 2 deleted 2 live 2
+r1 swap->dragon    created 3 deleted 2 live 3
+r1 swap->duck      created 2 deleted 3 live 2
+r1 swap->frog      created 2 deleted 2 live 2
+r1 swap->hamster   created 1 deleted 2 live 1
+r1 swap->guineapig created 1 deleted 1 live 1
+r1 swap->penguin   created 2 deleted 1 live 2
+r1 swap->slime     created 3 deleted 2 live 3
+r1 companion add: created 3 deleted 0; remove: created 0 deleted 3; live 2
+r2 swap->cat       created 0 deleted 0 live 2
+r2 swap->dog       created 2 deleted 2 live 2
+r2 swap->bunny     created 2 deleted 2 live 2
+r2 swap->dragon    created 3 deleted 2 live 3
+r2 swap->duck      created 2 deleted 3 live 2
+r2 swap->frog      created 2 deleted 2 live 2
+r2 swap->hamster   created 1 deleted 2 live 1
+r2 swap->guineapig created 1 deleted 1 live 1
+r2 swap->penguin   created 2 deleted 1 live 2
+r2 swap->slime     created 3 deleted 2 live 3
+r2 companion add: created 3 deleted 0; remove: created 0 deleted 3; live 2
