@@ -335,14 +335,20 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while every pet i
   it('after a missed move: back to the normal rate the moment a pet wakes', async () => {
     const { om } = await setup();
     vi.advanceTimersByTime(100);
-    cursorAt = { x: 900, y: 700 }; // moved, and the renderer heard nothing: forwarding is lost
-    vi.advanceTimersByTime(2000);
+    // the cursor keeps moving ~200 px from the pet, and the renderer hears nothing: forwarding is lost
+    const jiggle = (ms: number) => {
+      for (let t = 0; t < ms; t += 50) {
+        cursorAt = { x: 900 + ((t / 50) % 2) * 10, y: 700 };
+        vi.advanceTimersByTime(50);
+      }
+    };
+    jiggle(2000);
     expect(om.isForwardingLost()).toBe(true);
     snap = { ...snap, mode: 'idle', anim: 'idle' };
     polls = 0;
     om.broadcastPet(snap as never); // polls once at once, then every 50 ms this close to the pet
     expect(polls).toBe(1);
-    vi.advanceTimersByTime(1000);
+    jiggle(1000);
     expect(polls).toBeGreaterThanOrEqual(15);
     om.destroy();
   });
@@ -453,8 +459,16 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay
     expect(om.isForwardingLost()).toBe(true);
     expect(win.forward).toBe(true); // re-armed at once, not at the next 2 s re-arm
     polls = 0;
-    vi.advanceTimersByTime(1000);
+    for (let t = 0; t < 1000; t += 50) {
+      cursorAt = { x: 860 + ((t / 50) % 2) * 10, y: 700 }; // still moving, still unheard
+      vi.advanceTimersByTime(50);
+    }
     expect(polls).toBeGreaterThanOrEqual(15); // ~200 px from the pet: the 50 ms rate
+    vi.advanceTimersByTime(300); // the cursor stops: back to the backstop, still lost
+    polls = 0;
+    vi.advanceTimersByTime(4000);
+    expect(om.isForwardingLost()).toBe(true);
+    expect(polls).toBeLessThanOrEqual(17);
     om.pointerSeen(1); // the renderer hears the pointer again
     expect(om.isForwardingLost()).toBe(false);
     vi.advanceTimersByTime(300);

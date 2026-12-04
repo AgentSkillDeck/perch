@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { allPetsAsleep, distanceToRegions, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { allPetsAsleep, distanceToRegions, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, MOVE_EPS_PX, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { gridDelay } from '../shared/tick-grid.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
@@ -757,7 +757,8 @@ export class OverlayManager {
       near = this.rescuePoll();
     } finally {
       if (!this.destroyed) {
-        const forwarding = !this.forwardingLost;
+        // a still cursor needs only the backstop even after a missed move: fast polls are for a cursor on its way
+        const forwarding = !this.forwardingLost || !this.cursorMoved;
         this.rescueAsleep = !forwarding && this.petsAsleep();
         const ms = rescueDelayMs(near, this.rescueAsleep, forwarding);
         // the 250 ms backstop shares the pets' quiet-tick grid (shared/tick-grid.ts): one main wakeup, never later than 250 ms
@@ -768,6 +769,8 @@ export class OverlayManager {
 
   /** the rescue's previous cursor sample (missed-move check) */
   private rescuePrev: { x: number; y: number; at: number } | null = null;
+  /** the cursor moved between the last two rescue samples */
+  private cursorMoved = false;
   /** a cursor move went unheard by the overlay under it, and no pointer move has been heard since */
   private forwardingLost = false;
 
@@ -840,6 +843,7 @@ export class OverlayManager {
       this.updateWatchdog();
     }
     const missed = missedMove({ prev: this.rescuePrev, cursor, covered: !!under && !dialog, heardAt: under?.heardAt ?? -Infinity });
+    this.cursorMoved = !!this.rescuePrev && Math.hypot(cursor.x - this.rescuePrev.x, cursor.y - this.rescuePrev.y) >= MOVE_EPS_PX;
     this.rescuePrev = { x: cursor.x, y: cursor.y, at: now };
     if (missed && !this.forwardingLost) {
       this.forwardingLost = true;
