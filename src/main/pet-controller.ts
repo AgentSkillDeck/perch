@@ -38,7 +38,8 @@ import { DEFAULT_NEEDS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects
 import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
-import { classifyActivity, defaultActivity, returnGreeting, type ActivityState } from '../shared/behaviour/activity.js';
+import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
+import { fitsHour, launchGreeting } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -870,19 +871,25 @@ export class PetController {
     }
   }
 
-  /** The greeting: wave + a morning / welcomeBack line. At most 1 morning a day, 1 welcomeBack per 2 h. */
+  /**
+   * The greeting: wave + a morning / welcomeBack line. At most 1 morning a day, 1 welcomeBack per 2 h. At launch
+   * (no kind) only the first launch of the day greets: with a morning line from 04:00 to noon, a welcomeBack line
+   * later on (a 9 pm launch never hears "Good morning!").
+   */
   private greet(kind?: 'morning' | 'welcomeBack', now = Date.now()): void {
     const today = localDay(now);
     const h = new Date(now).getHours();
+    const launch = !kind;
     if (!kind) {
-      if (h >= 4 && this.lastMorningDay !== today) kind = 'morning';
-      else return;
+      const g = launchGreeting(h, { today, lastMorningDay: this.lastMorningDay, now, lastWelcomeBackAt: this.lastWelcomeBackAt, welcomeGapMs: WELCOME_BACK_GAP_MS });
+      if (g === null) return;
+      kind = g;
     }
-    if (kind === 'morning') this.lastMorningDay = today;
-    else this.lastWelcomeBackAt = now;
+    if (kind === 'morning' || launch) this.lastMorningDay = today;
+    if (kind === 'welcomeBack') this.lastWelcomeBackAt = now;
     if (this.dnd(now) || this.quietHours(now)) return;
     this.needs = applyNeedEffects(this.needs, { affection: -0.1 });
-    if (kind === 'morning' && this.seasonGreet(now)) return;
+    if ((kind === 'morning' || launch) && this.seasonGreet(now, kind)) return;
     this.playReaction('greet', now);
     this.sayLine(kind);
   }
@@ -906,14 +913,14 @@ export class PetController {
    * the usual wave. A pet whose birthday it is does its own birthday trick; otherwise only the lead performs, so two
    * pets never fire at once. False when no event is on (the caller greets as usual).
    */
-  private seasonGreet(now: number): boolean {
+  private seasonGreet(now: number, fallback: 'morning' | 'welcomeBack' = 'morning'): boolean {
     const mine = this.season(now);
     if (!mine) return false;
     const rm = this.reducedMotion();
     if (rm) this.playReaction('greet', now);
     else this.startTrick(mine.trick, false);
     // said over the trick: no action of its own (an action would replace the trick's hold)
-    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine('morning');
+    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine(fallback);
     // a companion's birthday: it celebrates too, a moment later
     for (const pc of this.hh?.companions() ?? []) {
       const theirs = pc.season(now);
@@ -936,7 +943,9 @@ export class PetController {
     if (!s.speechBubbles) return false;
     const now = Date.now();
     if (this.dnd(now) || this.quietHours(now)) return false;
-    const line = pickSeasonLine(seasonPool(this.species()), { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
+    // a 9 pm greeting never opens with "Morning!"
+    const pool = trigger === 'greet' ? fitsHour(seasonPool(this.species()), new Date(now).getHours()) : seasonPool(this.species());
+    const line = pickSeasonLine(pool, { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
     if (!line) return false;
     this.seasonRecent = [...this.seasonRecent, line.id].slice(-12);
     this.perform(line.say, act ? line.action : 'none', null, line.emoji);

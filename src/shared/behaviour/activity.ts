@@ -3,6 +3,7 @@
  * return-greeting decision (§8.4). Pure.
  */
 import { localDay, localHour } from './clock.js';
+import { isMorningHour } from '../first-hello.js';
 
 export type Activity = 'active' | 'present' | 'away';
 
@@ -24,8 +25,8 @@ export const AWAY_IDLE_SEC = 120;
 export const GREETING_AWAY_MS = 30 * 60_000;
 /** At most one welcomeBack per this. */
 export const WELCOME_BACK_GAP_MS = 2 * 3_600_000;
-/** The morning greeting only counts after this local hour. */
-export const MORNING_FROM_HOUR = 4;
+/** The morning greeting only counts from 04:00 up to noon (src/shared/first-hello.ts). */
+export { MORNING_FROM_HOUR } from '../first-hello.js';
 
 export function defaultActivity(now: number): ActivityState {
   return { activity: 'active', lastInputAt: now, awaySince: null };
@@ -61,7 +62,7 @@ export interface ReturnCtx {
 
 /**
  * §8.4: when `away` (or asleep) changes to `active`, greet after > 30 min away
- * (`morning` on the first return of the local day after 04:00, else
+ * (`morning` on the first return of the local day between 04:00 and noon, else
  * `welcomeBack`, at most one per 2 h); otherwise, if asleep, a silent `wake`.
  */
 export function returnGreeting(prev: ActivityState, next: ActivityState, now: number, ctx: ReturnCtx): ReturnGreeting {
@@ -71,7 +72,7 @@ export function returnGreeting(prev: ActivityState, next: ActivityState, now: nu
   const awayFor = prev.awaySince !== null ? now - prev.awaySince : 0;
   if (awayFor > GREETING_AWAY_MS) {
     const today = localDay(now);
-    if (localHour(now) >= MORNING_FROM_HOUR && ctx.lastMorningDay !== today) return 'morning';
+    if (isMorningHour(localHour(now)) && ctx.lastMorningDay !== today) return 'morning';
     if (now - ctx.lastWelcomeBackAt >= WELCOME_BACK_GAP_MS) return 'welcomeBack';
   }
   return ctx.asleep ? 'wake' : null;
