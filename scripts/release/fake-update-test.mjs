@@ -4,7 +4,7 @@
 //   npm run build && node scripts/release/fake-update-test.mjs            # check, download, ready
 //   npm run build && node scripts/release/fake-update-test.mjs --blocked  # feed on a non-GitHub host is refused
 //
-// 1. Makes a temp dir with an unsigned Perch.app zip and a latest-mac.yml for version 0.1.4 (higher than package.json).
+// 1. Makes a temp dir with an unsigned Perch.app zip and a latest-mac.yml for version 0.1.5 (higher than package.json).
 // 2. Serves it on http://127.0.0.1:<port>/ and writes a dev-app-update.yml (generic provider) pointing there.
 // 3. Starts the real app (`electron .`) with PERCH_UPDATE_TEST_FEED, opens the Settings/Den window through a second
 //    launch, and drives window.perchUpdates over CDP: state → check → wait for "ready" → restart (which, in test mode,
@@ -29,7 +29,7 @@ if (!existsSync(path.join(root, 'out/main/index.js'))) {
   process.exit(2);
 }
 
-const NEW = '0.1.4';
+const NEW = '0.1.5';
 const BLOCKED = process.argv.includes('--blocked');
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'perch-fake-update-'));
 const srv = path.join(tmp, 'srv');
