@@ -232,7 +232,7 @@ Honest list. Everything below compiles and is covered by unit tests where the lo
 - **Mic UI:** the voice-first compose field was driven by screenshots; real capture and the OS permission prompt were not exercised in this session.
 - **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
 - **Perch on windows:** the macOS helper was run from Electron on one Mac (first snapshot in about 250 ms, about 2 ms per snapshot after that); the hop, ride and fall logic is unit-tested with synthetic windows. The Windows helper (PowerShell + C#) has not been run on Windows. The no-Screen-Recording claim rests on Apple's documented rule (only `kCGWindowName` is gated); the test Mac already had that permission for the terminal, so it was not checked on a Mac without it.
-- Not in v1: more than one pet at once, Shimeji/GIF/Aseprite import, code signing, auto-update, always-on listening.
+- Not yet: more than two pets at once, GIF/Aseprite import, Windows and Linux code signing, always-on listening.
 
 ## Support
 
