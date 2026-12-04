@@ -8,6 +8,9 @@
  * every hit region the renderer reported for longer than WATCHDOG_GRACE_MS.
  */
 import type { Rect } from '../shared/ipc.js';
+import { POINTER_SEEN_MS } from '../shared/pointer-seen.js';
+
+export { POINTER_SEEN_MS };
 
 /** How long an interactive overlay may see the cursor outside all of its hit regions before it is forced back. */
 export const WATCHDOG_GRACE_MS = 1000;
@@ -114,8 +117,15 @@ export function distanceToRegions(p: { x: number; y: number }, regions: readonly
  */
 export const RESCUE_REACH_PX = 100;
 
-/** The delay before the next rescue poll, given how far the cursor is from the nearest hit core (global px). */
-export function rescueDelayMs(distancePx: number, allAsleep = false): number {
+/**
+ * The delay before the next rescue poll, given how far the cursor is from the nearest hit core (global px).
+ * `forwarding`: the overlays are hearing pointer moves (no missed move since the renderer last reported one). The
+ * renderer then hit-tests every move itself, so the rescue is only a backstop for forwarding that breaks silently: it
+ * polls at RESCUE_MAX_MS wherever the cursor is, which still lands a click within ~300 ms. After a missed move it
+ * polls at the distance-based rate below until the renderer hears the pointer again.
+ */
+export function rescueDelayMs(distancePx: number, allAsleep = false, forwarding = false): number {
+  if (forwarding) return RESCUE_MAX_MS;
   if (allAsleep && distancePx > RESCUE_REACH_PX) return RESCUE_MAX_MS;
   if (!(distancePx > 0)) return RESCUE_INTERVAL_MS; // on a core, or NaN: poll fast
   const reach = (distancePx / RESCUE_MAX_PX_PER_S) * 1000;
@@ -137,4 +147,31 @@ export function rescueStep(i: RescueInput): { latched: boolean; force: boolean }
   if (!i.live || !pointInRegions(i.cursor, i.hits, 0)) return { latched: false, force: false };
   if (i.interactive || i.latched) return { latched: true, force: false };
   return { latched: true, force: true };
+}
+
+/**
+ * Forwarding health, from events instead of a fast poll. The renderer tells main it heard a pointer move, at most once
+ * every POINTER_SEEN_MS (overlay main.ts). Main already samples the cursor for the rescue: if the cursor moved inside a
+ * live overlay between two samples and that overlay's renderer reported nothing, AppKit has stopped forwarding moves
+ * (a missed move), and the rescue polls fast near the pets again until the renderer hears the pointer.
+ */
+/** Cursor moves shorter than this between two samples are not moves (rounding at fractional scale factors). */
+export const MOVE_EPS_PX = 2;
+
+export interface MissInput {
+  /** the previous rescue sample (global DIP) and when it was taken; null before the first */
+  prev: { x: number; y: number; at: number } | null;
+  cursor: { x: number; y: number };
+  /** the cursor is inside a shown, ready overlay that should be hearing it (no native dialog up) */
+  covered: boolean;
+  /** when that overlay's renderer last reported a pointer move (-Infinity: never) */
+  heardAt: number;
+}
+
+/** True when the cursor moved across a live overlay since the last sample but its renderer heard no move. */
+export function missedMove(i: MissInput): boolean {
+  if (!i.prev || !i.covered) return false;
+  if (Math.hypot(i.cursor.x - i.prev.x, i.cursor.y - i.prev.y) < MOVE_EPS_PX) return false;
+  // any move after prev.at was either reported, or came within POINTER_SEEN_MS of a report (the renderer's throttle)
+  return i.heardAt < i.prev.at - POINTER_SEEN_MS;
 }

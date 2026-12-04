@@ -142,6 +142,12 @@ export function registerIpc(deps: IpcDeps): void {
     if (id !== null) overlays.setInteractive(id, interactive === true);
   });
 
+  // the renderer heard a pointer move (throttled to one per shared/pointer-seen.ts POINTER_SEEN_MS): the rescue relaxes
+  ipcMain.on('overlay:pointer-seen', (e) => {
+    const id = displayOf(e);
+    if (id !== null) overlays.pointerSeen(id);
+  });
+
   ipcMain.on('overlay:compose', (e, open: unknown, focus: unknown) => {
     const id = displayOf(e);
     if (id !== null) overlays.setCompose(id, open === true, focus === true);

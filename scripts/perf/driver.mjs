@@ -382,6 +382,7 @@ async function runState(name, run) {
       await sleep((settle + 6) * 1000);
     }
     const spawns0 = hook ? await evalMain(`return JSON.parse(JSON.stringify(perf.spawns))`) : null;
+    const where0 = hook ? await whereIs() : null;
     let i = 0;
     if (hook) {
       const tick = async () => {
@@ -427,6 +428,9 @@ async function runState(name, run) {
     }
     if (timer) clearInterval(timer);
     if (checker) clearInterval(checker);
+    const where1 = hook ? await whereIs() : null;
+    // where Laxman's cursor sat (the rescue polls faster near a pet), cursor samples/s in main, and the power source
+    const cursor = where0 && where1 ? { start: where0, end: where1, samplesPerSec: +((where1.samples - where0.samples - 1) / secs).toFixed(2) } : null;
     let renderer = null;
     let mainTimers = null;
     let spawns = null;
@@ -438,7 +442,7 @@ async function runState(name, run) {
         mainTimers = await evalMain(`return { created: perf.timers.created, perSec: perf.timers.created / ${secs}, top: Object.entries(perf.timers.byKey).sort((a,b)=>b[1]-a[1]).slice(0,15), ipcPerSec: Object.fromEntries(Object.entries(perf.ipc).map(([k, v]) => [k, +(v / ${secs}).toFixed(2)])) }`);
       }
     }
-    result = { mode: 'state', state: name, run, secs, settle, instrument, hook, drift, prof, statesSeen: states.slice(0, 20), spawns, renderer, mainTimers, procs: smp.procs, summary: summarise(smp), per: compact(smp.per), top: smp.top };
+    result = { mode: 'state', state: name, run, secs, settle, instrument, hook, drift, prof, power: powerSource(), cursor, statesSeen: states.slice(0, 20), spawns, renderer, mainTimers, procs: smp.procs, summary: summarise(smp), per: compact(smp.per), top: smp.top };
   } finally {
     if (timer) clearInterval(timer);
     await killAll();
@@ -446,6 +450,26 @@ async function runState(name, run) {
   result.tag = opt('--tag') ?? null;
   result.css = opt('--css') ?? null;
   write(`${name}${opt('--tag') ? '+' + opt('--tag') : ''}-${flag('--profile') ? 'prof' : instrument ? 'instr' : hook ? 'run' : 'nohook'}${run}`, result);
+}
+/** The cursor's distance (DIP) to the nearest pet box and the main process's cursor sample count so far. */
+async function whereIs() {
+  try {
+    return await evalMain(`const c = electron.screen.getCursorScreenPoint(); const boxes = [perf.pc.snapshot()];
+      const hh = perf.pc.hh; if (hh && hh.companions) for (const p of hh.companions.values?.() ?? []) { try { boxes.push(p.snapshot()); } catch {} }
+      let d = Infinity; for (const s of boxes) { const dx = Math.max(s.x - s.width / 2 - c.x, 0, c.x - (s.x + s.width / 2)); const dy = Math.max(s.y - s.height - c.y, 0, c.y - s.y); d = Math.min(d, Math.hypot(dx, dy)); }
+      return { x: c.x, y: c.y, petDistance: Math.round(d), samples: perf.cursorSamples };`, 3000);
+  } catch {
+    return null;
+  }
+}
+function powerSource() {
+  try {
+    const b = execFileSync('pmset', ['-g', 'batt'], { encoding: 'utf8' });
+    const lpm = execFileSync('pmset', ['-g'], { encoding: 'utf8' }).match(/lowpowermode\s+(\d)/);
+    return `${(b.match(/'([^']+)'/) || [])[1] ?? '?'}${lpm ? (lpm[1] === '1' ? ', LPM on' : ', LPM off') : ''}`;
+  } catch {
+    return null;
+  }
 }
 function compact(per) {
   return per.map((p) => [p.t, p.total, p.byKind, p.ws]);

@@ -2,6 +2,7 @@ import { volumeGain } from '../../shared/settings.js';
 import { mouthFrom } from './mouth.js';
 import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
+import { shouldReportPointer } from '../../shared/pointer-seen.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import { CompanionView, COALESCE_MS } from './companion.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
@@ -1822,8 +1823,14 @@ const gestures = new GestureTracker({
   },
 });
 
+// main's pointer rescue polls slowly while it knows the overlay hears the pointer (click-through.ts missedMove)
+let pointerSeenAt = -Infinity;
 window.addEventListener('mousemove', (e) => {
   const now = performance.now();
+  if (init?.platform === 'darwin' && shouldReportPointer(now, pointerSeenAt)) {
+    pointerSeenAt = now;
+    perch.pointerSeen();
+  }
   const x = ptX(e);
   const y = ptY(e);
   lastPointer.x = x;

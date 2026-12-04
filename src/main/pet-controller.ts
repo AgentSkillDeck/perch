@@ -1,3 +1,4 @@
+import { gridDelay } from '../shared/tick-grid.js';
 import { app, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import type { GestureMessage, HelpMessage, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../shared/ipc.js';
 import { LEAD_PET_ID, type PetInstance, type Settings } from '../shared/settings.js';
@@ -85,6 +86,15 @@ export const HIDDEN_TICK_MS = 5000;
 export function fastTickMs(profile: PowerProfile | undefined): number {
   const cap = POWER_LIMITS[profile ?? 'normal'].fpsCap;
   return cap === null ? FAST_TICK_MS : Math.max(FAST_TICK_MS, Math.round(1000 / cap));
+}
+
+/**
+ * A quiet tick (SLOW_TICK_MS awake, QUIET_TICK_MS asleep) waits until the next multiple of its period on the wall
+ * clock (shared/tick-grid.ts), at least a fifth of a period away, so the steady cadence is unchanged and two quiet
+ * ticks never run back to back.
+ */
+export function quietTickDelay(now: number, periodMs: number): number {
+  return gridDelay(now, periodMs, Math.round(periodMs / 5));
 }
 
 /** The main loop's next tick: 30 Hz while the pet moves (capped by the power profile), 4 Hz awake, 1 Hz asleep, every 5 s paused or shy. */
@@ -1197,7 +1207,10 @@ export class PetController {
     let ms = tickInterval({ paused: env.paused, shy: !!this.shy, asleep: this.state.mode === 'sleep', active: isActive(this.state) }, this.travelTick(env) ?? fastTickMs(this.powerProfile));
     // riding a window that is being moved: keep up with it
     if (this.state.perch && now - this.rideMovedAt < RIDE_FAST_MS) ms = Math.min(ms, fastTickMs(this.powerProfile));
-    this.schedule(hhMs !== null ? Math.min(ms, hhMs) : ms);
+    ms = hhMs !== null ? Math.min(ms, hhMs) : ms;
+    // the quiet cadences land on a shared wall-clock grid, so every pet's tick and the pointer rescue wake main together
+    // (Date.now() here, not the tick's start: setTimeout counts from now, after the tick's work)
+    this.schedule(ms === SLOW_TICK_MS || ms === QUIET_TICK_MS ? quietTickDelay(Date.now(), ms) : ms);
   }
 
   /** The tick while walking or running on the ground at the travel frame rate; null otherwise (chasing stays fast). */

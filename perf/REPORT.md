@@ -1,5 +1,138 @@
 # Perch performance report (macOS, Apple M3)
 
+## v0.1.2 pass, "lighter while idle and asleep" (2026-12-04/05 night, for v0.1.3)
+
+Branch `JKL404/lighter-012`, rebased onto `origin/main` `8ddf016` (v0.1.2) with no conflicts. Measured before the
+rebase: before = `594e46c` (frozen at `/tmp/lighter012-prof/app-before2`). v0.1.2's own changes (album, updates,
+pet picker) don't touch the overlay timers or the rescue.
+
+### What changed
+
+**`5695161` + `7bff67d`: the pointer rescue is event-driven while the overlay hears the pointer.**
+- Electron has no global cursor-move event (`screen` only reports display changes; the `mouse-*` events in
+  `electron.d.ts` belong to `Tray`). Short of a native module, main can only learn that the cursor moved by sampling it.
+  So the change is in when main needs to sample *fast*.
+- The overlay renderer now tells main it heard a pointer move (`overlay:pointer-seen`). It sends the first move at
+  once, then at most one every 200 ms (`shared/pointer-seen.ts`). This is macOS only, and only while the mouse moves
+  over the overlay.
+- Main's rescue samples already show when the cursor moved across a live overlay. If that overlay's renderer reported
+  nothing, AppKit has stopped forwarding: that is a **missed move** (`click-through.ts missedMove`).
+- **Normal case (forwarding works):** the renderer hit-tests every move itself, so the rescue is only a backstop. It
+  polls every 250 ms wherever the cursor is (was 50 ms anywhere within 500 px of a pet). A click on a pet still lands
+  within ~300 ms, even if forwarding broke a moment before.
+- **After a missed move:**
+  - Forwarding is re-armed at once, rather than at the next 2 s re-arm.
+  - The rescue polls at the old distance-based rate (50 ms near a pet) while the cursor is moving.
+  - A still cursor gets the 250 ms backstop (`7bff67d`). A wrongly flagged miss, such as another window taking the
+    pointer, can then never keep 20 Hz polling going while the cursor is parked.
+  - The next heard move returns the rescue to the normal case.
+- The latch, the force logic and the watchdog are unchanged.
+
+**`b293a36`: quiet timers on one wall-clock grid.**
+- Each pet's slow tick (250 ms awake, 1 s asleep) and the rescue's 250 ms backstop ran at whatever phase they started.
+  Two pets and the rescue therefore woke main separately, up to 12 times a second.
+- They now land on multiples of their period (`shared/tick-grid.ts`), so they fire in the same wakeup.
+  - A review found that the first version (`b293a36`) computed the pet's delay from the time at the tick's start, so
+    it fired late by the tick's work time. The fix (`e83baa2`) computes it when scheduling.
+  - **Checked live** (two pets idle, a hooked test copy, 5 s): the rescue and the lead pet's tick both fire 0-3 ms past
+    the same 250 ms grid points. The companion ticked 5 times in the 5 s, on the same grid.
+  - Whether the operating system really merges them into one wakeup was not measured on its own.
+  - The cadence is unchanged.
+  - A pet's first quiet tick after a change is at least a fifth of a period away.
+  - The rescue never waits more than 250 ms.
+
+**`548a7c5`: harness.** Each run now records:
+- the power source and Low Power Mode;
+- the cursor's distance to the nearest pet, at the start and the end of the run;
+- main's cursor samples per second (`hook.cjs` counts `screen.getCursorScreenPoint`). This is the rescue's poll rate,
+  plus the pet controller's own reads.
+
+### Measured (round 2: before `594e46c` against after `7bff67d`)
+
+- **Method:** 3 runs per state, interleaved (before, after, before, after, and so on), each 45 s after a 12 s settle.
+- **Power:** battery with Low Power Mode on (profile `low`), unlike the AC runs of v0.1.1. The two rounds can't be
+  compared across.
+- **Machine state:** other agents were building and shipping v0.1.2, and `fseventsd`, Time Machine and headless Chrome
+  were busy. The 1-minute load average ranged from **5 to 84** during the runs (logged per run in
+  `/tmp/lighter012-prof/formal2.log`), so **whole-app CPU % is mostly noise in this round.**
+- **The steadiest numbers are main's cursor samples/s and main-process CPU.**
+- Cursor distance is to the nearest pet at the start of the run. Laxman's cursor sat wherever it was; the mouse was
+  never moved.
+
+| State | Build | CPU % total, mean (runs) | main % (runs) | renderer % | GPU % | cursor samples/s (runs) | cursor to pet, px | WindowServer % |
+|---|---|---|---|---|---|---|---|---|
+| One pet asleep | before | 1.53 (0.55, 3.50, 0.53) | 0.22, 1.44, 0.30 | 0.06-1.18 | 0.03-0.92 | 5.9, 7.4, 5.9 | 282, 138, 816 | 18-24 |
+| One pet asleep | **after** | **0.77 (0.53, 1.25, 0.53)** | **0.19, 0.30, 0.17** | 0.04-0.25 | 0.05-0.09 | 6.0, 6.5, 6.1 | 282, 205, 816 | 19-24 |
+| One pet idle | before | 3.18 (2.68, 4.04, 2.81) | 0.76, 1.10, 0.59 | 0.54-1.02 | 0.78-1.11 | **22.3, 26.5, 17.5** | 282, 313, 816 | 18-30 |
+| One pet idle | **after** | 4.76 (9.52, 2.92, 1.84) | 3.84, 0.77, **0.29** | 0.46-2.61 | 0.68-1.55 | **7.5, 7.1, 6.8** | 678, 730, 816 | 16-31 |
+| Two pets idle | before | 3.06 (4.06, 2.69, 2.44) | 1.02, 0.61, 0.57 | 0.64-1.15 | 0.83-1.25 | **26.1, 17.0, 17.0** | 274, 923, 923 | 6-25 |
+| Two pets idle | **after** | **2.87 (4.50, 2.24, 1.87)** | **0.64, 0.40, 0.38** | 0.50-1.03 | 0.69-1.28 | **7.6, 7.0, 6.7** | 817, 923, 923 | 4-25 |
+
+What the numbers say:
+- **The rescue's poll rate is down 2.5-4 times wherever the cursor sits.**
+  - Before, main sampled the cursor 17-27 times a second in idle and two pets idle, because the cursor was within
+    500 px of a pet.
+  - After, it samples 6.7-7.6 times a second: the 4 Hz backstop, plus the pet controller's own reads.
+  - Asleep was already 4 Hz in v0.1.1 with the cursor more than 100 px from the pet. Within 100 px it was 20 Hz;
+    round 1 caught that at 80 px, 14.1/s before against 7.8/s after.
+- **Main-process CPU is lower in 8 of 9 after runs (0.17-0.77 against 0.22-1.44).**
+  - The exception is idle after run 1: 3.84 % in main while the cursor samples stayed at 7.5/s. Renderer and GPU were
+    high in that run too (2.6 / 1.5), during a load spike, so it isn't the rescue.
+- **Totals against the targets, as medians of 3 because of the noise:**
+  - **asleep 0.53 %** (target 0.5): at the line, not clearly under.
+  - **idle 2.92 %** (target 2): not met.
+  - **two pets idle 2.24 %** (target 3.5): met on battery and Low Power Mode, which caps the frame rate lower than AC.
+  - These need a quiet-machine rerun on AC before anyone quotes them.
+- **Renderer and GPU:**
+  - One instrumented idle run on the final build (`perf/data/runs-v012-r2-after/idle-instr1.json`) shows:
+    - no rAF, no `setInterval`, no running CSS animations;
+    - 2.4 timer callbacks/s in the overlay;
+    - 1.9 presents/s (battery profile; the v0.1.1 AC run had 3.4);
+    - main→overlay IPC unchanged (`overlay:pet` 0.18/s, `overlay:config` 0.09/s).
+  - Main's quiet timers now come out at 247-249 ms (grid-aligned), plus the 100 ms ambient steps.
+  - The new `overlay:pointer-seen` is sent only while the mouse moves over the overlay. With the cursor still there
+    is no heartbeat.
+  - The v0.1.1 asleep instrumented run (`perf/data/runs-v011-main/asleep-instr1.json`) had no rAF, no animations and
+    0.3 timer callbacks/s in the overlay. Asleep was not re-instrumented on this build.
+  - No redundant timer, hidden CSS animation or IPC heartbeat was found. What remains is frames that show real motion.
+    Cutting them changes what a user sees, so nothing was cut.
+
+Round 1 (before `594e46c` against `b293a36`, without the still-cursor bound) is kept in `perf/data/runs-v012-{before,after}/`.
+- Load rose from 8 to above 30 during it, and one after-asleep run had a 20 s burst at 20-30 % from desktop activity.
+  Its totals are not used.
+- Its cursor samples/s agree: idle 26-30 before against 7-8 after.
+- One of its two-pet runs sat at 26/s because a move was flagged as missed (most likely Laxman's own Perch overlay
+  taking the pointer over the test copy). `7bff67d` stops a parked cursor from holding that rate.
+
+### Checked in the app (test copy, own profile, CDP only)
+
+- `perf/data/v012-shots/after-idle-overlay.png`: the after build's overlay, a cat at rest, drawn as before.
+- In the live copy:
+  - real forwarded moves set the overlay's `heardAt`, and synthetic CDP `mouseMoved` events refresh it, so the
+    renderer-to-main report works end to end;
+  - the forwarding-lost flag stayed clear through 30 s of normal use;
+  - cursor samples ran at 5.75/s idle, with the cursor 500+ px from the pet.
+
+### Not done, and why
+
+- **Asleep at or under 0.5 % is not shown.** The median is 0.53 % on battery and Low Power Mode, on a loaded machine.
+  - What is left: the 1 Hz sleep tick (now on the shared grid), the 2 s forwarding re-arm, the 0.125 fps sleep
+    frames, and the Chromium floor.
+  - The v0.1.1 floor table puts 0.25 fps alone at ~0.6 %.
+  - Below this needs fewer sleep frames, which is a visible change.
+- **Idle at or under 2 %** is not met. The remaining cost is the rest-tier frames (3.4 presents/s at ~0.6-1 % each).
+  Lowering it needs a design decision on breathing and twitch rates.
+- **The 2 s re-arm was left alone.** A missed move now re-arms at once, so the periodic one could likely go to 10 s.
+  It was added for a real click-through bug, though, and the what-if (`asleepNoRearm`) was lost in the noise.
+- **Not verified:**
+  - a real AppKit forwarding drop. It can't be triggered on demand without moving the mouse; it is covered by
+    `tests/click-through.test.ts` with a fake window.
+  - Windows (the rescue is macOS only, unchanged there).
+  - an AC, quiet-machine rerun.
+- **Raw data:**
+  - `perf/data/runs-v012-r2-{before,after}/` (round 2);
+  - `perf/data/runs-v012-{before,after}/` (round 1; before asleep run 3 failed to launch).
+
 ## v0.1.1 pass, round 2 (2026-12-04 evening): asleep rescue rate, memory, the swap heap creep
 
 ### Asleep: the pointer rescue polls 4 times a second while every pet sleeps (`35b64df`)
