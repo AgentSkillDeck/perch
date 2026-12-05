@@ -40,6 +40,8 @@ export interface PetPose {
   micro: string[];
   /** hamster cheek fill 0..3 (PetSnapshot.cheeks); other rigs ignore it */
   cheeks?: number;
+  /** napping through a touch reaction (sleepy stretch, roll-over, src/shared/behaviour/touch.ts): eyes stay closed */
+  asleep?: boolean;
 }
 
 /** A PetPose with every field at rest; spread it and override what you need. */
@@ -79,6 +81,8 @@ export interface PetRig {
   setTint?(hex: string | null): void;
   /** leg joints, for the PERCH_DEBUG gait probe (rotation.x per leg) */
   legs?: readonly THREE.Object3D[];
+  /** the eye state drawn last frame ('open', 'closed', 'happy'…), for tests; rigs without eyes leave it out */
+  eyeState?(): string;
   dispose(): void;
 }
 

@@ -427,6 +427,8 @@ export function createCat(): PetRig {
       const k = t < 0.6 ? 1 - smooth(t / 0.6) : t < 0.9 ? 0 : smooth((t - 0.9) / 0.6);
       eyes.lidOverride = Math.max(0.08, k);
     } else eyes.lidOverride = -1;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, stare ? { x: 0, y: 0 } : p.glance, eyeState, time);
     mouth.scale.y = anim === 'happy' || p.pet > 0.3 ? 1.6 : anim === 'fall' ? 1.8 : yawnK > 0 ? 0.6 + 1.6 * yawnK : chompK > 0 ? 0.6 + 1.8 * chompK : 0.6;
     mouth.scale.x = anim === 'fall' ? 0.6 : 1;
@@ -496,6 +498,7 @@ export function createCat(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.05,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

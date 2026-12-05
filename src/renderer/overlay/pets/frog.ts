@@ -464,6 +464,8 @@ export function createFrog(): PetRig {
     let look = p.glance;
     if (anim === 'tongue' && p.glance && tl < 0.6) look = { x: p.glance.x * 1.6, y: p.glance.y * 1.6 }; // tracks the fly hard
     if (anim === 'shrug' && crossed(0.6)) eyes.blink(0.6);
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, look, eyeState, time);
     // per-eye yaw: stare crosses both eyes every ~3 s; micro 'glance' turns one eye only
     const cross = staring ? bump(phase(time % 3, 2.5, 0.5)) : 0;
@@ -529,6 +531,7 @@ export function createFrog(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 0.8,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

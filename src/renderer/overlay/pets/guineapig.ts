@@ -575,6 +575,8 @@ export function createGuineaPig(): PetRig {
     else if (sq > 0.25 || chatter) eyeState = 'squint';
     else if (anim === 'loaf' || flopK > 0.5) eyeState = 'half';
     eyes.lidOverride = -1;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, p.glance, eyeState, time);
 
     // --- facing: a clear 3/4 view at rest so the long body reads; side-on while trotting ---
@@ -627,6 +629,7 @@ export function createGuineaPig(): PetRig {
 
   const rig: PetRig & { head: THREE.Object3D } = {
     root,
+    eyeState: () => eyes.state,
     height: 0.75,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

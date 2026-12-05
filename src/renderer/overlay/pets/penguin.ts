@@ -457,6 +457,8 @@ export function createPenguin(): PetRig {
     else if (anim === 'offended' && t > 0.7) eyeState = 'half';
     else if (anim === 'stretch' && t < 0.5) eyeState = 'half';
     const look = anim === 'stare' ? { x: 0, y: 0 } : p.glance;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, look, eyeState, time);
     let openTarget = 0;
     if (panic) openTarget = 0.5 + Math.sin(time * 18) * 0.15;
@@ -547,6 +549,7 @@ export function createPenguin(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.05,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

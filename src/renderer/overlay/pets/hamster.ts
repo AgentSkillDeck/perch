@@ -520,6 +520,8 @@ export function createHamster(): PetRig {
     else if (sq > 0.25 || anim === 'offended') eyeState = 'squint';
     else if (anim === 'loaf') eyeState = 'half';
     eyes.lidOverride = -1;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, p.glance, eyeState, time);
 
     // --- facing ---
@@ -599,6 +601,7 @@ export function createHamster(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 0.78,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

@@ -640,6 +640,8 @@ export function createDragon(): PetRig {
     const faceUser = Math.max(flapGlance, offGlance);
     let look = p.glance ? { x: p.glance.x * (1 + 0.6 * gEyes), y: p.glance.y * (1 + 0.6 * gEyes) } : null;
     if (faceUser > 0) look = { x: lerp(look?.x ?? 0, 0, faceUser), y: lerp(look?.y ?? 0, 0, faceUser) };
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, look, eyeState, time);
     let mouthY = pleased || anim === 'dance' ? 1.4 : anim === 'fall' ? 1.7 : 0.5;
     if (yawnK > 0) mouthY = 0.5 + 1.7 * yawnK; // yawn wide
@@ -714,6 +716,7 @@ export function createDragon(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.1,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

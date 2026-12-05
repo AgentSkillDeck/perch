@@ -526,6 +526,8 @@ export function createBunny(): PetRig {
     // bunnies nap with their eyes open: lids at 0.3 during sleep
     eyes.lidOverride = sleeping ? 0.3 : -1;
     const look = refuse && t >= 0.6 && t < 1.2 ? { x: p.facing, y: -0.3 } : p.glance;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, look, eyeState, time);
 
     // --- facing ---
@@ -589,6 +591,7 @@ export function createBunny(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.0,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
