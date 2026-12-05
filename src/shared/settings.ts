@@ -60,8 +60,8 @@ export const ATTENTION_LEVELS = ['chill', 'normal', 'clingy'] as const;
 export type AttentionLevel = (typeof ATTENTION_LEVELS)[number];
 export const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 
-/** The most pets this build allows, whatever `maxPets` says (design/multi-pet/SPEC.md A.3). Four since v0.1.9. */
-export const MAX_PETS_NOW = 4;
+/** The most pets this build allows, whatever `maxPets` says (design/multi-pet/SPEC.md A.3). Three since v0.1.9. */
+export const MAX_PETS_NOW = 3;
 export const MAX_PETS_CHOICES = [2, 3, 4, 5] as const;
 export type MaxPets = (typeof MAX_PETS_CHOICES)[number];
 /** Removed pets kept for "Bring back", newest first. */

@@ -51,10 +51,10 @@ describe('multi-pet settings (SPEC §1.5, A.3)', () => {
     const capped = migrate({ petId: 'cat', maxPets: 5, pets: five });
     expect(capped.pets).toHaveLength(MAX_PETS_NOW);
     expect(capped.maxPets).toBe(5);
-    // a file from v0.1.8 or earlier saved the then-forced 2: it lifts to this build's cap of four
+    // a file from v0.1.8 or earlier saved the then-forced 2: it lifts to this build's cap of three
     const old = migrate({ petId: 'cat', maxPets: 2, pets: five.slice(0, 4) });
     expect(old.maxPets).toBe(MAX_PETS_NOW);
-    expect(old.pets).toHaveLength(4);
+    expect(old.pets).toHaveLength(MAX_PETS_NOW);
   });
 
   it('4b. names, sizes, colours and positions are sanitised per pet', () => {

@@ -1208,7 +1208,7 @@ function renderHousehold(next: SettingsSnapshot): void {
   const atCap = s.pets.length >= petCap(s.maxPets);
   $<HTMLButtonElement>('hh-add').disabled = atCap;
   sel.disabled = atCap;
-  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Up to four pets at once. More pets use a bit more battery.';
+  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Up to three pets at once. More pets use a bit more battery.';
   const away = $('hh-away');
   $('hh-away-group').hidden = s.petsAway.length === 0;
   away.replaceChildren(

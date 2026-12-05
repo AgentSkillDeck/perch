@@ -37,7 +37,7 @@ import { SOCIAL } from '../../src/shared/household/social-generated.js';
 import { ACTIONS, ANIMS } from '../../src/shared/behaviour/vocab.js';
 import { ATTENTION } from '../../src/shared/attention/generated.js';
 import { getSpecies, SPECIES_IDS } from '../../src/shared/species/index.js';
-import { defaultSettings, defaultSocial, migrate, sanitizeSettings, SOCIAL_FREQUENCIES } from '../../src/shared/settings.js';
+import { defaultSettings, defaultSocial, MAX_PETS_NOW, migrate, sanitizeSettings, SOCIAL_FREQUENCIES } from '../../src/shared/settings.js';
 import type { World, WorldPet } from '../../src/shared/household/world.js';
 import { ctx, DISPLAY, Sim, world, wpet } from './helpers.js';
 
@@ -604,8 +604,9 @@ describe('every species through every activity (2, 3 and 4 pets, both motion set
 });
 
 describe('the household cap and the Den', () => {
-  it('four pets at once; a v0.1.8 settings file (its forced cap of 2) lifts to four', () => {
-    expect(migrate({ petId: 'cat', maxPets: 2 }).maxPets).toBe(4);
+  it('three pets at once; a v0.1.8 settings file (its forced cap of 2) lifts to three', () => {
+    expect(MAX_PETS_NOW).toBe(3);
+    expect(migrate({ petId: 'cat', maxPets: 2 }).maxPets).toBe(3);
     expect(migrate({ petId: 'cat', maxPets: 3 }).maxPets).toBe(3);
   });
 });
