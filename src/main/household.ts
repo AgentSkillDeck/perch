@@ -276,7 +276,11 @@ export class Household {
     const left = d.workArea.x + w;
     const right = d.workArea.x + d.workArea.width - w;
     const dir = st.x + 2.5 * w * 2 < right ? 1 : -1;
-    return { x: Math.min(right, Math.max(left, st.x + dir * 2.5 * w * 2)), displayId: d.id };
+    const x = Math.min(right, Math.max(left, st.x + dir * 2.5 * w * 2));
+    // with three or four pets, the next one never lands on top of one already there
+    const here = this.all().filter((pc) => pc.stateView().displayId === d.id).map((pc) => ({ x: pc.stateView().x, width: pc.dims().width, displayId: d.id }));
+    const floors = { [d.id]: { left: d.workArea.x, right: d.workArea.x + d.workArea.width, y: d.workArea.y + d.workArea.height } };
+    return { x: keepApart(x, { x, width: w, displayId: d.id }, here, floors), displayId: d.id };
   }
 
   /** Apply a validated pets:* action (popover, Den, tray). */
@@ -628,7 +632,9 @@ export class Household {
 
   /** After a run: pets left overlapping (a scuffle ends nose to nose) step aside, after their last beat. */
   private spreadAfter(ids: readonly string[], world: World): void {
-    const moves = spreadApart(ids, world.pets, world.floors, this.dragged ? [this.dragged] : []);
+    // the run's pets first, then anyone watching who ended up in the way
+    const rest = world.pets.map((p) => p.id).filter((id) => !ids.includes(id));
+    const moves = spreadApart([...ids, ...rest], world.pets, world.floors, this.dragged ? [this.dragged] : []);
     for (const [id, x] of Object.entries(moves)) this.enqueue(id, [{ type: 'goTo', x, run: false }], false);
   }
 
@@ -876,10 +882,10 @@ export class Household {
     const side = c && c.x < a.x ? -1 : 1;
     const rm = this.lead.reducedMotion();
     const steps: Step[] = [];
-    if (!rm) steps.push({ type: 'goTo', x: clampToFloor(a.x + side * (a.width / 2 + b.width / 2 - 0.15 * Math.min(a.width, b.width)), b, world.floors), run: false });
+    if (!rm) steps.push({ type: 'goTo', x: clampToFloor(a.x + side * (a.width / 2 + b.width / 2 + 2), b, world.floors), run: false });
     steps.push({ type: 'call', fn: () => pb.face(a.x >= pb.stateView().x ? 1 : -1) }, { type: 'call', fn: () => pb.jointVoice('call') }, { type: 'anim', anim: this.animFor(pb, 'reach'), holdMs: 1400 });
     this.enqueue(b.id, steps, true);
-    // the petted pet shuffles over a little to make room, with a small shrug (it keeps being petted)
+    // the petted pet shuffles over a little to make room (they end up shoulder to shoulder), with a small shrug
     if (!rm) this.enqueue(id, [{ type: 'goTo', x: clampToFloor(a.x - side * 24, a, world.floors), run: false }, { type: 'anim', anim: this.animFor(pa, 'shrug'), holdMs: 600 }], true);
     this.director = recordMoment(this.director, a, b, now, 0.01);
     if (Math.random() < JEALOUS_LINE_CHANCE) this.banterPair(pa, pb, 'jealous', null, now);
@@ -1804,7 +1810,7 @@ export class Household {
     const c: JointCandidate = { defId, special: sp?.id ?? null, pets: chosen.map((p) => p.id), roles, score: 1, durationMs: def.durationMs[1] };
     if (this.run) this.endRunFor(this.run.run.pets[0]);
     this.budget = { ...this.budget, tokens: { ...this.budget.tokens, setPiece: Math.max(1, this.budget.tokens.setPiece ?? 0) } };
-    return this.startRun(c, world, now);
+    return this.startRun(c, world, now, true); // a proof run: no token (debug only)
   }
 
   /** Debug/CDP: the attention ladder's seeker steps now (skip the waits). */
