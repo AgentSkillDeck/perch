@@ -154,6 +154,16 @@ export const SOCIAL: SocialData = {
       "then": "happy",
       "recipe": "Play-bow, rear wiggle, one hop back, sniff."
     },
+    "retriever": {
+      "anim": "bow",
+      "then": "happy",
+      "recipe": "A big friendly play-bow, the whole back end wagging, then a gentle sniff: everyone is a friend."
+    },
+    "doodle": {
+      "anim": "dance",
+      "then": "think",
+      "recipe": "Bounces on the spot (the poodle prance), then a curious head tilt and a sniff."
+    },
     "dragon": {
       "anim": "flap",
       "then": "bow",
@@ -215,6 +225,16 @@ export const SOCIAL: SocialData = {
       "Biscuit",
       "Waffles",
       "Pickle"
+    ],
+    "retriever": [
+      "Sunny",
+      "Bailey",
+      "Honey"
+    ],
+    "doodle": [
+      "Teddy",
+      "Milo",
+      "Coco"
     ],
     "dragon": [
       "Pip",

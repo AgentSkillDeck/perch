@@ -26,7 +26,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 const SPECIES_EMOJI: Record<string, string> = {
-  cat: '🐱', dog: '🐶', dragon: '🐲', duck: '🦆', penguin: '🐧', frog: '🐸', slime: '🟢', bunny: '🐰', hamster: '🐹', guineapig: '🐹', kangaroo: '🦘', lyrebird: '🪶',
+  cat: '🐱', dog: '🐶', retriever: '🐕', doodle: '🐩', dragon: '🐲', duck: '🦆', penguin: '🐧', frog: '🐸', slime: '🟢', bunny: '🐰', hamster: '🐹', guineapig: '🐹', kangaroo: '🦘', lyrebird: '🪶',
 };
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {

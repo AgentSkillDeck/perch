@@ -1,3 +1,4 @@
+import { isDog } from '../sound-map.js';
 import { range, type Trick, type TrickContext } from './types.js';
 
 /** Hidden reaction "tricks": bonk streaks, squish release, petting, hard landings. */
@@ -77,7 +78,7 @@ export const purr: Trick = {
   anim: 'happy',
   hidden: true,
   run(ctx) {
-    ctx.sound(ctx.species === 'cat' ? 'purr' : ctx.species === 'dog' ? 'woof' : ctx.species === 'duck' ? 'quack' : 'squeak');
+    ctx.sound(ctx.species === 'cat' ? 'purr' : isDog(ctx.species) ? 'woof' : ctx.species === 'duck' ? 'quack' : 'squeak');
     for (let i = 0; i < 5; i++) {
       ctx.spawn({ kind: 'heart', x: ctx.pet.cx + range(ctx, -20, 20), y: ctx.pet.y, vx: range(ctx, -10, 10), vy: -70, ttlMs: 1500, size: 11 * ctx.scale, color: '#ff7eb3', wobble: 6, delayMs: i * 120 });
     }
@@ -111,7 +112,7 @@ export const tailchase: Trick = {
   hidden: true,
   run(ctx) {
     for (let i = 0; i < 10; i++) ctx.spawn({ kind: 'puff', x: ctx.pet.cx + range(ctx, -30, 30), y: ctx.pet.feetY, vx: range(ctx, -40, 40), vy: -15, ttlMs: 500, size: 6 * ctx.scale, color: 'rgba(255,255,255,0.75)', delayMs: i * 220 });
-    ctx.after(2300, () => ctx.bubble(ctx.species === 'dog' ? 'almost had it' : 'what was I doing', 1400));
+    ctx.after(2300, () => ctx.bubble(isDog(ctx.species) ? 'almost had it' : 'what was I doing', 1400));
   },
 };
 

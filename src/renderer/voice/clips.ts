@@ -8,6 +8,7 @@
 import { SOUND_SCHEME } from '../../shared/ipc.js';
 import { trackSource } from './sfx.js';
 import { DEFAULT_JITTER, drawJitter, isJitter, type Jitter } from '../../shared/sound-jitter.js';
+import type { ClipVoice } from '../../shared/sound-map.js';
 
 interface ClipMeta {
   files: string[];
@@ -108,13 +109,14 @@ export class ClipPlayer {
    * Play a clip. Returns false synchronously when the key is unknown (so the caller can synthesise instead).
    * @param opts.loop force a loop (default: the manifest's `loop`); loops are keyed so a second play restarts them
    */
-  play(key: string, opts: { gain?: number; loop?: boolean; detune?: number } = {}): boolean {
+  play(key: string, opts: { gain?: number; loop?: boolean; detune?: number; voice?: ClipVoice } = {}): boolean {
     const meta = this.meta(key);
     if (!meta) return false;
     const loop = opts.loop ?? meta.loop;
     // a little variation on every one-shot, so repeats never grate (never on loops, nor on an explicit detune)
     const vary = !loop && opts.detune === undefined ? drawJitter(isJitter(meta.jitter) ? meta.jitter : DEFAULT_JITTER) : null;
-    const detune = vary ? vary.detune : opts.detune;
+    // a pet's own voice (sound-map CLIP_VOICE) shifts the pitch on top of the jitter
+    const detune = (vary ? vary.detune : opts.detune ?? 0) + (opts.voice?.semitones ?? 0) || undefined;
     const gen = (this.gen.get(key) ?? 0) + 1;
     this.gen.set(key, gen);
     void this.buffer(key).then((buf) => {
@@ -131,10 +133,20 @@ export class ClipPlayer {
       src.loop = loop;
       if (detune) src.detune.value = detune * 100;
       const gain = ctx.createGain();
-      const g = Math.max(0.0002, Math.min(1, (opts.gain ?? 0.6) * this.volume));
+      const g = Math.max(0.0002, Math.min(1, (opts.gain ?? 0.6) * (loop ? 1 : (opts.voice?.gain ?? 1)) * this.volume));
       gain.gain.setValueAtTime(0.0001, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(g, ctx.currentTime + 0.02);
-      src.connect(gain).connect(ctx.destination);
+      // the voice's timbre: a big dog's rolled-off top, a small dog's thinner low end
+      let head: AudioNode = src;
+      for (const [type, hz] of [['lowpass', opts.voice?.lowpassHz], ['highpass', opts.voice?.highpassHz]] as const) {
+        if (!hz) continue;
+        const f = ctx.createBiquadFilter();
+        f.type = type;
+        f.frequency.value = hz;
+        f.Q.value = 0.7;
+        head = head.connect(f);
+      }
+      head.connect(gain).connect(ctx.destination);
       trackSource(src);
       src.start(vary?.delayMs ? ctx.currentTime + vary.delayMs / 1000 : 0);
       console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)} detune ${(detune ?? 0).toFixed(2)} delay ${vary?.delayMs ?? 0}`);

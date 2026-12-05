@@ -7,6 +7,7 @@
  * Coalescing: when the lead draws a frame, a companion with a twitch keyframe due within 150 ms draws in the same
  * task (one presented frame, not two), and the reverse. That is what keeps a second pet near +0 at rest.
  */
+import type { PetCoat } from '../../shared/coat.js';
 import { mouthFrom } from './mouth.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { CompanionInfo, PetSnapshot, Rect } from '../../shared/ipc.js';
@@ -194,6 +195,18 @@ export class CompanionView {
     }, ms);
   }
 
+  private coat: PetCoat | null = null;
+
+  /** Coat & markings: applied now if the rig is up, else when it loads. */
+  setCoat(coat: PetCoat | null): void {
+    if (JSON.stringify(coat) === JSON.stringify(this.coat)) return;
+    this.coat = coat;
+    if (this.pet3d) {
+      this.pet3d.setCoat(coat);
+      this.schedule(true, true);
+    }
+  }
+
   /** A memorial pet's day: the soft warm glow. */
   softGlow(): void {
     this.pet3d?.softGlow();
@@ -229,6 +242,7 @@ export class CompanionView {
         this.pet3d.onContextRestored = () => this.schedule(true, true);
         this.pet3d.setReducedMotion(this.env.reducedMotion());
         this.pet3d.setWear(this.wear);
+        this.pet3d.setCoat(this.coat);
         if (this.snap) this.pet3d.setSize(this.snap.width, this.snap.height);
         this.loading = this.pet3d.load(info.pack, info.color ?? undefined);
         await this.loading;

@@ -1,0 +1,999 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "retriever",
+  "name": "Dog (retriever)",
+  "defaultName": "Sunny",
+  "rig": "retriever",
+  "tagline": "soft-mouthed, food-motivated, brings you things, leans on you, never met a stranger",
+  "personality": {
+    "energetic": 0.75,
+    "sociable": 1.0,
+    "curious": 0.6,
+    "lazy": 0.4,
+    "silly": 0.7,
+    "bold": 0.5
+  },
+  "needRateMul": {
+    "tiredness": 0.9,
+    "boredom": 1.3,
+    "affection": 1.3,
+    "curiosity": 1.0
+  },
+  "locomotion": {
+    "gait": "trot",
+    "walkSpeedMul": 0.95,
+    "runSpeedMul": 1.35,
+    "recipe": "Long, easy trot; the whole back end wags with the otter tail; drop ears swing a beat behind."
+  },
+  "fallbackBehaviour": "waitByCursor",
+  "behaviours": [
+    {
+      "id": "waitByCursor",
+      "kind": "social",
+      "base": 1.3,
+      "needs": {
+        "affection": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "sociable": 1
+      },
+      "effects": {
+        "affection": -0.05,
+        "boredom": 0.02
+      },
+      "cooldownMs": 60000,
+      "durationMs": [
+        20000,
+        60000
+      ],
+      "body": "sit",
+      "anim": "sit",
+      "gates": [],
+      "variants": [
+        "sits attentively, head follows cursor",
+        "sits, one paw lifted, waiting"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Upright sit, tail sweeping the floor slowly. Head lookAt cursor continuously with 120 ms lag, as if the cursor were a treat."
+    },
+    {
+      "id": "headTilt",
+      "kind": "social",
+      "base": 1.0,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "curious": 0.8
+      },
+      "effects": {
+        "curiosity": -0.12
+      },
+      "cooldownMs": 300000,
+      "durationMs": [
+        1500,
+        3000
+      ],
+      "body": "stay",
+      "anim": "listen",
+      "gates": [],
+      "variants": [
+        "tilt left 20 deg",
+        "tilt left, then right",
+        "tilt with a tiny '?' mark"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Ears perk up, head roll 15-25 deg, hold 1.5 s. Optional '?' emoji particle that fades."
+    },
+    {
+      "id": "sniffWalk",
+      "kind": "locomotion",
+      "base": 1.0,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.5
+        },
+        "boredom": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "traits": {
+        "curious": 0.6
+      },
+      "effects": {
+        "curiosity": -0.15,
+        "boredom": -0.1
+      },
+      "cooldownMs": 120000,
+      "durationMs": [
+        6000,
+        12000
+      ],
+      "body": "patrol",
+      "anim": "sniff",
+      "gates": [
+        "travel"
+      ],
+      "variants": [
+        "zig-zag with nose down, stops at a smell",
+        "sniffs, sneezes, continues"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Head pitched down 30 deg, nose wiggle at 8 Hz, walk speed 0.7. Stops at a random point, sniffs hard 1 s, tail wag speeds up."
+    },
+    {
+      "id": "playBow",
+      "kind": "social",
+      "base": 0.8,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.7
+        }
+      },
+      "traits": {
+        "silly": 0.6,
+        "energetic": 0.5
+      },
+      "effects": {
+        "boredom": -0.1
+      },
+      "cooldownMs": 600000,
+      "durationMs": [
+        1500,
+        2500
+      ],
+      "body": "stay",
+      "anim": "bow",
+      "gates": [
+        "cursorOnDisplay"
+      ],
+      "variants": [
+        "bow toward cursor, tail wild",
+        "bow, bounce once, look hopeful"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.5
+      },
+      "line": null,
+      "recipe": "Front legs down, rear up (pitch +25 deg), tail wag at 12 Hz, hold 1.5 s. Hops back up."
+    },
+    {
+      "id": "scratchShake",
+      "kind": "ambient",
+      "base": 0.8,
+      "needs": {},
+      "traits": {},
+      "effects": {
+        "boredom": -0.04
+      },
+      "cooldownMs": 400000,
+      "durationMs": [
+        2000,
+        3000
+      ],
+      "body": "sit",
+      "anim": "groom",
+      "gates": [],
+      "variants": [
+        "back leg scratches behind ear",
+        "full-body shake, ears flap last"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Scratch: hind leg cycles at 9 Hz near ear, head tilted into it, eyes squint. Shake: body roll oscillates head to tail (follow chain), ears lag 90 ms."
+    },
+    {
+      "id": "sploot",
+      "kind": "ambient",
+      "base": 0.9,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "lazy": 1
+      },
+      "effects": {
+        "tiredness": -0.04
+      },
+      "cooldownMs": 300000,
+      "durationMs": [
+        30000,
+        90000
+      ],
+      "body": "sit",
+      "anim": "loaf",
+      "gates": [],
+      "variants": [
+        "frog-leg sploot, hind legs straight back",
+        "belly-up roll, paws in the air"
+      ],
+      "sound": {
+        "id": "sigh",
+        "at": 0.15
+      },
+      "line": null,
+      "recipe": "Body flat on floor, hind legs extended back. Big content sigh at start (chest inflates then drops)."
+    },
+    {
+      "id": "wander",
+      "kind": "locomotion",
+      "base": 0.9,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "energetic": 0.6
+      },
+      "effects": {
+        "boredom": -0.08
+      },
+      "cooldownMs": 45000,
+      "durationMs": [
+        4000,
+        10000
+      ],
+      "body": "wander",
+      "anim": "walk",
+      "gates": [
+        "travel"
+      ],
+      "variants": [
+        "happy trot",
+        "trot, stop, look back to check you are still there"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Trot gait, butt wiggle, look back over shoulder on arrival."
+    },
+    {
+      "id": "restlessPatrol",
+      "kind": "locomotion",
+      "base": 0.9,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "energetic": 0.8
+      },
+      "effects": {
+        "boredom": -0.12,
+        "curiosity": -0.05
+      },
+      "cooldownMs": 240000,
+      "durationMs": [
+        6000,
+        14000
+      ],
+      "body": "patrol",
+      "anim": "walk",
+      "gates": [
+        "travel"
+      ],
+      "variants": [
+        "trots to the far side of the screen to check on things",
+        "walks the floor end to end, nose down"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Temperament signature: the restless walker. A long patrol leg across the screen, nose down, tail up."
+    },
+    {
+      "id": "seekAttention",
+      "kind": "social",
+      "base": 0.8,
+      "needs": {
+        "affection": {
+          "kind": "up",
+          "strength": 0.8
+        },
+        "boredom": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "traits": {
+        "sociable": 1
+      },
+      "effects": {
+        "affection": -0.15
+      },
+      "cooldownMs": 900000,
+      "durationMs": [
+        4000,
+        8000
+      ],
+      "body": "approachCursor",
+      "anim": "happy",
+      "gates": [
+        "travel",
+        "cursorOnDisplay"
+      ],
+      "variants": [
+        "trots over to the pointer, sits and wags",
+        "comes to the pointer, sits, looks up hopefully"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.85
+      },
+      "line": null,
+      "recipe": "Temperament signature. Trots under the pointer and sits, tail going, looking up. Never while you type, in a meeting or full screen; the attention ladder takes it from there if you keep ignoring it."
+    },
+    {
+      "id": "tailChase",
+      "kind": "setPiece",
+      "base": 0.5,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.8
+        }
+      },
+      "traits": {
+        "silly": 1,
+        "energetic": 0.5
+      },
+      "effects": {
+        "boredom": -0.3,
+        "tiredness": 0.05
+      },
+      "cooldownMs": 2700000,
+      "durationMs": [
+        4000,
+        6000
+      ],
+      "body": "hold",
+      "anim": "tailchase",
+      "gates": [
+        "setPiece",
+        "notReducedMotion"
+      ],
+      "variants": [
+        "miss, miss, catches it, shocked",
+        "spins, gets dizzy, sits down hard"
+      ],
+      "sound": {
+        "id": "squeak",
+        "at": 0.8
+      },
+      "line": null,
+      "recipe": "Rule of three: two full spins that miss, third spin catches the tail in mouth, freeze, eyes wide, glanceAtUser, let go. Dizzy wobble 1 s."
+    },
+    {
+      "id": "zoomies",
+      "kind": "setPiece",
+      "base": 0.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.9
+        },
+        "tiredness": {
+          "kind": "down",
+          "strength": 0.7
+        }
+      },
+      "traits": {
+        "energetic": 1
+      },
+      "effects": {
+        "boredom": -0.4,
+        "tiredness": 0.1
+      },
+      "cooldownMs": 1800000,
+      "durationMs": [
+        4000,
+        8000
+      ],
+      "body": "zoomies",
+      "anim": "run",
+      "gates": [
+        "setPiece",
+        "travel",
+        "notReducedMotion"
+      ],
+      "variants": [
+        "play bow then sprint",
+        "sprint with a tight circle midway"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.02
+      },
+      "line": null,
+      "recipe": "Anticipation: play bow 0.6 s (silent). Ears back, tongue out, body low. Skid stops. Ends flopping into a sploot."
+    },
+    {
+      "id": "barkPuff",
+      "kind": "ambient",
+      "base": 0.3,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "bold": 1
+      },
+      "effects": {
+        "curiosity": -0.1
+      },
+      "cooldownMs": 1800000,
+      "durationMs": [
+        1000,
+        1500
+      ],
+      "body": "stay",
+      "anim": "happy",
+      "gates": [
+        "sound"
+      ],
+      "variants": [
+        "one small 'wof' at nothing",
+        "'wof', then looks embarrassed"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.2
+      },
+      "line": null,
+      "recipe": "Tiny hop, mouth open, small 'wof' text particle. If the sound budget is empty, mouth the bark silently."
+    },
+    {
+      "id": "zonkOut",
+      "kind": "nap",
+      "base": 0.7,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 1
+        }
+      },
+      "traits": {
+        "lazy": 0.5
+      },
+      "effects": {
+        "tiredness": -0.25
+      },
+      "cooldownMs": 600000,
+      "durationMs": [
+        60000,
+        200000
+      ],
+      "body": "sleep",
+      "anim": "sleep",
+      "gates": [],
+      "variants": [
+        "drowsy head bob x3 then flop",
+        "circles once, flops on side"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Sitting, head droops and snaps up 3 times (rule of three), then flops sideways. Paws twitch occasionally (dreaming)."
+    },
+    {
+      "id": "circleSettle",
+      "kind": "ambient",
+      "base": 0.5,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "lazy": 0.6
+      },
+      "effects": {
+        "tiredness": -0.05
+      },
+      "cooldownMs": 2400000,
+      "durationMs": [
+        3000,
+        5000
+      ],
+      "body": "stay",
+      "anim": "spin",
+      "gates": [],
+      "variants": [
+        "two tight circles, then flops",
+        "three circles, a pause, one more"
+      ],
+      "sound": {
+        "id": "sigh",
+        "at": 0.85
+      },
+      "line": null,
+      "recipe": "Turns two or three tight circles on the spot (the den-making habit), then flops down with a sigh."
+    },
+    {
+      "id": "backWiggle",
+      "kind": "ambient",
+      "base": 0.4,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "traits": {
+        "silly": 0.8
+      },
+      "effects": {
+        "boredom": -0.1
+      },
+      "cooldownMs": 5400000,
+      "durationMs": [
+        4000,
+        8000
+      ],
+      "body": "stay",
+      "anim": "coma",
+      "gates": [],
+      "variants": [
+        "on his back, legs paddling",
+        "a wriggle on the back, a play growl"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.3
+      },
+      "line": null,
+      "recipe": "Rolls onto his back and wriggles, legs paddling in the air, with a playful growl."
+    },
+    {
+      "id": "watchBoof",
+      "kind": "ambient",
+      "base": 0.45,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "bold": 0.6
+      },
+      "effects": {
+        "curiosity": -0.1
+      },
+      "cooldownMs": 2700000,
+      "durationMs": [
+        2500,
+        4000
+      ],
+      "body": "stay",
+      "anim": "listen",
+      "gates": [
+        "sound"
+      ],
+      "variants": [
+        "ears up at a noise, one muffled boof",
+        "head snaps up, boof, then relaxes"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.3
+      },
+      "line": null,
+      "recipe": "Head snaps up, ears forward at a noise only he heard; one muffled \"boof\" under his breath, then he relaxes."
+    },
+    {
+      "id": "bringGift",
+      "kind": "social",
+      "base": 0.7,
+      "needs": {
+        "affection": {
+          "kind": "up",
+          "strength": 0.7
+        },
+        "boredom": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "sociable": 1
+      },
+      "effects": {
+        "affection": -0.15,
+        "boredom": -0.1
+      },
+      "cooldownMs": 1800000,
+      "durationMs": [
+        4000,
+        7000
+      ],
+      "body": "approachCursor",
+      "anim": "happy",
+      "gates": [
+        "travel",
+        "cursorOnDisplay"
+      ],
+      "variants": [
+        "trots over with something in its mouth, tail going",
+        "brings a toy to the pointer and waits, very proud"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.85
+      },
+      "line": null,
+      "recipe": "Retriever signature: bred to carry game back gently (a soft mouth), it picks something up and trots it over to the pointer to show you, tail and back end wagging."
+    },
+    {
+      "id": "leanIn",
+      "kind": "social",
+      "base": 0.6,
+      "needs": {
+        "affection": {
+          "kind": "up",
+          "strength": 0.8
+        }
+      },
+      "traits": {
+        "sociable": 0.9
+      },
+      "effects": {
+        "affection": -0.2
+      },
+      "cooldownMs": 1500000,
+      "durationMs": [
+        3000,
+        6000
+      ],
+      "body": "approachCursor",
+      "anim": "sit",
+      "gates": [
+        "travel",
+        "cursorOnDisplay"
+      ],
+      "variants": [
+        "comes to the pointer and leans on it, eyes half shut",
+        "a slow lean, then a happy sigh"
+      ],
+      "sound": {
+        "id": "sigh",
+        "at": 0.6
+      },
+      "line": null,
+      "recipe": "The retriever lean: walks up to the pointer, sits pressed against it, eyes half shut, a contented sigh."
+    },
+    {
+      "id": "hopefulStare",
+      "kind": "ambient",
+      "base": 0.5,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "traits": {
+        "curious": 0.4
+      },
+      "effects": {
+        "boredom": -0.1
+      },
+      "cooldownMs": 1200000,
+      "durationMs": [
+        2500,
+        4500
+      ],
+      "body": "sit",
+      "anim": "listen",
+      "gates": [],
+      "variants": [
+        "sits very nicely in case food happens",
+        "sits, looks at you, looks at the bowl, looks at you"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Labradors are famously food-motivated: sits beautifully, head tilted, in case a snack is coming."
+    }
+  ],
+  "micro": [
+    {
+      "id": "blink",
+      "meanMs": 5000,
+      "sleepOk": false,
+      "recipe": "Quick blink."
+    },
+    {
+      "id": "glance",
+      "meanMs": 6000,
+      "sleepOk": false,
+      "recipe": "Look at cursor, tail wag burst 0.5 s."
+    },
+    {
+      "id": "earFlick",
+      "meanMs": 8000,
+      "sleepOk": true,
+      "recipe": "One ear flops and resets."
+    },
+    {
+      "id": "tailTwitch",
+      "meanMs": 4000,
+      "sleepOk": true,
+      "recipe": "Two quick wags."
+    }
+  ],
+  "reactions": {
+    "tap": {
+      "anim": "happy",
+      "holdMs": 600,
+      "sound": {
+        "id": "call",
+        "at": 0.1
+      },
+      "recipe": "Bounces on front paws, tail wag max, lookAt tap point."
+    },
+    "doubleTap": {
+      "anim": "spin",
+      "holdMs": 900,
+      "sound": {
+        "id": "call",
+        "at": 0.2
+      },
+      "recipe": "One excited spin, lands in a play bow."
+    },
+    "squish": {
+      "anim": "squish",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Squash, ears out sideways, tongue out, tail still wagging."
+    },
+    "squishRelease": {
+      "anim": "happy",
+      "holdMs": 800,
+      "sound": {
+        "id": "boop",
+        "at": 0.1
+      },
+      "recipe": "Springs back, 3 overshoots, shakes off, wags."
+    },
+    "petting": {
+      "anim": "happy",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Leans hard into the hand, back leg thumps the floor in rhythm with the rub."
+    },
+    "petLong": {
+      "anim": "loaf",
+      "holdMs": 6000,
+      "sound": {
+        "id": "sigh",
+        "at": 0.1
+      },
+      "recipe": "Rolls belly-up for belly rub, paws curled, tongue out."
+    },
+    "bonk1": {
+      "anim": "fall",
+      "holdMs": 500,
+      "sound": {
+        "id": "squeak",
+        "at": 0
+      },
+      "recipe": "Hit-stop 60 ms, blinks hard, still wagging."
+    },
+    "bonk2": {
+      "anim": "offended",
+      "holdMs": 700,
+      "sound": null,
+      "recipe": "Ears go back, small confused 'boof'."
+    },
+    "bonk3": {
+      "anim": "offended",
+      "holdMs": 1500,
+      "sound": null,
+      "recipe": "Sits facing away, peeks back twice, tail wag betrays it."
+    },
+    "bonk4": {
+      "anim": "dizzy",
+      "holdMs": 2000,
+      "sound": null,
+      "recipe": "Spiral eyes, sways, tongue out sideways."
+    },
+    "bonk5": {
+      "anim": "faint",
+      "holdMs": 2500,
+      "sound": {
+        "id": "sigh",
+        "at": 0.2
+      },
+      "recipe": "Dramatic flop on side, one leg twitches up, slide-whistle."
+    },
+    "recover": {
+      "anim": "shrug",
+      "holdMs": 1400,
+      "sound": {
+        "id": "call",
+        "at": 0.6
+      },
+      "recipe": "Bounces up instantly, full-body shake, play bow toward the cursor: all is forgiven, again."
+    },
+    "throwAir": {
+      "anim": "fall",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Legs paddling like swimming, ears straight up."
+    },
+    "throwLand": {
+      "anim": "shrug",
+      "holdMs": 1200,
+      "sound": null,
+      "recipe": "Lands, squash, pause, then a full shake and a play bow as if asking for another."
+    },
+    "dizzy": {
+      "anim": "dizzy",
+      "holdMs": 1500,
+      "sound": null,
+      "recipe": "Sways, sits down hard."
+    },
+    "fetch": {
+      "style": "retrieve",
+      "recipe": "Bred for it: sprints to the ball, carries it back gently (soft mouth), drops it at the cursor x and sits, tail sweeping. Never tires of it."
+    },
+    "listen": {
+      "anim": "listen",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Big head tilt, ears up, tail still."
+    },
+    "think": {
+      "anim": "think",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Tilts the other way, then back."
+    },
+    "wake": {
+      "anim": "stretch",
+      "holdMs": 900,
+      "sound": {
+        "id": "yawn",
+        "at": 0.5
+      },
+      "recipe": "Jolts awake, stretch, yawn with a squeak at the end."
+    },
+    "greet": {
+      "anim": "wave",
+      "holdMs": 1500,
+      "sound": {
+        "id": "call",
+        "at": 0.2
+      },
+      "recipe": "Spins once, hops on hind legs, tail at max."
+    },
+    "gentle": {
+      "anim": "breathe",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Lies down close to the bubble, chin on paws, eyes soft, slow tail sweep."
+    }
+  },
+  "actions": [
+    "none",
+    "hearts",
+    "confetti",
+    "backflip",
+    "fireworks",
+    "zoomies",
+    "petrain",
+    "stickers",
+    "shake",
+    "dance",
+    "wave",
+    "spin",
+    "sit",
+    "sleep",
+    "breathe",
+    "happy",
+    "think",
+    "listen"
+  ],
+  "actionFallback": "happy",
+  "doubleTapTrick": "confetti",
+  "voice": {
+    "gibberish": {
+      "basePitchHz": 380,
+      "pitchJitter": 0.18,
+      "syllablesPerSec": 9,
+      "contour": "bounce",
+      "wave": "triangle",
+      "formantHz": 900,
+      "syllables": [
+        "wuf",
+        "bu",
+        "ruf",
+        "hah",
+        "boof",
+        "arf"
+      ],
+      "maxSyllables": 10
+    },
+    "tts": {
+      "pitch": 1.1,
+      "rate": 1.15,
+      "voiceHints": [
+        "Fred",
+        "Microsoft David",
+        "Google US English"
+      ]
+    }
+  },
+  "colors": [
+    {
+      "id": "golden",
+      "name": "Golden",
+      "body": "#d9a24e",
+      "accent": "#b8822f",
+      "belly": "#f3d9a8",
+      "extra": "#c98d4a"
+    },
+    {
+      "id": "yellow",
+      "name": "Yellow Lab",
+      "body": "#e8cf9c",
+      "accent": "#d0b27a",
+      "belly": "#f6e8c8",
+      "extra": "#d7b886"
+    },
+    {
+      "id": "black",
+      "name": "Black Lab",
+      "body": "#2a2627",
+      "accent": "#1f1c1d",
+      "belly": "#3a3436",
+      "extra": "#2a2627"
+    },
+    {
+      "id": "chocolate",
+      "name": "Chocolate",
+      "body": "#6b4130",
+      "accent": "#55331f",
+      "belly": "#7d4f3b",
+      "extra": "#6b4130"
+    },
+    {
+      "id": "red",
+      "name": "Fox red",
+      "body": "#b9652e",
+      "accent": "#9a4f22",
+      "belly": "#d99a62",
+      "extra": "#b9652e"
+    },
+    {
+      "id": "mixed",
+      "name": "Tan and white",
+      "body": "#a87849",
+      "accent": "#6e4a2c",
+      "belly": "#f7f0e4",
+      "extra": "#8c623b"
+    }
+  ],
+  "defaultColor": "golden"
+}

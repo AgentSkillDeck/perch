@@ -44,7 +44,7 @@ export const BODY_L_MIN = 0.24;
 export const BODY_L_MAX = 0.92;
 export const MIN_EYE_CONTRAST = 3;
 
-const MAMMALS = new Set(['cat', 'dog', 'bunny', 'hamster', 'guineapig', 'kangaroo']);
+const MAMMALS = new Set(['cat', 'dog', 'retriever', 'doodle', 'bunny', 'hamster', 'guineapig', 'kangaroo']);
 /** species beak / feet, kept for every custom colour */
 const BEAKS: Record<string, { beak: Hex; feet: Hex }> = {
   duck: { beak: '#ff8a2a', feet: '#ff8a2a' },

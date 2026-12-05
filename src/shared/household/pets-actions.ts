@@ -11,6 +11,7 @@ import { SOCIAL } from './social-generated.js';
 import { isWearable, sanitizeWear, WEAR_SLOTS, wearIsEmpty, type Wear } from '../wardrobe.js';
 import { sanitizePetProfile, type PetProfile } from '../my-pet/profile.js';
 import { localDay, sanitizePetDates, type PetDates } from '../pet-dates.js';
+import { sanitizeCoat, type PetCoat } from '../coat.js';
 
 /** A dates payload with no day in it at all (every field empty or missing): clearing, not a mistake. */
 function emptyDates(v: unknown): boolean {
@@ -24,7 +25,7 @@ export type PetsAction =
   | { type: 'add'; species: string }
   | { type: 'remove'; id: string }
   | { type: 'restore'; id: string }
-  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear; profile?: PetProfile | null; dates?: PetDates | null }
+  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear; profile?: PetProfile | null; dates?: PetDates | null; coat?: PetCoat | null }
   | { type: 'swap'; id: string; species: string }
   | { type: 'reorder'; ids: string[] };
 
@@ -112,6 +113,12 @@ export function applyPetsAction(s: Settings, a: PetsAction, now: number, rng: Rn
         if (dates) p.dates = dates;
         else delete p.dates;
       }
+      if (a.coat !== undefined) {
+        // Coat & markings: null (or nothing in it) goes back to the rig's own look
+        const coat = a.coat === null ? null : sanitizeCoat(a.coat);
+        if (coat) p.coat = coat;
+        else delete p.coat;
+      }
       const pets = s.pets.map((x, n) => (n === i ? p : x));
       return { ok: true, settings: mirrorLead({ ...s, pets }) };
     }
@@ -162,6 +169,10 @@ export function parsePetsAction(type: unknown, payload: unknown): PetsAction | n
         if (p.profile !== null && (!p.profile || typeof p.profile !== 'object' || Array.isArray(p.profile))) return null;
         a.profile = p.profile as PetProfile | null;
       }
+      if ('coat' in p) {
+        if (p.coat !== null && (!p.coat || typeof p.coat !== 'object' || Array.isArray(p.coat))) return null;
+        a.coat = p.coat as PetCoat | null;
+      }
       if ('dates' in p) {
         if (p.dates !== null && (!p.dates || typeof p.dates !== 'object' || Array.isArray(p.dates))) return null;
         a.dates = p.dates as PetDates | null;
@@ -188,6 +199,8 @@ export interface AdoptRequest {
   profile: PetProfile | null;
   /** wear the little halo (memorial pets) */
   halo: boolean;
+  /** a starting coat picked from the photo (cats: src/shared/coat.ts coatFromColours); absent = leave it */
+  coat?: PetCoat | null;
 }
 
 export type AdoptResult = { ok: true; settings: Settings; id: string; replaced?: string } | { ok: false; reason: 'cap' | 'last' | 'unknown' | 'species' | 'invalid' };
@@ -227,7 +240,7 @@ export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, 
   const wear: Wear = { ...(inst.wear ?? {}) };
   if (req.halo) wear.head = 'halo';
   else if (wear.head === 'halo') delete wear.head;
-  const r = applyPetsAction(cur, { type: 'update', id, name: req.name, color: req.color, profile: req.profile, wear: sanitizeWear(wear), ...(carried ? { dates: carried } : {}) }, now, rng, speciesDefaultName);
+  const r = applyPetsAction(cur, { type: 'update', id, name: req.name, color: req.color, profile: req.profile, wear: sanitizeWear(wear), ...(carried ? { dates: carried } : {}), ...(req.coat !== undefined ? { coat: req.coat } : {}) }, now, rng, speciesDefaultName);
   if (!r.ok) return r;
   return { ok: true, settings: r.settings, id, ...(replaced ? { replaced } : {}) };
 }
@@ -254,5 +267,6 @@ export function parseAdoptRequest(v: unknown): AdoptRequest | null {
     color,
     profile: sanitizePetProfile(r.profile),
     halo: r.halo === true,
+    ...(r.coat !== undefined ? { coat: sanitizeCoat(r.coat) } : {}),
   };
 }

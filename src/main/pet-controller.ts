@@ -65,7 +65,7 @@ import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
   JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, joeySqueakOk,
-  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX,
+  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX, isDog, voiced,
 } from '../shared/sound-map.js';
 import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMemory } from '../shared/behaviour/flavour.js';
 import { MIMIC_DETUNE, MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, copyable, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic, type MimicPick } from '../shared/lyrebird/mimic.js';
@@ -1440,7 +1440,7 @@ export class PetController {
     if (sp?.id === 'hamster' && frac >= 0.5) this.onHamsterBehaviourDone(def.id);
     if (BEHAVIOUR_LOOP[sp?.id ?? '']?.[def.id]) this.stopLoop();
     // the dog pants for a few seconds after a zoomies run
-    if (sp?.id === 'dog' && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop(DOG_PANT_CLIP, DOG_PANT_MS);
+    if (sp && isDog(sp.id) && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop(DOG_PANT_CLIP, DOG_PANT_MS);
   }
 
   /** Hamster cheek/stash bookkeeping (design/species-additions §4.1, §4.3): cheekStuff +1, hoard unloads to the stash. */
@@ -1922,7 +1922,8 @@ export class PetController {
     if (!sfxGapOk(this.lastSfxAt, now)) return;
     this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
-    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : synthVoiceKind(id), clip ?? id, priority);
+    // a retriever or doodle speaks the dog's clips (and synth sounds) in its own voice (sound-map CLIP_VOICE)
+    this.sendSound(voiced(clip ? `clip:${clip}` : id, this.species()), clip ? clipVoiceKind(clip) : synthVoiceKind(id), clip ?? id, priority);
   }
 
   /** Send one sound to this pet's overlay, through the household voice lane when there is one (body sounds as sfx). */
@@ -1987,7 +1988,7 @@ export class PetController {
     this.stopLoop();
     if (this.hh && this.hh.voice(this.petId, 'loop', 0, key) === null) return false;
     this.activeLoop = key;
-    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `loop:${key}`);
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', voiced(`loop:${key}`, this.species()));
     if (stopAfterMs) this.loopTimer = setTimeout(() => this.stopLoop(), stopAfterMs);
     return true;
   }
@@ -2172,7 +2173,7 @@ export class PetController {
     const now = Date.now();
     this.say({ text: message.text, emoji: message.emoji });
     const species = this.species();
-    const anim = species === 'cat' ? 'offended' : species === 'dog' ? 'listen' : 'stare';
+    const anim = species === 'cat' ? 'offended' : isDog(species) ? 'listen' : 'stare';
     if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs: 2000 });
     if (anim === 'offended') this.playOffended(now);
     this.currentReaction = { key: device === 'mic' ? 'listen' : 'gentle', until: now + 2000 };

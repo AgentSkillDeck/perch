@@ -11,6 +11,8 @@ import { disposeGroup, SquashSpring, squishScale, substeps } from './pets/rig-ut
 
 const NO_MICRO: string[] = [];
 import { fitHeightFor } from './pets/fit.js';
+import { restPointOf } from './pets/coat.js';
+import type { PetCoat } from '../../shared/coat.js';
 import { PetStage, visibleRegion } from './pets/stage.js';
 import { dress } from './accessories.js';
 import { sameWear, wearIsEmpty, type Wear } from '../../shared/wardrobe.js';
@@ -157,6 +159,34 @@ export class Pet3D {
   /** glTF `glow*` materials: 1 by day, brighter at night or in dark mode (setGlow) */
   private glowLevel = 1;
 
+  private coat: PetCoat | null = null;
+
+  /** Coat & markings (src/shared/coat.ts): kept across rig reloads; rigs without coats ignore it. */
+  setCoat(coat: PetCoat | null | undefined): void {
+    this.coat = coat ?? null;
+    this.rig?.setCoat?.(this.coat);
+  }
+
+  /**
+   * The markings painter: the point on the pet under canvas pixel (x, y) (CSS px from the canvas's top-left), as a
+   * point on its body at rest (src/shared/coat.ts CoatPatch.p), or null when that pixel is not fur.
+   */
+  pickRest(x: number, y: number): [number, number, number] | null {
+    if (!this.rig) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2((x / r.width) * 2 - 1, -(y / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    this.rig.root.updateMatrixWorld(true);
+    for (const hit of ray.intersectObject(this.rig.root, true)) {
+      const mesh = hit.object as THREE.Mesh;
+      if (!mesh.visible || !mesh.userData.restMatrix) continue;
+      const p = restPointOf(mesh, hit.point);
+      if (p) return [p.x, p.y, p.z];
+    }
+    return null;
+  }
+
   /** What the pet wears (src/shared/wardrobe.ts). Kept across rig reloads; glTF pets have no head anchor and stay bare. */
   setWear(wear: Wear): void {
     if (sameWear(wear, this.wear)) return;
@@ -222,6 +252,7 @@ export class Pet3D {
     this.rig = rig;
     this.rigId = id;
     if (rig instanceof GltfRig) rig.setGlow(this.glowLevel);
+    if (this.coat) rig.setCoat?.(this.coat);
     this.shadow.visible = this.quality === 'high';
     // camera fit height: the rig's nominal height, or more when its rest-pose box reaches higher (bunny ears, gallery issue 1)
     this.stage.attach(rig, fitHeightFor(rig, this.box));

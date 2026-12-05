@@ -1,17 +1,27 @@
 import type { PetPalette } from '../../../shared/pet-palette.js';
 import * as THREE from 'three';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
+import { bakeRest, Coat, PART } from './coat.js';
+import { catCoat, type CoatPattern, type PetCoat } from '../../../shared/coat.js';
 import { legSwing } from '../../../shared/gait.js';
 import { aliasAnim, applyComa, approach, box, bump, capsule, chompDip, cone, cylinder, disposeGroup, Eyes, glanceAtUser, lerp, mat, MicroTwitch, phase, smooth, sphere, squishScale, torus, type EyeState } from './rig-utils.js';
 
 const OWN_FOOD_ANIMS = ['chomp', 'coma', 'refusePush'] as const;
 
-const COLORS = [
+/**
+ * Colour presets. The older five keep the cat's own look (three stripes over the back); the coat presets (src/shared/
+ * coat.ts) carry their pattern, drawn by the coat shader (coat.ts): picking "Tuxedo" from the colour menu is a tuxedo.
+ */
+const COLORS: readonly { id: string; name: string; body: number; belly: number; stripe: number; ear: number; pattern?: CoatPattern; dark?: number }[] = [
   { id: 'orange', name: 'Orange tabby', body: 0xf0953c, belly: 0xfbe2bd, stripe: 0xc56a1f, ear: 0xf7b6a3 },
   { id: 'grey', name: 'Grey', body: 0x9aa1ad, belly: 0xe8ebef, stripe: 0x6e7580, ear: 0xf2b4b4 },
   { id: 'black', name: 'Black', body: 0x3a3740, belly: 0x6c6878, stripe: 0x2a2730, ear: 0xd79aa0 },
   { id: 'cream', name: 'Cream', body: 0xf5e2c3, belly: 0xfff8ea, stripe: 0xd9bb8d, ear: 0xf7b6a3 },
   { id: 'calico', name: 'Calico', body: 0xf4efe6, belly: 0xffffff, stripe: 0xe38a3c, ear: 0xf7b6a3 },
+  { id: 'brown-tabby', name: 'Brown tabby', body: 0xa8835a, belly: 0xead7b8, stripe: 0x4a3626, ear: 0xe9a99a, pattern: 'classic' },
+  { id: 'tortie', name: 'Tortoiseshell', body: 0x33292a, belly: 0x3d3131, stripe: 0xd9792f, ear: 0xc98d8f, pattern: 'tortie' },
+  { id: 'tuxedo', name: 'Tuxedo', body: 0x27232a, belly: 0xf7f3ec, stripe: 0x27232a, ear: 0xd79aa0, pattern: 'tuxedo' },
+  { id: 'colourpoint', name: 'Colourpoint', body: 0xf0e4d0, belly: 0xfaf3e6, stripe: 0x5b4537, ear: 0x8a6a5c, pattern: 'colourpoint' },
 ];
 
 const TAIL_SEGS = 9;
@@ -25,6 +35,10 @@ export function createCat(): PetRig {
   const bodyM = mat(COLORS[0].body);
   const bellyM = mat(COLORS[0].belly);
   const stripeM = mat(COLORS[0].stripe);
+  // coats (src/shared/coat.ts): patterns, painted patches and long hair, drawn on the fur by the coat shader
+  const coat = new Coat({ mark: stripeM.color, white: bellyM.color });
+  coat.attach(bodyM, 'fur');
+  coat.attach(bellyM, 'belly');
   const earM = mat(COLORS[0].ear);
   const noseM = mat(0xf27f9a, { roughness: 0.4 });
   const darkM = mat(0x2a2320);
@@ -38,8 +52,10 @@ export function createCat(): PetRig {
   body.add(torso, belly);
   // stripes on the back: three short arcs over the spine (120° each, centred on top). They used to be horizontal
   // half-rings at belly height, which read as an inflatable ring around the middle.
+  const backStripes: THREE.Mesh[] = [];
   for (let i = -1; i <= 1; i++) {
     const ring = torus(0.29, 0.03, stripeM, (Math.PI * 2) / 3);
+    backStripes.push(ring);
     ring.rotation.z = Math.PI / 6; // arc spans 30°..150°: the top of the back
     ring.position.set(0, 0.36, i * 0.17);
     ring.scale.set(1, 0.92, 1);
@@ -136,6 +152,31 @@ export function createCat(): PetRig {
   }
   body.add(tail);
 
+  // ---- long hair (Coat & markings): a ruff, cheek tufts, a fluffy chest and a plumed tail; hidden on a short coat ----
+  const longHair: THREE.Mesh[] = [];
+  const ruff = sphere(0.25, bodyM, 1.22, 0.62, 0.95, 18);
+  ruff.position.set(0, 0.55, 0.16);
+  const bib = sphere(0.17, bellyM, 1.1, 1.05, 0.7, 14);
+  bib.position.set(0, 0.42, 0.3);
+  body.add(ruff, bib);
+  longHair.push(ruff, bib);
+  for (const sx of [-1, 1]) {
+    // cheek tufts: small and tucked in, so they read as fluff, not ear-muffs
+    const tuft = sphere(0.075, bodyM, 0.55, 0.9, 0.75, 12);
+    tuft.position.set(sx * 0.235, -0.11, 0.02);
+    tuft.rotation.z = sx * 0.7;
+    head.add(tuft);
+    longHair.push(tuft);
+  }
+  tailSegs.forEach((seg, i) => {
+    if (i === 0) return;
+    const plume = sphere(tailR(i) * 2.1, i >= TAIL_SEGS - 2 ? stripeM : bodyM, 1, 1.3, 1, 12);
+    plume.position.y = TAIL_SEG_LEN / 2;
+    seg.add(plume);
+    longHair.push(plume);
+  });
+  for (const m of longHair) m.visible = false;
+
   root.add(body, head);
 
   const mouthAnchor = new THREE.Object3D();
@@ -160,6 +201,24 @@ export function createCat(): PetRig {
     bellyM.color.setHex(c.belly);
     stripeM.color.setHex(c.stripe);
     earM.color.setHex(c.ear);
+    coat.setPresetPattern(c.pattern);
+    syncCoat();
+  }
+
+  /** The old back stripes show only on the cat's own look; any coat pattern draws its own. */
+  function syncCoat() {
+    const own = coat.pattern === 0;
+    for (const r of backStripes) r.visible = own;
+  }
+
+  /** Coat & markings (src/shared/coat.ts): the chosen coat's pattern, long hair and painted patches. */
+  function setCoat(c: PetCoat | null) {
+    coat.setPattern(catCoat(c?.coat)?.pattern ?? null);
+    const long = c?.longHair === true;
+    for (const m of longHair) m.visible = long;
+    coat.setFluff(long ? 0.9 : 0);
+    coat.setPatches(c?.patches);
+    syncCoat();
   }
 
   /** A custom colour (src/shared/pet-palette.ts derivePalette). The only colour code added for custom colours. */
@@ -170,6 +229,8 @@ export function createCat(): PetRig {
     earM.color.set(p.nose);
     noseM.color.set(p.nose);
     eyes.setColors(p.eye);
+    coat.setPresetPattern(null); // a custom colour keeps the chosen coat's pattern (or the cat's own look)
+    syncCoat();
   }
 
   function update(p: PetPose, dt: number) {
@@ -496,6 +557,8 @@ export function createCat(): PetRig {
     }
   }
 
+  bakeRest(root, new Map<THREE.Object3D, number>([[tail, PART.tail], ...ears.map((e) => [e, PART.ear] as [THREE.Object3D, number]), [head, PART.head], ...legs.map((l) => [l, PART.leg] as [THREE.Object3D, number])]));
+
   return {
     root,
     eyeState: () => eyes.state,
@@ -503,6 +566,7 @@ export function createCat(): PetRig {
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,
     applyPalette,
+    setCoat,
     update,
     mouth: mouthAnchor,
     head,

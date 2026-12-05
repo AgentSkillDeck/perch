@@ -1,0 +1,2271 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/retriever.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "retriever",
+  "version": 1,
+  "lines": [
+    {
+      "id": "retriever-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK.",
+      "level": null
+    },
+    {
+      "id": "retriever-002",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Is it a ball? A walk? You? It's you!",
+      "level": null
+    },
+    {
+      "id": "retriever-003",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You touched me. Best day ever.",
+      "level": null
+    },
+    {
+      "id": "retriever-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins twice. Forgets why. Spins again.",
+      "level": null
+    },
+    {
+      "id": "retriever-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap {tap_count}. New record. I'm the judge.",
+      "level": null
+    },
+    {
+      "id": "retriever-006",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "ZOOMIES.",
+      "level": null
+    },
+    {
+      "id": "retriever-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that the doorbell? It was you. Even better.",
+      "level": null
+    },
+    {
+      "id": "retriever-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! Hi. Hello. Hi!",
+      "level": null
+    },
+    {
+      "id": "retriever-009",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard dog on duty. Report your tap.",
+      "level": null
+    },
+    {
+      "id": "retriever-010",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wait. Was that a squirrel?",
+      "level": null
+    },
+    {
+      "id": "retriever-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Best tap. Top three, easily.",
+      "level": null
+    },
+    {
+      "id": "retriever-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wags so hard my back half leaves.",
+      "level": null
+    },
+    {
+      "id": "retriever-013",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting. Good sitting. Very good sitting.",
+      "level": null
+    },
+    {
+      "id": "retriever-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? Again!",
+      "level": null
+    },
+    {
+      "id": "retriever-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ball? No ball. Still happy.",
+      "level": null
+    },
+    {
+      "id": "retriever-016",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! Oh oh oh! Hello!",
+      "level": null
+    },
+    {
+      "id": "retriever-017",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi friend. You're my favourite.",
+      "level": null
+    },
+    {
+      "id": "retriever-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Licks your cursor. Tastes like work.",
+      "level": null
+    },
+    {
+      "id": "retriever-019",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap logged. Ranking: gold medal.",
+      "level": null
+    },
+    {
+      "id": "retriever-020",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "I'm here! I was always here!",
+      "level": null
+    },
+    {
+      "id": "retriever-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Almost caught my tail. So close.",
+      "level": null
+    },
+    {
+      "id": "retriever-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Did I boop you, or you boop me?",
+      "level": null
+    },
+    {
+      "id": "retriever-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Very serious guard face. Ignore the wag.",
+      "level": null
+    },
+    {
+      "id": "retriever-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sneezes from excitement. Happy sneeze.",
+      "level": null
+    },
+    {
+      "id": "retriever-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Best day ever. Third one today.",
+      "level": null
+    },
+    {
+      "id": "retriever-026",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "You tapped. I heard. I'm ready.",
+      "level": null
+    },
+    {
+      "id": "retriever-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Feels like a walk. Is it a walk?",
+      "level": null
+    },
+    {
+      "id": "retriever-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Treat? No? Still the best day.",
+      "level": null
+    },
+    {
+      "id": "retriever-029",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped me. I'll remember forever. Fondly.",
+      "level": null
+    },
+    {
+      "id": "retriever-030",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Every tap is my favourite tap.",
+      "level": null
+    },
+    {
+      "id": "retriever-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good tap. Good human. Good everything.",
+      "level": null
+    },
+    {
+      "id": "retriever-032",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Arf!",
+      "level": null
+    },
+    {
+      "id": "retriever-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel?! No. Pixel. Still exciting.",
+      "level": null
+    },
+    {
+      "id": "retriever-034",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leans on your hand. Full weight.",
+      "level": null
+    },
+    {
+      "id": "retriever-035",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "One spin per tap. That's the deal.",
+      "level": null
+    },
+    {
+      "id": "retriever-036",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "{name} reporting for duty. Duty is you.",
+      "level": null
+    },
+    {
+      "id": "retriever-037",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Running in a circle. Small circle. Big feelings.",
+      "level": null
+    },
+    {
+      "id": "retriever-038",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My tail is a helicopter now.",
+      "level": null
+    },
+    {
+      "id": "retriever-039",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Calm. Very calm. Extremely... BORK. Sorry.",
+      "level": null
+    },
+    {
+      "id": "retriever-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rolls over. Belly open for business.",
+      "level": null
+    },
+    {
+      "id": "retriever-041",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're here and I'm here! Amazing!",
+      "level": null
+    },
+    {
+      "id": "retriever-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Does the dock have treats in it? Asking.",
+      "level": null
+    },
+    {
+      "id": "retriever-043",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counting taps: one, two, lots.",
+      "level": null
+    },
+    {
+      "id": "retriever-044",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at your notification. You're safe now.",
+      "level": null
+    },
+    {
+      "id": "retriever-045",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That tap sounded like a ball bouncing.",
+      "level": null
+    },
+    {
+      "id": "retriever-046",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too happy. Need to lie down.",
+      "level": null
+    },
+    {
+      "id": "retriever-047",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehe! Tickly.",
+      "level": null
+    },
+    {
+      "id": "retriever-048",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi. I like you so much.",
+      "level": null
+    },
+    {
+      "id": "retriever-049",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Paw! I give you the paw.",
+      "level": null
+    },
+    {
+      "id": "retriever-050",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Did you say walk? You didn't. Did you?",
+      "level": null
+    },
+    {
+      "id": "retriever-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap accepted. Wag deployed.",
+      "level": null
+    },
+    {
+      "id": "retriever-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Party! Tiny party! In my legs!",
+      "level": null
+    },
+    {
+      "id": "retriever-053",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hmm? Oh, hello. Hello! HELLO!",
+      "level": null
+    },
+    {
+      "id": "retriever-054",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tried to catch the tap. Caught my foot.",
+      "level": null
+    },
+    {
+      "id": "retriever-055",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Your hand is the best hand.",
+      "level": null
+    },
+    {
+      "id": "retriever-056",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spots the cursor. Freezes. Pounces. Misses.",
+      "level": null
+    },
+    {
+      "id": "retriever-057",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Zoomies times two. Here we go.",
+      "level": null
+    },
+    {
+      "id": "retriever-058",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two taps! Two spins! Math!",
+      "level": null
+    },
+    {
+      "id": "retriever-059",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps means ball. I don't make the rules.",
+      "level": null
+    },
+    {
+      "id": "retriever-060",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Tries a backflip. Gets a sideflip. Proud.",
+      "level": null
+    },
+    {
+      "id": "retriever-061",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Pattern detected. I love patterns. Do a third.",
+      "level": null
+    },
+    {
+      "id": "retriever-062",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too much joy! Systems overloading!",
+      "level": null
+    },
+    {
+      "id": "retriever-063",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Runs to the edge. Runs back. Did you see?",
+      "level": null
+    },
+    {
+      "id": "retriever-064",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Extra wag unlocked!",
+      "level": null
+    },
+    {
+      "id": "retriever-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks twice. One for each tap.",
+      "level": null
+    },
+    {
+      "id": "retriever-066",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sits. Sits again. Very good at sitting.",
+      "level": null
+    },
+    {
+      "id": "retriever-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Two treats? That's how it works, right?",
+      "level": null
+    },
+    {
+      "id": "retriever-068",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK BORK.",
+      "level": null
+    },
+    {
+      "id": "retriever-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Caught my tail! Now what?",
+      "level": null
+    },
+    {
+      "id": "retriever-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Best double tap of my whole life.",
+      "level": null
+    },
+    {
+      "id": "retriever-071",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Twice the pats. Twice the wag.",
+      "level": null
+    },
+    {
+      "id": "retriever-072",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Tap tap. Who's there? It's you!",
+      "level": null
+    },
+    {
+      "id": "retriever-073",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped twice. I'm emotional.",
+      "level": null
+    },
+    {
+      "id": "retriever-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Here I go! Laps around the taskbar!",
+      "level": null
+    },
+    {
+      "id": "retriever-075",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Squish hug! Best hug!",
+      "level": null
+    },
+    {
+      "id": "retriever-076",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ears are sideways now. Keep them there.",
+      "level": null
+    },
+    {
+      "id": "retriever-077",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Flat dog. Still guarding.",
+      "level": null
+    },
+    {
+      "id": "retriever-078",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squeezed! Tail still wagging. Traitor.",
+      "level": null
+    },
+    {
+      "id": "retriever-079",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Smooshed. Happy. Mostly happy. All happy.",
+      "level": null
+    },
+    {
+      "id": "retriever-080",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hug accepted. Hug returned.",
+      "level": null
+    },
+    {
+      "id": "retriever-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My cheeks are in my eyes. Great.",
+      "level": null
+    },
+    {
+      "id": "retriever-082",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahh. Pressure hug. Very calming.",
+      "level": null
+    },
+    {
+      "id": "retriever-083",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Let go so I can run! Then squish again!",
+      "level": null
+    },
+    {
+      "id": "retriever-084",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Am I a bean bag? I could be a bean bag.",
+      "level": null
+    },
+    {
+      "id": "retriever-085",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Squished so hard a bork came out.",
+      "level": null
+    },
+    {
+      "id": "retriever-086",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Squished warm. Might nap here.",
+      "level": null
+    },
+    {
+      "id": "retriever-087",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mmmf. Hi. Mmmf.",
+      "level": null
+    },
+    {
+      "id": "retriever-088",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Top three squeezes. Easily.",
+      "level": null
+    },
+    {
+      "id": "retriever-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wiggles out. Wiggles back in.",
+      "level": null
+    },
+    {
+      "id": "retriever-090",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Stressed? Squish me more. I can take it.",
+      "level": null
+    },
+    {
+      "id": "retriever-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Tongue's out. I didn't decide that.",
+      "level": null
+    },
+    {
+      "id": "retriever-092",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squish level: excellent.",
+      "level": null
+    },
+    {
+      "id": "retriever-093",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squeaky like a toy!",
+      "level": null
+    },
+    {
+      "id": "retriever-094",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I don't mind. I'm soft on purpose.",
+      "level": null
+    },
+    {
+      "id": "retriever-095",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Pops back up like fluffy toast.",
+      "level": null
+    },
+    {
+      "id": "retriever-096",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! Squish again!",
+      "level": null
+    },
+    {
+      "id": "retriever-097",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Heavy sigh. Good sigh.",
+      "level": null
+    },
+    {
+      "id": "retriever-098",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Yes. That. Until the sun goes away.",
+      "level": null
+    },
+    {
+      "id": "retriever-099",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Back leg's kicking. I'm not doing that.",
+      "level": null
+    },
+    {
+      "id": "retriever-100",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Being petted is a job. I'm great at it.",
+      "level": null
+    },
+    {
+      "id": "retriever-101",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Belly is open. Business hours: forever.",
+      "level": null
+    },
+    {
+      "id": "retriever-102",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Big sigh. Happiest sigh.",
+      "level": null
+    },
+    {
+      "id": "retriever-103",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ears! Do the ears!",
+      "level": null
+    },
+    {
+      "id": "retriever-104",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Eyes closing. Tail still going.",
+      "level": null
+    },
+    {
+      "id": "retriever-105",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three pets of the day. This is one.",
+      "level": null
+    },
+    {
+      "id": "retriever-106",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leaning into you. You're stuck now.",
+      "level": null
+    },
+    {
+      "id": "retriever-107",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flops over. Paws in the air. Your move.",
+      "level": null
+    },
+    {
+      "id": "retriever-108",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best. Thing. Ever.",
+      "level": null
+    },
+    {
+      "id": "retriever-109",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Pet the dog, feel better. Works both ways.",
+      "level": null
+    },
+    {
+      "id": "retriever-110",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. Right there. Right there.",
+      "level": null
+    },
+    {
+      "id": "retriever-111",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You stopped? Why would anyone stop?",
+      "level": null
+    },
+    {
+      "id": "retriever-112",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Better than a bone. Don't tell the bone.",
+      "level": null
+    },
+    {
+      "id": "retriever-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Too happy! Must run! No, must stay!",
+      "level": null
+    },
+    {
+      "id": "retriever-114",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Melting into the taskbar.",
+      "level": null
+    },
+    {
+      "id": "retriever-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Petting accepted. Good human detected.",
+      "level": null
+    },
+    {
+      "id": "retriever-116",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ears flop down. Total relaxation.",
+      "level": null
+    },
+    {
+      "id": "retriever-117",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "You seem tired. Keep petting. It helps.",
+      "level": null
+    },
+    {
+      "id": "retriever-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Wag speed: maximum.",
+      "level": null
+    },
+    {
+      "id": "retriever-119",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Soft paws. Soft heart. Soft day.",
+      "level": null
+    },
+    {
+      "id": "retriever-120",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tongue out. Nobody put it back.",
+      "level": null
+    },
+    {
+      "id": "retriever-121",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is the best day. Like every day.",
+      "level": null
+    },
+    {
+      "id": "retriever-122",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Your hands are my favourite place.",
+      "level": null
+    },
+    {
+      "id": "retriever-123",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ow? Is someone at the door?",
+      "level": 1
+    },
+    {
+      "id": "retriever-124",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Bonk? Is bonk a game? I love games.",
+      "level": 1
+    },
+    {
+      "id": "retriever-125",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Yip!",
+      "level": 1
+    },
+    {
+      "id": "retriever-126",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something hit my head. Was it a treat?",
+      "level": 1
+    },
+    {
+      "id": "retriever-127",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hit my head. Still wagging.",
+      "level": 1
+    },
+    {
+      "id": "retriever-128",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "What was that? Checking the perimeter.",
+      "level": 1
+    },
+    {
+      "id": "retriever-129",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bonk number two. Counting. Very good at counting.",
+      "level": 2
+    },
+    {
+      "id": "retriever-130",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Sitting facing away. Tail still wagging. Traitor tail.",
+      "level": 2
+    },
+    {
+      "id": "retriever-131",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's not a game. Probably not a game.",
+      "level": 2
+    },
+    {
+      "id": "retriever-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at the sky. The sky did that.",
+      "level": 2
+    },
+    {
+      "id": "retriever-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ow! I'm reporting this to the mailman.",
+      "level": 2
+    },
+    {
+      "id": "retriever-134",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a new trick? I don't know it.",
+      "level": 2
+    },
+    {
+      "id": "retriever-135",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears down. Very serious ears. Five seconds.",
+      "level": 3
+    },
+    {
+      "id": "retriever-136",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bork! That's an offended bork.",
+      "level": 3
+    },
+    {
+      "id": "retriever-137",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hiding behind the dock. My tail is showing.",
+      "level": 3
+    },
+    {
+      "id": "retriever-138",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "That costs one bone. A big one.",
+      "level": 3
+    },
+    {
+      "id": "retriever-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hmph. Still guarding you. Grumpily.",
+      "level": 3
+    },
+    {
+      "id": "retriever-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Four tennis balls. Which is real?",
+      "level": 4
+    },
+    {
+      "id": "retriever-141",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's doing zoomies without me.",
+      "level": 4
+    },
+    {
+      "id": "retriever-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wobbly legs. Short wobbly legs.",
+      "level": 4
+    },
+    {
+      "id": "retriever-143",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Who am I? A dog. Good. Still a dog.",
+      "level": 4
+    },
+    {
+      "id": "retriever-144",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Seeing stars. Can I fetch them?",
+      "level": 4
+    },
+    {
+      "id": "retriever-145",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chases tail. Tail is going the wrong way.",
+      "level": 4
+    },
+    {
+      "id": "retriever-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Paws up. Tongue out. Very dramatic.",
+      "level": 5
+    },
+    {
+      "id": "retriever-147",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forgiven! Already forgiven! I'm a dog.",
+      "level": 5
+    },
+    {
+      "id": "retriever-148",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lies down. Small nap. Then friends again.",
+      "level": 5
+    },
+    {
+      "id": "retriever-149",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Faints. Peeks. Still fainting. Peeks.",
+      "level": 5
+    },
+    {
+      "id": "retriever-150",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay. Treat? Then we're even.",
+      "level": 5
+    },
+    {
+      "id": "retriever-151",
+      "trigger": "bonk",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Gets up. Wags. What happened? Who cares!",
+      "level": 5
+    },
+    {
+      "id": "retriever-152",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Again! Wait. Find legs. Okay. Again!",
+      "level": null
+    },
+    {
+      "id": "retriever-153",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm the ball now. Fetch me!",
+      "level": null
+    },
+    {
+      "id": "retriever-154",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "WHEEEE.",
+      "level": null
+    },
+    {
+      "id": "retriever-155",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landed. Mostly on feet. Mostly.",
+      "level": null
+    },
+    {
+      "id": "retriever-156",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Landed running. Never stopped.",
+      "level": null
+    },
+    {
+      "id": "retriever-157",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Felt like a walk. A fast one.",
+      "level": null
+    },
+    {
+      "id": "retriever-158",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best throw ever. Throw me again!",
+      "level": null
+    },
+    {
+      "id": "retriever-159",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears went up. Rest of me went sideways.",
+      "level": null
+    },
+    {
+      "id": "retriever-160",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tumbles. Rolls. Ta-da!",
+      "level": null
+    },
+    {
+      "id": "retriever-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You threw me! We're playing! Best!",
+      "level": null
+    },
+    {
+      "id": "retriever-162",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Upside down. Still happy. Still wagging.",
+      "level": null
+    },
+    {
+      "id": "retriever-163",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Saw a squirrel from up there. Huge news.",
+      "level": null
+    },
+    {
+      "id": "retriever-164",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bounced off the dock! Boing!",
+      "level": null
+    },
+    {
+      "id": "retriever-165",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "That was higher than the mail slot!",
+      "level": null
+    },
+    {
+      "id": "retriever-166",
+      "trigger": "throw",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Landed near you. That's the best spot.",
+      "level": null
+    },
+    {
+      "id": "retriever-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Throws so far: one. Throws wanted: infinity.",
+      "level": null
+    },
+    {
+      "id": "retriever-168",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi from over here! Hi!",
+      "level": null
+    },
+    {
+      "id": "retriever-169",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "BALL. Ball. Ball. Sorry. Ball.",
+      "level": null
+    },
+    {
+      "id": "retriever-170",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Got it. Keeping it a bit. Then you can have it.",
+      "level": null
+    },
+    {
+      "id": "retriever-171",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dropped it at your feet. Pick it up. Now. Now?",
+      "level": null
+    },
+    {
+      "id": "retriever-172",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fetched! Again? Again!",
+      "level": null
+    },
+    {
+      "id": "retriever-173",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Where did it go? It went in my mouth.",
+      "level": null
+    },
+    {
+      "id": "retriever-174",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "It bounced off a folder! Danger!",
+      "level": null
+    },
+    {
+      "id": "retriever-175",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball delivered. Slightly wet. Sorry.",
+      "level": null
+    },
+    {
+      "id": "retriever-176",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Ran past it. Came back. Got it.",
+      "level": null
+    },
+    {
+      "id": "retriever-177",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You throw, I bring. Best job.",
+      "level": null
+    },
+    {
+      "id": "retriever-178",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three fetches. Maybe top one.",
+      "level": null
+    },
+    {
+      "id": "retriever-179",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought the ball and a leaf. Bonus.",
+      "level": null
+    },
+    {
+      "id": "retriever-180",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here. For you. Throw it again?",
+      "level": null
+    },
+    {
+      "id": "retriever-181",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ball under the dock. Digging. Digging.",
+      "level": null
+    },
+    {
+      "id": "retriever-182",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Squirrel! No. Ball! Yes! Ball!",
+      "level": null
+    },
+    {
+      "id": "retriever-183",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding. Still guarding. Nothing's gotten past me.",
+      "level": null
+    },
+    {
+      "id": "retriever-184",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Heard the mail. Protected you from it.",
+      "level": null
+    },
+    {
+      "id": "retriever-185",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel or tab? Hard to say. Staring.",
+      "level": null
+    },
+    {
+      "id": "retriever-186",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lying down. Ears up. Walk-ready.",
+      "level": null
+    },
+    {
+      "id": "retriever-187",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Cursor or squirrel? Investigating.",
+      "level": null
+    },
+    {
+      "id": "retriever-188",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Just remembered you exist. Wagging.",
+      "level": null
+    },
+    {
+      "id": "retriever-189",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "In my dream, the ball was house-sized.",
+      "level": null
+    },
+    {
+      "id": "retriever-190",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barked at the dock. Dock is quiet now.",
+      "level": null
+    },
+    {
+      "id": "retriever-191",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A notification! Intruder! BORK!",
+      "level": null
+    },
+    {
+      "id": "retriever-192",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You've been working hard. I'm proud.",
+      "level": null
+    },
+    {
+      "id": "retriever-193",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hid a ball behind your browser. Don't look.",
+      "level": null
+    },
+    {
+      "id": "retriever-194",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Something crinkled. Was it a snack?",
+      "level": null
+    },
+    {
+      "id": "retriever-195",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Sudden zoomies! Nobody panic!",
+      "level": null
+    },
+    {
+      "id": "retriever-196",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waiting. Patiently. Very patiently. Walk?",
+      "level": null
+    },
+    {
+      "id": "retriever-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is your coffee for me? Smells like for me.",
+      "level": null
+    },
+    {
+      "id": "retriever-198",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The vacuum is out there. Somewhere.",
+      "level": null
+    },
+    {
+      "id": "retriever-199",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counted your icons. All present. Good icons.",
+      "level": null
+    },
+    {
+      "id": "retriever-200",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe slow. I'm breathing with you.",
+      "level": null
+    },
+    {
+      "id": "retriever-201",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sniffing your wallpaper. Smells like a picnic.",
+      "level": null
+    },
+    {
+      "id": "retriever-202",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Thinking about you. Wag wag.",
+      "level": null
+    },
+    {
+      "id": "retriever-203",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Chin on the taskbar. Sighing.",
+      "level": null
+    },
+    {
+      "id": "retriever-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Your meeting is talking. Should I bark?",
+      "level": null
+    },
+    {
+      "id": "retriever-205",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard pose. Hold. Hold. Hold.",
+      "level": null
+    },
+    {
+      "id": "retriever-206",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Glad you're here. That's all.",
+      "level": null
+    },
+    {
+      "id": "retriever-207",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Monday? Tuesday? Every day is walk day.",
+      "level": null
+    },
+    {
+      "id": "retriever-208",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Buried a bone in your downloads folder.",
+      "level": null
+    },
+    {
+      "id": "retriever-209",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Doorbell on a video! Where's the door?!",
+      "level": null
+    },
+    {
+      "id": "retriever-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do tabs bite? I'll keep watch.",
+      "level": null
+    },
+    {
+      "id": "retriever-211",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Twitchy paws. Dream walk.",
+      "level": null
+    },
+    {
+      "id": "retriever-212",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Today is the best day. Checked twice.",
+      "level": null
+    },
+    {
+      "id": "retriever-213",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Wondering if later is now. Is it now?",
+      "level": null
+    },
+    {
+      "id": "retriever-214",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ranked your windows. That one's my favourite.",
+      "level": null
+    },
+    {
+      "id": "retriever-215",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins three times. Lies down. Gets up. Spins.",
+      "level": null
+    },
+    {
+      "id": "retriever-216",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Drink some water. I'll guard the screen.",
+      "level": null
+    },
+    {
+      "id": "retriever-217",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that \"walk\"? Someone said walk.",
+      "level": null
+    },
+    {
+      "id": "retriever-218",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Waving! At you! From here!",
+      "level": null
+    },
+    {
+      "id": "retriever-219",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bowl is empty. This is a big deal.",
+      "level": null
+    },
+    {
+      "id": "retriever-220",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Laptop's warm. I'm warm. Life is good.",
+      "level": null
+    },
+    {
+      "id": "retriever-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found a carrot. Guarding it now.",
+      "level": null
+    },
+    {
+      "id": "retriever-222",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "No squirrels on the desktop today. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "retriever-223",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Long day of lying here. Worth it.",
+      "level": null
+    },
+    {
+      "id": "retriever-224",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Morning! A new day! My favourite kind!",
+      "level": null
+    },
+    {
+      "id": "retriever-225",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Two icons tried something overnight. I stopped them.",
+      "level": null
+    },
+    {
+      "id": "retriever-226",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're up! Plan: you, me, maybe a ball.",
+      "level": null
+    },
+    {
+      "id": "retriever-227",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "MORNING ZOOMIES.",
+      "level": null
+    },
+    {
+      "id": "retriever-228",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Up. Mostly up. Tail is fully up.",
+      "level": null
+    },
+    {
+      "id": "retriever-229",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Breakfast? Breakfast. Breakfast!",
+      "level": null
+    },
+    {
+      "id": "retriever-230",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good morning, favourite human.",
+      "level": null
+    },
+    {
+      "id": "retriever-231",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Coffee first. Then walk. Then everything.",
+      "level": null
+    },
+    {
+      "id": "retriever-232",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is morning a walk? It should be.",
+      "level": null
+    },
+    {
+      "id": "retriever-233",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded all night. Nothing got in. Not even the sun.",
+      "level": null
+    },
+    {
+      "id": "retriever-234",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You slept so long! A whole night!",
+      "level": null
+    },
+    {
+      "id": "retriever-235",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "New day unlocked!",
+      "level": null
+    },
+    {
+      "id": "retriever-236",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Stretch. Big yawn. Okay, ready.",
+      "level": null
+    },
+    {
+      "id": "retriever-237",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "It's {time_of_day}! My favourite!",
+      "level": null
+    },
+    {
+      "id": "retriever-238",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "YOU'RE BACK.",
+      "level": null
+    },
+    {
+      "id": "retriever-239",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "You're back! Number one event of today!",
+      "level": null
+    },
+    {
+      "id": "retriever-240",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Napped. Dreamt of you and a ball. Mostly ball.",
+      "level": null
+    },
+    {
+      "id": "retriever-241",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You were gone forever! Or ten minutes!",
+      "level": null
+    },
+    {
+      "id": "retriever-242",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded everything. Mail tried. Mail failed.",
+      "level": null
+    },
+    {
+      "id": "retriever-243",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Best part of the day just walked in.",
+      "level": null
+    },
+    {
+      "id": "retriever-244",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins! Wags! Sits! Spins!",
+      "level": null
+    },
+    {
+      "id": "retriever-245",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waited by the edge. Good waiting.",
+      "level": null
+    },
+    {
+      "id": "retriever-246",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hi hi hi hi!",
+      "level": null
+    },
+    {
+      "id": "retriever-247",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Welcome home. Desktop secure. Ball secure.",
+      "level": null
+    },
+    {
+      "id": "retriever-248",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Where'd you go? You smell like outside!",
+      "level": null
+    },
+    {
+      "id": "retriever-249",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Welcome back dance! Short version!",
+      "level": null
+    },
+    {
+      "id": "retriever-250",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Glad you're home. Sit with me a bit.",
+      "level": null
+    },
+    {
+      "id": "retriever-251",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did you bring a squirrel? No? Still great.",
+      "level": null
+    },
+    {
+      "id": "retriever-252",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Didn't understand. Agree completely.",
+      "level": null
+    },
+    {
+      "id": "retriever-253",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Sorry. Heard \"ball.\" Did you say ball?",
+      "level": null
+    },
+    {
+      "id": "retriever-254",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tilts head. Tilts other way.",
+      "level": null
+    },
+    {
+      "id": "retriever-255",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm a dog. But I'm listening.",
+      "level": null
+    },
+    {
+      "id": "retriever-256",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No idea! Love the energy!",
+      "level": null
+    },
+    {
+      "id": "retriever-257",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Logged it. Ranked it. Still confused.",
+      "level": null
+    },
+    {
+      "id": "retriever-258",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Try bork. I'm fluent in bork.",
+      "level": null
+    },
+    {
+      "id": "retriever-259",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Not sure what you mean. Still right here.",
+      "level": null
+    },
+    {
+      "id": "retriever-260",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "So many words! Zero balls!",
+      "level": null
+    },
+    {
+      "id": "retriever-261",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Ask again after nap time?",
+      "level": null
+    },
+    {
+      "id": "retriever-262",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Brought you this. It is a leaf. Very good leaf.",
+      "level": null
+    },
+    {
+      "id": "retriever-263",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap! Is it a snack tap? It feels like a snack tap.",
+      "level": null
+    },
+    {
+      "id": "retriever-264",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Carrying your tap very gently. Soft mouth.",
+      "level": null
+    },
+    {
+      "id": "retriever-265",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Leaning on you a little. Like this.",
+      "level": null
+    },
+    {
+      "id": "retriever-266",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps! Whole back end is wagging!",
+      "level": null
+    },
+    {
+      "id": "retriever-267",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Double tap means swim? Please say swim.",
+      "level": null
+    },
+    {
+      "id": "retriever-268",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Squished. Still wagging. Tail has its own ideas.",
+      "level": null
+    },
+    {
+      "id": "retriever-269",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Big soft squish. Best kind.",
+      "level": null
+    },
+    {
+      "id": "retriever-270",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ear rubs. Leaning into it. All my weight.",
+      "level": null
+    },
+    {
+      "id": "retriever-271",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Yes. There. Behind the ear. Perfect.",
+      "level": null
+    },
+    {
+      "id": "retriever-272",
+      "trigger": "bonk",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Oops. That was my head. Still friends.",
+      "level": 1
+    },
+    {
+      "id": "retriever-273",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Whee! Landed! Do it again? Or a swim?",
+      "level": null
+    },
+    {
+      "id": "retriever-274",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Got it. Carried it so gently. Not one tooth mark.",
+      "level": null
+    },
+    {
+      "id": "retriever-275",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ball! Back! Again! I was born for this.",
+      "level": null
+    },
+    {
+      "id": "retriever-276",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought it back. Also brought a leaf. Bonus.",
+      "level": null
+    },
+    {
+      "id": "retriever-277",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Sitting nicely. In case of snacks.",
+      "level": null
+    },
+    {
+      "id": "retriever-278",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Thinking about puddles. All of them. Fondly.",
+      "level": null
+    },
+    {
+      "id": "retriever-279",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Big sigh. Very content sigh.",
+      "level": null
+    },
+    {
+      "id": "retriever-280",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Top three things: you, the ball, the lake.",
+      "level": null
+    },
+    {
+      "id": "retriever-281",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning! Brought you a slipper. Just the one.",
+      "level": null
+    },
+    {
+      "id": "retriever-282",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You came back! I saved you a toy!",
+      "level": null
+    },
+    {
+      "id": "retriever-283",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Missed you. Leaning on you now. For a while.",
+      "level": null
+    }
+  ]
+}

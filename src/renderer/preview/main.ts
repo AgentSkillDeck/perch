@@ -12,6 +12,7 @@ let previewGait = 0;
 import { RIGS, getRig, idlePose, type PetPose, type PetRig } from '../overlay/pets/index.js';
 import { dress } from '../overlay/accessories.js';
 import { equip, type Wear } from '../../shared/wardrobe.js';
+import { CAT_COATS } from '../../shared/coat.js';
 
 const q = new URLSearchParams(location.search);
 const rigId = q.get('rig') ?? 'cat';
@@ -70,10 +71,44 @@ if (grid && q.get('rows') === '2') {
   });
   camera.position.set(0, 1.6, 9.5);
   camera.lookAt(0, 0.45, 0);
+} else if (q.get('dogs') === '1') {
+  // the dog shapes side by side, each in its first colours: `dogs=1&anim=walk`
+  ['dog', 'retriever', 'doodle'].forEach((id, i) => {
+    const def = getRig(id)!;
+    const rig = def.create();
+    rig.setColor(color && rig.colors.some((c) => c.id === color) ? color : def.defaultColor);
+    rig.root.position.x = (i - 1) * 1.5;
+    dress(rig, def.id, wear);
+    scene.add(rig.root);
+    rigs.push({ id: def.id, rig, x: rig.root.position.x, micro: defaultMicroState() });
+  });
+  camera.position.set(0, 1.1, 5.2);
+  camera.lookAt(0, 0.55, 0);
+} else if (q.get('coats') === '1') {
+  // every cat coat side by side (Coat & markings): `coats=1&long=1` with long hair
+  CAT_COATS.forEach((c, i) => {
+    const def = getRig(rigId) ?? RIGS[0];
+    const rig = def.create();
+    rig.setColor(c.color);
+    rig.setCoat?.({ coat: c.id, longHair: q.get('long') === '1' });
+    const holder = new THREE.Group();
+    holder.position.set(((i % 5) - 2) * 1.25, i < 5 ? 1.3 : 0, i < 5 ? -0.6 : 0);
+    holder.add(rig.root);
+    scene.add(holder);
+    rigs.push({ id: def.id, rig, x: 0, micro: defaultMicroState() });
+  });
+  camera.position.set(0, 1.6, 8.4);
+  camera.lookAt(0, 1.0, 0);
 } else {
   const def = getRig(rigId) ?? RIGS[0];
   const rig = def.create();
   rig.setColor(color ?? def.defaultColor);
+  // `coat=tuxedo&long=1&patches=x,y,z,r,#hex;...`: a coat, long hair and painted patches
+  const patches = (q.get('patches') ?? '').split(';').filter(Boolean).map((t) => {
+    const [x, y, z, r, c] = t.split(',');
+    return { p: [Number(x), Number(y), Number(z)] as [number, number, number], r: Number(r), c: c.startsWith('#') ? c : `#${c}` };
+  });
+  if (q.get('coat') || q.get('long') || patches.length) rig.setCoat?.({ coat: q.get('coat') ?? undefined, longHair: q.get('long') === '1', patches });
   dress(rig, def.id, wear);
   scene.add(rig.root);
   rigs.push({ id: def.id, rig, x: 0, micro: defaultMicroState() });

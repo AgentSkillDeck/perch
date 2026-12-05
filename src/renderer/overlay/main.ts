@@ -1,7 +1,8 @@
-import { SYNTH_JITTER, drawJitter } from '../../shared/sound-jitter.js';
+import type { PetCoat } from '../../shared/coat.js';
+import { DEFAULT_JITTER, SYNTH_JITTER, drawJitter } from '../../shared/sound-jitter.js';
 import { volumeGain } from '../../shared/settings.js';
 import { mouthFrom } from './mouth.js';
-import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
+import { SPECIES_CALL, clipFor, splitVoice, voiced } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import { shouldReportPointer } from '../../shared/pointer-seen.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
@@ -172,6 +173,11 @@ function wearOf(cfg: RuntimeConfig, petId: string): Wear {
   return effectiveWear(p?.wear, cfg.settings.wardrobe ?? defaultWardrobe());
 }
 
+/** A pet's coat and markings (Den › Pets › Coat & markings); a visitor from a pet card has none. */
+function coatOf(cfg: RuntimeConfig, petId: string): PetCoat | null {
+  return cfg.settings.pets.find((x) => x.id === petId)?.coat ?? null;
+}
+
 function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
   const want = new Map((cfg.companions ?? []).map((c) => [c.petId, c]));
   for (const [id, v] of companions) {
@@ -188,10 +194,12 @@ function syncCompanions(cfg: RuntimeConfig, qualityChanged: boolean): void {
       const snap = pendingCompanion.get(id);
       pendingCompanion.delete(id);
       v.setWear(wearOf(cfg, id));
+      v.setCoat(coatOf(cfg, id));
       void v.setInfo(info, true).then(() => snap && v!.apply(snap));
       if (snap) v.apply(snap);
     } else {
       v.setWear(wearOf(cfg, id));
+      v.setCoat(coatOf(cfg, id));
       void v.setInfo(info, qualityChanged);
     }
   }
@@ -389,10 +397,12 @@ function petVoice(sp: string): void {
   const id = SPECIES_CALL[sp];
   if (!id) return;
   const clip = clipFor(sp, id);
-  if (clip) playSound(`clip:${clip}`);
-  else if ((sfx.ids as string[]).includes(id)) playSound(id);
+  if (clip) playSound(voiced(`clip:${clip}`, sp));
+  else if ((sfx.ids as string[]).includes(id)) playSound(voiced(id, sp));
 }
-function playSound(id: string): void {
+function playSound(raw: string): void {
+  // a pet with its own voice over shared clips (a retriever's deep woof, a doodle's yap): sound-map CLIP_VOICE
+  const { msg: id, voice } = splitVoice(raw);
   // stops are honoured even with sounds off, so a loop never outlives the setting (review M11)
   if (id.startsWith('stop:')) {
     clips.stop(id.slice(5));
@@ -412,18 +422,19 @@ function playSound(id: string): void {
     return;
   }
   if (id.startsWith('loop:')) {
-    clips.play(id.slice(5), { loop: true, gain: 0.45 });
+    clips.play(id.slice(5), { loop: true, gain: 0.45 * (voice?.gain ?? 1), ...(voice ? { voice } : {}) });
     return;
   }
   if (id.startsWith('clip:')) {
     const key = id.slice(5);
-    if (clips.play(key, { loop: false })) return; // a one-shot, even for a clip the manifest marks as a loop (purr)
+    if (clips.play(key, { loop: false, ...(voice ? { voice } : {}) })) return; // a one-shot, even for a clip the manifest marks as a loop (purr)
     const synth = synthFor(key);
-    if (synth) sfx.play(synth);
+    if (synth) sfx.play(synth, voice ? { detune: voice.semitones + drawJitter(DEFAULT_JITTER).detune } : {});
     return;
   }
   const j = SYNTH_JITTER[id];
-  sfx.play(id as Parameters<Sfx['play']>[0], j ? { detune: drawJitter(j).detune } : {});
+  const vary = j ? drawJitter(j).detune : voice ? drawJitter(DEFAULT_JITTER).detune : 0;
+  sfx.play(id as Parameters<Sfx['play']>[0], j || voice ? { detune: (voice?.semitones ?? 0) + vary } : {});
 }
 // a listed clip that fails to fetch or decode falls back to the synth voice (review L20)
 clips.onMissing = (key) => {
@@ -680,6 +691,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
       pet3dCanvas.hidden = true;
       return;
     }
+    pet3d.setCoat(coatOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
     pet3d.setWear(performance.now() < leadHatUntil ? { ...wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''), head: 'party-hat' } : wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
     applyGlow();
     is3d = true;
@@ -1607,6 +1619,7 @@ function wrapHit(x: number, y: number): boolean {
 
 function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}, who?: CompanionView): TrickContext {
   const info = who ? companionInfo(who) : petInfo();
+  const sp = who ? who.species : species();
   return {
     food: extra.food,
     dropX: extra.dropX,
@@ -1616,7 +1629,7 @@ function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?:
     scale: pet?.scale ?? 1,
     quips: config?.quips ?? [],
     rng: seededRng(seed),
-    species: species(),
+    species: sp,
     mouth: { x: info.cx + info.facing * info.width * 0.32, y: info.y + info.height * 0.42 },
     spawn: (p) => effects.spawn(p),
     sticker: (s) => effects.sticker(s),
@@ -1626,7 +1639,7 @@ function makeContext(seed: number, extra: { food?: TrickMessage['food']; dropX?:
     shake: (ms, amp) => effects.shake(ms, amp),
     after: (ms, fn) => effects.after(ms, fn),
     fetchTarget: (x) => perch.fetchTarget(toGlobal(x, 0).x, who?.info.petId),
-    sound: (id) => playSound(id),
+    sound: (id) => playSound(voiced(id, sp)),
     bubbleWrap: (spec) => showWrap(spec),
     disco: (on) => (who ? undefined : pet3d?.setDisco(on)),
     runTrick: (id) => runTrick(id, Math.random(), {}, who),

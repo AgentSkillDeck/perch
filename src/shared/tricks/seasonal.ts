@@ -47,6 +47,8 @@ const SNOW_ANIMS: Readonly<Record<string, string>> = {
   frog: 'puff',
   cat: 'groom',
   dog: 'happy',
+  retriever: 'happy',
+  doodle: 'happy',
 };
 
 export const snowshake: Trick = {

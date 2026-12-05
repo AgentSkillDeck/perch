@@ -9,6 +9,8 @@ export const TAU = Math.PI * 2;
 export const STRIDE_FRACTION: Record<string, number> = {
   cat: 0.5, // = the paw's ground travel over one cycle at the rig's walk swing (no sliding, two steps a second)
   dog: 0.5,
+  retriever: 0.5,
+  doodle: 0.5,
   duck: 0.55, // short waddle
   penguin: 0.45,
   frog: 0.38, // one hop per cycle: ~0.85 s per hop at walk speed (1.3 played a hop in ~2.8 s, slow motion)

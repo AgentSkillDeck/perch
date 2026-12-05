@@ -18,6 +18,7 @@ import { PHOTO_MAX_BYTES } from '../../shared/friends/card.js';
 import { getSpecies, SPECIES_IDS } from '../../shared/species/index.js';
 import { isCustomChoice, type CustomColor, type PetColorChoice } from '../../shared/pet-palette.js';
 import { Pet3D } from '../overlay/pet3d.js';
+import { coatFromColours, PATTERN_SPECIES } from '../../shared/coat.js';
 import { decorateRowLabels } from './row-icons.js';
 
 const SLOTS = ['body', 'belly', 'markings', 'eyes'] as const;
@@ -233,7 +234,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
   function renderSpecies(): void {
     const grid = $('mp-species');
     // the pets people most often have come first
-    const order = ['dog', 'cat', 'bunny', 'guineapig', 'hamster', 'duck', 'penguin', 'frog', 'kangaroo', 'lyrebird', 'dragon', 'slime'];
+    const order = ['dog', 'retriever', 'doodle', 'cat', 'bunny', 'guineapig', 'hamster', 'duck', 'penguin', 'frog', 'kangaroo', 'lyrebird', 'dragon', 'slime'];
     const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
     const packs = (snap?.packs ?? []).filter((p) => p.builtIn && p.manifest.type === 'procedural' && (SPECIES_IDS as readonly string[]).includes(p.manifest.id)).sort((a, b) => rank(a.manifest.id) - rank(b.manifest.id));
     grid.replaceChildren(
@@ -320,6 +321,18 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
     if (c.markings) out.markings = c.markings;
     if (c.eyes) out.eyes = c.eyes;
     return { custom: out };
+  }
+
+  /**
+   * A cat twin made from a photo starts in the closest coat (tuxedo, tortie, tabby…; src/shared/coat.ts). A cat that
+   * already has a coat or markings keeps them; the owner can change it in Coat & markings.
+   */
+  function startingCoat(): { coat?: { coat: string } } {
+    const c = colourChoice();
+    if (!c || !isCustomChoice(c) || !PATTERN_SPECIES.has(draft.species)) return {};
+    const cur = snap?.settings.pets.find((p) => p.id === draft.target);
+    if (cur && cur.species === draft.species && cur.coat) return {};
+    return { coat: { coat: coatFromColours(c.custom) } };
   }
 
   // ------------------------------------------------------------ photo
@@ -559,6 +572,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
       color: colourChoice(),
       profile: currentProfile(),
       halo: draft.memorial && draft.halo,
+      ...startingCoat(),
     };
     const r = await bridge.apply(req, photo, mode).catch(() => null);
     btn.disabled = false;

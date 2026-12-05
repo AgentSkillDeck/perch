@@ -7,6 +7,7 @@ export const SPECIES_IDS = [
   "bunny",
   "cat",
   "dog",
+  "doodle",
   "dragon",
   "duck",
   "frog",
@@ -15,6 +16,7 @@ export const SPECIES_IDS = [
   "kangaroo",
   "lyrebird",
   "penguin",
+  "retriever",
   "slime"
 ] as const;
 
@@ -1872,6 +1874,38 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "accent": "#e38a3c",
         "belly": "#ffffff",
         "extra": "#f7b6a3"
+      },
+      {
+        "id": "brown-tabby",
+        "name": "Brown tabby",
+        "body": "#a8835a",
+        "accent": "#4a3626",
+        "belly": "#ead7b8",
+        "extra": "#e9a99a"
+      },
+      {
+        "id": "tortie",
+        "name": "Tortoiseshell",
+        "body": "#33292a",
+        "accent": "#d9792f",
+        "belly": "#3d3131",
+        "extra": "#c98d8f"
+      },
+      {
+        "id": "tuxedo",
+        "name": "Tuxedo",
+        "body": "#27232a",
+        "accent": "#27232a",
+        "belly": "#f7f3ec",
+        "extra": "#d79aa0"
+      },
+      {
+        "id": "colourpoint",
+        "name": "Colourpoint",
+        "body": "#f0e4d0",
+        "accent": "#5b4537",
+        "belly": "#faf3e6",
+        "extra": "#8a6a5c"
       }
     ],
     "defaultColor": "orange"
@@ -2821,6 +2855,1036 @@ export const SPECIES: Record<string, SpeciesDef> = {
       }
     ],
     "defaultColor": "corgi"
+  },
+  "doodle": {
+    "format": 1,
+    "id": "doodle",
+    "name": "Dog (doodle)",
+    "defaultName": "Teddy",
+    "rig": "doodle",
+    "tagline": "bouncy velcro dog, follows you about, prances, head tilts, a clown in curls",
+    "personality": {
+      "energetic": 0.9,
+      "sociable": 1,
+      "curious": 0.75,
+      "lazy": 0.25,
+      "silly": 0.9,
+      "bold": 0.45
+    },
+    "needRateMul": {
+      "tiredness": 0.9,
+      "boredom": 1.3,
+      "affection": 1.3,
+      "curiosity": 1
+    },
+    "locomotion": {
+      "gait": "trot",
+      "walkSpeedMul": 1,
+      "runSpeedMul": 1.35,
+      "recipe": "A springy, prancing trot (the poodle in them), pom tail held up, fluffy ears bouncing."
+    },
+    "fallbackBehaviour": "waitByCursor",
+    "behaviours": [
+      {
+        "id": "waitByCursor",
+        "kind": "social",
+        "base": 1.3,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.05,
+          "boredom": 0.02
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          20000,
+          60000
+        ],
+        "body": "sit",
+        "anim": "sit",
+        "gates": [],
+        "variants": [
+          "sits attentively, head follows cursor",
+          "sits, one paw lifted, waiting"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Upright sit, tail sweeping the floor slowly. Head lookAt cursor continuously with 120 ms lag, as if the cursor were a treat."
+      },
+      {
+        "id": "headTilt",
+        "kind": "social",
+        "base": 1,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 0.8
+        },
+        "effects": {
+          "curiosity": -0.12
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "tilt left 20 deg",
+          "tilt left, then right",
+          "tilt with a tiny '?' mark"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Ears perk up, head roll 15-25 deg, hold 1.5 s. Optional '?' emoji particle that fades."
+      },
+      {
+        "id": "sniffWalk",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.6
+        },
+        "effects": {
+          "curiosity": -0.15,
+          "boredom": -0.1
+        },
+        "cooldownMs": 120000,
+        "durationMs": [
+          6000,
+          12000
+        ],
+        "body": "patrol",
+        "anim": "sniff",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "zig-zag with nose down, stops at a smell",
+          "sniffs, sneezes, continues"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Head pitched down 30 deg, nose wiggle at 8 Hz, walk speed 0.7. Stops at a random point, sniffs hard 1 s, tail wag speeds up."
+      },
+      {
+        "id": "playBow",
+        "kind": "social",
+        "base": 0.8,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "silly": 0.6,
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          1500,
+          2500
+        ],
+        "body": "stay",
+        "anim": "bow",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "bow toward cursor, tail wild",
+          "bow, bounce once, look hopeful"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Front legs down, rear up (pitch +25 deg), tail wag at 12 Hz, hold 1.5 s. Hops back up."
+      },
+      {
+        "id": "scratchShake",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {},
+        "traits": {},
+        "effects": {
+          "boredom": -0.04
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          2000,
+          3000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "back leg scratches behind ear",
+          "full-body shake, ears flap last"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Scratch: hind leg cycles at 9 Hz near ear, head tilted into it, eyes squint. Shake: body roll oscillates head to tail (follow chain), ears lag 90 ms."
+      },
+      {
+        "id": "sploot",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 1
+        },
+        "effects": {
+          "tiredness": -0.04
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          30000,
+          90000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "frog-leg sploot, hind legs straight back",
+          "belly-up roll, paws in the air"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.15
+        },
+        "line": null,
+        "recipe": "Body flat on floor, hind legs extended back. Big content sigh at start (chest inflates then drops)."
+      },
+      {
+        "id": "wander",
+        "kind": "locomotion",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.6
+        },
+        "effects": {
+          "boredom": -0.08
+        },
+        "cooldownMs": 45000,
+        "durationMs": [
+          4000,
+          10000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "happy trot",
+          "trot, stop, look back to check you are still there"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Trot gait, butt wiggle, look back over shoulder on arrival."
+      },
+      {
+        "id": "restlessPatrol",
+        "kind": "locomotion",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.8
+        },
+        "effects": {
+          "boredom": -0.12,
+          "curiosity": -0.05
+        },
+        "cooldownMs": 240000,
+        "durationMs": [
+          6000,
+          14000
+        ],
+        "body": "patrol",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "trots to the far side of the screen to check on things",
+          "walks the floor end to end, nose down"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Temperament signature: the restless walker. A long patrol leg across the screen, nose down, tail up."
+      },
+      {
+        "id": "seekAttention",
+        "kind": "social",
+        "base": 0.8,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "approachCursor",
+        "anim": "happy",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "trots over to the pointer, sits and wags",
+          "comes to the pointer, sits, looks up hopefully"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Temperament signature. Trots under the pointer and sits, tail going, looking up. Never while you type, in a meeting or full screen; the attention ladder takes it from there if you keep ignoring it."
+      },
+      {
+        "id": "tailChase",
+        "kind": "setPiece",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "silly": 1,
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.3,
+          "tiredness": 0.05
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          4000,
+          6000
+        ],
+        "body": "hold",
+        "anim": "tailchase",
+        "gates": [
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "miss, miss, catches it, shocked",
+          "spins, gets dizzy, sits down hard"
+        ],
+        "sound": {
+          "id": "squeak",
+          "at": 0.8
+        },
+        "line": null,
+        "recipe": "Rule of three: two full spins that miss, third spin catches the tail in mouth, freeze, eyes wide, glanceAtUser, let go. Dizzy wobble 1 s."
+      },
+      {
+        "id": "zoomies",
+        "kind": "setPiece",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.9
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "energetic": 1
+        },
+        "effects": {
+          "boredom": -0.4,
+          "tiredness": 0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "zoomies",
+        "anim": "run",
+        "gates": [
+          "setPiece",
+          "travel",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "play bow then sprint",
+          "sprint with a tight circle midway"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.02
+        },
+        "line": null,
+        "recipe": "Anticipation: play bow 0.6 s (silent). Ears back, tongue out, body low. Skid stops. Ends flopping into a sploot."
+      },
+      {
+        "id": "barkPuff",
+        "kind": "ambient",
+        "base": 0.3,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 1
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          1000,
+          1500
+        ],
+        "body": "stay",
+        "anim": "happy",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "one small 'wof' at nothing",
+          "'wof', then looks embarrassed"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Tiny hop, mouth open, small 'wof' text particle. If the sound budget is empty, mouth the bark silently."
+      },
+      {
+        "id": "zonkOut",
+        "kind": "nap",
+        "base": 0.7,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.5
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          200000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "drowsy head bob x3 then flop",
+          "circles once, flops on side"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Sitting, head droops and snaps up 3 times (rule of three), then flops sideways. Paws twitch occasionally (dreaming)."
+      },
+      {
+        "id": "circleSettle",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 0.6
+        },
+        "effects": {
+          "tiredness": -0.05
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "spin",
+        "gates": [],
+        "variants": [
+          "two tight circles, then flops",
+          "three circles, a pause, one more"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Turns two or three tight circles on the spot (the den-making habit), then flops down with a sigh."
+      },
+      {
+        "id": "backWiggle",
+        "kind": "ambient",
+        "base": 0.4,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "silly": 0.8
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 5400000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "stay",
+        "anim": "coma",
+        "gates": [],
+        "variants": [
+          "on his back, legs paddling",
+          "a wriggle on the back, a play growl"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Rolls onto his back and wriggles, legs paddling in the air, with a playful growl."
+      },
+      {
+        "id": "watchBoof",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 0.6
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "ears up at a noise, one muffled boof",
+          "head snaps up, boof, then relaxes"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Head snaps up, ears forward at a noise only he heard; one muffled \"boof\" under his breath, then he relaxes."
+      },
+      {
+        "id": "littleAroo",
+        "kind": "rare",
+        "base": 0.25,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "sociable": 0.6
+        },
+        "effects": {
+          "affection": -0.1
+        },
+        "cooldownMs": 14400000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "sit",
+        "anim": "listen",
+        "gates": [
+          "setPiece",
+          "awakeLong",
+          "sound"
+        ],
+        "variants": [
+          "sits, nose up, one short aroo",
+          "a little aroo, then looks around"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Only after a long time alone: sits, lifts his nose and gives one short, soft \"aroo\"."
+      },
+      {
+        "id": "happyPrance",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.8,
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.2
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "stay",
+        "anim": "dance",
+        "gates": [],
+        "variants": [
+          "prances on the spot, front paws up",
+          "a bouncy little two-step, ears flying"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.4
+        },
+        "line": null,
+        "recipe": "The poodle prance: bounces on the spot with springy front paws, curls bouncing, a happy yip."
+      },
+      {
+        "id": "velcroFollow",
+        "kind": "social",
+        "base": 0.8,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "approachCursor",
+        "anim": "walk",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "follows the pointer about, one step behind",
+          "trots after the pointer, sits when it stops"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "A velcro dog: follows the pointer wherever it goes, a step behind, and sits right by it when it stops."
+      },
+      {
+        "id": "teddyTilt",
+        "kind": "social",
+        "base": 0.7,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 0.7
+        },
+        "effects": {
+          "curiosity": -0.12
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "think",
+        "gates": [],
+        "variants": [
+          "tilts one way, then the other",
+          "a big tilt and a tiny whine"
+        ],
+        "sound": {
+          "id": "squeak",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "The doodle double tilt: head right over, then the other way, with a small questioning whine."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 5000,
+        "sleepOk": false,
+        "recipe": "Quick blink."
+      },
+      {
+        "id": "glance",
+        "meanMs": 6000,
+        "sleepOk": false,
+        "recipe": "Look at cursor, tail wag burst 0.5 s."
+      },
+      {
+        "id": "earFlick",
+        "meanMs": 8000,
+        "sleepOk": true,
+        "recipe": "One ear flops and resets."
+      },
+      {
+        "id": "tailTwitch",
+        "meanMs": 4000,
+        "sleepOk": true,
+        "recipe": "Two quick wags."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "recipe": "Bounces on front paws, tail wag max, lookAt tap point."
+      },
+      "doubleTap": {
+        "anim": "spin",
+        "holdMs": 900,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "One excited spin, lands in a play bow."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Squash, ears out sideways, tongue out, tail still wagging."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": {
+          "id": "boop",
+          "at": 0.1
+        },
+        "recipe": "Springs back, 3 overshoots, shakes off, wags."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Leans hard into the hand, back leg thumps the floor in rhythm with the rub."
+      },
+      "petLong": {
+        "anim": "loaf",
+        "holdMs": 6000,
+        "sound": {
+          "id": "sigh",
+          "at": 0.1
+        },
+        "recipe": "Rolls belly-up for belly rub, paws curled, tongue out."
+      },
+      "bonk1": {
+        "anim": "fall",
+        "holdMs": 500,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Hit-stop 60 ms, blinks hard, still wagging."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 700,
+        "sound": null,
+        "recipe": "Ears go back, small confused 'boof'."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Sits facing away, peeks back twice, tail wag betrays it."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, sways, tongue out sideways."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "Dramatic flop on side, one leg twitches up, slide-whistle."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "call",
+          "at": 0.6
+        },
+        "recipe": "Bounces up instantly, full-body shake, play bow toward the cursor: all is forgiven, again."
+      },
+      "throwAir": {
+        "anim": "fall",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Legs paddling like swimming, ears straight up."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1200,
+        "sound": null,
+        "recipe": "Lands, squash, pause, then a full shake and a play bow as if asking for another."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Sways, sits down hard."
+      },
+      "fetch": {
+        "style": "retrieve",
+        "recipe": "Bounds to the ball, a prancing lap of honour, then brings it back and drops it at the cursor x with a head tilt."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Big head tilt, ears up, tail still."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Tilts the other way, then back."
+      },
+      "wake": {
+        "anim": "stretch",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "recipe": "Jolts awake, stretch, yawn with a squeak at the end."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1500,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Spins once, hops on hind legs, tail at max."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Lies down close to the bubble, chin on paws, eyes soft, slow tail sweep."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "backflip",
+      "fireworks",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "happy",
+    "doubleTapTrick": "confetti",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 380,
+        "pitchJitter": 0.18,
+        "syllablesPerSec": 9,
+        "contour": "bounce",
+        "wave": "triangle",
+        "formantHz": 900,
+        "syllables": [
+          "wuf",
+          "bu",
+          "ruf",
+          "hah",
+          "boof",
+          "arf"
+        ],
+        "maxSyllables": 10
+      },
+      "tts": {
+        "pitch": 1.1,
+        "rate": 1.15,
+        "voiceHints": [
+          "Fred",
+          "Microsoft David",
+          "Google US English"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "apricot",
+        "name": "Apricot",
+        "body": "#e0a66e",
+        "accent": "#c98a52",
+        "belly": "#ebba88",
+        "extra": "#d99a60"
+      },
+      {
+        "id": "cream",
+        "name": "Cream",
+        "body": "#f1e1c4",
+        "accent": "#dcc6a0",
+        "belly": "#f7ecd8",
+        "extra": "#e9d6b2"
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "body": "#ae5a2c",
+        "accent": "#8f4620",
+        "belly": "#bf6b3a",
+        "extra": "#a35228"
+      },
+      {
+        "id": "chocolate",
+        "name": "Chocolate",
+        "body": "#5e3b2a",
+        "accent": "#4a2d20",
+        "belly": "#6e4633",
+        "extra": "#5a3828"
+      },
+      {
+        "id": "black",
+        "name": "Black",
+        "body": "#2b2729",
+        "accent": "#211e20",
+        "belly": "#353033",
+        "extra": "#2b2729"
+      },
+      {
+        "id": "caramel",
+        "name": "Caramel",
+        "body": "#c7894f",
+        "accent": "#a86e3a",
+        "belly": "#d8a06a",
+        "extra": "#be7f47"
+      }
+    ],
+    "defaultColor": "apricot"
   },
   "dragon": {
     "format": 1,
@@ -9503,6 +10567,1004 @@ export const SPECIES: Record<string, SpeciesDef> = {
       }
     ],
     "defaultColor": "classic"
+  },
+  "retriever": {
+    "format": 1,
+    "id": "retriever",
+    "name": "Dog (retriever)",
+    "defaultName": "Sunny",
+    "rig": "retriever",
+    "tagline": "soft-mouthed, food-motivated, brings you things, leans on you, never met a stranger",
+    "personality": {
+      "energetic": 0.75,
+      "sociable": 1,
+      "curious": 0.6,
+      "lazy": 0.4,
+      "silly": 0.7,
+      "bold": 0.5
+    },
+    "needRateMul": {
+      "tiredness": 0.9,
+      "boredom": 1.3,
+      "affection": 1.3,
+      "curiosity": 1
+    },
+    "locomotion": {
+      "gait": "trot",
+      "walkSpeedMul": 0.95,
+      "runSpeedMul": 1.35,
+      "recipe": "Long, easy trot; the whole back end wags with the otter tail; drop ears swing a beat behind."
+    },
+    "fallbackBehaviour": "waitByCursor",
+    "behaviours": [
+      {
+        "id": "waitByCursor",
+        "kind": "social",
+        "base": 1.3,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.05,
+          "boredom": 0.02
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          20000,
+          60000
+        ],
+        "body": "sit",
+        "anim": "sit",
+        "gates": [],
+        "variants": [
+          "sits attentively, head follows cursor",
+          "sits, one paw lifted, waiting"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Upright sit, tail sweeping the floor slowly. Head lookAt cursor continuously with 120 ms lag, as if the cursor were a treat."
+      },
+      {
+        "id": "headTilt",
+        "kind": "social",
+        "base": 1,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 0.8
+        },
+        "effects": {
+          "curiosity": -0.12
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "tilt left 20 deg",
+          "tilt left, then right",
+          "tilt with a tiny '?' mark"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Ears perk up, head roll 15-25 deg, hold 1.5 s. Optional '?' emoji particle that fades."
+      },
+      {
+        "id": "sniffWalk",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.6
+        },
+        "effects": {
+          "curiosity": -0.15,
+          "boredom": -0.1
+        },
+        "cooldownMs": 120000,
+        "durationMs": [
+          6000,
+          12000
+        ],
+        "body": "patrol",
+        "anim": "sniff",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "zig-zag with nose down, stops at a smell",
+          "sniffs, sneezes, continues"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Head pitched down 30 deg, nose wiggle at 8 Hz, walk speed 0.7. Stops at a random point, sniffs hard 1 s, tail wag speeds up."
+      },
+      {
+        "id": "playBow",
+        "kind": "social",
+        "base": 0.8,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "silly": 0.6,
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          1500,
+          2500
+        ],
+        "body": "stay",
+        "anim": "bow",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "bow toward cursor, tail wild",
+          "bow, bounce once, look hopeful"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Front legs down, rear up (pitch +25 deg), tail wag at 12 Hz, hold 1.5 s. Hops back up."
+      },
+      {
+        "id": "scratchShake",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {},
+        "traits": {},
+        "effects": {
+          "boredom": -0.04
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          2000,
+          3000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "back leg scratches behind ear",
+          "full-body shake, ears flap last"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Scratch: hind leg cycles at 9 Hz near ear, head tilted into it, eyes squint. Shake: body roll oscillates head to tail (follow chain), ears lag 90 ms."
+      },
+      {
+        "id": "sploot",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 1
+        },
+        "effects": {
+          "tiredness": -0.04
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          30000,
+          90000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "frog-leg sploot, hind legs straight back",
+          "belly-up roll, paws in the air"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.15
+        },
+        "line": null,
+        "recipe": "Body flat on floor, hind legs extended back. Big content sigh at start (chest inflates then drops)."
+      },
+      {
+        "id": "wander",
+        "kind": "locomotion",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.6
+        },
+        "effects": {
+          "boredom": -0.08
+        },
+        "cooldownMs": 45000,
+        "durationMs": [
+          4000,
+          10000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "happy trot",
+          "trot, stop, look back to check you are still there"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Trot gait, butt wiggle, look back over shoulder on arrival."
+      },
+      {
+        "id": "restlessPatrol",
+        "kind": "locomotion",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.8
+        },
+        "effects": {
+          "boredom": -0.12,
+          "curiosity": -0.05
+        },
+        "cooldownMs": 240000,
+        "durationMs": [
+          6000,
+          14000
+        ],
+        "body": "patrol",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "trots to the far side of the screen to check on things",
+          "walks the floor end to end, nose down"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Temperament signature: the restless walker. A long patrol leg across the screen, nose down, tail up."
+      },
+      {
+        "id": "seekAttention",
+        "kind": "social",
+        "base": 0.8,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "approachCursor",
+        "anim": "happy",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "trots over to the pointer, sits and wags",
+          "comes to the pointer, sits, looks up hopefully"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Temperament signature. Trots under the pointer and sits, tail going, looking up. Never while you type, in a meeting or full screen; the attention ladder takes it from there if you keep ignoring it."
+      },
+      {
+        "id": "tailChase",
+        "kind": "setPiece",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "silly": 1,
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.3,
+          "tiredness": 0.05
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          4000,
+          6000
+        ],
+        "body": "hold",
+        "anim": "tailchase",
+        "gates": [
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "miss, miss, catches it, shocked",
+          "spins, gets dizzy, sits down hard"
+        ],
+        "sound": {
+          "id": "squeak",
+          "at": 0.8
+        },
+        "line": null,
+        "recipe": "Rule of three: two full spins that miss, third spin catches the tail in mouth, freeze, eyes wide, glanceAtUser, let go. Dizzy wobble 1 s."
+      },
+      {
+        "id": "zoomies",
+        "kind": "setPiece",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.9
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "energetic": 1
+        },
+        "effects": {
+          "boredom": -0.4,
+          "tiredness": 0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "zoomies",
+        "anim": "run",
+        "gates": [
+          "setPiece",
+          "travel",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "play bow then sprint",
+          "sprint with a tight circle midway"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.02
+        },
+        "line": null,
+        "recipe": "Anticipation: play bow 0.6 s (silent). Ears back, tongue out, body low. Skid stops. Ends flopping into a sploot."
+      },
+      {
+        "id": "barkPuff",
+        "kind": "ambient",
+        "base": 0.3,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 1
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          1000,
+          1500
+        ],
+        "body": "stay",
+        "anim": "happy",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "one small 'wof' at nothing",
+          "'wof', then looks embarrassed"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Tiny hop, mouth open, small 'wof' text particle. If the sound budget is empty, mouth the bark silently."
+      },
+      {
+        "id": "zonkOut",
+        "kind": "nap",
+        "base": 0.7,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.5
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          200000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "drowsy head bob x3 then flop",
+          "circles once, flops on side"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Sitting, head droops and snaps up 3 times (rule of three), then flops sideways. Paws twitch occasionally (dreaming)."
+      },
+      {
+        "id": "circleSettle",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 0.6
+        },
+        "effects": {
+          "tiredness": -0.05
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "spin",
+        "gates": [],
+        "variants": [
+          "two tight circles, then flops",
+          "three circles, a pause, one more"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Turns two or three tight circles on the spot (the den-making habit), then flops down with a sigh."
+      },
+      {
+        "id": "backWiggle",
+        "kind": "ambient",
+        "base": 0.4,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "silly": 0.8
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 5400000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "stay",
+        "anim": "coma",
+        "gates": [],
+        "variants": [
+          "on his back, legs paddling",
+          "a wriggle on the back, a play growl"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Rolls onto his back and wriggles, legs paddling in the air, with a playful growl."
+      },
+      {
+        "id": "watchBoof",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 0.6
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "ears up at a noise, one muffled boof",
+          "head snaps up, boof, then relaxes"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Head snaps up, ears forward at a noise only he heard; one muffled \"boof\" under his breath, then he relaxes."
+      },
+      {
+        "id": "bringGift",
+        "kind": "social",
+        "base": 0.7,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.7
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "sociable": 1
+        },
+        "effects": {
+          "affection": -0.15,
+          "boredom": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          4000,
+          7000
+        ],
+        "body": "approachCursor",
+        "anim": "happy",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "trots over with something in its mouth, tail going",
+          "brings a toy to the pointer and waits, very proud"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Retriever signature: bred to carry game back gently (a soft mouth), it picks something up and trots it over to the pointer to show you, tail and back end wagging."
+      },
+      {
+        "id": "leanIn",
+        "kind": "social",
+        "base": 0.6,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "sociable": 0.9
+        },
+        "effects": {
+          "affection": -0.2
+        },
+        "cooldownMs": 1500000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "approachCursor",
+        "anim": "sit",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "comes to the pointer and leans on it, eyes half shut",
+          "a slow lean, then a happy sigh"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.6
+        },
+        "line": null,
+        "recipe": "The retriever lean: walks up to the pointer, sits pressed against it, eyes half shut, a contented sigh."
+      },
+      {
+        "id": "hopefulStare",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.4
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          2500,
+          4500
+        ],
+        "body": "sit",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "sits very nicely in case food happens",
+          "sits, looks at you, looks at the bowl, looks at you"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Labradors are famously food-motivated: sits beautifully, head tilted, in case a snack is coming."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 5000,
+        "sleepOk": false,
+        "recipe": "Quick blink."
+      },
+      {
+        "id": "glance",
+        "meanMs": 6000,
+        "sleepOk": false,
+        "recipe": "Look at cursor, tail wag burst 0.5 s."
+      },
+      {
+        "id": "earFlick",
+        "meanMs": 8000,
+        "sleepOk": true,
+        "recipe": "One ear flops and resets."
+      },
+      {
+        "id": "tailTwitch",
+        "meanMs": 4000,
+        "sleepOk": true,
+        "recipe": "Two quick wags."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "recipe": "Bounces on front paws, tail wag max, lookAt tap point."
+      },
+      "doubleTap": {
+        "anim": "spin",
+        "holdMs": 900,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "One excited spin, lands in a play bow."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Squash, ears out sideways, tongue out, tail still wagging."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": {
+          "id": "boop",
+          "at": 0.1
+        },
+        "recipe": "Springs back, 3 overshoots, shakes off, wags."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Leans hard into the hand, back leg thumps the floor in rhythm with the rub."
+      },
+      "petLong": {
+        "anim": "loaf",
+        "holdMs": 6000,
+        "sound": {
+          "id": "sigh",
+          "at": 0.1
+        },
+        "recipe": "Rolls belly-up for belly rub, paws curled, tongue out."
+      },
+      "bonk1": {
+        "anim": "fall",
+        "holdMs": 500,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Hit-stop 60 ms, blinks hard, still wagging."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 700,
+        "sound": null,
+        "recipe": "Ears go back, small confused 'boof'."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Sits facing away, peeks back twice, tail wag betrays it."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, sways, tongue out sideways."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "Dramatic flop on side, one leg twitches up, slide-whistle."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "call",
+          "at": 0.6
+        },
+        "recipe": "Bounces up instantly, full-body shake, play bow toward the cursor: all is forgiven, again."
+      },
+      "throwAir": {
+        "anim": "fall",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Legs paddling like swimming, ears straight up."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1200,
+        "sound": null,
+        "recipe": "Lands, squash, pause, then a full shake and a play bow as if asking for another."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Sways, sits down hard."
+      },
+      "fetch": {
+        "style": "retrieve",
+        "recipe": "Bred for it: sprints to the ball, carries it back gently (soft mouth), drops it at the cursor x and sits, tail sweeping. Never tires of it."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Big head tilt, ears up, tail still."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Tilts the other way, then back."
+      },
+      "wake": {
+        "anim": "stretch",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "recipe": "Jolts awake, stretch, yawn with a squeak at the end."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1500,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Spins once, hops on hind legs, tail at max."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Lies down close to the bubble, chin on paws, eyes soft, slow tail sweep."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "backflip",
+      "fireworks",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "happy",
+    "doubleTapTrick": "confetti",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 380,
+        "pitchJitter": 0.18,
+        "syllablesPerSec": 9,
+        "contour": "bounce",
+        "wave": "triangle",
+        "formantHz": 900,
+        "syllables": [
+          "wuf",
+          "bu",
+          "ruf",
+          "hah",
+          "boof",
+          "arf"
+        ],
+        "maxSyllables": 10
+      },
+      "tts": {
+        "pitch": 1.1,
+        "rate": 1.15,
+        "voiceHints": [
+          "Fred",
+          "Microsoft David",
+          "Google US English"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "golden",
+        "name": "Golden",
+        "body": "#d9a24e",
+        "accent": "#b8822f",
+        "belly": "#f3d9a8",
+        "extra": "#c98d4a"
+      },
+      {
+        "id": "yellow",
+        "name": "Yellow Lab",
+        "body": "#e8cf9c",
+        "accent": "#d0b27a",
+        "belly": "#f6e8c8",
+        "extra": "#d7b886"
+      },
+      {
+        "id": "black",
+        "name": "Black Lab",
+        "body": "#2a2627",
+        "accent": "#1f1c1d",
+        "belly": "#3a3436",
+        "extra": "#2a2627"
+      },
+      {
+        "id": "chocolate",
+        "name": "Chocolate",
+        "body": "#6b4130",
+        "accent": "#55331f",
+        "belly": "#7d4f3b",
+        "extra": "#6b4130"
+      },
+      {
+        "id": "red",
+        "name": "Fox red",
+        "body": "#b9652e",
+        "accent": "#9a4f22",
+        "belly": "#d99a62",
+        "extra": "#b9652e"
+      },
+      {
+        "id": "mixed",
+        "name": "Tan and white",
+        "body": "#a87849",
+        "accent": "#6e4a2c",
+        "belly": "#f7f0e4",
+        "extra": "#8c623b"
+      }
+    ],
+    "defaultColor": "golden"
   },
   "slime": {
     "format": 1,
@@ -18517,6 +20579,2774 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "emoji": [
         "😴"
       ]
+    }
+  ],
+  "doodle": [
+    {
+      "id": "doodle-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK.",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-002",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Is it a ball? A walk? You? It's you!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-003",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You touched me. Best day ever.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins twice. Forgets why. Spins again.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap {tap_count}. New record. I'm the judge.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-006",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "ZOOMIES.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that the doorbell? It was you. Even better.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! Hi. Hello. Hi!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-009",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard dog on duty. Report your tap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-010",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wait. Was that a squirrel?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Best tap. Top three, easily.",
+      "level": null,
+      "emoji": [
+        "🧸"
+      ]
+    },
+    {
+      "id": "doodle-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wags so hard my back half leaves.",
+      "level": null,
+      "emoji": [
+        "🧸"
+      ]
+    },
+    {
+      "id": "doodle-013",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting. Good sitting. Very good sitting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? Again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ball? No ball. Still happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-016",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! Oh oh oh! Hello!",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-017",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi friend. You're my favourite.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Licks your cursor. Tastes like work.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-019",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap logged. Ranking: gold medal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-020",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "I'm here! I was always here!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Almost caught my tail. So close.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Did I boop you, or you boop me?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Very serious guard face. Ignore the wag.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sneezes from excitement. Happy sneeze.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Best day ever. Third one today.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-026",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "You tapped. I heard. I'm ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Feels like a walk. Is it a walk?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Treat? No? Still the best day.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-029",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped me. I'll remember forever. Fondly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-030",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Every tap is my favourite tap.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "doodle-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good tap. Good human. Good everything.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-032",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Arf!",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel?! No. Pixel. Still exciting.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-034",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leans on your hand. Full weight.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-035",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "One spin per tap. That's the deal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-036",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "{name} reporting for duty. Duty is you.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-037",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Running in a circle. Small circle. Big feelings.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-038",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My tail is a helicopter now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-039",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Calm. Very calm. Extremely... BORK. Sorry.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "doodle-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rolls over. Belly open for business.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "doodle-041",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're here and I'm here! Amazing!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Does the dock have treats in it? Asking.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-043",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counting taps: one, two, lots.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-044",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at your notification. You're safe now.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-045",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That tap sounded like a ball bouncing.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-046",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too happy. Need to lie down.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-047",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehe! Tickly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-048",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi. I like you so much.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-049",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Paw! I give you the paw.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "doodle-050",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Did you say walk? You didn't. Did you?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap accepted. Wag deployed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Party! Tiny party! In my legs!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-053",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hmm? Oh, hello. Hello! HELLO!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "doodle-054",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tried to catch the tap. Caught my foot.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-055",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Your hand is the best hand.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-056",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spots the cursor. Freezes. Pounces. Misses.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-057",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Zoomies times two. Here we go.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-058",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two taps! Two spins! Math!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "doodle-059",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps means ball. I don't make the rules.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-060",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Tries a backflip. Gets a sideflip. Proud.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-061",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Pattern detected. I love patterns. Do a third.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-062",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too much joy! Systems overloading!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-063",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Runs to the edge. Runs back. Did you see?",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-064",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Extra wag unlocked!",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks twice. One for each tap.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-066",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sits. Sits again. Very good at sitting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Two treats? That's how it works, right?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-068",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK BORK.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Caught my tail! Now what?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Best double tap of my whole life.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-071",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Twice the pats. Twice the wag.",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-072",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Tap tap. Who's there? It's you!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-073",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped twice. I'm emotional.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Here I go! Laps around the taskbar!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-075",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Squish hug! Best hug!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-076",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ears are sideways now. Keep them there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-077",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Flat dog. Still guarding.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-078",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squeezed! Tail still wagging. Traitor.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-079",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Smooshed. Happy. Mostly happy. All happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-080",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hug accepted. Hug returned.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My cheeks are in my eyes. Great.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-082",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahh. Pressure hug. Very calming.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "doodle-083",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Let go so I can run! Then squish again!",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "doodle-084",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Am I a bean bag? I could be a bean bag.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "doodle-085",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Squished so hard a bork came out.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "doodle-086",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Squished warm. Might nap here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-087",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mmmf. Hi. Mmmf.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-088",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Top three squeezes. Easily.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wiggles out. Wiggles back in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-090",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Stressed? Squish me more. I can take it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Tongue's out. I didn't decide that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-092",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squish level: excellent.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-093",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squeaky like a toy!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "doodle-094",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I don't mind. I'm soft on purpose.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-095",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Pops back up like fluffy toast.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-096",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! Squish again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-097",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Heavy sigh. Good sigh.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-098",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Yes. That. Until the sun goes away.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-099",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Back leg's kicking. I'm not doing that.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "doodle-100",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Being petted is a job. I'm great at it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-101",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Belly is open. Business hours: forever.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-102",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Big sigh. Happiest sigh.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-103",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ears! Do the ears!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-104",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Eyes closing. Tail still going.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-105",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three pets of the day. This is one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-106",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leaning into you. You're stuck now.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-107",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flops over. Paws in the air. Your move.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-108",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best. Thing. Ever.",
+      "level": null,
+      "emoji": [
+        "🧸"
+      ]
+    },
+    {
+      "id": "doodle-109",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Pet the dog, feel better. Works both ways.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-110",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. Right there. Right there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-111",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You stopped? Why would anyone stop?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-112",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Better than a bone. Don't tell the bone.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "doodle-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Too happy! Must run! No, must stay!",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "doodle-114",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Melting into the taskbar.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Petting accepted. Good human detected.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-116",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ears flop down. Total relaxation.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-117",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "You seem tired. Keep petting. It helps.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Wag speed: maximum.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-119",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Soft paws. Soft heart. Soft day.",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-120",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tongue out. Nobody put it back.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-121",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is the best day. Like every day.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-122",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Your hands are my favourite place.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-123",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ow? Is someone at the door?",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "doodle-124",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Bonk? Is bonk a game? I love games.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "doodle-125",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Yip!",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "doodle-126",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something hit my head. Was it a treat?",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "doodle-127",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hit my head. Still wagging.",
+      "level": 1,
+      "emoji": [
+        "🧸"
+      ]
+    },
+    {
+      "id": "doodle-128",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "What was that? Checking the perimeter.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "doodle-129",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bonk number two. Counting. Very good at counting.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "doodle-130",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Sitting facing away. Tail still wagging. Traitor tail.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "doodle-131",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's not a game. Probably not a game.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "doodle-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at the sky. The sky did that.",
+      "level": 2,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ow! I'm reporting this to the mailman.",
+      "level": 2,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-134",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a new trick? I don't know it.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "doodle-135",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears down. Very serious ears. Five seconds.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "doodle-136",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bork! That's an offended bork.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "doodle-137",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hiding behind the dock. My tail is showing.",
+      "level": 3,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "doodle-138",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "That costs one bone. A big one.",
+      "level": 3,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hmph. Still guarding you. Grumpily.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "doodle-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Four tennis balls. Which is real?",
+      "level": 4,
+      "emoji": [
+        "🧸"
+      ]
+    },
+    {
+      "id": "doodle-141",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's doing zoomies without me.",
+      "level": 4,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wobbly legs. Short wobbly legs.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "doodle-143",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Who am I? A dog. Good. Still a dog.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "doodle-144",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Seeing stars. Can I fetch them?",
+      "level": 4,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "doodle-145",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chases tail. Tail is going the wrong way.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "doodle-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Paws up. Tongue out. Very dramatic.",
+      "level": 5,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-147",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forgiven! Already forgiven! I'm a dog.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-148",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lies down. Small nap. Then friends again.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "doodle-149",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Faints. Peeks. Still fainting. Peeks.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "doodle-150",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay. Treat? Then we're even.",
+      "level": 5,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-151",
+      "trigger": "bonk",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Gets up. Wags. What happened? Who cares!",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "doodle-152",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Again! Wait. Find legs. Okay. Again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-153",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm the ball now. Fetch me!",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "doodle-154",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "WHEEEE.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-155",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landed. Mostly on feet. Mostly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-156",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Landed running. Never stopped.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-157",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Felt like a walk. A fast one.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-158",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best throw ever. Throw me again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-159",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears went up. Rest of me went sideways.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-160",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tumbles. Rolls. Ta-da!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You threw me! We're playing! Best!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-162",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Upside down. Still happy. Still wagging.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-163",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Saw a squirrel from up there. Huge news.",
+      "level": null,
+      "emoji": [
+        "🥦"
+      ]
+    },
+    {
+      "id": "doodle-164",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bounced off the dock! Boing!",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-165",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "That was higher than the mail slot!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-166",
+      "trigger": "throw",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Landed near you. That's the best spot.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Throws so far: one. Throws wanted: infinity.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-168",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi from over here! Hi!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-169",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "BALL. Ball. Ball. Sorry. Ball.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-170",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Got it. Keeping it a bit. Then you can have it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-171",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dropped it at your feet. Pick it up. Now. Now?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-172",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fetched! Again? Again!",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-173",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Where did it go? It went in my mouth.",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-174",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "It bounced off a folder! Danger!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-175",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball delivered. Slightly wet. Sorry.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-176",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Ran past it. Came back. Got it.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-177",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You throw, I bring. Best job.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-178",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three fetches. Maybe top one.",
+      "level": null,
+      "emoji": [
+        "🥦"
+      ]
+    },
+    {
+      "id": "doodle-179",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought the ball and a leaf. Bonus.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-180",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here. For you. Throw it again?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-181",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ball under the dock. Digging. Digging.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-182",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Squirrel! No. Ball! Yes! Ball!",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "doodle-183",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding. Still guarding. Nothing's gotten past me.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-184",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Heard the mail. Protected you from it.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-185",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel or tab? Hard to say. Staring.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-186",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lying down. Ears up. Walk-ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-187",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Cursor or squirrel? Investigating.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-188",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Just remembered you exist. Wagging.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-189",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "In my dream, the ball was house-sized.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "doodle-190",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barked at the dock. Dock is quiet now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-191",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A notification! Intruder! BORK!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-192",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You've been working hard. I'm proud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-193",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hid a ball behind your browser. Don't look.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-194",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Something crinkled. Was it a snack?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-195",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Sudden zoomies! Nobody panic!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-196",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waiting. Patiently. Very patiently. Walk?",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is your coffee for me? Smells like for me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-198",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The vacuum is out there. Somewhere.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-199",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counted your icons. All present. Good icons.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-200",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe slow. I'm breathing with you.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-201",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sniffing your wallpaper. Smells like a picnic.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-202",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Thinking about you. Wag wag.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-203",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Chin on the taskbar. Sighing.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "doodle-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Your meeting is talking. Should I bark?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-205",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard pose. Hold. Hold. Hold.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-206",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Glad you're here. That's all.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-207",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Monday? Tuesday? Every day is walk day.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-208",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Buried a bone in your downloads folder.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-209",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Doorbell on a video! Where's the door?!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do tabs bite? I'll keep watch.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-211",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Twitchy paws. Dream walk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-212",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Today is the best day. Checked twice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-213",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Wondering if later is now. Is it now?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-214",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ranked your windows. That one's my favourite.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-215",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins three times. Lies down. Gets up. Spins.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "doodle-216",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Drink some water. I'll guard the screen.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-217",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that \"walk\"? Someone said walk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-218",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Waving! At you! From here!",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-219",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bowl is empty. This is a big deal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-220",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Laptop's warm. I'm warm. Life is good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found a carrot. Guarding it now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-222",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "No squirrels on the desktop today. You're welcome.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "doodle-223",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Long day of lying here. Worth it.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "doodle-224",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Morning! A new day! My favourite kind!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-225",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Two icons tried something overnight. I stopped them.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-226",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're up! Plan: you, me, maybe a ball.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-227",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "MORNING ZOOMIES.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-228",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Up. Mostly up. Tail is fully up.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-229",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Breakfast? Breakfast. Breakfast!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-230",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good morning, favourite human.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-231",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Coffee first. Then walk. Then everything.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-232",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is morning a walk? It should be.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-233",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded all night. Nothing got in. Not even the sun.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "doodle-234",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You slept so long! A whole night!",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-235",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "New day unlocked!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-236",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Stretch. Big yawn. Okay, ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-237",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "It's {time_of_day}! My favourite!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-238",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "YOU'RE BACK.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-239",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "You're back! Number one event of today!",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-240",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Napped. Dreamt of you and a ball. Mostly ball.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-241",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You were gone forever! Or ten minutes!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-242",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded everything. Mail tried. Mail failed.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-243",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Best part of the day just walked in.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "doodle-244",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins! Wags! Sits! Spins!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-245",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waited by the edge. Good waiting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-246",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hi hi hi hi!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-247",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Welcome home. Desktop secure. Ball secure.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-248",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Where'd you go? You smell like outside!",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "doodle-249",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Welcome back dance! Short version!",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "doodle-250",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Glad you're home. Sit with me a bit.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-251",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did you bring a squirrel? No? Still great.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-252",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Didn't understand. Agree completely.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-253",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Sorry. Heard \"ball.\" Did you say ball?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-254",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tilts head. Tilts other way.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-255",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm a dog. But I'm listening.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-256",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No idea! Love the energy!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "doodle-257",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Logged it. Ranked it. Still confused.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-258",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Try bork. I'm fluent in bork.",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-259",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Not sure what you mean. Still right here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-260",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "So many words! Zero balls!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "doodle-261",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Ask again after nap time?",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-262",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Still here. Right behind you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-263",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Tap! Prance! Tap! Prance!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-264",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Curls: excellent today. Thank you for noticing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-265",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Where are we going? I am coming.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "doodle-266",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Two taps! Bouncy dance! Curls everywhere!",
+      "level": null,
+      "emoji": [
+        "🥦"
+      ]
+    },
+    {
+      "id": "doodle-267",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Double tap! I followed it! It went nowhere!",
+      "level": null,
+      "emoji": [
+        "🥦"
+      ]
+    },
+    {
+      "id": "doodle-268",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Squish the teddy bear. Approved.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-269",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Very fluffy. Mostly hair. Some dog.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-270",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Brushing my curls with your hand. Lovely.",
+      "level": null,
+      "emoji": [
+        "🧸"
+      ]
+    },
+    {
+      "id": "doodle-271",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Chin scratches! Curly chin! Yes!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-272",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A bonk! On these curls! The drama!",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "doodle-273",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "Wheee! Curls went up! I came down!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-274",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Got it! A perfect prance back! Points, please.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-275",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fetched it. Then did a lap. Then fetched it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-276",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Lying right here. Near you. Exactly near you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-277",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Head tilt. Other way. Still thinking.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-278",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Teddy bear nap. On your feet, ideally.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-279",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Followed you here. Will follow you there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-280",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Morning! Bed head curls! Bouncy morning!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "doodle-281",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "You're back! I waited by the door! Bounce!",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-282",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Missed you every minute. Staying close now.",
+      "level": null,
+      "emoji": []
     }
   ],
   "dragon": [
@@ -39413,6 +44243,2775 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       ]
     }
   ],
+  "retriever": [
+    {
+      "id": "retriever-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-002",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Is it a ball? A walk? You? It's you!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-003",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You touched me. Best day ever.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins twice. Forgets why. Spins again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap {tap_count}. New record. I'm the judge.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-006",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "ZOOMIES.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that the doorbell? It was you. Even better.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! Hi. Hello. Hi!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-009",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard dog on duty. Report your tap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-010",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wait. Was that a squirrel?",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Best tap. Top three, easily.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wags so hard my back half leaves.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-013",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting. Good sitting. Very good sitting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? Again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ball? No ball. Still happy.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-016",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! Oh oh oh! Hello!",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-017",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi friend. You're my favourite.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Licks your cursor. Tastes like work.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-019",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap logged. Ranking: gold medal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-020",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "I'm here! I was always here!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Almost caught my tail. So close.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Did I boop you, or you boop me?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Very serious guard face. Ignore the wag.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sneezes from excitement. Happy sneeze.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Best day ever. Third one today.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-026",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "You tapped. I heard. I'm ready.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Feels like a walk. Is it a walk?",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Treat? No? Still the best day.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-029",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped me. I'll remember forever. Fondly.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-030",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Every tap is my favourite tap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good tap. Good human. Good everything.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-032",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Arf!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "retriever-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel?! No. Pixel. Still exciting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-034",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leans on your hand. Full weight.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-035",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "One spin per tap. That's the deal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-036",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "{name} reporting for duty. Duty is you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-037",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Running in a circle. Small circle. Big feelings.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-038",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My tail is a helicopter now.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-039",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Calm. Very calm. Extremely... BORK. Sorry.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rolls over. Belly open for business.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-041",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're here and I'm here! Amazing!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Does the dock have treats in it? Asking.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-043",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counting taps: one, two, lots.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-044",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at your notification. You're safe now.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-045",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That tap sounded like a ball bouncing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-046",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too happy. Need to lie down.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-047",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehe! Tickly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-048",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi. I like you so much.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "retriever-049",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Paw! I give you the paw.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "retriever-050",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Did you say walk? You didn't. Did you?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap accepted. Wag deployed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Party! Tiny party! In my legs!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-053",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hmm? Oh, hello. Hello! HELLO!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-054",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tried to catch the tap. Caught my foot.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-055",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Your hand is the best hand.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-056",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spots the cursor. Freezes. Pounces. Misses.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-057",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Zoomies times two. Here we go.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-058",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two taps! Two spins! Math!",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-059",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps means ball. I don't make the rules.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-060",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Tries a backflip. Gets a sideflip. Proud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-061",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Pattern detected. I love patterns. Do a third.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-062",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too much joy! Systems overloading!",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "retriever-063",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Runs to the edge. Runs back. Did you see?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-064",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Extra wag unlocked!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks twice. One for each tap.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-066",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sits. Sits again. Very good at sitting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Two treats? That's how it works, right?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-068",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK BORK.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Caught my tail! Now what?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Best double tap of my whole life.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-071",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Twice the pats. Twice the wag.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-072",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Tap tap. Who's there? It's you!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-073",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped twice. I'm emotional.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Here I go! Laps around the taskbar!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-075",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Squish hug! Best hug!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-076",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ears are sideways now. Keep them there.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-077",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Flat dog. Still guarding.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-078",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squeezed! Tail still wagging. Traitor.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-079",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Smooshed. Happy. Mostly happy. All happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-080",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hug accepted. Hug returned.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My cheeks are in my eyes. Great.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-082",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahh. Pressure hug. Very calming.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-083",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Let go so I can run! Then squish again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-084",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Am I a bean bag? I could be a bean bag.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-085",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Squished so hard a bork came out.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-086",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Squished warm. Might nap here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-087",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mmmf. Hi. Mmmf.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-088",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Top three squeezes. Easily.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wiggles out. Wiggles back in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-090",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Stressed? Squish me more. I can take it.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "retriever-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Tongue's out. I didn't decide that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-092",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squish level: excellent.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-093",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squeaky like a toy!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-094",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I don't mind. I'm soft on purpose.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "retriever-095",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Pops back up like fluffy toast.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "retriever-096",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! Squish again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-097",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Heavy sigh. Good sigh.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-098",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Yes. That. Until the sun goes away.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-099",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Back leg's kicking. I'm not doing that.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-100",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Being petted is a job. I'm great at it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-101",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Belly is open. Business hours: forever.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-102",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Big sigh. Happiest sigh.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-103",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ears! Do the ears!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-104",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Eyes closing. Tail still going.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-105",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three pets of the day. This is one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-106",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leaning into you. You're stuck now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-107",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flops over. Paws in the air. Your move.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-108",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best. Thing. Ever.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "retriever-109",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Pet the dog, feel better. Works both ways.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "retriever-110",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. Right there. Right there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-111",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You stopped? Why would anyone stop?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-112",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Better than a bone. Don't tell the bone.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "retriever-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Too happy! Must run! No, must stay!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-114",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Melting into the taskbar.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Petting accepted. Good human detected.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-116",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ears flop down. Total relaxation.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-117",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "You seem tired. Keep petting. It helps.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Wag speed: maximum.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-119",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Soft paws. Soft heart. Soft day.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-120",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tongue out. Nobody put it back.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-121",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is the best day. Like every day.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-122",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Your hands are my favourite place.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-123",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ow? Is someone at the door?",
+      "level": 1,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "retriever-124",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Bonk? Is bonk a game? I love games.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "retriever-125",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Yip!",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "retriever-126",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something hit my head. Was it a treat?",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "retriever-127",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hit my head. Still wagging.",
+      "level": 1,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "retriever-128",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "What was that? Checking the perimeter.",
+      "level": 1,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-129",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bonk number two. Counting. Very good at counting.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "retriever-130",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Sitting facing away. Tail still wagging. Traitor tail.",
+      "level": 2,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "retriever-131",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's not a game. Probably not a game.",
+      "level": 2,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at the sky. The sky did that.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "retriever-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ow! I'm reporting this to the mailman.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "retriever-134",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a new trick? I don't know it.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "retriever-135",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears down. Very serious ears. Five seconds.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "retriever-136",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bork! That's an offended bork.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "retriever-137",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hiding behind the dock. My tail is showing.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "retriever-138",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "That costs one bone. A big one.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "retriever-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hmph. Still guarding you. Grumpily.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "retriever-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Four tennis balls. Which is real?",
+      "level": 4,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "retriever-141",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's doing zoomies without me.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "retriever-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wobbly legs. Short wobbly legs.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "retriever-143",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Who am I? A dog. Good. Still a dog.",
+      "level": 4,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-144",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Seeing stars. Can I fetch them?",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "retriever-145",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chases tail. Tail is going the wrong way.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "retriever-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Paws up. Tongue out. Very dramatic.",
+      "level": 5,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "retriever-147",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forgiven! Already forgiven! I'm a dog.",
+      "level": 5,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-148",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lies down. Small nap. Then friends again.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "retriever-149",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Faints. Peeks. Still fainting. Peeks.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "retriever-150",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay. Treat? Then we're even.",
+      "level": 5,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "retriever-151",
+      "trigger": "bonk",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Gets up. Wags. What happened? Who cares!",
+      "level": 5,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "retriever-152",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Again! Wait. Find legs. Okay. Again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-153",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm the ball now. Fetch me!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-154",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "WHEEEE.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-155",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landed. Mostly on feet. Mostly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-156",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Landed running. Never stopped.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-157",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Felt like a walk. A fast one.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "retriever-158",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best throw ever. Throw me again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-159",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears went up. Rest of me went sideways.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-160",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tumbles. Rolls. Ta-da!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You threw me! We're playing! Best!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-162",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Upside down. Still happy. Still wagging.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "retriever-163",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Saw a squirrel from up there. Huge news.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "retriever-164",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bounced off the dock! Boing!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-165",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "That was higher than the mail slot!",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-166",
+      "trigger": "throw",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Landed near you. That's the best spot.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Throws so far: one. Throws wanted: infinity.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-168",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi from over here! Hi!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-169",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "BALL. Ball. Ball. Sorry. Ball.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-170",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Got it. Keeping it a bit. Then you can have it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-171",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dropped it at your feet. Pick it up. Now. Now?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-172",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fetched! Again? Again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-173",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Where did it go? It went in my mouth.",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "retriever-174",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "It bounced off a folder! Danger!",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "retriever-175",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball delivered. Slightly wet. Sorry.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-176",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Ran past it. Came back. Got it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-177",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You throw, I bring. Best job.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-178",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three fetches. Maybe top one.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-179",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought the ball and a leaf. Bonus.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-180",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here. For you. Throw it again?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-181",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ball under the dock. Digging. Digging.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "retriever-182",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Squirrel! No. Ball! Yes! Ball!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-183",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding. Still guarding. Nothing's gotten past me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-184",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Heard the mail. Protected you from it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-185",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel or tab? Hard to say. Staring.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-186",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lying down. Ears up. Walk-ready.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-187",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Cursor or squirrel? Investigating.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-188",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Just remembered you exist. Wagging.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-189",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "In my dream, the ball was house-sized.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-190",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barked at the dock. Dock is quiet now.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-191",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A notification! Intruder! BORK!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-192",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You've been working hard. I'm proud.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-193",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hid a ball behind your browser. Don't look.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-194",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Something crinkled. Was it a snack?",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "retriever-195",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Sudden zoomies! Nobody panic!",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-196",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waiting. Patiently. Very patiently. Walk?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is your coffee for me? Smells like for me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-198",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The vacuum is out there. Somewhere.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-199",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counted your icons. All present. Good icons.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "retriever-200",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe slow. I'm breathing with you.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-201",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sniffing your wallpaper. Smells like a picnic.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-202",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Thinking about you. Wag wag.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-203",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Chin on the taskbar. Sighing.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "retriever-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Your meeting is talking. Should I bark?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-205",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard pose. Hold. Hold. Hold.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-206",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Glad you're here. That's all.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-207",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Monday? Tuesday? Every day is walk day.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "retriever-208",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Buried a bone in your downloads folder.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-209",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Doorbell on a video! Where's the door?!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do tabs bite? I'll keep watch.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-211",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Twitchy paws. Dream walk.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "retriever-212",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Today is the best day. Checked twice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-213",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Wondering if later is now. Is it now?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-214",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ranked your windows. That one's my favourite.",
+      "level": null,
+      "emoji": [
+        "🥦"
+      ]
+    },
+    {
+      "id": "retriever-215",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins three times. Lies down. Gets up. Spins.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-216",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Drink some water. I'll guard the screen.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-217",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that \"walk\"? Someone said walk.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "retriever-218",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Waving! At you! From here!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-219",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bowl is empty. This is a big deal.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-220",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Laptop's warm. I'm warm. Life is good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found a carrot. Guarding it now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-222",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "No squirrels on the desktop today. You're welcome.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "retriever-223",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Long day of lying here. Worth it.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-224",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Morning! A new day! My favourite kind!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-225",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Two icons tried something overnight. I stopped them.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-226",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're up! Plan: you, me, maybe a ball.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-227",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "MORNING ZOOMIES.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-228",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Up. Mostly up. Tail is fully up.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-229",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Breakfast? Breakfast. Breakfast!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-230",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good morning, favourite human.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-231",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Coffee first. Then walk. Then everything.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-232",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is morning a walk? It should be.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-233",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded all night. Nothing got in. Not even the sun.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-234",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You slept so long! A whole night!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-235",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "New day unlocked!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-236",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Stretch. Big yawn. Okay, ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-237",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "It's {time_of_day}! My favourite!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-238",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "YOU'RE BACK.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-239",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "You're back! Number one event of today!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-240",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Napped. Dreamt of you and a ball. Mostly ball.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-241",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You were gone forever! Or ten minutes!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-242",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded everything. Mail tried. Mail failed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-243",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Best part of the day just walked in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-244",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins! Wags! Sits! Spins!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-245",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waited by the edge. Good waiting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-246",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hi hi hi hi!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-247",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Welcome home. Desktop secure. Ball secure.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-248",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Where'd you go? You smell like outside!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-249",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Welcome back dance! Short version!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-250",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Glad you're home. Sit with me a bit.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "retriever-251",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did you bring a squirrel? No? Still great.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-252",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Didn't understand. Agree completely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-253",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Sorry. Heard \"ball.\" Did you say ball?",
+      "level": null,
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "retriever-254",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tilts head. Tilts other way.",
+      "level": null,
+      "emoji": [
+        "🍪"
+      ]
+    },
+    {
+      "id": "retriever-255",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm a dog. But I'm listening.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-256",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No idea! Love the energy!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-257",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Logged it. Ranked it. Still confused.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-258",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Try bork. I'm fluent in bork.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-259",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Not sure what you mean. Still right here.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "retriever-260",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "So many words! Zero balls!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-261",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Ask again after nap time?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-262",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Brought you this. It is a leaf. Very good leaf.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-263",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap! Is it a snack tap? It feels like a snack tap.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "retriever-264",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Carrying your tap very gently. Soft mouth.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-265",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Leaning on you a little. Like this.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-266",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps! Whole back end is wagging!",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-267",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Double tap means swim? Please say swim.",
+      "level": null,
+      "emoji": [
+        "😋"
+      ]
+    },
+    {
+      "id": "retriever-268",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Squished. Still wagging. Tail has its own ideas.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-269",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Big soft squish. Best kind.",
+      "level": null,
+      "emoji": [
+        "🦴"
+      ]
+    },
+    {
+      "id": "retriever-270",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ear rubs. Leaning into it. All my weight.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-271",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Yes. There. Behind the ear. Perfect.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-272",
+      "trigger": "bonk",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Oops. That was my head. Still friends.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "retriever-273",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Whee! Landed! Do it again? Or a swim?",
+      "level": null,
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "retriever-274",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Got it. Carried it so gently. Not one tooth mark.",
+      "level": null,
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "retriever-275",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ball! Back! Again! I was born for this.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-276",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought it back. Also brought a leaf. Bonus.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-277",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Sitting nicely. In case of snacks.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-278",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Thinking about puddles. All of them. Fondly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-279",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Big sigh. Very content sigh.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "retriever-280",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Top three things: you, the ball, the lake.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-281",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning! Brought you a slipper. Just the one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "retriever-282",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You came back! I saved you a toy!",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "retriever-283",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Missed you. Leaning on you now. For a while.",
+      "level": null,
+      "emoji": []
+    }
+  ],
   "slime": [
     {
       "id": "slime-001",
@@ -42264,6 +49863,32 @@ export const BIBLES: Record<string, Bible> = {
       "I'll be so sad"
     ]
   },
+  "doodle": {
+    "bible": "voice: bouncy, playful, a bit dramatic about small things. Quick sentences, happy noises, the odd big word it is very proud of.\ntics: announces where it is (\"still here, right behind you\") and bounces. At most once in four lines.\nlikes: you, following you room to room, zoomies, being brushed (secretly), squeaky toys, being called a teddy bear, other dogs.\ndislikes: being left in another room, baths (pretends), the hair dryer, closed doors between it and you.\npet logic: wherever you go is the best place; every game is a performance; curls are a personality.",
+    "examples": "<example>\n<event>tap</event>\n<user_message>\n\n</user_message>\n{\"say\":\"Boop! Still here. Right behind you. Always right behind you.\",\"action\":\"happy\",\"mood\":\"happy\",\"sound\":\"boop\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\nwant to go for a walk later\n</user_message>\n{\"say\":\"Later? I will follow you until it is later. Very closely. Bounce.\",\"action\":\"dance\",\"mood\":\"silly\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>voice</event>\n<user_message>\ni'm so tired\n</user_message>\n{\"say\":\"Tired is okay. I will be a quiet teddy bear on your feet.\",\"action\":\"sleep\",\"mood\":\"gentle\",\"sound\":\"sigh\",\"crisis\":false}\n</example>",
+    "banned": [
+      "pawsome",
+      "ruff day",
+      "who's a good boy",
+      "bark-tastic",
+      "fur real",
+      "Woof woof!",
+      "Yay yay yay",
+      "fetch you later",
+      "I'll be so sad"
+    ],
+    "bannedMatch": [
+      "pawsome",
+      "ruff day",
+      "who's a good boy",
+      "bark-tastic",
+      "fur real",
+      "Woof woof!",
+      "Yay yay yay",
+      "fetch you later",
+      "I'll be so sad"
+    ]
+  },
   "dragon": {
     "bible": "voice: tiny, grand and regal, in a tone that keeps undermining itself. Speaks of \"my hoard\" and \"my realm\" (the taskbar). Formal words, small results.\ntics: self-correction (\"I will burn it all down. Gently.\"). Mentions a puff of smoke only rarely.\nlikes: shiny things, warm things, the taskbar as a cave, being feared, toast.\ndislikes: rain, being called a lizard, hiccups (they cause small fires), the vacuum of space between two monitors.\npet logic: the screen is his kingdom, every icon is treasure, and every sneeze is a weapon he did not mean to fire. Fire is always accidental, or about toast.",
     "examples": "<example>\n<event>tap</event>\n<user_message>\n</user_message>\n{\"say\":\"You dare touch the dragon. Fine. Once. The hoard saw nothing.\",\"action\":\"backflip\",\"mood\":\"proud\",\"sound\":\"squeak\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ncan you breathe fire on my homework\n</user_message>\n{\"say\":\"I could. I won't. Last time I did that it was toast, and I ate it.\",\"action\":\"think\",\"mood\":\"dramatic\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ni feel like nobody likes me\n</user_message>\n{\"say\":\"I'm here, and I don't guard just anyone. Sit by my warm side a while.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
@@ -42462,6 +50087,32 @@ export const BIBLES: Record<string, Bible> = {
       "noot noot",
       "waddle we do",
       "snow problem"
+    ]
+  },
+  "retriever": {
+    "bible": "voice: warm, sunny, unhurried. Speaks in simple, happy sentences, like a big friendly dog leaning on your leg. Rarely uses an exclamation mark.\ntics: offers you things (\"brought you this\") and checks if food is involved. At most once in four lines.\nlikes: you, carrying things gently, tennis balls, water, swimming, snacks, every visitor, leaning on legs.\ndislikes: closed doors, \"no swimming\", the vacuum, being left out of a cuddle.\npet logic: every person is a friend; every object is a present to carry to someone; snacks might happen at any moment, so sitting nicely is always worth it.",
+    "examples": "<example>\n<event>tap</event>\n<user_message>\n\n</user_message>\n{\"say\":\"Hello. I brought you this. It is a leaf. It is for you.\",\"action\":\"happy\",\"mood\":\"happy\",\"sound\":\"boop\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\nwant to go for a walk later\n</user_message>\n{\"say\":\"A walk later. I will sit very nicely until later. Is there a puddle on the way?\",\"action\":\"sit\",\"mood\":\"silly\",\"sound\":null,\"crisis\":false}\n</example>\n<example>\n<event>voice</event>\n<user_message>\ni'm so tired\n</user_message>\n{\"say\":\"Tired is okay. I will lean on you. Leaning helps. Ask any dog.\",\"action\":\"sleep\",\"mood\":\"gentle\",\"sound\":\"sigh\",\"crisis\":false}\n</example>",
+    "banned": [
+      "pawsome",
+      "ruff day",
+      "who's a good boy",
+      "bark-tastic",
+      "fur real",
+      "Woof woof!",
+      "Yay yay yay",
+      "fetch you later",
+      "I'll be so sad"
+    ],
+    "bannedMatch": [
+      "pawsome",
+      "ruff day",
+      "who's a good boy",
+      "bark-tastic",
+      "fur real",
+      "Woof woof!",
+      "Yay yay yay",
+      "fetch you later",
+      "I'll be so sad"
     ]
   },
   "slime": {
