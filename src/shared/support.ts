@@ -221,3 +221,47 @@ export function parseTapTally(raw: unknown): number {
   const n = (raw as Record<string, unknown>).taps;
   return typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.min(TALLY_CAP, Math.floor(n)) : 0;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// "Support Perch ☕" entries and the one-time hint bubble
+// ---------------------------------------------------------------------------------------------------------------
+
+/** The label on every "Support Perch" entry: the tray menu, the panel footer, the Den's About pane. */
+export const SUPPORT_LABEL = 'Support Perch ☕';
+
+/** The pet's one line, said once, ever. Tapping the bubble opens SUPPORT_PAGE_URL. */
+export const SUPPORT_HINT_TEXT = 'If I make your day nicer, you can buy me a treat ☕';
+/** Marks the hint's bubble so a tap on it opens the support page (SayMessage.tap). */
+export const SUPPORT_HINT_TAP = 'support';
+/** together at least this long (from the first launch) */
+export const HINT_DAYS = 14;
+/** and at least this many taps and pets in total */
+export const HINT_INTERACTIONS = 30;
+/** a tap on the hint's bubble counts for this long after it was said (the bubble is gone well before) */
+export const HINT_TAP_WINDOW_MS = 60_000;
+
+export interface SupportHintContext {
+  now: number;
+  firstRunAt: number | null;
+  /** taps and pets in total, ever */
+  taps: number;
+  /** Settings › "Show support hints" */
+  hintsOn: boolean;
+  /** already said once */
+  shown: boolean;
+  /** "Not now" on the milestone card: no more asking, in any form */
+  dismissed: boolean;
+  /** Quiet mode or quiet hours */
+  quiet: boolean;
+  streamerMode: boolean;
+  /** shy, a meeting, a recording, full screen, paused, speech bubbles off, asleep: the pet can't talk right now */
+  busy: boolean;
+}
+
+/** The hint may be said now. Pure: every rule is here. */
+export function supportHintDue(c: SupportHintContext): boolean {
+  if (c.shown || !c.hintsOn || c.dismissed) return false;
+  if (c.quiet || c.streamerMode || c.busy) return false;
+  if (c.firstRunAt === null || c.now - c.firstRunAt < HINT_DAYS * DAY_MS) return false;
+  return Number.isFinite(c.taps) && c.taps >= HINT_INTERACTIONS;
+}

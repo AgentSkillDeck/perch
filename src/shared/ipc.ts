@@ -223,6 +223,8 @@ export interface SayMessage {
   petId?: string;
   /** one-tap choices under the line (a break offer: "Stretch with me" / "Not now"); the overlay reports the pick */
   choices?: { id: string; label: string }[];
+  /** a tap on this bubble is reported (overlay:bubble-tap) instead of opening the chat: the support hint */
+  tap?: string;
 }
 
 /** Resources shown on the distress path. Only verified entries from resources/helplines.json. */
@@ -301,6 +303,8 @@ export interface OverlayApi {
   toy(msg: ToyMessage): void;
   /** the user picked a choice under a line (break offer) */
   choice(id: string): void;
+  /** the user tapped a bubble that asked for it (SayMessage.tap: the support hint) */
+  bubbleTap(id: string): void;
   /** an agent permission request to show over the pet (opt-in hooks), or null to clear it */
   onAsk(cb: (view: AskView | null) => void): void;
   /** the user clicked Allow or Deny on it (the only way a request is ever answered) */
@@ -396,6 +400,7 @@ export const CH = {
   overlayPlay: 'overlay:play',
   overlayToy: 'overlay:toy',
   overlayChoice: 'overlay:choice',
+  overlayBubbleTap: 'overlay:bubble-tap',
   overlayAsk: 'overlay:ask',
   overlayAskAnswer: 'overlay:ask-answer',
   settingsGet: 'settings:get',

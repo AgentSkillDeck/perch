@@ -111,6 +111,9 @@ const api: OverlayApi = {
   choice(id: string) {
     ipcRenderer.send('overlay:choice', String(id).slice(0, 40));
   },
+  bubbleTap(id: string) {
+    ipcRenderer.send('overlay:bubble-tap', String(id).slice(0, 40));
+  },
   onAsk(cb) {
     ipcRenderer.on('overlay:ask', (_e, view: AskView | null) => cb(view ?? null));
   },

@@ -639,6 +639,7 @@ function main(): void {
         store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
         enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
         answerAsk: (id: string, decision: 'allow' | 'deny') => void agentHooks.answer(id, decision),
+        tapSupportHint: () => void supportHandle?.tapHint(),
       };
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
@@ -657,6 +658,11 @@ function main(): void {
         quiet: (now) => leadPet.dnd(now) || leadPet.quietHours(now),
         meeting: () => leadPet.isShy() || leadPet.isRecording(),
         petName: () => leadPet.petName(),
+        hintBusy: () => {
+          const st = s.get();
+          return leadPet.isShy() || leadPet.isRecording() || hh.isFullscreen() || st.paused || !st.speechBubbles || leadPet.stateView().mode === 'sleep';
+        },
+        sayHint: (text, tap) => leadPet.say({ text, emoji: ['☕'], tap }),
         forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',
       }));
       menu = installMenu({
@@ -717,6 +723,7 @@ function main(): void {
         onHover: () => theMenu.onTrayHover(),
         onDoubleClick: () => openSettings('home'),
         checkForUpdates: checkForUpdatesFromMenu,
+        openSupport: () => support.openSupportPage(),
       });
 
       powerMonitor.on('suspend', () => {

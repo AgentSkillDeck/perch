@@ -997,9 +997,6 @@ input:focus-visible {
   border-radius: 4px;
   background: var(--soft);
 }
-.foot-btn .heart {
-  color: #e0457b;
-}
 
 /* ---------- update banner, support card, year card: the same tinted box ---------- */
 #update-banner,

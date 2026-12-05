@@ -263,6 +263,10 @@ body.rm #thread.leave {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* the support hint (src/shared/support.ts): a tap opens the support page */
+.bubble[data-tap] {
+  cursor: pointer;
+}
 .bubble.swap {
   animation: bubble-swap 160ms ease-out both;
 }
