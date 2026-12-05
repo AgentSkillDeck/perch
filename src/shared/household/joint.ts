@@ -946,7 +946,7 @@ function stepShowOff(run: JointRun, w: World, now: number, _rng: Rng): StepResul
       if (since < 700) return idle(run);
       if (run.special === 'dragonSmokeRing' && p.species === 'dragon') {
         // a deep breath, then one tiny smoke ring drifting up over the audience (particles only, fine under reduced motion)
-        return { run: to(run, 'move', now), actions: [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'anim', anim: 'puff', holdMs: 1600 }), out(pId, { type: 'fx', trick: 'smokering' }), say(pId, 'proud'), out(aId, { type: 'anim', anim: 'stare', holdMs: 1600 })], banter: false, end: null };
+        return { run: to(run, 'move', now), actions: [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'fx', trick: 'smokering' }), out(pId, { type: 'anim', anim: 'puff', holdMs: 1600 }), say(pId, 'proud'), out(aId, { type: 'anim', anim: 'stare', holdMs: 1600 })], banter: false, end: null };
       }
       if (SHOW_OFF_FLIERS.has(p.species) && !run.reducedMotion) {
         const { path, landX } = showOffPath(p, a, w);
