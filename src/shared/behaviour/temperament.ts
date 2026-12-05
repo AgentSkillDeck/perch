@@ -71,6 +71,7 @@ export const SIGNATURES: Record<string, readonly string[]> = {
   bunny: ['binky', 'binkyHops', 'zoomies'],
   hamster: ['wheel', 'cheekStuff'],
   guineapig: ['popcorn', 'wheek'],
+  kangaroo: ['bigBoing', 'standTall', 'shadowBox', 'zoomies'],
   slime: ['megaBounce', 'split'],
 };
 
@@ -86,6 +87,7 @@ export const BIG_MOVES: Record<string, readonly string[]> = {
   slime: [],
   hamster: [],
   guineapig: [],
+  kangaroo: ['zoomies'],
 };
 
 /** Signatures that try to get the user's attention (the dog's visit, the cat's pointer sit, the wheek for food). */
@@ -360,4 +362,5 @@ export const BEHAVIOUR_FX: Record<string, Record<string, { trick: string; at: nu
   dragon: { sneezeFire: { trick: 'firepuff', at: 0.6 } },
   frog: { tongueSnap: { trick: 'catchfly', at: 0 } },
   cat: { knockOff: { trick: 'knock', at: 0.55 } },
+  kangaroo: { shadowBox: { trick: 'shadowbox', at: 0 } },
 };

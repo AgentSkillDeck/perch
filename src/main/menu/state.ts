@@ -52,7 +52,7 @@ export function swatchFor(species: string, colorId: string): string {
   return `hsl(${h} 55% 55%)`;
 }
 
-const PET_ORDER = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'];
+const PET_ORDER = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo'];
 const order = (p: LoadedPack) => {
   const i = PET_ORDER.indexOf(p.manifest.id);
   return i < 0 ? PET_ORDER.length : i;

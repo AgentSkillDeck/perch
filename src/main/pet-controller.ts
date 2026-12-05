@@ -1158,7 +1158,10 @@ export class PetController {
         if (arrived) this.arrival = null;
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
-        if (landed.reaction) this.playSoundOf('throwLand', now);
+        if (landed.reaction) {
+          this.playSoundOf('throwLand', now);
+          if (landed.reaction === 'throwLand' && this.species() === 'kangaroo') this.kangarooBoing(now);
+        }
         // the first-run arrival lands like a throw
         else if (arrived) this.playReaction('throwLand', now);
         // fell off a window that closed or went away: the same landing as a throw (pose + its sound)
@@ -1470,6 +1473,18 @@ export class PetController {
     }
   }
 
+  /**
+   * A thrown kangaroo lands with a big boing (design/species/kangaroo.json throwLand): the landing pose bounds straight
+   * back up and lands again, a boing as it springs and a soft thump when it comes down. Other species just land.
+   */
+  private kangarooBoing(now: number): void {
+    if (this.reducedMotion() || this.shy) return;
+    this.playReaction('throwLand', now, true);
+    if (!this.soundsAllowed(now)) return;
+    setTimeout(() => this.playSfxId('boing'), 300);
+    setTimeout(() => this.playSfxId('land'), 950);
+  }
+
   /** Turn a ReactionOut into state-machine actions, tricks, sounds and lines. */
   private applyReaction(out: ReactionOut, now: number, gesture?: 'tap' | 'doubleTap'): void {
     const settings = this.store.get();
@@ -1762,6 +1777,7 @@ export class PetController {
       this.sayLine(out.line.trigger, out.line.level);
       if (out.after) this.startTrick(out.after);
       else if ((species === 'bunny' || species === 'guineapig') && out.reaction === 'treatFav') this.playReaction('doubleTap', Date.now()); // binky / popcorn
+      else if (species === 'kangaroo' && out.reaction === 'treatFav') this.playReaction('throwLand', Date.now()); // a happy big boing
       else if (out.hearts && sp) this.playReaction('petting', Date.now(), true);
     }, 1500);
   }
@@ -1775,7 +1791,7 @@ export class PetController {
     }
     this.sayLine('foodComa', 1);
     this.hist('coma');
-    const anim = species === 'bunny' || species === 'guineapig' ? 'melt' : 'coma'; // a side flop / a full-body flop
+    const anim = species === 'bunny' || species === 'guineapig' || species === 'kangaroo' ? 'melt' : 'coma'; // a side flop (the roo's lounge) / a full-body flop
     setTimeout(() => {
       this.act({ type: 'react', id: 'anim:coma', anim, holdMs: COMA_NAP_MS });
       this.publish(true);

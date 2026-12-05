@@ -27,6 +27,7 @@ export const WATCH_LINES: WatchLine[] = [
   L('w-mic-bunny', 'micOn', 'bunny', '🎤 {app} is on the mic. ears down.', 'listen'),
   L('w-mic-hamster', 'micOn', 'hamster', '🎤 {app} has the mic. pausing the wheel.', 'listen'),
   L('w-mic-guineapig', 'micOn', 'guineapig', '🎤 {app} has the mic. no wheeking. very hard.', 'listen'),
+  L('w-mic-kangaroo', 'micOn', 'kangaroo', '🎤 {app} has the mic. ears up, hops on hold.', 'listen'),
 
   // mic off
   L('w-micoff-01', 'micOff', 'any', "mic's off 🎤"),
@@ -46,6 +47,7 @@ export const WATCH_LINES: WatchLine[] = [
   L('w-cam-bunny', 'cameraOn', 'bunny', '📷 {app} is watching. ears up, chin up.'),
   L('w-cam-hamster', 'cameraOn', 'hamster', "📷 camera's on in {app}. cheeks: full. not ready."),
   L('w-cam-guineapig', 'cameraOn', 'guineapig', "📷 {app} is watching. I froze. that's my best side."),
+  L('w-cam-kangaroo', 'cameraOn', 'kangaroo', "📷 camera's on in {app}. standing tall. the joey's hiding."),
 
   // camera on, kid mode
   L('w-camkid-01', 'cameraOnKid', 'any', "📷 camera's on in {app}! big smile 😊"),
@@ -64,6 +66,7 @@ export const WATCH_LINES: WatchLine[] = [
   L('w-bat20-dog', 'battery20', 'dog', "btw battery's at {percent}% 🔋. I fetched this news for you."),
   L('w-bat20-hamster', 'battery20', 'hamster', "battery's at {percent}% 🔋. I could run the wheel? no? okay."),
   L('w-bat20-guineapig', 'battery20', 'guineapig', "battery's at {percent}% 🔋. a snack fixes me. try a charger."),
+  L('w-bat20-kangaroo', 'battery20', 'kangaroo', "battery's at {percent}% 🔋. fewer boings till we charge, mate."),
   L('w-bat10-01', 'battery10', 'any', '{percent}% battery 🔋. okay. now panicking. a bit.'),
   L('w-bat10-02', 'battery10', 'any', 'battery {percent}% 🔋. plug in, or we both nap.'),
   L('w-bat10-cat', 'battery10', 'cat', "{percent}% 🔋. I'd help but I have no thumbs. plug in."),

@@ -165,6 +165,45 @@ export const catchfly: Trick = {
   },
 };
 
+/**
+ * Kangaroo signature (shadowBox, its double tap): little red gloves pop on (the rig's `knead`), a bouncy round of soft
+ * jabs at the empty air with a puff of air off each one, then a bow and a sparkle. It is a dance, never a fight: the
+ * jabs go at nothing, nobody is in front of it, and nothing is hit.
+ */
+export const shadowbox: Trick = {
+  id: 'shadowbox',
+  name: 'Shadow-box',
+  description: 'Little gloves, a bouncy dance, a bow.',
+  motion: 'hold',
+  holdMs: 2400,
+  anim: 'knead',
+  hidden: true,
+  run(ctx) {
+    const dir = ctx.pet.facing;
+    ctx.sound('boing');
+    // a soft puff of air off each jab, alternating paws, about 3.5 a second for 1.9 s
+    for (let i = 0; i < 6; i++) {
+      ctx.spawn({
+        kind: 'puff',
+        x: ctx.pet.cx + dir * ctx.pet.width * (0.42 + (i % 2) * 0.06),
+        y: ctx.pet.y + ctx.pet.height * (0.42 + (i % 2) * 0.06),
+        vx: dir * range(ctx, 40, 70),
+        vy: range(ctx, -12, 6),
+        ttlMs: 320,
+        size: 6 * ctx.scale,
+        color: 'rgba(255,255,255,0.8)',
+        delayMs: 150 + i * 290,
+      });
+    }
+    // the bow: a little ta-da of sparkles over the head
+    ctx.after(1950, () => {
+      for (let i = 0; i < 5; i++) {
+        ctx.spawn({ kind: 'spark', x: ctx.pet.cx + range(ctx, -18, 18), y: ctx.pet.y + 4, vx: range(ctx, -40, 40), vy: range(ctx, -70, -30), ttlMs: 500, size: 3 * ctx.scale, color: '#ffd166' });
+      }
+    });
+  },
+};
+
 /** Cat signature (knockOff): a little cup by its paw gets pushed off and falls to the floor. */
 export const knock: Trick = {
   id: 'knock',

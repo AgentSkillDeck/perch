@@ -21,7 +21,7 @@ import { party } from './party.js';
 import { treat } from './treat.js';
 import { SEASON_TRICKS } from './seasonal.js';
 import { reveal, revealCalm } from './reveal.js';
-import { boing, catchfly, dizzy, faint, firepuff, knock, offended, purr, scuffle, tailchase } from './reactions.js';
+import { boing, catchfly, dizzy, faint, firepuff, knock, offended, purr, scuffle, shadowbox, tailchase } from './reactions.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeMode, PetTransform, PetRectInfo } from './types.js';
 
@@ -29,7 +29,7 @@ export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeM
 export const ALL_TRICKS: readonly Trick[] = [
   hearts, confetti, backflip, bubble, fireworks, zoomies, fetch, petrain, stickers, shake, spin, dance, wave,
   breathe, bubblewrap, party,
-  offended, dizzy, faint, purr, boing, tailchase, firepuff, catchfly, knock, scuffle,
+  offended, dizzy, faint, purr, boing, tailchase, firepuff, catchfly, knock, scuffle, shadowbox,
   treat,
   reveal, revealCalm,
   ...SEASON_TRICKS,
