@@ -333,7 +333,36 @@ const kangaroo = pack('kangaroo', {
   ],
 });
 
+// lyrebird: it learns the sound of every window it watches; the agent finishing is a chime it can copy
+const lyrebird = pack('lyrebird', {
+  agentWorking: [
+    ["{agent} is typing. I'm learning the rhythm. Clack, clack.", 'proud', 'listen', '🎶'],
+    ['Busy window over there. Keeping my songs quiet.', 'gentle', 'listen'],
+    ['{agent} is hard at work. I am hard at listening.', 'calm', 'sit', '👀'],
+    ['Somebody is working. I will save the encore for later.', 'calm', 'sit'],
+  ],
+  agentQuiet: [
+    ["{agent}'s waiting for you. I heard the typing stop.", 'calm', 'listen', '👀'],
+    ['The typing stopped. Might be a question for you.', 'calm', 'think'],
+    ['{agent} is waiting for you. I heard the hush.', 'gentle', 'listen'],
+    ['Quiet window. Worth a look, I think. Think.', 'gentle', 'think', '🤔'],
+    ['{agent} paused. I could copy the silence, but you should look.', 'silly', 'think'],
+  ],
+  agentLong: [
+    ['{agent} has been going ages. I learned three new clicks.', 'calm', 'sit', '🎵'],
+    ['Still running. Good time for a stretch and a sip of water.', 'gentle', 'sit', '💧'],
+    ['Long job. I preened every plume twice.', 'sleepy', 'sit', '🪶'],
+    ['{agent} is still at it. I am still listening.', 'proud', 'sit'],
+  ],
+  agentsDone: [
+    ['All done! Ta-da! The tail goes up!', 'happy', 'confetti', '🎉'],
+    ['{agent} finished! I can do the done chime. Ding!', 'happy', 'happy', '🎶'],
+    ['Everything is quiet. Time for a gentle song.', 'calm', 'sit', '🎵'],
+    ['Job done. Take a bow. I will too.', 'happy', 'happy', '✨'],
+  ],
+});
+
 /** Species id -> extra seed lines. Empty for species without a pack. */
-export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo };
+export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };
 
 export const AGENT_TRIGGERS = ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const;

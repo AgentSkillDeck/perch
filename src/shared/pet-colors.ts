@@ -83,6 +83,12 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'sandy', name: 'Sandy wallaby' },
     { id: 'albino', name: 'White roo' },
   ],
+  lyrebird: [
+    { id: 'superb', name: 'Superb' },
+    { id: 'rufous', name: 'Rufous' },
+    { id: 'mist', name: 'Mountain mist' },
+    { id: 'moonlight', name: 'Moonlight' },
+  ],
 };
 
 /**

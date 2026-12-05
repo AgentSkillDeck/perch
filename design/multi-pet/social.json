@@ -69,7 +69,8 @@
     "bunny": { "anim": "sniff", "then": "loaf", "recipe": "Fast nose twitch, nose-to-nose touch, then loafs beside the other pet." },
     "hamster": { "anim": "shiver", "then": "sniff", "recipe": "Freezes 0.5 s (invisible, obviously), then a careful sniff with whiskers going." },
     "guineapig": { "anim": "reach", "then": "sniff", "recipe": "Stretches up and wheeks at the new arrival (is it carrying food?), then a careful nose-to-nose sniff and a small chut." },
-    "kangaroo": { "anim": "reach", "then": "hop", "recipe": "Stands tall on its tail to get a proper look at the new arrival, ears swivelling, then one friendly boing toward it and a nose touch. The joey peeks out too." }
+    "kangaroo": { "anim": "reach", "then": "hop", "recipe": "Stands tall on its tail to get a proper look at the new arrival, ears swivelling, then one friendly boing toward it and a nose touch. The joey peeks out too." },
+    "lyrebird": { "anim": "reach", "then": "puff", "recipe": "Stretches its neck up, listens to the new arrival, then copies its call back as a friendly hello and gives a small half-fan of the tail." }
   },
 
   "defaultNames": {
@@ -83,7 +84,8 @@
     "bunny": ["Clover", "Juniper", "Button"],
     "hamster": ["Barnaby", "Peanut", "Hazel"],
     "guineapig": ["Nugget", "Sprout", "Bean"],
-    "kangaroo": ["Banjo", "Matilda", "Wattle"]
+    "kangaroo": ["Banjo", "Matilda", "Wattle"],
+    "lyrebird": ["Echo", "Lyra", "Menura"]
   },
 
   "behaviours": [

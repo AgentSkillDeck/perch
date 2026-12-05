@@ -51,6 +51,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'Keep a diary': '📔',
   'Kid-safe replies': '🧒',
   'Launch at login': '🚀',
+  'Let the lyrebird copy your voice': '🪶',
   'Mic and camera alerts': '🎙️',
   Microphone: '🎤',
   Mischief: '😼',

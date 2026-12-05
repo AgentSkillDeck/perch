@@ -19,7 +19,13 @@ export const PET_TYPES = ['sprite', 'gltf', 'procedural'] as const;
 export type PetType = (typeof PET_TYPES)[number];
 
 /** Rig ids the app can build procedurally (no files). */
-export const PROCEDURAL_MODELS = ['cat', 'slime', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'bunny', 'hamster', 'guineapig', 'kangaroo'] as const;
+export const PROCEDURAL_MODELS = ['cat', 'slime', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'] as const;
+
+/**
+ * The order built-in pets are shown in pickers (the menu's "Change into" faces, the capture scripts). It names every
+ * procedural model (tests/pet-picker.test.ts); a pet missing from it still shows, last.
+ */
+export const PET_ORDER: readonly (typeof PROCEDURAL_MODELS)[number][] = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'];
 
 export interface Vec3 {
   x: number;

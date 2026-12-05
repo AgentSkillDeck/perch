@@ -22,6 +22,8 @@ export const SPECIES_EMOJI: Record<string, readonly string[]> = {
   guineapig: ['🫑', '🥬', '🥒', '🍿', '🌿', '💧'],
   // 🍞 is the food the kangaroo refuses (bread is bad for roos): a food glyph only, never a line emoji. 🥊 is the shadow-box gloves.
   kangaroo: ['🦘', '🍠', '🥕', '🌿', '🥊', '☀️'],
+  // 🪶 the tail, 🎵🎶 the songs it copies, 🍂 the leaf litter it rakes, 🪱🪲 its food. 🍋 is the food it refuses.
+  lyrebird: ['🪶', '🎵', '🎶', '🍂', '🪱', '🪲', '🍋'],
 };
 
 /** Most emoji a reply may carry, in `emoji` and inside `say` each. */

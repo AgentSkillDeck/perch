@@ -49,6 +49,7 @@ const MAMMALS = new Set(['cat', 'dog', 'bunny', 'hamster', 'guineapig', 'kangaro
 const BEAKS: Record<string, { beak: Hex; feet: Hex }> = {
   duck: { beak: '#ff8a2a', feet: '#ff8a2a' },
   penguin: { beak: '#ff9a2e', feet: '#ff9a2e' },
+  lyrebird: { beak: '#1c1a18', feet: '#4a4430' },
 };
 
 const HEX = /^#[0-9a-f]{6}$/;

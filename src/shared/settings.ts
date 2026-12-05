@@ -15,6 +15,7 @@ import { sanitizeChannel } from './stream/irc.js';
 import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
 import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 import { sanitizePetProfile, type PetProfile } from './my-pet/profile.js';
+import { sanitizePhraseList } from './lyrebird/phrases.js';
 
 export const SETTINGS_VERSION = 10;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -254,6 +255,14 @@ export interface Settings {
   keepDiary: boolean;
   /** Found accessories, days of use and the supporter tick (src/shared/wardrobe.ts). Main-owned. */
   wardrobe: WardrobeState;
+  /**
+   * The lyrebird copies your voice in a bird accent (opt-in, default off): hold it, or pick "Copy me" in its menu, to
+   * record up to 5 s. The audio stays in memory, is never saved or sent, and the mic is open only while it listens.
+   * Turning it on asks for microphone access (src/main/index.ts enableLyreMic); a refusal turns it back off.
+   */
+  lyreCopyVoice: boolean;
+  /** Short phrases the lyrebird has learned from its menu (src/shared/lyrebird/phrases.ts). Local only. */
+  lyrePhrases: string[];
 }
 
 /**
@@ -357,6 +366,8 @@ export function defaultSettings(): Settings {
     hemisphere: 'auto',
     keepDiary: true,
     wardrobe: defaultWardrobe(),
+    lyreCopyVoice: false,
+    lyrePhrases: [],
   };
 }
 
@@ -517,6 +528,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.mischief = bool(r.mischief, out.mischief);
   out.kidMode = bool(r.kidMode, out.kidMode);
   out.keepDiary = bool(r.keepDiary, out.keepDiary);
+  out.lyreCopyVoice = bool(r.lyreCopyVoice, out.lyreCopyVoice);
+  if (r.lyrePhrases !== undefined) out.lyrePhrases = sanitizePhraseList(r.lyrePhrases);
   if (isRecord(r.petNames)) {
     const names: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.petNames)) {
@@ -577,6 +590,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  *
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
+ * the lyrebird's `lyreCopyVoice` (off) and `lyrePhrases` (none),
  * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
  * The wardrobe migrates by shape instead: a v0.1.1 save (no album fields) gets its schedule and pity timer rebuilt in
  * sanitizeWardrobe (migrateLegacyWardrobe, src/shared/wardrobe.ts), keeping every found id.

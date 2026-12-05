@@ -77,6 +77,11 @@ export const SLOT_ANCHORS: Readonly<Record<string, Readonly<Record<WearSlot, Fit
     head: { x: 0, y: 0.13, z: 0.01, s: 0.6 },
     face: { x: 0, y: 0.035, z: 0.14, s: 0.6, sx: 1.05 },
     neck: { x: 0, y: -0.13, z: -0.01, s: 0.62, rx: 0.3 },
+  },  // a small head (r 0.075) on a long neck: hats sit on the crown, the neck slot rings the top of the neck
+  lyrebird: {
+    head: { x: 0, y: 0.07, z: -0.005, s: 0.42 },
+    face: { x: 0, y: 0.02, z: 0.072, s: 0.42 },
+    neck: { x: 0, y: -0.08, z: -0.01, s: 0.42, rx: 0.3 },
   },
 };
 

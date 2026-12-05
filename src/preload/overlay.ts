@@ -2,7 +2,7 @@
 // so keep this file self-contained (type-only imports are erased).
 import { contextBridge, ipcRenderer } from 'electron';
 import type { AskView } from '../shared/agent-hooks.js';
-import type { GestureMessage, ListenMessage, OverlayApi, OverlayExtents, OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, ToyMessage, TrickMessage } from '../shared/ipc.js';
+import type { GestureMessage, ListenMessage, LyreCommand, OverlayApi, OverlayExtents, OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, ToyMessage, TrickMessage } from '../shared/ipc.js';
 
 const api: OverlayApi = {
   onInit(cb) {
@@ -124,6 +124,12 @@ const api: OverlayApi = {
   },
   askAnswer(id: string, decision: 'allow' | 'deny') {
     ipcRenderer.send('overlay:ask-answer', String(id).slice(0, 32), decision === 'allow' ? 'allow' : 'deny');
+  },
+  onLyre(cb) {
+    ipcRenderer.on('overlay:lyre', (_e, cmd: LyreCommand) => cb(cmd));
+  },
+  lyreMic(problem: string) {
+    ipcRenderer.send('overlay:lyre-mic', String(problem).slice(0, 20));
   },
 };
 

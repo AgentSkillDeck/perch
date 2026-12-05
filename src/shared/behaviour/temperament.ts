@@ -51,6 +51,10 @@ export const FLIGHTS: Record<string, Record<string, FlightSpec>> = {
   bunny: {
     binkyHops: { style: 'leaps', anim: 'hop', speedMul: 1.4, big: false, calm: { anim: 'hop', holdMs: 1600 } },
   },
+  // a lyrebird seldom flies: it flutters up to a perch (a window top when one is in reach) and glides down
+  lyrebird: {
+    perchFlight: { style: 'hop', anim: 'fly', speedMul: 1.3, big: true, calm: { anim: 'flap', holdMs: 2000 }, ledges: true },
+  },
 };
 
 export function flightSpec(species: string, behaviourId: string): FlightSpec | null {
@@ -72,6 +76,7 @@ export const SIGNATURES: Record<string, readonly string[]> = {
   hamster: ['wheel', 'cheekStuff'],
   guineapig: ['popcorn', 'wheek'],
   kangaroo: ['bigBoing', 'standTall', 'shadowBox', 'zoomies'],
+  lyrebird: ['tailDisplay', 'recital', 'perchFlight'],
   slime: ['megaBounce', 'split'],
 };
 
@@ -88,6 +93,7 @@ export const BIG_MOVES: Record<string, readonly string[]> = {
   hamster: [],
   guineapig: [],
   kangaroo: ['zoomies'],
+  lyrebird: ['perchFlight'],
 };
 
 /** Signatures that try to get the user's attention (the dog's visit, the cat's pointer sit, the wheek for food). */
@@ -363,4 +369,5 @@ export const BEHAVIOUR_FX: Record<string, Record<string, { trick: string; at: nu
   frog: { tongueSnap: { trick: 'catchfly', at: 0 } },
   cat: { knockOff: { trick: 'knock', at: 0.55 } },
   kangaroo: { shadowBox: { trick: 'shadowbox', at: 0 } },
+  lyrebird: { tailDisplay: { trick: 'lyredance', at: 0 } },
 };

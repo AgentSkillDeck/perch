@@ -58,7 +58,7 @@ mac:
   gatekeeperAssess: false
   extendInfo:
     LSUIElement: true
-    NSMicrophoneUsageDescription: Perch listens only while you hold the push-to-talk shortcut, and recognises speech on this Mac.
+    NSMicrophoneUsageDescription: Perch listens only while you hold the push-to-talk shortcut or hold your lyrebird to copy your voice. Speech is recognised on this Mac, and recordings are never saved or sent.
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
 

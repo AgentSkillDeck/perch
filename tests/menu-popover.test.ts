@@ -144,6 +144,8 @@ describe('popover action allow-list', () => {
       // focus together (src/shared/focus.ts)
       { type: 'focusStart', minutes: 25 }, { type: 'focusStop' }, { type: 'focusTreat' },
       { type: 'todoSet', index: 2, text: 'Reply to Sam' }, { type: 'todoToggle', index: 0 }, { type: 'todoClear' },
+      // the lyrebird (src/shared/lyrebird)
+      { type: 'lyreListen' }, { type: 'lyreTeach', text: 'good morning' }, { type: 'lyreForget', index: 0 }, { type: 'lyreSay', index: 1 },
     ];
     for (const a of ok) expect(parseMenuAction(a), JSON.stringify(a)).not.toBeNull();
     const types = new Set(ok.map((a) => (a as { type: string }).type));

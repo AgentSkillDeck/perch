@@ -1,4 +1,5 @@
 import { app, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
+import { micProblemFor } from '../shared/lyrebird/mic.js';
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
 import { pickIpcWritable } from '../shared/settings.js';
 import { TRICKS } from '../shared/tricks/index.js';
@@ -27,6 +28,8 @@ export interface IpcDeps {
   brain: Brain;
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
+  /** "Let the lyrebird copy your voice" was switched on: ask for the mic (macOS), then check there is one */
+  enableLyreMic?(): Promise<void>;
   /** kid-safe off goes through the grown-up dialog in main (review M5) */
   setKidMode(on: boolean): Promise<void>;
   /** e.g. rebuild the tray after a rescan */
@@ -254,6 +257,15 @@ export function registerIpc(deps: IpcDeps): void {
     void deps.enableMic(true).catch((err) => console.warn('[perch] enable mic failed:', (err as Error).message));
   });
 
+  // the lyrebird could not use the mic: the lyrebird says so (and the setting goes off when it would only fail again)
+  ipcMain.on('overlay:lyre-mic', (e, problem: unknown) => {
+    if (displayOf(e) === null || typeof problem !== 'string') return;
+    const p = micProblemFor(problem);
+    const bird = deps.household?.all().find((x) => x.species() === 'lyrebird') ?? pet;
+    bird.lyreMicProblem(p);
+    pushSettingsChanged(deps);
+  });
+
   ipcMain.on('overlay:open-settings', (e) => {
     if (displayOf(e) === null) return;
     deps.openSettings?.();
@@ -293,6 +305,11 @@ export function registerIpc(deps: IpcDeps): void {
       if (p.twitchChat === true && !store.get().twitchChat && deps.enableTwitchChat) {
         await deps.enableTwitchChat(true);
         delete p.twitchChat;
+      }
+      if (p.lyreCopyVoice === true && !store.get().lyreCopyVoice && deps.enableLyreMic) {
+        // turning voice copy on is the only thing that asks for the microphone (macOS permission prompt)
+        await deps.enableLyreMic();
+        delete p.lyreCopyVoice;
       }
       if (typeof p.micEnabled === 'boolean' && p.micEnabled !== store.get().micEnabled) {
         await deps.enableMic(p.micEnabled);

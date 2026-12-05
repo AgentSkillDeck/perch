@@ -181,10 +181,12 @@ export type GestureKind =
   | 'headpat'
   | 'bellyRub'
   | 'pet'
-  | 'chatOpen';
+  | 'chatOpen'
+  /** the lyrebird is listening, thinking or singing your voice back: hold still for `value` ms (an anim, no sound) */
+  | 'lyreHold';
 
 export const GESTURE_KINDS: readonly GestureKind[] = [
-  'press', 'tap', 'doubleTap', 'longPress', 'longPressEnd', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'rub', 'rubEnd', 'headpat', 'bellyRub', 'pet', 'chatOpen',
+  'press', 'tap', 'doubleTap', 'longPress', 'longPressEnd', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'rub', 'rubEnd', 'headpat', 'bellyRub', 'pet', 'chatOpen', 'lyreHold',
 ];
 
 export interface GestureMessage {
@@ -235,6 +237,13 @@ export interface SayMessage {
   /** a tap on this bubble is reported (overlay:bubble-tap) instead of opening the chat: the support hint */
   tap?: string;
 }
+
+/**
+ * Main → overlay, the lyrebird (src/shared/lyrebird): `listen` = "Copy me" from its menu (record up to 5 s, stop on a
+ * pause or a tap, then sing it back); `say` = speak a learned phrase in its bird voice; `checkMic` = the setting was
+ * just turned on: make sure there is a microphone at all.
+ */
+export type LyreCommand = { type: 'listen' } | { type: 'say'; text: string } | { type: 'checkMic' };
 
 /** Resources shown on the distress path. Only verified entries from resources/helplines.json. */
 export interface HelpMessage {
@@ -326,6 +335,10 @@ export interface OverlayApi {
   onAsk(cb: (view: AskView | null) => void): void;
   /** the user clicked Allow or Deny on it (the only way a request is ever answered) */
   askAnswer(id: string, decision: 'allow' | 'deny'): void;
+  /** the lyrebird: listen, say a phrase, check for a mic */
+  onLyre(cb: (cmd: LyreCommand) => void): void;
+  /** the lyrebird could not use the microphone (shared/lyrebird/mic.ts MicProblem): main says so and may turn it off */
+  lyreMic(problem: string): void;
 }
 
 export interface SettingsSnapshot {
@@ -422,6 +435,8 @@ export const CH = {
   overlayBubbleTap: 'overlay:bubble-tap',
   overlayAsk: 'overlay:ask',
   overlayAskAnswer: 'overlay:ask-answer',
+  overlayLyre: 'overlay:lyre',
+  overlayLyreMic: 'overlay:lyre-mic',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

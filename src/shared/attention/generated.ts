@@ -199,6 +199,12 @@ export const ATTENTION: AttentionData = {
       "anim": "reach",
       "then": "hop",
       "sound": "call"
+    },
+    "lyrebird": {
+      "desc": "a bright whistle at the cursor, then the tail fans up over its head",
+      "anim": "reach",
+      "then": "puff",
+      "sound": "call"
     }
   },
   "toys": {
@@ -4754,6 +4760,429 @@ export const PLAY_LINES: Record<string, PlayLineFile> = {
         "mood": "silly",
         "action": "sit",
         "say": "Other display? That's a long way, even bounding."
+      }
+    ]
+  },
+  "lyrebird": {
+    "species": "lyrebird",
+    "version": 1,
+    "lines": [
+      {
+        "id": "lyrebird-play-001",
+        "trigger": "ladder1",
+        "mood": "concerned",
+        "action": "none",
+        "say": "Head cocked your way. Are you there?",
+        "emoji": [
+          "👀"
+        ]
+      },
+      {
+        "id": "lyrebird-play-002",
+        "trigger": "ladder1",
+        "mood": "calm",
+        "action": "listen",
+        "say": "One eye on you. One ear on the room."
+      },
+      {
+        "id": "lyrebird-play-003",
+        "trigger": "ladder1",
+        "mood": "silly",
+        "action": "none",
+        "say": "Stretched my neck up. Spotted you. Sat back down."
+      },
+      {
+        "id": "lyrebird-play-004",
+        "trigger": "ladder2",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Walked a little closer. Just a few steps."
+      },
+      {
+        "id": "lyrebird-play-005",
+        "trigger": "ladder2",
+        "mood": "happy",
+        "action": "none",
+        "say": "Step, step, bob. Closer now. Hello there.",
+        "emoji": [
+          "🪶"
+        ]
+      },
+      {
+        "id": "lyrebird-play-006",
+        "trigger": "ladder2",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Settling near your cursor. Very casual. Very feathery."
+      },
+      {
+        "id": "lyrebird-play-007",
+        "trigger": "ladder3",
+        "mood": "silly",
+        "action": "listen",
+        "say": "Whistle! That's lyrebird for hey, you!",
+        "emoji": [
+          "🎵"
+        ]
+      },
+      {
+        "id": "lyrebird-play-008",
+        "trigger": "ladder3",
+        "mood": "gentle",
+        "action": "listen",
+        "say": "A soft little trill. That means hello."
+      },
+      {
+        "id": "lyrebird-play-009",
+        "trigger": "ladder3",
+        "mood": "happy",
+        "action": "listen",
+        "say": "Over here! The one with the fancy tail!"
+      },
+      {
+        "id": "lyrebird-play-010",
+        "trigger": "ladder4",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Tail up! That means let's play.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "lyrebird-play-011",
+        "trigger": "ladder4",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Half a display, just to get your attention. Play?"
+      },
+      {
+        "id": "lyrebird-play-012",
+        "trigger": "ladder4",
+        "mood": "silly",
+        "action": "dance",
+        "say": "Little step dance. Join in? Join in?"
+      },
+      {
+        "id": "lyrebird-play-013",
+        "trigger": "ladder5",
+        "mood": "happy",
+        "action": "none",
+        "say": "I found a ball in the leaves. Want it?"
+      },
+      {
+        "id": "lyrebird-play-014",
+        "trigger": "ladder5",
+        "mood": "silly",
+        "action": "none",
+        "say": "Raked something over for you. A toy!"
+      },
+      {
+        "id": "lyrebird-play-015",
+        "trigger": "ladder5",
+        "mood": "proud",
+        "action": "none",
+        "say": "Brought you a ball. Scratched it out myself."
+      },
+      {
+        "id": "lyrebird-play-016",
+        "trigger": "ladder6",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Sitting right here. Listening. Waiting."
+      },
+      {
+        "id": "lyrebird-play-017",
+        "trigger": "ladder6",
+        "mood": "dramatic",
+        "action": "sit",
+        "say": "A whole lyrebird is waiting. Tail and all."
+      },
+      {
+        "id": "lyrebird-play-018",
+        "trigger": "ladder6",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Still here. Still fluffy. Still hoping."
+      },
+      {
+        "id": "lyrebird-play-019",
+        "trigger": "delighted",
+        "mood": "happy",
+        "action": "happy",
+        "say": "You came! The tail's going up!",
+        "emoji": [
+          "🎶"
+        ]
+      },
+      {
+        "id": "lyrebird-play-020",
+        "trigger": "delighted",
+        "mood": "silly",
+        "action": "dance",
+        "say": "Happy whistle, happy dance, happy you."
+      },
+      {
+        "id": "lyrebird-play-021",
+        "trigger": "delighted",
+        "mood": "happy",
+        "action": "hearts",
+        "say": "There you are! Best sound of the day."
+      },
+      {
+        "id": "lyrebird-play-022",
+        "trigger": "sulk",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Turning my back. My tail is cross."
+      },
+      {
+        "id": "lyrebird-play-023",
+        "trigger": "sulk",
+        "mood": "proud",
+        "action": "none",
+        "say": "A sharp little whistle. That's my grumpy noise."
+      },
+      {
+        "id": "lyrebird-play-024",
+        "trigger": "sulk",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Fine. I'll sing to the leaves instead."
+      },
+      {
+        "id": "lyrebird-play-025",
+        "trigger": "forgive",
+        "mood": "gentle",
+        "action": "happy",
+        "say": "All right. Friends again. Lovely."
+      },
+      {
+        "id": "lyrebird-play-026",
+        "trigger": "forgive",
+        "mood": "calm",
+        "action": "happy",
+        "say": "Sulk's over. Lyrebirds can't hold a grudge, only a tune."
+      },
+      {
+        "id": "lyrebird-play-027",
+        "trigger": "forgive",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Forgiven! Got a worm? Just asking."
+      },
+      {
+        "id": "lyrebird-play-028",
+        "trigger": "fetchDone",
+        "mood": "sleepy",
+        "action": "sit",
+        "say": "Fetched it. Now I'm fluffing up for a rest."
+      },
+      {
+        "id": "lyrebird-play-029",
+        "trigger": "fetchDone",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Raked it back every time! Worm worthy, surely."
+      },
+      {
+        "id": "lyrebird-play-030",
+        "trigger": "fetchDone",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Great game. I copied the bounce sound too."
+      },
+      {
+        "id": "lyrebird-play-031",
+        "trigger": "hideFound",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Found me! Should've tucked my tail in."
+      },
+      {
+        "id": "lyrebird-play-032",
+        "trigger": "hideFound",
+        "mood": "happy",
+        "action": "happy",
+        "say": "You spotted me! My plumes gave it away."
+      },
+      {
+        "id": "lyrebird-play-033",
+        "trigger": "hideFound",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Caught! Sharp eyes. Best seeker on the desk."
+      },
+      {
+        "id": "lyrebird-play-034",
+        "trigger": "hideTimeout",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Came out myself. I wanted to sing."
+      },
+      {
+        "id": "lyrebird-play-035",
+        "trigger": "hideTimeout",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Heard a rustle. Had to check for beetles."
+      },
+      {
+        "id": "lyrebird-play-036",
+        "trigger": "hideTimeout",
+        "mood": "sleepy",
+        "action": "sit",
+        "say": "Done hiding. I had a little nap in the leaves."
+      },
+      {
+        "id": "lyrebird-play-037",
+        "trigger": "refreshStretch",
+        "mood": "happy",
+        "action": "wave",
+        "say": "Stretch with me? Wings out, neck long."
+      },
+      {
+        "id": "lyrebird-play-038",
+        "trigger": "refreshStretch",
+        "mood": "gentle",
+        "action": "wave",
+        "say": "Shoulders tight? Big stretch together, nice and slow."
+      },
+      {
+        "id": "lyrebird-play-039",
+        "trigger": "refreshStretch",
+        "mood": "proud",
+        "action": "wave",
+        "say": "Quick stretch? Watch me reach one leg right back."
+      },
+      {
+        "id": "lyrebird-play-040",
+        "trigger": "refreshBreathe",
+        "mood": "gentle",
+        "action": "breathe",
+        "say": "Slow breath with me? My plumes will settle too."
+      },
+      {
+        "id": "lyrebird-play-041",
+        "trigger": "refreshBreathe",
+        "mood": "calm",
+        "action": "breathe",
+        "say": "One quiet minute? No songs, just breathing."
+      },
+      {
+        "id": "lyrebird-play-042",
+        "trigger": "refreshBreathe",
+        "mood": "calm",
+        "action": "breathe",
+        "say": "In, and out. Soft as a feather."
+      },
+      {
+        "id": "lyrebird-play-043",
+        "trigger": "refreshPlay",
+        "mood": "silly",
+        "action": "zoomies",
+        "say": "Thirty seconds of running about? I'll do the laps."
+      },
+      {
+        "id": "lyrebird-play-044",
+        "trigger": "refreshPlay",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Quick game? My tail display is ready."
+      },
+      {
+        "id": "lyrebird-play-045",
+        "trigger": "refreshPlay",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Play break! Short one. Then back to the leaf litter."
+      },
+      {
+        "id": "lyrebird-play-046",
+        "trigger": "refreshWater",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "Water break? Even songbirds need a sip."
+      },
+      {
+        "id": "lyrebird-play-047",
+        "trigger": "refreshWater",
+        "mood": "calm",
+        "action": "sit",
+        "say": "A drink of water? Singing is thirsty work."
+      },
+      {
+        "id": "lyrebird-play-048",
+        "trigger": "refreshWater",
+        "mood": "concerned",
+        "action": "sit",
+        "say": "Sip some water, please? I'll keep your seat."
+      },
+      {
+        "id": "lyrebird-play-049",
+        "trigger": "refreshAccept",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Lovely! Great choice. Proud of you.",
+        "emoji": [
+          "🎵"
+        ]
+      },
+      {
+        "id": "lyrebird-play-050",
+        "trigger": "refreshAccept",
+        "mood": "proud",
+        "action": "hearts",
+        "say": "Good on you! Doing it together."
+      },
+      {
+        "id": "lyrebird-play-051",
+        "trigger": "refreshAccept",
+        "mood": "gentle",
+        "action": "happy",
+        "say": "Wonderful. A small happy trill for you."
+      },
+      {
+        "id": "lyrebird-play-052",
+        "trigger": "refreshDecline",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Later, then. I'll keep humming."
+      },
+      {
+        "id": "lyrebird-play-053",
+        "trigger": "refreshDecline",
+        "mood": "silly",
+        "action": "sit",
+        "say": "No worries. Back to raking the leaves."
+      },
+      {
+        "id": "lyrebird-play-054",
+        "trigger": "refreshDecline",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "Okay. I'll be right here, listening."
+      },
+      {
+        "id": "lyrebird-play-055",
+        "trigger": "playApart",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "You're on the other screen. Even my whistle won't reach."
+      },
+      {
+        "id": "lyrebird-play-056",
+        "trigger": "playApart",
+        "mood": "concerned",
+        "action": "sit",
+        "say": "Can't reach you over there. Bring me across?"
+      },
+      {
+        "id": "lyrebird-play-057",
+        "trigger": "playApart",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Other display? That's a long way, even for a flutter."
       }
     ]
   },
