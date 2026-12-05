@@ -331,6 +331,8 @@ export type MenuAction =
   /** 📸 a photo / 🎬 a short clip of the focus pet, saved to Pictures/Perch (src/main/share) */
   | { type: 'snap' }
   | { type: 'clip' }
+  /** 🎞️ a one-tap "Meet my Perch" video (9:16), made in the Den from the 3D pet and saved to Movies */
+  | { type: 'meetClip' }
   /** the quiet anniversary card: open the Scrapbook's year card, or put it away until next year */
   | { type: 'yearCardOpen' }
   | { type: 'yearCardDismiss' };
@@ -340,7 +342,7 @@ export const MENU_ACTION_TYPES = [
   'openDen', 'website', 'quit', 'close', 'updateRestart', 'updateLater', 'updateNotes', 'checkUpdates',
   'focusPet', 'addPet', 'removePet', 'playTogether', 'feedAll', 'game',
   'supportLink', 'supportCopy', 'supportCard',
-  'snap', 'clip', 'yearCardOpen', 'yearCardDismiss',
+  'snap', 'clip', 'meetClip', 'yearCardOpen', 'yearCardDismiss',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset, the privacy links, the Support pane and captures (no quit, no settings writes). */
@@ -374,6 +376,7 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'supportCopy':
     case 'snap':
     case 'clip':
+    case 'meetClip':
     case 'yearCardOpen':
     case 'yearCardDismiss':
       return { type: t };

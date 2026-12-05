@@ -4,7 +4,7 @@
  */
 import { localDayKey } from './day-stats.js';
 import type { HistoryFile } from './history.js';
-import type { VerticalOptions, VerticalSource } from './vertical-clip.js';
+import type { ClipPreset, MeetOptions, MeetSource, VerticalOptions, VerticalSource } from './vertical-clip.js';
 import { plainDay, type YearCardData } from './year-card.js';
 
 export type CaptureKind = 'png' | 'gif';
@@ -110,6 +110,11 @@ export const SCRAPBOOK_CH = {
   verticalSource: 'scrapbook:vertical-source',
   saveVideo: 'scrapbook:save-video',
   copyVideo: 'scrapbook:copy-video',
+  meetSource: 'scrapbook:meet-source',
+  takeMeet: 'scrapbook:take-meet',
+  revealVideo: 'scrapbook:reveal-video',
+  /** main → Den: the popover asked for a "Meet my Perch" clip (the Den then calls takeMeet) */
+  meetNow: 'scrapbook:meet-now',
 } as const;
 
 /** Biggest year-card PNG main accepts from the Den. */
@@ -137,8 +142,16 @@ export interface ScrapbookApi {
   capture(kind: 'photo' | 'clip'): void;
   /** the GIF (a saved clip by name, or 'meet': record a fresh one of the lead pet) and what goes with it */
   verticalSource(name: string, opts: VerticalOptions): Promise<VerticalSource | { error: string } | null>;
-  /** save the made MP4 where the user picks; resolves to the saved file's name, or null */
-  saveVideo(mp4: Uint8Array, name: string): Promise<string | null>;
-  /** put the made MP4 on the clipboard as a file (macOS); resolves to whether it worked */
-  copyVideo(mp4: Uint8Array, name: string): Promise<boolean>;
+  /** what the Den needs to draw a "Meet my Perch" clip of the lead pet in 3D */
+  meetSource(opts: MeetOptions): Promise<MeetSource | { error: string } | null>;
+  /** the popover's waiting "Meet my Perch" request (used up by asking), or null */
+  takeMeet(): Promise<ClipPreset | null>;
+  /** the popover asked for a clip while the Den was open */
+  onMeetNow(cb: () => void): void;
+  /** save the made clip (MP4 or WebM) to Movies, else Downloads; resolves to its name and folder, or null */
+  saveVideo(video: Uint8Array, name: string): Promise<{ name: string; folder: string } | null>;
+  /** show the clip just saved in Finder / Explorer */
+  revealVideo(): void;
+  /** put the made clip on the clipboard as a file (macOS); resolves to whether it worked */
+  copyVideo(video: Uint8Array, name: string): Promise<boolean>;
 }

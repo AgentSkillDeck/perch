@@ -309,6 +309,11 @@ export function installMenu(d: MenuDeps): MenuHandle {
         popover.hide();
         void d.share?.clip(pet);
         break;
+      case 'meetClip':
+        popover.hide();
+        d.share?.requestMeet('vertical');
+        d.openDen('scrapbook');
+        break;
       case 'yearCardOpen':
         popover.hide();
         d.share?.yearCardSeen();

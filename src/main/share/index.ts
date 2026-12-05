@@ -15,13 +15,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { localDayKey } from '../../shared/day-stats.js';
 import { flatten, gifSteps, type GifFrame } from '../../shared/gif.js';
-import { emptyHistory, parseHistory, pruneHistory, recordEvent, yearCardDue, type HistoryEvent, type HistoryFile } from '../../shared/history.js';
+import { aggregate, emptyHistory, favouriteTrick, parseHistory, pruneHistory, recordEvent, yearCardDue, type HistoryEvent, type HistoryFile } from '../../shared/history.js';
 import {
   CAPTURE_MAX_PX, captureFileName, CLIP_BACKDROP, CLIP_FPS, CLIP_MS, isCaptureFile, isPng, MAX_CARD_BYTES, milestoneMoments, SCRAPBOOK_CH, uniqueName,
   type ScrapbookItem, type ScrapbookState, type YearCardPayload,
 } from '../../shared/scrapbook.js';
 import { getTrick } from '../../shared/tricks/index.js';
-import { introPhoto, isMp4, MAX_VIDEO_BYTES, petForCapture, VERTICAL_FILE, verticalFileName, type VerticalSource } from '../../shared/vertical-clip.js';
+import {
+  introPhoto, MAX_VIDEO_BYTES, MEET_REQUEST_TTL_MS, parseMeetOptions, petForCapture, VERTICAL_FILE, verticalFileName, videoKind, type ClipPreset, type MeetSource,
+  type VerticalSource,
+} from '../../shared/vertical-clip.js';
 import { readPhoto } from '../my-pet.js';
 import { buildYearCard, YEAR_CARD_HEIGHT, YEAR_CARD_WIDTH } from '../../shared/year-card.js';
 import type { Rect } from '../../shared/ipc.js';
@@ -83,6 +86,10 @@ export class Share {
   private offIpc: (() => void) | null = null;
   /** the popover wants a refresh (the anniversary card changed) */
   onChanged: (() => void) | null = null;
+  /** the last "Meet my Perch" clip saved (Reveal in Finder shows only this one) */
+  private lastVideo: string | null = null;
+  /** the popover asked for a clip: the Den takes it once it is open (src/shared/vertical-clip.ts MEET_REQUEST_TTL_MS) */
+  private meetRequest: { preset: ClipPreset; at: number } | null = null;
 
   constructor(private readonly d: ShareDeps) {
     this.historyFile = d.demo ? null : path.join(app.getPath('userData'), 'history.json');
@@ -384,9 +391,15 @@ export class Share {
     return { gif: new Uint8Array(gif), petName: pc.petName(), species: pc.species(), photo, fileName: verticalFileName(pc.petName(), pc.species(), Date.now()) };
   }
 
-  /** Movies, else Pictures, else Downloads: where the save dialog starts. */
-  private videoFolder(): string {
-    for (const base of ['videos', 'pictures', 'downloads'] as const) {
+  /**
+   * Where clips are saved: Movies, else Downloads (the home folder if neither exists). Demo mode uses a temp folder,
+   * and an unpackaged test copy may set PERCH_CLIP_DIR so test clips never land in the real Movies folder.
+   */
+  videoFolder(): string {
+    const override = process.env.PERCH_CLIP_DIR;
+    if (override && !app.isPackaged && path.isAbsolute(override)) return override;
+    if (this.d.demo) return path.join(app.getPath('temp'), 'Perch demo captures');
+    for (const base of ['videos', 'downloads'] as const) {
       try {
         const p = app.getPath(base);
         if (p && existsSync(p)) return p;
@@ -399,36 +412,77 @@ export class Share {
 
   private validVideo(raw: unknown, name: unknown): { bytes: Uint8Array; name: string } | null {
     const bytes = raw instanceof Uint8Array ? raw : null;
-    if (!bytes || bytes.length > MAX_VIDEO_BYTES || !isMp4(bytes) || typeof name !== 'string' || !VERTICAL_FILE.test(name)) return null;
+    if (!bytes || bytes.length > MAX_VIDEO_BYTES || typeof name !== 'string' || !VERTICAL_FILE.test(name)) return null;
+    const kind = videoKind(bytes);
+    if (!kind || !name.endsWith(`.${kind}`)) return null; // the bytes are what the name says
     return { bytes, name };
   }
 
-  /** Save the made MP4 where the user picks (the dialog starts in Movies). */
-  async saveVideo(raw: unknown, name: unknown): Promise<string | null> {
+  /**
+   * What the Den needs to draw a "Meet my Perch" clip of the lead pet in 3D: its pack, colour, wear and name, the
+   * tricks it may do (the favourite from the diary first) and the real pet's photo only when asked for.
+   */
+  async meetSource(opts: unknown): Promise<MeetSource | { error: string }> {
+    const o = parseMeetOptions(opts);
+    const pc = this.d.lead();
+    if (this.d.store.get().paused) return { error: 'Perch is paused. Wake it up first, then try again.' };
+    const info = this.d.packs.info(pc.currentPack);
+    const inst = pc.inst();
+    const fav = favouriteTrick(aggregate(this.history, '0000-00-00', '9999-12-31').trickIds);
+    const now = Date.now();
+    return {
+      packId: info.manifest.id,
+      three: info.manifest.type !== 'sprite',
+      color: inst.color ?? null,
+      wear: inst.wear ?? null,
+      petName: pc.petName(),
+      species: pc.species(),
+      disabled: [...this.d.store.get().disabledTricks],
+      favourite: fav?.id ?? null,
+      photo: introPhoto(o.includePhoto, await readPhoto(app.getPath('userData'), pc.petId)),
+      seed: Math.floor(Math.random() * 2 ** 31),
+      fileNames: { mp4: verticalFileName(pc.petName(), pc.species(), now, o.preset, 'mp4'), webm: verticalFileName(pc.petName(), pc.species(), now, o.preset, 'webm') },
+    };
+  }
+
+  /** Save the made clip straight to Movies (else Downloads), never over another file. Resolves to its name and folder. */
+  async saveVideo(raw: unknown, name: unknown): Promise<{ name: string; folder: string } | null> {
     const v = this.validVideo(raw, name);
     if (!v) return null;
-    const parent = settingsWindow();
-    const opts: Electron.SaveDialogOptions = {
-      title: 'Save your clip',
-      defaultPath: path.join(this.videoFolder(), v.name),
-      filters: [{ name: 'MP4 video', extensions: ['mp4'] }],
-      properties: ['createDirectory', 'showOverwriteConfirmation'],
-    };
-    const show = () => (parent ? dialog.showSaveDialog(parent, opts) : dialog.showSaveDialog(opts));
-    const r = this.d.yieldDialog ? await this.d.yieldDialog(show) : await show();
-    if (r.canceled || !r.filePath) return null;
-    const file = r.filePath.toLowerCase().endsWith('.mp4') ? r.filePath : `${r.filePath}.mp4`;
+    const dir = this.videoFolder();
     try {
+      mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, uniqueName(v.name, (n) => existsSync(path.join(dir, n))));
       await writeFile(file, v.bytes);
+      this.lastVideo = file;
+      const home = os.homedir();
+      return { name: path.basename(file), folder: dir.startsWith(home) ? `~${dir.slice(home.length)}` : dir };
     } catch (err) {
       console.warn('[perch share] could not save the clip:', (err as Error).message);
       return null;
     }
-    this.toast('Saved your clip 🎬', 'Click to show it in its folder.', file);
-    return path.basename(file);
   }
 
-  /** macOS: the made MP4 onto the clipboard as a file (kept in the temp folder), ready to paste in a message. */
+  /** Reveal in Finder / Show in folder: only the clip this session just saved. */
+  revealVideo(): void {
+    if (this.lastVideo && existsSync(this.lastVideo)) shell.showItemInFolder(this.lastVideo);
+  }
+
+  /** The popover's "Meet my Perch": remember it for the Den (opened by the caller), and tell an open Den now. */
+  requestMeet(preset: ClipPreset = 'vertical'): void {
+    this.meetRequest = { preset, at: Date.now() };
+    const w = settingsWindow();
+    if (w && !w.webContents.isLoading()) w.webContents.send(SCRAPBOOK_CH.meetNow);
+  }
+
+  /** The Den asks once it is ready: the waiting request's preset (and it is used up), or null. */
+  takeMeet(): ClipPreset | null {
+    const r = this.meetRequest;
+    this.meetRequest = null;
+    return r && Date.now() - r.at < MEET_REQUEST_TTL_MS ? r.preset : null;
+  }
+
+  /** macOS: the made clip onto the clipboard as a file (kept in the temp folder), ready to paste in a message. */
   async copyVideo(raw: unknown, name: unknown): Promise<boolean> {
     const v = this.validVideo(raw, name);
     if (!v || process.platform !== 'darwin') return false;
@@ -530,6 +584,8 @@ export class Share {
     ipcMain.handle(SCRAPBOOK_CH.saveCard, (e, png: unknown) => (fromDen(e) ? this.saveCard(png) : null));
     ipcMain.handle(SCRAPBOOK_CH.copyCard, (e, png: unknown) => (fromDen(e) ? this.copyCard(png) : false));
     ipcMain.handle(SCRAPBOOK_CH.verticalSource, (e, name: unknown, opts: unknown) => (fromDen(e) ? this.verticalSource(name, opts) : null));
+    ipcMain.handle(SCRAPBOOK_CH.meetSource, (e, opts: unknown) => (fromDen(e) ? this.meetSource(opts) : null));
+    ipcMain.handle(SCRAPBOOK_CH.takeMeet, (e) => (fromDen(e) ? this.takeMeet() : null));
     ipcMain.handle(SCRAPBOOK_CH.saveVideo, (e, mp4: unknown, name: unknown) => (fromDen(e) ? this.saveVideo(mp4, name) : null));
     ipcMain.handle(SCRAPBOOK_CH.copyVideo, (e, mp4: unknown, name: unknown) => (fromDen(e) ? this.copyVideo(mp4, name) : false));
     const onReveal = (e: IpcMainEvent, name: unknown) => {
@@ -538,6 +594,9 @@ export class Share {
     const onOpen = (e: IpcMainEvent) => {
       if (fromDen(e)) this.openFolder();
     };
+    const onRevealVideo = (e: IpcMainEvent) => {
+      if (fromDen(e)) this.revealVideo();
+    };
     const onCapture = (e: IpcMainEvent, kind: unknown) => {
       if (!fromDen(e)) return;
       if (kind === 'photo') void this.photo(this.d.lead());
@@ -545,12 +604,14 @@ export class Share {
     };
     ipcMain.on(SCRAPBOOK_CH.reveal, onReveal);
     ipcMain.on(SCRAPBOOK_CH.openFolder, onOpen);
+    ipcMain.on(SCRAPBOOK_CH.revealVideo, onRevealVideo);
     ipcMain.on(SCRAPBOOK_CH.capture, onCapture);
     this.offIpc = () => {
-      for (const ch of [SCRAPBOOK_CH.state, SCRAPBOOK_CH.card, SCRAPBOOK_CH.supportGate, SCRAPBOOK_CH.saveCard, SCRAPBOOK_CH.copyCard, SCRAPBOOK_CH.verticalSource, SCRAPBOOK_CH.saveVideo, SCRAPBOOK_CH.copyVideo])
+      for (const ch of [SCRAPBOOK_CH.state, SCRAPBOOK_CH.card, SCRAPBOOK_CH.supportGate, SCRAPBOOK_CH.saveCard, SCRAPBOOK_CH.copyCard, SCRAPBOOK_CH.verticalSource, SCRAPBOOK_CH.meetSource, SCRAPBOOK_CH.takeMeet, SCRAPBOOK_CH.saveVideo, SCRAPBOOK_CH.copyVideo])
         ipcMain.removeHandler(ch);
       ipcMain.off(SCRAPBOOK_CH.reveal, onReveal);
       ipcMain.off(SCRAPBOOK_CH.openFolder, onOpen);
+      ipcMain.off(SCRAPBOOK_CH.revealVideo, onRevealVideo);
       ipcMain.off(SCRAPBOOK_CH.capture, onCapture);
     };
   }
