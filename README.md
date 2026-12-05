@@ -71,6 +71,7 @@ Twelve pets, each with its own moves, colours and quirks. Full gallery with ever
 
 ## On YouTube
 
+- [Day 1 With a Desktop Duck](https://youtube.com/shorts/lU01yrwdulE) (22 s Short): day 1 with a desktop duck: thrown, bounced off the screen edge, squeezed and tapped.
 - [Don't Tap Your Desktop Pet 10 Times](https://youtube.com/shorts/Hs7sEoltBtg) (21 s Short): ten taps on a desktop cat: annoyed, offended, dizzy, then it faints.
 - [My Cat Supervises Claude Code](https://youtube.com/shorts/x6bft1GgNC0) (21 s Short): Claude Code works, the cat takes the credit.
 
