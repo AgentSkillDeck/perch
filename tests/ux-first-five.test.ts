@@ -68,8 +68,8 @@ describe('pets with no portrait (gallery and imported) get a letter, not a broke
 describe('Den › Wardrobe: the empty state says how things turn up', () => {
   const none = { found: [] as string[], supporter: false };
   it('nothing found and no supporter set: no "Tap an item" over a page of locked silhouettes', () => {
-    expect(dressingHelpText('Mochi', 'procedural', none)).toBe('Nothing to wear yet. Mochi finds things on the days you spend together.');
-    expect(dressingHelpText('Comet', 'gltf', none)).toMatch(/^Nothing to wear yet\./);
+    expect(dressingHelpText('Mochi', 'procedural', none)).toBe('Nothing to wear yet: Mochi finds things on the days you spend together.');
+    expect(dressingHelpText('Comet', 'gltf', none)).toMatch(/^Nothing to wear yet:/);
   });
 
   it('with something to wear it is the old line', () => {
@@ -88,7 +88,7 @@ describe('Den › Feeding: the copy matches what Feed does', () => {
   it('Feed opens the treat list (popover/main.ts), so the Den no longer says "hold it"', () => {
     const html = src('src/renderer/settings/index.html');
     expect(html).not.toMatch(/hold it for other treats/);
-    expect(html).toMatch(/Feed opens the treat list; the ⭐ one is their favourite\./);
+    expect(html).toMatch(/Feed opens a list of treats to pick from\./);
     expect(src('src/renderer/popover/main.ts')).toMatch(/Feed always opens the food list/);
   });
 });

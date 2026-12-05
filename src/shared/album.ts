@@ -161,7 +161,7 @@ export function findsUntilRare(w: WardrobeState, catalogue: readonly Accessory[]
 export function dressingHelpText(name: string, type: string | undefined, w: Pick<WardrobeState, 'found' | 'supporter'>): string {
   if (!type) return '';
   if (type !== 'procedural' && type !== 'gltf') return 'Accessories show on 3D pets only.';
-  if (w.found.length === 0 && !w.supporter) return `Nothing to wear yet. ${name} finds things on the days you spend together.`;
+  if (w.found.length === 0 && !w.supporter) return `Nothing to wear yet: ${name} finds things on the days you spend together.`;
   return type === 'procedural' ? `Tap an item to put it on ${name}.` : `Tap an item to put it on ${name}. It shows if its maker gave it a spot for one.`;
 }
 
