@@ -612,7 +612,133 @@ function privacySection(s: MenuState): HTMLElement[] {
   return out;
 }
 
+/** a to-do line or the custom minutes field has the keyboard: pushes must not rebuild it under the typing */
+let editingFocus = false;
+let customMinutes = 15;
+const TODO_PLACEHOLDERS = ['One small thing to do', 'And another', 'One more, if you like'];
+const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+/** a press inside the Focus section: a push that lands mid-click must not swap the control from under it */
+let focusPress = false;
+let focusDeferred = false;
+document.addEventListener('pointerdown', (e) => {
+  focusPress = !!(e.target as HTMLElement | null)?.closest?.('[data-section="focus"]');
+}, true);
+document.addEventListener('pointerup', () => {
+  if (!focusPress) return;
+  focusPress = false;
+  // after the click this press makes has landed
+  setTimeout(() => {
+    if (focusDeferred && !editingFocus) render();
+  }, 0);
+}, true);
+
+/** an input that holds pushes off while it has the keyboard; a held push is drawn once it lets go */
+function holdWhileEditing(input: HTMLInputElement): void {
+  input.addEventListener('focus', () => (editingFocus = true));
+  input.addEventListener('blur', () => {
+    editingFocus = false;
+    setTimeout(() => {
+      if (focusDeferred && !focusPress && !editingFocus) render();
+    }, 0);
+  });
+}
+
+/** Focus together (src/shared/focus.ts): start / stop, the sticky-note to-dos, focus treats and the gentle streak. */
+function focusSection(s: MenuState): HTMLElement[] {
+  const f = s.focus;
+  const out = [...heading('focus')];
+  if (!f) return out;
+  const run = f.session;
+  if (!run) {
+    const row = el('div', 'chips focus-start');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Start a focus session');
+    for (const m of [25, 50]) {
+      const b = chip(`${m} min`, false, () => act({ type: 'focusStart', minutes: m }), `Focus for ${m} minutes, then a ${m === 25 ? 5 : 10} minute break`);
+      row.append(b);
+    }
+    const custom = el('span', 'focus-custom');
+    const num = el('input', 'focus-min');
+    num.type = 'number';
+    num.min = '5';
+    num.max = '120';
+    num.step = '5';
+    num.value = String(customMinutes);
+    num.setAttribute('aria-label', 'Custom minutes');
+    holdWhileEditing(num);
+    num.addEventListener('change', () => {
+      const v = Math.round(Number(num.value));
+      if (Number.isFinite(v)) customMinutes = Math.min(120, Math.max(5, v));
+    });
+    const go = chip('Start', false, () => {
+      const v = Math.round(Number(num.value));
+      customMinutes = Number.isFinite(v) ? Math.min(120, Math.max(5, v)) : customMinutes;
+      act({ type: 'focusStart', minutes: customMinutes });
+    }, 'Focus for your own number of minutes');
+    custom.append(num, el('span', 'focus-unit', 'min'), go);
+    row.append(custom);
+    out.push(row);
+  } else {
+    const line = el('div', 'focus-run');
+    const text = run.phase === 'break' ? `☕ Break until ${hhmm(run.endsAt)}` : run.away ? '📖 Paused while you are away' : `📖 Focusing until about ${hhmm(run.endsAt)}`;
+    line.append(el('span', 'focus-run-text', text));
+    const stop = el('button', 'link-btn', run.phase === 'break' ? 'Skip break' : 'Stop');
+    stop.type = 'button';
+    stop.title = run.phase === 'break' ? 'End the break now' : 'Stop this session (no treat, and that is fine)';
+    stop.addEventListener('click', () => act({ type: 'focusStop' }));
+    line.append(stop);
+    out.push(line);
+  }
+  // the sticky note: up to three small things, ticked off with a little hop from the pet
+  const note = el('div', 'sticky');
+  note.setAttribute('aria-label', 'To-do note');
+  f.todos.forEach((t, i) => {
+    const row = el('label', `todo${t.done ? ' done' : ''}`);
+    const box = el('input', 'todo-box');
+    box.type = 'checkbox';
+    box.checked = t.done;
+    box.disabled = !t.text;
+    box.setAttribute('aria-label', t.text ? `Done: ${t.text}` : 'Done');
+    box.addEventListener('change', () => act({ type: 'todoToggle', index: i }));
+    const input = el('input', 'todo-text');
+    input.type = 'text';
+    input.maxLength = 80;
+    input.value = t.text;
+    input.placeholder = TODO_PLACEHOLDERS[i] ?? '';
+    input.setAttribute('aria-label', `To-do ${i + 1}`);
+    holdWhileEditing(input);
+    input.addEventListener('change', () => act({ type: 'todoSet', index: i, text: input.value }));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+    });
+    row.append(box, input);
+    note.append(row);
+  });
+  if (f.todos.some((t) => t.done)) {
+    const clear = el('button', 'link-btn sticky-clear', 'Clear done');
+    clear.type = 'button';
+    clear.addEventListener('click', () => act({ type: 'todoClear' }));
+    note.append(clear);
+  }
+  out.push(note);
+  const foot = el('div', 'focus-foot');
+  if (f.note) foot.append(el('span', 'focus-note', f.note));
+  if (f.treats > 0) {
+    const fav = s.play.favourite;
+    const treat = el('button', 'link-btn on', `${fav.emoji} Treat ×${f.treats}`);
+    treat.type = 'button';
+    treat.title = `Give ${s.name} a focus treat. You earned these together.`;
+    treat.setAttribute('aria-label', `Give ${s.name} a focus treat (${f.treats} left)`);
+    treat.addEventListener('click', () => act({ type: 'focusTreat' }));
+    foot.append(treat);
+  }
+  if (foot.childElementCount) out.push(foot);
+  return out;
+}
+
 const BUILDERS: Record<MenuSectionId, (s: MenuState) => HTMLElement[]> = {
+  focus: focusSection,
   play: playSection,
   pet: petSection,
   sound: soundSection,
@@ -734,6 +860,11 @@ function render(): void {
 
   // keep the volume slider / colour picker under the pointer while it is dragged or typed in
   if (draggingVolume || picker2?.busy()) return;
+  if (editingFocus || focusPress) {
+    focusDeferred = true;
+    return;
+  }
+  focusDeferred = false;
   const root = $('sections');
   const nodes: HTMLElement[] = [];
   for (const id of s.sections) {

@@ -3,7 +3,7 @@
  * "Menu bar" pane; the order is fixed so the popover always reads the same way. An empty choice is valid (a
  * status-only popover). Pure.
  */
-export const MENU_SECTION_IDS = ['play', 'pet', 'sound', 'replies', 'agents', 'privacy'] as const;
+export const MENU_SECTION_IDS = ['focus', 'play', 'pet', 'sound', 'replies', 'agents', 'privacy'] as const;
 export type MenuSectionId = (typeof MENU_SECTION_IDS)[number];
 
 export interface MenuSectionDef {
@@ -18,6 +18,8 @@ export interface MenuSectionDef {
 }
 
 export const MENU_SECTIONS: readonly MenuSectionDef[] = [
+  // opt-in (off by default): nothing about focus shows until it is turned on in the Den's Menu bar pane
+  { id: 'focus', title: 'Focus together', label: 'Focus together', info: 'Your pet works quietly beside you, then cheers when you finish.', defaultOn: false },
   { id: 'play', title: 'Play', label: 'Play', info: 'Talk, feed, tricks and more.', defaultOn: true },
   { id: 'pet', title: 'Pet', label: 'Pet and colour', info: 'Switch pets and colours.', defaultOn: true },
   { id: 'sound', title: 'Sound & quiet', label: 'Sound and quiet', info: 'Pet sounds and Quiet mode.', defaultOn: true },

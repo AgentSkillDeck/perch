@@ -27,6 +27,7 @@ import type { Share } from '../share/index.js';
 import type { Household } from '../household.js';
 import { buildHomeState, buildMenuState, type StateDeps } from './state.js';
 import type { SupportHandle } from '../support.js';
+import type { FocusKeeper } from '../focus.js';
 
 export const DEN_CH = { act: 'den:act', home: 'den:home' } as const;
 
@@ -56,6 +57,8 @@ export interface MenuDeps {
   hookSessions?: () => import('../../shared/agent-hooks.js').HookSession[];
   /** 📸 photos, 🎬 clips and the anniversary card (src/main/share) */
   share?: Share | null;
+  /** Focus with your pet (src/main/focus.ts) */
+  focus?: FocusKeeper;
 }
 
 export interface MenuHandle {
@@ -132,6 +135,7 @@ export function installMenu(d: MenuDeps): MenuHandle {
     supportCard: () => d.support?.card(),
     yearCard: () => d.share?.yearCardBanner(),
     hookSessions: () => d.hookSessions?.() ?? [],
+    focusView: d.focus ? () => d.focus!.view() : undefined,
   };
   // PERCH_SHOW_POPOVER=1: open (and keep open) at the top-right of the primary work area, for screenshots and probes
   // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)
@@ -321,6 +325,24 @@ export function installMenu(d: MenuDeps): MenuHandle {
         break;
       case 'yearCardDismiss':
         d.share?.yearCardSeen();
+        break;
+      case 'focusStart':
+        d.focus?.start(a.minutes);
+        break;
+      case 'focusStop':
+        d.focus?.stop();
+        break;
+      case 'focusTreat':
+        d.focus?.giveTreat();
+        break;
+      case 'todoSet':
+        d.focus?.setTodo(a.index, a.text);
+        break;
+      case 'todoToggle':
+        d.focus?.toggleTodo(a.index);
+        break;
+      case 'todoClear':
+        d.focus?.clearDone();
         break;
     }
     popover.push();

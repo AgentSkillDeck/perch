@@ -141,6 +141,9 @@ describe('popover action allow-list', () => {
       { type: 'supportLink', link: 'kofi' }, { type: 'supportCopy' }, { type: 'supportCard', answer: 'thanks' },
       // share the moment (src/main/share)
       { type: 'snap' }, { type: 'clip' }, { type: 'meetClip' }, { type: 'yearCardOpen' }, { type: 'yearCardDismiss' },
+      // focus together (src/shared/focus.ts)
+      { type: 'focusStart', minutes: 25 }, { type: 'focusStop' }, { type: 'focusTreat' },
+      { type: 'todoSet', index: 2, text: 'Reply to Sam' }, { type: 'todoToggle', index: 0 }, { type: 'todoClear' },
     ];
     for (const a of ok) expect(parseMenuAction(a), JSON.stringify(a)).not.toBeNull();
     const types = new Set(ok.map((a) => (a as { type: string }).type));
@@ -152,10 +155,17 @@ describe('popover action allow-list', () => {
       { type: 'feed', food: 'FISH!' }, { type: 'sounds', on: 'yes' }, { type: 'volume', value: NaN }, { type: 'quiet', choice: '5h' },
       { type: 'openDen', pane: 'a b' }, { type: 'trick', id: 7 },
       { type: 'focusPet', id: 'cat' }, { type: 'removePet', id: '../p_000000' }, { type: 'addPet', species: 'Dog!' }, { type: 'game', game: 'chess' }, { type: 'game' },
+      { type: 'focusStart' }, { type: 'focusStart', minutes: '25' }, { type: 'focusStart', minutes: NaN },
+      { type: 'todoSet', index: 3, text: 'x' }, { type: 'todoSet', index: -1, text: 'x' }, { type: 'todoSet', index: 0.5, text: 'x' }, { type: 'todoSet', index: 0 }, { type: 'todoToggle' },
     ];
     for (const a of bad) expect(parseMenuAction(a), JSON.stringify(a)).toBeNull();
     expect(parseMenuAction({ type: 'website', url: 'https://evil.example' })).toEqual({ type: 'website' });
     expect(parseMenuAction({ type: 'volume', value: 7 })).toEqual({ type: 'volume', value: 1 });
+    // focus: minutes clamped to 5..120, to-do text cleaned and capped
+    expect(parseMenuAction({ type: 'focusStart', minutes: 1 })).toEqual({ type: 'focusStart', minutes: 5 });
+    expect(parseMenuAction({ type: 'focusStart', minutes: 999 })).toEqual({ type: 'focusStart', minutes: 120 });
+    expect(parseMenuAction({ type: 'todoSet', index: 1, text: '  a\u0000b\n c  ' })).toEqual({ type: 'todoSet', index: 1, text: 'a b c' });
+    expect((parseMenuAction({ type: 'todoSet', index: 0, text: 'x'.repeat(500) }) as { text: string }).text).toHaveLength(80);
   });
   it('privacy links name a target only; main holds the URLs', () => {
     expect(parseMenuAction({ type: 'openPrivacy', target: 'keepwatch' })).toEqual({ type: 'openPrivacy', target: 'keepwatch' });

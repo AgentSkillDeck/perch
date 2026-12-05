@@ -136,6 +136,8 @@ export interface PetSnapshot {
   bonkLevel?: number;
   /** manual quiet / quiet hours: the renderer shows a small badge */
   quiet?: boolean;
+  /** a focus session runs (src/main/focus.ts): the renderer shows a small static book by the pet's feet */
+  focus?: boolean;
   /** hamster cheek fill 0..3 (design/species-additions §4.1); drives the cheek morph */
   cheeks?: number;
   /** privacy watch: the mic or camera is on → a small red dot near the head */

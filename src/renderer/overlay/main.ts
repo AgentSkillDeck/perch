@@ -57,6 +57,8 @@ const bubbleUserEl = $('bubble-user');
 const senderDot = $('sender-dot');
 const senderName = $('sender-name');
 const zzzEl = $('zzz');
+const focusPropEl = $('focus-prop');
+let focusPropKey = '';
 const stickersEl = $('stickers');
 const wrapEl = $('bubblewrap');
 const captionEl = $('caption');
@@ -461,6 +463,7 @@ function applyPet(snap: PetSnapshot): void {
   zzzEl.hidden = !zzzDue(snap);
   zzzEl.classList.toggle('css-anim', !is3d);
   if (zzzWasHidden && !zzzEl.hidden) setZzzLadder();
+  setFocusProp(snap);
 
   effects.petCenter = {
     x: petRect.x + petRect.width / 2,
@@ -517,6 +520,25 @@ function applyPetWrap(): void {
   if (petWrapCss === petWrapApplied) return;
   petWrapApplied = petWrapCss;
   petWrap.style.transform = petWrapCss;
+}
+
+/**
+ * A focus session's prop (src/main/focus.ts): a small open book at the pet's front feet, a static DOM glyph like the
+ * Zzz (no frames drawn for it). Hidden while the pet is carried, falling or doing a trick.
+ */
+function setFocusProp(snap: { focus?: boolean; mode: string; paused: boolean; facing: 1 | -1; height: number; width: number }): void {
+  const show = !!snap.focus && !snap.paused && (snap.mode === 'idle' || snap.mode === 'sit' || snap.mode === 'sleep');
+  focusPropEl.hidden = !show;
+  if (!show) return;
+  const size = Math.max(12, Math.round(snap.height * 0.22));
+  const key = `${size}:${snap.facing}:${snap.width}:${snap.height}`;
+  if (key === focusPropKey) return;
+  focusPropKey = key;
+  focusPropEl.style.fontSize = `${size}px`;
+  focusPropEl.style.top = `${Math.round(snap.height - size * 1.1)}px`;
+  // in front of the pet, on the side it faces, inside the pet box (the overlay window is pet-sized)
+  focusPropEl.style.left = snap.facing === 1 ? `${Math.round(snap.width - size * 1.4)}px` : `${Math.round(size * 0.4)}px`;
+  focusPropEl.style.transform = snap.facing === 1 ? '' : 'scaleX(-1)';
 }
 
 /**

@@ -69,6 +69,7 @@ import type { OverlayManager } from './overlay-manager.js';
 import type { SettingsStore } from './settings-store.js';
 import type { Household } from './household.js';
 import type { VoicePriority } from '../shared/household/voice-lane.js';
+import { focusFlag } from './focus-flag.js';
 
 const FAST_TICK_MS = 33;
 /** A drag that hears nothing for this long lost its release: drop the pet where it is so it never stays glued to the cursor. */
@@ -487,12 +488,27 @@ export class PetController {
     return false;
   }
 
-  /** Manual quiet (tray / Ctrl+Alt+Q). */
-  /** Manual quiet, or shy mode (stricter: hidden, no bubbles, no sounds, no set pieces). */
+  /**
+   * Quiet for everything unprompted: manual Quiet (tray / Ctrl+Alt+Q), shy mode (stricter: hidden, no bubbles, no
+   * sounds, no set pieces), or a running focus session (src/main/focus.ts: the pet sits and works alongside you).
+   */
   dnd(now = Date.now()): boolean {
+    return this.manualQuiet(now) || focusFlag() !== 'off';
+  }
+
+  /**
+   * Manual Quiet or shy only (no focus session). The opt-in agent prompts and notifications use this: during a focus
+   * session the user is still working with their coding agent, so its Allow bubble and "done" notification stay.
+   */
+  manualQuiet(now = Date.now()): boolean {
     if (this.shy) return true;
     const u = this.store.get().dndUntil;
     return u !== null && u > now;
+  }
+
+  /** A focus session's focus phase is running (household-wide). */
+  focusing(): boolean {
+    return focusFlag() !== 'off';
   }
 
   isShy(): boolean {
@@ -571,6 +587,7 @@ export class PetController {
     if (this.species() === 'hamster') snap.cheeks = this.cheekFill;
     if (this.recording && !settings.streamerMode) snap.recording = true;
     if (this.shy) snap.visible = false;
+    if (focusFlag() === 'on' && this.isLead()) snap.focus = true;
     if (this.state.mode === 'fall' && this.fallGround !== null) snap.groundY = this.fallGround;
     if (this.state.behaviour) snap.behaviourId = this.state.behaviour.id;
     if (this.currentReaction && this.currentReaction.until > now) snap.reaction = this.currentReaction.key;
@@ -623,6 +640,7 @@ export class PetController {
     if (this.hh?.holds(this.petId)) return null;
     const s = this.store.get();
     if (this.quietHours(now)) return null; // hard sleep handles quiet hours
+    if (this.focusing()) return null; // a focus session: the state machine's calm sit (env.focus), no picks
     this.budget = refill(this.budget, now);
     const pick = chooseBehaviour(
       sp,
@@ -776,6 +794,7 @@ export class PetController {
       // one idle poll for the household: a companion uses the lead's, so it does not nap while you work
       systemIdleMs: this.quietHours(now) ? undefined : this.hh && !this.isLead() ? this.hh.lead.idleMsValue() : this.systemIdleMs,
       travelAllowed: this.travelAllowed(now),
+      focus: this.focusing(),
       nowMs: now,
       ledges: this.windowLedges(displays, now),
       species: sp?.id,
@@ -1959,7 +1978,7 @@ export class PetController {
         // with the hooks on, Claude Code's own Stop event says this exactly (onHookStop)
         if (!force && ev.session.agent === 'Claude Code' && ev.session.cwd && this.hookCwds.has(ev.session.cwd)) break;
         if (this.agentLine('agentQuiet', slots, now)) this.playReaction('think', now, true);
-        if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
+        if (s.agentsNotify && !this.manualQuiet(now) && !this.quietHours(now) && Notification.isSupported()) {
           const note = new Notification({ title: `${ev.session.agent} is waiting`, body: `${this.petName()} says it went quiet — it probably needs you.`, silent: true });
           this.liveNotes.add(note); // review L10: keep it referenced until it closes
           note.on('close', () => this.liveNotes.delete(note));
@@ -1997,7 +2016,7 @@ export class PetController {
    */
   canAsk(now = Date.now()): boolean {
     const s = this.store.get();
-    return s.agentsEnabled && s.speechBubbles && !s.paused && !this.dnd(now) && !this.quietHours(now) && !this.demo;
+    return s.agentsEnabled && s.speechBubbles && !s.paused && !this.manualQuiet(now) && !this.quietHours(now) && !this.demo;
   }
 
   /** Show (or clear, with null) the Allow / Deny bubble over the lead pet. A new request gets a little tap. */
@@ -2023,7 +2042,7 @@ export class PetController {
     if (!s.agentsEnabled || this.demo) return;
     const now = Date.now();
     if (this.agentLine('agentQuiet', { agent }, now)) this.playReaction('think', now, true);
-    if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
+    if (s.agentsNotify && !this.manualQuiet(now) && !this.quietHours(now) && Notification.isSupported()) {
       const note = new Notification({ title: `${agent} is done`, body: `${this.petName()} says it's your turn.`, silent: true });
       this.liveNotes.add(note);
       note.on('close', () => this.liveNotes.delete(note));
@@ -2263,6 +2282,27 @@ export class PetController {
   revealFind(line: string): void {
     this.startTrick(this.reducedMotion() ? 'revealCalm' : 'reveal', false);
     if (this.store.get().speechBubbles) this.say({ text: line, emoji: ['✨'] });
+  }
+
+  /**
+   * The end of a focus session (src/main/focus.ts): one wave with its call and one short line. Skipped (the treat is
+   * already given) under shy, Quiet, quiet hours, a pause, full screen, a recording, or while the pet sleeps.
+   * Returns true if the pet cheered.
+   */
+  focusCheer(line: string, now = Date.now()): boolean {
+    const s = this.store.get();
+    if (this.manualQuiet(now) || this.quietHours(now) || s.paused || this.suspended || this.isRecording() || (this.hh?.isFullscreen() ?? false)) return false;
+    if (this.state.mode === 'sleep' || this.state.mode === 'drag') return false;
+    this.playReaction('greet', now, !this.soundsAllowed(now));
+    if (s.speechBubbles) this.say({ text: line, emoji: ['🎉'] });
+    return true;
+  }
+
+  /** A to-do line ticked off: a small happy hop, silent (no line, no sound), never through shy or a pause. */
+  focusTodoHappy(now = Date.now()): void {
+    const s = this.store.get();
+    if (this.shy || s.paused || this.suspended || this.state.mode === 'sleep') return;
+    this.playReaction('doubleTap', now, true);
   }
 
   /** A household script step: walk or run to x on this pet's display. */
