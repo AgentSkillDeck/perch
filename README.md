@@ -250,3 +250,7 @@ Perch is free, with no ads and no tracking. If it makes your desk a little happi
 ## License
 
 Apache-2.0. Sound credits in resources/sounds/CREDITS.md.
+
+You're welcome to fork Perch. Please give your fork its own name and icon, and keep the [NOTICE](NOTICE) file. The details are in [TRADEMARKS.md](TRADEMARKS.md).
+
+**Official downloads:** only the [releases on github.com/AgentSkillDeck/perch](https://github.com/AgentSkillDeck/perch/releases) and [agentskilldeck.github.io/perch](https://agentskilldeck.github.io/perch/) are official. Mac builds are signed and notarised with our Developer ID.
