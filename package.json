@@ -6,7 +6,7 @@
   "main": "out/main/index.js",
   "private": true,
   "author": "JKL404 <68042165+JKL404@users.noreply.github.com>",
-  "license": "Apache-2.0",
+  "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/AgentSkillDeck/perch",
   "engines": {
     "node": ">=22"
