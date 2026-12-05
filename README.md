@@ -9,7 +9,7 @@
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/macOS-dmg-111827?logo=apple&logoColor=white" alt="Download for macOS"></a>
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/Windows-exe-0078d4?logo=windows&logoColor=white" alt="Download for Windows"></a>
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/Linux-AppImage%20%7C%20deb-e95420?logo=linux&logoColor=white" alt="Download for Linux"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/AgentSkillDeck/perch?color=4b5563" alt="Apache-2.0 licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/AgentSkillDeck/perch?color=4b5563" alt="GPL-3.0 licence"></a>
 </p>
 
 <p align="center"><a href="https://agentskilldeck.github.io/perch/"><b>Website</b></a> · <a href="https://github.com/AgentSkillDeck/perch"><b>GitHub</b></a> · <a href="https://ko-fi.com/laxsociety"><b>Ko-fi</b></a> · <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><b>Download the latest release</b></a> · <a href="docs/GALLERY.md">Gallery</a> · <a href="https://agentskilldeck.github.io/perch/support/">Support</a></p>
@@ -249,8 +249,8 @@ Perch is free, with no ads and no tracking. If it makes your desk a little happi
 
 ## License
 
-Apache-2.0. Sound credits in resources/sounds/CREDITS.md.
+GPL-3.0-or-later (versions up to 0.1.5 were Apache-2.0). Perch is free and open source. Sound credits in resources/sounds/CREDITS.md.
 
-You're welcome to fork Perch. Please give your fork its own name and icon, and keep the [NOTICE](NOTICE) file. The details are in [TRADEMARKS.md](TRADEMARKS.md).
+You're welcome to fork Perch. Please give your fork its own name and icon, keep the copyright notices, the [LICENSE](LICENSE) and the [NOTICE](NOTICE) file, and share the source of your changes when you distribute them. The details are in [TRADEMARKS.md](TRADEMARKS.md).
 
 **Official downloads:** only the [releases on github.com/AgentSkillDeck/perch](https://github.com/AgentSkillDeck/perch/releases) and [agentskilldeck.github.io/perch](https://agentskilldeck.github.io/perch/) are official. Mac builds are signed and notarised with our Developer ID.
