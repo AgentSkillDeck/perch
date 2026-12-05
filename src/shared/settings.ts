@@ -479,8 +479,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   else if (typeof r.breakReminders === 'boolean') out.breakReminders = r.breakReminders;
   if (typeof r.attention === 'string' && (ATTENTION_LEVELS as readonly string[]).includes(r.attention)) out.attention = r.attention as AttentionLevel;
   if (typeof r.maxPets === 'number' && (MAX_PETS_CHOICES as readonly number[]).includes(r.maxPets)) out.maxPets = r.maxPets as MaxPets;
-  // up to v0.1.8 every file saved the then-forced 2 (no control ever set it): that lifts to this build's cap
-  if (r.maxPets === 2) out.maxPets = MAX_PETS_NOW as MaxPets;
+  // no control sets maxPets: every file saved the cap of the build that wrote it (2 up to v0.1.8), so a saved value
+  // below this build's cap lifts to it (a later build that raises the cap only changes MAX_PETS_NOW)
+  if (out.maxPets < MAX_PETS_NOW) out.maxPets = MAX_PETS_NOW as MaxPets;
   if (Array.isArray(r.pets)) {
     const pets = sanitizePets(r.pets, petCap(out.maxPets));
     if (pets.length) out.pets = pets;

@@ -607,6 +607,8 @@ describe('the household cap and the Den', () => {
   it('three pets at once; a v0.1.8 settings file (its forced cap of 2) lifts to three', () => {
     expect(MAX_PETS_NOW).toBe(3);
     expect(migrate({ petId: 'cat', maxPets: 2 }).maxPets).toBe(3);
+    // whatever cap the writing build saved, a lower one lifts to this build's (so a later raise is one constant)
+    for (const saved of [2, 3, 4, 5]) expect(migrate({ petId: 'cat', maxPets: saved }).maxPets).toBe(Math.max(saved, MAX_PETS_NOW));
     expect(migrate({ petId: 'cat', maxPets: 3 }).maxPets).toBe(3);
   });
 });
