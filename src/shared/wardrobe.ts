@@ -66,6 +66,10 @@ export const FOUND_ACCESSORIES: readonly Accessory[] = [
   { id: 'opal-tiara', name: 'Opal tiara', slot: 'head', set: 'found', edition: 2, rarity: 'veryRare' },
   { id: 'santa-hat', name: 'Santa hat', slot: 'head', set: 'found', edition: 2, rarity: 'rare', page: 'festive', called: 'Santa hat' },
   { id: 'pumpkin-hat', name: 'Pumpkin hat', slot: 'head', set: 'found', edition: 2, rarity: 'rare', page: 'halloween' },
+  // edition 3: a few more for the album (24 in all)
+  { id: 'acorn-cap', name: 'Acorn cap', slot: 'head', set: 'found', edition: 3 },
+  { id: 'daisy-chain', name: 'Daisy chain', slot: 'neck', set: 'found', edition: 3 },
+  { id: 'starry-specs', name: 'Starry specs', slot: 'face', set: 'found', edition: 3, rarity: 'rare', called: 'pair of starry specs' },
 ];
 
 /** The thank-you set: nothing in it is better than a found item. */
@@ -104,10 +108,15 @@ export interface WardrobeState {
   lastGiftDay: number;
   /** everyday finds since the last rare or very rare one (the pity timer) */
   sinceRare: number;
+  /**
+   * this install's draw seed (uint32; 0 = not chosen yet, the keeper picks one on its first check): with the album's
+   * seeded draw (src/shared/album.ts findRng) the same state always gives the same find, so finds are testable
+   */
+  seed: number;
 }
 
 export function defaultWardrobe(): WardrobeState {
-  return { found: [], activeDays: 0, lastActiveDay: null, supporter: false, lastFindDay: 0, lastGiftDay: 0, sinceRare: 0 };
+  return { found: [], activeDays: 0, lastActiveDay: null, supporter: false, lastFindDay: 0, lastGiftDay: 0, sinceRare: 0, seed: 0 };
 }
 
 export function rarityOf(a: Accessory): Rarity {
@@ -231,6 +240,8 @@ export function sanitizeWardrobe(raw: unknown): WardrobeState {
   if (typeof r.activeDays === 'number' && Number.isFinite(r.activeDays)) out.activeDays = Math.min(100_000, Math.max(0, Math.floor(r.activeDays)));
   if (typeof r.lastActiveDay === 'string' && DAY_RE.test(r.lastActiveDay)) out.lastActiveDay = r.lastActiveDay;
   if (typeof r.supporter === 'boolean') out.supporter = r.supporter;
+  // the draw seed (v0.1.8): a save without one keeps 0, and the keeper picks one; found ids and the schedule stay as they were
+  if (typeof r.seed === 'number' && Number.isInteger(r.seed) && r.seed > 0 && r.seed <= 0xffffffff) out.seed = r.seed;
   const count = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : null);
   const lastFind = count(r.lastFindDay, out.activeDays);
   if (lastFind === null) return migrateLegacyWardrobe(out);
