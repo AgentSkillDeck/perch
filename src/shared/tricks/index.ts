@@ -22,6 +22,7 @@ import { treat } from './treat.js';
 import { SEASON_TRICKS } from './seasonal.js';
 import { reveal, revealCalm } from './reveal.js';
 import { bellyUp, headpat, rollOver, sitPretty, sleepyStretch } from './touch.js';
+import { SPAR_TRICKS } from './spar.js';
 import { boing, catchfly, dizzy, faint, firepuff, knock, lyredance, lyredisplay, offended, purr, scuffle, shadowbox, smokering, tailchase } from './reactions.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeMode, PetTransform, PetRectInfo } from './types.js';
@@ -34,6 +35,7 @@ export const ALL_TRICKS: readonly Trick[] = [
   headpat, bellyUp, sleepyStretch, rollOver,
   treat,
   reveal, revealCalm,
+  ...SPAR_TRICKS,
   ...SEASON_TRICKS,
 ];
 /** Tap tricks offered in menus and to Random (no hidden reactions, no stress-relief items). */

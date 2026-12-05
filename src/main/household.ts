@@ -20,6 +20,7 @@ import { emptyLane, releaseLoop as laneReleaseLoop, requestVoice, tidyLane, type
 import { canShowUnprompted, emptyBubbleLane, showUnprompted, type BubbleLane } from '../shared/household/bubble-layout.js';
 import { decide, emptyDirectorMemory, ENABLED_PHASE, groupRole, introductionDue, jointDef, pairGame, pairMemory, pickSpecial, playTogether as planPlayTogether, recordJointEnd, recordJointStart, recordMoment, recordPick, sanitizeDirectorMemory, sitGap, type DirectorCtx, type DirectorMemory, type JointCandidate } from '../shared/household/director.js';
 import { runBall } from '../shared/household/activities.js';
+import { animForSpecies } from '../shared/household/anim-for.js';
 import { friendliness, temperOf } from '../shared/household/chemistry.js';
 import { foodReaction } from '../shared/household/feed-plan.js';
 import { SOCIAL } from '../shared/household/social-generated.js';
@@ -651,7 +652,11 @@ export class Household {
         pc.jointVoice(a.cue);
         break;
       case 'mimic':
-        pc.mimicVoice(a.species);
+        if (a.sfx) pc.mimicSfx(a.sfx);
+        else pc.mimicVoice(a.species);
+        break;
+      case 'sfx':
+        pc.jointSfx(a.id);
         break;
       case 'nap':
         this.enqueue(o.petId, [{ type: 'call', fn: () => pc.nap() }], false);
@@ -1575,14 +1580,9 @@ export class Household {
     return live;
   }
 
-  /** A rig anim the species has, else a safe fallback (the newAnims table, then 'happy'). */
+  /** A rig anim the species has, else a safe fallback (shared/household/anim-for.ts). */
   private animFor(pc: PetController, anim: string, fallback?: string | null): string {
-    const sp = getSpecies(pc.species());
-    if (!sp) return anim;
-    const known = (sp.actions as readonly string[]).includes(anim) || sp.behaviours.some((b) => b.anim === anim) || ['idle', 'sit', 'happy', 'stare', 'listen', 'think', 'wave', 'reach', 'hop', 'shake', 'offended', 'shrug', 'walk', 'run', 'stretch', 'breathe', 'groom', 'bow', 'chomp', 'dizzy', 'spin', 'dance', 'fly', 'flap'].includes(anim);
-    if (known) return anim;
-    if (fallback) return fallback;
-    return ATTENTION.newAnims.find((a) => a.id === anim)?.fallback ?? 'happy';
+    return animForSpecies(pc.species(), anim, fallback);
   }
 
   // ---------------------------------------------------------------- lines

@@ -13,6 +13,10 @@ import type { PetPalette } from '../../../shared/pet-palette.js';
  * groom = pouch check (the joey peeks out and gets a nuzzle), loaf = rest back on the tail, gulp / chomp = graze,
  * melt / coma = side lounge propped on an elbow, stretch = belly scratch, offended = warning foot thump then turns away,
  * stare = freeze, listen = ears swivel, tumble = tucked ball with the tail wrapped round.
+ * Sparring (household/roo-spar.ts; gloves on, three-quarter to the partner): sparGuard = tall on the tail, paws up,
+ * sparJab = alternating paw jabs, sparPush = a two-paw shove, sparClinch = paws round the neck and shoulders with the
+ * head tipped back, sparKick = lean back onto the tail and swing both hind feet out together, sparWin = both paws up,
+ * sparShadow = the 3 s cursor shadow-box (rise, jabs, a push, a weave).
  * Micros: blink, earFlick, sniff (nose), tailTwitch (tail tip taps). Each is a short additive bump.
  */
 import { gaitCycle } from '../../../shared/gait.js';
@@ -274,16 +278,39 @@ export function createKangaroo(): PetRig {
     const thump = anim === 'offended';
     const pleased = anim === 'happy' || p.pet > 0.3;
     const sq = p.squish;
+    // --- sparring (household/roo-spar.ts, the cursor shadow-box): gloves on, turned three-quarter to the partner ---
+    const spar = anim.startsWith('spar');
+    // sparShadow, the cursor routine (3 s): rise 0-0.4, jabs 0.45-1.65, a push 1.7-2.1, a weave 2.1-2.7, guard
+    const sh = anim === 'sparShadow' ? t : -1;
+    const sparJabbing = anim === 'sparJab' || (sh >= 0.45 && sh < 1.65);
+    const pl = t % 0.9;
+    const sparPushK = anim === 'sparPush' ? (pl < 0.3 ? smooth(pl / 0.3) : pl < 0.6 ? 1 : 1 - smooth((pl - 0.6) / 0.3)) : sh >= 1.7 && sh < 2.1 ? Math.sin(((sh - 1.7) / 0.4) * Math.PI) : 0;
+    const clinch = anim === 'sparClinch';
+    const weave = sh >= 2.1 && sh < 2.7 ? Math.sin(((sh - 2.1) / 0.6) * Math.PI * 2) : 0;
+    // the tail kick (1.2 s): leans back onto the tail 0-0.35, both hind feet swing out together 0.35-0.7, down by 1.05
+    const kt = anim === 'sparKick' ? t : -1;
+    const lean = kt < 0 ? 0 : kt < 0.35 ? smooth(kt / 0.35) : kt < 0.8 ? 1 : kt < 1.05 ? 1 - smooth((kt - 0.8) / 0.25) : 0;
+    const kick = kt < 0.35 || kt >= 0.95 ? 0 : kt < 0.5 ? smooth((kt - 0.35) / 0.15) : kt < 0.7 ? 1 : 1 - smooth((kt - 0.7) / 0.25);
+    const winning = anim === 'sparWin';
 
     spring.step(dt);
 
     // --- posture blends ---
     const sitTarget = anim === 'sit' || anim === 'loaf' || anim === 'breathe' || anim === 'think' || sleeping || pouch || anim === 'stretch' ? 1 : 0;
     sitK = approach(sitK, sitTarget, 8, dt);
-    const tallTarget = anim === 'reach' ? (t < 0.4 ? overshoot(t / 0.4, 0.1) : 1) : boxing ? 0.45 : anim === 'listen' || anim === 'stare' ? 0.25 : anim === 'wave' ? 0.4 : 0;
+    const sparTall =
+      anim === 'sparGuard' ? 0.75
+      : anim === 'sparJab' ? 0.6
+      : anim === 'sparPush' ? 0.55
+      : clinch ? 0.95
+      : kt >= 0 ? 0.5
+      : winning ? (t < 0.4 ? overshoot(t / 0.4, 0.1) : 1)
+      : sh >= 0 ? (sh < 0.4 ? smooth(sh / 0.4) * 0.7 : sh < 2.1 ? 0.65 : sh < 2.7 ? 0.35 : 0.6)
+      : 0;
+    const tallTarget = spar ? sparTall : anim === 'reach' ? (t < 0.4 ? overshoot(t / 0.4, 0.1) : 1) : boxing ? 0.45 : anim === 'listen' || anim === 'stare' ? 0.25 : anim === 'wave' ? 0.4 : 0;
     tallK = approach(tallK, tallTarget, 9, dt);
     grazeK = approach(grazeK, grazing ? 1 : 0, 6, dt);
-    boxK = approach(boxK, boxing ? 1 : 0, 10, dt);
+    boxK = approach(boxK, boxing || spar ? 1 : 0, 10, dt);
     leanK = approach(leanK, anim === 'loaf' || anim === 'stretch' ? 1 : 0, 5, dt);
     const flopTarget = lounge ? (Math.PI / 2) * 0.82 * overshoot(t / 0.45, 0.1) : 0;
     flopRoll = approach(flopRoll, flopTarget, lounge ? 24 : 6, dt);
@@ -347,6 +374,8 @@ export function createKangaroo(): PetRig {
     const bx = t % 2.4;
     const jabbing = boxing && bx < 1.9;
     if (boxing) targetY = jabbing ? Math.abs(Math.sin(time * 7)) * 0.035 : 0;
+    // sparring: light on the tail between moves; the winner bounces; the kick lifts the body as the tail takes it
+    if (spar) targetY = (anim === 'sparGuard' || sparJabbing ? Math.abs(Math.sin(time * 6)) * 0.025 : 0) + (winning ? Math.abs(Math.sin(time * 5)) * 0.04 : 0) + 0.06 * kick;
     // warning thump: both feet lift and stamp at 0.45 s, then it turns its back
     const tl = t % 1.4;
     if (thump) {
@@ -363,6 +392,8 @@ export function createKangaroo(): PetRig {
     if (boing) pitch = 0.12 * air + 0.2 * crouch;
     pitch += -0.12 * sitK - 0.12 * leanK - 0.18 * tallK + 0.85 * grazeK;
     if (anim === 'bow') pitch += 0.5;
+    // each jab and the push lean into it; the grapple leans in chest to chest
+    pitch += 0.15 * sparPushK - 0.55 * lean + (clinch ? 0.22 : 0) - (winning ? 0.08 : 0) + (sparJabbing ? 0.06 * Math.abs(Math.sin(time * 12)) : 0);
     if (anim === 'fall' || anim === 'drag') pitch = -0.2;
     if (anim === 'tumble') pitch = 0.6;
     body.rotation.x = approach(body.rotation.x, pitch, 14, dt);
@@ -381,6 +412,7 @@ export function createKangaroo(): PetRig {
         rz = s * 0.25;
       }
       if (anim === 'dizzy') rz = s * 0.12 * Math.sin(time * 5);
+      if (kt >= 0) rx = -1.15 * kick - 0.1 * lean; // both thighs swing forward together
       legs[i].rotation.x = approach(legs[i].rotation.x, rx, 18, dt);
       legs[i].rotation.z = approach(legs[i].rotation.z, rz, 14, dt);
       legs[i].position.y = HIP_Y + 0.12 * tallK - 0.05 * crouch - 0.03 * sitK;
@@ -390,9 +422,10 @@ export function createKangaroo(): PetRig {
       if (tallK > 0.01) fx += -0.35 * tallK;
       if (anim === 'tumble') fx = 0.9;
       if (anim === 'fall') fx = -0.7;
-      feet[i].rotation.x = approach(feet[i].rotation.x, fx, 18, dt);
-      feet[i].position.y = 0.032 + 0.05 * tallK + (anim === 'tumble' ? 0.18 : 0);
-      feet[i].position.z = -0.09 + (anim === 'tumble' ? 0.12 : 0);
+      if (kt >= 0) fx = -0.2 * lean - 0.55 * kick; // soles turn to the front as both feet go out
+      feet[i].rotation.x = approach(feet[i].rotation.x, fx, kt >= 0 ? 26 : 18, dt);
+      feet[i].position.y = 0.032 + 0.05 * tallK + (anim === 'tumble' ? 0.18 : 0) + 0.15 * kick;
+      feet[i].position.z = -0.09 + (anim === 'tumble' ? 0.12 : 0) + 0.15 * kick;
     }
 
     // --- tail: the balance. Up in the air, pressed down when tall (a third leg), wrapped in a tumble ---
@@ -403,6 +436,7 @@ export function createKangaroo(): PetRig {
       if (running) rx += i === 0 ? 0.25 : -0.1; // streams straight out
       rx += 0.2 * tallK * (i === 0 ? -1 : 0.6) - 0.85 * grazeK * (i === 0 ? 1 : 0) + 0.1 * leanK * (i === 0 ? -1 : 1);
       if (anim === 'tumble') rx = i === 0 ? -1.4 : -0.9;
+      if (lean > 0) rx += i === 0 ? -0.3 * lean : 0.15 * lean; // the tail takes his weight for the kick
       if (pleased && i === 2) rx += Math.sin(time * 9) * 0.15;
       tailAng[i] = approach(tailAng[i], rx, 16 - i * 3, dt);
       // the micro tap is additive (no ease), so the pose is exactly back at rest when the twitch ends
@@ -431,6 +465,36 @@ export function createKangaroo(): PetRig {
           rz = -s * 0.2;
         }
       }
+      if (spar) {
+        // guard: paws up at the chin
+        rx = -1.35 + Math.sin(time * 6 + i) * 0.05;
+        rz = -s * 0.25;
+        if (sparJabbing) {
+          // alternating paw jabs that stop short, about 4 a second
+          const jab = Math.max(0, Math.sin(time * 12 + i * Math.PI));
+          rx = -1.15 - 0.8 * jab;
+          rz = -s * (0.3 - 0.3 * jab);
+        }
+        if (sparPushK > 0) {
+          // both paws together: a shove (a palm touch)
+          rx = -1.05 - 0.55 * sparPushK;
+          rz = -s * 0.08;
+        }
+        if (clinch) {
+          // the grapple: paws high, round the partner's neck and shoulders, wrestling side to side
+          rx = -2.3 + Math.sin(time * 5 + i * Math.PI) * 0.15;
+          rz = s * 0.15;
+        }
+        if (kt >= 0) {
+          rx = -1.2 + 0.4 * lean; // arms out for balance while the tail holds him up
+          rz = -s * (0.25 - 0.55 * lean);
+        }
+        if (winning) {
+          // both paws up: champion
+          rx = -0.3;
+          rz = s * (2.2 + Math.sin(time * 8 + i) * 0.15);
+        }
+      }
       if (anim === 'wave' && i === 1) {
         rz = 2.3 + Math.sin(time * 12) * 0.3;
         rx = -0.3;
@@ -457,7 +521,7 @@ export function createKangaroo(): PetRig {
         rx = -0.1; // the elbow the lounge is propped on
         rz = 0.9;
       }
-      arms[i].rotation.x = approach(arms[i].rotation.x, rx, boxing ? 30 : 16, dt);
+      arms[i].rotation.x = approach(arms[i].rotation.x, rx, boxing || spar ? 30 : 16, dt);
       arms[i].rotation.z = approach(arms[i].rotation.z, rz, 16, dt);
       gloves[i].visible = boxK > 0.5;
       if (gloves[i].visible) gloves[i].scale.setScalar(Math.min(1, (boxK - 0.5) * 2.2));
@@ -483,6 +547,9 @@ export function createKangaroo(): PetRig {
     }
     if (grazing) headPitch += 0.45 + chompDip(t % 1.6) * 0.25 + Math.abs(Math.sin(time * 10)) * 0.05;
     if (jabbing) headPitch += Math.sin(time * 11) * 0.06;
+    if (sparJabbing) headPitch += Math.sin(time * 12) * 0.05;
+    if (clinch) headPitch -= 0.35; // head tipped back, the face kept clear
+    if (winning) headPitch -= 0.15; // chin up
     if (boxing && !jabbing) headPitch += 0.5 * Math.sin(((bx - 1.9) / 0.5) * Math.PI); // the bow
     if (pouch) headPitch += 0.45 + (peek > 0.5 && t % 4 > 1.9 && t % 4 < 2.5 ? 0.2 : 0); // looks down; the nuzzle
     if (anim === 'yawn') headPitch -= 0.35 * Math.sin(Math.min(1, t / 1.5) * Math.PI);
@@ -513,6 +580,7 @@ export function createKangaroo(): PetRig {
       if (p.glance && !sleeping) ey += p.glance.x * 0.25;
       if (sq > 0.1 || anim === 'squish') ex = lerp(ex, 1.1, Math.max(sq, anim === 'squish' ? 1 : 0));
       if (thump || anim === 'yawn') ex = 0.8;
+      if (clinch || kt >= 0) ex = 0.55; // ears back while grappling and kicking
       if (sleeping) ex = 0.7;
       if (anim === 'dizzy') ez += Math.sin(time * 9 + i * Math.PI) * 0.5;
       if (pleased) ez += -s * 0.15;
@@ -545,10 +613,10 @@ export function createKangaroo(): PetRig {
     eyes.blinkEnabled = anim !== 'stare';
     let eyeState: Parameters<Eyes['update']>[2] = 'open';
     if (anim === 'faint' || sleeping) eyeState = 'closed';
-    else if (pleased || anim === 'dance' || anim === 'breathe' || (boing && air > 0.3) || (boxing && !jabbing)) eyeState = 'happy';
+    else if (winning || pleased || anim === 'dance' || anim === 'breathe' || (boing && air > 0.3) || (boxing && !jabbing)) eyeState = 'happy';
     else if (anim === 'drag' || anim === 'fall' || anim === 'stare' || anim === 'reach') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
-    else if (thump || sq > 0.25 || anim === 'yawn') eyeState = 'squint';
+    else if (thump || clinch || kick > 0.3 || sq > 0.25 || anim === 'yawn') eyeState = 'squint';
     else if (lounge || anim === 'loaf' || anim === 'stretch') eyeState = 'half';
     // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
     if (p.asleep) eyeState = 'closed';
@@ -556,7 +624,7 @@ export function createKangaroo(): PetRig {
 
     // --- facing: three-quarter while moving, near-frontal at rest; turns its back after a thump ---
     let yawTarget = p.facing === 1 ? 1.05 : -1.05;
-    if (!moving && anim !== 'spin' && anim !== 'tailchase') yawTarget *= boxing ? 0.15 : 0.3;
+    if (!moving && anim !== 'spin' && anim !== 'tailchase') yawTarget *= boxing ? 0.15 : spar ? 0.85 : 0.3;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 6;
     if (thump) yawTarget += Math.PI * 0.75 * (tl > 0.6 ? smooth((tl - 0.6) / 0.4) : 0);
@@ -568,6 +636,8 @@ export function createKangaroo(): PetRig {
     if (anim === 'dance') roll = Math.sin(time * 6) * 0.14;
     if (anim === 'dizzy') roll = Math.sin(time * 5) * 0.12;
     if (anim === 'drag') roll = Math.sin(time * 2.5) * 0.08;
+    if (clinch) roll = Math.sin(time * 5) * 0.08;
+    roll += 0.12 * weave; // the shadow-box weave
     const side = p.facing === 1 ? 1 : -1;
     root.rotation.z = roll + (flopRoll + faintRoll) * side;
     root.rotation.x = anim === 'fall' ? Math.sin(time * 4) * 0.2 : 0;

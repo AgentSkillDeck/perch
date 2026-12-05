@@ -1923,9 +1923,11 @@ export const SOCIAL: SocialData = {
         "kangaroo": "instigator"
       },
       "beats": [
-        "roo: little gloves on, a bouncy shadow-box toward the partner; the jabs land on air",
-        "partner: hops back and forth, dodging, delighted",
-        "both: a bow; nobody is hit"
+        "a sparring match of real roo moves (src/shared/household/roo-spar.ts): the roo bounds in, squares up tall on the tail with a foot thump, gloves on; a tiny bell",
+        "round 1: paw jabs that stop short, a two-paw push, the grapple at the neck and shoulders; ding-ding, the roo hops a body length away and catches its breath",
+        "round 2: squares up again, leans back on the tail and kicks both feet at the air, bounds back in for a last flurry; ding-ding-ding",
+        "the partner plays along in character: the cat bats back, the duck flaps and quacks, the corgi play-bows, Echo copies the thump, another roo spars back; a gentle partner gets pat-a-cake (no grapple, no kick)",
+        "a winner pose (the cat and a gentle partner always win), the loser bows; make-up nuzzle and hearts; nobody is hit, never decided"
       ],
       "banter": "play"
     },

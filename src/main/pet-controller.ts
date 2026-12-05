@@ -40,6 +40,7 @@ import { getSpecies, type SpeciesDef, type ReactionKey } from '../shared/species
 import { DEFAULT_NEEDS, INTERACTION_EFFECTS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects, type Needs } from '../shared/behaviour/needs.js';
 import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
+import { initialCursorSpar, stepCursorSpar, type CursorSparState } from '../shared/behaviour/cursor-spar.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { revealMomentOk, revealParts } from '../shared/album.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
@@ -67,7 +68,7 @@ import {
   mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX,
 } from '../shared/sound-map.js';
 import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMemory } from '../shared/behaviour/flavour.js';
-import { MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic } from '../shared/lyrebird/mimic.js';
+import { MIMIC_DETUNE, MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, copyable, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic, type MimicPick } from '../shared/lyrebird/mimic.js';
 import { pickPhrase } from '../shared/lyrebird/phrases.js';
 import { micProblemBubble, micProblemDisables, type MicProblem } from '../shared/lyrebird/mic.js';
 import { SPECIES_IDS } from '../shared/species/index.js';
@@ -241,6 +242,9 @@ export class PetController {
   private cheekFill = 0;
   private stash = 0;
   private curiositySpikeAt = 0;
+  /** Banjo's cursor shadow-box (shared/behaviour/cursor-spar.ts) */
+  private cursorSpar: CursorSparState = initialCursorSpar();
+  private cursorSparAt = 0;
   /** temperament: when the pet last ate (the hamster stuffs its cheeks after, the guinea pig wheeks when it has been a while) */
   private lastFedAt = Date.now();
   /** dev only (PERCH_DEBUG_TEMPER): how many forced so far (cycles the list) */
@@ -988,6 +992,38 @@ export class PetController {
     }
   }
 
+  /** Banjo shadow-boxes a cursor lingering beside him: rare (a long cooldown, the setPiece budget), never when busy. */
+  private cursorSparTick(now: number): void {
+    if (now - this.cursorSparAt < 500) return;
+    this.cursorSparAt = now;
+    const s = this.store.get();
+    const m = this.state.mode;
+    const allowed =
+      !s.paused &&
+      !this.demo &&
+      !this.shy &&
+      (m === 'idle' || m === 'sit') &&
+      !this.state.trick &&
+      !(this.hh?.holds(this.petId) ?? false) &&
+      !this.reducedMotion() &&
+      !this.dnd(now) &&
+      !this.quietHours(now) &&
+      !this.focusing() &&
+      can(this.budget, 'setPiece', this.gates(now), now);
+    const { width, height } = this.dims();
+    const r = stepCursorSpar(this.cursorSpar, { now, cursor: this.petCursor(), pet: { x: this.state.x, y: this.state.y, width, height }, allowed }, Math.random);
+    this.cursorSpar = r.state;
+    if (!r.fire) return;
+    this.budget = spend(this.budget, 'setPiece', now);
+    this.face(r.fire);
+    if (!this.startTrick('cursorspar')) return;
+    // a sparring chuff as he squares up (his own voice, on the sound budget)
+    if (this.soundsAllowed(now) && can(this.budget, 'sound', this.gates(now), now)) {
+      this.budget = spend(this.budget, 'sound', now);
+      this.playSfxId('roo-chuff', 2);
+    }
+  }
+
   private pollActivity(now: number): void {
     if (now - this.idlePolledAt < IDLE_POLL_MS) return;
     this.idlePolledAt = now;
@@ -1233,6 +1269,7 @@ export class PetController {
     }
     const s = this.store.get();
     this.sampleCursor(now);
+    if (this.species() === 'kangaroo') this.cursorSparTick(now);
     if (!this.demo && this.isLead()) this.pollActivity(now);
     if (!this.demo && this.intro !== 'done' && now >= this.introCheckAt) this.introTick(now);
 
@@ -2718,6 +2755,24 @@ export class PetController {
     this.lastSfxAt = now;
     this.lyreLastMimic = pick.sound;
     this.sendSound(mimicMessage(pick), 'vocal', pick.sound, 2);
+  }
+
+  /** One of this pet's own sfx ids at a play-together beat (Banjo's huff, grunt, foot thump), through its lane. */
+  jointSfx(id: string): void {
+    const now = Date.now();
+    if (!this.soundsAllowed(now) || this.shy) return;
+    this.playSfxId(id, 2);
+  }
+
+  /** A sound mimic (Echo) copies one sound it just heard (Banjo's foot thump) in its own pitch. */
+  mimicSfx(sound: string): void {
+    const now = Date.now();
+    if (!this.soundsAllowed(now) || this.shy || !copyable(sound)) return;
+    if (!sfxGapOk(this.lastSfxAt, now)) return;
+    this.lastSfxAt = now;
+    const pick: MimicPick = { sound, detune: Math.round(MIMIC_DETUNE[0] + Math.random() * (MIMIC_DETUNE[1] - MIMIC_DETUNE[0])), kind: 'pet' };
+    this.lyreLastMimic = pick.sound;
+    this.sendSound(mimicMessage(pick), 'sfx', pick.sound, 2);
   }
 
   /** An overlay effect at this pet (hearts, confetti). */
