@@ -721,6 +721,7 @@ function render(): void {
   $('caption').textContent = s.status.caption;
   $('chip').textContent = s.status.chip;
   $('den-key').textContent = s.platform === 'darwin' ? '⌘,' : 'Ctrl+,';
+  $('den').title = `Open the Den (${$('den-key').textContent})`;
   const pause = $('pause');
   pause.textContent = s.paused ? '▶︎' : '⏸';
   pause.title = s.paused ? 'Resume' : 'Pause';

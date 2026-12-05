@@ -255,7 +255,7 @@ export function galleryCardAction(installed: boolean, current: boolean): { label
 
 /** The note after a successful install: where the pet went and how to swap back. */
 export function galleryInstalledNote(name: string): { title: string; line: string } {
-  return { title: `${name} is on your desk now`, line: 'Swap pets any time in Pet.' };
+  return { title: `${name} is on your desk now`, line: 'Swap pets any time in Look & name.' };
 }
 
 export function formatBytes(n: number): string {

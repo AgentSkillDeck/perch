@@ -929,6 +929,47 @@ input:focus-visible {
   padding: 0;
   justify-content: center;
 }
+/* icon-only buttons say what they do on hover or keyboard focus: a small label above, its right edge on the
+   button's, so the last ones never run off the panel. CSS only (the native title can be slow or absent in a
+   menu-bar panel), and it reads aria-label, which main.ts keeps current (Pause / Resume). */
+.foot-btn.icon {
+  position: relative;
+}
+.foot-btn.icon::after {
+  content: attr(aria-label);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 560;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--fg);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.foot-btn.icon:hover::after,
+.foot-btn.icon:focus-visible::after {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s;
+}
+.foot-btn.icon:focus-visible::after {
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foot-btn.icon::after {
+    transition: none;
+    transform: none;
+  }
+}
 .foot-btn:hover {
   background: var(--soft-2);
 }
