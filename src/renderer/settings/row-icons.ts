@@ -28,6 +28,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'Favourite food': '🍗',
   'Favourite spot': '🛋️',
   'Favourite toy': '🧸',
+  'Import a Codex pet': '📦',
   'Include the photo': '🖼️',
   'Keep a small copy of the photo': '📷',
   'Make one like my pet': '💛',

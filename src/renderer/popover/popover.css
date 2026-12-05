@@ -221,6 +221,9 @@ input:focus-visible {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.chip-status[hidden] {
+  display: none;
+}
 .chip-status {
   flex: none;
   max-width: 96px;

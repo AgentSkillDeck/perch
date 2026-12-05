@@ -1004,6 +1004,15 @@ function headAnchor(): { x: number; y: number } {
   return { x: petRect.x + petRect.width / 2, y: petRect.y };
 }
 
+/** Where the speech bubble's tail points: above the head, ears and hat included (3D); the box's top-centre (sprites). */
+function bubbleAnchor(): { x: number; y: number } {
+  if (is3d && pet3d) {
+    const a = pet3d.bubbleAnchor();
+    return { x: petRect.x + a.x, y: petRect.y + a.y };
+  }
+  return headAnchor();
+}
+
 /** Work-area box in window coordinates (the window covers the whole display, incl. the menu bar). */
 function workBox(): { left: number; top: number; right: number; bottom: number } {
   const W = viewW();
@@ -1079,7 +1088,7 @@ function positionThread(): void {
   const rightMax = box.right - BUBBLE_MARGIN;
   const topMin = box.top + BUBBLE_MARGIN;
   const bottomMax = box.bottom - BUBBLE_MARGIN;
-  const head = headAnchor();
+  const head = bubbleAnchor();
   const { w, h } = threadSize;
   // the bubble grows away from the nearer screen edge; the tail is on the corner nearest the pet
   const toLeft = head.x > viewW() / 2;

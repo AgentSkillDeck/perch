@@ -162,6 +162,7 @@ export class Pet3D {
     if (sameWear(wear, this.wear)) return;
     this.wear = { ...wear };
     if (this.rig) dress(this.rig, this.rigId, this.wear);
+    this.bubbleLift = null; // a hat changes how tall the head is
   }
 
   /** Load the pack's model. Resolves when the rig is in the scene. */
@@ -266,6 +267,7 @@ export class Pet3D {
 
   /** Real canvas size = pet box plus the stage's overhang; the camera keeps the pet box's scale. */
   private applyCanvasSize(): void {
+    this.bubbleLift = null; // a new rig, size or pixel ratio: measure the head again
     this.renderer.setSize(this.stage.canvasWidth, this.stage.canvasHeight, true);
     this.stage.applyCamera();
     this.positionCanvas();
@@ -462,6 +464,25 @@ export class Pet3D {
     const y = ((1 - v.y) / 2) * r.height + r.y;
     const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : (lo + hi) / 2);
     return { x: clamp(x, r.x, r.x + r.width), y: clamp(y, r.y, r.y + r.height) };
+  }
+
+  /** head anchor to the top of the head (ears and hat included), CSS px; measured once, null = measure again */
+  private bubbleLift: number | null = null;
+
+  /**
+   * Where a speech bubble's tail points: the head anchor (the head group's centre) lifted to the top of the head, so
+   * the tail sits above the ears and any hat instead of on them. The lift comes from the head's bounding box, measured
+   * on the first call after a rig, size or wear change and cached, so a bubble that follows the pet each frame
+   * costs one projection, as before.
+   */
+  bubbleAnchor(): { x: number; y: number } {
+    const a = this.headAnchor();
+    if (this.bubbleLift === null) {
+      const top = this.rig ? this.stage.headTopPx() : null;
+      if (!top && this.rig) return a; // nothing measurable yet: try again next time
+      this.bubbleLift = top ? Math.max(0, a.y - top.y) : 0;
+    }
+    return { x: a.x, y: a.y - this.bubbleLift };
   }
 
   private readonly hitBuf = new Uint8Array(4 * 9);

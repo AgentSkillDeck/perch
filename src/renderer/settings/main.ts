@@ -732,6 +732,8 @@ function render(next: SettingsSnapshot): void {
   document.body.dataset.platform = next.platform;
   // fixed shortcuts in the Den's text, as this OS writes them (⌃⌥T on macOS)
   if (first) for (const k of document.querySelectorAll<HTMLElement>('kbd[data-accel]')) k.textContent = accelLabel(k.dataset.accel!, next.platform);
+  // words that differ on a Mac (Option-click, not Alt-click)
+  if (first && next.platform === 'darwin') for (const el of document.querySelectorAll<HTMLElement>('[data-mac]')) el.textContent = el.dataset.mac!;
   $('version').textContent = `v${next.version}`;
   $('aboutVersion').textContent = `Version ${next.version}`;
   $('updates-version').textContent = next.version;
@@ -1141,6 +1143,7 @@ function renderHousehold(next: SettingsSnapshot): void {
       name.value = p.name;
       name.placeholder = getSpecies(p.species)?.defaultName ?? pack?.manifest.name ?? p.species;
       name.setAttribute('aria-label', 'Name');
+      name.title = 'Click to rename';
       name.addEventListener('change', () => void petsAct('pets:update', { id: p.id, name: name.value }));
       const help = document.createElement('span');
       help.className = 'help';

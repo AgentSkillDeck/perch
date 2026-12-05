@@ -990,9 +990,21 @@ input[type='range'] {
   color: inherit;
   max-width: 180px;
 }
+/* the default name is a placeholder, but it is the pet's real name: full colour, not a greyed-out hint, and a dotted
+   underline says it can be edited (the field still saves "" for the default) */
+.row .hh-name::placeholder {
+  color: var(--fg);
+  opacity: 1;
+}
+.row .hh-name {
+  border-bottom: 1px dashed var(--line-strong);
+  border-radius: 6px 6px 0 0;
+}
 .row .hh-name:hover,
 .row .hh-name:focus {
   border-color: var(--line);
+  border-bottom-style: solid;
+  border-radius: 6px;
 }
 .hh-ctl,
 .hh-add {
