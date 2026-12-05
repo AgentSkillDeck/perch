@@ -4,7 +4,7 @@
  * install. Previews arrive as data: URLs (the Den's CSP allows no remote images).
  */
 import type { SettingsApi } from '../../shared/ipc.js';
-import type { GalleryApi, GalleryPackView, GalleryStatus } from '../../shared/pet-gallery.js';
+import { galleryCardAction, galleryInstalledNote, type GalleryApi, type GalleryPackView, type GalleryStatus } from '../../shared/pet-gallery.js';
 
 export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): void {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,7 +20,10 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
   }
   const previews = new Map<string, string | null>();
   let kidMode = true;
+  let petId = '';
   let last: GalleryStatus = { state: 'idle' };
+  // the "<name> is on your desk now" note: kept across the re-render that the install itself triggers
+  let note: { title: string; line: string } | null = null;
 
   const say = (title: string, line: string, link = false): void => {
     status.hidden = false;
@@ -74,28 +77,49 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
       d.textContent = p.description;
       el.append(d);
     }
+    const action = galleryCardAction(p.installed, p.id === petId);
     const btn = document.createElement('button');
-    btn.className = p.installed ? 'secondary small' : 'small';
-    btn.textContent = p.installed ? 'Reinstall' : 'Install';
-    btn.addEventListener('click', () => {
-      btn.disabled = true;
-      btn.textContent = 'Installing…';
+    btn.className = action.kind === 'current' ? 'secondary small on-desk' : 'small';
+    btn.textContent = action.label;
+    btn.disabled = action.kind === 'current';
+    const install = (b: HTMLButtonElement, label: string): void => {
+      b.disabled = true;
+      b.textContent = 'Installing…';
+      note = null;
       void gallery.install(p.id).then((r) => {
-        btn.disabled = false;
         if (r.ok) {
-          btn.className = 'secondary small';
-          btn.textContent = 'Installed';
+          b.textContent = 'Installed';
           el.title = '';
-        } else {
-          btn.textContent = p.installed ? 'Reinstall' : 'Install';
-          if (r.error) {
-            el.title = r.error;
-            say('That pet was not installed', r.error);
-          }
+          note = galleryInstalledNote(r.name || p.name);
+          showNote();
+          return; // main puts the pet out and pushes settings:changed, which redraws this card
+        }
+        b.disabled = false;
+        b.textContent = label;
+        if (r.error) {
+          el.title = r.error;
+          say('That pet was not installed', r.error);
         }
       });
+    };
+    btn.addEventListener('click', () => {
+      if (action.kind === 'install') install(btn, action.label);
+      else if (action.kind === 'use') {
+        note = null;
+        void api.set({ petId: p.id });
+      }
     });
-    el.append(btn);
+    const actions = document.createElement('div');
+    actions.className = 'gallery-actions';
+    actions.append(btn);
+    if (p.installed) {
+      const again = document.createElement('button');
+      again.className = 'secondary small';
+      again.textContent = 'Reinstall';
+      again.addEventListener('click', () => install(again, 'Reinstall'));
+      actions.append(again);
+    }
+    el.append(actions);
     // previews load one by one in main; cached for the window's life
     const show = (url: string | null) => {
       if (!url) return;
@@ -109,6 +133,10 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
         show(url);
       });
     return el;
+  };
+
+  const showNote = (): void => {
+    if (note) say(note.title, note.line);
   };
 
   const render = (s: GalleryStatus | null): void => {
@@ -140,12 +168,14 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
           say('No pets yet', kidMode && s.hiddenForKids ? 'No kid-safe pets yet. Check back soon.' : 'Nobody has shared a pet yet. Yours could be the first.', true);
         }
         cards.replaceChildren(...s.packs.map(card));
+        showNote();
       }
     }
   };
 
   browse.addEventListener('click', () => {
     browse.disabled = true;
+    note = null;
     render({ state: 'loading' });
     void gallery.browse().then((s) => render(s ?? last));
   });
@@ -154,11 +184,13 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
 
   void api.get().then((snap) => {
     kidMode = snap?.settings.kidMode ?? true;
+    petId = snap?.settings.petId ?? '';
     void gallery.view().then(render);
   });
   // installs and kid-mode changes: re-read the (cached) list, never refetch
   api.onChanged((snap) => {
     kidMode = snap.settings.kidMode;
+    petId = snap.settings.petId;
     if (last.state === 'ready' || last.state === 'idle') void gallery.view().then(render);
   });
 }

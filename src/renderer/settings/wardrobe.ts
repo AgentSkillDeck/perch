@@ -7,7 +7,7 @@ import type { SettingsSnapshot } from '../../shared/ipc.js';
 import type { PetInstance } from '../../shared/settings.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { defaultWardrobe, equip, FOUND_ACCESSORIES, isWearable, RARITY_LABELS, rarityOf, SUPPORTER_ACCESSORIES, SUPPORTER_THANKS, unequip, type Accessory, type WardrobeState } from '../../shared/wardrobe.js';
-import { albumPages, nextGiftText, pityText } from '../../shared/album.js';
+import { albumPages, dressingHelpText, nextGiftText, pityText } from '../../shared/album.js';
 import { wardrobeIcon } from './wardrobe-icons.js';
 
 const SLOT_LABEL: Record<Accessory['slot'], string> = { head: 'Head', face: 'Face', neck: 'Neck' };
@@ -101,13 +101,7 @@ export function renderWardrobe(next: SettingsSnapshot): void {
     }),
   );
   const type = next.packs.find((pk) => pk.manifest.id === pet?.species)?.manifest.type;
-  $('wd-who-help').textContent = !pet
-    ? ''
-    : type === 'procedural'
-      ? `Tap an item to put it on ${petLabel(pet)}.`
-      : type === 'gltf'
-        ? `Tap an item to put it on ${petLabel(pet)}. It shows if its maker gave it a spot for one.`
-        : 'Accessories show on 3D pets only.';
+  $('wd-who-help').textContent = pet ? dressingHelpText(petLabel(pet), type ?? 'sprite', w) : '';
   $('wd-next').textContent = nextGiftText(w);
 
   // the album: a page per season; finds in the order they came, then the rest as silhouettes with a hint

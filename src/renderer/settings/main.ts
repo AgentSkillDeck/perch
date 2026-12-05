@@ -4,6 +4,7 @@
  * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
  */
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
+import { petMonogram } from '../../shared/monogram.js';
 import { OLLAMA_MAX_AUTO_BYTES, formatModelSize, providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import {
   ATTENTION_LEVELS,
@@ -228,6 +229,9 @@ function showPane(id: string, remember = false): void {
   $('panes').scrollTop = 0;
   if (remember) api.setPane(id);
   home?.sync();
+  // the Pet preview only animates on its own pane: start it on the way in (it was blank when the Den opened on
+  // Home, the usual case), stop it on the way out
+  resumePreview();
   if (id === 'report') reportPane?.shown();
   if (id === 'brain') ensureBrainsScanned();
   if (id === 'privacy') void refreshPrivacyStatus();
@@ -1083,10 +1087,20 @@ function renderHousehold(next: SettingsSnapshot): void {
       const row = document.createElement('div');
       row.className = 'row hh-row';
       const pack = byId.get(p.species);
-      const img = document.createElement('img');
-      img.className = 'hh-portrait';
-      img.alt = '';
-      if (pack?.portraitUrl) img.src = pack.portraitUrl;
+      // gallery and imported pets have no portrait: a letter in the circle instead of an empty one
+      let img: HTMLElement;
+      if (pack?.portraitUrl) {
+        const pic = document.createElement('img');
+        pic.alt = '';
+        pic.src = pack.portraitUrl;
+        img = pic;
+      } else {
+        img = document.createElement('span');
+        img.setAttribute('aria-hidden', 'true');
+        img.textContent = petMonogram(p.name || pack?.manifest.name || p.species);
+        img.classList.add('hh-mono');
+      }
+      img.classList.add('hh-portrait');
       const text = document.createElement('div');
       text.className = 'text';
       const name = document.createElement('input');
@@ -1104,6 +1118,8 @@ function renderHousehold(next: SettingsSnapshot): void {
       const species = document.createElement('select');
       species.setAttribute('aria-label', 'Species');
       for (const pk of next.packs.filter((x) => x.manifest.type === 'procedural')) species.append(new Option(pk.manifest.name, pk.manifest.id));
+      // a gallery or imported pet isn't in the built-in list: show it as the current choice, not a blank box
+      if (![...species.options].some((o) => o.value === p.species)) species.prepend(new Option(pack?.manifest.name ?? p.species, p.species));
       species.value = p.species;
       species.addEventListener('change', () => void petsAct('pets:swap', { id: p.id, species: species.value }));
       const size = document.createElement('select');

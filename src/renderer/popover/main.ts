@@ -5,6 +5,7 @@
 import { MENU_SECTIONS, type MenuSectionId } from '../../shared/menu-sections.js';
 import type { MenuAction, MenuState } from '../../shared/popover.js';
 import type { CustomColor } from '../../shared/pet-palette.js';
+import { petMonogram } from '../../shared/monogram.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 
 const api = window.perchMenu;
@@ -290,10 +291,14 @@ function householdRow(s: MenuState): HTMLElement | null {
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(p.focus));
     b.title = p.name;
-    const img = el('img');
-    img.src = p.portraitUrl;
-    img.alt = '';
-    b.append(img, el('span', 'hname', p.name));
+    // gallery and imported pets have no portrait: a letter, never a broken image
+    if (p.portraitUrl) {
+      const img = el('img');
+      img.src = p.portraitUrl;
+      img.alt = '';
+      b.append(img);
+    } else b.append(el('span', 'hmono', petMonogram(p.name)));
+    b.append(el('span', 'hname', p.name));
     b.addEventListener('click', () => {
       adding = false;
       if (!p.focus) act({ type: 'focusPet', id: p.id });
@@ -362,7 +367,7 @@ function petSection(s: MenuState): HTMLElement[] {
       img.src = p.portraitUrl;
       img.alt = '';
       b.append(img);
-    } else b.append(el('span', 'mono', p.name.slice(0, 2)));
+    } else b.append(el('span', 'mono', petMonogram(p.name)));
     // the name under each face: ten small faces alone were hard to tell apart and to hit
     b.append(el('span', 'av-name', p.name));
     b.addEventListener('click', () => {
@@ -699,6 +704,9 @@ function render(): void {
   const img = $('portrait') as HTMLImageElement;
   if (s.portraitUrl && img.getAttribute('src') !== s.portraitUrl) img.src = s.portraitUrl;
   img.hidden = !s.portraitUrl;
+  const mono = $('portrait-mono');
+  mono.hidden = !!s.portraitUrl;
+  if (!s.portraitUrl) mono.textContent = petMonogram(s.name);
   $('orb').className = `orb ${s.status.tone}`;
   const ring = $('ring');
   ring.style.strokeDashoffset = String(141.4 * (1 - Math.min(1, Math.max(0.04, s.ring))));

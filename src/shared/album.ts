@@ -153,6 +153,18 @@ export function findsUntilRare(w: WardrobeState, catalogue: readonly Accessory[]
   return Math.max(1, PITY_FINDS - w.sinceRare);
 }
 
+/**
+ * The Wardrobe's "Dressing" help (the Den). With nothing found yet (and no supporter set) "Tap an item" pointed at a
+ * page of locked silhouettes, so a new pet gets a line that says how things turn up instead.
+ * `type`: the pet pack's type; undefined when there is no pet.
+ */
+export function dressingHelpText(name: string, type: string | undefined, w: Pick<WardrobeState, 'found' | 'supporter'>): string {
+  if (!type) return '';
+  if (type !== 'procedural' && type !== 'gltf') return 'Accessories show on 3D pets only.';
+  if (w.found.length === 0 && !w.supporter) return `Nothing to wear yet: ${name} finds things on the days you spend together.`;
+  return type === 'procedural' ? `Tap an item to put it on ${name}.` : `Tap an item to put it on ${name}. It shows if its maker gave it a spot for one.`;
+}
+
 /** The line under Album: when the next find comes (the Den). */
 export function nextGiftText(w: WardrobeState): string {
   const d = daysUntilNextGift(w);
