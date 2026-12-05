@@ -58,6 +58,8 @@ my-pet/
 | `rotation` | no | Degrees applied to the model so it faces +Z (towards the camera) at rest. Perch turns it ±45° towards the walking direction. |
 | `offset` | no | Model-space nudge (units: model height = 1). |
 | `quips` | no | Lines for the speech bubble. |
+| `licence` | no | The art's licence as its maker wrote it, e.g. `"CC BY 4.0"` (max 600 chars). Shown on the pet's card in the Den. Also works for sprite packs. |
+| `source` | no | An `https://` link to where the pet came from, for credit. Perch never fetches it. |
 | `voice` | no | One of Perch's built-in sounds, played on a tap, a double tap, a throw and a squish release: `jingle`, `chime`, `boing`, `pop`, `squeak`, `quack`, `woof`, `croak`, `snuffle`, `purr`, `thump`. Packs can't carry audio files; this picks a sound Perch already has. Also works for sprite packs. |
 
 Perch normalises the model: it is centred on x/z, its lowest point is put on the floor, and it is scaled to 1 unit tall. States that have no clip simply play the fallback; the squish, flip, spin and faint motions are applied to the whole model, so even a model with only `Idle` and `Walk` gets the full set of interactions.
@@ -127,11 +129,13 @@ my-pet/
 ```
 
 - `type` may be omitted for sprite packs (it is the default).
+- `"smooth": true` draws scaled frames smoothly, for painted art; pixel art leaves it out and stays crisp.
+- `author`, `licence` and `source` work here too (see the 3D table).
 - **The sheet is a grid.** Row `r`, column `c` is the rectangle at `x = c × frameWidth`, `y = r × frameHeight`. A row can use fewer columns than the sheet has; unused cells stay transparent.
 - **Draw the pet facing right.** Perch mirrors it when walking left. **Feet at the bottom** of the cell.
 - `idle` and `walk` are required; missing animations fall back (`run` → `walk` → `idle`, everything else → `idle`).
 - Hit-testing is per pixel: transparent pixels are click-through.
-- On import, Perch checks that every row and frame count fits on the sheet (PNG only; WebP dimensions are not checked).
+- On import, Perch checks that every row and frame count fits on the sheet (PNG and WebP).
 
 ## Procedural pet (`type: "procedural"`)
 
@@ -144,6 +148,21 @@ my-pet/
 ## Shimeji-ee characters
 
 **Import Shimeji…** (Den › Pet) converts a Shimeji-ee folder or `.zip` (`shime1.png` … `shime46.png`, optional `conf/actions.xml`) into a sprite pack like the one above. The frame mapping is in docs/GALLERY_INDEX.md.
+
+## Codex pets
+
+**Den › Gallery › Import a Codex pet** brings in a pet made for OpenAI Codex (May 2026), including the community pets in [awesome-codex-pet](https://github.com/legeling/awesome-codex-pet). Paste a link to one (`codexpet.top/pets/<name>`, a GitHub link under `pets/<name>`, or just `<name>`), or choose a Codex pet's folder, its `pet.json`, or a `.zip`.
+
+A Codex pet is a `pet.json` (`id`, `displayName`, `spriteVersionNumber`, `spritesheetPath`) and one sheet of 192×208 cells, 8 across: 1536×1872 for version 1, 1536×2288 for version 2 (the two extra rows are look directions, which Perch doesn't use). Perch turns it into a sprite pack:
+
+- The sheet is copied byte for byte, and only its header is read (it must be a still PNG or WebP of exactly that size). Nothing in it is run.
+- `id` becomes `codex-<codex id>`, so it never clashes with a built-in pet. `scale` is 0.5 and `smooth` is on.
+- Rows: idle → idle (and a slow idle for sleep), running-right → walk and run (Perch mirrors it for left), waiting → sit, waving → drag and wave, jumping → happy and fall, review → think, failed → dizzy and faint, and running (busy) → a few fidgets.
+- `author`, `licence` and `source` come from the gallery's `submission.json`, a `license` key in `pet.json`, or a `LICENSE` file next to it (MIT, Apache-2.0, CC0 and Creative Commons headings are recognised; the copyright line gives the author).
+
+**Licences.** Perch refuses a pet with no licence, with "unknown licence", or with terms that forbid copies or need the maker's permission. It accepts permissive licences (MIT, CC0, CC BY) and non-commercial terms (CC BY-NC, "non-commercial use only"), because Perch is free and the pet stays on your computer. Anything else it can't read is refused rather than guessed. Codex's own `~/.codex/pets/<id>/` folders carry no licence, so paste the gallery link instead, or put the maker's `LICENSE` file next to `pet.json`.
+
+**Network.** A link is turned into a pet name on your computer; Perch then fetches `pet.json` and `submission.json`, checks the licence, and only then fetches the sheet, all from `raw.githubusercontent.com/legeling/awesome-codex-pet`. Nothing else is contacted and nothing is sent.
 
 ## Sharing a pet
 

@@ -92,6 +92,8 @@ const gallery: GalleryApi = {
   openAuthor: (id: string) => ipcRenderer.invoke('gallery:open-author', String(id).slice(0, 64)),
   openRepo: () => ipcRenderer.invoke('gallery:open-repo'),
   importShimeji: () => ipcRenderer.invoke('packs:import-shimeji'),
+  importCodexFile: () => ipcRenderer.invoke('codex:import-file'),
+  importCodexLink: (link: string) => ipcRenderer.invoke('codex:import-link', String(link).slice(0, 500)),
 };
 
 contextBridge.exposeInMainWorld('perchGallery', gallery);

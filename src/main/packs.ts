@@ -8,6 +8,7 @@ import {
   MAX_SHEET_BYTES,
   PACK_FILE_EXTENSIONS,
   readPngSize,
+  readWebpSize,
   validateManifest,
   type PetManifest,
 } from '../shared/pet-format.js';
@@ -175,12 +176,11 @@ export class PackManager {
       const sheetBytes = files.get(sheet);
       if (!sheetBytes) throw new PackError(`pet.json names sheet "${sheet}" but that file is not in the pack.`);
       if (sheetBytes.length > MAX_SHEET_BYTES) throw new PackError(`The sprite sheet is too large (max ${MAX_SHEET_BYTES / 1024 / 1024} MB).`);
-      if (sheet.toLowerCase().endsWith('.png')) {
-        const size = readPngSize(sheetBytes);
-        if (!size) throw new PackError(`"${sheet}" is not a valid PNG file.`);
-        const fit = checkSheetFits(manifest, size.width, size.height);
-        if (fit.length) throw new PackError(`The sprite sheet does not match pet.json:\n• ${fit.join('\n• ')}`);
-      }
+      const isPng = sheet.toLowerCase().endsWith('.png');
+      const size = isPng ? readPngSize(sheetBytes) : readWebpSize(sheetBytes);
+      if (!size) throw new PackError(`"${sheet}" is not a valid ${isPng ? 'PNG' : 'WebP'} file.`);
+      const fit = checkSheetFits(manifest, size.width, size.height);
+      if (fit.length) throw new PackError(`The sprite sheet does not match pet.json:\n• ${fit.join('\n• ')}`);
     } else if (manifest.type === 'gltf') {
       const model = manifest.model ?? '';
       if (!files.has(model)) throw new PackError(`pet.json names model "${model}" but that file is not in the pack.`);

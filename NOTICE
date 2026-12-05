@@ -10,3 +10,5 @@ The pet models, app icon and logo are original work (src/renderer/overlay/pets/,
 Third-party npm packages keep their own licences (see package.json and node_modules).
 The sound clips are CC0, public domain or generated with ElevenLabs. One clip is CC BY 3.0 and is credited.
 Per-file credits are in resources/sounds/CREDITS.md.
+The test fixtures in tests/fixtures/codex-pets/ are three Codex pets by their makers, MIT licensed, with each
+maker's LICENSE beside them (see tests/fixtures/codex-pets/README.md). They are not shipped in the app.

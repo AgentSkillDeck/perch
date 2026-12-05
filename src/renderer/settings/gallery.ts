@@ -4,7 +4,7 @@
  * install. Previews arrive as data: URLs (the Den's CSP allows no remote images).
  */
 import type { SettingsApi } from '../../shared/ipc.js';
-import { galleryCardAction, galleryInstalledNote, type GalleryApi, type GalleryPackView, type GalleryStatus } from '../../shared/pet-gallery.js';
+import { galleryCardAction, galleryInstalledNote, type CodexImportReply, type GalleryApi, type GalleryPackView, type GalleryStatus } from '../../shared/pet-gallery.js';
 
 export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): void {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -16,6 +16,7 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
   if (!gallery) {
     browse.disabled = true;
     shimeji.disabled = true;
+    $<HTMLButtonElement>('codexFile').disabled = true;
     return;
   }
   const previews = new Map<string, string | null>();
@@ -172,6 +173,53 @@ export function initGallery(api: SettingsApi, gallery: GalleryApi | undefined): 
       }
     }
   };
+
+  // Import a Codex pet: a link (fetched in main from raw.githubusercontent.com only) or a file the user picks
+  const codexLink = $<HTMLInputElement>('codexLink');
+  const codexImport = $<HTMLButtonElement>('codexImport');
+  const codexFile = $<HTMLButtonElement>('codexFile');
+  const codexStatus = $('codexStatus');
+  const codexSay = (text: string, bad = false): void => {
+    codexStatus.hidden = !text;
+    codexStatus.textContent = text;
+    codexStatus.classList.toggle('bad', bad);
+  };
+  const codexBusy = (busy: boolean): void => {
+    codexImport.disabled = busy || !codexLink.value.trim();
+    codexFile.disabled = busy;
+    codexImport.textContent = busy ? 'Importing…' : 'Import';
+  };
+  const codexDone = (r: CodexImportReply): void => {
+    codexBusy(false);
+    if (r.ok) {
+      codexLink.value = '';
+      codexImport.disabled = true;
+      codexSay(`${r.name} by ${r.author} (${r.licence}) is on your desk now.`);
+    } else if (r.error) codexSay(r.error, true);
+    else codexSay('');
+  };
+  codexLink.addEventListener('input', () => {
+    codexImport.disabled = !codexLink.value.trim();
+  });
+  const importLink = (): void => {
+    const link = codexLink.value.trim();
+    if (!link) return;
+    codexBusy(true);
+    codexSay('Fetching the pet from GitHub…');
+    void gallery.importCodexLink(link).then(codexDone);
+  };
+  codexImport.addEventListener('click', importLink);
+  codexLink.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      importLink();
+    }
+  });
+  codexFile.addEventListener('click', () => {
+    codexBusy(true);
+    codexSay('');
+    void gallery.importCodexFile().then(codexDone);
+  });
 
   browse.addEventListener('click', () => {
     browse.disabled = true;

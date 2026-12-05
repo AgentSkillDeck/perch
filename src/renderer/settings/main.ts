@@ -42,6 +42,7 @@ import { BTW_FREQUENCIES, BTW_KINDS, type BtwFrequency } from '../../shared/watc
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { defaultPetName, getSpecies } from '../../shared/species/index.js';
 import { initGallery } from './gallery.js';
+import { licenceLabel } from '../../shared/codex-pet.js';
 import { AT_CAP_TOOLTIP, LAST_PET_TOOLTIP } from '../../shared/household/pets-actions.js';
 import { Pet3D } from '../overlay/pet3d.js';
 import { MENU_SECTIONS, menuSelection, toggleMenuSection } from '../../shared/menu-sections.js';
@@ -428,6 +429,9 @@ function loadPreview(pack: PackInfo, color: PetColorChoice | undefined): void {
   stop3d();
   preview3dCanvas.hidden = true;
   previewCanvas.hidden = false;
+  // painted art (a Codex pet) is drawn smoothly and keeps its shape; pixel art stays crisp
+  previewCanvas.style.imageRendering = pack.manifest.smooth ? 'auto' : '';
+  previewCanvas.style.objectFit = pack.manifest.smooth ? 'contain' : '';
   renderColors();
   if (samePack && prevPack) return;
   previewImg = null;
@@ -640,6 +644,12 @@ function renderPets(next: SettingsSnapshot): void {
       const kind = p.manifest.type === 'sprite' ? '2D' : '3D';
       species.textContent = p.builtIn ? `${speciesOf(p)} · ${kind}` : `imported · ${kind}`;
       card.title = p.manifest.name;
+      const credit = !p.builtIn ? creditLine(p) : null;
+      if (credit) {
+        // an imported pet with a licence (a Codex pet, a gallery pack): who made it and on what terms
+        species.textContent = credit.line;
+        card.title = credit.title;
+      }
       card.append(thumb, name, species);
       if (!p.builtIn) {
         const rm = document.createElement('button');
@@ -672,8 +682,21 @@ function renderPets(next: SettingsSnapshot): void {
     const nameInput = $<HTMLInputElement>('petName');
     if (document.activeElement !== nameInput) nameInput.value = s.petNames[current.manifest.id] ?? '';
     nameInput.placeholder = defaultPetName(speciesOf(current), current.manifest.name);
-    $('petHint').textContent = `${s.petNames[current.manifest.id] ?? defaultPetName(speciesOf(current), current.manifest.name)} is ${current.manifest.type === 'sprite' ? 'a 2D sprite pet' : `a 3D ${speciesOf(current)}`}${current.builtIn ? '' : ' you imported'}.`;
+    const cm = current.manifest;
+    $('petHint').textContent =
+      !current.builtIn && cm.origin?.kind === 'codex'
+        ? `${s.petNames[cm.id] ?? cm.name} is a Codex pet${cm.author ? ` by ${cm.author}` : ''}${cm.licence ? ` (${licenceLabel(cm.licence)})` : ''}.`
+        : `${s.petNames[cm.id] ?? defaultPetName(speciesOf(current), cm.name)} is ${cm.type === 'sprite' ? 'a 2D sprite pet' : `a 3D ${speciesOf(current)}`}${current.builtIn ? '' : ' you imported'}.`;
   }
+}
+
+/** "by Flamur Maliqi · CC BY 4.0" and a tooltip with the full licence, for an imported pet that carries one. */
+function creditLine(p: PackInfo): { line: string; title: string } | null {
+  const m = p.manifest;
+  if (!m.licence) return null;
+  const by = m.author ? `by ${m.author}` : 'imported';
+  const from = m.origin?.kind === 'codex' ? 'Codex pet' : 'Imported pet';
+  return { line: `${by} · ${licenceLabel(m.licence)}`, title: `${m.name}\n${from}${m.author ? ` by ${m.author}` : ''}\nLicence: ${m.licence}${m.source ? `\n${m.source}` : ''}` };
 }
 
 /** The idle frame of a sprite sheet, as a small canvas (for 2D pets without a rendered portrait). */
@@ -684,11 +707,12 @@ function spriteThumb(p: PackInfo): HTMLCanvasElement {
   const fh = m.frameHeight ?? 64;
   c.width = fw;
   c.height = fh;
+  if (m.smooth) c.classList.add('smooth');
   const img = new Image();
   img.onload = () => {
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = !!m.smooth;
     const a = m.animations?.idle;
     ctx.drawImage(img, 0, (a?.row ?? 0) * fh, fw, fh, 0, 0, fw, fh);
   };

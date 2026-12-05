@@ -695,6 +695,20 @@ label.row {
   color: var(--muted);
   cursor: default;
 }
+.codex-link-row input[type='text'] {
+  width: 100%;
+  min-width: 0;
+}
+.codex-status {
+  margin: 2px 14px 10px;
+}
+.codex-status.bad {
+  color: var(--danger);
+}
+.card .thumb canvas.smooth {
+  image-rendering: auto;
+  object-fit: contain;
+}
 
 /* ---------- models list ---------- */
 .model-row input[type='text'] {

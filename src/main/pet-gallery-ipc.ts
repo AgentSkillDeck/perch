@@ -16,6 +16,8 @@ import { PackError } from './packs.js';
 import { PetGallery, type FetchLike } from './pet-gallery.js';
 import { settingsWindow } from './settings-window.js';
 import { importShimeji } from './shimeji-import.js';
+import { importCodexFromLink, importCodexFromPath, type CodexImportDeps } from './codex-import.js';
+import type { CodexImportReply } from '../shared/pet-gallery.js';
 
 const GALLERY_PARTITION = 'perch-gallery';
 
@@ -28,6 +30,8 @@ export const GALLERY_CH = {
   openAuthor: 'gallery:open-author',
   openRepo: 'gallery:open-repo',
   importShimeji: 'packs:import-shimeji',
+  codexFile: 'codex:import-file',
+  codexLink: 'codex:import-link',
 } as const;
 
 /** The dev-only index override: PERCH_GALLERY_INDEX (a local test server) in an unpackaged build. */
@@ -90,6 +94,47 @@ export async function importShimejiInteractive(deps: IpcDeps): Promise<ImportRes
   }
 }
 
+/** "Import a Codex pet" → "Choose file…": a Codex pet folder, its pet.json, or a .zip. Errors go back to the Den. */
+async function importCodexFileInteractive(deps: IpcDeps, codex: CodexImportDeps): Promise<CodexImportReply> {
+  let properties: ('openFile' | 'openDirectory')[] = ['openFile', 'openDirectory'];
+  if (process.platform !== 'darwin') {
+    const q = await deps.overlays.yieldForDialog((signal) =>
+      dialog.showMessageBox({
+        signal,
+        type: 'question',
+        title: 'Import a Codex pet',
+        message: 'Import a Codex pet from a .zip or pet.json, or from its folder?',
+        detail: 'A Codex pet is a pet.json and a spritesheet.webp.',
+        buttons: ['File…', 'Folder…', 'Cancel'],
+        defaultId: 1,
+        cancelId: 2,
+      }),
+    );
+    if (q.response === 2) return { ok: false, cancelled: true };
+    properties = q.response === 0 ? ['openFile'] : ['openDirectory'];
+  }
+  const result = await dialog.showOpenDialog({
+    title: 'Import a Codex pet (its folder, pet.json or .zip)',
+    properties,
+    filters: properties[0] === 'openFile' ? [{ name: 'Codex pet', extensions: ['zip', 'json'] }] : [],
+    buttonLabel: 'Import',
+  });
+  if (result.canceled || result.filePaths.length === 0) return { ok: false, cancelled: true };
+  return finishCodex(deps, () => importCodexFromPath(result.filePaths[0], codex));
+}
+
+async function finishCodex(deps: IpcDeps, run: () => Promise<{ id: string; name: string; author: string; licence: string }>): Promise<CodexImportReply> {
+  try {
+    const r = await run();
+    deps.store.update({ petId: r.id });
+    deps.pet.refreshPack();
+    pushSettingsChanged(deps);
+    return { ok: true, ...r };
+  } catch (err) {
+    return { ok: false, error: err instanceof PackError ? err.message : `Import failed: ${(err as Error).message}` };
+  }
+}
+
 export function registerPetGalleryIpc(deps: IpcDeps): PetGallery {
   const src = indexSource();
   const fetchFn: FetchLike = (url, init) => gallerySession(src.allowLoopback).fetch(url, { signal: init.signal, redirect: 'follow', credentials: 'omit' });
@@ -131,5 +176,33 @@ export function registerPetGalleryIpc(deps: IpcDeps): PetGallery {
     if (fromSettings(e) && isAllowedExternalUrl(GALLERY_REPO_URL)) void shell.openExternal(GALLERY_REPO_URL);
   });
   ipcMain.handle(GALLERY_CH.importShimeji, (e) => (fromSettings(e) ? importShimejiInteractive(deps) : { ok: false, error: 'not allowed' }));
+
+  // Codex pets: links fetch only raw.githubusercontent.com through the gallery session (its allowlist holds)
+  const codex: CodexImportDeps = {
+    fetch: fetchFn,
+    installFolder: async (dir) => {
+      const pack = await deps.packs.importFrom(dir);
+      return { id: pack.manifest.id, name: pack.manifest.name };
+    },
+    makeTempDir: () => fs.mkdtemp(path.join(os.tmpdir(), 'perch-codex-')),
+  };
+  let codexBusy = false;
+  const once = async (run: () => Promise<CodexImportReply>): Promise<CodexImportReply> => {
+    if (codexBusy) return { ok: false, cancelled: true };
+    codexBusy = true;
+    try {
+      return await run();
+    } finally {
+      codexBusy = false;
+    }
+  };
+  ipcMain.handle(GALLERY_CH.codexFile, (e): Promise<CodexImportReply> | CodexImportReply =>
+    fromSettings(e) ? once(() => importCodexFileInteractive(deps, codex)) : { ok: false, error: 'not allowed' },
+  );
+  ipcMain.handle(GALLERY_CH.codexLink, (e, link: unknown): Promise<CodexImportReply> | CodexImportReply =>
+    fromSettings(e) && typeof link === 'string' && link.length <= 500
+      ? once(() => finishCodex(deps, () => importCodexFromLink(link, codex)))
+      : { ok: false, error: 'not allowed' },
+  );
   return gallery;
 }
