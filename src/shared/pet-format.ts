@@ -32,6 +32,12 @@ export interface PetManifest {
   id: string;
   name: string;
   author?: string;
+  /** the art's licence as its maker wrote it (shown on the pet's card), e.g. "CC BY 4.0" */
+  licence?: string;
+  /** https link to where the pet came from (credit only; Perch never fetches it) */
+  source?: string;
+  /** where a converted pet came from, e.g. { kind: "codex", id: "pixel-duck--flamurmaliqi", version: 1 } */
+  origin?: PackOrigin;
   /** default "sprite" */
   type: PetType;
   /** display scale multiplier, default 1 */
@@ -45,6 +51,8 @@ export interface PetManifest {
 
   // ---- type: sprite ----
   sheet?: string;
+  /** sprite: draw scaled frames smoothly (painted art) instead of with crisp pixels (pixel art, the default) */
+  smooth?: boolean;
   frameWidth?: number;
   frameHeight?: number;
   animations?: Record<string, AnimationDef>;
@@ -86,6 +94,15 @@ export function petBox(m: PetManifest): { width: number; height: number } {
   return { width: (m.width ?? 96) * m.scale, height: (m.height ?? 96) * m.scale };
 }
 
+export interface PackOrigin {
+  kind: 'codex';
+  id: string;
+  version: number;
+}
+
+export const MAX_LICENCE_LENGTH = 600;
+export const MAX_SOURCE_LENGTH = 300;
+
 export const MODEL_EXTENSIONS = ['.glb', '.gltf'];
 export const DEFAULT_3D_SIZE = 96;
 
@@ -102,6 +119,16 @@ export const MAX_QUIP_LENGTH = 120;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function isHttpsLink(v: unknown): v is string {
+  if (typeof v !== 'string' || v.length > MAX_SOURCE_LENGTH) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && !u.username && !u.password && !!u.hostname;
+  } catch {
+    return false;
+  }
 }
 
 function isInt(v: unknown): v is number {
@@ -129,6 +156,37 @@ export function validateManifest(input: unknown): ValidationResult {
 
   if (input.author !== undefined && (typeof input.author !== 'string' || input.author.length > 128)) {
     errors.push('"author" must be a string if present');
+  }
+
+  let licence: string | undefined;
+  if (input.licence !== undefined) {
+    if (typeof input.licence !== 'string' || input.licence.trim().length === 0 || input.licence.length > MAX_LICENCE_LENGTH) {
+      errors.push(`"licence" must be a short text (max ${MAX_LICENCE_LENGTH} chars), e.g. "CC BY 4.0"`);
+    } else {
+      licence = input.licence.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    }
+  }
+
+  let source: string | undefined;
+  if (input.source !== undefined) {
+    if (!isHttpsLink(input.source)) errors.push(`"source" must be an https:// link (max ${MAX_SOURCE_LENGTH} chars)`);
+    else source = input.source;
+  }
+
+  let origin: PackOrigin | undefined;
+  if (input.origin !== undefined) {
+    const o = input.origin;
+    if (!isRecord(o) || o.kind !== 'codex' || typeof o.id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(o.id) || !isInt(o.version) || o.version < 1 || o.version > 9) {
+      errors.push('"origin" must be { "kind": "codex", "id": "<codex id>", "version": 1 or 2 }');
+    } else {
+      origin = { kind: 'codex', id: o.id, version: o.version };
+    }
+  }
+
+  let smooth: boolean | undefined;
+  if (input.smooth !== undefined) {
+    if (typeof input.smooth !== 'boolean') errors.push('"smooth" must be true or false');
+    else smooth = input.smooth;
   }
 
   let type: PetType = 'sprite';
@@ -297,12 +355,15 @@ export function validateManifest(input: unknown): ValidationResult {
       id: input.id as string,
       name: (input.name as string).trim(),
       author: typeof input.author === 'string' ? input.author : undefined,
+      ...(licence ? { licence } : {}),
+      ...(source ? { source } : {}),
+      ...(origin ? { origin } : {}),
       type,
       scale,
       quips,
       ...(voice ? { voice } : {}),
       ...(type === 'sprite'
-        ? { sheet: input.sheet as string, frameWidth: input.frameWidth as number, frameHeight: input.frameHeight as number, animations }
+        ? { sheet: input.sheet as string, frameWidth: input.frameWidth as number, frameHeight: input.frameHeight as number, animations, ...(smooth ? { smooth } : {}) }
         : { model, clips, width, height, offset, rotation }),
     },
   };
@@ -356,6 +417,29 @@ export function readPngSize(bytes: Uint8Array): { width: number; height: number 
   // bytes 12..15 should be "IHDR"
   if (String.fromCharCode(bytes[12], bytes[13], bytes[14], bytes[15]) !== 'IHDR') return null;
   return { width: dv.getUint32(16), height: dv.getUint32(20) };
+}
+
+/** Width and height of a WebP from its first chunk (VP8, VP8L or VP8X), or null. `animated` is VP8X's animation flag. */
+export function readWebpSize(b: Uint8Array): { width: number; height: number; animated: boolean } | null {
+  if (b.length < 30) return null;
+  const tag = (o: number) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return null;
+  const chunk = tag(12);
+  const u24 = (o: number) => b[o] | (b[o + 1] << 8) | (b[o + 2] << 16);
+  if (chunk === 'VP8X') {
+    return { width: 1 + u24(24), height: 1 + u24(27), animated: (b[20] & 0x02) !== 0 };
+  }
+  if (chunk === 'VP8L') {
+    if (b[20] !== 0x2f) return null;
+    const v = (b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24)) >>> 0;
+    return { width: (v & 0x3fff) + 1, height: ((v >>> 14) & 0x3fff) + 1, animated: false };
+  }
+  if (chunk === 'VP8 ') {
+    // frame tag (3 bytes) then the start code 9d 01 2a
+    if (b[23] !== 0x9d || b[24] !== 0x01 || b[25] !== 0x2a) return null;
+    return { width: (b[26] | (b[27] << 8)) & 0x3fff, height: (b[28] | (b[29] << 8)) & 0x3fff, animated: false };
+  }
+  return null;
 }
 
 /** Allowed file extensions inside a pack folder. Anything else is ignored on import. */

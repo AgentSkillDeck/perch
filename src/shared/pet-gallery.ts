@@ -299,4 +299,12 @@ export interface GalleryApi {
   openRepo(): Promise<void>;
   /** "Import Shimeji…": pick a Shimeji-ee folder or .zip, convert it to a sprite pack and install it */
   importShimeji(): Promise<{ ok: boolean; cancelled?: boolean; id?: string; name?: string; error?: string }>;
+  /** "Import a Codex pet" › Choose file…: a Codex pet folder, pet.json or .zip (src/main/codex-import.ts) */
+  importCodexFile(): Promise<CodexImportReply>;
+  /** "Import a Codex pet" › a link to a pet in awesome-codex-pet (or its slug) */
+  importCodexLink(link: string): Promise<CodexImportReply>;
 }
+
+export type CodexImportReply =
+  | { ok: true; id: string; name: string; author: string; licence: string }
+  | { ok: false; cancelled?: boolean; error?: string };

@@ -640,6 +640,8 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
     is3d = false;
     pet3dCanvas.hidden = true;
     petCanvas.hidden = false;
+    // painted art (Codex pets) scales smoothly; pixel art stays crisp. Set once per pack, never per frame.
+    petCanvas.style.imageRendering = m.smooth ? 'auto' : '';
     if (packChanged || !sprite.ready) sprite.load(m, cfg.pack.sheetUrl);
   }
   if (packChanged) {

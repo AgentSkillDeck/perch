@@ -175,6 +175,20 @@
             <div class="actions"><button id="galleryBrowse">Browse pets</button></div>
           </div>
         </div>
+        <div class="group" data-k="codex codex pet openai awesome-codex-pet codexpet import link url spritesheet webp licence license">
+          <div class="row">
+            <div class="text">
+              <span class="label">Import a Codex pet</span>
+              <span class="help">Paste a link from awesome-codex-pet, or choose a Codex pet's folder or .zip. Only pets whose licence allows a copy.</span>
+            </div>
+            <div class="actions"><button id="codexFile" class="secondary">Choose file…</button></div>
+          </div>
+          <div class="row codex-link-row">
+            <input type="text" id="codexLink" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="codexpet.top/pets/…" aria-label="Link to a Codex pet" />
+            <div class="actions"><button id="codexImport" disabled>Import</button></div>
+          </div>
+          <p class="hint codex-status" id="codexStatus" role="status" hidden></p>
+        </div>
         <p class="hint" id="galleryKidNote" hidden></p>
         <div id="galleryStatus" class="gallery-status" role="status" hidden></div>
         <div id="galleryCards" class="cards gallery-cards row-plain" aria-label="Community pets"></div>
