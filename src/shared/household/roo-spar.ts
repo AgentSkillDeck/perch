@@ -5,15 +5,15 @@
  * two roos rise tall on their tails, paw and jab at each other, push, grapple round the neck and shoulders, break off,
  * then square up again; the signature move is leaning back on the tail and kicking with both hind feet together.
  * Banjo does all of that, scaled down to stay playful: soft red gloves on, jabs that stop short and puff at the air,
- * pushes that are palm touches, and the kick goes into the air after he has hopped away. Kangaroos cannot really
- * step backwards, so "hop back" is a bound away, a turn, and facing the partner again.
+ * pushes that are palm touches, and the kick goes into the air after he has hopped away. "Hop back" is a bound
+ * away, a turn, and facing the partner again (kangaroos are commonly said not to move backwards).
  *
  * The match: Banjo bounds in, squares up with a foot thump, a tiny bell; round 1 (jabs, a push, a grapple); a
  * ding-ding and a breather (he hops away); round 2 (stand tall, the tail kick at the air, bound back in, a last
  * flurry); the final bell, a winner pose (the loser bows, a good sport), then the usual make-up nuzzle and hearts.
  * The opponent answers each move in its own character (SPAR_REACT): the cat bats back, the duck flaps and quacks,
  * the corgi play-bows, Echo the lyrebird copies the thump, another kangaroo spars back. A gentle partner (hamster,
- * guinea pig, bunny) gets pat-a-cake: no grapple, no kick, and the little one wins. Nobody is ever hit, and the
+ * guinea pig, bunny, and Echo: chemistry.ts gentlePair) gets pat-a-cake: no grapple, no kick, and the little one wins. Nobody is ever hit, and the
  * match is never "decided" for the relationship (contestDecided stays false: the winner is only a pose).
  */
 import type { Rng } from '../state-machine.js';
