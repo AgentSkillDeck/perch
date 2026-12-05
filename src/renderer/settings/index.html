@@ -63,11 +63,12 @@
           <div class="row-plain mp-remember-list" id="sbRemember" data-k="remember them memorial in memory real pet photo memories my dog my cat"></div>
         </div>
         <h2>Meet my Perch</h2>
-        <div class="sb-vert row-plain" data-k="meet my perch vertical clip video reel tiktok shorts instagram share mp4 9:16 watermark end card">
+        <div class="sb-vert row-plain" data-k="meet my perch vertical clip video reel reels tiktok shorts instagram square share mp4 webm 9:16 1:1 watermark end card">
           <div class="sb-vert-main">
-            <p class="hint">A short vertical video of your pet for Reels, TikTok or Shorts. It's made on this computer, and nothing is uploaded.</p>
-            <div class="sb-actions">
-              <button id="sbMeet" type="button">🎬 Meet my Perch</button>
+            <p class="hint">One tap makes a short video of your pet: its name, a trick and a reaction. It's drawn on this computer, never from your screen, and nothing is uploaded.</p>
+            <div class="sb-presets">
+              <button id="sbMeet" type="button" class="sb-preset" data-preset="vertical"><span class="sb-preset-shape tall" aria-hidden="true"></span><span><span class="label">TikTok · Reels · Shorts</span><span class="help">9:16 video</span></span></button>
+              <button id="sbMeetSquare" type="button" class="sb-preset secondary" data-preset="square"><span class="sb-preset-shape" aria-hidden="true"></span><span><span class="label">Square</span><span class="help">1:1 video</span></span></button>
             </div>
             <label class="sb-check" id="sbPhotoOptRow" hidden>
               <input type="checkbox" id="sbIncludePhoto" />
@@ -75,12 +76,17 @@
             </label>
             <label class="sb-check">
               <input type="checkbox" id="sbWatermark" checked />
-              <span><span class="label">“made with Perch” label</span><span class="help">A small label in the corner; switch it off if you'd rather.</span></span>
+              <span><span class="label">“Perch · free desktop pet” label</span><span class="help">Small, at the bottom; switch it off if you'd rather.</span></span>
             </label>
+            <div class="sb-progress" id="sbVertProgress" hidden><span></span></div>
             <p class="hint" id="sbVertStatus" aria-live="polite"></p>
-            <div class="sb-year-actions" id="sbVertDone" hidden>
-              <button id="sbVertSave" type="button">Save video…</button>
-              <button id="sbVertCopy" type="button" class="secondary" hidden>Copy</button>
+            <div class="sb-saved" id="sbVertDone" hidden>
+              <p class="sb-saved-title">Saved. Share it!</p>
+              <p class="hint" id="sbVertWhere"></p>
+              <div class="sb-year-actions">
+                <button id="sbVertReveal" type="button">Reveal in Finder</button>
+                <button id="sbVertCopy" type="button" class="secondary" hidden>Copy</button>
+              </div>
             </div>
           </div>
           <video id="sbVertPreview" class="sb-vert-poster" muted loop playsinline controls aria-label="Your clip" hidden></video>

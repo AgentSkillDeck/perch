@@ -207,6 +207,7 @@ function playSection(s: MenuState): HTMLElement[] {
   if (g?.fetch) hereTile(extra);
   tile(extra, '📸', 'Photo', `A photo of just ${s.name}, saved to Pictures › Perch (${s.platform === 'darwin' ? '⌃⌥P' : 'Ctrl+Alt+P'})`, () => act({ type: 'snap' }));
   tile(extra, '🎬', 'Clip', `A 4-second clip of ${s.name} as a GIF, saved to Pictures › Perch`, () => act({ type: 'clip' }));
+  tile(extra, '🎞️', 'Meet', `Meet my Perch: a short video of ${s.name} for TikTok, Reels or Shorts, made on this computer`, () => act({ type: 'meetClip' }));
   if (g?.together) tile(extra, '🤝', 'Together', 'Play together', () => act({ type: 'playTogether' }));
   // like Feed, a plain click never drops food: it opens a one-choice list (each pet's favourite) to confirm
   if (g?.feedAll)

@@ -1275,7 +1275,6 @@ input[type='range'] {
   align-items: flex-start;
   cursor: pointer;
 }
-#sbVertDone[hidden],
 .sb-check[hidden] {
   display: none;
 }
@@ -1291,6 +1290,68 @@ input[type='range'] {
   color: var(--muted);
   font-size: 12px;
 }
+.sb-presets {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sb-preset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 8px 14px 8px 10px;
+}
+.sb-preset > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.sb-preset .help {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.sb-preset-shape {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  flex: none;
+}
+.sb-preset-shape.tall {
+  width: 13px;
+  height: 22px;
+}
+.sb-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.sb-progress[hidden] {
+  display: none;
+}
+.sb-progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent, #e2672b);
+  transition: width 0.2s linear;
+}
+.sb-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sb-saved[hidden] {
+  display: none;
+}
+.sb-saved-title {
+  margin: 0;
+  font-weight: 750;
+  font-size: 15px;
+}
 .sb-vert-poster {
   width: 108px;
   height: 192px;
@@ -1298,6 +1359,9 @@ input[type='range'] {
   border: 1px solid var(--line);
   object-fit: cover;
   flex: none;
+}
+.sb-vert-poster.square {
+  height: 108px;
 }
 .sb-cell {
   position: relative;

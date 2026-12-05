@@ -79,6 +79,13 @@ const scrapbook: ScrapbookApi = {
   supportGate: () => ipcRenderer.invoke('scrapbook:support-gate'),
   capture: (kind: 'photo' | 'clip') => ipcRenderer.send('scrapbook:capture', kind === 'clip' ? 'clip' : 'photo'),
   verticalSource: (name: string, opts: { includePhoto: boolean }) => ipcRenderer.invoke('scrapbook:vertical-source', String(name).slice(0, 120), { includePhoto: opts?.includePhoto === true }),
+  meetSource: (opts: { includePhoto: boolean; preset: 'vertical' | 'square' }) =>
+    ipcRenderer.invoke('scrapbook:meet-source', { includePhoto: opts?.includePhoto === true, preset: opts?.preset === 'square' ? 'square' : 'vertical' }),
+  takeMeet: () => ipcRenderer.invoke('scrapbook:take-meet'),
+  onMeetNow: (cb: () => void) => {
+    ipcRenderer.on('scrapbook:meet-now', () => cb());
+  },
+  revealVideo: () => ipcRenderer.send('scrapbook:reveal-video'),
   saveVideo: (mp4: Uint8Array, name: string) => ipcRenderer.invoke('scrapbook:save-video', mp4 instanceof Uint8Array ? mp4 : new Uint8Array(0), String(name).slice(0, 120)),
   copyVideo: (mp4: Uint8Array, name: string) => ipcRenderer.invoke('scrapbook:copy-video', mp4 instanceof Uint8Array ? mp4 : new Uint8Array(0), String(name).slice(0, 120)),
 };

@@ -4,7 +4,12 @@
  * src/main/share). Main sends thumbnails and the portrait as data URLs, so the canvas is never tainted.
  */
 import type { ScrapbookState, YearCardPayload } from '../../shared/scrapbook.js';
-import { makeVerticalClip, verticalSupported, type MadeClip } from './vertical-clip.js';
+import { makeVerticalClip, type MadeClip } from './vertical-clip.js';
+import { makeMeetClip } from './meet-clip.js';
+import { pickCodec } from './clip-encoder.js';
+import { getTrick } from '../../shared/tricks/index.js';
+import { seededRng } from '../../shared/behaviour/clock.js';
+import { CLIP_BITRATE, clipLayout, meetPlan, type ClipPreset } from '../../shared/vertical-clip.js';
 import { YEAR_CARD_HEIGHT, YEAR_CARD_WIDTH } from '../../shared/year-card.js';
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -240,23 +245,33 @@ export function initScrapbook(): ScrapbookPane {
     );
   };
 
-  // ---- vertical "Meet my Perch" clips ----
-  const meet = $<HTMLButtonElement>('sbMeet');
+  // ---- "Meet my Perch": one tap makes the clip from the 3D pet and saves it (src/renderer/settings/meet-clip.ts) ----
+  const meetBtns = [$<HTMLButtonElement>('sbMeet'), $<HTMLButtonElement>('sbMeetSquare')];
   const includePhoto = $<HTMLInputElement>('sbIncludePhoto');
   const wm = $<HTMLInputElement>('sbWatermark');
   const vStatus = $('sbVertStatus');
   const vDone = $('sbVertDone');
-  const vSave = $<HTMLButtonElement>('sbVertSave');
+  const vWhere = $('sbVertWhere');
+  const vReveal = $<HTMLButtonElement>('sbVertReveal');
   const vCopy = $<HTMLButtonElement>('sbVertCopy');
+  const progress = $('sbVertProgress');
+  const bar = progress.firstElementChild as HTMLElement;
   const preview = $<HTMLVideoElement>('sbVertPreview');
+  const isMac = navigator.userAgent.includes('Mac OS');
+  vReveal.textContent = isMac ? 'Reveal in Finder' : 'Show in folder';
   let previewUrl = '';
-  const showPreview = (m: MadeClip | null) => {
+  const showPreview = (m: MadeClip | null, preset: ClipPreset = 'vertical') => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = m ? URL.createObjectURL(new Blob([m.mp4 as Uint8Array<ArrayBuffer>], { type: 'video/mp4' })) : '';
+    previewUrl = m ? URL.createObjectURL(new Blob([m.bytes as Uint8Array<ArrayBuffer>], { type: m.ext === 'webm' ? 'video/webm' : 'video/mp4' })) : '';
     preview.poster = m?.poster ?? '';
+    preview.classList.toggle('square', preset === 'square');
     if (previewUrl) preview.src = previewUrl;
     else preview.removeAttribute('src');
     preview.hidden = !m;
+  };
+  const setProgress = (p: number | null) => {
+    progress.hidden = p === null;
+    bar.style.width = `${Math.round((p ?? 0) * 100)}%`;
   };
   const WM_KEY = 'perch.verticalWatermark';
   try {
@@ -276,55 +291,128 @@ export function initScrapbook(): ScrapbookPane {
   let canCopy = false;
   const setBusy = (on: boolean) => {
     making = on;
-    meet.disabled = on;
+    for (const b of meetBtns) b.disabled = on;
     for (const b of grid.querySelectorAll<HTMLButtonElement>('.sb-vert-btn')) b.disabled = on;
   };
+  const failText = (err: unknown) => {
+    const m = (err as Error)?.message;
+    return m === 'no-encoder'
+      ? "This computer can't make videos here, sorry. Photos and GIF clips still work."
+      : m === 'no-webgl'
+        ? "This computer can't draw your pet in 3D here, sorry. Photos and GIF clips still work."
+        : m === 'stalled'
+          ? 'Making the video stalled. Keep the Den open and try again?'
+          : 'Something went wrong making the video. Try again?';
+  };
+
+  /** Save the made clip straight away, then show "Saved. Share it!" */
+  const saveMade = async (m: MadeClip, preset: ClipPreset) => {
+    showPreview(m, preset);
+    vStatus.textContent = 'Saving…';
+    const saved = await sb.saveVideo(m.bytes, m.fileName).catch(() => null);
+    if (!saved) {
+      vStatus.textContent = "Couldn't save the video. Is your Movies folder full or locked?";
+      return;
+    }
+    const secs = (m.durationMs / 1000).toFixed(1).replace(/\.0$/, '');
+    vStatus.textContent = '';
+    vWhere.textContent = `${saved.name} · ${secs} s · in ${saved.folder}`;
+    vDone.hidden = false;
+    vCopy.hidden = !canCopy;
+  };
+
+  /** One tap: the 3D pet's moments (a sprite pet records a GIF first), made and saved. */
+  const makeMeet = async (preset: ClipPreset) => {
+    if (making) return;
+    setBusy(true);
+    made = null;
+    vDone.hidden = true;
+    showPreview(null);
+    setProgress(0);
+    vStatus.textContent = 'Getting your pet ready…';
+    try {
+      const L = clipLayout(preset);
+      if (!(await pickCodec(L.width, L.height, CLIP_BITRATE[preset]))) throw new Error('no-encoder');
+      const photo = includePhoto.checked && !$('sbPhotoOptRow').hidden;
+      const src = await sb.meetSource({ includePhoto: photo, preset });
+      if (!src || 'error' in src) {
+        vStatus.textContent = src && 'error' in src ? src.error : "Couldn't get your pet just then. Try again?";
+        return;
+      }
+      const onProgress = (p: number) => {
+        setProgress(p);
+        vStatus.textContent = `Making your video… ${Math.round(p * 100)}%`;
+      };
+      const pack = src.three ? (await window.perchSettings.get()).packs.find((p) => p.manifest.id === src.packId) : undefined;
+      if (pack) {
+        const plan = meetPlan({ petName: src.petName, trick: (id) => getTrick(id), disabled: src.disabled, favourite: src.favourite, withPhoto: !!src.photo, rng: seededRng(src.seed) });
+        made = await makeMeetClip(pack, src, plan, { preset, watermark: wm.checked, onProgress });
+      } else {
+        // a sprite pet has no 3D rig: record a few seconds of it on the desktop (its own window only), then frame that
+        vStatus.textContent = 'Recording a few seconds of your pet…';
+        const gif = await sb.verticalSource('meet', { includePhoto: photo });
+        if (!gif || 'error' in gif) {
+          vStatus.textContent = gif && 'error' in gif ? gif.error : "Couldn't catch your pet just then. Try again?";
+          return;
+        }
+        refresh(); // the fresh 🎬 shows up in the grid
+        made = await makeVerticalClip(gif, { watermark: wm.checked, preset, onProgress });
+      }
+      await saveMade(made, preset);
+    } catch (err) {
+      console.warn('[perch scrapbook] meet clip failed:', err);
+      vStatus.textContent = failText(err);
+    } finally {
+      setBusy(false);
+      setProgress(null);
+    }
+  };
+
+  /** A saved 🎬 GIF from the grid, as a 9:16 clip. */
   const makeVertical = async (name: string) => {
     if (making) return;
     setBusy(true);
     made = null;
     vDone.hidden = true;
     showPreview(null);
-    vStatus.textContent = name === 'meet' ? 'Recording a few seconds of your pet…' : 'Getting the clip…';
+    setProgress(0);
+    vStatus.textContent = 'Getting the clip…';
     try {
-      if (!(await verticalSupported())) throw new Error('no-encoder'); // before recording anything
       const src = await sb.verticalSource(name, { includePhoto: includePhoto.checked && !$('sbPhotoOptRow').hidden });
       if (!src || 'error' in src) {
         vStatus.textContent = src && 'error' in src ? src.error : 'That clip could not be opened.';
         return;
       }
-      vStatus.textContent = 'Making your video…';
-      made = await makeVerticalClip(src, { watermark: wm.checked, onProgress: (p) => (vStatus.textContent = `Making your video… ${Math.round(p * 100)}%`) });
-      showPreview(made);
-      vDone.hidden = false;
-      vCopy.hidden = !canCopy;
-      vStatus.textContent = `Ready: ${(made.durationMs / 1000).toFixed(1).replace(/\.0$/, '')} seconds, 1080 × 1920. Save it, then share it wherever you like.`;
+      made = await makeVerticalClip(src, {
+        watermark: wm.checked,
+        onProgress: (p) => {
+          setProgress(p);
+          vStatus.textContent = `Making your video… ${Math.round(p * 100)}%`;
+        },
+      });
+      await saveMade(made, 'vertical');
     } catch (err) {
       console.warn('[perch scrapbook] vertical clip failed:', err);
-      vStatus.textContent =
-        (err as Error)?.message === 'no-encoder'
-          ? "This computer can't make MP4 videos here, sorry. Photos and GIF clips still work."
-          : (err as Error)?.message === 'stalled'
-            ? 'Making the video stalled. Keep the Den open and try again?'
-            : 'Something went wrong making the video. Try again?';
+      vStatus.textContent = failText(err);
     } finally {
       setBusy(false);
-      if (name === 'meet') refresh(); // the fresh clip shows up in the grid
+      setProgress(null);
     }
   };
-  meet.addEventListener('click', () => void makeVertical('meet'));
-  vSave.addEventListener('click', async () => {
-    if (!made) return;
-    vSave.disabled = true;
-    const saved = await sb.saveVideo(made.mp4, made.fileName).catch(() => null);
-    vSave.disabled = false;
-    if (saved) vStatus.textContent = `Saved as ${saved}.`;
-  });
+  for (const b of meetBtns) b.addEventListener('click', () => void makeMeet(b.dataset.preset === 'square' ? 'square' : 'vertical'));
+  vReveal.addEventListener('click', () => sb.revealVideo());
   vCopy.addEventListener('click', async () => {
     if (!made) return;
-    const ok = await sb.copyVideo(made.mp4, made.fileName).catch(() => false);
-    vStatus.textContent = ok ? 'Copied. Paste it into a message or a folder.' : "Couldn't copy it; use Save video instead.";
+    const ok = await sb.copyVideo(made.bytes, made.fileName).catch(() => false);
+    vWhere.textContent = ok ? 'Copied. Paste it into a message or a folder.' : "Couldn't copy it; use Reveal instead.";
   });
+  // the popover's "Meet my Perch": the Den opens on this pane and starts the clip
+  const takeMeet = async () => {
+    const preset = await sb.takeMeet().catch(() => null);
+    if (preset) void makeMeet(preset);
+  };
+  sb.onMeetNow(() => void takeMeet());
+  void takeMeet();
 
   const showCard = async (c: YearCardPayload | null) => {
     card = c;
