@@ -59,6 +59,12 @@ export const FLIGHTS: Record<string, Record<string, FlightSpec>> = {
     perchFlight: { style: 'roost', anim: 'fly', speedMul: 1.3, big: true, calm: { anim: 'flap', holdMs: 2000 }, ledges: true, ledgeChance: 0.85 },
     flutterHop: { style: 'flutter', anim: 'fly', speedMul: 1.1, big: false, calm: { anim: 'flap', holdMs: 1400 } },
   },
+  // a cockatoo flies properly: flap-flap-glide across the screen and lands on a window top when one is in reach, and
+  // now and then a long wheeling lap of the whole screen (the upside-down hang is src/shared/cockatoo/hang.ts)
+  cockatoo: {
+    flyAbout: { style: 'hop', anim: 'fly', speedMul: 1.7, big: true, calm: { anim: 'flap', holdMs: 2000 }, ledges: true },
+    flockFlight: { style: 'glide', anim: 'fly', speedMul: 1.5, big: true, calm: { anim: 'flap', holdMs: 2400 } },
+  },
 };
 
 export function flightSpec(species: string, behaviourId: string): FlightSpec | null {
@@ -84,6 +90,7 @@ export const SIGNATURES: Record<string, readonly string[]> = {
   guineapig: ['popcorn', 'wheek'],
   kangaroo: ['bigBoing', 'standTall', 'shadowBox', 'zoomies'],
   lyrebird: ['tailDisplay', 'recital', 'perchFlight', 'flutterHop'],
+  cockatoo: ['flyAbout', 'flockFlight', 'topHang', 'danceBreak', 'crestShow', 'screech'],
   slime: ['megaBounce', 'split'],
 };
 
@@ -103,6 +110,7 @@ export const BIG_MOVES: Record<string, readonly string[]> = {
   guineapig: [],
   kangaroo: ['zoomies'],
   lyrebird: ['perchFlight'],
+  cockatoo: ['flyAbout', 'flockFlight', 'topHang', 'danceBreak'],
 };
 
 /** Signatures that try to get the user's attention (the dog's visit, the cat's pointer sit, the wheek for food). */
@@ -527,4 +535,5 @@ export const BEHAVIOUR_FX: Record<string, Record<string, { trick: string; at: nu
   cat: { knockOff: { trick: 'knock', at: 0.55 } },
   kangaroo: { shadowBox: { trick: 'shadowbox', at: 0 } },
   lyrebird: { tailDisplay: { trick: 'lyredance', at: 0 } },
+  cockatoo: { danceBreak: { trick: 'cockydance', at: 0 }, crestShow: { trick: 'crestpop', at: 0.05 } },
 };

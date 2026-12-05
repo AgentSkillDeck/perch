@@ -1,0 +1,900 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "cockatoo",
+  "name": "Cockatoo",
+  "defaultName": "Sunny",
+  "rig": "cockatoo",
+  "tagline": "a cheeky sulphur-crested cockatoo who talks back, dances to any beat and bows its head for a scratch",
+  "personality": {
+    "energetic": 0.75,
+    "sociable": 0.95,
+    "curious": 0.85,
+    "lazy": 0.25,
+    "silly": 0.9,
+    "bold": 0.85
+  },
+  "needRateMul": {
+    "tiredness": 0.9,
+    "boredom": 1.3,
+    "affection": 1.35,
+    "curiosity": 1.2
+  },
+  "locomotion": {
+    "gait": "waddle",
+    "walkSpeedMul": 0.75,
+    "runSpeedMul": 1.3,
+    "recipe": "On the ground a parrot waddle: short legs, rolling from foot to foot, toes turned in. Prefers to fly: strong flaps on broad wings with short glides between, a double flap before landing, wings thrown up high to land."
+  },
+  "fallbackBehaviour": "perchSit",
+  "behaviours": [
+    {
+      "id": "perchSit",
+      "kind": "ambient",
+      "base": 1.4,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "lazy": 0.7
+      },
+      "effects": {
+        "tiredness": -0.03
+      },
+      "cooldownMs": 60000,
+      "durationMs": [
+        20000,
+        70000
+      ],
+      "body": "sit",
+      "anim": "loaf",
+      "gates": [],
+      "variants": [
+        "fluffs up on one foot, crest flat, one eye on you",
+        "sits and grinds its beak, very content",
+        "settles low and mutters to itself"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Settles fluffed on its perch, crest flat, often on one foot. Soft beak grinding now and then: a contented, sleepy cockatoo."
+    },
+    {
+      "id": "chew",
+      "kind": "ambient",
+      "base": 1.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.4
+        },
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.2
+        }
+      },
+      "traits": {
+        "curious": 0.5,
+        "silly": 0.3
+      },
+      "effects": {
+        "boredom": -0.08
+      },
+      "cooldownMs": 60000,
+      "durationMs": [
+        5000,
+        12000
+      ],
+      "body": "stay",
+      "anim": "peck",
+      "gates": [],
+      "variants": [
+        "holds a nut in its left foot and nibbles",
+        "chews a twig to splinters, very pleased with itself",
+        "picks at the window edge, then looks innocent"
+      ],
+      "sound": {
+        "id": "purr",
+        "at": 0.3
+      },
+      "line": null,
+      "recipe": "SIGNATURE idle. Holds food up in its LEFT foot (sulphur-crested cockatoos are left-footed) and nibbles from it, head tipped down; crest flat while it eats. Chewing is how it keeps its beak in shape."
+    },
+    {
+      "id": "waddle",
+      "kind": "locomotion",
+      "base": 0.9,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.5
+        },
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "energetic": 0.4,
+        "curious": 0.4
+      },
+      "effects": {
+        "boredom": -0.1,
+        "curiosity": -0.08
+      },
+      "cooldownMs": 40000,
+      "durationMs": [
+        3000,
+        7000
+      ],
+      "body": "wander",
+      "anim": "walk",
+      "gates": [
+        "travel"
+      ],
+      "variants": [
+        "waddles along the taskbar, rolling side to side",
+        "a busy little walk, stopping to tilt its head",
+        "waddles over to see what you are doing"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "The parrot waddle: short legs, toes turned in, the body rolling from foot to foot, the head tilting to look with one eye."
+    },
+    {
+      "id": "flyAbout",
+      "kind": "setPiece",
+      "base": 0.75,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        },
+        "tiredness": {
+          "kind": "down",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "energetic": 0.8,
+        "bold": 0.3
+      },
+      "effects": {
+        "boredom": -0.2,
+        "tiredness": 0.05
+      },
+      "cooldownMs": 900000,
+      "durationMs": [
+        3000,
+        6000
+      ],
+      "body": "flight",
+      "anim": "fly",
+      "gates": [
+        "setPiece"
+      ],
+      "variants": [
+        "takes off with a screech-free flap and lands on a window top",
+        "flies across, glides, double-flaps and lands",
+        "a lap of the screen and a showy landing"
+      ],
+      "sound": {
+        "id": "chirp",
+        "at": 0.9
+      },
+      "line": null,
+      "recipe": "Temperament signature. Crouch, jump, strong flaps with short glides, a double flap, then lands (often on a window top) with the wings thrown up and the crest up, and a landing flap. Reduced motion: flaps in place."
+    },
+    {
+      "id": "flockFlight",
+      "kind": "setPiece",
+      "base": 0.4,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "energetic": 0.9,
+        "sociable": 0.3
+      },
+      "effects": {
+        "boredom": -0.25,
+        "tiredness": 0.08
+      },
+      "cooldownMs": 2400000,
+      "durationMs": [
+        6000,
+        10000
+      ],
+      "body": "flight",
+      "anim": "fly",
+      "gates": [
+        "setPiece"
+      ],
+      "variants": [
+        "a big lap of the whole screen, like a flock wheeling",
+        "loops the screen, flap-flap-glide, and comes back down"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.15
+      },
+      "line": null,
+      "recipe": "A long wheeling flight across the screen: flap-flap-glide in long arcs, a contact call at the start. Rare."
+    },
+    {
+      "id": "topHang",
+      "kind": "setPiece",
+      "base": 0.35,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "silly": 0.9,
+        "bold": 0.5
+      },
+      "effects": {
+        "boredom": -0.25
+      },
+      "cooldownMs": 2700000,
+      "durationMs": [
+        900,
+        1200
+      ],
+      "body": "hold",
+      "anim": "flap",
+      "gates": [
+        "setPiece"
+      ],
+      "variants": [
+        "flies up and hangs upside down from the top of the screen",
+        "hangs off the top edge, swinging, crest up"
+      ],
+      "sound": {
+        "id": "chirp",
+        "at": 0.5
+      },
+      "line": null,
+      "recipe": "Play. Flies straight up to the top edge of the screen (below the menu bar), grabs on, swings upside down with the crest up and a flap now and then, then lets go and flies down. Reduced motion: flaps in place."
+    },
+    {
+      "id": "crestShow",
+      "kind": "ambient",
+      "base": 0.7,
+      "needs": {
+        "affection": {
+          "kind": "up",
+          "strength": 0.4
+        },
+        "boredom": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "bold": 0.7,
+        "silly": 0.4
+      },
+      "effects": {
+        "affection": -0.06,
+        "boredom": -0.08
+      },
+      "cooldownMs": 300000,
+      "durationMs": [
+        2000,
+        3200
+      ],
+      "body": "hold",
+      "anim": "puff",
+      "gates": [],
+      "variants": [
+        "crest right up, wings half out: look at me",
+        "a sudden full crest and a cheery whistle"
+      ],
+      "sound": {
+        "id": "chirp",
+        "at": 0.1
+      },
+      "line": null,
+      "recipe": "The crest snaps up into a full yellow fan, wings half out showing the yellow underneath, a happy whistle; then the crest settles slowly."
+    },
+    {
+      "id": "screech",
+      "kind": "rare",
+      "base": 0.18,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "bold": 0.6
+      },
+      "effects": {
+        "boredom": -0.12
+      },
+      "cooldownMs": 5400000,
+      "durationMs": [
+        1500,
+        2200
+      ],
+      "body": "hold",
+      "anim": "puff",
+      "gates": [
+        "setPiece",
+        "sound"
+      ],
+      "variants": [
+        "one (soft) cocky screech, just to say it is here",
+        "crest up, beak open, a screech, then looks pleased"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.2
+      },
+      "line": null,
+      "recipe": "The famous screech, kept rare (hours apart) and soft: crest up, beak wide, a short raspy call with an upward flick at the end. Never ear-splitting."
+    },
+    {
+      "id": "chatter",
+      "kind": "ambient",
+      "base": 1.0,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.3
+        },
+        "affection": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "sociable": 0.6,
+        "silly": 0.4
+      },
+      "effects": {
+        "boredom": -0.06,
+        "affection": -0.04
+      },
+      "cooldownMs": 180000,
+      "durationMs": [
+        2500,
+        4500
+      ],
+      "body": "stay",
+      "anim": "reach",
+      "gates": [],
+      "variants": [
+        "mutters away to itself, beak working",
+        "a run of little clicks and half-words",
+        "chatters at the cursor"
+      ],
+      "sound": {
+        "id": "purr",
+        "at": 0.1
+      },
+      "line": null,
+      "recipe": "Soft chatter: the beak works, the head bobs, the crest half up; mutters, clicks and little half-words."
+    },
+    {
+      "id": "contactCall",
+      "kind": "ambient",
+      "base": 0.6,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.5
+        }
+      },
+      "traits": {
+        "sociable": 0.7
+      },
+      "effects": {
+        "curiosity": -0.1
+      },
+      "cooldownMs": 420000,
+      "durationMs": [
+        1800,
+        3000
+      ],
+      "body": "stay",
+      "anim": "listen",
+      "gates": [],
+      "variants": [
+        "calls out and listens for an answer",
+        "a short rising call: anyone there?"
+      ],
+      "sound": {
+        "id": "squeak",
+        "at": 0.1
+      },
+      "line": null,
+      "recipe": "Stands tall, a short rising contact call, then the head cocks to listen for an answer, crest half up."
+    },
+    {
+      "id": "danceBreak",
+      "kind": "setPiece",
+      "base": 0.35,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        },
+        "affection": {
+          "kind": "up",
+          "strength": 0.2
+        }
+      },
+      "traits": {
+        "silly": 0.8,
+        "energetic": 0.5
+      },
+      "effects": {
+        "boredom": -0.25
+      },
+      "cooldownMs": 3600000,
+      "durationMs": [
+        6000,
+        9000
+      ],
+      "body": "hold",
+      "anim": "dance",
+      "gates": [
+        "setPiece"
+      ],
+      "variants": [
+        "has a little dance to a song in its head",
+        "head-bobs to a beat only it can hear"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Snowball-style: head-bobs on a steady beat, foot lifts, side-to-side head sweeps, a body roll, a raised-foot vogue; the moves change every two bars, the crest pumping on the beat."
+    },
+    {
+      "id": "preen",
+      "kind": "ambient",
+      "base": 0.9,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.2
+        }
+      },
+      "traits": {},
+      "effects": {
+        "boredom": -0.05
+      },
+      "cooldownMs": 150000,
+      "durationMs": [
+        3000,
+        7000
+      ],
+      "body": "stay",
+      "anim": "groom",
+      "gates": [],
+      "variants": [
+        "preens under one wing, very thorough",
+        "runs a feather through its beak, then fluffs and shakes",
+        "a dust of feather powder and a big shake"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Lifts one wing and preens under it, nibbling, crest half up; finishes with a fluff and a shake (cockatoos shed a fine feather powder)."
+    },
+    {
+      "id": "wingStretch",
+      "kind": "ambient",
+      "base": 0.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {},
+      "effects": {
+        "boredom": -0.06
+      },
+      "cooldownMs": 220000,
+      "durationMs": [
+        2000,
+        4000
+      ],
+      "body": "stay",
+      "anim": "stretch",
+      "gates": [],
+      "variants": [
+        "stretches one wing and leg out to the side",
+        "both wings up in a big stretch, the yellow underneath showing"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Stretches one broad wing down and out with the leg on the same side, then both wings up over the back, showing the yellow wash."
+    },
+    {
+      "id": "listen",
+      "kind": "ambient",
+      "base": 0.8,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.7
+        }
+      },
+      "traits": {
+        "curious": 1
+      },
+      "effects": {
+        "curiosity": -0.15
+      },
+      "cooldownMs": 180000,
+      "durationMs": [
+        2000,
+        4000
+      ],
+      "body": "stay",
+      "anim": "listen",
+      "gates": [],
+      "variants": [
+        "tilts its head right over to listen",
+        "freezes, one eye on a sound, crest half up"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Freezes, turns its head right over so one eye points at the sound, crest half up."
+    },
+    {
+      "id": "doze",
+      "kind": "nap",
+      "base": 0.8,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 1
+        }
+      },
+      "traits": {
+        "lazy": 0.8
+      },
+      "effects": {
+        "tiredness": -0.25
+      },
+      "cooldownMs": 600000,
+      "durationMs": [
+        60000,
+        240000
+      ],
+      "body": "sleep",
+      "anim": "sleep",
+      "gates": [],
+      "variants": [
+        "dozes on one foot, head turned back into its feathers",
+        "naps fluffed into a white ball"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Settles on one foot, the other tucked up, fluffs into a ball, turns the head back and tucks the beak in; crest flat. Soft beak grinding."
+    },
+    {
+      "id": "tinyYawn",
+      "kind": "ambient",
+      "base": 0.5,
+      "needs": {
+        "tiredness": {
+          "kind": "peak",
+          "strength": 0.5
+        }
+      },
+      "traits": {},
+      "effects": {
+        "tiredness": -0.02
+      },
+      "cooldownMs": 400000,
+      "durationMs": [
+        1500,
+        3000
+      ],
+      "body": "stay",
+      "anim": "yawn",
+      "gates": [],
+      "variants": [
+        "a big beak yawn and a shake",
+        "yawns, crest flicks up, settles"
+      ],
+      "sound": {
+        "id": "yawn",
+        "at": 0.5
+      },
+      "line": null,
+      "recipe": "The beak opens wide, the tongue shows, the crest flicks up and settles; a full shake."
+    }
+  ],
+  "micro": [
+    {
+      "id": "blink",
+      "meanMs": 5000,
+      "sleepOk": false,
+      "recipe": "Quick blink, 120 ms."
+    },
+    {
+      "id": "glance",
+      "meanMs": 5500,
+      "sleepOk": false,
+      "recipe": "Head tilts right over to look with one eye, 0.3 s."
+    },
+    {
+      "id": "earFlick",
+      "meanMs": 9000,
+      "sleepOk": false,
+      "recipe": "The crest flicks up a little and settles, 0.35 s."
+    },
+    {
+      "id": "tailTwitch",
+      "meanMs": 11000,
+      "sleepOk": true,
+      "recipe": "A quick tail wag, 0.35 s."
+    },
+    {
+      "id": "feather",
+      "meanMs": 20000,
+      "sleepOk": false,
+      "recipe": "Fluffs up 5% for 0.4 s, settles."
+    }
+  ],
+  "reactions": {
+    "tap": {
+      "anim": "happy",
+      "holdMs": 600,
+      "sound": {
+        "id": "chirp",
+        "at": 0.05
+      },
+      "recipe": "Crest up and a happy two-note whistle, then a head tilt at you."
+    },
+    "doubleTap": {
+      "anim": "dance",
+      "holdMs": 5200,
+      "sound": {
+        "id": "chirp",
+        "at": 0.1
+      },
+      "recipe": "Dances: head-bobs on the beat, a foot lift, a side sweep, crest pumping."
+    },
+    "squish": {
+      "anim": "squish",
+      "holdMs": 0,
+      "sound": {
+        "id": "squeak",
+        "at": 0.6
+      },
+      "recipe": "Squashes down, crest snaps up, a small indignant squawk at max depth."
+    },
+    "squishRelease": {
+      "anim": "happy",
+      "holdMs": 800,
+      "sound": null,
+      "recipe": "Pops back up, shakes every feather into place, crest settles slowly."
+    },
+    "petting": {
+      "anim": "happy",
+      "holdMs": 0,
+      "sound": {
+        "id": "purr",
+        "at": 0
+      },
+      "recipe": "Bows its head for the scratch, cheeks fluffed, crest up, eyes half closed, soft beak grinding."
+    },
+    "petLong": {
+      "anim": "melt",
+      "holdMs": 6000,
+      "sound": null,
+      "recipe": "Melts into a fluffed white ball, head still bowed for more."
+    },
+    "bonk1": {
+      "anim": "stare",
+      "holdMs": 600,
+      "sound": {
+        "id": "squeak",
+        "at": 0
+      },
+      "recipe": "Freeze: crest up, one eye wide."
+    },
+    "bonk2": {
+      "anim": "offended",
+      "holdMs": 900,
+      "sound": {
+        "id": "boop",
+        "at": 0.1
+      },
+      "recipe": "An annoyed squawk, crest up, leans back."
+    },
+    "bonk3": {
+      "anim": "offended",
+      "holdMs": 1500,
+      "sound": {
+        "id": "boop",
+        "at": 0.2
+      },
+      "recipe": "Turns side-on with a hiss and a crest flick."
+    },
+    "bonk4": {
+      "anim": "dizzy",
+      "holdMs": 2000,
+      "sound": null,
+      "recipe": "Spiral eyes, wobbles, the crest flops sideways."
+    },
+    "bonk5": {
+      "anim": "faint",
+      "holdMs": 2500,
+      "sound": {
+        "id": "sigh",
+        "at": 0.2
+      },
+      "recipe": "A long falling squawk and a dramatic topple, wings out."
+    },
+    "recover": {
+      "anim": "shrug",
+      "holdMs": 1400,
+      "sound": {
+        "id": "chirp",
+        "at": 0.6
+      },
+      "recipe": "Springs up, shakes, crest up, a cheery whistle. 1 heart."
+    },
+    "throwAir": {
+      "anim": "tumble",
+      "holdMs": 0,
+      "sound": {
+        "id": "squeak",
+        "at": 0
+      },
+      "recipe": "Wings out at once and a startled squawk: it flies, it doesn't fall."
+    },
+    "throwLand": {
+      "anim": "shrug",
+      "holdMs": 1300,
+      "sound": null,
+      "recipe": "Lands with the wings thrown up high, a flap, crest up, looks very pleased with itself."
+    },
+    "dizzy": {
+      "anim": "dizzy",
+      "holdMs": 1500,
+      "sound": null,
+      "recipe": "Bobs its head out of time, then catches the beat."
+    },
+    "fetch": {
+      "style": "hoard",
+      "recipe": "Flies to the ball, grabs it in one foot, and keeps it. Cheeky: you have to ask nicely."
+    },
+    "listen": {
+      "anim": "listen",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Head right over, one eye on the chat box, crest half up: it is memorising every word."
+    },
+    "think": {
+      "anim": "think",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Head tilted, beak slightly open, crest half up."
+    },
+    "wake": {
+      "anim": "yawn",
+      "holdMs": 900,
+      "sound": {
+        "id": "yawn",
+        "at": 0.4
+      },
+      "recipe": "Untucks its head, a big yawn, crest flicks up, a shake."
+    },
+    "greet": {
+      "anim": "wave",
+      "holdMs": 1200,
+      "sound": {
+        "id": "call",
+        "at": 0.2
+      },
+      "recipe": "Crest up, a bright \"hello!\" of a whistle and a head bob."
+    },
+    "gentle": {
+      "anim": "breathe",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Sits low beside the bubble, fluffed, crest flat, breathing slowly. No squawks, no particles."
+    }
+  },
+  "actions": [
+    "none",
+    "hearts",
+    "confetti",
+    "zoomies",
+    "petrain",
+    "stickers",
+    "shake",
+    "dance",
+    "wave",
+    "spin",
+    "sit",
+    "sleep",
+    "breathe",
+    "happy",
+    "think",
+    "listen"
+  ],
+  "actionFallback": "sit",
+  "doubleTapTrick": "cockydance",
+  "voice": {
+    "gibberish": {
+      "basePitchHz": 620,
+      "pitchJitter": 0.35,
+      "syllablesPerSec": 9,
+      "contour": "question",
+      "wave": "sawtooth",
+      "formantHz": 1400,
+      "syllables": [
+        "rawk",
+        "hel",
+        "lo",
+        "kraa",
+        "chk",
+        "eh",
+        "wot",
+        "bub"
+      ],
+      "maxSyllables": 9
+    },
+    "tts": {
+      "pitch": 1.35,
+      "rate": 1.05,
+      "voiceHints": [
+        "Karen",
+        "Microsoft Catherine",
+        "Google UK English Female"
+      ]
+    }
+  },
+  "colors": [
+    {
+      "id": "sulphur",
+      "name": "Sulphur-crested",
+      "body": "#f6f5ef",
+      "accent": "#eceae0",
+      "belly": "#fbfaf5",
+      "extra": "#f2cf2a"
+    },
+    {
+      "id": "majormitchell",
+      "name": "Pink cockatoo",
+      "body": "#f4dfe0",
+      "accent": "#ead0d2",
+      "belly": "#f6c9c9",
+      "extra": "#e8643c"
+    },
+    {
+      "id": "galah",
+      "name": "Galah",
+      "body": "#a9abb1",
+      "accent": "#9c9ea5",
+      "belly": "#e28aa0",
+      "extra": "#f3c2cf"
+    },
+    {
+      "id": "corella",
+      "name": "Corella",
+      "body": "#f3f1ea",
+      "accent": "#e6e3da",
+      "belly": "#f7f4ee",
+      "extra": "#f1c7b8"
+    }
+  ],
+  "defaultColor": "sulphur"
+}

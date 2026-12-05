@@ -252,7 +252,7 @@ export interface MenuState {
   yearCard?: { title: string; text: string };
   /** Focus with your pet (src/shared/focus.ts): the session, the to-do card, treats and the gentle streak */
   focus?: FocusView;
-  /** the lyrebird's own block (only when the menu's pet is a lyrebird): voice copy and learned phrases */
+  /** a talking pet's own block (the lyrebird, the cockatoo: src/shared/voice-profiles.ts): voice copy and learned phrases */
   lyre?: LyreView;
 }
 
@@ -263,6 +263,9 @@ export interface LyreView {
   phrases: string[];
   max: number;
   maxChars: number;
+  /** the pet's own Den switch label and "Copy me" hint (src/shared/voice-profiles.ts); the lyrebird's when absent */
+  denLabel?: string;
+  copyHint?: string;
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;

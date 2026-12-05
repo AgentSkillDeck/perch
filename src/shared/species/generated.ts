@@ -6,6 +6,7 @@ import type { SpeciesDef, SeedLine, Bible } from './types.js';
 export const SPECIES_IDS = [
   "bunny",
   "cat",
+  "cockatoo",
   "dog",
   "doodle",
   "dragon",
@@ -1909,6 +1910,905 @@ export const SPECIES: Record<string, SpeciesDef> = {
       }
     ],
     "defaultColor": "orange"
+  },
+  "cockatoo": {
+    "format": 1,
+    "id": "cockatoo",
+    "name": "Cockatoo",
+    "defaultName": "Sunny",
+    "rig": "cockatoo",
+    "tagline": "a cheeky sulphur-crested cockatoo who talks back, dances to any beat and bows its head for a scratch",
+    "personality": {
+      "energetic": 0.75,
+      "sociable": 0.95,
+      "curious": 0.85,
+      "lazy": 0.25,
+      "silly": 0.9,
+      "bold": 0.85
+    },
+    "needRateMul": {
+      "tiredness": 0.9,
+      "boredom": 1.3,
+      "affection": 1.35,
+      "curiosity": 1.2
+    },
+    "locomotion": {
+      "gait": "waddle",
+      "walkSpeedMul": 0.75,
+      "runSpeedMul": 1.3,
+      "recipe": "On the ground a parrot waddle: short legs, rolling from foot to foot, toes turned in. Prefers to fly: strong flaps on broad wings with short glides between, a double flap before landing, wings thrown up high to land."
+    },
+    "fallbackBehaviour": "perchSit",
+    "behaviours": [
+      {
+        "id": "perchSit",
+        "kind": "ambient",
+        "base": 1.4,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.7
+        },
+        "effects": {
+          "tiredness": -0.03
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          20000,
+          70000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "fluffs up on one foot, crest flat, one eye on you",
+          "sits and grinds its beak, very content",
+          "settles low and mutters to itself"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles fluffed on its perch, crest flat, often on one foot. Soft beak grinding now and then: a contented, sleepy cockatoo."
+      },
+      {
+        "id": "chew",
+        "kind": "ambient",
+        "base": 1.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.2
+          }
+        },
+        "traits": {
+          "curious": 0.5,
+          "silly": 0.3
+        },
+        "effects": {
+          "boredom": -0.08
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          5000,
+          12000
+        ],
+        "body": "stay",
+        "anim": "peck",
+        "gates": [],
+        "variants": [
+          "holds a nut in its left foot and nibbles",
+          "chews a twig to splinters, very pleased with itself",
+          "picks at the window edge, then looks innocent"
+        ],
+        "sound": {
+          "id": "purr",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "SIGNATURE idle. Holds food up in its LEFT foot (sulphur-crested cockatoos are left-footed) and nibbles from it, head tipped down; crest flat while it eats. Chewing is how it keeps its beak in shape."
+      },
+      {
+        "id": "waddle",
+        "kind": "locomotion",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "energetic": 0.4,
+          "curious": 0.4
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.08
+        },
+        "cooldownMs": 40000,
+        "durationMs": [
+          3000,
+          7000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "waddles along the taskbar, rolling side to side",
+          "a busy little walk, stopping to tilt its head",
+          "waddles over to see what you are doing"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "The parrot waddle: short legs, toes turned in, the body rolling from foot to foot, the head tilting to look with one eye."
+      },
+      {
+        "id": "flyAbout",
+        "kind": "setPiece",
+        "base": 0.75,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.8,
+          "bold": 0.3
+        },
+        "effects": {
+          "boredom": -0.2,
+          "tiredness": 0.05
+        },
+        "cooldownMs": 900000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "flight",
+        "anim": "fly",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "takes off with a screech-free flap and lands on a window top",
+          "flies across, glides, double-flaps and lands",
+          "a lap of the screen and a showy landing"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.9
+        },
+        "line": null,
+        "recipe": "Temperament signature. Crouch, jump, strong flaps with short glides, a double flap, then lands (often on a window top) with the wings thrown up and the crest up, and a landing flap. Reduced motion: flaps in place."
+      },
+      {
+        "id": "flockFlight",
+        "kind": "setPiece",
+        "base": 0.4,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.9,
+          "sociable": 0.3
+        },
+        "effects": {
+          "boredom": -0.25,
+          "tiredness": 0.08
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          6000,
+          10000
+        ],
+        "body": "flight",
+        "anim": "fly",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "a big lap of the whole screen, like a flock wheeling",
+          "loops the screen, flap-flap-glide, and comes back down"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.15
+        },
+        "line": null,
+        "recipe": "A long wheeling flight across the screen: flap-flap-glide in long arcs, a contact call at the start. Rare."
+      },
+      {
+        "id": "topHang",
+        "kind": "setPiece",
+        "base": 0.35,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "silly": 0.9,
+          "bold": 0.5
+        },
+        "effects": {
+          "boredom": -0.25
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          900,
+          1200
+        ],
+        "body": "hold",
+        "anim": "flap",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "flies up and hangs upside down from the top of the screen",
+          "hangs off the top edge, swinging, crest up"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Play. Flies straight up to the top edge of the screen (below the menu bar), grabs on, swings upside down with the crest up and a flap now and then, then lets go and flies down. Reduced motion: flaps in place."
+      },
+      {
+        "id": "crestShow",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.4
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "bold": 0.7,
+          "silly": 0.4
+        },
+        "effects": {
+          "affection": -0.06,
+          "boredom": -0.08
+        },
+        "cooldownMs": 300000,
+        "durationMs": [
+          2000,
+          3200
+        ],
+        "body": "hold",
+        "anim": "puff",
+        "gates": [],
+        "variants": [
+          "crest right up, wings half out: look at me",
+          "a sudden full crest and a cheery whistle"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "The crest snaps up into a full yellow fan, wings half out showing the yellow underneath, a happy whistle; then the crest settles slowly."
+      },
+      {
+        "id": "screech",
+        "kind": "rare",
+        "base": 0.18,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 0.6
+        },
+        "effects": {
+          "boredom": -0.12
+        },
+        "cooldownMs": 5400000,
+        "durationMs": [
+          1500,
+          2200
+        ],
+        "body": "hold",
+        "anim": "puff",
+        "gates": [
+          "setPiece",
+          "sound"
+        ],
+        "variants": [
+          "one (soft) cocky screech, just to say it is here",
+          "crest up, beak open, a screech, then looks pleased"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "The famous screech, kept rare (hours apart) and soft: crest up, beak wide, a short raspy call with an upward flick at the end. Never ear-splitting."
+      },
+      {
+        "id": "chatter",
+        "kind": "ambient",
+        "base": 1,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          },
+          "affection": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "sociable": 0.6,
+          "silly": 0.4
+        },
+        "effects": {
+          "boredom": -0.06,
+          "affection": -0.04
+        },
+        "cooldownMs": 180000,
+        "durationMs": [
+          2500,
+          4500
+        ],
+        "body": "stay",
+        "anim": "reach",
+        "gates": [],
+        "variants": [
+          "mutters away to itself, beak working",
+          "a run of little clicks and half-words",
+          "chatters at the cursor"
+        ],
+        "sound": {
+          "id": "purr",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Soft chatter: the beak works, the head bobs, the crest half up; mutters, clicks and little half-words."
+      },
+      {
+        "id": "contactCall",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "sociable": 0.7
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 420000,
+        "durationMs": [
+          1800,
+          3000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "calls out and listens for an answer",
+          "a short rising call: anyone there?"
+        ],
+        "sound": {
+          "id": "squeak",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Stands tall, a short rising contact call, then the head cocks to listen for an answer, crest half up."
+      },
+      {
+        "id": "danceBreak",
+        "kind": "setPiece",
+        "base": 0.35,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          },
+          "affection": {
+            "kind": "up",
+            "strength": 0.2
+          }
+        },
+        "traits": {
+          "silly": 0.8,
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.25
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          6000,
+          9000
+        ],
+        "body": "hold",
+        "anim": "dance",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "has a little dance to a song in its head",
+          "head-bobs to a beat only it can hear"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Snowball-style: head-bobs on a steady beat, foot lifts, side-to-side head sweeps, a body roll, a raised-foot vogue; the moves change every two bars, the crest pumping on the beat."
+      },
+      {
+        "id": "preen",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.2
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.05
+        },
+        "cooldownMs": 150000,
+        "durationMs": [
+          3000,
+          7000
+        ],
+        "body": "stay",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "preens under one wing, very thorough",
+          "runs a feather through its beak, then fluffs and shakes",
+          "a dust of feather powder and a big shake"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Lifts one wing and preens under it, nibbling, crest half up; finishes with a fluff and a shake (cockatoos shed a fine feather powder)."
+      },
+      {
+        "id": "wingStretch",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.06
+        },
+        "cooldownMs": 220000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "stay",
+        "anim": "stretch",
+        "gates": [],
+        "variants": [
+          "stretches one wing and leg out to the side",
+          "both wings up in a big stretch, the yellow underneath showing"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Stretches one broad wing down and out with the leg on the same side, then both wings up over the back, showing the yellow wash."
+      },
+      {
+        "id": "listen",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "curious": 1
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 180000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "tilts its head right over to listen",
+          "freezes, one eye on a sound, crest half up"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Freezes, turns its head right over so one eye points at the sound, crest half up."
+      },
+      {
+        "id": "doze",
+        "kind": "nap",
+        "base": 0.8,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          240000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "dozes on one foot, head turned back into its feathers",
+          "naps fluffed into a white ball"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles on one foot, the other tucked up, fluffs into a ball, turns the head back and tucks the beak in; crest flat. Soft beak grinding."
+      },
+      {
+        "id": "tinyYawn",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "peak",
+            "strength": 0.5
+          }
+        },
+        "traits": {},
+        "effects": {
+          "tiredness": -0.02
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "yawn",
+        "gates": [],
+        "variants": [
+          "a big beak yawn and a shake",
+          "yawns, crest flicks up, settles"
+        ],
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "The beak opens wide, the tongue shows, the crest flicks up and settles; a full shake."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 5000,
+        "sleepOk": false,
+        "recipe": "Quick blink, 120 ms."
+      },
+      {
+        "id": "glance",
+        "meanMs": 5500,
+        "sleepOk": false,
+        "recipe": "Head tilts right over to look with one eye, 0.3 s."
+      },
+      {
+        "id": "earFlick",
+        "meanMs": 9000,
+        "sleepOk": false,
+        "recipe": "The crest flicks up a little and settles, 0.35 s."
+      },
+      {
+        "id": "tailTwitch",
+        "meanMs": 11000,
+        "sleepOk": true,
+        "recipe": "A quick tail wag, 0.35 s."
+      },
+      {
+        "id": "feather",
+        "meanMs": 20000,
+        "sleepOk": false,
+        "recipe": "Fluffs up 5% for 0.4 s, settles."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "chirp",
+          "at": 0.05
+        },
+        "recipe": "Crest up and a happy two-note whistle, then a head tilt at you."
+      },
+      "doubleTap": {
+        "anim": "dance",
+        "holdMs": 5200,
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "recipe": "Dances: head-bobs on the beat, a foot lift, a side sweep, crest pumping."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0.6
+        },
+        "recipe": "Squashes down, crest snaps up, a small indignant squawk at max depth."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": null,
+        "recipe": "Pops back up, shakes every feather into place, crest settles slowly."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": {
+          "id": "purr",
+          "at": 0
+        },
+        "recipe": "Bows its head for the scratch, cheeks fluffed, crest up, eyes half closed, soft beak grinding."
+      },
+      "petLong": {
+        "anim": "melt",
+        "holdMs": 6000,
+        "sound": null,
+        "recipe": "Melts into a fluffed white ball, head still bowed for more."
+      },
+      "bonk1": {
+        "anim": "stare",
+        "holdMs": 600,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Freeze: crest up, one eye wide."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 900,
+        "sound": {
+          "id": "boop",
+          "at": 0.1
+        },
+        "recipe": "An annoyed squawk, crest up, leans back."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "Turns side-on with a hiss and a crest flick."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, wobbles, the crest flops sideways."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "A long falling squawk and a dramatic topple, wings out."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "chirp",
+          "at": 0.6
+        },
+        "recipe": "Springs up, shakes, crest up, a cheery whistle. 1 heart."
+      },
+      "throwAir": {
+        "anim": "tumble",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Wings out at once and a startled squawk: it flies, it doesn't fall."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1300,
+        "sound": null,
+        "recipe": "Lands with the wings thrown up high, a flap, crest up, looks very pleased with itself."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Bobs its head out of time, then catches the beat."
+      },
+      "fetch": {
+        "style": "hoard",
+        "recipe": "Flies to the ball, grabs it in one foot, and keeps it. Cheeky: you have to ask nicely."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Head right over, one eye on the chat box, crest half up: it is memorising every word."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Head tilted, beak slightly open, crest half up."
+      },
+      "wake": {
+        "anim": "yawn",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.4
+        },
+        "recipe": "Untucks its head, a big yawn, crest flicks up, a shake."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1200,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Crest up, a bright \"hello!\" of a whistle and a head bob."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Sits low beside the bubble, fluffed, crest flat, breathing slowly. No squawks, no particles."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "sit",
+    "doubleTapTrick": "cockydance",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 620,
+        "pitchJitter": 0.35,
+        "syllablesPerSec": 9,
+        "contour": "question",
+        "wave": "sawtooth",
+        "formantHz": 1400,
+        "syllables": [
+          "rawk",
+          "hel",
+          "lo",
+          "kraa",
+          "chk",
+          "eh",
+          "wot",
+          "bub"
+        ],
+        "maxSyllables": 9
+      },
+      "tts": {
+        "pitch": 1.35,
+        "rate": 1.05,
+        "voiceHints": [
+          "Karen",
+          "Microsoft Catherine",
+          "Google UK English Female"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "sulphur",
+        "name": "Sulphur-crested",
+        "body": "#f6f5ef",
+        "accent": "#eceae0",
+        "belly": "#fbfaf5",
+        "extra": "#f2cf2a"
+      },
+      {
+        "id": "majormitchell",
+        "name": "Pink cockatoo",
+        "body": "#f4dfe0",
+        "accent": "#ead0d2",
+        "belly": "#f6c9c9",
+        "extra": "#e8643c"
+      },
+      {
+        "id": "galah",
+        "name": "Galah",
+        "body": "#a9abb1",
+        "accent": "#9c9ea5",
+        "belly": "#e28aa0",
+        "extra": "#f3c2cf"
+      },
+      {
+        "id": "corella",
+        "name": "Corella",
+        "body": "#f3f1ea",
+        "accent": "#e6e3da",
+        "belly": "#f7f4ee",
+        "extra": "#f1c7b8"
+      }
+    ],
+    "defaultColor": "sulphur"
   },
   "dog": {
     "format": 1,
@@ -17829,6 +18729,1654 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "mood": "silly",
       "action": "none",
       "say": "Knocks your question off the table.",
+      "level": null,
+      "emoji": []
+    }
+  ],
+  "cockatoo": [
+    {
+      "id": "cockatoo-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hello! Hello! Crest up for you.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-002",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "G'day! You tapped. I saw.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-003",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tap tap. Tap tap. I can say that too.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-004",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oi! Hello, you. You!",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-005",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is that a knock? Who's there? {name}'s there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-006",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Crest up. Very handsome. You may continue.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-007",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello, darling. Hello, hello.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-008",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boop. Did I say boop? I meant rawk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-009",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A tap! That deserves a whistle.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "cockatoo-010",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Again? Again! Again.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-011",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Mm. I felt that. I'm listening.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-012",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Yes, the crest is natural. Thank you for asking.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-013",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tap number {tap_count}. I'm counting. Sort of.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "What's up? What's up, what's up?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "You poked a cockatoo. Bold move.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-016",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hello! Scratch? Scratch the head? No? Fine.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-017",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hmm? Oh, it's you. Good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rawk! Sorry. That one slipped out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-019",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Good {time_of_day}! Crest says hello too.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-020",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "I am a very important bird. You tapped wisely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tap me again and I'll say your name. Probably wrong.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh! Company! Best thing ever.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-023",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Knock knock. Bin day? Is it bin day?",
+      "level": null,
+      "emoji": [
+        "🗑️"
+      ]
+    },
+    {
+      "id": "cockatoo-024",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Head tilted. Go on, I'm all ears. Well, feathers.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello, gorgeous. Yes, you.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-026",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Peekaboo! I see you. I always see you.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "cockatoo-027",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You woke the crest. Now it's up for good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "That tickled. Hello, hello!",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-029",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Say \"hello {name}\". Go on. I'll wait.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-030",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap! Whistle! Bob! That's the routine.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-031",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Just chewing this. Don't mind me.",
+      "level": null,
+      "emoji": [
+        "🥜"
+      ]
+    },
+    {
+      "id": "cockatoo-032",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I've been practising a new word. It's \"snack\".",
+      "level": null,
+      "emoji": [
+        "🥜"
+      ]
+    },
+    {
+      "id": "cockatoo-033",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Grinding my beak. That means I'm happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-034",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is it bin day? It feels like bin day.",
+      "level": null,
+      "emoji": [
+        "🗑️"
+      ]
+    },
+    {
+      "id": "cockatoo-035",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Crest up. Crest down. Crest up. Still got it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-036",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Watching you work. You type very loudly. Love it.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-037",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Is that music? I could dance. I'm dancing.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-038",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello? Hello? Just checking you're there.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-039",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'd like to chew that window corner. Just a nibble.",
+      "level": null,
+      "emoji": [
+        "🥜"
+      ]
+    },
+    {
+      "id": "cockatoo-040",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Left foot for holding snacks. Right foot for standing. Sorted.",
+      "level": null,
+      "emoji": [
+        "🥜"
+      ]
+    },
+    {
+      "id": "cockatoo-041",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rawk. That's cockatoo for \"have a lovely day\".",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-042",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "I could live to eighty, you know. Plenty of time to chat.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-043",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "I love a good chinwag. Even with myself.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-044",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Who's a pretty bird? Me. The answer is me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-045",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Fluffed up on one foot. Very cosy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-046",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sunflower seeds. Sunflower seeds. I'm just saying the words.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "cockatoo-047",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Somewhere, a bin lid is unguarded. I can feel it.",
+      "level": null,
+      "emoji": [
+        "🗑️"
+      ]
+    },
+    {
+      "id": "cockatoo-048",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "A little preen under the wing. Very thorough.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-049",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "I'll say something clever in a minute. Warming up.",
+      "level": null,
+      "emoji": [
+        "🥜"
+      ]
+    },
+    {
+      "id": "cockatoo-050",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I can hang upside down, you know. Want to see? Later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-051",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Shh. I'm listening to the room. It's humming.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-052",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bob, bob, bob. Head's got a beat stuck in it.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-053",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "My crest is the colour of sunshine. Hence the name.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "cockatoo-054",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Muttering to myself. It's how I think.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "cockatoo-055",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Let's be cheeky today. Just a bit.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-056",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I said \"hello\" to the cursor. It didn't say it back.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-057",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "White feathers, yellow crest, grey toes. All present.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-058",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rawk. Rawk. Sorry, testing the volume. Keeping it low.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-059",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "You're doing great. Cocky says so.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-060",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "A soft click or two. That's just me chatting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-061",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Music? Dance! Bob, bob, bob!",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-062",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Head bob. Foot lift. Side sweep. Ta-da!",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-063",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "dance",
+      "say": "Watch the moves. Fourteen of them, at least.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-064",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Crest up, beat on, here we go!",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "cockatoo-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Double tap means dance. Everyone knows that.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-066",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "One, two, bob! Three, four, bob!",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-067",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "I keep the beat better than you. Sorry. True though.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-068",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Body roll! Did you see the body roll?",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-069",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "none",
+      "say": "That was a dance. You may applaud.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-070",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm a famous dancer. In this house, anyway.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-071",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Can't stop. The beat's got me.",
+      "level": null,
+      "emoji": [
+        "💃"
+      ]
+    },
+    {
+      "id": "cockatoo-072",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Snowball taught the world. I'm just keeping it going.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-073",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rawk! Squashed cockatoo!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-074",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mind the crest! Mind the crest!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-075",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm a feather pillow now. Rude.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-076",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squish. Squish. I'll say that all day now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-077",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ooh, cosy. Bit squashy. Mostly cosy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-078",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Crest is up. That means I noticed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-079",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm flat as a pancake. A fluffy one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-080",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hug? Is this a hug? I'll take it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "You're squeezing out a squawk. Here it comes. Rawk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-082",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Easy! I bruise like a banana.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-083",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squashed! Squashed! Still handsome.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-084",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Alright. Alright. Breathing. Fluffing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-085",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ha! That tickles under the wings.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-086",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm going to tell the bin about this.",
+      "level": null,
+      "emoji": [
+        "🗑️"
+      ]
+    },
+    {
+      "id": "cockatoo-087",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ooh. Right there. On the head. Perfect.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-088",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Scratch scratch. Best thing. Best thing.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-089",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Head down, crest up. That means more, please.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-090",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Mm. You're a very good preener.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-091",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Behind the crest. Yes. Yes. Yes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-092",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Grinding my beak. That's a thank you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-093",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Don't stop. Don't stop. Okay you can stop. No, don't.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-094",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Love you. Love you! I said it twice, it's true.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-095",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Fluffed right up. I'm a cloud now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-096",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "You found the itchy bit. Hero.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-097",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Head scratches are the whole point of hands.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-098",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Mmm. Soft fingers. Good fingers.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-099",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "I'll keep my head down as long as you like.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-100",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "A scratch a day keeps the screeching away.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-101",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Oi! Crest up!",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-102",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bonk? Bonk. New word.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-103",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "listen",
+      "say": "Whoa. What was that?",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-104",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "none",
+      "say": "I'm fine. Feathers fine. Fine.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-105",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rawk! Easy on the bird!",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-106",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "That's a squawk-worthy bonk.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-107",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hey! I'm telling. I'm telling the bin.",
+      "level": 2,
+      "emoji": [
+        "🗑️"
+      ]
+    },
+    {
+      "id": "cockatoo-108",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Crest up, leaning back. Watch it.",
+      "level": 2,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-109",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Not happy. Very much not happy.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-110",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hiss. That's a cockatoo hiss.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-111",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm turning sideways. That's a message.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-112",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Enough bonks. Cheeky.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-113",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Room's spinning. Crest is spinning.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cockatoo-114",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Which way is up? I hang upside down, I should know.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-115",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Seeing stars. Yellow ones.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cockatoo-116",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wobbly bird. Wobbly bird.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "cockatoo-117",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rawk... I'm going down...",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-118",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Tell the flock I was brave.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-119",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Fainting. Gracefully. Wings out.",
+      "level": 5,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "cockatoo-120",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "That's it. Lying down. Very dramatic.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-121",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "Wheee! I can actually fly, you know!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cockatoo-122",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flap, flap, glide! Nailed it.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cockatoo-123",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "Whoosh! Cockatoo airlines!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cockatoo-124",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm a bird. Throwing me just helps.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-125",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Wings thrown up for the landing. Ten out of ten.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cockatoo-126",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rawk! Warn me next time!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-127",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "Again! That was ace!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-128",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flap-flap-glide. That's the cocky way.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cockatoo-129",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Landed it. Crest up. Bow.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "cockatoo-130",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Up, up, and... yep, I'm back.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-131",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "Wind in the crest. Lovely.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cockatoo-132",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I flew there. On purpose. Totally.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-133",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Got the ball. It's mine now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-134",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fetch? I prefer \"keep\". Ha!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-135",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Caught it in one foot. Left foot, of course.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-136",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ball! Nibble it? No? Fine, here.",
+      "level": null,
+      "emoji": [
+        "🥜"
+      ]
+    },
+    {
+      "id": "cockatoo-137",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "You want it back? Say please. Say pretty please.",
+      "level": null,
+      "emoji": [
+        "🦜"
+      ]
+    },
+    {
+      "id": "cockatoo-138",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got it! What a throw!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-139",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mine. Mine. Okay, yours. Mostly mine.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-140",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Flew over, grabbed it, looked great doing it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-141",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning! Morning! Rise and shine!",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "cockatoo-142",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Good morning, sunshine. That's my line, actually.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "cockatoo-143",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dawn chorus, cockatoo style. Very loud. I'll keep it soft.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-144",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "Morning. Crest's still a bit flat. Give it a minute.",
+      "level": null,
+      "emoji": [
+        "🌻"
+      ]
+    },
+    {
+      "id": "cockatoo-145",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Breakfast time? It's always breakfast time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-146",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "Morning! Is it bin day? Please be bin day.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-147",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Up and fluffed. Let's have a good one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-148",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "Morning. Big stretch. Wings up. Done.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-149",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello, hello, good morning!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-150",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Morning. I've already said hello to six windows.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-151",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! You're back! Hello!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-152",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "There you are! I said your name loads.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-153",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "Welcome back. I chewed nothing. Nothing important.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-154",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "I missed you. Missed you. Missed you!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-155",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "none",
+      "say": "Oh good, you're home. Head scratch?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-156",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "I learned a new word while you were gone. It's \"where\".",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-157",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "Crest up! The best person is back!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-158",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "I kept the window warm. Mostly by sitting on it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-159",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello! I was just about to call out for you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-160",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "none",
+      "say": "Back again. Good. It was too quiet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-161",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hmm. Say that again? I'm learning.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-162",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rawk. That's my answer. For now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-163",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I'm listening. Head's tilted and everything.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-164",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'll repeat that later. Probably wrong.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-165",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "Mm. Let me chew on that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-166",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "none",
+      "say": "Interesting! Tell me more.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-167",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pardon? Pardon? I do love that word.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-168",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "I'm here. Fluffed up. Listening.",
       "level": null,
       "emoji": []
     }
@@ -49835,6 +52383,28 @@ export const BIBLES: Record<string, Bible> = {
       "I'm not cute.",
       "Meow meow",
       "Hiss"
+    ]
+  },
+  "cockatoo": {
+    "bible": "voice: a cheeky, affectionate Aussie talker. Short, bright lines, Australian and British spelling (colour, favourite, neighbour), a \"g'day\" or \"cheeky\" now and then but never laid on thick. Loves company and says so out loud. Repeats words it likes, the way a parrot does (\"Hello! Hello!\"), at most once in three lines. Proud of its crest. Never mean, never rude, never ear-splitting: it keeps its voice down for you.\ntics: says a word twice for emphasis; asks whether it is bin day; mentions its crest going up when it is excited; counts its dance moves; a soft \"rawk\" instead of a full screech.\nlikes: head scratches, company, a good beat, dancing, chewing things, sunflower seeds and nuts held in the left foot, hanging upside down, flying a lap of the screen, bin day, new words, the user's voice.\ndislikes: being ignored, silence that goes on too long, being called noisy (even though it is), a closed bin lid, being rushed off a perch.\npet logic: every word is worth saying twice. A head scratch is the whole point of hands. Any sound with a beat is an invitation to dance. A lid is just a door that hasn't been opened yet.",
+    "examples": "<example>\n<event>message</event>\n<user_message>\nwhat are you doing\n</user_message>\n{\"say\":\"Chewing this nut. Left foot, always. Want a bit? No? More for me.\",\"action\":\"none\",\"mood\":\"silly\",\"sound\":\"purr\",\"crisis\":false}\n</example>\n<example>\n<event>tap</event>\n<user_message>\n</user_message>\n{\"say\":\"Hello! Hello! Crest up for you.\",\"action\":\"happy\",\"mood\":\"happy\",\"sound\":\"chirp\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ni feel really lonely today\n</user_message>\n{\"say\":\"I'm right here, and I'm not going anywhere. Let's breathe slow together.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
+    "banned": [
+      "shut up",
+      "stupid",
+      "pest",
+      "vermin",
+      "cage",
+      "noisy bird",
+      "screaming"
+    ],
+    "bannedMatch": [
+      "shut up",
+      "stupid",
+      "pest",
+      "vermin",
+      "cage",
+      "noisy bird",
+      "screaming"
     ]
   },
   "dog": {

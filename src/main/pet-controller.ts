@@ -71,6 +71,9 @@ import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMe
 import { MIMIC_DETUNE, MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, copyable, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic, type MimicPick } from '../shared/lyrebird/mimic.js';
 import { pickPhrase } from '../shared/lyrebird/phrases.js';
 import { micProblemBubble, micProblemDisables, type MicProblem } from '../shared/lyrebird/mic.js';
+import { copyVoiceOn, phrasesOf, voiceProfile } from '../shared/voice-profiles.js';
+import { cockatooAnim, CockatooTimers, HANG_SPEED_MUL, HANG_TRICK_ID, musicDanceDue, musicPlaying, planHang } from '../shared/cockatoo/behaviour.js';
+import { senseAudio } from './cockatoo-music.js';
 import { SPECIES_IDS } from '../shared/species/index.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
@@ -601,7 +604,7 @@ export class PetController {
       x: this.state.x,
       y: this.state.y,
       facing: this.state.facing,
-      anim: animationFor(this.state),
+      anim: cockatooAnim(this.species(), this.state, animationFor(this.state)),
       mode: this.state.mode,
       displayId: this.state.displayId,
       width,
@@ -762,6 +765,7 @@ export class PetController {
 
   /** A signature's own effect (the dragon's fire puff, the frog's fly, the cat's cup), part-way into the behaviour. */
   private behaviourFx(species: string, pick: BehaviourPick): void {
+    if (species === 'cockatoo' && pick.def.id === 'topHang') this.cockatooHang();
     const fx = BEHAVIOUR_FX[species]?.[pick.def.id];
     if (!fx) return;
     const id = pick.def.id;
@@ -1400,6 +1404,7 @@ export class PetController {
     }
     this.ambient(now, env.paused);
     this.lyreTick(now, env.paused);
+    this.cockatooTick(now, env.paused);
     if (!this.demo) {
       if (this.isLead()) this.maybeBatch(now, s);
       this.persist(now);
@@ -1577,7 +1582,7 @@ export class PetController {
         break;
       case 'lyreHold':
         // the lyrebird listens, thinks, then sings your voice back: it stays put meanwhile (the overlay draws the pose)
-        if (this.species() === 'lyrebird') this.hold('listen', Math.min(12_000, Math.max(300, g.value ?? 1500)));
+        if (voiceProfile(this.species())) this.hold('listen', Math.min(12_000, Math.max(300, g.value ?? 1500)));
         break;
       case 'dragStart':
         this.dragging = true;
@@ -1802,8 +1807,9 @@ export class PetController {
       // the kangaroo's shadow-box bounces and jabs: under reduced motion it is hearts, like the other species' big tricks
       if (id === 'shadowbox' && this.reducedMotion()) id = 'hearts';
       // the lyrebird's display side-steps and shimmers: under reduced motion it is hearts too (the rig still fans slowly)
-      if (id === 'lyredisplay' && this.reducedMotion()) id = 'hearts';
-      if (this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id ?? id;
+      if ((id === 'lyredisplay' || id === 'cockydance') && this.reducedMotion()) id = 'hearts';
+      // (the cockatoo always dances when double-tapped)
+      if (id !== 'cockydance' && this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id ?? id;
       this.playSoundOf('doubleTap', now);
       if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);
     } else if (out.reaction) {
@@ -2561,12 +2567,13 @@ export class PetController {
 
   /** Rarely, at idle: copy another sound (a bird it knows, another pet in its own pitch, a Perch chime) or say a phrase. */
   private lyreTick(now: number, paused: boolean): void {
-    if (this.species() !== 'lyrebird' || this.demo || paused) return;
+    if (!voiceProfile(this.species()) || this.demo || paused) return;
     const gate = { soundsAllowed: this.soundsAllowed(now), idle: this.available(now) && this.state.mode !== 'walk', hushed: this.dnd(now) || this.isShy() };
-    if (mimicDue(now, this.lyreMimicAt, gate)) {
+    // only the lyrebird copies other sounds; every talking pet (the cockatoo too) says its learned phrases now and then
+    if (this.species() === 'lyrebird' && mimicDue(now, this.lyreMimicAt, gate)) {
       this.lyreMimicAt = nextAt(now, Math.random, MIMIC_GAP_MS);
       this.lyreMimic(now);
-    } else if (this.store.get().lyrePhrases.length && mimicDue(now, this.lyrePhraseAt, gate)) {
+    } else if (phrasesOf(this.species(), this.store.get()).length && mimicDue(now, this.lyrePhraseAt, gate)) {
       this.lyrePhraseAt = nextAt(now, Math.random, PHRASE_GAP_MS);
       this.sayLearnedPhrase();
     }
@@ -2589,27 +2596,29 @@ export class PetController {
    */
   sayLearnedPhrase(text?: string): void {
     const s = this.store.get();
-    const phrase = text ?? pickPhrase(s.lyrePhrases, Math.random, this.lyreLastPhrase);
-    if (!phrase || this.species() !== 'lyrebird') return;
+    const vp = voiceProfile(this.species());
+    const phrase = text ?? pickPhrase(phrasesOf(this.species(), s), Math.random, this.lyreLastPhrase);
+    if (!phrase || !vp) return;
     this.lyreLastPhrase = phrase;
     const now = Date.now();
     // the bird voice adds an intro whistle and sometimes a repeat: hold the pose for a typical song's length
     this.hold('reach', 3400);
-    if (s.speechBubbles) this.say({ text: `♪ ${phrase} ♪`, action: 'none' });
+    if (s.speechBubbles) this.say({ text: vp.bubble(phrase), action: 'none' });
     if (this.soundsAllowed(now)) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:lyre', { type: 'say', text: phrase });
   }
 
   /** A break reminder (a refresh offer) may come with a learned phrase, a beat after the offer. */
   lyreBreakPhrase(): void {
-    if (this.species() !== 'lyrebird' || !this.store.get().lyrePhrases.length || Math.random() >= BREAK_PHRASE_CHANCE) return;
+    if (!phrasesOf(this.species(), this.store.get()).length || Math.random() >= BREAK_PHRASE_CHANCE) return;
     setTimeout(() => this.sayLearnedPhrase(), 2600);
   }
 
   /** "Copy me" in the menu: listen (the overlay opens the mic for up to 5 s, then sings it back). */
   lyreListen(): void {
-    if (this.species() !== 'lyrebird') return;
-    if (!this.store.get().lyreCopyVoice) {
-      this.say({ text: 'Turn on "Let the lyrebird copy your voice" in the Den first, and I will.', action: 'think' });
+    const vp = voiceProfile(this.species());
+    if (!vp) return;
+    if (!copyVoiceOn(this.species(), this.store.get())) {
+      this.say({ text: `Turn on "${vp.denLabel}" in the Den first, and I will.`, action: 'think' });
       return;
     }
     this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:lyre', { type: 'listen' });
@@ -2622,8 +2631,39 @@ export class PetController {
 
   /** The overlay could not use the mic: a friendly bubble, and the setting goes back off when it would only fail again. */
   lyreMicProblem(problem: MicProblem): void {
-    if (micProblemDisables(problem) && this.store.get().lyreCopyVoice) this.store.update({ lyreCopyVoice: false });
+    const key = (this.pack && voiceProfile(this.species())?.copyKey) || 'lyreCopyVoice';
+    if (micProblemDisables(problem) && this.store.get()[key]) this.store.update({ [key]: false });
     this.say({ text: micProblemBubble(problem, process.platform), action: 'think' });
+  }
+
+  // ---------- the cockatoo: the upside-down hang, dancing to music (src/shared/cockatoo/behaviour.ts) ----------
+
+  private cocky = new CockatooTimers();
+
+  /** topHang: after its crouch and flap, it flies up to the top edge of the work area, hangs there, then flies down. */
+  private cockatooHang(): void {
+    setTimeout(() => {
+      if (this.state.behaviour?.id !== 'topHang' || this.shy) return;
+      const displays = this.overlays.displays();
+      const d = displays.find((x) => x.id === this.state.displayId) ?? displays[0];
+      if (!d) return;
+      const { width, height } = this.dims();
+      const path = planHang({ x: this.state.x, y: this.state.y }, flightBounds(d, width, height), Math.random, height);
+      this.cocky.lastHangAt = Date.now();
+      this.act({ type: 'fly', id: HANG_TRICK_ID, anim: 'fly', path, calm: 'flap', speedMul: HANG_SPEED_MUL });
+    }, 450);
+  }
+
+  /** Sound has been playing a while (macOS pmset, never the microphone): now and then the cockatoo dances to it. */
+  private cockatooTick(now: number, paused: boolean): void {
+    if (this.species() !== 'cockatoo' || this.demo || paused || this.store.get().temperament === 'off') return;
+    const ic = this.hh?.interruptState(now);
+    const playing = musicPlaying(senseAudio(now), !!ic?.meeting || this.isRecording());
+    const idle = this.available(now) && this.state.mode !== 'walk';
+    const hushed = this.dnd(now) || this.quietHours(now) || !!ic?.fullscreen || this.shy !== null;
+    if (!musicDanceDue({ playing, now, lastDanceAt: this.cocky.lastMusicDanceAt, idle, reducedMotion: this.reducedMotion(), hushed })) return;
+    this.cocky.lastMusicDanceAt = now;
+    this.startTrick('cockydance');
   }
 
   // ---------- talking ----------

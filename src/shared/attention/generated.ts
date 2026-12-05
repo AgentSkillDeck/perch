@@ -217,6 +217,12 @@ export const ATTENTION: AttentionData = {
       "anim": "reach",
       "then": "puff",
       "sound": "call"
+    },
+    "cockatoo": {
+      "desc": "a cheery hello at the cursor, then the crest snaps up and it bobs its head",
+      "anim": "reach",
+      "then": "dance",
+      "sound": "chirp"
     }
   },
   "toys": {
@@ -1350,6 +1356,429 @@ export const PLAY_LINES: Record<string, PlayLineFile> = {
         "action": "sit",
         "say": "Other side of the screen. Too much walking.",
         "emoji": []
+      }
+    ]
+  },
+  "cockatoo": {
+    "species": "cockatoo",
+    "version": 1,
+    "lines": [
+      {
+        "id": "cockatoo-play-001",
+        "trigger": "ladder1",
+        "mood": "concerned",
+        "action": "none",
+        "say": "Head tilted your way. Hello? Hello?",
+        "emoji": [
+          "👀"
+        ]
+      },
+      {
+        "id": "cockatoo-play-002",
+        "trigger": "ladder1",
+        "mood": "calm",
+        "action": "listen",
+        "say": "One eye on you. Crest half up."
+      },
+      {
+        "id": "cockatoo-play-003",
+        "trigger": "ladder1",
+        "mood": "silly",
+        "action": "none",
+        "say": "Leaned right over to see you. Nearly fell off."
+      },
+      {
+        "id": "cockatoo-play-004",
+        "trigger": "ladder2",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Waddled a bit closer. Just a few steps."
+      },
+      {
+        "id": "cockatoo-play-005",
+        "trigger": "ladder2",
+        "mood": "happy",
+        "action": "none",
+        "say": "Waddle, waddle, bob. Closer now. Hi!",
+        "emoji": [
+          "🦜"
+        ]
+      },
+      {
+        "id": "cockatoo-play-006",
+        "trigger": "ladder2",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Sitting near your cursor. Very casual."
+      },
+      {
+        "id": "cockatoo-play-007",
+        "trigger": "ladder3",
+        "mood": "silly",
+        "action": "listen",
+        "say": "Hello! Hello! That's cockatoo for \"over here\"."
+      },
+      {
+        "id": "cockatoo-play-008",
+        "trigger": "ladder3",
+        "mood": "gentle",
+        "action": "listen",
+        "say": "A soft little whistle. That means hello.",
+        "emoji": [
+          "🎵"
+        ]
+      },
+      {
+        "id": "cockatoo-play-009",
+        "trigger": "ladder3",
+        "mood": "happy",
+        "action": "listen",
+        "say": "Yoo-hoo! The one with the yellow crest!"
+      },
+      {
+        "id": "cockatoo-play-010",
+        "trigger": "ladder4",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Crest up! That means let's play.",
+        "emoji": [
+          "✨"
+        ]
+      },
+      {
+        "id": "cockatoo-play-011",
+        "trigger": "ladder4",
+        "mood": "proud",
+        "action": "dance",
+        "say": "A little head bob, just for you. Play?"
+      },
+      {
+        "id": "cockatoo-play-012",
+        "trigger": "ladder4",
+        "mood": "silly",
+        "action": "dance",
+        "say": "Bob, bob, bob. Join in? Join in?"
+      },
+      {
+        "id": "cockatoo-play-013",
+        "trigger": "ladder5",
+        "mood": "happy",
+        "action": "none",
+        "say": "Found a ball. Not giving it back. Kidding. Want it?"
+      },
+      {
+        "id": "cockatoo-play-014",
+        "trigger": "ladder5",
+        "mood": "silly",
+        "action": "none",
+        "say": "Brought you a toy. I only chewed it a bit."
+      },
+      {
+        "id": "cockatoo-play-015",
+        "trigger": "ladder5",
+        "mood": "proud",
+        "action": "none",
+        "say": "A ball! Carried it in one foot all the way."
+      },
+      {
+        "id": "cockatoo-play-016",
+        "trigger": "ladder6",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Sitting right here. Head tilted. Waiting."
+      },
+      {
+        "id": "cockatoo-play-017",
+        "trigger": "ladder6",
+        "mood": "dramatic",
+        "action": "sit",
+        "say": "A whole cockatoo is waiting. Crest and all."
+      },
+      {
+        "id": "cockatoo-play-018",
+        "trigger": "ladder6",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Still here. Still fluffy. Still saying hello."
+      },
+      {
+        "id": "cockatoo-play-019",
+        "trigger": "delighted",
+        "mood": "happy",
+        "action": "happy",
+        "say": "You came! Crest's right up!",
+        "emoji": [
+          "💃"
+        ]
+      },
+      {
+        "id": "cockatoo-play-020",
+        "trigger": "delighted",
+        "mood": "silly",
+        "action": "dance",
+        "say": "Happy whistle, happy dance, happy you."
+      },
+      {
+        "id": "cockatoo-play-021",
+        "trigger": "delighted",
+        "mood": "happy",
+        "action": "hearts",
+        "say": "There you are! Hello, hello, hello!"
+      },
+      {
+        "id": "cockatoo-play-022",
+        "trigger": "sulk",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Turned side-on. Crest flat. Very cross."
+      },
+      {
+        "id": "cockatoo-play-023",
+        "trigger": "sulk",
+        "mood": "proud",
+        "action": "none",
+        "say": "A little hiss. That's my grumpy noise."
+      },
+      {
+        "id": "cockatoo-play-024",
+        "trigger": "sulk",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Fine. I'll talk to the window instead."
+      },
+      {
+        "id": "cockatoo-play-025",
+        "trigger": "forgive",
+        "mood": "gentle",
+        "action": "happy",
+        "say": "All right. Friends again. Scratch?"
+      },
+      {
+        "id": "cockatoo-play-026",
+        "trigger": "forgive",
+        "mood": "calm",
+        "action": "happy",
+        "say": "Sulk's over. Cockatoos forgive. Eventually."
+      },
+      {
+        "id": "cockatoo-play-027",
+        "trigger": "forgive",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Forgiven! Got a sunflower seed? Just asking."
+      },
+      {
+        "id": "cockatoo-play-028",
+        "trigger": "fetchDone",
+        "mood": "sleepy",
+        "action": "sit",
+        "say": "Fetched it. Kept it a bit. Now nap time."
+      },
+      {
+        "id": "cockatoo-play-029",
+        "trigger": "fetchDone",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Caught it every time! Left foot, every time."
+      },
+      {
+        "id": "cockatoo-play-030",
+        "trigger": "fetchDone",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Great game. Can I keep the ball? Please?"
+      },
+      {
+        "id": "cockatoo-play-031",
+        "trigger": "hideFound",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Found me! The crest gave it away."
+      },
+      {
+        "id": "cockatoo-play-032",
+        "trigger": "hideFound",
+        "mood": "happy",
+        "action": "happy",
+        "say": "You spotted me! I'm very white. Hard to hide."
+      },
+      {
+        "id": "cockatoo-play-033",
+        "trigger": "hideFound",
+        "mood": "proud",
+        "action": "happy",
+        "say": "Caught! Sharp eyes. Best seeker on the desk."
+      },
+      {
+        "id": "cockatoo-play-034",
+        "trigger": "hideTimeout",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Came out myself. I wanted to chat."
+      },
+      {
+        "id": "cockatoo-play-035",
+        "trigger": "hideTimeout",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Got bored hiding. Said hello to a window."
+      },
+      {
+        "id": "cockatoo-play-036",
+        "trigger": "hideTimeout",
+        "mood": "sleepy",
+        "action": "sit",
+        "say": "Done hiding. Had a little nap on one foot."
+      },
+      {
+        "id": "cockatoo-play-037",
+        "trigger": "refreshStretch",
+        "mood": "happy",
+        "action": "wave",
+        "say": "Stretch with me? Wings up, nice and big."
+      },
+      {
+        "id": "cockatoo-play-038",
+        "trigger": "refreshStretch",
+        "mood": "gentle",
+        "action": "wave",
+        "say": "Shoulders tight? Let's stretch together, slowly."
+      },
+      {
+        "id": "cockatoo-play-039",
+        "trigger": "refreshStretch",
+        "mood": "proud",
+        "action": "wave",
+        "say": "Quick stretch? Watch my wings. Yellow underneath!"
+      },
+      {
+        "id": "cockatoo-play-040",
+        "trigger": "refreshBreathe",
+        "mood": "gentle",
+        "action": "breathe",
+        "say": "Slow breath with me? Crest down, nice and calm."
+      },
+      {
+        "id": "cockatoo-play-041",
+        "trigger": "refreshBreathe",
+        "mood": "calm",
+        "action": "breathe",
+        "say": "One quiet minute? No squawks, just breathing."
+      },
+      {
+        "id": "cockatoo-play-042",
+        "trigger": "refreshBreathe",
+        "mood": "calm",
+        "action": "breathe",
+        "say": "In, and out. Soft as a feather."
+      },
+      {
+        "id": "cockatoo-play-043",
+        "trigger": "refreshPlay",
+        "mood": "silly",
+        "action": "zoomies",
+        "say": "Thirty seconds of mucking about? I'll fly the laps."
+      },
+      {
+        "id": "cockatoo-play-044",
+        "trigger": "refreshPlay",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Quick dance break? I've got the moves ready."
+      },
+      {
+        "id": "cockatoo-play-045",
+        "trigger": "refreshPlay",
+        "mood": "silly",
+        "action": "happy",
+        "say": "Play break! Short one. Then back to chewing."
+      },
+      {
+        "id": "cockatoo-play-046",
+        "trigger": "refreshWater",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "Water break? Even chatty birds need a sip."
+      },
+      {
+        "id": "cockatoo-play-047",
+        "trigger": "refreshWater",
+        "mood": "calm",
+        "action": "sit",
+        "say": "A drink of water? All this talking is thirsty work."
+      },
+      {
+        "id": "cockatoo-play-048",
+        "trigger": "refreshWater",
+        "mood": "concerned",
+        "action": "sit",
+        "say": "Sip some water, please? I'll mind your seat."
+      },
+      {
+        "id": "cockatoo-play-049",
+        "trigger": "refreshAccept",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Ace! Great choice. Proud of you.",
+        "emoji": [
+          "🎵"
+        ]
+      },
+      {
+        "id": "cockatoo-play-050",
+        "trigger": "refreshAccept",
+        "mood": "proud",
+        "action": "hearts",
+        "say": "Good on you! Doing it together."
+      },
+      {
+        "id": "cockatoo-play-051",
+        "trigger": "refreshAccept",
+        "mood": "gentle",
+        "action": "happy",
+        "say": "Lovely. A happy little whistle for you."
+      },
+      {
+        "id": "cockatoo-play-052",
+        "trigger": "refreshDecline",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Later, then. I'll keep muttering."
+      },
+      {
+        "id": "cockatoo-play-053",
+        "trigger": "refreshDecline",
+        "mood": "silly",
+        "action": "sit",
+        "say": "No worries. Back to chewing this."
+      },
+      {
+        "id": "cockatoo-play-054",
+        "trigger": "refreshDecline",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "Okay. I'll be right here, head tilted."
+      },
+      {
+        "id": "cockatoo-play-055",
+        "trigger": "playApart",
+        "mood": "gentle",
+        "action": "sit",
+        "say": "You're on the other screen. Even my hello won't reach."
+      },
+      {
+        "id": "cockatoo-play-056",
+        "trigger": "playApart",
+        "mood": "concerned",
+        "action": "sit",
+        "say": "Can't reach you over there. Bring me across?"
+      },
+      {
+        "id": "cockatoo-play-057",
+        "trigger": "playApart",
+        "mood": "silly",
+        "action": "sit",
+        "say": "Other display? I could fly there. Probably shouldn't."
       }
     ]
   },

@@ -1,0 +1,385 @@
+{
+  "$comment": "Season lines (cockatoo): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cockatoo",
+  "species": "cockatoo",
+  "version": 1,
+  "lines": [
+    {
+      "id": "cockatoo-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Chilly one. Fluffed into a white ball.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Cold morning! Crest up to keep warm.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Winter. Even cockies like a warm spot.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "On one foot, the other tucked in. Toasty.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Had a little dance to warm up. It worked.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Cold air. Warm feathers. Sleepy bird.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shook my feathers. Frost went everywhere!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Big shimmy! Crest wobbled, tail too.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "All shaken off. Back to the warm spot?",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! So many shiny things to chew.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Pretty lights. My crest matches the gold ones.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Holiday month. I've learned \"jingle\". Just \"jingle\".",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Perched by the fairy lights. My crest glows gold.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tinsel! Can I chew the tinsel? No? Fair.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive bob, festive bob. Everyone dance.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A parcel! I'll open it with my beak.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapping by chewing. Very thorough.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Sunflower seeds! Best present ever.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spooky week. Watch me hang upside down. Like a bat.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Eerie week. I'll keep watch from up high.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Costume week. I'm going as a snowball. Already white.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! Rawk! Did that scare you? A bit?",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Found a pumpkin seed. Spooky and crunchy.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A tiny creaky hello. Boo.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Happy birthday! Happy birthday! Happy birthday!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. Best bird luck ever.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Birthday? Is there cake? Is it made of seeds?",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party dance! Crest up, everybody!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Confetti in my crest. Decorated.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my little party. Whistle.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Merry Christmas! Merry Christmas! I can say it twice!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "It's Christmas. Sunshine, seeds, and you. Perfect.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Christmas! A nut with a bow on top, please.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Danced by the tree! My crest sparkled!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "I sang jingle bells. Just the \"jingle\" bit.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A little tree for a big white bird. Thank you.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Happy New Year! Happy New Year!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "My resolution: learn three new words. And \"biscuit\".",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A new year together. Crest up for that.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one, rawk! Happy New Year!",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "The fireworks went boom. Crest went up. Boom.",
+      "emoji": []
+    },
+    {
+      "id": "cockatoo-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Counted down with soft little whistles.",
+      "emoji": []
+    }
+  ]
+}

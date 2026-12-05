@@ -98,7 +98,7 @@ export function stepBallGame(run0: JointRun, w: World, now: number, rng: Rng): S
       const b = floor ? makeToy('ball', h.x + dir * h.width * 0.6, floor, h.displayId, scale) : null;
       const actions: PetActionOut[] = [out(holder, { type: 'face', toward: first.id }), out(holder, { type: 'anim', anim: 'bow', holdMs: 600 }), say(holder, 'excited')];
       for (const id of run.pets) if (id !== holder) actions.push(out(id, { type: 'face', toward: holder }), out(id, { type: 'anim', anim: 'stare', holdMs: 600 }));
-      return { run: to(withBall(run, b, now), 'show', now, { order, it: holder, round: 0, mode: pickBallMode(run.reducedMotion, rng) }), actions, banter: false, end: null };
+      return { run: to(withBall(run, b, now), 'show', now, { order, it: holder, round: 0, mode: run.special === 'cockyBallThief' && !run.reducedMotion ? 'keepAway' : pickBallMode(run.reducedMotion, rng) }), actions, banter: false, end: null };
     }
     case 'show': {
       if (since < 800) return idle(run);

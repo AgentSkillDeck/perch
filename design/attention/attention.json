@@ -47,7 +47,8 @@
     "slime": { "desc": "wobble", "anim": "squish", "then": "happy", "sound": "boop" },
     "guineapig": { "desc": "a popcorn, then a wheek up at the cursor", "anim": "hop", "then": "reach", "sound": "call" },
     "kangaroo": { "desc": "stands tall on the tail to look at the cursor, then a big boing", "anim": "reach", "then": "hop", "sound": "call" },
-    "lyrebird": { "desc": "a bright whistle at the cursor, then the tail fans up over its head", "anim": "reach", "then": "puff", "sound": "call" }
+    "lyrebird": { "desc": "a bright whistle at the cursor, then the tail fans up over its head", "anim": "reach", "then": "puff", "sound": "call" },
+    "cockatoo": { "desc": "a cheery hello at the cursor, then the crest snaps up and it bobs its head", "anim": "reach", "then": "dance", "sound": "chirp" }
   },
 
   "toys": {

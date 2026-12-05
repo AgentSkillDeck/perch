@@ -234,7 +234,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
   function renderSpecies(): void {
     const grid = $('mp-species');
     // the pets people most often have come first
-    const order = ['dog', 'retriever', 'doodle', 'cat', 'bunny', 'guineapig', 'hamster', 'duck', 'penguin', 'frog', 'kangaroo', 'lyrebird', 'dragon', 'slime'];
+    const order = ['dog', 'retriever', 'doodle', 'cat', 'bunny', 'guineapig', 'hamster', 'duck', 'penguin', 'frog', 'kangaroo', 'lyrebird', 'cockatoo', 'dragon', 'slime'];
     const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
     const packs = (snap?.packs ?? []).filter((p) => p.builtIn && p.manifest.type === 'procedural' && (SPECIES_IDS as readonly string[]).includes(p.manifest.id)).sort((a, b) => rank(a.manifest.id) - rank(b.manifest.id));
     grid.replaceChildren(

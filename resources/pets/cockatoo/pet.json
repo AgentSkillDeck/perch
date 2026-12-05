@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "cockatoo",
+  "name": "Sunny the cockatoo",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "cockatoo",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "hello! hello! crest up for you.",
+    "is it bin day? it feels like bin day.",
+    "head scratch? just there. perfect.",
+    "I'll dance to anything with a beat.",
+    "left foot for snacks. right foot for standing.",
+    "I said your name twice. it's a compliment.",
+    "flap, flap, glide. that's how cockies fly.",
+    "chewing this. don't mind me.",
+    "I'm keeping my screech nice and quiet for you.",
+    "g'day. g'day!"
+  ]
+}

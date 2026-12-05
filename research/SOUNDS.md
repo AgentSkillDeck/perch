@@ -95,3 +95,11 @@ Every pet got sounds for the things it does on its own, not just for touches. Re
   - `WELCOME_SFX`, the hello when you come back;
   - `ANSWER_SFX`, Play together's call and answer.
 - **Not auditioned by ear.** The synth calls are the most likely to want a tweak: cat trill and chatter, dog aroo, frog pouch croak, guinea pig chirrup. Each is one recipe in `make-pack.mjs`.
+
+## The cockatoo (2026-12-06)
+
+Sunny the cockatoo is synth-only, like the kangaroo and the lyrebird: ten live voices in `src/renderer/voice/cocky-voices.ts` (`cocky-contact`, `cocky-chatter`, `cocky-whistle`, `cocky-squawk`, `cocky-hello`, `cocky-hiss`, `cocky-grind`, `cocky-click`, `cocky-flap`, `cocky-screech`). Research and sources: `~/.orca/bots/senioraiengineer/research/cockatoo-behaviour.md`.
+
+- **The screech is rare and soft:** only the `screech` behaviour plays it (a 90-minute cooldown, rare weight), never a touch, a greeting or the generic call. It is low-passed at 3.6 kHz, under 0.6 s, and its peak (0.2) is below every other cockatoo call (tests/cockatoo.test.ts checks both).
+- **Raspy, not pure:** the calls are sawtooth notes through a band-pass formant, chopped by a 70–110 Hz square LFO (the rasp), with noise in the pitch for the chaotic, broadband quality of a cockatoo's syrinx.
+- **The parrot voice** (`src/shared/cockatoo/parrot-voice.ts`) is pure DSP on the user's recording: +5 semitones (WSOLA, timing kept), a high-pass at 380 Hz, a nasal peak at 1.35 kHz, a 2.9 kHz pinch, soft saturation, a 95 Hz rasp and a little breath, mixed with some of the dry shifted voice so the words stay clear. `npx tsx scripts/parrot-voice-check.ts` runs `say` phrases through it and the app's own Whisper: 18 of 19 words recognised.
