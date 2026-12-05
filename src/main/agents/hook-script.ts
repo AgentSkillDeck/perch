@@ -1,7 +1,8 @@
 /**
  * The hook script Claude Code runs (written to <userData>/agent-hooks/perch-agent-hook.cjs on install and on every
- * start of the hook server). It runs under Perch's own binary in Node mode (ELECTRON_RUN_AS_NODE=1), so it needs no
- * Node install. Plain CommonJS, no dependencies.
+ * start of the hook server). It runs under the user's own Node.js (found when the hooks are turned on): Perch's
+ * binary can't run scripts, its runAsNode fuse is off (electron-builder.yml, review L13). Plain CommonJS, no
+ * dependencies, any Node version Claude Code itself would run on.
  *
  * It FAILS OPEN on every path: no config, no socket, a refused connection, a malformed reply, a timeout, anything at
  * all, and it prints nothing and exits 0, so Claude Code carries on exactly as without Perch (its own prompt in the
@@ -26,7 +27,7 @@ export const HOOK_SCRIPT_SOURCE = String.raw`'use strict';
 var fs = require('fs');
 var net = require('net');
 var path = require('path');
-var KEYS = ['command', 'description', 'file_path', 'notebook_path', 'path', 'pattern', 'url', 'query', 'prompt', 'subagent_type'];
+var KEYS = ['command', 'description', 'file_path', 'notebook_path', 'path', 'pattern', 'url', 'query', 'subagent_type'];
 var done = false;
 function finish(out) {
   if (done) return;
@@ -35,6 +36,8 @@ function finish(out) {
   else process.exit(0);
 }
 process.on('uncaughtException', function () { finish(''); });
+// Perch's own smart-reply calls to claude -p are not the user's sessions
+if (process.env.PERCH_BRAIN === '1') finish('');
 var hardStop = setTimeout(function () { finish(''); }, 5000);
 var chunks = [];
 var size = 0;

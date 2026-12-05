@@ -20,7 +20,7 @@ export const WAITING_NOTIFICATIONS: ReadonlySet<string> = new Set(['permission_p
 export const HOOK_PROTOCOL = 1;
 
 /** The few tool_input fields the bubble can show. Everything else is dropped by the script. */
-export const TOOL_INPUT_KEYS = ['command', 'description', 'file_path', 'notebook_path', 'path', 'pattern', 'url', 'query', 'prompt', 'subagent_type'] as const;
+export const TOOL_INPUT_KEYS = ['command', 'description', 'file_path', 'notebook_path', 'path', 'pattern', 'url', 'query', 'subagent_type'] as const;
 const MAX_FIELD = 400;
 
 export interface HookMessage {
@@ -251,6 +251,8 @@ export function agentRows(
 export const AGENT_HOOKS_CH = { status: 'agenthooks:status', enable: 'agenthooks:enable', disable: 'agenthooks:disable' } as const;
 
 export interface AgentHooksView {
+  /** false on Windows for now: the switch is disabled */
+  supported: boolean;
   on: boolean;
   /** what Claude Code's settings file holds right now */
   state: 'installed' | 'partial' | 'absent' | 'unreadable';
@@ -272,10 +274,37 @@ export interface AgentHooksApi {
 
 /** The Den's one-line status under the switch. */
 export function hooksStatusLine(v: AgentHooksView): string {
+  if (!v.supported) return 'Not on Windows yet. Perch still taps you when an agent goes quiet.';
   if (v.state === 'unreadable') return `Perch couldn't read ${v.file}, so it left it alone.`;
   if (v.on && v.state === 'installed') return `On. Perch's hooks are in ${v.file}.`;
   if (v.on && v.state === 'partial') return `Some of Perch's hooks are missing from ${v.file}. Turn this off and on again to fix them.`;
   if (v.on) return `Perch's hooks aren't in ${v.file} any more. Turn this off and on again to add them back.`;
   if (v.state !== 'absent') return `Off, but Perch's hooks are still in ${v.file}.`;
   return 'Off. Perch only reads the list of running apps.';
+}
+
+// ---------------------------------------------------------------------------
+// Click safety on the bubble
+// ---------------------------------------------------------------------------
+
+/** Presses in the first moment after a request appears are ignored (a tap meant for the pet, a double-click). */
+export const ASK_ARM_MS = 700;
+
+export interface AskPress {
+  id: string;
+  which: 'allow' | 'deny';
+  /** ms (any clock, same as shownAt) */
+  at: number;
+}
+
+/**
+ * The answer a press + release give, or null. Both must land on the same button of the same request, and the press
+ * must come at least ASK_ARM_MS after that request appeared, so a tap aimed at the pet, or a second click after the
+ * previous request was answered, never approves something the user didn't see.
+ */
+export function askClick(press: AskPress | null, release: { id: string | null; which: 'allow' | 'deny' | null }, shownAt: number): 'allow' | 'deny' | null {
+  if (!press || !release.id || !release.which) return null;
+  if (press.id !== release.id || press.which !== release.which) return null;
+  if (press.at - shownAt < ASK_ARM_MS) return null;
+  return press.which;
 }

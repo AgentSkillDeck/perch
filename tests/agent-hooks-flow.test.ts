@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AgentHookServer, writeHookScript, type PendingAsk } from '../src/main/agents/hook-server';
 import { AgentHooks, consentDetail, type AgentHooksPet } from '../src/main/agents/hooks-feature';
@@ -20,8 +20,8 @@ interface Run {
 }
 
 /** Runs a hook the way Claude Code does: a shell command, the event JSON on stdin. */
-function runHook(command: string, event: Record<string, unknown>): Run {
-  const child = spawn('/bin/sh', ['-c', command], { stdio: ['pipe', 'pipe', 'pipe'] });
+function runHook(command: string, event: Record<string, unknown>, env: NodeJS.ProcessEnv = process.env): Run {
+  const child = spawn('/bin/sh', ['-c', command], { stdio: ['pipe', 'pipe', 'pipe'], env });
   const run: Run = { stdout: '', code: null, kill: () => child.kill('SIGTERM'), done: Promise.resolve() };
   child.stdout.on('data', (d) => (run.stdout += d));
   run.done = new Promise((resolve) => child.on('close', (code) => ((run.code = code), resolve())));
@@ -52,7 +52,7 @@ async function startServer(dir = tmp(), waitMs?: number): Promise<{ server: Agen
   const server = new AgentHookServer({ dir, waitMs });
   servers.push(server);
   await server.start();
-  // node stands in for Perch's binary (ELECTRON_RUN_AS_NODE is ignored by node)
+  // the test runner's node is "the user's Node.js"
   return { server, dir, cmd: hookCommand(process.execPath, join(dir, HOOK_SCRIPT_NAME)) };
 }
 
@@ -173,10 +173,44 @@ describe.skipIf(!posix)('hook script + local socket', () => {
     expect(Date.now() - t0).toBeLessThan(3000);
   });
 
-  it('a missing Perch binary is a quiet no-op, not an error in every Claude Code session', async () => {
-    const run = runHook(hookCommand('/nowhere/Perch', '/nowhere/perch-agent-hook.cjs'), permission());
+  it('no Node.js at all is a quiet no-op, not an error in every Claude Code session', async () => {
+    const run = runHook(hookCommand('/nowhere/node', '/nowhere/perch-agent-hook.cjs'), permission(), { PATH: '/nonexistent' });
     await run.done;
     expect(run).toMatchObject({ stdout: '', code: 0 });
+  });
+
+  it('falls back to the node on PATH when the one found at install has moved', async () => {
+    const { server, dir } = await startServer();
+    const asked = next<PendingAsk>(server, 'ask');
+    const run = runHook(hookCommand('/old/nvm/node', join(dir, HOOK_SCRIPT_NAME)), permission(), { PATH: `${dirname(process.execPath)}:/usr/bin:/bin` });
+    server.answer((await asked).id, 'allow');
+    await run.done;
+    expect(JSON.parse(run.stdout)).toEqual(ALLOW);
+  });
+
+  it("skips Perch's own smart-reply calls to claude -p (PERCH_BRAIN)", async () => {
+    const { server, cmd } = await startServer();
+    let seen = 0;
+    server.on('status', () => seen++);
+    server.on('ask', () => seen++);
+    await runHook(cmd, { session_id: 'brain', cwd: '/tmp/x', hook_event_name: 'Stop' }, { ...process.env, PERCH_BRAIN: '1' }).done;
+    const run = runHook(cmd, permission(), { ...process.env, PERCH_BRAIN: '1' });
+    await run.done;
+    expect(run.stdout).toBe('');
+    expect(seen).toBe(0);
+    expect(server.sessions()).toEqual([]);
+  });
+
+  it("a Notification about the same prompt (sent ~6 s in) doesn't withdraw the bubble", async () => {
+    const { server, cmd } = await startServer();
+    const asked = next<PendingAsk>(server, 'ask');
+    const run = runHook(cmd, permission());
+    const ask = await asked;
+    await runHook(cmd, { session_id: 's-1', cwd: '/Users/me/Project/x', hook_event_name: 'Notification', notification_type: 'permission_prompt' }).done;
+    expect(server.pending().map((a) => a.id)).toEqual([ask.id]);
+    expect(server.answer(ask.id, 'allow')).toBe(true);
+    await run.done;
+    expect(JSON.parse(run.stdout)).toEqual(ALLOW);
   });
 
   it('status events: waiting, done, gone; a Stop is announced once', async () => {
@@ -226,7 +260,7 @@ describe.skipIf(!posix)('hook script + local socket', () => {
 });
 
 class FakePet implements AgentHooksPet {
-  hooksLive = false;
+  hookCwds: ReadonlySet<string> = new Set();
   ok = true;
   shown: (AskView | null)[] = [];
   stops: string[] = [];
@@ -241,13 +275,23 @@ class FakePet implements AgentHooksPet {
   }
 }
 
-async function feature(opts: { consent?: boolean } = {}) {
+async function feature(opts: { consent?: boolean; node?: string | null; platform?: NodeJS.Platform } = {}) {
   const dir = tmp();
   const store = new SettingsStore(join(dir, 'perch-settings.json'));
   const pet = new FakePet();
   const settingsPath = join(dir, 'claude', 'settings.json');
-  const hooks = new AgentHooks({ store, userDataDir: dir, execPath: process.execPath, pet: () => pet, confirm: async () => opts.consent ?? true, settingsPath, home: '/Users/me' });
-  return { dir, store, pet, settingsPath, hooks, cmd: hookCommand(process.execPath, join(dir, 'agent-hooks', HOOK_SCRIPT_NAME)) };
+  let asked = 0;
+  const hooks = new AgentHooks({
+    store,
+    userDataDir: dir,
+    findNode: async () => (opts.node === undefined ? process.execPath : opts.node),
+    pet: () => pet,
+    confirm: async () => (asked++, opts.consent ?? true),
+    settingsPath,
+    home: '/Users/me',
+    platform: opts.platform ?? 'darwin',
+  });
+  return { dir, store, pet, settingsPath, hooks, asked: () => asked, cmd: hookCommand(process.execPath, join(dir, 'agent-hooks', HOOK_SCRIPT_NAME)) };
 }
 
 describe.skipIf(!posix)('the bubble flow (AgentHooks)', () => {
@@ -275,12 +319,31 @@ describe.skipIf(!posix)('the bubble flow (AgentHooks)', () => {
     expect(f.hooks.listening).toBe(false);
   });
 
+  it("without Node.js it says so and changes nothing (no dialog either)", async () => {
+    const f = await feature({ node: null });
+    live.push(f.hooks);
+    const v = await f.hooks.enable();
+    expect(v.on).toBe(false);
+    expect(v.message).toMatch(/needs Node\.js/);
+    expect(f.asked()).toBe(0);
+    expect(existsSync(f.settingsPath)).toBe(false);
+  });
+
+  it('stays off on Windows for now: no dialog, nothing written', async () => {
+    const f = await feature({ platform: 'win32' });
+    live.push(f.hooks);
+    const v = await f.hooks.enable();
+    expect(v).toMatchObject({ supported: false, on: false });
+    expect(f.asked()).toBe(0);
+    expect(existsSync(f.settingsPath)).toBe(false);
+  });
+
   it('request -> bubble -> Allow -> allow output -> bubble cleared', async () => {
     const f = await feature();
     live.push(f.hooks);
     const v = await f.hooks.enable();
     expect(v).toMatchObject({ on: true, state: 'installed' });
-    expect(f.pet.hooksLive).toBe(true);
+    expect(f.hooks.listening).toBe(true);
     const run = runHook(f.cmd, permission());
     await waitFor(() => f.pet.shown.some((x) => x));
     const view = f.pet.shown.at(-1)!;
@@ -354,6 +417,8 @@ describe.skipIf(!posix)('the bubble flow (AgentHooks)', () => {
     await waitFor(() => f.pet.stops.length === 1);
     expect(f.pet.stops).toEqual(['Claude Code']);
     expect(f.hooks.sessions()[0]).toMatchObject({ state: 'done' });
+    // the process-list guess stays quiet for this folder only
+    expect([...f.pet.hookCwds]).toEqual(['/w']);
   });
 
   it('turning off removes the hooks cleanly and stops listening; a waiting hook falls back', async () => {
@@ -368,7 +433,7 @@ describe.skipIf(!posix)('the bubble flow (AgentHooks)', () => {
     await run.done;
     expect(run.stdout).toBe('');
     expect(f.hooks.listening).toBe(false);
-    expect(f.pet.hooksLive).toBe(false);
+    expect(f.pet.hookCwds.size).toBe(0);
     expect(JSON.parse(readFileSync(f.settingsPath, 'utf8'))).toEqual({});
     expect(existsSync(join(f.dir, 'agent-hooks', HOOK_SCRIPT_NAME))).toBe(false);
     expect(f.store.get().agentHooks).toBe(false);

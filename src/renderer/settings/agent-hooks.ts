@@ -16,6 +16,8 @@ export function initAgentHooks(api: AgentHooksApi | undefined, $: <T extends HTM
   const show = (v: AgentHooksView | null) => {
     if (!v) return;
     sw.checked = v.on;
+    sw.dataset.unsupported = v.supported ? '' : '1';
+    if (!v.supported) sw.disabled = true;
     for (const el of document.querySelectorAll('.agent-hooks-file')) el.textContent = v.file;
     status.textContent = v.message ? `${v.message} ${hooksStatusLine(v)}` : hooksStatusLine(v);
     // hooks left behind with the switch off (a reset, another copy of Perch): one click takes them out
@@ -29,7 +31,7 @@ export function initAgentHooks(api: AgentHooksApi | undefined, $: <T extends HTM
       show(await p);
     } finally {
       busy = false;
-      sw.disabled = false;
+      sw.disabled = sw.dataset.unsupported === '1';
       remove.disabled = false;
     }
   };

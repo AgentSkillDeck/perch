@@ -25,13 +25,15 @@ export interface AgentHooksPet {
   canAsk(): boolean;
   showAsk(view: ReturnType<typeof askView> | null): void;
   onHookStop(agent: string): void;
-  hooksLive: boolean;
+  /** folders of live hook sessions: the process-list guess stays quiet for a Claude Code session in one of them */
+  hookCwds: ReadonlySet<string>;
 }
 
 export interface AgentHooksDeps {
   store: SettingsStore;
   userDataDir: string;
-  execPath: string;
+  /** the user's Node.js (absolute path), or null: the hook script runs on it */
+  findNode(): Promise<string | null>;
   pet: () => AgentHooksPet | null;
   /** the consent dialog: true = go ahead */
   confirm(file: string): Promise<boolean>;
@@ -39,7 +41,13 @@ export interface AgentHooksDeps {
   onStatus?: () => void;
   settingsPath?: string;
   home?: string;
+  platform?: NodeJS.Platform;
   warn?: (msg: string) => void;
+}
+
+/** Windows: Claude Code's hook shell there is unverified, so the switch stays off rather than write an untested command. */
+export function hooksSupported(platform: NodeJS.Platform): boolean {
+  return platform !== 'win32';
 }
 
 export class AgentHooks {
@@ -73,7 +81,11 @@ export class AgentHooks {
       const server = new AgentHookServer({ dir: this.dir });
       server.on('ask', (ask: PendingAsk) => this.onAsk(server, ask));
       server.on('withdraw', () => this.refreshAsk());
-      server.on('status', () => this.deps.onStatus?.());
+      server.on('status', (list: HookSession[]) => {
+        const p = this.deps.pet();
+        if (p) p.hookCwds = new Set(list.map((x) => x.cwd).filter(Boolean));
+        this.deps.onStatus?.();
+      });
       server.on('stop', (sess: HookSession) => this.deps.pet()?.onHookStop(sess.agent));
       this.server = server;
       try {
@@ -88,7 +100,7 @@ export class AgentHooks {
       await server.stop();
       this.deps.pet()?.showAsk(null);
     }
-    if (pet) pet.hooksLive = this.listening;
+    if (pet && !this.listening) pet.hookCwds = new Set();
   }
 
   /** Settings changed (pause, Quiet, speech bubbles): requests the pet can no longer show go back to the terminal. */
@@ -122,6 +134,7 @@ export class AgentHooks {
 
   async view(message: string | null = null): Promise<AgentHooksView> {
     return {
+      supported: hooksSupported(this.deps.platform ?? process.platform),
       on: this.deps.store.get().agentHooks,
       state: await hooksStatus(this.settingsPath),
       file: tildePath(this.settingsPath, this.home),
@@ -135,9 +148,12 @@ export class AgentHooks {
     if (this.busy) return this.view();
     this.busy = true;
     try {
+      if (!hooksSupported(this.deps.platform ?? process.platform)) return await this.view('Not on Windows yet, sorry. The terminal prompt works as usual.');
+      const node = await this.deps.findNode();
+      if (!node) return await this.view('This needs Node.js, and Perch couldn’t find it. Install it from nodejs.org, then try again.');
       if (!(await this.deps.confirm(tildePath(this.settingsPath, this.home)))) return await this.view();
       const script = await writeHookScript(this.dir);
-      const r = await installHooks(this.settingsPath, hookCommand(this.deps.execPath, script));
+      const r = await installHooks(this.settingsPath, hookCommand(node, script));
       if (r.backupPath) this.lastBackup = r.backupPath;
       this.deps.store.update({ agentHooks: true });
       await this.sync();
@@ -180,7 +196,7 @@ export function consentDetail(file: string): string {
   return [
     `Perch will add a few hooks to ${file} so Claude Code can tell Perch when it's waiting on you, and ask you from the pet's bubble.`,
     '',
-    `What's added: one command (Perch's own ${HOOK_SCRIPT_NAME}) on PermissionRequest, Notification, Stop, UserPromptSubmit and SessionEnd. Your other hooks and settings stay as they are, and the file is backed up first.`,
+    `What's added: one command (your Node.js runs Perch's small ${HOOK_SCRIPT_NAME}) on PermissionRequest, Notification, Stop, UserPromptSubmit and SessionEnd. Your other hooks and settings stay as they are, and the file is backed up first.`,
     '',
     `What Perch sees: the tool name, a short summary (like the command or file) and the folder. Not your prompts or the conversation. It all stays on this computer, over a private local socket.`,
     '',

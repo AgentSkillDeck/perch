@@ -84,7 +84,8 @@ function spawnCollect(exePath: string, args: string[], cwd: string, opts: RunCli
       reject(new CliError('aborted', { cwd }));
       return;
     }
-    const env = { ...process.env, PATH: augmentedPath(exePath), ...(opts.extraEnv ?? {}) };
+    // PERCH_BRAIN: Perch's own agent hook (src/main/agents) skips these calls; they are not the user's sessions
+    const env = { ...process.env, PATH: augmentedPath(exePath), PERCH_BRAIN: '1', ...(opts.extraEnv ?? {}) };
     const spawnFn: SpawnFn = opts.spawn ?? spawn;
     let child: ReturnType<typeof spawn>;
     try {

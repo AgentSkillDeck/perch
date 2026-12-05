@@ -42,6 +42,7 @@ import { Brain, helplinesFromApp } from './brain/index.js';
 import { cliSpawnHooks } from './brain/cli.js';
 import { AgentPoller } from './agents/poller.js';
 import { AgentHooks, consentDetail, registerAgentHooksIpc } from './agents/hooks-feature.js';
+import { findExecutable } from './brain/detect.js';
 import { registerSoundProtocol } from './sounds.js';
 import { PET_SCHEME, SOUND_SCHEME } from '../shared/ipc.js';
 import { Watch } from './watch/index.js';
@@ -610,7 +611,7 @@ function main(): void {
       const agentHooks = new AgentHooks({
         store: s,
         userDataDir: app.getPath('userData'),
-        execPath: process.execPath,
+        findNode: () => findExecutable('node'),
         pet: () => controller,
         warn: (m) => console.warn('[perch hooks]', m),
         onStatus: () => menu?.refresh(),
@@ -622,7 +623,7 @@ function main(): void {
             message: 'Add Perch’s hooks to Claude Code?',
             detail: consentDetail(file),
             buttons: ['Add hooks', 'Cancel'],
-            defaultId: 0,
+            defaultId: 1,
             cancelId: 1,
           }));
           return r.response === 0;

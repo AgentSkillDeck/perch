@@ -4,7 +4,7 @@ import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import { shouldReportPointer } from '../../shared/pointer-seen.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
-import type { AskView } from '../../shared/agent-hooks.js';
+import { askClick, ASK_ARM_MS, type AskPress, type AskView } from '../../shared/agent-hooks.js';
 import { CompanionView, COALESCE_MS } from './companion.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
@@ -1242,6 +1242,9 @@ function addChoices(choices: { id: string; label: string }[]): void {
 // ---------- agent permission bubble (opt-in hooks, src/main/agents) ----------
 // Plain text only (textContent). Stays up until main clears it: answered here, answered in the terminal, or gone.
 let askId: string | null = null;
+/** when the current request appeared (performance.now()) and the press waiting for its release */
+let askShownAt = 0;
+let askPress: AskPress | null = null;
 
 function askLine(cls: string, text: string, tag = 'div'): HTMLElement {
   const el = document.createElement(tag);
@@ -1256,6 +1259,10 @@ function showAsk(view: AskView | null): void {
     askId = null;
     if (bubbleEl.classList.contains('ask')) hideThread();
     return;
+  }
+  if (askId !== view.id) {
+    askShownAt = performance.now();
+    askPress = null;
   }
   askId = view.id;
   for (const c of companions.values()) c.hideBubble();
@@ -1949,11 +1956,11 @@ window.addEventListener('pointerdown', (e) => {
   const y = ptY(e);
   const askBtn = askButtonAt(x, y);
   if (askBtn && askId && threadHit(x, y)) {
-    // the only way a request is ever answered: a click on Allow or Deny
+    // the only way a request is ever answered: a press and release on Allow or Deny (answered on pointerup below);
+    // presses in the first moment after the request appeared don't count
     e.preventDefault();
-    perch.askAnswer(askId, askBtn.dataset.ask === 'allow' ? 'allow' : 'deny');
-    askId = null;
-    hideThread();
+    const now = performance.now();
+    askPress = now - askShownAt >= ASK_ARM_MS ? { id: askId, which: askBtn.dataset.ask === 'allow' ? 'allow' : 'deny', at: now } : null;
     return;
   }
   if (askId && threadHit(x, y)) {
@@ -2588,6 +2595,18 @@ perch.onClearEffects(() => {
 });
 perch.onSay((msg) => say(msg));
 perch.onAsk((view) => showAsk(view));
+window.addEventListener('pointerup', (e) => {
+  if (e.button !== 0 || !askPress) return;
+  const press = askPress;
+  askPress = null;
+  const btn = askButtonAt(ptX(e), ptY(e));
+  const which = btn ? (btn.dataset.ask === 'allow' ? 'allow' : 'deny') : null;
+  const answer = askClick(press, { id: askId, which }, askShownAt);
+  if (!answer || !askId) return;
+  perch.askAnswer(askId, answer);
+  askId = null;
+  hideThread();
+});
 perch.onChatOpen(toggleChat);
 perch.onListen((msg) => {
   if (msg.op === 'start') {

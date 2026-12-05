@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AGENT_HOOKS_CH, agentRows, applyHookEvent, askView, describeTool, hooksStatusLine, markWorking, parseHookMessage, shortDuration, type HookMessage, type HookSession } from '../src/shared/agent-hooks';
+import { AGENT_HOOKS_CH, ASK_ARM_MS, askClick, agentRows, applyHookEvent, askView, describeTool, hooksStatusLine, markWorking, parseHookMessage, shortDuration, type HookMessage, type HookSession } from '../src/shared/agent-hooks';
 import { defaultSettings, IPC_READONLY_KEYS, pickIpcWritable, sanitizeSettings } from '../src/shared/settings';
 import { stepAgents, type ProcSample } from '../src/shared/agents';
 
@@ -111,11 +111,31 @@ describe('menu-bar rows', () => {
 
 describe('the Den status line', () => {
   it('says what is going on in plain words', () => {
-    const v = { on: false, state: 'absent' as const, file: '~/.claude/settings.json', backup: null, message: null };
+    const v = { supported: true, on: false, state: 'absent' as const, file: '~/.claude/settings.json', backup: null, message: null };
     expect(hooksStatusLine(v)).toBe('Off. Perch only reads the list of running apps.');
     expect(hooksStatusLine({ ...v, on: true, state: 'installed' })).toMatch(/^On\./);
     expect(hooksStatusLine({ ...v, state: 'installed' })).toMatch(/still in/);
     expect(hooksStatusLine({ ...v, state: 'unreadable' })).toMatch(/left it alone/);
+    expect(hooksStatusLine({ ...v, supported: false })).toMatch(/Not on Windows yet/);
+  });
+});
+
+describe('click safety on the bubble', () => {
+  const shown = 1000;
+  const press = (which: 'allow' | 'deny', at: number, id = 'r1') => ({ id, which, at });
+  it('a press and release on the same button of the same request answers', () => {
+    expect(askClick(press('allow', shown + ASK_ARM_MS), { id: 'r1', which: 'allow' }, shown)).toBe('allow');
+    expect(askClick(press('deny', shown + 5000), { id: 'r1', which: 'deny' }, shown)).toBe('deny');
+  });
+  it('a tap meant for the pet, or a double-click right after a new request appears, does nothing', () => {
+    expect(askClick(press('allow', shown + 120), { id: 'r1', which: 'allow' }, shown)).toBeNull();
+    expect(askClick(press('allow', shown + ASK_ARM_MS - 1), { id: 'r1', which: 'allow' }, shown)).toBeNull();
+  });
+  it('sliding off the button, onto the other one, or the request changing in between does nothing', () => {
+    expect(askClick(press('allow', shown + 2000), { id: 'r1', which: null }, shown)).toBeNull();
+    expect(askClick(press('deny', shown + 2000), { id: 'r1', which: 'allow' }, shown)).toBeNull();
+    expect(askClick(press('allow', shown + 2000), { id: 'r2', which: 'allow' }, shown)).toBeNull();
+    expect(askClick(null, { id: 'r1', which: 'allow' }, shown)).toBeNull();
   });
 });
 
@@ -138,6 +158,8 @@ describe('opt-in and privacy wiring', () => {
     const handler = main.slice(main.indexOf("window.addEventListener('pointerdown'"));
     expect(handler.indexOf('askButtonAt(x, y)')).toBeLessThan(handler.indexOf('choiceAt(x, y)'));
     expect(main).toMatch(/if \(threadHover \|\| askId\) return;/);
+    // answered on release, through askClick (same button, same request, after the arming delay)
+    expect(main).toMatch(/const answer = askClick\(press, \{ id: askId, which \}, askShownAt\);/);
   });
 
   it('the bubble never reaches the stream mirror, and main checks the answer', () => {
@@ -146,6 +168,20 @@ describe('opt-in and privacy wiring', () => {
     expect(sendAsk).not.toContain('mirror');
     const ipc = src('src/main/ipc.ts');
     expect(ipc).toMatch(/'overlay:ask-answer'[\s\S]{0,300}decision !== 'allow' && decision !== 'deny'/);
+  });
+
+  it("never forwards Claude's prompts: no prompt field in what the script sends", () => {
+    expect(src('src/main/agents/hook-script.ts')).not.toMatch(/'prompt'/);
+    expect(src('src/shared/agent-hooks.ts')).not.toMatch(/TOOL_INPUT_KEYS = \[[^\]]*'prompt'/);
+  });
+
+  it("Perch's brain calls carry PERCH_BRAIN, which the hook script skips", () => {
+    expect(src('src/main/brain/cli.ts')).toMatch(/PERCH_BRAIN: '1'/);
+    expect(src('src/main/agents/hook-script.ts')).toMatch(/process\.env\.PERCH_BRAIN === '1'/);
+  });
+
+  it('the consent dialog defaults to Cancel', () => {
+    expect(src('src/main/index.ts')).toMatch(/buttons: \['Add hooks', 'Cancel'\],\s+defaultId: 1,\s+cancelId: 1,/);
   });
 
   it('starts nothing while off: the server is created only when the setting is on', () => {

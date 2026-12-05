@@ -168,14 +168,11 @@ describe('agent hooks installer', () => {
 });
 
 describe('hook command', () => {
-  it('quotes paths with spaces and apostrophes', () => {
+  it("runs the user's Node.js on the script, never Perch's own binary (its runAsNode fuse is off), quoting paths", () => {
     expect(shQuote("/a b/it's")).toBe(`'/a b/it'\\''s'`);
-    const c = hookCommand('/Applications/Perch.app/Contents/MacOS/Perch', "/Users/me/Library/Application Support/Perch/agent-hooks/perch-agent-hook.cjs");
-    expect(c).toBe(`test -x '/Applications/Perch.app/Contents/MacOS/Perch' && exec env ELECTRON_RUN_AS_NODE=1 '/Applications/Perch.app/Contents/MacOS/Perch' '/Users/me/Library/Application Support/Perch/agent-hooks/perch-agent-hook.cjs' || true`);
-  });
-
-  it('refuses a translocated app (that path disappears)', () => {
-    expect(() => hookCommand('/private/var/folders/x/AppTranslocation/ABC/d/Perch.app/Contents/MacOS/Perch', '/s.cjs')).toThrow(/Applications/);
+    const c = hookCommand('/opt/homebrew/bin/node', "/Users/me/Library/Application Support/Perch/agent-hooks/perch-agent-hook.cjs");
+    expect(c).toBe(`N='/opt/homebrew/bin/node'; test -x "$N" || N=$(command -v node) || exit 0; exec "$N" '/Users/me/Library/Application Support/Perch/agent-hooks/perch-agent-hook.cjs'`);
+    expect(c).not.toContain('ELECTRON_RUN_AS_NODE');
   });
 
   it("finds Claude Code's settings: test override, then CLAUDE_CONFIG_DIR, then ~/.claude", () => {

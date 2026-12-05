@@ -1910,7 +1910,7 @@ export class PetController {
         break;
       case 'agentQuiet':
         // with the hooks on, Claude Code's own Stop event says this exactly (onHookStop)
-        if (this.hooksLive && ev.session.agent === 'Claude Code' && !force) break;
+        if (!force && ev.session.agent === 'Claude Code' && ev.session.cwd && this.hookCwds.has(ev.session.cwd)) break;
         if (this.agentLine('agentQuiet', slots, now)) this.playReaction('think', now, true);
         if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
           const note = new Notification({ title: `${ev.session.agent} is waiting`, body: `${this.petName()} says it went quiet — it probably needs you.`, silent: true });
@@ -1937,8 +1937,11 @@ export class PetController {
 
   // ---- agent hooks (opt-in; src/main/agents/hooks-feature.ts) ----
 
-  /** Claude Code's hooks are live: they report its waits and finishes, so the process-list guess stays out of it. */
-  hooksLive = false;
+  /**
+   * Folders of live Claude Code hook sessions: there the hooks report waits and finishes exactly, so the process-list
+   * guess stays out of it. Sessions started before the hooks were added still get the guess.
+   */
+  hookCwds: ReadonlySet<string> = new Set();
   private askShownId: string | null = null;
 
   /**

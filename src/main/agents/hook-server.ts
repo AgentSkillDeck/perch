@@ -187,8 +187,9 @@ export class AgentHookServer extends EventEmitter {
 
   private onMessage(msg: HookMessage, sock: net.Socket): void {
     const now = this.now();
-    // any later event from a session means its earlier request was settled elsewhere (in the terminal)
-    for (const [id, e] of this.open) if (e.ask.sessionId === msg.sessionId) this.release(id);
+    // a new prompt, a finished turn, a closed session or a new request mean the earlier request was settled in the
+    // terminal. Not a Notification: Claude Code sends permission_prompt ~6 s into the same, still-open prompt.
+    if (msg.event !== 'Notification') for (const [id, e] of this.open) if (e.ask.sessionId === msg.sessionId) this.release(id);
     this.list = applyHookEvent(this.list, msg, now);
     this.emit('status', this.list);
     if (msg.event === 'Stop') {

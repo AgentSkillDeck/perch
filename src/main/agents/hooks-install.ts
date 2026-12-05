@@ -20,7 +20,7 @@ export const HOOK_MARKER = HOOK_SCRIPT_NAME;
 export class HookInstallError extends Error {
   constructor(
     message: string,
-    readonly code: 'unreadable' | 'bad-shape' | 'translocated' | 'io',
+    readonly code: 'unreadable' | 'bad-shape' | 'io',
   ) {
     super(message);
   }
@@ -39,17 +39,13 @@ export function shQuote(s: string): string {
 }
 
 /**
- * The hook command: Perch's own binary in Node mode runs the script. `exec` makes the hook process the script itself,
- * so when Claude Code stops the hook (the user answered in the terminal) the script goes too and the bubble is
- * withdrawn. If Perch was moved or deleted the test fails and the command is a quiet no-op instead of an error in
- * every Claude Code session.
+ * The hook command: the user's Node.js runs Perch's script. The path found when the hooks were turned on comes first,
+ * then whatever `node` is on Claude Code's PATH (a version manager may have moved it). `exec` makes the hook process
+ * the script itself, so when Claude Code stops the hook (the user answered in the terminal) the script goes too and
+ * the bubble is withdrawn. No Node at all: a quiet no-op, never an error in every Claude Code session.
  */
-export function hookCommand(execPath: string, scriptPath: string): string {
-  if (/[\\/]AppTranslocation[\\/]/.test(execPath)) {
-    throw new HookInstallError('Move Perch to your Applications folder first, then try again.', 'translocated');
-  }
-  const exe = shQuote(execPath);
-  return `test -x ${exe} && exec env ELECTRON_RUN_AS_NODE=1 ${exe} ${shQuote(scriptPath)} || true`;
+export function hookCommand(nodePath: string, scriptPath: string): string {
+  return `N=${shQuote(nodePath)}; test -x "$N" || N=$(command -v node) || exit 0; exec "$N" ${shQuote(scriptPath)}`;
 }
 
 type Json = Record<string, unknown>;
