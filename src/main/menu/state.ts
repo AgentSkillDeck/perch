@@ -125,7 +125,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
       .slice(0, 10)
       .map((p) => ({
         id: p.manifest.id,
-        name: (p.manifest.id === pack.manifest.id ? name : undefined) ?? s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p)),
+        name: (p.manifest.id === pack.manifest.id ? name : undefined) ?? s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p), p.manifest.name),
         portraitUrl: d.packs.portraitUrl(p),
         current: p.manifest.id === pack.manifest.id,
       })),

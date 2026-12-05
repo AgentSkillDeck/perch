@@ -30,6 +30,7 @@ import { approach } from './pets/rig-utils.js';
 import { FPS, GLANCE_RADIUS_PX, HOVER_MS, type LoopInput, microKeyframes, nextMicroAt, nextWake, planStep, scaleMicros, SETTLE_MS, targetFps as tierFps } from './render-tiers.js';
 import { capFps, effectiveQuality } from '../../shared/power.js';
 import { derivePalette } from '../../shared/pet-palette.js';
+import { glowBoost } from '../../shared/gltf-extras.js';
 import { defaultWardrobe, effectiveWear, type Wear } from '../../shared/wardrobe.js';
 
 const perch = window.perch;
@@ -627,6 +628,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
       return;
     }
     pet3d.setWear(wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
+    applyGlow();
     is3d = true;
     petCanvas.hidden = true;
     pet3dCanvas.hidden = false;
@@ -1013,6 +1015,19 @@ function workBox(): { left: number; top: number; right: number; bottom: number }
  * The season decoration along the bottom of the work area (season-edge.ts): drawn once per change, then static. When
  * snow first appears a short, light snowfall settles onto it (not under reduced motion, Low quality or battery).
  */
+/** A glTF pet's `glow*` parts (a reindeer's nose) brighten at night or in dark mode (src/shared/gltf-extras.ts). */
+function applyGlow(): void {
+  if (!pet3d || !config) return;
+  pet3d.setGlow(glowBoost(config.darkTheme, new Date().getHours()));
+}
+// night starts and ends on the hour: look once a minute (cheap; a change redraws once)
+setInterval(() => {
+  if (!pet3d || !config) return;
+  const before = pet3d.glow;
+  applyGlow();
+  if (pet3d.glow !== before) scheduleRender(true);
+}, 60_000);
+
 function applySeasonEdge(): void {
   const kind = config?.season?.edge ?? null;
   const before = seasonEdge.kind;

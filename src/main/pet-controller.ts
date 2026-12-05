@@ -5,7 +5,7 @@ import { LEAD_PET_ID, type PetInstance, type Settings } from '../shared/settings
 import { POWER_LIMITS, effectiveQuality, type PowerProfile } from '../shared/power.js';
 import { travelFps } from '../shared/travel.js';
 import { strideFor } from '../shared/gait.js';
-import { petBox } from '../shared/pet-format.js';
+import { packVoiceFor, petBox } from '../shared/pet-format.js';
 import type { HistoryEvent, HistoryKind } from '../shared/history.js';
 import { SIZES, type PetSize } from '../shared/settings.js';
 import {
@@ -1532,7 +1532,8 @@ export class PetController {
   /** A direct interaction's sound: never spends the unprompted budget; muted in DND / quiet hours. */
   private playSoundOf(key: ReactionKey, now: number, holdMs = 0): void {
     const r = this.speciesDef()?.reactions[key];
-    const id = reactionSfxFor(this.species(), key, r?.sound?.id);
+    // an imported or gallery pet has no species sounds: its pet.json `voice` (a built-in sound) answers touches instead
+    const id = reactionSfxFor(this.species(), key, r?.sound?.id) ?? packVoiceFor(this.pack.manifest, key);
     if (!id || !this.soundsAllowed(now)) return;
     const delay = Math.min(holdMs, 3000) * (r?.sound?.at ?? 0);
     if (delay > 30) setTimeout(() => this.playSfxId(id), delay);

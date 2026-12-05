@@ -630,7 +630,7 @@ function renderPets(next: SettingsSnapshot): void {
       }
       const name = document.createElement('span');
       name.className = 'name';
-      name.textContent = s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p));
+      name.textContent = s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p), p.manifest.name);
       const species = document.createElement('span');
       species.className = 'species';
       const kind = p.manifest.type === 'sprite' ? '2D' : '3D';
@@ -667,8 +667,8 @@ function renderPets(next: SettingsSnapshot): void {
     renderColors();
     const nameInput = $<HTMLInputElement>('petName');
     if (document.activeElement !== nameInput) nameInput.value = s.petNames[current.manifest.id] ?? '';
-    nameInput.placeholder = defaultPetName(speciesOf(current));
-    $('petHint').textContent = `${s.petNames[current.manifest.id] ?? defaultPetName(speciesOf(current))} is ${current.manifest.type === 'sprite' ? 'a 2D sprite pet' : `a 3D ${speciesOf(current)}`}${current.builtIn ? '' : ' you imported'}.`;
+    nameInput.placeholder = defaultPetName(speciesOf(current), current.manifest.name);
+    $('petHint').textContent = `${s.petNames[current.manifest.id] ?? defaultPetName(speciesOf(current), current.manifest.name)} is ${current.manifest.type === 'sprite' ? 'a 2D sprite pet' : `a 3D ${speciesOf(current)}`}${current.builtIn ? '' : ' you imported'}.`;
   }
 }
 

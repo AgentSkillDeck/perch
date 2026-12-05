@@ -41,7 +41,10 @@ export function getReaction(sp: SpeciesDef, key: ReactionKey): ReactionDef {
   return sp.reactions[key];
 }
 
-/** Display name for a species id: the species default name (Mochi, Gerald, Pascal, ...). */
-export function defaultPetName(id: string): string {
-  return SPECIES[id]?.defaultName ?? id;
+/**
+ * Display name for a species id: the species default name (Mochi, Gerald, Pascal, ...). An imported or gallery pet has no
+ * species entry: pass its pet.json name as `fallback` ("Comet"), else the id is shown.
+ */
+export function defaultPetName(id: string, fallback?: string): string {
+  return SPECIES[id]?.defaultName ?? (fallback || id);
 }
