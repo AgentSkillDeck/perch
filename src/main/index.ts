@@ -75,7 +75,9 @@ const PROVIDER_NAMES: Record<string, string> = { claude: 'Claude Code', codex: '
 
 // Menu-bar / tray app: one instance only. A second launch opens Settings,
 // which also rescues users whose desktop shows no tray icon.
+// The lock lives in the profile (userData), so a second copy only starts with its own --user-data-dir (test copies).
 if (!app.requestSingleInstanceLock()) {
+  console.log('[perch] Perch is already running with this profile: opening its Den instead of starting a second copy.');
   app.quit();
 } else {
   main();

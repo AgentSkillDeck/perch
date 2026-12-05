@@ -36,7 +36,12 @@ const api: OverlayApi = {
     ipcRenderer.on('overlay:force-ignore', () => cb());
   },
   onForceInteractive(cb) {
-    ipcRenderer.on('overlay:force-interactive', () => cb());
+    ipcRenderer.on('overlay:force-interactive', (_e, at?: { x: number; y: number }) => cb(at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: at.x, y: at.y } : null));
+  },
+  onRehit(cb) {
+    ipcRenderer.on('overlay:rehit', (_e, at: { x: number; y: number }) => {
+      if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) cb({ x: at.x, y: at.y });
+    });
   },
   setCompose(open: boolean, focus: boolean) {
     ipcRenderer.send('overlay:compose', Boolean(open), Boolean(focus));

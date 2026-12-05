@@ -2649,10 +2649,30 @@ perch.onForceIgnore(() => {
 });
 // main's pointer rescue (macOS had stopped sending pointer moves): the window takes clicks now; keep the flag in step so
 // the next real mousemove re-runs the hit test and hands clicks back if the pointer isn't on anything
-perch.onForceInteractive(() => {
+perch.onForceInteractive((at) => {
   interactive = true;
   warmAudio();
+  if (at) resyncHover(at);
 });
+// main's self-heal: the cursor has rested on a pet while the window stayed click-through
+perch.onRehit((at) => resyncHover(at));
+
+/**
+ * Main took (or kept) a decision about clicks from its own cursor sample: re-run the hit test there with a fresh pixel
+ * read and report the answer even if `interactive` already says so. setInteractive skips a repeat, so a report that
+ * crossed main's in flight would otherwise leave the two disagreeing until the cursor left the pet.
+ */
+function resyncHover(at: { x: number; y: number }): void {
+  if (anyGestureDown() || init?.platform === 'linux') return;
+  const p = toLocal(at.x, at.y);
+  lastPointer.x = p.x;
+  lastPointer.y = p.y;
+  hitCache.seq = -1; // read the pixel again, the cached frame may be stale
+  const hit = hitTest(p.x, p.y);
+  interactive = hit === null; // force setInteractive to send whatever the answer is
+  setInteractive(hit !== null);
+  petWrap.classList.toggle('grab', hit === 'pet');
+}
 perch.onDialog((open) => {
   if (open) {
     cancelAllGestures();
