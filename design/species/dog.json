@@ -107,7 +107,7 @@
       "effects": { "boredom": -0.4, "tiredness": 0.1 },
       "cooldownMs": 1800000, "durationMs": [4000, 8000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
       "variants": ["play bow then sprint", "sprint with a tight circle midway"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.02 }, "line": null,
       "recipe": "Anticipation: play bow 0.6 s (silent). Ears back, tongue out, body low. Skid stops. Ends flopping into a sploot."
     },
     {
@@ -127,6 +127,51 @@
       "variants": ["drowsy head bob x3 then flop", "circles once, flops on side"],
       "sound": null, "line": null,
       "recipe": "Sitting, head droops and snaps up 3 times (rule of three), then flops sideways. Paws twitch occasionally (dreaming)."
+    },
+    {
+      "id": "herdCursor", "kind": "social", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "energetic": 0.8 },
+      "effects": { "boredom": -0.2 },
+      "cooldownMs": 3600000, "durationMs": [3000, 5000], "body": "approachCursor", "anim": "run", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["runs a half-circle round the pointer, low and fast", "circles, a tiny heel-nip hop, a play pant"],
+      "sound": { "id": "call", "at": 0.6 }, "line": null,
+      "recipe": "Corgi herding: trots low and fast round the pointer in a half circle, ears forward, then a tiny hop at it (the heel nip) and a breathy play pant."
+    },
+    {
+      "id": "circleSettle", "kind": "ambient", "base": 0.5,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.5 } }, "traits": { "lazy": 0.6 },
+      "effects": { "tiredness": -0.05 },
+      "cooldownMs": 2400000, "durationMs": [3000, 5000], "body": "stay", "anim": "spin", "gates": [],
+      "variants": ["two tight circles, then flops", "three circles, a pause, one more"],
+      "sound": { "id": "sigh", "at": 0.85 }, "line": null,
+      "recipe": "Turns two or three tight circles on the spot (the den-making habit), then flops down with a sigh."
+    },
+    {
+      "id": "backWiggle", "kind": "ambient", "base": 0.4,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "silly": 0.8 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 5400000, "durationMs": [4000, 8000], "body": "stay", "anim": "coma", "gates": [],
+      "variants": ["on his back, legs paddling", "a wriggle on the back, a play growl"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Rolls onto his back and wriggles, legs paddling in the air, with a playful growl."
+    },
+    {
+      "id": "watchBoof", "kind": "ambient", "base": 0.45,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": 0.6 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 2700000, "durationMs": [2500, 4000], "body": "stay", "anim": "listen", "gates": ["sound"],
+      "variants": ["ears up at a noise, one muffled boof", "head snaps up, boof, then relaxes"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Head snaps up, ears forward at a noise only he heard; one muffled \"boof\" under his breath, then he relaxes."
+    },
+    {
+      "id": "littleAroo", "kind": "rare", "base": 0.25,
+      "needs": { "affection": { "kind": "up", "strength": 0.8 } }, "traits": { "sociable": 0.6 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 14400000, "durationMs": [2500, 4000], "body": "sit", "anim": "listen", "gates": ["setPiece", "awakeLong", "sound"],
+      "variants": ["sits, nose up, one short aroo", "a little aroo, then looks around"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Only after a long time alone: sits, lifts his nose and gives one short, soft \"aroo\"."
     }
   ],
   "micro": [

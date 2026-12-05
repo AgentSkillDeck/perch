@@ -11,8 +11,9 @@
 // 44.1 kHz mono 64 kbps .m4a. Unprompted behaviour sounds sit at -19 LUFS, 3 dB under the touch sounds (-16), so a pet
 // minding its own business is never louder than one answering you.
 //
-// Output: resources/sounds/<group>/<id>.{ogg,m4a} and resources/sounds/species-sounds-2.json (the sidecar: every
-// clip's licence, source, author, note, when it plays, measured loudness and peak, and its playback jitter).
+// Output: resources/sounds/<group>/<id>.{ogg,m4a}; each clip's manifest.json entry (licence, source, author, note, when
+// it plays, measured loudness and true peak, and its playback jitter, which ClipPlayer applies); and the generated
+// "Species sounds 2" section of CREDITS.md. The kangaroo is not here: his voice is synthesised live (sfx.ts roo-*).
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -676,55 +677,6 @@ add('guineapig/chirrup', {
   },
 });
 
-// --- kangaroo (Banjo) ------------------------------------------------------------------------------------------
-// New ids only (lick, alarm, hop, snuffle): his existing roo-* synth voice in sfx.ts stays as it is.
-add('kangaroo/lick', {
-  plays: 'forearmLick: licking his forearms to cool down (kangaroos do this in the heat)',
-  note: 'Three wet licks at about 3 per second',
-  lufs: QUIET_LUFS,
-  jitter: { cents: 100, ms: 60 },
-  synth: () => {
-    let out = D.buf(0.1);
-    for (let i = 0; i < 3; i++) {
-      let n = D.biquad(D.noise(0.16, { seed: 381 + i }), { type: 'bp', f: [[0, 1400], [0.16, 3000]], q: 2.2 });
-      D.mulEnv(n, D.env(0.16, 0.02, 0.1));
-      out = D.mix(out, D.mix(n, D.hit({ f: 1800, q: 2, tau: 0.004, seed: 390 + i, amp: 0.4 }), 0.14), 0.02 + i * 0.33);
-    }
-    return wet(out);
-  },
-});
-add('kangaroo/alarm', {
-  plays: 'alarmThump: two heavy hind-foot thumps when something startles him (the macropod alarm signal)',
-  note: 'Two deep foot thumps 0.22 s apart',
-  jitter: { cents: 60, ms: 0 },
-  synth: () => {
-    const thump = (seed) => D.hit({ f: 200, q: 0.8, tau: 0.035, body: 1.4, bodyHz: 52, seed, dur: 0.35 });
-    return wet(D.biquad(D.mix(thump(401), thump(402), 0.22, 0.85), { type: 'lp', f: 900, q: 0.6 }));
-  },
-});
-add('kangaroo/hop', {
-  plays: 'each landing of bigBoing and hopAbout: a springy thud',
-  note: 'A springy two-foot thud with a tail tap',
-  lufs: QUIET_LUFS,
-  jitter: { cents: 120, ms: 0 },
-  synth: () => wet(D.biquad(D.mix(D.hit({ f: 260, q: 0.8, tau: 0.025, body: 1.1, bodyHz: 75, seed: 411, dur: 0.25 }), D.hit({ f: 700, q: 1, tau: 0.01, seed: 412, amp: 0.4 }), 0.07), { type: 'lp', f: 1400, q: 0.6 })),
-});
-add('kangaroo/snuffle', {
-  plays: 'sideLounge: lying on his side, a few contented nose snuffles',
-  note: 'Three short breathy sniffs',
-  lufs: QUIET_LUFS,
-  jitter: { cents: 80, ms: 60 },
-  synth: () => {
-    let out = D.buf(0.1);
-    for (let i = 0; i < 3; i++) {
-      let n = D.formants(D.noise(0.11, { seed: 421 + i, color: 'pink' }), [[1800, 3, 1], [3500, 4, 0.4]]);
-      D.mulEnv(n, D.env(0.11, 0.015, 0.07));
-      out = D.mix(out, n, 0.02 + i * 0.17, 1 - i * 0.15);
-    }
-    return wet(out);
-  },
-});
-
 // ---------------------------------------------------------------------------------------------------------------
 // mastering
 
@@ -737,17 +689,15 @@ function durationMs(file) {
   return Math.round(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }).trim()) * 1000);
 }
 
-const sidecarPath = path.join(SOUNDS, 'species-sounds-2.json');
-let sidecar = {};
-try {
-  sidecar = JSON.parse(readFileSync(sidecarPath, 'utf8'));
-} catch {
-  sidecar = {};
-}
+const manifestPath = path.join(SOUNDS, 'manifest.json');
+const made = [];
 
 for (const item of PACK) {
-  if (ONLY && !ONLY.includes(item.key)) continue;
   const [group, id] = item.key.split('/');
+  if (ONLY && !ONLY.includes(item.key)) {
+    if (manifest[group]?.[id]) made.push(item);
+    continue;
+  }
   const raw = path.join(WORK, `${group}_${id}.raw.wav`);
   const hp = path.join(WORK, `${group}_${id}.hp.wav`);
   const fin = path.join(WORK, `${group}_${id}.wav`);
@@ -767,23 +717,52 @@ for (const item of PACK) {
   ff(['-i', fin, '-ac', '1', '-ar', '44100', '-c:a', 'aac', '-b:a', '64k', '-map_metadata', '-1', m4a]);
   const after = loudness(ogg);
   const src = item.derived ? derivedFrom(...item.derived) : SYNTH_SRC;
-  sidecar[group] ??= {};
-  sidecar[group][id] = {
+  manifest[group] ??= {};
+  manifest[group][id] = {
     files: [`${group}/${id}.ogg`, `${group}/${id}.m4a`],
     durationMs: durationMs(ogg),
     loop: item.loop,
     ...src,
     note: item.derived ? `${item.note} (derived from ${item.derived.join(', ')})` : `${item.note} (synthesised)`,
     plays: item.plays,
+    pack: 'species-sounds-2',
     kind: item.derived ? 'derived' : 'synth',
     targetLufs: item.lufs,
     lufs: Math.round(after.lufs * 10) / 10,
     truePeakDb: Math.round(after.tp * 10) / 10,
     jitter: item.jitter,
   };
-  console.log(`${item.key.padEnd(24)} ${String(sidecar[group][id].durationMs).padStart(5)} ms  ${after.lufs.toFixed(1)} LUFS  tp ${after.tp.toFixed(1)}  ${sidecar[group][id].kind}`);
+  made.push(item);
+  console.log(`${item.key.padEnd(24)} ${String(manifest[group][id].durationMs).padStart(5)} ms  ${after.lufs.toFixed(1)} LUFS  tp ${after.tp.toFixed(1)}  ${manifest[group][id].kind}`);
 }
 
-const sorted = Object.fromEntries(Object.keys(sidecar).sort().map((g) => [g, Object.fromEntries(Object.keys(sidecar[g]).sort().map((k) => [k, sidecar[g][k]]))]));
-writeFileSync(sidecarPath, JSON.stringify(sorted, null, 2) + '\n');
-console.log(`wrote ${path.relative(ROOT, sidecarPath)} (${PACK.length} recipes)`);
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+
+// CREDITS.md: one generated section, replaced in place on every run
+const credits = path.join(SOUNDS, 'CREDITS.md');
+const START = '<!-- species-sounds-2:start (generated by scripts/sounds/make-pack.mjs) -->';
+const END = '<!-- species-sounds-2:end -->';
+const rows = made
+  .map((it) => {
+    const [g, i] = it.key.split('/');
+    const e = manifest[g][i];
+    return `| ${it.key} | ${e.licence} | ${e.kind === 'synth' ? 'Synthesised for Perch' : e.source} | ${e.note.replace(/\|/g, '/')} |`;
+  })
+  .join('\n');
+const section = `${START}
+## Species sounds 2 (2026-12-06)
+
+New behaviour sounds for every pet: what each pet does on its own (a cat chattering at the pointer, a corgi's play pant, a frog's throat-pouch croak). They are built by \`scripts/sounds/make-pack.mjs\` (with \`scripts/sounds/dsp.mjs\`) and mastered like the rest of the pack, 3 dB quieter (−19 LUFS; chewing, digging, rustling and similar textures −22 LUFS).
+
+- **Synthesised:** computed sample by sample in our own code. Released under CC0 1.0 by the Perch contributors, no attribution needed.
+- **Derived:** re-cut, re-pitched or joined from clips above whose sources are CC0 or public domain (never from an ElevenLabs take); each keeps its base clip's source, author and licence.
+
+| File | Licence | Source | Note |
+|---|---|---|---|
+${rows}
+${END}`;
+let text = readFileSync(credits, 'utf8');
+if (text.includes(START)) text = text.slice(0, text.indexOf(START)) + section + text.slice(text.indexOf(END) + END.length);
+else text = text.replace(/\n## Synthesised in code \(no files\)/, `\n${section}\n\n## Synthesised in code (no files)`);
+writeFileSync(credits, text);
+console.log(`wrote manifest.json and CREDITS.md (${made.length} clips)`);

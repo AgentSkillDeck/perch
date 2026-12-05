@@ -81,3 +81,17 @@ Playback rules: one-shots from one pet are at least 120 ms apart (`MIN_SFX_GAP_M
 Sources: free recordings first (Squeak toy sounds and the rubberduck slime pack on OpenGameArt, CC0; Jump landing by macro and Jump landing sound by qubodup, CC0; Maullido de gata hembra, CC0; Purring cat by Mysid, PD; Erdkröte Paarungsruf by Rabe19, PD; Rabbit oinks and squeaks by kessir, CC0). Rejected: `Duck in Vezo.ogg` (a person saying "duck" in Vezo, not a duck), the rabbit squeak in that take (too quiet against the room noise), `Ducks landing in water.ogg` (water splash, too quiet), `Large wings flap` (built from a chop sound). The rest are ElevenLabs takes (17 prompts × 4 takes, about 1,160 credits), picked by measurement (loudest integrated loudness with no clipped samples, the lowest noise floor, one burst of the right length; `hamster_squeal_4` was the loudest but clipped, so take 2 was kept). Every take is in `_candidates/elevenlabs/index.html` for auditioning.
 
 **Derived clips, confirm by ear:** the dizzy bonk4 clips (each species' own call slowed about 0.85x with a slow vibrato), `dog/woofwoof` and `duck/quackquack` (two calls joined), `dog/yelp` and `frog/eep` (pitched up), `dragon/hiss`, `frog/croak_big`, `slime/deflate`, `penguin/sigh` (pitched down), `slime/wheee` (three rising bloops), `dragon/purr` (a real cat purr pitched down 0.72x). Loudness: `land/thump1`, `land/splat2`, `slime/schlup`, `bunny/honk` and `toys/bounce` land 2 to 6 dB under -16 LUFS because the limiter caps transients at 9 dB, the same as the existing barks and thumps.
+
+## Species sounds 2 (2026-12-06)
+
+Every pet got sounds for the things it does on its own, not just for touches. Research, sources and the full per-pet plan: `~/.orca/bots/senioraiengineer/research/pet-sounds-behaviours.md` (summarised in the PR).
+
+- **59 new clips** (49 sound ids, the busy ones in two takes) for ten pets, built by `scripts/sounds/make-pack.mjs` with `scripts/sounds/dsp.mjs`. That is `node scripts/sounds/make-pack.mjs`, about 20 s, seeded so it rebuilds the same sounds. 48 are synthesised in our own code (CC0); 11 are re-cut from clips above whose sources are CC0 or public domain. None come from ElevenLabs, and no credits were spent. The script writes each clip's manifest entry and the generated "Species sounds 2" table in `CREDITS.md`.
+- **The kangaroo stays synth-only:** four new live voices in `sfx.ts` (`roo-lick`, `roo-alarm`, `roo-hop`, `roo-snuffle`).
+- **Quieter than touches:** behaviour sounds are mastered to −19 LUFS, and textures (chewing, digging, rustling, sliding, dabbling, embers) to −22 LUFS. Touch sounds stay at −16 LUFS. All are limited to −1.4 dBFS and are 0.19–1.5 s long.
+- **Variation:** each new clip has a `jitter` in its manifest entry (± cents, plus up to N ms of start delay). `ClipPlayer` draws from it on every one-shot (`src/shared/sound-jitter.ts`). Older clips get a gentle ±30 cents with no delay. Loops and the lyrebird's copies are never jittered.
+- **Where they play:**
+  - `BEHAVIOUR_SFX`, for 46 new behaviours and 25 older ones (most were silent or played a generic sound);
+  - `WELCOME_SFX`, the hello when you come back;
+  - `ANSWER_SFX`, Play together's call and answer.
+- **Not auditioned by ear.** The synth calls are the most likely to want a tweak: cat trill and chatter, dog aroo, frog pouch croak, guinea pig chirrup. Each is one recipe in `make-pack.mjs`.

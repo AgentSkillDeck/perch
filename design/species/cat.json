@@ -35,7 +35,7 @@
       "effects": { "affection": -0.1 },
       "cooldownMs": 240000, "durationMs": [3000, 5000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
       "variants": ["single slow blink toward the cursor", "slow blink then one small heart"],
-      "sound": null, "line": null,
+      "sound": { "id": "purr", "at": 0.4 }, "line": null,
       "recipe": "lookAt cursor, lids close over 0.6 s, hold 0.3 s, open over 0.6 s. Optional 1 heart particle at the end."
     },
     {
@@ -107,7 +107,7 @@
       "effects": { "boredom": -0.35, "tiredness": 0.08 },
       "cooldownMs": 1800000, "durationMs": [3000, 6000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
       "variants": ["wall-to-wall sprint, skid stop", "sprint, sideways crab-hop halfway, sprint home"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.02 }, "line": null,
       "recipe": "Anticipation: butt wiggle 0.5 s (silent). Ears flat, tail puffed (scale 1.4). Skid on direction change with dust puff. Ends with a sit and a slow groom as if nothing happened."
     },
     {
@@ -127,6 +127,42 @@
       "variants": ["circle twice, curl", "loaf-flop sideways"],
       "sound": null, "line": null,
       "recipe": "Yawn, turn in a circle (yaw 360 deg over 1.5 s) twice, curl with tail over nose. Breathing 5 s period. Ear twitch micro allowed."
+    },
+    {
+      "id": "pounceWiggle", "kind": "rare", "base": 0.45,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "energetic": 0.6, "silly": 0.6 },
+      "effects": { "boredom": -0.2 },
+      "cooldownMs": 5400000, "durationMs": [2500, 4000], "body": "hold", "anim": "hop", "gates": ["setPiece", "cursorOnDisplay", "notReducedMotion"],
+      "variants": ["butt wiggle, pounce at the pointer, then a casual groom", "wiggle, wiggle, decides against it, sits"],
+      "sound": { "id": "call", "at": 0.55 }, "line": null,
+      "recipe": "Crouch low facing the pointer, butt wiggle 0.6 s (hips sway, tail tip twitches), then a short pounce hop toward it. Lands, sits, licks a paw as if nothing happened."
+    },
+    {
+      "id": "bellyTrap", "kind": "ambient", "base": 0.4,
+      "needs": { "affection": { "kind": "up", "strength": 0.4 } }, "traits": { "lazy": 0.8, "sociable": 0.3 },
+      "effects": { "affection": -0.1, "tiredness": -0.05 },
+      "cooldownMs": 7200000, "durationMs": [8000, 20000], "body": "stay", "anim": "coma", "gates": ["awakeLong"],
+      "variants": ["on its back, paws curled, one slow blink", "belly up, tail swishing slowly: a trap"],
+      "sound": { "id": "sigh", "at": 0.2 }, "line": null,
+      "recipe": "Rolls onto its back, front paws curled, belly showing (a trust display, not an invitation). One slow blink toward the pointer. A rub now still gets the usual petting reaction."
+    },
+    {
+      "id": "edgeScratch", "kind": "rare", "base": 0.35,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "energetic": 0.5 },
+      "effects": { "boredom": -0.15 },
+      "cooldownMs": 10800000, "durationMs": [3000, 5000], "body": "hold", "anim": "stretch", "gates": ["setPiece", "travel"],
+      "variants": ["long stretch up the screen edge, claws in", "scratch, look back at you, scratch again"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "Long stretch up against the screen edge with both front paws, raking down twice (scratching marks the spot and stretches the back)."
+    },
+    {
+      "id": "trillChat", "kind": "social", "base": 0.35,
+      "needs": { "affection": { "kind": "up", "strength": 0.5 } }, "traits": { "sociable": 0.8 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 3600000, "durationMs": [2000, 3500], "body": "stay", "anim": "listen", "gates": ["cursorOnDisplay", "sound"],
+      "variants": ["a rising trill at the pointer", "trill, head tilt, trill"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Looks at the pointer, ears forward, and trills (the \"follow me\" chirrup cats use with people). Tail up with a hooked tip."
     }
   ],
   "micro": [

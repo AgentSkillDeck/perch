@@ -91,6 +91,42 @@
       "variants": ["nose bubble grows and shrinks", "nose bubble pops, frog half wakes, sleeps again"],
       "sound": null, "line": null,
       "recipe": "Flattens 10%, eyes closed. A nose-bubble sprite scales with breathing (5 s cycle). Pop variant: pop sound only if sound budget allows."
+    },
+    {
+      "id": "bigGulp", "kind": "ambient", "base": 0.5,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "curiosity": -0.05 },
+      "cooldownMs": 1200000, "durationMs": [1500, 2500], "body": "stay", "anim": "chomp", "gates": [],
+      "variants": ["a big gulp, eyes pulled down", "swallows, blinks slowly"],
+      "sound": { "id": "call", "at": 0.4 }, "line": null,
+      "recipe": "A big gulp: both eyes pull down into the head to help push it down (frogs really do this)."
+    },
+    {
+      "id": "eyeWipe", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": {},
+      "effects": {},
+      "cooldownMs": 1800000, "durationMs": [1500, 2500], "body": "stay", "anim": "wave", "gates": [],
+      "variants": ["wipes one eye, then the other", "one eye, a pause, the other"],
+      "sound": null, "line": null,
+      "recipe": "Wipes one eye, then the other, with a front foot."
+    },
+    {
+      "id": "shedStretch", "kind": "rare", "base": 0.25,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "silly": 0.6 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 14400000, "durationMs": [3000, 4500], "body": "hold", "anim": "stretch", "gates": ["setPiece", "awakeLong"],
+      "variants": ["an odd tall stretch, then gulps the old skin", "stretch, wriggle, gulp"],
+      "sound": { "id": "call", "at": 0.8 }, "line": null,
+      "recipe": "Stretches tall and odd, pulls the old skin over its head and gulps it down."
+    },
+    {
+      "id": "pouchCroak", "kind": "ambient", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "bold": 0.5 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 1800000, "durationMs": [2000, 3500], "body": "stay", "anim": "puff", "gates": ["sound"],
+      "variants": ["the throat pouch balloons, one resonant croak", "two short pouch croaks"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "The throat pouch balloons and a resonant pulsed croak rolls out of it."
     }
   ],
   "micro": [

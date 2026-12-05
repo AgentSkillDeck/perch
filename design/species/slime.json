@@ -44,7 +44,7 @@
       "effects": { "boredom": -0.04 },
       "cooldownMs": 600000, "durationMs": [4000, 8000], "body": "stay", "anim": "idle", "gates": [],
       "variants": ["hue drifts warm", "hue drifts cool, sleepy"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
       "recipe": "Lerp body hue ±15 deg toward warm (affectionate) or cool (sleepy) per BodyMood and back."
     },
     {
@@ -100,6 +100,42 @@
       "variants": ["melts into a puddle, rises slightly per breath", "half puddle, one eye drifts open"],
       "sound": null, "line": null,
       "recipe": "Melt to scale y 0.4 over 3 s. Breathing raises it 4% per breath. Colour shifts cool."
+    },
+    {
+      "id": "inchCreep", "kind": "locomotion", "base": 0.45,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "curious": 0.5 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 1200000, "durationMs": [3000, 6000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["stretches forward, pulls its back half in", "a slow inchworm creep"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "Moves like an inchworm: stretches forward, then pulls its back half in, a wet blip at each step."
+    },
+    {
+      "id": "bubbleRise", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": {},
+      "effects": {},
+      "cooldownMs": 900000, "durationMs": [2000, 3500], "body": "stay", "anim": "breathe", "gates": [],
+      "variants": ["bubbles rise and pop on top", "three bubbles, one stuck"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "Three to five bubbles drift up through the jelly and pop at the top."
+    },
+    {
+      "id": "happyHum", "kind": "ambient", "base": 0.5,
+      "needs": { "affection": { "kind": "up", "strength": 0.3 } }, "traits": { "sociable": 0.5 },
+      "effects": { "affection": -0.05 },
+      "cooldownMs": 2400000, "durationMs": [2500, 4000], "body": "stay", "anim": "happy", "gates": ["sound"],
+      "variants": ["eyes close to crescents, sways and hums", "a little three-note hum"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "Eyes close to happy crescents, body sways, and it hums (a slime has no mouth to open)."
+    },
+    {
+      "id": "towerUp", "kind": "ambient", "base": 0.45,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "curious": 0.6 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 1800000, "durationMs": [2000, 3000], "body": "stay", "anim": "stretch", "gates": [],
+      "variants": ["stretches up tall to look around, flops back", "tall, wobbly, flop"],
+      "sound": { "id": "call", "at": 0.85 }, "line": null,
+      "recipe": "Stretches up tall and thin to look around, then flops back down with a blip."
     }
   ],
   "micro": [

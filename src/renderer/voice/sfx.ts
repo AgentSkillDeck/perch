@@ -8,13 +8,15 @@ import { LYRE_VOICES, LYRE_VOICE_IDS, type LyreVoiceId } from './lyre-voices.js'
 type BaseSfxId =
   | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
   | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle'
-  | 'roo-click' | 'roo-chuff' | 'roo-huff' | 'roo-joey' | 'snort';
+  | 'roo-click' | 'roo-chuff' | 'roo-huff' | 'roo-joey' | 'snort'
+  | 'roo-lick' | 'roo-alarm' | 'roo-hop' | 'roo-snuffle';
 export type SfxId = BaseSfxId | LyreVoiceId;
 
 export const SFX_IDS: readonly SfxId[] = [
   'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
   'snuffle', 'thump', 'brux', 'wheel', 'jingle',
   'roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort',
+  'roo-lick', 'roo-alarm', 'roo-hop', 'roo-snuffle',
   ...LYRE_VOICE_IDS,
 ];
 
@@ -601,6 +603,90 @@ export class Sfx {
         o.stop(s + 0.06);
       }
       return t + 0.14;
+    },
+    // Banjo's quieter moments (species sounds 2): licking his forearms to cool down, the two-foot alarm thump, a hop
+    // landing, and contented snuffles while lying on his side. Kept soft: he is a quiet animal.
+    'roo-lick'(this: Sfx, { ctx, out, t }) {
+      // three wet licks: a noise band sweeping 1.4 → 3 kHz (the tongue drawing along the fur), a tiny smack at the end
+      for (let i = 0; i < 3; i++) {
+        const s = t + i * 0.3;
+        const n = this.noise(ctx);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, s);
+        bp.frequency.exponentialRampToValueAtTime(3000, s + 0.15);
+        bp.Q.value = 2.2;
+        const g = this.adsr(ctx, s, 0.02, 0.06, 0.08, 0.32 - i * 0.04);
+        n.connect(bp).connect(g).connect(out);
+        n.start(s);
+        n.stop(s + 0.17);
+        const k = this.noise(ctx);
+        const kb = ctx.createBiquadFilter();
+        kb.type = 'bandpass';
+        kb.frequency.value = 1800;
+        kb.Q.value = 2;
+        const kg = this.adsr(ctx, s + 0.15, 0.001, 0.003, 0.01, 0.25);
+        k.connect(kb).connect(kg).connect(out);
+        k.start(s + 0.15);
+        k.stop(s + 0.17);
+      }
+      return t + 0.8;
+    },
+    'roo-alarm'(this: Sfx, { ctx, out, t }) {
+      // the macropod alarm: two heavy hind-foot thumps 0.22 s apart (deeper and heavier than the bonk thump)
+      for (const [dt, pk] of [[0, 1.2], [0.22, 1.0]] as const) {
+        const s = t + dt;
+        const o = this.osc(ctx, 'sine', 85, s);
+        o.frequency.exponentialRampToValueAtTime(48, s + 0.16);
+        const g = this.adsr(ctx, s, 0.003, 0.03, 0.14, pk);
+        o.connect(g).connect(out);
+        o.start(s);
+        o.stop(s + 0.2);
+        const n = this.noise(ctx);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 700;
+        const ng = this.adsr(ctx, s, 0.001, 0.006, 0.03, 0.6 * pk);
+        n.connect(lp).connect(ng).connect(out);
+        n.start(s);
+        n.stop(s + 0.05);
+      }
+      return t + 0.44;
+    },
+    'roo-hop'(this: Sfx, { ctx, out, t }) {
+      // a springy landing: a soft 75 Hz thud and a light tail tap 70 ms later
+      const o = this.osc(ctx, 'sine', 120, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.08);
+      const g = this.adsr(ctx, t, 0.003, 0.02, 0.07, 0.6);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.11);
+      const n = this.noise(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 700;
+      bp.Q.value = 1;
+      const ng = this.adsr(ctx, t + 0.07, 0.001, 0.004, 0.02, 0.22);
+      n.connect(bp).connect(ng).connect(out);
+      n.start(t + 0.07);
+      n.stop(t + 0.1);
+      return t + 0.12;
+    },
+    'roo-snuffle'(this: Sfx, { ctx, out, t }) {
+      // three short contented nose snuffles through a 1.8 kHz band, each softer
+      for (let i = 0; i < 3; i++) {
+        const s = t + i * 0.17;
+        const n = this.noise(ctx);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1800 - i * 120;
+        bp.Q.value = 3;
+        const g = this.adsr(ctx, s, 0.015, 0.03, 0.06, 0.6 - i * 0.12);
+        n.connect(bp).connect(g).connect(out);
+        n.start(s);
+        n.stop(s + 0.11);
+      }
+      return t + 0.46;
     },
     snort(this: Sfx, { ctx, out, t }) {
       // a soft nasal snort ("hmph"): a puff through a 900 Hz band and a short 130 Hz hum, for pets with no species voice

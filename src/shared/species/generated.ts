@@ -224,7 +224,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "big binky then a smaller one",
           "binky, lands, half-binky head flick on the ground"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.6
+        },
         "line": null,
         "recipe": "SIGNATURE. Silent anticipation crouch 0.2 s. Leap 0.45 units. Mid-air, head yaws +35 deg while hips yaw -35 deg (the twist), hind legs kick out sideways, ears flick outward. Hang 80 ms at apex. Land with squash 0.25 and a 2-settle overshoot. Half-binky: grounded, head and ears flick sideways in 150 ms. glanceAtUser after the last one."
       },
@@ -339,7 +342,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "digs, stops, digs harder",
           "digs, sneezes at the dust, shakes"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
         "line": null,
         "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."
       },
@@ -377,7 +383,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "two happy binky hops along the floor",
           "three binkies, the last with a twist"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
         "line": null,
         "recipe": "Temperament signature. 2-4 binky leaps along the floor (twist at the apex), turning at a wall. Reduced motion: one binky in place."
       },
@@ -519,6 +528,150 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Loaf pose; eyes stay 30% open (lidOverride 0.3). The tell is the nose: twitch slows to a stop. Ears fold slowly back. Pancake variant: body flattens and lengthens 20%, hind legs out behind, eyes closed. Breathing 4 s period."
+      },
+      {
+        "id": "circleHonk",
+        "kind": "social",
+        "base": 0.4,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "sociable": 0.7
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "approachCursor",
+        "anim": "hop",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "hops in circles round the pointer, honking",
+          "two circles, a honk, a binky"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Hops in small circles round the pointer, honking softly (excitement)."
+      },
+      {
+        "id": "noseBonk",
+        "kind": "social",
+        "base": 0.45,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "bold": 0.6
+        },
+        "effects": {
+          "affection": -0.1
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "approachCursor",
+        "anim": "sniff",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "hops to the pointer and nose-bonks it",
+          "a firm nudge: pet me"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.8
+        },
+        "line": null,
+        "recipe": "Hops to the pointer and gives it a firm nose bonk: pet me now."
+      },
+      {
+        "id": "dustRoll",
+        "kind": "rare",
+        "base": 0.3,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "silly": 0.7
+        },
+        "effects": {
+          "boredom": -0.15
+        },
+        "cooldownMs": 10800000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "coma",
+        "gates": [
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "flops, half rolls, wriggles, sneezes",
+          "a roll and a tiny sneeze"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.8
+        },
+        "line": null,
+        "recipe": "Flops and rolls half over, wriggles, sits up and sneezes."
+      },
+      {
+        "id": "munchLoaf",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {},
+        "traits": {
+          "lazy": 0.5
+        },
+        "effects": {
+          "boredom": -0.05
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "sit",
+        "anim": "chomp",
+        "gates": [],
+        "variants": [
+          "loafs and munches a strand of hay",
+          "munch, pause, munch"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Loafs and chews a strand of hay, ears relaxed."
       }
     ],
     "micro": [
@@ -917,7 +1070,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "single slow blink toward the cursor",
           "slow blink then one small heart"
         ],
-        "sound": null,
+        "sound": {
+          "id": "purr",
+          "at": 0.4
+        },
         "line": null,
         "recipe": "lookAt cursor, lids close over 0.6 s, hold 0.3 s, open over 0.6 s. Optional 1 heart particle at the end."
       },
@@ -1211,7 +1367,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "wall-to-wall sprint, skid stop",
           "sprint, sideways crab-hop halfway, sprint home"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.02
+        },
         "line": null,
         "recipe": "Anticipation: butt wiggle 0.5 s (silent). Ears flat, tail puffed (scale 1.4). Skid on direction change with dust puff. Ends with a sit and a slow groom as if nothing happened."
       },
@@ -1285,6 +1444,161 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Yawn, turn in a circle (yaw 360 deg over 1.5 s) twice, curl with tail over nose. Breathing 5 s period. Ear twitch micro allowed."
+      },
+      {
+        "id": "pounceWiggle",
+        "kind": "rare",
+        "base": 0.45,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.6,
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.2
+        },
+        "cooldownMs": 5400000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "hold",
+        "anim": "hop",
+        "gates": [
+          "setPiece",
+          "cursorOnDisplay",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "butt wiggle, pounce at the pointer, then a casual groom",
+          "wiggle, wiggle, decides against it, sits"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.55
+        },
+        "line": null,
+        "recipe": "Crouch low facing the pointer, butt wiggle 0.6 s (hips sway, tail tip twitches), then a short pounce hop toward it. Lands, sits, licks a paw as if nothing happened."
+      },
+      {
+        "id": "bellyTrap",
+        "kind": "ambient",
+        "base": 0.4,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "lazy": 0.8,
+          "sociable": 0.3
+        },
+        "effects": {
+          "affection": -0.1,
+          "tiredness": -0.05
+        },
+        "cooldownMs": 7200000,
+        "durationMs": [
+          8000,
+          20000
+        ],
+        "body": "stay",
+        "anim": "coma",
+        "gates": [
+          "awakeLong"
+        ],
+        "variants": [
+          "on its back, paws curled, one slow blink",
+          "belly up, tail swishing slowly: a trap"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Rolls onto its back, front paws curled, belly showing (a trust display, not an invitation). One slow blink toward the pointer. A rub now still gets the usual petting reaction."
+      },
+      {
+        "id": "edgeScratch",
+        "kind": "rare",
+        "base": 0.35,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.15
+        },
+        "cooldownMs": 10800000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "hold",
+        "anim": "stretch",
+        "gates": [
+          "setPiece",
+          "travel"
+        ],
+        "variants": [
+          "long stretch up the screen edge, claws in",
+          "scratch, look back at you, scratch again"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Long stretch up against the screen edge with both front paws, raking down twice (scratching marks the spot and stretches the back)."
+      },
+      {
+        "id": "trillChat",
+        "kind": "social",
+        "base": 0.35,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "sociable": 0.8
+        },
+        "effects": {
+          "affection": -0.1
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [
+          "cursorOnDisplay",
+          "sound"
+        ],
+        "variants": [
+          "a rising trill at the pointer",
+          "trill, head tilt, trill"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Looks at the pointer, ears forward, and trills (the \"follow me\" chirrup cats use with people). Tail up with a hooked tip."
       }
     ],
     "micro": [
@@ -1982,7 +2296,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "play bow then sprint",
           "sprint with a tight circle midway"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.02
+        },
         "line": null,
         "recipe": "Anticipation: play bow 0.6 s (silent). Ears back, tongue out, body low. Skid stops. Ends flopping into a sploot."
       },
@@ -2054,6 +2371,190 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Sitting, head droops and snaps up 3 times (rule of three), then flops sideways. Paws twitch occasionally (dreaming)."
+      },
+      {
+        "id": "herdCursor",
+        "kind": "social",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.8
+        },
+        "effects": {
+          "boredom": -0.2
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "approachCursor",
+        "anim": "run",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "runs a half-circle round the pointer, low and fast",
+          "circles, a tiny heel-nip hop, a play pant"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.6
+        },
+        "line": null,
+        "recipe": "Corgi herding: trots low and fast round the pointer in a half circle, ears forward, then a tiny hop at it (the heel nip) and a breathy play pant."
+      },
+      {
+        "id": "circleSettle",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 0.6
+        },
+        "effects": {
+          "tiredness": -0.05
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "spin",
+        "gates": [],
+        "variants": [
+          "two tight circles, then flops",
+          "three circles, a pause, one more"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Turns two or three tight circles on the spot (the den-making habit), then flops down with a sigh."
+      },
+      {
+        "id": "backWiggle",
+        "kind": "ambient",
+        "base": 0.4,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "silly": 0.8
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 5400000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "stay",
+        "anim": "coma",
+        "gates": [],
+        "variants": [
+          "on his back, legs paddling",
+          "a wriggle on the back, a play growl"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Rolls onto his back and wriggles, legs paddling in the air, with a playful growl."
+      },
+      {
+        "id": "watchBoof",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 0.6
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "ears up at a noise, one muffled boof",
+          "head snaps up, boof, then relaxes"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Head snaps up, ears forward at a noise only he heard; one muffled \"boof\" under his breath, then he relaxes."
+      },
+      {
+        "id": "littleAroo",
+        "kind": "rare",
+        "base": 0.25,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "sociable": 0.6
+        },
+        "effects": {
+          "affection": -0.1
+        },
+        "cooldownMs": 14400000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "sit",
+        "anim": "listen",
+        "gates": [
+          "setPiece",
+          "awakeLong",
+          "sound"
+        ],
+        "variants": [
+          "sits, nose up, one short aroo",
+          "a little aroo, then looks around"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Only after a long time alone: sits, lifts his nose and gives one short, soft \"aroo\"."
       }
     ],
     "micro": [
@@ -2748,7 +3249,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "belly glows softly in slow pulses",
           "glows, then offers the warmth toward the cursor"
         ],
-        "sound": null,
+        "sound": {
+          "id": "purr",
+          "at": 0.3
+        },
         "line": null,
         "recipe": "Belly emissive pulses 0 to 0.5 on a 4 s cycle, eyes half closed, wings wrap forward."
       },
@@ -2783,6 +3287,188 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Curls tail-to-nose, one wing draped over. Every 4th breath, one tiny smoke puff from the nostrils (smokePuff micro)."
+      },
+      {
+        "id": "hoardCount",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.7
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          4000,
+          8000
+        ],
+        "body": "sit",
+        "anim": "think",
+        "gates": [],
+        "variants": [
+          "nudges coins one by one, nodding",
+          "counts, loses count, starts again"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Sits and nudges an imaginary coin pile with its snout, nodding as it counts. Two clinks."
+      },
+      {
+        "id": "wingStretch",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "energetic": 0.5
+        },
+        "effects": {
+          "tiredness": -0.05
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "stretch",
+        "gates": [
+          "notReducedMotion"
+        ],
+        "variants": [
+          "wings fully out, three slow beats",
+          "one wing, then the other, then both"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Stands and unfurls both wings fully, three slow leathery beats, then folds them neatly."
+      },
+      {
+        "id": "bask",
+        "kind": "ambient",
+        "base": 0.4,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "lazy": 0.7
+        },
+        "effects": {
+          "tiredness": -0.1
+        },
+        "cooldownMs": 5400000,
+        "durationMs": [
+          10000,
+          25000
+        ],
+        "body": "sit",
+        "anim": "coma",
+        "gates": [
+          "awakeLong"
+        ],
+        "variants": [
+          "belly up in the warm, embers crackling",
+          "sprawled, wings half spread"
+        ],
+        "sound": {
+          "id": "purr",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Lies belly up like a lizard on a warm rock, embers crackling softly inside."
+      },
+      {
+        "id": "curiousKrrr",
+        "kind": "social",
+        "base": 0.5,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "curious": 0.8
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [
+          "cursorOnDisplay",
+          "sound"
+        ],
+        "variants": [
+          "head cocked at the pointer, krrrp",
+          "a rolling krrrp, the tail tip curling"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Cocks its head at the pointer, tail tip curling, and gives a rolling \"krrrp\"."
+      },
+      {
+        "id": "smokyYawn",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "lazy": 0.6
+        },
+        "effects": {
+          "tiredness": -0.05
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          2500,
+          3500
+        ],
+        "body": "stay",
+        "anim": "puff",
+        "gates": [],
+        "variants": [
+          "a huge yawn ending in a smoke ring",
+          "yawn, a puff of smoke, blinks"
+        ],
+        "sound": {
+          "id": "yawn",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "A huge jaw-cracking yawn that ends in a little puff of smoke."
       }
     ],
     "micro": [
@@ -3133,7 +3819,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "nibbles wing, shakes tail",
           "nibbles chest, one feather floats off"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
         "line": null,
         "recipe": "Head turns 120 deg into wing, bill nibbles at 6 Hz. Ends with a tail wiggle (3 fast oscillations). Feather variant: 1 feather particle drifts down."
       },
@@ -3166,7 +3855,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "head down, tail up, feet paddle",
           "head down, comes up with nothing, tries again"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
         "line": null,
         "recipe": "Pitch forward 70 deg so the tail points up, feet paddle in the air at 5 Hz, tail wiggles. Pop back up with an overshoot."
       },
@@ -3461,6 +4153,148 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Head rotates 180 and tucks into the back feathers. Sits low. One-eye variant: an eye opens, tracks the cursor 1 s, closes."
+      },
+      {
+        "id": "waddleRun",
+        "kind": "locomotion",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.6,
+          "silly": 0.5
+        },
+        "effects": {
+          "boredom": -0.15
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "wander",
+        "anim": "run",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "hurried flat-footed run, wings slightly out",
+          "a run, a stop, a look back"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "line": null,
+        "recipe": "A hurried, wobbling flat-footed run to a new spot, wings held slightly out for balance."
+      },
+      {
+        "id": "wingRouse",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {},
+        "traits": {},
+        "effects": {
+          "boredom": -0.05
+        },
+        "cooldownMs": 1500000,
+        "durationMs": [
+          1500,
+          2500
+        ],
+        "body": "stay",
+        "anim": "flap",
+        "gates": [],
+        "variants": [
+          "two flaps and a full feather shake",
+          "rises, flaps, settles every feather"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.4
+        },
+        "line": null,
+        "recipe": "Rises, flaps twice, then a full feather rouse from head to tail (the shake that settles every feather)."
+      },
+      {
+        "id": "decrescendoCall",
+        "kind": "rare",
+        "base": 0.3,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "sociable": 0.6
+        },
+        "effects": {
+          "affection": -0.1
+        },
+        "cooldownMs": 10800000,
+        "durationMs": [
+          2000,
+          3000
+        ],
+        "body": "stay",
+        "anim": "stretch",
+        "gates": [
+          "setPiece",
+          "sound"
+        ],
+        "variants": [
+          "stands tall, five quacks, each softer",
+          "calls across the desk, then listens"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.15
+        },
+        "line": null,
+        "recipe": "Stands tall and calls across the desk: five quacks, each a little softer and lower (the decrescendo call)."
+      },
+      {
+        "id": "headPump",
+        "kind": "social",
+        "base": 0.45,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "sociable": 0.7,
+          "silly": 0.5
+        },
+        "effects": {
+          "affection": -0.1
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "stay",
+        "anim": "dance",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "bobs his head at the pointer",
+          "bob, bob, a soft kwek"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Faces the pointer and bobs his head rhythmically (the head-pumping hello), with a soft \"kwek\"."
       }
     ],
     "micro": [
@@ -4056,6 +4890,137 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Flattens 10%, eyes closed. A nose-bubble sprite scales with breathing (5 s cycle). Pop variant: pop sound only if sound budget allows."
+      },
+      {
+        "id": "bigGulp",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "curiosity": -0.05
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          1500,
+          2500
+        ],
+        "body": "stay",
+        "anim": "chomp",
+        "gates": [],
+        "variants": [
+          "a big gulp, eyes pulled down",
+          "swallows, blinks slowly"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.4
+        },
+        "line": null,
+        "recipe": "A big gulp: both eyes pull down into the head to help push it down (frogs really do this)."
+      },
+      {
+        "id": "eyeWipe",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {},
+        "traits": {},
+        "effects": {},
+        "cooldownMs": 1800000,
+        "durationMs": [
+          1500,
+          2500
+        ],
+        "body": "stay",
+        "anim": "wave",
+        "gates": [],
+        "variants": [
+          "wipes one eye, then the other",
+          "one eye, a pause, the other"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Wipes one eye, then the other, with a front foot."
+      },
+      {
+        "id": "shedStretch",
+        "kind": "rare",
+        "base": 0.25,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 14400000,
+        "durationMs": [
+          3000,
+          4500
+        ],
+        "body": "hold",
+        "anim": "stretch",
+        "gates": [
+          "setPiece",
+          "awakeLong"
+        ],
+        "variants": [
+          "an odd tall stretch, then gulps the old skin",
+          "stretch, wriggle, gulp"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.8
+        },
+        "line": null,
+        "recipe": "Stretches tall and odd, pulls the old skin over its head and gulps it down."
+      },
+      {
+        "id": "pouchCroak",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "bold": 0.5
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "stay",
+        "anim": "puff",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "the throat pouch balloons, one resonant croak",
+          "two short pouch croaks"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "The throat pouch balloons and a resonant pulsed croak rolls out of it."
       }
     ],
     "micro": [
@@ -4400,7 +5365,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "chews, stops, stares into the middle distance, chews again",
           "two strands at once, one in each corner of the mouth"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
         "line": null,
         "recipe": "A hay strand (thin flat green-gold box) sticks out of the mouth and shortens in steps as the jaw chews at 6 Hz (head bobs 2 deg per chew). Stare variant: chewing pauses for 1.2 s with the strand still hanging out, then resumes."
       },
@@ -4857,6 +5825,138 @@ export const SPECIES: Record<string, SpeciesDef> = {
         },
         "line": null,
         "recipe": "Rumblestrut, a showing-off dance: steps slowly in place, rump swaying side to side (yaw 12 deg at 2 Hz), head held high, while a deep rumble plays."
+      },
+      {
+        "id": "chirrupSong",
+        "kind": "rare",
+        "base": 0.2,
+        "needs": {},
+        "traits": {
+          "curious": 0.4
+        },
+        "effects": {},
+        "cooldownMs": 21600000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [
+          "setPiece",
+          "sound",
+          "awakeLong"
+        ],
+        "variants": [
+          "sits perfectly still and warbles",
+          "a soft bird-like song"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Sits perfectly still, head up, and warbles a soft bird-like song (guinea pigs do this; nobody is sure why)."
+      },
+      {
+        "id": "noseBoop",
+        "kind": "social",
+        "base": 0.45,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "sociable": 0.7
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "approachCursor",
+        "anim": "reach",
+        "gates": [
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "trots to the pointer, nose to nose",
+          "stretches its neck out for a sniff"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Trots to the pointer and stretches its neck out, nose to \"nose\", with a happy bubble."
+      },
+      {
+        "id": "popcornRun",
+        "kind": "setPiece",
+        "base": 0.35,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.8
+        },
+        "effects": {
+          "boredom": -0.25
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "zoomies",
+        "anim": "hop",
+        "gates": [
+          "travel",
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "runs, popcorning every few steps",
+          "a run with three popcorn hops"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "A run with popcorn hops every few steps: the whole body pops up and twists."
+      },
+      {
+        "id": "furShake",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {},
+        "traits": {},
+        "effects": {},
+        "cooldownMs": 1500000,
+        "durationMs": [
+          1000,
+          1600
+        ],
+        "body": "stay",
+        "anim": "shiver",
+        "gates": [],
+        "variants": [
+          "a quick full-body shake after grooming",
+          "shake, ears flapping, then settles"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "A quick full-body shake from nose to rump after a groom, ears flapping, then settles back into a loaf."
       }
     ],
     "micro": [
@@ -5378,7 +6478,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "stuffs a seed, checks the cheek with a paw, stuffs another",
           "tries to stuff a seed into an already-full cheek, it pops back out"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
         "line": null,
         "recipe": "SIGNATURE. Rig plays 'gulp' as cheek stuffing: a seed sprite appears at the front paws; hamster turns it twice, pushes it into the mouth; the cheek morph steps up one level (cheekFill 0..3: cheek scale 1.0, 1.35, 1.7, 2.0) with a 12% overshoot. glanceAtUser with full cheeks. cheekFill persists until hoard or sleep."
       },
@@ -5610,6 +6713,141 @@ export const SPECIES: Record<string, SpeciesDef> = {
         },
         "line": null,
         "recipe": "No anticipation (that is the joke). 2 to 4 sudden vertical jumps of 0.2 units with all four feet leaving at once, legs splay mid-air, small squash on each landing. Last jump may flip facing."
+      },
+      {
+        "id": "seedCrack",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "sit",
+        "anim": "chomp",
+        "gates": [],
+        "variants": [
+          "turns a seed in its paws and cracks it",
+          "crack, nibble, drops the shell"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.4
+        },
+        "line": null,
+        "recipe": "Holds a sunflower seed in both paws, turns it, cracks it and drops the shell."
+      },
+      {
+        "id": "burrowDig",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.15
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "sniff",
+        "gates": [],
+        "variants": [
+          "pushes bedding about to build a nest",
+          "digs, kicks bedding back, pops up"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Pushes imaginary bedding about with its nose and paws, building a nest."
+      },
+      {
+        "id": "pouchEmpty",
+        "kind": "rare",
+        "base": 0.3,
+        "needs": {},
+        "traits": {
+          "silly": 0.6
+        },
+        "effects": {},
+        "cooldownMs": 10800000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "hold",
+        "anim": "happy",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "pushes its cheeks forward, seeds tumble out",
+          "empties the pouches, looks proud"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Pushes both cheeks forward with its paws and a pile of seeds tumbles out; a few contented clicks."
+      },
+      {
+        "id": "peekaboo",
+        "kind": "social",
+        "base": 0.45,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "curious": 0.7
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "stare",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "looks up at the pointer, ducks",
+          "pops up, squeaks, ducks"
+        ],
+        "sound": {
+          "id": "squeak",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Pops its head up to look at the pointer, squeaks quietly, and ducks."
       }
     ],
     "micro": [
@@ -6010,7 +7248,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "hops, stops, stands tall to look, hops on",
           "hops to a sunny spot and settles"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
         "line": null,
         "recipe": "Hop gait (see locomotion): crouch, push with both feet, tail up behind, land with a squash and a soft thump. Stops now and then to stand tall and look about."
       },
@@ -6375,6 +7616,155 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Leans back on the tail and scratches the belly with both front paws, eyes half closed, foot twitching with pleasure."
+      },
+      {
+        "id": "forearmLick",
+        "kind": "ambient",
+        "base": 0.4,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.4
+        },
+        "effects": {
+          "tiredness": -0.05
+        },
+        "cooldownMs": 2700000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "licks one forearm, then the other",
+          "sits up and licks his arms to cool down"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Sits up and licks his forearms in turn to keep cool (kangaroos do this in the heat)."
+      },
+      {
+        "id": "alarmThump",
+        "kind": "rare",
+        "base": 0.3,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 0.4
+        },
+        "effects": {
+          "curiosity": -0.2
+        },
+        "cooldownMs": 10800000,
+        "durationMs": [
+          2000,
+          3000
+        ],
+        "body": "stay",
+        "anim": "reach",
+        "gates": [
+          "setPiece",
+          "sound"
+        ],
+        "variants": [
+          "freezes upright, two heavy foot thumps",
+          "ears forward, thump thump, then relaxes"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.25
+        },
+        "line": null,
+        "recipe": "Freezes upright, ears forward, and gives two heavy hind-foot thumps (the alarm signal), then relaxes. Other pets look up."
+      },
+      {
+        "id": "sideGroom",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 0.7
+        },
+        "effects": {
+          "tiredness": -0.1
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          6000,
+          12000
+        ],
+        "body": "sit",
+        "anim": "melt",
+        "gates": [
+          "awakeLong"
+        ],
+        "variants": [
+          "on his side, grooming his shoulder with a hind foot",
+          "lying on his side, contented snuffles"
+        ],
+        "sound": {
+          "id": "purr",
+          "at": 0.4
+        },
+        "line": null,
+        "recipe": "Lying on his side, propped on an elbow, he grooms his shoulder with a hind foot and snuffles contentedly."
+      },
+      {
+        "id": "tailStand",
+        "kind": "rare",
+        "base": 0.25,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "bold": 0.7,
+          "silly": 0.5
+        },
+        "effects": {
+          "boredom": -0.2
+        },
+        "cooldownMs": 14400000,
+        "durationMs": [
+          2000,
+          3000
+        ],
+        "body": "hold",
+        "anim": "stretch",
+        "gates": [
+          "setPiece",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "balances on his tail for a second",
+          "a proud tail balance and a chuff"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "Leans back and balances on his tail for a second (the sparring trick), then lands with a chuff."
       }
     ],
     "micro": [
@@ -7681,6 +9071,149 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Standing sleep, head under flipper. Rule of three: lists 15 deg and snaps upright twice, third time topples gently onto its belly and stays."
+      },
+      {
+        "id": "ecstaticDisplay",
+        "kind": "rare",
+        "base": 0.3,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "bold": 0.6
+        },
+        "effects": {
+          "affection": -0.15
+        },
+        "cooldownMs": 10800000,
+        "durationMs": [
+          2500,
+          3500
+        ],
+        "body": "stay",
+        "anim": "flap",
+        "gates": [
+          "setPiece",
+          "sound",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "chest out, beak to the sky, braying",
+          "flippers spread, a long bray"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.15
+        },
+        "line": null,
+        "recipe": "The ecstatic display: chest out, beak pointing straight up, flippers spread and beating, braying."
+      },
+      {
+        "id": "featherShake",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {},
+        "traits": {},
+        "effects": {
+          "boredom": -0.05
+        },
+        "cooldownMs": 1500000,
+        "durationMs": [
+          1200,
+          2000
+        ],
+        "body": "stay",
+        "anim": "shiver",
+        "gates": [],
+        "variants": [
+          "a full-body shake, finished with a flipper slap",
+          "shakes from head to tail"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "A full-body shake from head to tail to settle the feathers, finished with a flipper slap."
+      },
+      {
+        "id": "pebbleGift",
+        "kind": "rare",
+        "base": 0.25,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "sociable": 0.8
+        },
+        "effects": {
+          "affection": -0.25
+        },
+        "cooldownMs": 14400000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "approachCursor",
+        "anim": "happy",
+        "gates": [
+          "setPiece",
+          "travel",
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "waddles over and sets down a pebble, then bows",
+          "a pebble, a bow, a proud chirp"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.8
+        },
+        "line": null,
+        "recipe": "Waddles to the pointer and sets down a tiny pebble (the gentoo courtship gift), then a proud chirp."
+      },
+      {
+        "id": "hurryWaddle",
+        "kind": "locomotion",
+        "base": 0.45,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 0.5
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "wander",
+        "anim": "run",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "a hurried waddle, flippers out",
+          "pitter-pat to a new spot"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "line": null,
+        "recipe": "A hurried waddle to a new spot, flippers held out, small flat feet pattering."
       }
     ],
     "micro": [
@@ -8094,7 +9627,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "hue drifts warm",
           "hue drifts cool, sleepy"
         ],
-        "sound": null,
+        "sound": {
+          "id": "call",
+          "at": 0.3
+        },
         "line": null,
         "recipe": "Lerp body hue ±15 deg toward warm (affectionate) or cool (sleepy) per BodyMood and back."
       },
@@ -8310,6 +9846,141 @@ export const SPECIES: Record<string, SpeciesDef> = {
         "sound": null,
         "line": null,
         "recipe": "Melt to scale y 0.4 over 3 s. Breathing raises it 4% per breath. Colour shifts cool."
+      },
+      {
+        "id": "inchCreep",
+        "kind": "locomotion",
+        "base": 0.45,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.5
+        },
+        "effects": {
+          "boredom": -0.1
+        },
+        "cooldownMs": 1200000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "stretches forward, pulls its back half in",
+          "a slow inchworm creep"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Moves like an inchworm: stretches forward, then pulls its back half in, a wet blip at each step."
+      },
+      {
+        "id": "bubbleRise",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {},
+        "traits": {},
+        "effects": {},
+        "cooldownMs": 900000,
+        "durationMs": [
+          2000,
+          3500
+        ],
+        "body": "stay",
+        "anim": "breathe",
+        "gates": [],
+        "variants": [
+          "bubbles rise and pop on top",
+          "three bubbles, one stuck"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Three to five bubbles drift up through the jelly and pop at the top."
+      },
+      {
+        "id": "happyHum",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "sociable": 0.5
+        },
+        "effects": {
+          "affection": -0.05
+        },
+        "cooldownMs": 2400000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "stay",
+        "anim": "happy",
+        "gates": [
+          "sound"
+        ],
+        "variants": [
+          "eyes close to crescents, sways and hums",
+          "a little three-note hum"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Eyes close to happy crescents, body sways, and it hums (a slime has no mouth to open)."
+      },
+      {
+        "id": "towerUp",
+        "kind": "ambient",
+        "base": 0.45,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.6
+        },
+        "effects": {
+          "curiosity": -0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          2000,
+          3000
+        ],
+        "body": "stay",
+        "anim": "stretch",
+        "gates": [],
+        "variants": [
+          "stretches up tall to look around, flops back",
+          "tall, wobbly, flop"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.85
+        },
+        "line": null,
+        "recipe": "Stretches up tall and thin to look around, then flops back down with a blip."
       }
     ],
     "micro": [

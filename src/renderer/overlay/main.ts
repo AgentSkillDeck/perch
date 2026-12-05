@@ -1,3 +1,4 @@
+import { SYNTH_JITTER, drawJitter } from '../../shared/sound-jitter.js';
 import { volumeGain } from '../../shared/settings.js';
 import { mouthFrom } from './mouth.js';
 import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
@@ -421,7 +422,8 @@ function playSound(id: string): void {
     if (synth) sfx.play(synth);
     return;
   }
-  sfx.play(id as Parameters<Sfx['play']>[0]);
+  const j = SYNTH_JITTER[id];
+  sfx.play(id as Parameters<Sfx['play']>[0], j ? { detune: drawJitter(j).detune } : {});
 }
 // a listed clip that fails to fetch or decode falls back to the synth voice (review L20)
 clips.onMissing = (key) => {

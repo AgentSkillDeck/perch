@@ -91,6 +91,42 @@
       "variants": ["head under flipper, lists and corrects x2, third time topples", "lies on belly"],
       "sound": null, "line": null,
       "recipe": "Standing sleep, head under flipper. Rule of three: lists 15 deg and snaps upright twice, third time topples gently onto its belly and stays."
+    },
+    {
+      "id": "ecstaticDisplay", "kind": "rare", "base": 0.3,
+      "needs": { "affection": { "kind": "up", "strength": 0.6 } }, "traits": { "bold": 0.6 },
+      "effects": { "affection": -0.15 },
+      "cooldownMs": 10800000, "durationMs": [2500, 3500], "body": "stay", "anim": "flap", "gates": ["setPiece", "sound", "notReducedMotion"],
+      "variants": ["chest out, beak to the sky, braying", "flippers spread, a long bray"],
+      "sound": { "id": "call", "at": 0.15 }, "line": null,
+      "recipe": "The ecstatic display: chest out, beak pointing straight up, flippers spread and beating, braying."
+    },
+    {
+      "id": "featherShake", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": {},
+      "effects": { "boredom": -0.05 },
+      "cooldownMs": 1500000, "durationMs": [1200, 2000], "body": "stay", "anim": "shiver", "gates": [],
+      "variants": ["a full-body shake, finished with a flipper slap", "shakes from head to tail"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "A full-body shake from head to tail to settle the feathers, finished with a flipper slap."
+    },
+    {
+      "id": "pebbleGift", "kind": "rare", "base": 0.25,
+      "needs": { "affection": { "kind": "up", "strength": 0.7 } }, "traits": { "sociable": 0.8 },
+      "effects": { "affection": -0.25 },
+      "cooldownMs": 14400000, "durationMs": [3000, 5000], "body": "approachCursor", "anim": "happy", "gates": ["setPiece", "travel", "cursorOnDisplay"],
+      "variants": ["waddles over and sets down a pebble, then bows", "a pebble, a bow, a proud chirp"],
+      "sound": { "id": "chirp", "at": 0.8 }, "line": null,
+      "recipe": "Waddles to the pointer and sets down a tiny pebble (the gentoo courtship gift), then a proud chirp."
+    },
+    {
+      "id": "hurryWaddle", "kind": "locomotion", "base": 0.45,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.5 },
+      "effects": { "boredom": -0.1 },
+      "cooldownMs": 1800000, "durationMs": [2000, 3500], "body": "wander", "anim": "run", "gates": ["travel"],
+      "variants": ["a hurried waddle, flippers out", "pitter-pat to a new spot"],
+      "sound": { "id": "call", "at": 0.05 }, "line": null,
+      "recipe": "A hurried waddle to a new spot, flippers held out, small flat feet pattering."
     }
   ],
   "micro": [

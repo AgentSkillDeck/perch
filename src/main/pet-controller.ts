@@ -63,8 +63,9 @@ import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
   JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, joeySqueakOk,
-  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL,
+  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX,
 } from '../shared/sound-map.js';
+import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMemory } from '../shared/behaviour/flavour.js';
 import { MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic } from '../shared/lyrebird/mimic.js';
 import { pickPhrase } from '../shared/lyrebird/phrases.js';
 import { micProblemBubble, micProblemDisables, type MicProblem } from '../shared/lyrebird/mic.js';
@@ -187,6 +188,8 @@ export class PetController {
   private needs: Needs = { ...DEFAULT_NEEDS };
   private ruffle = 0;
   private memory: ChooserMemory = emptyMemory(localDay(Date.now()));
+  /** the hourly cap on the species-sounds-2 flavour behaviours (behaviour/flavour.ts) */
+  private flavour: FlavourMemory = emptyFlavour();
   private interactions: InteractionState = defaultInteractionState();
   /** one budget and one activity for the household (shared by every pet); local only without a household */
   private localBudget: BudgetState = defaultBudget(Date.now());
@@ -675,7 +678,11 @@ export class PetController {
         activity: this.activity.activity,
         budget: this.budget,
         gates: this.gates(now),
-        scoreMul: mergeScoreMul(this.scoreMul(), temperScoreMul(this.temperCtx(now))),
+        scoreMul: mergeScoreMul(
+          this.scoreMul(),
+          temperScoreMul(this.temperCtx(now)),
+          flavourScoreMul(sp.id, this.flavour, now, (id) => sp.behaviours.find((b) => b.id === id)?.kind),
+        ),
       },
       this.memory,
       Math.random,
@@ -683,6 +690,7 @@ export class PetController {
     // the social director: maybe a joint behaviour with a pet nearby instead of this solo pick (SPEC §3.3)
     if (this.hh && pick.def.id !== IDLE_BEHAVIOUR.id && this.hh.offerJoint(this.petId, pick.def.id, pick.score, now)) return null;
     if (pick.def.id !== IDLE_BEHAVIOUR.id) this.memory = recordPick(this.memory, pick.def.id, now);
+    if (isFlavour(sp.id, pick.def.id)) this.flavour = recordFlavour(this.flavour, now, pick.def.kind);
     if ((pick.def.kind === 'setPiece' || pick.def.kind === 'rare') && can(this.budget, 'setPiece', this.gates(now), now)) {
       this.budget = spend(this.budget, 'setPiece', now);
     }
@@ -1048,7 +1056,10 @@ export class PetController {
     if (this.dnd(now) || this.quietHours(now)) return;
     this.needs = applyNeedEffects(this.needs, { affection: -0.1 });
     if ((kind === 'morning' || launch) && this.seasonGreet(now, kind)) return;
-    this.playReaction('greet', now);
+    // coming back after a while: the species' own welcome (a cat's trill, a guinea pig's run of wheeks, a penguin's haw)
+    const welcome = kind === 'welcomeBack' ? WELCOME_SFX[this.species()] : undefined;
+    this.playReaction('greet', now, !!welcome);
+    if (welcome && this.soundsAllowed(now)) setTimeout(() => this.playSfxId(welcome, 1), 250);
     this.sayLine(kind);
   }
 
@@ -1705,6 +1716,28 @@ export class PetController {
     if (key === 'bonk5' && this.species() === 'kangaroo' && this.soundsAllowed(now)) {
       setTimeout(() => this.joeySqueak(Date.now()), JOEY_PEEK_DELAY_MS.bonk5);
     }
+  }
+
+  /**
+   * Play together, call and answer: another pet just called and this one answers in its own voice (a frog croaks back,
+   * a duck kweks). False when it can't: muted, asleep, busy being held or tricking. The household rate-limits.
+   */
+  answerCall(sfxId: string, delayMs: number): boolean {
+    const now = Date.now();
+    if (!this.soundsAllowed(now) || this.shy) return false;
+    const mode = this.state.mode;
+    if (mode === 'drag' || mode === 'fall' || mode === 'sleep' || mode === 'trick') return false;
+    setTimeout(() => {
+      if (this.soundsAllowed(Date.now())) this.playSfxId(sfxId, 1);
+    }, delayMs);
+    return true;
+  }
+
+  /** Play together: a startling sound nearby (the kangaroo's alarm thump): this pet looks up, silently. */
+  lookUp(): void {
+    const mode = this.state.mode;
+    if (this.shy || mode === 'drag' || mode === 'fall' || mode === 'sleep' || mode === 'trick') return;
+    this.playReaction('listen', Date.now(), true);
   }
 
   private soundsAllowed(now: number): boolean {
