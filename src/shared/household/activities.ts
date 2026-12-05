@@ -15,7 +15,7 @@ import type { Rng } from '../state-machine.js';
 import { ATTENTION } from '../attention/generated.js';
 import { makeToy, stepToy, type Toy } from '../attention/toy.js';
 import { clampToFloor, type World, type WorldPet } from './world.js';
-import { ARRIVE_PX, CONTACT_GAP_PX, PHASE_TIMEOUT_MS, arrived, boxGap, finish, idle, out, pet, roleOf, runAwayX, say, to, type JointRun, type PetActionOut, type StepResult } from './joint.js';
+import { ARRIVE_PX, CONTACT_GAP_PX, PHASE_TIMEOUT_MS, arrived, boxGap, chaseOff, dash, finish, idle, out, pet, roleOf, runAwayX, say, to, type JointRun, type PetActionOut, type StepResult } from './joint.js';
 
 const G = ATTENTION.games.fetch.gravity;
 /** how long a pass hangs in the air */
@@ -145,7 +145,7 @@ export function stepBallGame(run0: JointRun, w: World, now: number, rng: Rng): S
       const actions = [out(chaser.id, { type: 'goTo', x: h.x, speed: 'run' })];
       if (arrived(w, run)) {
         const x = runAwayX(h, chaser, w, rng);
-        return { run: to(run, 'keep', now, { target: { [holder]: x } }), actions: [...actions, out(holder, { type: 'goTo', x, speed: 'run' })], banter: false, end: null };
+        return { run: to(run, 'keep', now, { target: { [holder]: x } }), actions: [...actions, dash(run, h, x, w)], banter: false, end: null };
       }
       return { run, actions, banter: false, end: null };
     }
@@ -245,7 +245,8 @@ function keepAwayStart(run: JointRun, w: World, now: number, rng: Rng, holder: s
   const x = runAwayX(h, chaser, w, rng);
   return {
     run: to(withBall(run, ball, now), 'keep', now, { it: holder, target: { [holder]: x } }),
-    actions: [out(holder, { type: 'goTo', x, speed: 'run' }), say(holder, 'whee'), out(chaser.id, { type: 'goTo', x: h.x, speed: 'run' })],
+    // the lyrebird flutters off with it, or flutters after it (joint.ts dash / chaseOff)
+    actions: [dash(run, h, x, w), say(holder, 'whee'), chaseOff(run, chaser, h.x, w)],
     banter: false,
     end: null,
   };

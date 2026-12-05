@@ -2009,8 +2009,9 @@ const gestures = new GestureTracker({
     petWrap.classList.remove('grabbing');
     const g = toGlobal(x + grabOffset.dx, y + grabOffset.dy);
     perch.gesture({ type: 'dragEnd', x: g.x, y: g.y, vx, vy });
-    // ragdoll tumble proportional to the throw (no spin under reduced motion, §7.3)
-    tumbleV = reducedMotion() ? 0 : Math.max(-900, Math.min(900, vx * 0.9));
+    // ragdoll tumble proportional to the throw (no spin under reduced motion, §7.3); the lyrebird does not spin: it
+    // bursts into frantic wing beats and planes down (its rig, lyrebird.ts)
+    tumbleV = reducedMotion() || species() === 'lyrebird' ? 0 : Math.max(-900, Math.min(900, vx * 0.9));
     updateHover(x, y);
     scheduleRender();
   },

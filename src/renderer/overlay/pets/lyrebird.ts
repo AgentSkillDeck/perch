@@ -11,7 +11,10 @@ import type { PetPalette } from '../../../shared/pet-palette.js';
  *
  * Anim map: puff = the tail display (fan up, plumes shimmer, side-steps), dance = a half-raised tail and a step dance,
  * peck = forage (one foot rakes the leaf litter, then pecks), reach = song (head up, beak working, throat pulsing),
- * fly = a flutter up to a perch (wings beating, tail streaming), flap = wings beat in place, groom = preens the tail,
+ * fly = the flutter-hop climb (strong beats, the wrist folding on each upstroke, legs trailing, tail hanging behind),
+ * glide = the way down (wings held spread in a shallow V, primaries fanned, a little banking, tail streaming), fall = a
+ * throw (a startled burst of beats, then a glide with a heavy beat now and then; the end of a glide stays a glide),
+ * landing from any of them = wings settle in and the tail flicks up once, flap = wings beat in place, groom = preens the tail,
  * stretch = wing and leg stretch, loaf / sit / breathe / think = settled down over the legs, melt / coma = flat and
  * fluffed with the tail spread, sleep = head tucked into the back feathers, offended = an alarm (tail snaps shut,
  * turns away), stare / listen = neck up, head cocked, tumble = wings out, tail streaming.
@@ -174,6 +177,55 @@ export function shapeStrand(s: Strand, k: number, droop: number, quiver: number,
   s.mesh.geometry.computeBoundingSphere();
 }
 
+/** One wing: the shoulder (droop), the joint (twist, sweep, beat: Euler 'ZYX'), the hand and its primaries. */
+interface Wing {
+  s: number;
+  shoulder: THREE.Group;
+  joint: THREE.Group;
+  hand: THREE.Group;
+  prims: THREE.Group[];
+  /** 0 folded on the flank .. 1 spread out to the side */
+  spr: number;
+  /** beat angle, radians, + = up */
+  flap: number;
+  /** wrist fold, 0 open .. 1 tucked back (the upstroke) */
+  fold: number;
+  /** primaries fanned, 0..1 */
+  fan: number;
+}
+
+/** Folded: swept back along the flank (a hair outward) and turned on edge, the tip drooping. */
+const FOLD_SWEEP = Math.PI / 2 - 0.16;
+const SPREAD_SWEEP = 0.18;
+/** the glide's lean towards the viewer (the top of the wings shows) */
+const BANK = -0.2;
+
+/** Write a wing's angles from its four numbers. */
+export function poseWing(w: Wing): void {
+  const s = w.s;
+  const k = w.spr;
+  // folded on edge with the top (the red-brown cast) facing out, not the pale underside
+  w.joint.rotation.x = lerp(Math.PI / 2, -0.08, k);
+  w.joint.rotation.y = s * (lerp(FOLD_SWEEP, SPREAD_SWEEP, k) + 0.35 * w.fold * k);
+  w.joint.rotation.z = s * w.flap;
+  w.shoulder.rotation.x = -0.32 * (1 - k);
+  w.hand.rotation.y = s * 0.75 * w.fold;
+  // folded, the hand tucks under the arm: a short round wing on the flank
+  w.hand.scale.setScalar(lerp(0.45, 1, k));
+  for (let i = 0; i < w.prims.length; i++) w.prims[i].rotation.y = s * w.fan * (0.05 + 0.24 * i) * (1 - 0.7 * w.fold);
+}
+
+/**
+ * The beat: a quick downstroke (40 % of the cycle) and a slower upstroke with the wrist folding in. `u` in 0..1;
+ * returns -1 (wings down) .. 1 (up) and the wrist fold.
+ */
+export function wingBeat(u: number): { pos: number; fold: number } {
+  const f = u - Math.floor(u);
+  if (f < 0.4) return { pos: Math.cos((Math.PI * f) / 0.4), fold: 0 };
+  const g = (f - 0.4) / 0.6;
+  return { pos: -Math.cos(Math.PI * g), fold: Math.sin(Math.PI * g) };
+}
+
 export function createLyrebird(): PetRig {
   const root = new THREE.Group();
   const bodyM = mat(COLORS[0].body, { roughness: 0.9 });
@@ -236,17 +288,36 @@ export function createLyrebird(): PetRig {
   breast.position.set(0, 0.075, 0.1);
   body.add(torso, breast);
 
-  // wings: short round wings folded on the flanks, hinged at the shoulder
-  const wings: THREE.Group[] = [];
+  // wings: short, broad, round wings (a weak flier's). Each is built spread out to the side (span along x, the
+  // surface flat, the leading edge forward) and posed by three angles at the shoulder (see poseWing): folded it is
+  // swept back and turned on edge against the flank; spread it reaches out to the side and beats about the body's
+  // long axis, so the up and down strokes read from the side. An arm (the secondaries, pale underneath) and a hand
+  // hinged at the wrist with three primaries that fan out when it spreads and fold on the upstroke.
+  const wings: Wing[] = [];
   for (const s of [-1, 1]) {
-    const w = new THREE.Group();
-    w.position.set(s * 0.108, 0.13, 0.05);
-    const blade = sphere(0.12, accentM, 0.24, 0.55, 1.2, 14);
-    blade.position.set(s * 0.012, -0.045, -0.08);
-    blade.rotation.x = -0.35;
-    w.add(blade);
-    body.add(w);
-    wings.push(w);
+    const shoulder = new THREE.Group();
+    shoulder.position.set(s * 0.1, 0.135, 0.06);
+    const joint = new THREE.Group();
+    joint.rotation.order = 'ZYX';
+    const arm = sphere(0.1, accentM, 1.3, 0.14, 1.05, 14);
+    arm.position.set(s * 0.12, 0, -0.045);
+    const under = sphere(0.1, bellyM, 1.15, 0.09, 0.9, 12);
+    under.position.set(s * 0.115, -0.01, -0.04);
+    const hand = new THREE.Group();
+    hand.position.set(s * 0.23, 0, -0.01);
+    const prims: THREE.Group[] = [];
+    for (let i = 0; i < 3; i++) {
+      const pv = new THREE.Group();
+      const f = sphere(0.1, i === 1 ? accentM : bodyM, 1.0, 0.1, 0.34, 10);
+      f.position.set(s * 0.09, -0.002 * i, -0.015 - 0.03 * i);
+      pv.add(f);
+      hand.add(pv);
+      prims.push(pv);
+    }
+    joint.add(arm, under, hand);
+    shoulder.add(joint);
+    body.add(shoulder);
+    wings.push({ s, shoulder, joint, hand, prims, spr: 0, flap: 0, fold: 0, fan: 0 });
   }
 
   // ---- neck + head ----
@@ -321,6 +392,10 @@ export function createLyrebird(): PetRig {
   let peckK = 0;
   let tallK = 0;
   let flyK = 0;
+  /** seconds since it came down out of the air (the landing: wings settle, a tail flick) */
+  let landT = 99;
+  /** this `fall` is the last hair of a glide (the flight's end), not a throw: keep the glide pose */
+  let fallFromFlight = false;
   let faintRoll = 0;
   let flatK = 0;
   let jawOpen = 0;
@@ -376,7 +451,18 @@ export function createLyrebird(): PetRig {
     const time = p.time * p.tempo;
     const t = p.t * p.tempo;
     const anim = aliasAnim(p.anim, OWN_FOOD_ANIMS);
-    if (anim !== prevAnim) prevT = 0;
+    const airborne = anim === 'fly' || anim === 'glide' || anim === 'fall' || anim === 'tumble';
+    if (anim !== prevAnim) {
+      prevT = 0;
+      if (anim === 'fall') fallFromFlight = prevAnim === 'glide' || prevAnim === 'fly';
+      const wasAir = prevAnim === 'fly' || prevAnim === 'glide' || prevAnim === 'fall' || prevAnim === 'tumble';
+      // down out of the air: a soft squash, the wings settle in, the tail flicks up once (below)
+      if (wasAir && !airborne && anim !== 'drag' && prevAnim !== '') {
+        landT = 0;
+        spring.impulse(0.1);
+      }
+    }
+    landT = Math.min(99, landT + dt);
     tw.fire(p.micro, time);
     if (p.micro.includes('blink')) eyes.blink(0.12);
     spring.step(dt);
@@ -387,8 +473,15 @@ export function createLyrebird(): PetRig {
     const dancing = anim === 'dance';
     const singing = anim === 'reach';
     const sleeping = anim === 'sleep';
-    const flying = anim === 'fly' || anim === 'tumble' || anim === 'fall' || anim === 'drag';
+    const flying = anim === 'fly' || anim === 'glide' || anim === 'tumble' || anim === 'fall' || anim === 'drag';
     const flapping = anim === 'flap';
+    // the flutter-hop climb (beating), the glide down (wings held spread), a throw (a startled burst, then gliding)
+    const climbing = anim === 'fly';
+    const gliding = anim === 'glide' || (anim === 'fall' && fallFromFlight);
+    const thrown = (anim === 'fall' && !fallFromFlight) || anim === 'tumble';
+    const burst = thrown && t < 0.8;
+    const beat = climbing ? wingBeat(time * 4.2) : burst ? wingBeat(time * 5.5) : flapping ? wingBeat(time * 5) : null;
+    const landK = landT < 0.7 ? bump(landT / 0.7) : 0;
     const foraging = anim === 'peck' || anim === 'gulp' || anim === 'chomp';
     const grooming = anim === 'groom';
     const alarm = anim === 'offended';
@@ -420,13 +513,15 @@ export function createLyrebird(): PetRig {
     else if (anim === 'faint') fanTarget = t > 0.8 ? 0.35 : 0; // a curtain-call fan as it topples
     else if (sq > 0.2) fanTarget = 0.12 * sq;
     else if (anim === 'wave') fanTarget = 0.2;
-    fan = approach(fan, fanTarget, display || dancing ? 4.5 : alarm ? 18 : 6, dt);
+    else if (gliding) fanTarget = 0.05; // spread a little as a brake
+    if (landK > 0 && !display) fanTarget = Math.max(fanTarget, 0.3 * landK); // the landing flick
+    fan = approach(fan, fanTarget, display || dancing ? 4.5 : alarm ? 18 : landK > 0 ? 14 : 6, dt);
     spread = approach(spread, songC ? 0.22 : 1, 6, dt);
     // the train droops to the floor at rest and when settled, lifts level while walking, streams out in flight
-    const droopTarget = moving ? (running ? -0.05 : 0.05) : flying ? -0.1 : sitK > 0.5 ? 0.28 : 0.16;
+    const droopTarget = moving ? (running ? -0.05 : 0.05) : climbing ? 0.08 : flying ? -0.12 : sitK > 0.5 ? 0.28 : 0.16;
     droop = approach(droop, droopTarget + 0.1 * flatK, 6, dt);
     const tailTw = tw.k('tailTwitch', 0.45);
-    const quiverTarget = display ? (songD ? 0.3 : t > 0.45 ? 1 : 0.4) : dancing ? 0.45 : grooming ? 0.25 : tailTw * 0.6;
+    const quiverTarget = display ? (songD ? 0.3 : t > 0.45 ? 1 : 0.4) : dancing ? 0.45 : grooming ? 0.25 : gliding ? 0.18 : tailTw * 0.6;
     quiver = approach(quiver, quiverTarget, 10, dt);
     if (quiver < 0.003 && quiverTarget === 0) quiver = 0;
     writeTail(time);
@@ -474,7 +569,9 @@ export function createLyrebird(): PetRig {
       targetY = fp > 0.2 && fp < 0.75 ? Math.sin(((fp - 0.2) / 0.55) * Math.PI) * 0.1 : 0;
       if (crossed(t, prevT, 0.75, 2)) spring.impulse(0.14);
     }
-    if (anim === 'fly') targetY = 0.04 + Math.sin(time * 3) * 0.015;
+    // the body heaves against the beat (up on the downstroke); a glide rides level
+    if (climbing && beat) targetY = 0.03 - beat.pos * 0.015;
+    if (gliding) targetY = 0.03;
     // C-song: two-legged bobs, about three a second
     if (songC) targetY = Math.max(0, Math.sin((t - 3.4) * Math.PI * 6)) * 0.035;
     if (songC && crossed(t, prevT, 3.4, 1 / 3)) spring.impulse(0.06);
@@ -484,7 +581,8 @@ export function createLyrebird(): PetRig {
     // --- body pitch (+ = tips forward) and height ---
     let pitch = 0.05 + 0.15 * peckK + (foraging ? 0.12 * pecks : 0) - 0.2 * tallK;
     if (moving) pitch += running ? 0.32 : 0.14;
-    if (anim === 'fly') pitch = 0.42;
+    if (climbing) pitch = 0.05; // scrambling up: the body fairly upright
+    if (gliding || (thrown && !burst)) pitch = 0.2; // planing down, nose a little low
     if (anim === 'bow' || (display && t > 3.4)) pitch += 0.35;
     if (display) pitch += 0.12 * fan; // the bird leans into the display, its body half hidden under the fan
     if (anim === 'stretch') pitch += 0.25;
@@ -498,11 +596,16 @@ export function createLyrebird(): PetRig {
       let rx = legSwing[i];
       let kx = knee[i];
       let rz = 0;
-      if (anim === 'fly' || anim === 'tumble') {
-        rx = -1.0;
-        kx = 1.4;
+      if (climbing) {
+        // legs still half down from the spring, trailing as it scrambles up
+        rx = -0.5;
+        kx = 1.1;
       }
-      if (anim === 'fall' || anim === 'drag') {
+      if (gliding || anim === 'tumble' || (thrown && !burst)) {
+        rx = -1.15;
+        kx = 1.5;
+      }
+      if ((anim === 'fall' && burst) || anim === 'drag') {
         rx = -0.3 + Math.sin(time * 14 + i * Math.PI) * 0.4;
         kx = 0.4;
         rz = s * 0.25;
@@ -526,37 +629,75 @@ export function createLyrebird(): PetRig {
       legs[i].position.y = HIP_Y - 0.17 * sitK;
       shins[i].rotation.x = approach(shins[i].rotation.x, -kx, 20, dt);
       // the foot stays flat on the floor: undo the thigh and knee
-      feet[i].rotation.x = -(legs[i].rotation.x + shins[i].rotation.x) * (anim === 'fly' ? 0.3 : 1);
+      feet[i].rotation.x = -(legs[i].rotation.x + shins[i].rotation.x) * (climbing || gliding ? 0.3 : 1);
       legs[i].visible = sitK < 0.97;
     }
 
-    // --- wings: folded; beat in flight and flaps; spread for balance when thrown; one lifts to wave ---
+    // --- wings: folded on the flanks; beating up on the climb and in a startled burst; held spread in a shallow V on
+    // the glide (a beat now and then after a throw); a wing lifts to wave, stretches down and back, flaps in the dance ---
     for (let i = 0; i < 2; i++) {
-      const s = i === 0 ? -1 : 1;
-      let rz = 0;
-      let rx = 0;
-      let rate = 14;
-      if (anim === 'fly' || (flapping && fp < 0.95) || anim === 'tumble') {
-        rz = s * (0.6 + Math.sin(time * 22) * 0.75);
-        rate = 40;
-      }
-      if (anim === 'fall' || anim === 'drag') {
-        rz = s * (0.9 + Math.sin(time * 18 + i) * 0.4);
+      const w = wings[i];
+      let spr = 0;
+      let flap = 0;
+      let fold = 0;
+      let wfan = 0;
+      let rate = landT < 0.6 ? 7 : 14;
+      if (beat && (climbing || burst || (flapping && fp > 0.1 && fp < 0.95))) {
+        spr = 1;
+        flap = (burst ? 0.25 : 0.3) + (burst ? 1.0 : 0.85) * beat.pos;
+        fold = beat.fold;
+        wfan = 1 - 0.5 * beat.fold;
+        rate = 45;
+      } else if (gliding || (thrown && !burst)) {
+        spr = 1;
+        // a raised V, so the far wing shows over the back from the side
+        flap = 0.62 + 0.05 * Math.sin(time * 2.2 + i);
+        fold = 0.06;
+        wfan = 1;
+        rate = 10;
+        // thrown: once it has steadied, a heavy beat every 1.4 s
+        if (thrown) {
+          const u = ((t - 0.8) % 1.4) / 0.3;
+          if (u < 1) {
+            const b = wingBeat(u);
+            flap = 0.45 + 0.8 * b.pos;
+            fold = b.fold;
+            rate = 45;
+          }
+        }
+      } else if (anim === 'drag') {
+        spr = 0.85;
+        flap = 0.35 + 0.5 * Math.sin(time * 14 + i);
+        wfan = 0.8;
         rate = 30;
       }
-      if (anim === 'wave' && i === 1) rz = s * (1.1 + Math.sin(time * 10) * 0.25);
+      if (anim === 'wave' && i === 1) {
+        spr = 0.75;
+        flap = 0.75 + Math.sin(time * 10) * 0.25;
+        wfan = 0.6;
+      }
       if (anim === 'stretch' && i === 1) {
-        rz = s * 0.9 * bump(phase(t % 3, 0.4, 1.4));
-        rx = 0.4 * bump(phase(t % 3, 0.4, 1.4));
+        const k = bump(phase(t % 3, 0.4, 1.4));
+        spr = 0.95 * k;
+        flap = -0.45 * k;
+        wfan = k;
       }
-      if (songA) rz = s * 0.18 * fan; // wings droop open a little under the veil
+      if (songA) spr = 0.15 * fan; // wings droop open a little under the veil
       if (songC) {
-        rz = s * (0.35 + 0.45 * Math.max(0, Math.sin((t - 3.4) * Math.PI * 6))); // both wings flap with the bobs
+        spr = 0.5;
+        flap = 0.05 + 0.6 * Math.max(0, Math.sin((t - 3.4) * Math.PI * 6)); // both wings flap with the bobs
+        wfan = 0.5;
         rate = 30;
       }
-      if (alarm && t < 0.5) rz = s * 0.35;
-      wings[i].rotation.z = approach(wings[i].rotation.z, rz, rate, dt);
-      wings[i].rotation.x = approach(wings[i].rotation.x, rx, rate, dt);
+      if (alarm && t < 0.5) {
+        spr = 0.3;
+        flap = 0.25;
+      }
+      w.spr = approach(w.spr, spr, rate === 45 ? 20 : rate, dt);
+      w.flap = approach(w.flap, flap, rate, dt);
+      w.fold = approach(w.fold, fold, rate, dt);
+      w.fan = approach(w.fan, wfan, rate === 45 ? 20 : rate, dt);
+      poseWing(w);
     }
 
     // --- neck and head ---
@@ -621,7 +762,8 @@ export function createLyrebird(): PetRig {
     let tailPitch = 0;
     if (moving) tailYaw = Math.sin(ph * Math.PI * 2) * 0.06;
     if (alarm) tailYaw = Math.sin(time * 9) * 0.25 * (t > 0.6 ? 1 : 0);
-    if (anim === 'fly') tailPitch = 0.25;
+    if (climbing) tailPitch = 0.3; // trailing down behind as it climbs
+    if (gliding) tailPitch = 0.12; // streaming out behind
     tail.rotation.y = approach(tail.rotation.y, tailYaw, 10, dt);
     tail.rotation.x = approach(tail.rotation.x, tailPitch, 10, dt);
 
@@ -630,7 +772,7 @@ export function createLyrebird(): PetRig {
     let eyeState: Parameters<Eyes['update']>[2] = 'open';
     if (anim === 'faint' || sleeping) eyeState = 'closed';
     else if (pleased || display || dancing || anim === 'breathe') eyeState = 'happy';
-    else if (anim === 'drag' || anim === 'fall' || anim === 'stare' || anim === 'tumble') eyeState = 'wide';
+    else if (anim === 'drag' || thrown || anim === 'stare') eyeState = 'wide';
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (alarm || sq > 0.25 || anim === 'yawn') eyeState = 'squint';
     else if (lounge || anim === 'loaf') eyeState = 'half';
@@ -640,6 +782,9 @@ export function createLyrebird(): PetRig {
     // --- facing: side-on while walking or flying, three-quarter at rest (so the tail shows), frontal in the display ---
     let yawTarget = p.facing === 1 ? 1.2 : -1.2;
     if (!moving && anim !== 'fly' && anim !== 'spin' && anim !== 'tailchase') yawTarget *= display ? 0.08 * (1 - 0) : dancing ? 0.2 : 0.5;
+    // in the air a little more towards the viewer, so both wings read (the far one over the back)
+    if (climbing) yawTarget = p.facing === 1 ? 1.1 : -1.1;
+    if (gliding || thrown) yawTarget = p.facing === 1 ? 1.15 : -1.15;
     if (anim === 'spin') yawTarget = yaw + dt * 11;
     if (anim === 'tailchase') yawTarget = yaw + dt * 6;
     if (alarm) yawTarget += Math.PI * 0.7 * (t > 0.6 ? smooth((t - 0.6) / 0.4) : 0) * (p.facing === 1 ? 1 : -1);
@@ -653,8 +798,10 @@ export function createLyrebird(): PetRig {
     if (anim === 'dizzy') roll = Math.sin(time * 5) * 0.12;
     if (anim === 'drag') roll = Math.sin(time * 2.5) * 0.08;
     const side = p.facing === 1 ? 1 : -1;
+    // a little banking on the glide: a slow lean one way and the other, the near wing dipping
+    if (gliding) roll = Math.sin(time * 1.3) * 0.1 + BANK * side;
     root.rotation.z = roll + faintRoll * side;
-    root.rotation.x = anim === 'fall' ? Math.sin(time * 4) * 0.2 : 0;
+    root.rotation.x = anim === 'fall' && !fallFromFlight ? Math.sin(time * 4) * 0.2 : 0;
     const lying = faintRoll / (Math.PI / 2);
     if (lying > 0.01) root.position.y = Math.max(root.position.y, 0.16 * lying);
 
