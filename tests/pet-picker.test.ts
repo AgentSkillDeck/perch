@@ -1,6 +1,6 @@
 /**
  * The menu's "Change into" grid (src/shared/pet-picker.ts) lists every built-in pet from the one registry. A cap of
- * 10 once hid Banjo the kangaroo, the 11th pet; the lyrebird is the 12th.
+ * 10 once hid Banjo the kangaroo, the 11th pet; the lyrebird is the 12th and the cockatoo the 13th.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

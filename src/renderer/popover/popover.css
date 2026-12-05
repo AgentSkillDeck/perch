@@ -547,7 +547,7 @@ input:focus-visible {
   gap: 8px;
   padding: 2px 0 0;
 }
-/* twelve pets as a 6 x 2 grid of faces with their names: easy to tell apart and easy to hit. More pets wrap onto
+/* the pets as a 6-wide grid of faces with their names: easy to tell apart and easy to hit. More pets wrap onto
    a third row. */
 .avatars {
   display: grid;
