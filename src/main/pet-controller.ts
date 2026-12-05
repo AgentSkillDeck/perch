@@ -1498,6 +1498,8 @@ export class PetController {
     } else if (out.reaction === 'doubleTap') {
       // the species' own double-tap trick, unless it was one of the last few: then something else
       let id = sp?.doubleTapTrick ?? 'confetti';
+      // the kangaroo's shadow-box bounces and jabs: under reduced motion it is hearts, like the other species' big tricks
+      if (id === 'shadowbox' && this.reducedMotion()) id = 'hearts';
       if (this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id ?? id;
       this.playSoundOf('doubleTap', now);
       if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);

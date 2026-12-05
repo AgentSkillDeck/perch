@@ -408,7 +408,9 @@ export function createKangaroo(): PetRig {
       // the micro tap is additive (no ease), so the pose is exactly back at rest when the twitch ends
       tailSegs[i].rotation.x = tailAng[i] + (i === 2 ? 0.5 * tailTap : 0);
       // at rest the tail curls round to one side (so it shows from the front); straight out behind while hopping
-      const curl = i === 0 && !moving && !boing && anim !== 'tumble' ? 0.75 * p.facing * (1 - tallK * 0.5) : i > 0 && !moving && !boing ? 0.25 * p.facing : 0;
+      // (straight again while lying on its side, so it never digs into the floor)
+      const flat = 1 - Math.min(1, Math.max(flopRoll, faintRoll) / 0.6);
+      const curl = (i === 0 && !moving && !boing && anim !== 'tumble' ? 0.75 * p.facing * (1 - tallK * 0.5) : i > 0 && !moving && !boing ? 0.25 * p.facing : 0) * flat;
       tailSegs[i].rotation.y = approach(tailSegs[i].rotation.y, curl + (thump && i > 0 ? Math.sin(time * 8) * 0.3 : 0), 8, dt);
     }
 
@@ -568,7 +570,7 @@ export function createKangaroo(): PetRig {
     root.rotation.z = roll + (flopRoll + faintRoll) * side;
     root.rotation.x = anim === 'fall' ? Math.sin(time * 4) * 0.2 : 0;
     const lying = Math.max(flopRoll, faintRoll) / (Math.PI / 2);
-    if (lying > 0.01) root.position.y = Math.max(root.position.y, 0.2 * lying);
+    if (lying > 0.01) root.position.y = Math.max(root.position.y, 0.23 * lying);
 
     // --- squash & stretch + squish ---
     const ss = squishScale(sq, 0.85);

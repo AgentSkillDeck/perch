@@ -296,3 +296,21 @@ describe('kangaroo rig', () => {
     rig.dispose();
   });
 });
+
+describe('kangaroo rig: lying poses stay on the floor', () => {
+  for (const anim of ['melt', 'coma', 'faint']) {
+    it(`${anim}: nothing sinks below the floor`, () => {
+      for (const facing of [1, -1] as const) {
+        const rig = getRig('kangaroo')!.create();
+        let minY = 1;
+        play(rig, anim, 75, { facing }, (i) => {
+          if (i < 30) return; // after the roll has settled
+          rig.root.updateMatrixWorld(true);
+          minY = Math.min(minY, new THREE.Box3().setFromObject(rig.root, true).min.y);
+        });
+        expect(minY, `${anim} facing ${facing}`).toBeGreaterThanOrEqual(-0.01);
+        rig.dispose();
+      }
+    });
+  }
+});
