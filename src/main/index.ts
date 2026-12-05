@@ -41,6 +41,7 @@ import { PerchTray } from './tray.js';
 import { Brain, helplinesFromApp } from './brain/index.js';
 import { cliSpawnHooks } from './brain/cli.js';
 import { AgentPoller } from './agents/poller.js';
+import { AgentHooks, consentDetail, registerAgentHooksIpc } from './agents/hooks-feature.js';
 import { registerSoundProtocol } from './sounds.js';
 import { PET_SCHEME, SOUND_SCHEME } from '../shared/ipc.js';
 import { Watch } from './watch/index.js';
@@ -604,9 +605,39 @@ function main(): void {
         if (s.get().streamerMode && pet0.stateView().mode === 'sleep') pet0.wake();
         pet0.republish(); // the recording dot and quiet flag follow streamer mode
       });
+      // "Answer from Perch" (opt-in, off by default): Claude Code hooks + a private local socket (src/main/agents/hooks-feature.ts).
+      // Off, nothing runs and nothing is read beyond the process list.
+      const agentHooks = new AgentHooks({
+        store: s,
+        userDataDir: app.getPath('userData'),
+        execPath: process.execPath,
+        pet: () => controller,
+        warn: (m) => console.warn('[perch hooks]', m),
+        onStatus: () => menu?.refresh(),
+        confirm: async (file) => {
+          const r = await yieldDialog((signal) => dialog.showMessageBox({
+            signal,
+            type: 'question',
+            title: 'Answer from Perch',
+            message: 'Add Perch’s hooks to Claude Code?',
+            detail: consentDetail(file),
+            buttons: ['Add hooks', 'Cancel'],
+            defaultId: 0,
+            cancelId: 1,
+          }));
+          return r.response === 0;
+        },
+      });
+      if (!DEMO && !smoke) void agentHooks.sync();
+      s.onChange((_next, changed) => {
+        if (changed.some((k) => k === 'paused' || k === 'dndUntil' || k === 'speechBubbles' || k === 'agentsEnabled' || k === 'quietHours' || k === 'streamerMode')) agentHooks.recheck();
+      });
+      app.on('before-quit', () => void agentHooks.stop());
+      registerAgentHooksIpc(ipcMain, agentHooks, (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender);
       const deps = {
         store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
         enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
+        answerAsk: (id: string, decision: 'allow' | 'deny') => void agentHooks.answer(id, decision),
       };
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
@@ -655,6 +686,7 @@ function main(): void {
           checkNow: () => checkForUpdatesFromMenu(),
         },
         support,
+        hookSessions: () => agentHooks.sessions(),
       });
       const theMenu = menu;
 

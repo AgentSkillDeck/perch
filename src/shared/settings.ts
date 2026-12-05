@@ -202,6 +202,11 @@ export interface Settings {
   agentsCelebrate: boolean;
   /** Raise a system notification when an agent goes quiet (waiting on you). Default off. */
   agentsNotify: boolean;
+  /**
+   * Answer coding agents from the pet's bubble (opt-in, default off). On means the user agreed to Perch's hooks in
+   * Claude Code's settings (src/main/agents/hooks-install.ts) and Perch listens on a private local socket.
+   */
+  agentHooks: boolean;
   /** Privacy watch (mic/camera alerts, shy in meetings, recording light) and btw infos. src/shared/watch/settings.ts */
   watch: WatchSettings;
   /** Popover sections the user chose (src/shared/menu-sections.ts): canonical order, may be empty. */
@@ -249,9 +254,10 @@ export interface Settings {
  * owns it), `brainConsentShown` (the consent dialog in main sets it; a page must not be able to skip it) and the
  * sound bookkeeping flags (`soundsTouched`, `soundHintShown`; the store and the controller set them) and the updater's
  * `updateBubbleShownFor` (main sets it when the bubble shows) and `updateChannelTouched` (the store sets it).
- * `kidMode: false` is accepted only after the main-process grown-up check (review M5).
+ * `kidMode: false` is accepted only after the main-process grown-up check (review M5). `agentHooks` changes only
+ * through the agent-hooks consent flow in main (it edits Claude Code's settings file).
  */
-export const IPC_READONLY_KEYS = ['version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -319,6 +325,7 @@ export function defaultSettings(): Settings {
     agentsEnabled: true,
     agentsCelebrate: true,
     agentsNotify: false,
+    agentHooks: false,
     watch: defaultWatchSettings(),
     chatOpensWith: 'keyboard',
     menuSections: [...DEFAULT_MENU_SECTIONS],
@@ -513,6 +520,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.agentsEnabled = bool(r.agentsEnabled, out.agentsEnabled);
   out.agentsCelebrate = bool(r.agentsCelebrate, out.agentsCelebrate);
   out.agentsNotify = bool(r.agentsNotify, out.agentsNotify);
+  out.agentHooks = bool(r.agentHooks, out.agentHooks);
   out.watch = sanitizeWatchSettings(r.watch, base.watch);
   if (typeof r.chatOpensWith === 'string' && (CHAT_OPENS_WITH as readonly string[]).includes(r.chatOpensWith)) out.chatOpensWith = r.chatOpensWith as ChatOpensWith;
   else if (r.chatOpensWith === undefined) out.chatOpensWith = out.micEnabled ? 'voice' : 'keyboard';

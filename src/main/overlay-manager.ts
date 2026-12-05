@@ -467,6 +467,16 @@ export class OverlayManager {
     if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:trick', msg);
   }
 
+  /**
+   * The agent permission bubble: only the overlay on `displayId` gets it, every other overlay gets null, and the
+   * stream mirror never sees it (a command or a path must not reach a stream).
+   */
+  sendAsk(displayId: number | null, view: unknown): void {
+    for (const [id, o] of this.overlays) {
+      if (o.ready && !o.win.isDestroyed()) o.win.webContents.send('overlay:ask', id === displayId ? view : null);
+    }
+  }
+
   /** Send any message to the overlay that owns the pet's display. */
   sendToPetDisplay(displayId: number, channel: string, ...args: unknown[]): void {
     this.mirror?.send(channel, ...args);

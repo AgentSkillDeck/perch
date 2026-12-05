@@ -168,8 +168,11 @@ export interface MenuColor {
 
 export interface MenuAgentRow {
   agent: string;
+  /** starting | working | waiting | done */
   state: string;
   where: string;
+  /** "4 min" in this state ('' when unknown) */
+  for?: string;
 }
 
 /** Soft need bars, 0..1 where 1 is full (not the controller's urgency values). */

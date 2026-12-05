@@ -433,6 +433,16 @@
           </label>
         </div>
         <p class="hint">Reads process names only; nothing leaves this computer.</p>
+        <h2>Answer from Perch</h2>
+        <div class="group">
+          <label class="row" data-k="answer allow deny permission request hooks claude code bubble waiting">
+            <div class="text"><span class="label">Answer Claude Code from the bubble</span><span class="help">Allow or Deny its permission requests from your pet. Off by default.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="agentHooks" />
+          </label>
+        </div>
+        <p class="hint" id="agentHooksAbout">Turning this on adds a few hooks to <span class="agent-hooks-file">~/.claude/settings.json</span>, after backing it up. They tell Perch the tool name, a short summary (like the command) and the folder, over a private socket on this computer. Never your prompts or the conversation. Perch never says yes on its own, and the terminal prompt still works. Turning it off removes them.</p>
+        <p class="hint" id="agentHooksStatus" aria-live="polite"></p>
+        <div class="actions pad"><button id="agentHooksRemove" class="secondary" hidden>Remove Perch’s hooks</button></div>
       </section>
 
       <!-- ============ Privacy & btw ============ -->

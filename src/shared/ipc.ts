@@ -9,6 +9,7 @@ import type { ProviderStatus } from './brain-types.js';
 import type { PowerProfile } from './power.js';
 import type { HomeState, MenuAction } from './popover.js';
 import type { PetColorChoice } from './pet-palette.js';
+import type { AskView } from './agent-hooks.js';
 import type { Wear } from './wardrobe.js';
 import type { StreamBackground } from './stream/view.js';
 import type { TwitchStatus } from './stream/irc.js';
@@ -300,6 +301,10 @@ export interface OverlayApi {
   toy(msg: ToyMessage): void;
   /** the user picked a choice under a line (break offer) */
   choice(id: string): void;
+  /** an agent permission request to show over the pet (opt-in hooks), or null to clear it */
+  onAsk(cb: (view: AskView | null) => void): void;
+  /** the user clicked Allow or Deny on it (the only way a request is ever answered) */
+  askAnswer(id: string, decision: 'allow' | 'deny'): void;
 }
 
 export interface SettingsSnapshot {
@@ -391,6 +396,8 @@ export const CH = {
   overlayPlay: 'overlay:play',
   overlayToy: 'overlay:toy',
   overlayChoice: 'overlay:choice',
+  overlayAsk: 'overlay:ask',
+  overlayAskAnswer: 'overlay:ask-answer',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   settingsChanged: 'settings:changed',

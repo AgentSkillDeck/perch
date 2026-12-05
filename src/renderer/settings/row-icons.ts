@@ -6,6 +6,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'A line about them': '✏️',
   'A little halo': '😇',
   'Add a pet': '🐣',
+  'Answer Claude Code from the bubble': '🙋',
   'At most': '🔢',
   Attention: '👀',
   Background: '🖼️',

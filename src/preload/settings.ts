@@ -8,6 +8,7 @@ import type { GalleryApi } from '../shared/pet-gallery.js';
 import type { WardrobeApi } from '../shared/wardrobe.js';
 import type { BugReportApi } from '../shared/bug-report.js';
 import type { MyPetApi, PhotoMode } from '../shared/my-pet/api.js';
+import type { AgentHooksApi } from '../shared/agent-hooks.js';
 
 const api: SettingsApi = {
   get: () => ipcRenderer.invoke('settings:get'),
@@ -105,3 +106,12 @@ const myPet: MyPetApi = {
     ipcRenderer.invoke('mypet:apply', request, photo instanceof Uint8Array ? photo : null, mode === 'replace' || mode === 'forget' ? mode : 'keep'),
 };
 contextBridge.exposeInMainWorld('perchMyPet', myPet);
+
+// Den › Coding agents › Answer from Perch (src/main/agents/hooks-feature.ts). Channel names inlined: keep in step
+// with AGENT_HOOKS_CH. Turning it on goes through a consent dialog in main; a page can't skip it.
+const agentHooks: AgentHooksApi = {
+  status: () => ipcRenderer.invoke('agenthooks:status'),
+  enable: () => ipcRenderer.invoke('agenthooks:enable'),
+  disable: () => ipcRenderer.invoke('agenthooks:disable'),
+};
+contextBridge.exposeInMainWorld('perchAgentHooks', agentHooks);

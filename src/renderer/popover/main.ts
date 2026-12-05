@@ -568,7 +568,7 @@ function agentsSection(s: MenuState): HTMLElement[] {
     const [mono, colour] = AGENT_BADGES[r.agent] ?? [r.agent.slice(0, 2), '#6b7280'];
     const b = el('span', 'mono-badge', mono);
     b.style.background = colour;
-    row.append(b, el('span', 'name', r.agent), el('span', 'where', r.where ? `· ${r.where}` : ''), el('span', `state ${r.state}`, r.state));
+    row.append(b, el('span', 'name', r.agent), el('span', 'where', r.where ? `· ${r.where}` : ''), el('span', `state ${r.state}`, r.for ? `${r.state} · ${r.for}` : r.state));
     out.push(row);
   }
   if (s.agents.more > 0) out.push(el('div', 'empty', `and ${s.agents.more} more`));
