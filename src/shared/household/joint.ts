@@ -384,7 +384,7 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
  * path at floor height with the slide pose; under reduced motion the run is not offered at all).
  */
 function flee(run: JointRun, runner: WorldPet, x: number, w: World): PetActionOut[] {
-  if (runner.species === 'lyrebird' && !run.reducedMotion) return [out(runner.id, { type: 'fly', path: lyreFlutter(runner, x, w), anim: 'fly', calm: 'happy' })];
+  if (runner.species === 'lyrebird' && !run.reducedMotion) return [dash(run, runner, x, w)];
   if (run.special === 'penguinBellySlide' && runner.species === 'penguin' && !run.reducedMotion) {
     const y = w.floors[runner.displayId]?.y ?? runner.y;
     const path = [1, 2, 3, 4, 5, 6].map((i) => ({ x: runner.x + ((x - runner.x) * i) / 6, y }));
@@ -411,8 +411,14 @@ export function lyreFlutter(p: WorldPet, x: number, w: World): { x: number; y: n
   return out;
 }
 
+/** A runner's dash to `x` in a chase game (tag, keep-away): the lyrebird flutters there, everyone else runs. */
+export function dash(run: JointRun, p: WorldPet, x: number, w: World): PetActionOut {
+  if (p.species === 'lyrebird' && !run.reducedMotion) return out(p.id, { type: 'fly', path: lyreFlutter(p, x, w), anim: 'fly', calm: 'happy' });
+  return out(p.id, { type: 'goTo', x, speed: 'run' });
+}
+
 /** The chaser sets off: a lyrebird bursts into a short flutter part of the way, then runs on (goTo resumes after). */
-function chaseOff(run: JointRun, chaser: WorldPet, x: number, w: World): PetActionOut {
+export function chaseOff(run: JointRun, chaser: WorldPet, x: number, w: World): PetActionOut {
   if (chaser.species === 'lyrebird' && !run.reducedMotion && Math.abs(x - chaser.x) > 80) {
     const part = chaser.x + Math.sign(x - chaser.x) * Math.min(Math.abs(x - chaser.x) * 0.6, 220);
     return out(chaser.id, { type: 'fly', path: lyreFlutter(chaser, part, w), anim: 'fly', calm: 'happy' });

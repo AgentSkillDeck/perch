@@ -895,12 +895,11 @@ export class PetController {
         this.act({ type: 'hopDown' });
         return;
       }
-      // the lyrebird roosts a shorter while, then glides down rather than hopping
-      const lyre = this.species() === 'lyrebird';
-      if (!this.hopDownAt) this.hopDownAt = now + (lyre ? 45_000 + Math.random() * 75_000 : 90_000 + Math.random() * 150_000);
+      if (!this.hopDownAt) this.hopDownAt = now + 90_000 + Math.random() * 150_000;
       if (now >= this.hopDownAt && (st.mode === 'idle' || st.mode === 'sit') && env.travelAllowed !== false) {
         this.hopDownAt = 0;
         this.nextHopAt = now + 60_000 + Math.random() * 120_000;
+        // the lyrebird glides down rather than hopping
         if (!this.lyreFly('glideDown', env)) this.act({ type: 'hopDown' });
       }
       return;

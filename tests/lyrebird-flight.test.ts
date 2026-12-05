@@ -10,7 +10,7 @@ import { apply, animationFor, createPet, floorY, isFlying, step, type DisplayInf
 import { getSpecies } from '../src/shared/species/index.js';
 import type { BehaviourDef } from '../src/shared/species/types.js';
 import { ANIMS } from '../src/shared/behaviour/vocab.js';
-import { lyreFlutter } from '../src/shared/household/joint.js';
+import { chaseOff, dash, lyreFlutter } from '../src/shared/household/joint.js';
 import { wingBeat } from '../src/renderer/overlay/pets/lyrebird.js';
 import type { Ledge } from '../src/shared/perch-windows.js';
 
@@ -233,5 +233,25 @@ describe('Play together: the lyrebird flutters in a chase', () => {
     expect(path[0].anim).toBe('fly');
     expect(path[path.length - 1].anim).toBe('glide');
     expect(825 - Math.min(...path.map((q) => q.y))).toBeLessThanOrEqual(96);
+  });
+});
+
+describe('Play together: every chase dash (tag, keep-away) goes through dash / chaseOff', () => {
+  const w = { floors: { 1: { left: 50, right: 1390, y: 825 } } } as unknown as Parameters<typeof dash>[3];
+  const mk = (species: string) => ({ id: species, species, x: 400, y: 825, height: 96, width: 96, displayId: 1 }) as unknown as Parameters<typeof dash>[1];
+  const run = (reducedMotion: boolean) => ({ reducedMotion }) as unknown as Parameters<typeof dash>[0];
+  it('the lyrebird flutters (with its glide stretches), others run, reduced motion runs', () => {
+    const a = dash(run(false), mk('lyrebird'), 700, w);
+    expect(a.action.type).toBe('fly');
+    if (a.action.type === 'fly') expect(a.action.path.some((q) => (q as FlightPoint).anim === 'glide')).toBe(true);
+    expect(dash(run(false), mk('dog'), 700, w).action.type).toBe('goTo');
+    expect(dash(run(true), mk('lyrebird'), 700, w).action.type).toBe('goTo');
+  });
+  it('a lyrebird chaser flutters part of the way (then runs on); a short hop is just a run', () => {
+    const a = chaseOff(run(false), mk('lyrebird'), 900, w);
+    expect(a.action.type).toBe('fly');
+    if (a.action.type === 'fly') expect(a.action.path[a.action.path.length - 1].x).toBeLessThan(900);
+    expect(chaseOff(run(false), mk('lyrebird'), 450, w).action.type).toBe('goTo');
+    expect(chaseOff(run(true), mk('lyrebird'), 900, w).action.type).toBe('goTo');
   });
 });
