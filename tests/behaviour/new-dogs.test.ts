@@ -1,5 +1,5 @@
 /**
- * Two more dog shapes built on the corgi's rig (src/renderer/overlay/pets/dog.ts DogShape): Sunny the retriever (a
+ * Two more dog shapes built on the corgi's rig (src/renderer/overlay/pets/dog.ts DogShape): Goldie the retriever (a
  * Labrador or golden, or a mixed-breed of that build) and Teddy the doodle (a Cavoodle-style poodle cross). Each is
  * its own species, so it has its own lines, behaviours, colours, voice and a place in the picker, but no new rig.
  * (Every rig also runs through jump-clipping, zzz-anchor, micro-keyframes and gallery-fixes via RIGS.)

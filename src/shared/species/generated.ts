@@ -10572,7 +10572,7 @@ export const SPECIES: Record<string, SpeciesDef> = {
     "format": 1,
     "id": "retriever",
     "name": "Dog (retriever)",
-    "defaultName": "Sunny",
+    "defaultName": "Goldie",
     "rig": "retriever",
     "tagline": "soft-mouthed, food-motivated, brings you things, leans on you, never met a stranger",
     "personality": {

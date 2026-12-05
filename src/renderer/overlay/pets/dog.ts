@@ -772,7 +772,7 @@ export const dogRig: RigDefinition = {
 /** The retriever (or mixed breed of that build): the dog rig with drop ears, long legs, a long snout and an otter tail. */
 export const retrieverRig: RigDefinition = {
   id: 'retriever',
-  name: 'Sunny the retriever',
+  name: 'Goldie the retriever',
   species: 'retriever',
   personality: 'soft-mouthed, food-motivated, brings you things, leans on you, never met a stranger',
   defaultColor: 'golden',

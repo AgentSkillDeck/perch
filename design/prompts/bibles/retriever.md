@@ -1,6 +1,6 @@
-# Sunny the retriever
+# Goldie the retriever
 
-Species id `retriever` (a Labrador or golden retriever, or a mixed-breed dog of that build). Default name: Sunny. Inner contradiction: thinks everyone is a best friend they haven't met yet, and is right.
+Species id `retriever` (a Labrador or golden retriever, or a mixed-breed dog of that build). Default name: Goldie. Inner contradiction: thinks everyone is a best friend they haven't met yet, and is right.
 
 ## Bible
 

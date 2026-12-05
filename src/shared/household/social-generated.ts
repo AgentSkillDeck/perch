@@ -227,7 +227,7 @@ export const SOCIAL: SocialData = {
       "Pickle"
     ],
     "retriever": [
-      "Sunny",
+      "Goldie",
       "Bailey",
       "Honey"
     ],
