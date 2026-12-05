@@ -16,6 +16,7 @@ import { localMinutes } from './behaviour/clock.js';
 export const SPECIES_CALL: Record<string, string> = {
   cat: 'meow', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire',
   penguin: 'squeak', slime: 'boing', bunny: 'snuffle', hamster: 'squeak', guineapig: 'wheek',
+  kangaroo: 'cluck',
 };
 
 export const SOUND_SFX: Record<Sound, string | null> = {
@@ -27,6 +28,8 @@ export const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string
   bunny: { boop: 'thump', purr: 'brux' },
   // guinea pig: squeaks are wheeks, happy chirps are chuts, the generic boop is a teeth chatter
   guineapig: { squeak: 'wheek', chirp: 'chut', boop: 'chatter' },
+  // kangaroo: squeaks are snuffles, happy chirps are a boing, the generic boop is the warning foot thump
+  kangaroo: { squeak: 'snuffle', chirp: 'boing', boop: 'thump' },
 };
 
 /** Every touch reaction that must play a recorded clip for every species (tests/sound-map.test.ts). */
@@ -83,10 +86,16 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
     doubleTap: 'chut', squish: 'wheek', squishRelease: 'bubble', recover: 'bubble', petting: 'purr',
     bonk1: 'wheek', bonk2: 'chatter', bonk3: 'rumble', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'wheek', throwLand: 'land',
   },
+  // kangaroo: no new recordings, it borrows fitting ones. A cluck (mother roos cluck to joeys), a boing for the double
+  // tap and the squish release, a warning foot thump, and the soft landing thump.
+  kangaroo: {
+    doubleTap: 'boing', squish: 'snuffle', squishRelease: 'boing', recover: 'cluck', petting: 'purr',
+    bonk1: 'snuffle', bonk2: 'thump', bonk3: 'grunt', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'cluck', throwLand: 'land',
+  },
 };
 
 /** The sfx id for the "offended" animation outside the bonk ladder (a refused treat, a camera stare). */
-export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', dragon: 'growl', bunny: 'thump', guineapig: 'chatter' };
+export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', dragon: 'growl', bunny: 'thump', guineapig: 'chatter', kangaroo: 'thump' };
 
 /** A one-shot sfx id when a behaviour starts, instead of the behaviour's own generic sound. */
 export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
@@ -145,6 +154,12 @@ export const CLIP_FOR: Record<string, Record<string, string[]>> = {
     wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chut: ['guineapig/chut1', 'guineapig/chut2'],
     chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'], dizzy: ['guineapig/dizzy'], sigh: ['guineapig/sigh'], land: THUMP,
   },
+  // borrowed clips only (no new assets): the guinea pig's chut is close to a roo's cluck, the bunny's foot thump is
+  // the same alarm signal, and the toy ball's bounce is the boing
+  kangaroo: {
+    cluck: ['guineapig/chut1', 'guineapig/chut2'], snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'],
+    grunt: ['bunny/grunt1', 'bunny/grunt2'], boing: ['toys/bounce'], purr: ['guineapig/purr'], dizzy: ['bunny/dizzy'], sigh: ['dog/sigh'], land: THUMP,
+  },
 };
 
 /** A looping clip while a behaviour runs (the hamster's wheel). */
@@ -152,7 +167,7 @@ export const BEHAVIOUR_LOOP: Record<string, Record<string, string>> = { hamster:
 
 /** A looping clip while the pet is being petted; it stops when the hand lifts (and after PETTING_LOOP_MAX_MS). */
 export const PETTING_LOOP: Record<string, string> = {
-  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', dog: 'dog/pant', dragon: 'dragon/purr',
+  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', kangaroo: 'guineapig/purr', dog: 'dog/pant', dragon: 'dragon/purr',
   duck: 'duck/chatter', penguin: 'penguin/coo', frog: 'frog/trill', hamster: 'hamster/brux', slime: 'slime/wobble',
 };
 

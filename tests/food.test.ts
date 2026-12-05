@@ -57,7 +57,7 @@ describe('food data', () => {
       } else expect(list.some((f) => f.kind === 'dislike'), `${id} dislike`).toBe(true);
       // every food emoji validates against the species allowlist so lines can use it (bunny / hamster keep their dislike glyphs out on purpose)
       const allow = emojiAllowlist(id).map((e) => e.replace(/️/g, ''));
-      for (const f of list) if (!(['bunny', 'hamster'].includes(id) && ['🧅', '🍋', '🍪'].includes(f.emoji)) && !(id === 'guineapig' && f.emoji === '🧀')) expect(allow, `${id} ${f.emoji}`).toContain(f.emoji.replace(/\uFE0F/g, ''));
+      for (const f of list) if (!(['bunny', 'hamster'].includes(id) && ['🧅', '🍋', '🍪'].includes(f.emoji)) && !(id === 'guineapig' && f.emoji === '🧀') && !(id === 'kangaroo' && f.emoji === '🍞')) expect(allow, `${id} ${f.emoji}`).toContain(f.emoji.replace(/\uFE0F/g, ''));
     }
     expect(favouriteFor('cat').id).toBe('fish');
     expect(favouriteFor('dog').id).toBe('bone');

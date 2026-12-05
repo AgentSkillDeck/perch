@@ -1,0 +1,175 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "kangaroo",
+  "name": "Kangaroo",
+  "defaultName": "Banjo",
+  "rig": "kangaroo",
+  "tagline": "a sunny, bouncy optimist who hops first and thinks later, stands tall on its tail, and carries a shy joey",
+  "personality": { "energetic": 0.85, "sociable": 0.75, "curious": 0.8, "lazy": 0.45, "silly": 0.7, "bold": 0.7 },
+  "needRateMul": { "tiredness": 1.0, "boredom": 1.2, "affection": 1.0, "curiosity": 1.2 },
+  "locomotion": { "gait": "hop", "walkSpeedMul": 1.05, "runSpeedMul": 1.6, "recipe": "Never walks: both big hind feet push off together, the body tips forward and the tail swings up behind as a counterweight, front paws tucked to the chest. Lands on both feet with a squash (12%) and a soft thump. Run = longer, lower bounds with the tail streaming straight out." },
+  "fallbackBehaviour": "tailRest",
+  "behaviours": [
+    {
+      "id": "tailRest", "kind": "ambient", "base": 1.5,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.7 },
+      "effects": { "tiredness": -0.03 },
+      "cooldownMs": 60000, "durationMs": [25000, 80000], "body": "sit", "anim": "loaf", "gates": [],
+      "variants": ["leans back on the tail like a deckchair", "sits low, front paws folded, ears turning", "rests and watches the cursor, very relaxed"],
+      "sound": null, "line": null,
+      "recipe": "Settles low on the hind legs with the tail flat behind as a third leg, body leaning back 10 deg, front paws folded at the chest. Ears swivel on their own now and then."
+    },
+    {
+      "id": "graze", "kind": "ambient", "base": 1.1,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.3 },
+      "effects": { "boredom": -0.08 },
+      "cooldownMs": 120000, "durationMs": [5000, 12000], "body": "sit", "anim": "gulp", "gates": [],
+      "variants": ["leans down on the front paws and nibbles the grass", "nibbles, looks up chewing, nibbles again"],
+      "sound": null, "line": null,
+      "recipe": "Tips forward onto the front paws (body pitch 35 deg), tail stays down behind, head low and nibbling at 5 Hz. Every few seconds the head comes up, chewing, ears turning."
+    },
+    {
+      "id": "hopAbout", "kind": "locomotion", "base": 1.0,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 }, "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": { "energetic": 0.6, "curious": 0.4 },
+      "effects": { "boredom": -0.1, "curiosity": -0.08 },
+      "cooldownMs": 40000, "durationMs": [3000, 8000], "body": "wander", "anim": "walk", "gates": ["travel"],
+      "variants": ["easy bounces along the taskbar", "hops, stops, stands tall to look, hops on", "hops to a sunny spot and settles"],
+      "sound": null, "line": null,
+      "recipe": "Hop gait (see locomotion): crouch, push with both feet, tail up behind, land with a squash and a soft thump. Stops now and then to stand tall and look about."
+    },
+    {
+      "id": "standTall", "kind": "ambient", "base": 1.0,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.7 } }, "traits": { "curious": 1, "bold": 0.4 },
+      "effects": { "curiosity": -0.15 },
+      "cooldownMs": 150000, "durationMs": [2500, 5000], "body": "stay", "anim": "reach", "gates": ["cursorOnDisplay"],
+      "variants": ["rises up on the tail to see over everything", "stands tall, ears swivel one at a time", "up on the tail, then a little hop toward the cursor"],
+      "sound": null, "line": null,
+      "recipe": "SIGNATURE. Rises up and balances on the hind toes and the tail tip, body upright, front paws held at the chest, ears high and turning independently toward the cursor. Holds very still, then settles back down."
+    },
+    {
+      "id": "bigBoing", "kind": "ambient", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 }, "tiredness": { "kind": "down", "strength": 0.5 } }, "traits": { "energetic": 1, "silly": 0.6 },
+      "effects": { "boredom": -0.18, "tiredness": 0.03 },
+      "cooldownMs": 480000, "durationMs": [1600, 2600], "body": "hold", "anim": "hop", "gates": ["notReducedMotion"],
+      "variants": ["one huge boing straight up, legs tucked", "two big boings and a proud stand"],
+      "sound": { "id": "chirp", "at": 0.1 }, "line": null,
+      "recipe": "Deep crouch (anticipation), then a big straight-up bound with the feet tucked and the tail swinging under, a hang at the apex, a squash landing (25%) with a thump and two small settles."
+    },
+    {
+      "id": "pouchPeek", "kind": "ambient", "base": 0.9,
+      "needs": { "affection": { "kind": "up", "strength": 0.4 } }, "traits": { "sociable": 0.5 },
+      "effects": { "affection": -0.06 },
+      "cooldownMs": 240000, "durationMs": [3000, 6000], "body": "sit", "anim": "groom", "gates": [],
+      "variants": ["the joey pops its head out and looks around", "the joey peeks out and gets a gentle nuzzle", "a tiny head appears, blinks at the user, ducks back in"],
+      "sound": null, "line": null,
+      "recipe": "Sits up, looks down at the pouch. The joey's head (and two tiny ears) rises out of the pouch, looks left and right, blinks at the user, gets a nose nuzzle, and ducks back in. Small, quick and cute."
+    },
+    {
+      "id": "zoomies", "kind": "setPiece", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.9 }, "tiredness": { "kind": "down", "strength": 0.8 } }, "traits": { "energetic": 1.2, "silly": 0.5 },
+      "effects": { "boredom": -0.35, "tiredness": 0.1 },
+      "cooldownMs": 1800000, "durationMs": [3000, 6000], "body": "zoomies", "anim": "run", "gates": ["setPiece", "travel", "notReducedMotion"],
+      "variants": ["long low bounds the length of the taskbar", "bounds out, turns with a big boing, bounds back"],
+      "sound": null, "line": null,
+      "recipe": "Run gait: long, low bounds, tail streaming straight out behind for balance, ears back. Ends with a stop, a stand-tall and a look round as if nothing happened."
+    },
+    {
+      "id": "lounge", "kind": "ambient", "base": 0.7,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.5 } }, "traits": { "lazy": 1 },
+      "effects": { "tiredness": -0.06 },
+      "cooldownMs": 360000, "durationMs": [6000, 20000], "body": "sit", "anim": "melt", "gates": [],
+      "variants": ["lies on its side propped on one elbow, sunbaking", "lounges on its side, one foot waving lazily"],
+      "sound": { "id": "sigh", "at": 0.3 }, "line": null,
+      "recipe": "The classic kangaroo lounge: rolls onto one side, propped on an elbow, long legs stretched out, tail along the floor. Eyes half closed. Very relaxed."
+    },
+    {
+      "id": "shadowBox", "kind": "rare", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "silly": 0.8, "energetic": 0.6 },
+      "effects": { "boredom": -0.2 },
+      "cooldownMs": 3600000, "durationMs": [2500, 4000], "body": "hold", "anim": "knead", "gates": ["awakeLong", "notReducedMotion"],
+      "variants": ["little red gloves appear, a quick bouncy shadow-box at the air", "shadow-boxes, then a proud bow", "jabs at nothing, bounces on the tail, ta-da"],
+      "sound": { "id": "boop", "at": 0.2 }, "line": null,
+      "recipe": "Tiny round red gloves pop onto the front paws. Rises a little on the tail and bounces in place, paws doing quick soft jabs at the empty air (never at anyone), head bobbing. Ends with a proud little bow and the gloves vanish."
+    },
+    {
+      "id": "earSwivel", "kind": "ambient", "base": 0.8,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "curious": 0.6 },
+      "effects": { "curiosity": -0.08 },
+      "cooldownMs": 180000, "durationMs": [2000, 5000], "body": "stay", "anim": "listen", "gates": [],
+      "variants": ["one ear forward, one ear back, very still", "both ears swivel toward the cursor"],
+      "sound": null, "line": null,
+      "recipe": "Head still, the two big ears turn independently (yaw up to 60 deg each) toward imagined sounds. A small nose twitch."
+    },
+    {
+      "id": "doze", "kind": "nap", "base": 0.8,
+      "needs": { "tiredness": { "kind": "up", "strength": 1 } }, "traits": { "lazy": 0.8 },
+      "effects": { "tiredness": -0.25 },
+      "cooldownMs": 600000, "durationMs": [60000, 240000], "body": "sleep", "anim": "sleep", "gates": [],
+      "variants": ["dozes sitting back on the tail, head nodding", "curls on its side, the joey asleep in the pouch"],
+      "sound": null, "line": null,
+      "recipe": "Settles low on the tail, head droops forward, eyes close, breathing slows to 4 s. The ears still twitch at sounds."
+    },
+    {
+      "id": "tinyYawn", "kind": "ambient", "base": 0.5,
+      "needs": { "tiredness": { "kind": "peak", "strength": 0.5 } }, "traits": {},
+      "effects": { "tiredness": -0.02 },
+      "cooldownMs": 400000, "durationMs": [1500, 3000], "body": "stay", "anim": "yawn", "gates": [],
+      "variants": ["big yawn, ears flop back", "yawn and a long stretch up on the toes"],
+      "sound": { "id": "yawn", "at": 0.5 }, "line": null,
+      "recipe": "Head tips up, mouth opens wide, ears go back, eyes squeeze. Ends with a little shake from the ears to the tail."
+    },
+    {
+      "id": "scratch", "kind": "ambient", "base": 0.7,
+      "needs": { "boredom": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "boredom": -0.06 },
+      "cooldownMs": 200000, "durationMs": [2500, 5000], "body": "sit", "anim": "stretch", "gates": [],
+      "variants": ["a slow scratch of the belly with both front paws", "a long stretch up on the toes, then settles"],
+      "sound": null, "line": null,
+      "recipe": "Leans back on the tail and scratches the belly with both front paws, eyes half closed, foot twitching with pleasure."
+    }
+  ],
+  "micro": [
+    { "id": "blink", "meanMs": 6000, "sleepOk": false, "recipe": "Soft blink, 140 ms, long lashes." },
+    { "id": "earFlick", "meanMs": 5000, "sleepOk": true, "recipe": "One big ear swivels 40 deg toward a sound and back, 0.3 s." },
+    { "id": "sniff", "meanMs": 3000, "sleepOk": false, "recipe": "Nose twitch: the nose bobs 3 times in 300 ms." },
+    { "id": "tailTwitch", "meanMs": 9000, "sleepOk": false, "recipe": "The tail tip lifts and taps the floor once, 0.4 s." }
+  ],
+  "reactions": {
+    "tap": { "anim": "happy", "holdMs": 600, "sound": { "id": "call", "at": 0.05 }, "recipe": "A quick startle bounce, ears up, then a soft cluck and a look at the user." },
+    "doubleTap": { "anim": "knead", "holdMs": 2400, "sound": { "id": "chirp", "at": 0.1 }, "recipe": "Shadow-box: little red gloves pop on, a bouncy round of soft jabs at the air, a bow." },
+    "squish": { "anim": "squish", "holdMs": 0, "sound": { "id": "squeak", "at": 0.6 }, "recipe": "Squashes down onto the big feet, ears flatten, cheeks puff. A snuffle at max depth." },
+    "squishRelease": { "anim": "happy", "holdMs": 800, "sound": null, "recipe": "Springs back up like a pogo stick with 3 overshoots, a little boing." },
+    "petting": { "anim": "happy", "holdMs": 0, "sound": { "id": "purr", "at": 0 }, "recipe": "Leans into the hand, eyes half closed, one hind foot thumps gently with pleasure." },
+    "petLong": { "anim": "melt", "holdMs": 6000, "sound": null, "recipe": "Melts into the side lounge, propped on an elbow, eyes nearly shut." },
+    "bonk1": { "anim": "stare", "holdMs": 600, "sound": { "id": "squeak", "at": 0 }, "recipe": "Freeze: ears straight up, eyes wide, very still." },
+    "bonk2": { "anim": "offended", "holdMs": 900, "sound": { "id": "boop", "at": 0.2 }, "recipe": "A warning foot thump: both hind feet stamp once, a dust puff." },
+    "bonk3": { "anim": "offended", "holdMs": 1500, "sound": { "id": "boop", "at": 0.2 }, "recipe": "Turns away with a huff, tail swishing, glanceAtUser over the shoulder." },
+    "bonk4": { "anim": "dizzy", "holdMs": 2000, "sound": null, "recipe": "Spiral eyes, wobbles on the tail, little stars orbit the ears." },
+    "bonk5": { "anim": "faint", "holdMs": 2500, "sound": { "id": "sigh", "at": 0.2 }, "recipe": "Topples slowly onto its back, feet in the air, the joey peeks out to check." },
+    "recover": { "anim": "shrug", "holdMs": 1400, "sound": { "id": "chirp", "at": 0.6 }, "recipe": "Bounces upright, shakes from ears to tail, one small hop toward the cursor. 1 heart." },
+    "throwAir": { "anim": "tumble", "holdMs": 0, "sound": { "id": "squeak", "at": 0 }, "recipe": "Tucks into a ball with the tail wrapped round, then the legs swing down ready to land." },
+    "throwLand": { "anim": "hop", "holdMs": 1700, "sound": null, "recipe": "Lands feet first with a huge BOING: a deep squash, a bounce straight back up, a second smaller boing, then a proud stand." },
+    "dizzy": { "anim": "dizzy", "holdMs": 1500, "sound": null, "recipe": "Hops in a small wobbly circle, ears spinning." },
+    "fetch": { "style": "retrieve", "recipe": "Bounds to the ball in three big hops, scoops it up with the front paws, hops back and sets it down with a proud stand." },
+    "listen": { "anim": "listen", "holdMs": 0, "sound": null, "recipe": "Both big ears swivel forward toward the chat box, head tilted, very still." },
+    "think": { "anim": "think", "holdMs": 0, "sound": null, "recipe": "Leans back on the tail, one paw at the chin, ears turning slowly." },
+    "wake": { "anim": "yawn", "holdMs": 900, "sound": { "id": "yawn", "at": 0.4 }, "recipe": "Big yawn, a stretch up on the toes, a shake from ears to tail." },
+    "greet": { "anim": "wave", "holdMs": 1200, "sound": { "id": "call", "at": 0.2 }, "recipe": "Stands tall on the tail and waves a front paw, then a happy boing." },
+    "gentle": { "anim": "breathe", "holdMs": 0, "sound": null, "recipe": "Sits low beside the bubble, slow breathing, the joey asleep. No hops, no particles." }
+  },
+  "actions": ["none", "hearts", "confetti", "zoomies", "petrain", "stickers", "shake", "dance", "wave", "spin", "sit", "sleep", "breathe", "happy", "think", "listen"],
+  "actionFallback": "sit",
+  "doubleTapTrick": "shadowbox",
+  "voice": {
+    "gibberish": { "basePitchHz": 520, "pitchJitter": 0.16, "syllablesPerSec": 8, "contour": "bounce", "wave": "triangle", "formantHz": 1300, "syllables": ["bo", "ing", "hup", "ruh", "tsk", "oi"], "maxSyllables": 9 },
+    "tts": { "pitch": 1.3, "rate": 1.1, "voiceHints": ["Karen", "Microsoft Catherine", "Google UK English Female"] }
+  },
+  "colors": [
+    { "id": "red", "name": "Red roo", "body": "#c46a3e", "accent": "#9b4f2c", "belly": "#f1d6b8", "extra": "#3a2a24" },
+    { "id": "grey", "name": "Eastern grey", "body": "#9a948e", "accent": "#6f6a65", "belly": "#e6e1da", "extra": "#2f2a28" },
+    { "id": "sandy", "name": "Sandy wallaby", "body": "#d9b282", "accent": "#b48a5e", "belly": "#f6e8d2", "extra": "#3d2e26" },
+    { "id": "albino", "name": "White roo", "body": "#f4efe8", "accent": "#e2d8cc", "belly": "#fbf8f3", "extra": "#e7a2a6" }
+  ],
+  "defaultColor": "red"
+}

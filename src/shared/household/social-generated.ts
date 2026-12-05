@@ -193,6 +193,11 @@ export const SOCIAL: SocialData = {
       "anim": "reach",
       "then": "sniff",
       "recipe": "Stretches up and wheeks at the new arrival (is it carrying food?), then a careful nose-to-nose sniff and a small chut."
+    },
+    "kangaroo": {
+      "anim": "reach",
+      "then": "hop",
+      "recipe": "Stands tall on its tail to get a proper look at the new arrival, ears swivelling, then one friendly boing toward it and a nose touch. The joey peeks out too."
     }
   },
   "defaultNames": {
@@ -245,6 +250,11 @@ export const SOCIAL: SocialData = {
       "Nugget",
       "Sprout",
       "Bean"
+    ],
+    "kangaroo": [
+      "Banjo",
+      "Matilda",
+      "Wattle"
     ]
   },
   "behaviours": [
@@ -1860,7 +1870,10 @@ export const SOCIAL: SocialData = {
     "bunny-guineapig",
     "guineapig-hamster",
     "cat-guineapig",
-    "dog-guineapig"
+    "dog-guineapig",
+    "bunny-kangaroo",
+    "cat-kangaroo",
+    "dog-kangaroo"
   ]
 } as unknown as SocialData;
 
@@ -3151,6 +3164,171 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "emoji": [
               "💼"
             ]
+          }
+        ]
+      }
+    ]
+  },
+  "bunny-kangaroo": {
+    "a": "bunny",
+    "b": "kangaroo",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "bunny-kangaroo-01",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "G'day, little hopper! Fellow boinger?",
+            "action": "wave",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "A giant bunny! With a pocket!",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-02",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Race you! Hop hop hop!",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "Big hops beat quick hops. Probably.",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "Binky! Points for style.",
+            "action": "dance",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-03",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Lean on my tail if you like.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Softest backrest on the whole desk.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-04",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Who hops higher? Thinking it's me.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Watch this boing. Then decide.",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-05",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Copy me. Stand tall on your tail.",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "I don't have that much tail.",
+            "action": "shake",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-06",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "You got pats first. I'm thumping a foot.",
+            "action": "sit",
+            "mood": "dramatic"
+          },
+          {
+            "by": "b",
+            "say": "Plenty of pats for both of us.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-07",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "My ears are bigger, you know.",
+            "action": "listen",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Mine flop better. It's a skill.",
+            "action": "think",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "bunny-kangaroo-08",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "A carrot for me! Crunch crunch.",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Sweet potato for me. Fair trade.",
+            "action": "happy",
+            "mood": "happy"
           }
         ]
       }
@@ -5129,6 +5307,165 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "emoji": [
               "💼"
             ]
+          }
+        ]
+      }
+    ]
+  },
+  "cat-kangaroo": {
+    "a": "cat",
+    "b": "kangaroo",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "cat-kangaroo-01",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "G'day! I've got a joey, want to say hi?",
+            "action": "wave",
+            "mood": "happy"
+          },
+          {
+            "by": "a",
+            "say": "A tiny one in a pocket. Acceptable.",
+            "action": "sit",
+            "mood": "calm"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-02",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Your tail moves. I must chase it.",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "Go on then. I'll boing out of reach.",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-03",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Sunny spot here. Big enough for two.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "Fine. You keep the warm half.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-04",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Staring contest. I never blink first.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "My ears turned away. Does that count?",
+            "action": "listen",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-05",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Try my lounge. On your side, elbow down.",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Cats invented lounging, thank you.",
+            "action": "sit",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-06",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "They patted you. I saw everything.",
+            "action": "sit",
+            "mood": "dramatic"
+          },
+          {
+            "by": "b",
+            "say": "Next pat's yours. Roo's honour.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-07",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Do you ever just stand tall and look?",
+            "action": "think",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "I sit on high things. Same idea.",
+            "action": "listen",
+            "mood": "calm"
+          }
+        ]
+      },
+      {
+        "id": "cat-kangaroo-08",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Fish for me. Perfect.",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Sweet potato for me. Everyone wins.",
+            "action": "happy",
+            "mood": "happy"
           }
         ]
       }
@@ -7214,6 +7551,165 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "emoji": [
               "🌻"
             ]
+          }
+        ]
+      }
+    ]
+  },
+  "dog-kangaroo": {
+    "a": "dog",
+    "b": "kangaroo",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "dog-kangaroo-01",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Hi! Hi! You bounce! Can I bounce?",
+            "action": "wave",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "G'day, mate! Bounce away, plenty of floor.",
+            "action": "wave",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-02",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Catch me if you can! Boing!",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Running! You're hopping! This is the best!",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-03",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "I'll lie by your feet. They're big feet.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "b",
+            "say": "Good spot. The joey likes you too.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-04",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Who's faster? Hops or paws?",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Paws! Wait, you won. Again!",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-05",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Watch me stand tall! Wobble, wobble.",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "Lovely try. Lean on your tail. Oh.",
+            "action": "happy",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-06",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "They threw the ball for you. I'm fine.",
+            "action": "sit",
+            "mood": "dramatic"
+          },
+          {
+            "by": "b",
+            "say": "Here, mate. You fetch the next one.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-07",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Hear that? My ears caught it first.",
+            "action": "listen",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "I heard it too! What was it?",
+            "action": "listen",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "dog-kangaroo-08",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Bone for me! Best day!",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Sweet potato for me. Cheers, mate.",
+            "action": "happy",
+            "mood": "happy"
           }
         ]
       }

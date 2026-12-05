@@ -1,0 +1,457 @@
+{
+  "$comment": "Play lines (kangaroo): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts kangaroo",
+  "species": "kangaroo",
+  "version": 1,
+  "lines": [
+    {
+      "id": "kangaroo-play-001",
+      "trigger": "ladder1",
+      "mood": "concerned",
+      "action": "none",
+      "say": "Ears turned your way. You there? Good.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "One ear on you. One ear on the grass.",
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-play-003",
+      "trigger": "ladder1",
+      "mood": "silly",
+      "action": "none",
+      "say": "Popped up on my tail. Spotted you. Sat back down."
+    },
+    {
+      "id": "kangaroo-play-004",
+      "trigger": "ladder2",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Hopped a bit closer. Just a small hop."
+    },
+    {
+      "id": "kangaroo-play-005",
+      "trigger": "ladder2",
+      "mood": "happy",
+      "action": "none",
+      "say": "Boing, boing. Closer now. Hello there.",
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-play-006",
+      "trigger": "ladder2",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Resting on my tail near your cursor. Very casual."
+    },
+    {
+      "id": "kangaroo-play-007",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Cluck cluck! That's roo for hey, you!"
+    },
+    {
+      "id": "kangaroo-play-008",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "A little cluck. That's how roos say hello."
+    },
+    {
+      "id": "kangaroo-play-009",
+      "trigger": "ladder3",
+      "mood": "happy",
+      "action": "listen",
+      "say": "Over here! The one with the big feet!"
+    },
+    {
+      "id": "kangaroo-play-010",
+      "trigger": "ladder4",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Big boing! That means let's play.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-play-011",
+      "trigger": "ladder4",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Standing tall on my tail. Impressed? Play with me?"
+    },
+    {
+      "id": "kangaroo-play-012",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Did a hop. Did another hop. Join in?"
+    },
+    {
+      "id": "kangaroo-play-013",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "none",
+      "say": "Brought you the ball. Three hops each way."
+    },
+    {
+      "id": "kangaroo-play-014",
+      "trigger": "ladder5",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Here's a ball. The joey nearly kept it."
+    },
+    {
+      "id": "kangaroo-play-015",
+      "trigger": "ladder5",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ball's here. Gentle throw, please. Then I'll boing.",
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting right here. Ears up. Waiting.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-play-017",
+      "trigger": "ladder6",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "A whole kangaroo is waiting. That's a lot of roo."
+    },
+    {
+      "id": "kangaroo-play-018",
+      "trigger": "ladder6",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Still here. Still bouncy. Still hoping."
+    },
+    {
+      "id": "kangaroo-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You came! Boing boing boing!",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-play-020",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Three hops of joy. Sorry, four.",
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-play-021",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "There you are, mate! Best bit of the day."
+    },
+    {
+      "id": "kangaroo-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Turning my back. My tail is cross."
+    },
+    {
+      "id": "kangaroo-play-023",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "A foot thump. That's my grumpy noise."
+    },
+    {
+      "id": "kangaroo-play-024",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Fine. The joey listens to me."
+    },
+    {
+      "id": "kangaroo-play-025",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Righto. Friends again. No worries."
+    },
+    {
+      "id": "kangaroo-play-026",
+      "trigger": "forgive",
+      "mood": "calm",
+      "action": "happy",
+      "say": "Sulk's over. Roos don't stay grumpy long."
+    },
+    {
+      "id": "kangaroo-play-027",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Forgiven! Got any sweet potato? Just asking.",
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-play-028",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Fetched it. Now I'm lounging on my side.",
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-play-029",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Bounded back every time! Sweet potato worthy, surely."
+    },
+    {
+      "id": "kangaroo-play-030",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Great game. I did one extra boing for fun.",
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-play-031",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Found me! Should've tucked my ears down."
+    },
+    {
+      "id": "kangaroo-play-032",
+      "trigger": "hideFound",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You spotted me! My tail gave it away."
+    },
+    {
+      "id": "kangaroo-play-033",
+      "trigger": "hideFound",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Caught! Sharp eyes. Best seeker on the desk.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-play-034",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Came out myself. I needed a good stretch."
+    },
+    {
+      "id": "kangaroo-play-035",
+      "trigger": "hideTimeout",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Heard a rustle. Had to check for grass.",
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-play-036",
+      "trigger": "hideTimeout",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Done hiding. The joey and I napped.",
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-play-037",
+      "trigger": "refreshStretch",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Stretch with me? Up on our toes, tall as roos."
+    },
+    {
+      "id": "kangaroo-play-038",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Shoulders tight? Big stretch together, nice and slow."
+    },
+    {
+      "id": "kangaroo-play-039",
+      "trigger": "refreshStretch",
+      "mood": "proud",
+      "action": "wave",
+      "say": "Quick stretch? Watch me stand right up on my tail."
+    },
+    {
+      "id": "kangaroo-play-040",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow breath with me? My ears will settle too."
+    },
+    {
+      "id": "kangaroo-play-041",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "One quiet minute? Sitting back on my tail with you."
+    },
+    {
+      "id": "kangaroo-play-042",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "In, and out. Cosy as a pouch."
+    },
+    {
+      "id": "kangaroo-play-043",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Thirty seconds of bounding? I'll do the laps."
+    },
+    {
+      "id": "kangaroo-play-044",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Quick game? I've got a big boing ready.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-play-045",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Play break! Short one. Then back to grazing."
+    },
+    {
+      "id": "kangaroo-play-046",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Water break? Roos like a good drink too.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "kangaroo-play-047",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "A drink of water? It's thirsty work, hopping."
+    },
+    {
+      "id": "kangaroo-play-048",
+      "trigger": "refreshWater",
+      "mood": "concerned",
+      "action": "sit",
+      "say": "Sip some water, please? Mates look after mates."
+    },
+    {
+      "id": "kangaroo-play-049",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing! Great choice. Proud of you."
+    },
+    {
+      "id": "kangaroo-play-050",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "hearts",
+      "say": "Good on you! Doing it together."
+    },
+    {
+      "id": "kangaroo-play-051",
+      "trigger": "refreshAccept",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Lovely. Tiny happy hop for you."
+    },
+    {
+      "id": "kangaroo-play-052",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Later, then. I'll keep the sunny spot.",
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-play-053",
+      "trigger": "refreshDecline",
+      "mood": "silly",
+      "action": "sit",
+      "say": "No worries. Back to watching the grass grow."
+    },
+    {
+      "id": "kangaroo-play-054",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Okay. I'll be right here, mate."
+    },
+    {
+      "id": "kangaroo-play-055",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You're on the other screen. Even my hops won't reach."
+    },
+    {
+      "id": "kangaroo-play-056",
+      "trigger": "playApart",
+      "mood": "concerned",
+      "action": "sit",
+      "say": "Can't reach you over there. Bring me across?"
+    },
+    {
+      "id": "kangaroo-play-057",
+      "trigger": "playApart",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Other display? That's a long way, even bounding."
+    }
+  ]
+}

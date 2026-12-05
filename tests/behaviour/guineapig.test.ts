@@ -40,7 +40,7 @@ function rng(seed: number) {
 describe('guinea pig: species data', () => {
   it('is the tenth species, Nugget, with its colours and stride', () => {
     expect(SPECIES_IDS).toContain('guineapig');
-    expect(SPECIES_IDS.length).toBe(10);
+    expect(SPECIES_IDS.length).toBeGreaterThanOrEqual(10);
     expect(gp.defaultName).toBe('Nugget');
     expect(PET_COLORS.guineapig.map((c) => c.id)).toEqual(gp.colors.map((c) => c.id));
     expect(PET_COLORS.guineapig.map((c) => c.id)).toEqual(['tricolour', 'cream', 'ginger-white', 'black-white', 'abyssinian', 'peruvian']);

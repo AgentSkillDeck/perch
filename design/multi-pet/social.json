@@ -68,7 +68,8 @@
     "slime": { "anim": "reach", "then": "happy", "recipe": "Stretches a nub toward the other pet's nose and boops it; the nub sticks 0.2 s and snaps back." },
     "bunny": { "anim": "sniff", "then": "loaf", "recipe": "Fast nose twitch, nose-to-nose touch, then loafs beside the other pet." },
     "hamster": { "anim": "shiver", "then": "sniff", "recipe": "Freezes 0.5 s (invisible, obviously), then a careful sniff with whiskers going." },
-    "guineapig": { "anim": "reach", "then": "sniff", "recipe": "Stretches up and wheeks at the new arrival (is it carrying food?), then a careful nose-to-nose sniff and a small chut." }
+    "guineapig": { "anim": "reach", "then": "sniff", "recipe": "Stretches up and wheeks at the new arrival (is it carrying food?), then a careful nose-to-nose sniff and a small chut." },
+    "kangaroo": { "anim": "reach", "then": "hop", "recipe": "Stands tall on its tail to get a proper look at the new arrival, ears swivelling, then one friendly boing toward it and a nose touch. The joey peeks out too." }
   },
 
   "defaultNames": {
@@ -81,7 +82,8 @@
     "slime": ["Blub", "Gloop", "Wobble"],
     "bunny": ["Clover", "Juniper", "Button"],
     "hamster": ["Barnaby", "Peanut", "Hazel"],
-    "guineapig": ["Nugget", "Sprout", "Bean"]
+    "guineapig": ["Nugget", "Sprout", "Bean"],
+    "kangaroo": ["Banjo", "Matilda", "Wattle"]
   },
 
   "behaviours": [
@@ -823,6 +825,7 @@
     "bunny-cat", "cat-cat", "cat-dog", "cat-dragon", "cat-duck", "cat-frog", "cat-hamster", "cat-penguin", "cat-slime",
     "bunny-dog", "dog-dog", "dog-dragon", "dog-duck", "dog-frog", "dog-hamster", "dog-penguin", "dog-slime",
     "dragon-penguin", "duck-penguin", "duck-frog", "duck-duck", "bunny-bunny", "bunny-hamster", "dragon-hamster", "frog-slime", "penguin-slime", "dragon-slime",
-    "bunny-guineapig", "guineapig-hamster", "cat-guineapig", "dog-guineapig"
+    "bunny-guineapig", "guineapig-hamster", "cat-guineapig", "dog-guineapig",
+    "bunny-kangaroo", "cat-kangaroo", "dog-kangaroo"
   ]
 }

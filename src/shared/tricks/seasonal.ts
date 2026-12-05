@@ -37,6 +37,7 @@ function wiggle(ctx: TrickContext, ms: number): void {
 const SNOW_ANIMS: Readonly<Record<string, string>> = {
   penguin: 'slide',
   guineapig: 'shake',
+  kangaroo: 'shake',
   bunny: 'shake',
   hamster: 'shake',
   duck: 'flap',

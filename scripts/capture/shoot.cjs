@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, Shot, sleep, data, TMP, gif } = require('./lib.cjs');
 const OUT = path.resolve(__dirname, '..', '..', 'docs', 'screenshots');
-const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'];
+const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo'];
 const FLAT = '#f1f2f6'; // flat background for GIFs: keeps them small and crisp
 const groups = {};
 const sizes = {};
@@ -15,7 +15,7 @@ async function portraitShot(w = 400, size = 460) {
   return new Shot({ w, h: w, species: 'cat', size, floor: w / 2 - 0.54 * size }).open();
 }
 // the camera fits the rig height, so tall (bunny ears, dog ears) or wide (frog, slime) rigs need their own zoom
-const FIT = { dog: 0.87, bunny: 0.7, frog: 0.92, slime: 0.94, dragon: 0.96, hamster: 0.96, guineapig: 0.8, cat: 1, duck: 1, penguin: 1 };
+const FIT = { dog: 0.87, bunny: 0.7, frog: 0.92, slime: 0.94, dragon: 0.96, hamster: 0.96, guineapig: 0.8, kangaroo: 1.02, cat: 1, duck: 1, penguin: 1 };
 function fit(s, sp, w, base) {
   const size = Math.round(base * (FIT[sp] ?? 1));
   Object.assign(s.snap, { width: size, height: size, scale: size / 110, y: w / 2 + 0.54 * size });
@@ -114,11 +114,16 @@ groups.moves = async (filter) => {
     'guineapig-hideout': ['guineapig', 4200, async (s) => { await sleep(300); s.pet({ anim: 'shiver', mode: 'trick' }); await sleep(3900); }],
     'guineapig-hayChew': ['guineapig', 3600, async (s) => { s.pet({ anim: 'gulp', mode: 'trick' }); await sleep(3600); }],
     'guineapig-teethChatter': ['guineapig', 2400, async (s) => { s.pet({ anim: 'offended', mode: 'trick' }); await sleep(2400); }],
+    'kangaroo-bigBoing': ['kangaroo', 3600, async (s) => { s.pet({ anim: 'hop', mode: 'trick' }); await sleep(3600); }],
+    'kangaroo-standTall': ['kangaroo', 3000, async (s) => { s.pet({ anim: 'reach', mode: 'trick' }); await sleep(3000); }],
+    'kangaroo-shadowBox': ['kangaroo', 2600, async (s) => { s.pet({ anim: 'knead', mode: 'trick' }); s.trick('shadowbox'); await sleep(2600); }],
+    'kangaroo-pouchPeek': ['kangaroo', 4000, async (s) => { s.pet({ anim: 'groom', mode: 'trick' }); await sleep(4000); }],
+    'kangaroo-lounge': ['kangaroo', 3000, async (s) => { await sleep(400); s.pet({ anim: 'melt', mode: 'trick' }); await sleep(2600); }],
   };
   for (const [k, [sp, ms, fn]] of Object.entries(M)) if (!filter || k.startsWith(filter)) await clip('moves/' + k, sp, ms, fn, { size: k.startsWith('penguin') ? 230 : 300, pre: k.startsWith('penguin') ? { x: 100 } : null });
 };
 groups.walks = async (filter) => {
-  for (const sp of ['cat', 'dog', 'penguin', 'guineapig']) {
+  for (const sp of ['cat', 'dog', 'penguin', 'guineapig', 'kangaroo']) {
     if (filter && sp !== filter) continue;
     await clip('moves/' + sp + '-walk', sp, 4200, async (s) => { await s.travel(380, 2000); await s.travel(100, 2000); s.pet({ anim: 'idle', mode: 'idle' }); }, { pre: { x: 100 } });
   }
@@ -297,7 +302,7 @@ groups.settings = async (filter) => {
   // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
   const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'support', 'about'];
-  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'pixel-cat'];
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
     packs: ids.filter((id) => data.manifests[id]).map((id) => ({
@@ -358,7 +363,7 @@ groups.custom = async (filter) => {
 // ---- the Den's Pet pane with the custom colour picker open ----
 groups.denColour = async () => {
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
-  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'];
+  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat', petColors: { cat: { custom: { body: '#4f8fbf' } } }, savedColors: { cat: [{ body: '#4f8fbf' }, { body: '#b48be0' }, { body: '#2b2d36', eyes: '#f2c14e' }] } },
     packs: ids.map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true, portraitUrl: `perch-pet://portrait/${id}.png` })),

@@ -190,6 +190,23 @@ export const FACTS: Fact[] = [
   F('guineapig', 14, 'guinea pigs can learn a path to food and remember it for months.', W('Guinea_pig')),
   F('guineapig', 15, 'wild cavies are most active at dawn and dusk, when predators find them harder to spot.', W('Guinea_pig')),
 
+  // kangaroo
+  F('kangaroo', 1, 'moving slowly, a kangaroo uses its tail as a fifth leg. this is called pentapedal locomotion.', W('Kangaroo')),
+  F('kangaroo', 2, 'kangaroos are the only large mammals that hop on two legs as their main way of getting about.', W('Kangaroo')),
+  F('kangaroo', 3, 'a red kangaroo hops along comfortably at about 20 to 25 km/h, and much faster in short bursts.', W('Kangaroo')),
+  F('kangaroo', 4, "springy tendons in a kangaroo's hind legs store energy on each landing and give it back on the next hop.", W('Kangaroo')),
+  F('kangaroo', 5, 'a group of kangaroos is called a mob.', W('Kangaroo')),
+  F('kangaroo', 6, 'baby kangaroos are called joeys. males are called boomers, and females are called flyers.', W('Kangaroo')),
+  F('kangaroo', 7, "a newborn joey is only a few centimetres long, and climbs into its mother's pouch by itself.", W('Red_kangaroo')),
+  F('kangaroo', 8, 'a joey usually stays in the pouch for about nine months before it starts to leave it.', W('Kangaroo')),
+  F('kangaroo', 9, 'a kangaroo mum can make two different milks at once: one for a tiny joey, one for an older one.', W('Kangaroo')),
+  F('kangaroo', 10, 'the red kangaroo is the largest marsupial alive today.', W('Red_kangaroo')),
+  F('kangaroo', 11, 'red kangaroos are plant eaters. they mostly eat fresh grasses and other green plants.', W('Red_kangaroo')),
+  F('kangaroo', 12, 'to keep cool on hot days, red kangaroos rest in the shade, pant, sweat and lick their forearms.', W('Red_kangaroo')),
+  F('kangaroo', 13, 'red kangaroos are mostly active at dusk and at night, and rest in the shade during the day.', W('Red_kangaroo')),
+  F('kangaroo', 14, 'kangaroos are good swimmers, and often head for water when something chases them.', W('Kangaroo')),
+  F('kangaroo', 15, 'the word kangaroo comes from gangurru, a word in the Guugu Yimithirr language.', W('Kangaroo')),
+
   // Perch tips
   F('perch', 1, "you can squish me. it's allowed. encouraged, even. press and hold.", 'https://github.com/AgentSkillDeck/perch'),
   F('perch', 2, 'double-tap me for my signature trick.', 'https://github.com/AgentSkillDeck/perch'),
@@ -203,7 +220,7 @@ export const FACTS: Fact[] = [
   F('perch', 10, 'Gentle mode turns off the dizzy and faint reactions if the bonk ladder is too much.', 'https://github.com/AgentSkillDeck/perch'),
 ];
 
-export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig'] as const;
+export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo'] as const;
 export const FACTS_PER_SPECIES = 15;
 export const PERCH_TIPS = 10;
 

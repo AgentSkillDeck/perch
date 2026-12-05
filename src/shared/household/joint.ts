@@ -213,7 +213,7 @@ const out = (petId: string, action: JointAction): PetActionOut => ({ petId, acti
 // ---------------------------------------------------------------------------
 
 /** What a partner does in reply to the penguin's bow (social.json penguinBow). */
-const BOW_REPLY: Record<string, string> = { duck: 'peck', slime: 'squish', dog: 'bow', cat: 'stare', frog: 'idle', dragon: 'flap', bunny: 'loaf', hamster: 'shiver', penguin: 'bow', guineapig: 'hop' };
+const BOW_REPLY: Record<string, string> = { duck: 'peck', slime: 'squish', dog: 'bow', cat: 'stare', frog: 'idle', dragon: 'flap', bunny: 'loaf', hamster: 'shiver', penguin: 'bow', guineapig: 'hop', kangaroo: 'reach' };
 
 function stepGreet(run: JointRun, w: World, now: number, rng: Rng): StepResult {
   const [aId] = roleOf(run, 'approacher');

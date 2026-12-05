@@ -86,6 +86,13 @@ export const FOODS: Record<string, FoodDef[]> = {
     { id: 'cheese', name: 'cheese', emoji: '🧀', kind: 'dislike', refuse: 'push', color: '#f4c84a' },
     COOKIE,
   ],
+  // kangaroo: sweet potato is the wildlife-park treat; bread is refused (bad for kangaroos' teeth and jaws)
+  kangaroo: [
+    { id: 'sweetpotato', name: 'sweet potato', emoji: '🍠', kind: 'fav', color: '#c8643b' },
+    { id: 'carrot', name: 'carrot', emoji: '🥕', kind: 'ok', color: '#f28c28' },
+    { id: 'bread', name: 'bread', emoji: '🍞', kind: 'dislike', refuse: 'push', color: '#e2b26b' },
+    COOKIE,
+  ],
   slime: [
     { id: 'bubbletea', name: 'bubble tea', emoji: '🫧', kind: 'fav', tint: '#d9a7ff', color: '#d9a7ff' },
     { id: 'blueberries', name: 'blueberries', emoji: '🫐', kind: 'ok', tint: '#6f7fe6', color: '#5b6bd6' },
@@ -177,6 +184,10 @@ export const FOOD_WORDS: Record<string, string> = {
   cucumber: 'cucumber',
   cucumbers: 'cucumber',
   cuke: 'cucumber',
+  'sweet potato': 'sweetpotato',
+  'sweet potatoes': 'sweetpotato',
+  kumara: 'sweetpotato',
+  yam: 'sweetpotato',
   cheese: 'cheese',
   cheddar: 'cheese',
   onion: 'onion',

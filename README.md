@@ -16,7 +16,7 @@
 
 ## What it does
 
-- **Ten 3D pets** with their own walks, voices and moods: a cat, corgi, baby dragon, duck, penguin, frog, slime, bunny, hamster and guinea pig.
+- **Eleven 3D pets** with their own walks, voices and moods: a cat, corgi, baby dragon, duck, penguin, frog, slime, bunny, hamster, guinea pig and kangaroo.
 - **Tap it, squish it, throw it.** Tricks, petting, bonks and a pet that tumbles and lands on its feet.
 - **Two pets at once** that chase, play-fight and make up.
 - **Make one like your own pet:** colours from a photo, their ways and the little things they did.
@@ -37,14 +37,14 @@ Built with Electron, TypeScript and Three.js, packaged with electron-builder for
 
 ![Perch on a desk](docs/screenshots/hero.gif)
 
-Ten pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
+Eleven pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
 
 | | | |
 |---|---|---|
 | ![Mochi the cat](docs/screenshots/pets/cat.png) | ![Biscuit the corgi](docs/screenshots/pets/dog.png) | ![Pip the dragon](docs/screenshots/pets/dragon.png) |
 | ![Gerald the duck](docs/screenshots/pets/duck.png) | ![Pascal the penguin](docs/screenshots/pets/penguin.png) | ![Pond the frog](docs/screenshots/pets/frog.png) |
 | ![Blub the slime](docs/screenshots/pets/slime.png) | ![Clover the bunny](docs/screenshots/pets/bunny.png) | ![Barnaby the hamster](docs/screenshots/pets/hamster.png) |
-| ![Nugget the guinea pig](docs/screenshots/pets/guineapig.png) | | |
+| ![Nugget the guinea pig](docs/screenshots/pets/guineapig.png) | ![Banjo the kangaroo](docs/screenshots/pets/kangaroo.png) | |
 
 **Tricks and moves**
 
@@ -75,9 +75,10 @@ Ten pets, each with its own moves, colours and quirks. Full gallery with every t
 ## Features in detail
 
 **A 3D pet with a personality**
-- Ten procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster and **Nugget** the guinea pig. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
+- Eleven procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster, **Nugget** the guinea pig and **Banjo** the kangaroo. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
 - The bunny binkies when happy (rump and head twist mid-air), flops on its side, periscopes, thumps a hind foot when wronged (dust ring, a real thump clip), chin-marks things, digs at the taskbar and naps with its eyes open. The grey one is a lop. The hamster stuffs its cheeks (a 0–3 cheek morph that persists across restarts), runs a wheel in place, hoards into a stash once the cheeks are at least half full, popcorns, freezes mid-whisker, burrows into a bedding pile to sleep and wakes with a shred on its head.
 - The guinea pig popcorns when happy (straight up, a twist at the top), wheeks when it hears food or you come back, purrs while petted, chuts as it strolls, chatters its teeth when bonked, freezes when startled, flops flat, chews hay and hides in a little wooden hideout. Colours include tricolour, Abyssinian rosettes and a Peruvian long-hair. It loves bell pepper, cucumber and lettuce, and turns down cheese (plant eaters, no dairy).
+- The kangaroo never walks: it hops on both feet with its tail out as a counterweight and lands with a soft thump. It stands tall on its tail when something catches its eye, does a big boing when thrown, lounges on its side, and a shy joey peeks out of the pouch now and then. Double-tap it for a shadow-box: little red gloves, soft jabs at the air, a bow. Colours include a red roo, an eastern grey, a sandy wallaby and a white roo. It loves sweet potato and politely turns down bread (not good for roos).
 - Every pet's behaviour comes from a data file (`design/species/<id>.json`): needs (tiredness, boredom, affection, curiosity) drift in real time, a body mood is derived from them, and a utility chooser picks what to do next (loaf, groom, stretch, slow-blink, wander, patrol, chatter, zoomies, naps, a rare knock-something-off if you allow mischief). Nothing is ever a crisis: there is no hunger, no sickness, no guilt.
 - It walks along the bottom of the screen with legs that step in time with the distance it travels (no foot sliding), turns into the walk, glances at your cursor, blinks, twitches an ear, breathes.
 - Drag it anywhere and throw it; it tumbles, bounces and dusts itself off. A third throw in a minute makes it dizzy first.

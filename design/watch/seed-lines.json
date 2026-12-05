@@ -114,6 +114,13 @@
       "action": "listen"
     },
     {
+      "id": "w-mic-kangaroo",
+      "trigger": "micOn",
+      "species": "kangaroo",
+      "say": "🎤 {app} has the mic. ears up, hops on hold.",
+      "action": "listen"
+    },
+    {
       "id": "w-micoff-01",
       "trigger": "micOff",
       "species": "any",
@@ -205,6 +212,12 @@
       "say": "📷 {app} is watching. I froze. that's my best side."
     },
     {
+      "id": "w-cam-kangaroo",
+      "trigger": "cameraOn",
+      "species": "kangaroo",
+      "say": "📷 camera's on in {app}. standing tall. the joey's hiding."
+    },
+    {
       "id": "w-camkid-01",
       "trigger": "cameraOnKid",
       "species": "any",
@@ -277,6 +290,12 @@
       "trigger": "battery20",
       "species": "guineapig",
       "say": "battery's at {percent}% 🔋. a snack fixes me. try a charger."
+    },
+    {
+      "id": "w-bat20-kangaroo",
+      "trigger": "battery20",
+      "species": "kangaroo",
+      "say": "battery's at {percent}% 🔋. fewer boings till we charge, mate."
     },
     {
       "id": "w-bat10-01",
