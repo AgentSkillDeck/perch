@@ -220,7 +220,7 @@ export function healStep(i: HealInput): { since: number | null; healed: boolean;
  * a bubble or the compose) and nothing is reported for DEAF_MS, after the 2 s forwarding re-arm has had its chance.
  * Main then rebuilds the overlay window (OverlayManager), which gives the page a fresh window and input path.
  */
-export const DEAF_MS = 2500;
+export const DEAF_MS = 4000;
 /** at least this many moving samples where the page had to hear the pointer, within the window */
 export const DEAF_MIN_MOVES = 5;
 /** a gap this long without such a sample starts the count again (the cursor went elsewhere) */
@@ -230,7 +230,8 @@ export const DEAF_REBUILD_COOLDOWN_MS = 30_000;
 
 export interface DeafInput {
   now: number;
-  /** the overlay is shown and ready, and no native dialog is up */
+  /** the overlay is shown and ready, no native dialog is up and nothing is held (a drag captures the pointer in the
+   * window it started in, so another display's page rightly hears nothing) */
   live: boolean;
   /** the cursor moved (≥ MOVE_EPS_PX) since the previous sample */
   moved: boolean;

@@ -54,6 +54,14 @@ interface Overlay {
  * the next occurrence on a user's Mac says when it happened and what the overlay was doing.
  */
 const OVERLAY_LOG_MAX = 64 * 1024;
+/** The overlay page's renderer process (does a rebuilt window get a fresh one?), or '?' */
+function rendererPid(win: BrowserWindow): string {
+  try {
+    return String((win.webContents as { getOSProcessId?: () => number }).getOSProcessId?.() ?? '?');
+  } catch {
+    return '?';
+  }
+}
 export function overlayLog(line: string): void {
   console.warn(`[perch overlay] ${line}`);
   try {
@@ -343,6 +351,7 @@ export class OverlayManager {
       overlay.ready = true;
       overlay.frame = null;
       overlay.shown = false;
+      if (Number.isFinite(overlay.rebuiltAt)) overlayLog(`display ${d.id}: the rebuilt window loaded (renderer pid ${rendererPid(win)})`);
       // a reload after a crash starts with a hidden window; place() shows it at the pet once there is something to show
       const frame = this.place(overlay);
       win.webContents.send('overlay:init', { ...this.initFor(overlay.display), frame: frame ?? undefined }, this.config(), this.deps.getSnapshot());
@@ -914,6 +923,12 @@ export class OverlayManager {
     let under: Overlay | null = null;
     const moved = !!this.rescuePrev && Math.hypot(cursor.x - this.rescuePrev.x, cursor.y - this.rescuePrev.y) >= MOVE_EPS_PX;
     const deaf: Overlay[] = [];
+    // a drag or squish captures the pointer in its own window: no deaf check while anything is held (a lost release
+    // still ends that after MAX_HOLD_MS, as for the watchdog)
+    const lead = this.lastPet;
+    const hold = holdStep(!!lead && (lead.mode === 'drag' || lead.anim === 'squish'), this.deafHeldSince, now);
+    this.deafHeldSince = hold.since;
+    const held = hold.held || this.companionDragging();
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
       if (!under && o.shown && o.ready && o.frame && pointInRegions(cursor, regionsToGlobal([{ ...o.frame, x: 0, y: 0 }], o.frame, o.display.bounds), 0)) under = o;
@@ -948,7 +963,7 @@ export class OverlayManager {
       // a page that hears nothing where it must (the window takes the clicks, or the cursor is on a pet or a bubble)
       const inFrame = !!o.frame && pointInRegions(cursor, regionsToGlobal([{ ...o.frame, x: 0, y: 0 }], o.frame, o.display.bounds), 0);
       const mustHear = inFrame && (o.interactive || pointInRegions(cursor, hits, 0) || pointInRegions(cursor, regionsToGlobal(o.regions, o.frame, o.display.bounds), 0));
-      const d = deafStep({ now, live: live && inFrame, moved, mustHear, heardAt: o.heardAt, since: o.deafSince, moves: o.deafMoves, last: o.deafLast });
+      const d = deafStep({ now, live: live && inFrame && !held, moved, mustHear, heardAt: o.heardAt, since: o.deafSince, moves: o.deafMoves, last: o.deafLast });
       o.deafSince = d.since;
       o.deafMoves = d.moves;
       o.deafLast = d.last;
@@ -971,6 +986,8 @@ export class OverlayManager {
   /** How many overlay windows were rebuilt because their page went deaf (tests, the bug report). */
   rebuilds = 0;
   private stillDeafReported = false;
+  /** the deaf check's own hold tracker (click-through.ts holdStep) */
+  private deafHeldSince: number | null = null;
 
   /**
    * The overlay's page stopped hearing the pointer (click-through.ts deafStep): replace its window. The new window goes
@@ -981,7 +998,10 @@ export class OverlayManager {
     const now = Date.now();
     if (this.destroyed) return;
     if (now - o.rebuiltAt < DEAF_REBUILD_COOLDOWN_MS) {
-      // the fresh window went deaf too: the input path is broken for the whole app, not one window
+      // the fresh window's page heard the pointer at some point: it works, and macOS was just not sending moves for a
+      // while (a window or file dragged across the pet, a context menu, Mission Control). Not a reason to relaunch.
+      if (Number.isFinite(o.heardAt)) return;
+      // it never heard anything: the input path is broken for the whole app, not one window
       if (this.stillDeafReported) return;
       this.stillDeafReported = true;
       overlayLog(`display ${o.display.id}: ${why}, again, ${Math.round((now - o.rebuiltAt) / 1000)} s after its window was rebuilt`);
@@ -989,7 +1009,7 @@ export class OverlayManager {
       return;
     }
     const d = o.display;
-    overlayLog(`display ${d.id}: ${why}; rebuilding its window (interactive ${o.interactive}, frame ${JSON.stringify(o.frame)})`);
+    overlayLog(`display ${d.id}: ${why}; rebuilding its window (interactive ${o.interactive}, frame ${JSON.stringify(o.frame)}, renderer pid ${rendererPid(o.win)})`);
     this.rebuilds++;
     if (this.overlays.get(d.id) === o) this.overlays.delete(d.id);
     if (!o.win.isDestroyed()) o.win.destroy();

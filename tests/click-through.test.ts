@@ -660,7 +660,7 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
   it('the cursor moves over the pet and the page hears nothing (v0.1.9, Laxman): its window is replaced', async () => {
     const { om, win } = await setup();
     vi.advanceTimersByTime(1000);
-    wiggle(om, 4000, false);
+    wiggle(om, 6000, false);
     expect(om.rebuilds).toBe(1);
     expect(win.destroyed).toBe(true);
     const fresh = h.FakeWin.all.at(-1)!;
@@ -683,7 +683,7 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
       vi.advanceTimersByTime(50);
     }
     // still deaf while the cursor crosses the pet again
-    wiggle(om, 3000, false);
+    wiggle(om, 5000, false);
     expect(om.rebuilds).toBe(1);
     expect(win.destroyed).toBe(true);
     om.destroy();
@@ -724,14 +724,54 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
     om.setShape(1, { full: false, rects: [core], hits: [core] });
     om.broadcastPet(snap as never);
     vi.advanceTimersByTime(1000);
-    wiggle(om, 4000, false);
+    wiggle(om, 6000, false);
     expect([om.rebuilds, still.length]).toEqual([1, 0]);
     h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
     om.setShape(1, { full: false, rects: [core], hits: [core] });
-    wiggle(om, 4000, false);
+    wiggle(om, 6000, false);
     expect([om.rebuilds, still.length]).toEqual([1, 1]);
     wiggle(om, 8000, false);
     expect(still.length).toBe(1);
+    om.destroy();
+  });
+
+  it('a rebuilt page that heard the pointer once is not deaf, just unfed for a while: no relaunch', async () => {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const still: string[] = [];
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 32, y: snap.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+      onStillDeaf: (why) => still.push(why),
+    });
+    om.sync();
+    h.FakeWin.all[0].handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    vi.advanceTimersByTime(1000);
+    wiggle(om, 6000, false);
+    expect(om.rebuilds).toBe(1);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    wiggle(om, 1000, true); // the new page hears
+    wiggle(om, 6000, false); // then a file dragged across the pet, a context menu, Mission Control…
+    expect([om.rebuilds, still.length]).toEqual([1, 0]);
+    om.destroy();
+  });
+
+  it('no deaf check while a pet is held: a drag captures the pointer in the window it started in', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(1000);
+    om.broadcastPet({ ...snap, mode: 'drag', anim: 'drag' } as never); // carried, maybe onto another display
+    wiggle(om, 8000, false);
+    expect(om.rebuilds).toBe(0);
+    om.broadcastPet(snap as never); // dropped; this page really is deaf
+    wiggle(om, 6000, false);
+    expect(om.rebuilds).toBe(1);
     om.destroy();
   });
 
@@ -745,7 +785,7 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
   it('at most one rebuild per cooldown, even if the new page stays deaf', async () => {
     const { om } = await setup();
     vi.advanceTimersByTime(1000);
-    wiggle(om, 4000, false);
+    wiggle(om, 6000, false);
     h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
     om.setShape(1, { full: false, rects: [core], hits: [core] });
     wiggle(om, 10_000, false);
