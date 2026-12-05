@@ -871,7 +871,7 @@ describe('a learned phrase in the bird voice (Web Speech, no mic)', () => {
   it('no speech voices at all: false, so the overlay whistles instead', async () => {
     vi.useFakeTimers();
     const said = sayAsBird('hello', () => undefined);
-    await vi.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(3200);
     expect(await said).toBe(false);
     expect(synth.spoken).toEqual([]);
     vi.useRealTimers();

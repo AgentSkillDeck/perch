@@ -325,19 +325,35 @@ export function sayAsBird(
   });
 }
 
-/** The installed voices; Chromium loads them asynchronously, so an empty list waits briefly for 'voiceschanged'. */
-function voicesOf(synth: SpeechSynthesis, waitMs = 1500): Promise<SpeechSynthesisVoice[]> {
+/**
+ * The installed voices. Chromium loads them asynchronously (the first call starts it, and 'voiceschanged' does not
+ * always arrive), so an empty list is polled and listened for, for up to `waitMs`.
+ */
+function voicesOf(synth: SpeechSynthesis, waitMs = 3000): Promise<SpeechSynthesisVoice[]> {
   const now = synth.getVoices();
-  if (now.length || typeof synth.addEventListener !== 'function') return Promise.resolve(now);
+  if (now.length) return Promise.resolve(now);
   return new Promise((res) => {
-    const done = () => {
-      clearTimeout(t);
-      synth.removeEventListener('voiceschanged', done);
-      res(synth.getVoices());
+    const started = Date.now();
+    const check = () => {
+      const v = synth.getVoices();
+      if (v.length || Date.now() - started >= waitMs) {
+        clearInterval(poll);
+        synth.removeEventListener?.('voiceschanged', check);
+        res(v);
+      }
     };
-    const t = setTimeout(done, waitMs);
-    synth.addEventListener('voiceschanged', done);
+    const poll = setInterval(check, 200);
+    synth.addEventListener?.('voiceschanged', check);
   });
+}
+
+/** Start loading the system voices early (the overlay calls this when the pet is a lyrebird). */
+export function warmVoices(): void {
+  try {
+    window.speechSynthesis?.getVoices();
+  } catch {
+    /* no speech engine */
+  }
 }
 
 function sing(synth: SpeechSynthesis, voice: SpeechSynthesisVoice, text: string, chirp: (id: string) => void, random: () => number, volume?: number): Promise<boolean> {

@@ -21,7 +21,7 @@ import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
 import { Sfx, trackSource } from '../voice/sfx.js';
-import { MicError, MicRecorder, hasMicrophone, renderBirdVoice, sayAsBird } from '../voice/mimic.js';
+import { MicError, MicRecorder, hasMicrophone, renderBirdVoice, sayAsBird, warmVoices } from '../voice/mimic.js';
 import { MAX_RECORD_MS, REPLY_DELAY_MS } from '../../shared/lyrebird/accent.js';
 import { HEARD_NOTHING, micProblemFor } from '../../shared/lyrebird/mic.js';
 import { parseMimicMessage } from '../../shared/lyrebird/mimic.js';
@@ -2731,6 +2731,8 @@ perch.onSfx((id) => playSound(id));
 // Privacy: the recording is a local variable in lyreFinish and is dropped when it returns; the mic tracks are stopped
 // the moment listening ends (release, the 5 s cap, a pause in "Copy me", the setting going off, the pet changing).
 
+// the system voices load lazily: start now, so a learned phrase can be spoken the first time
+warmVoices();
 function lyreCopyOn(): boolean {
   return species() === 'lyrebird' && !!config?.settings.lyreCopyVoice;
 }
