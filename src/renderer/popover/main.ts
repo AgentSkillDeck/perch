@@ -681,13 +681,15 @@ function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement
   let copy: HTMLElement;
   if (v.copyVoice) {
     copy = el('div', 'lyre-row');
-    const listen = chip('🎤 Listen', false, () => act({ type: 'lyreListen' }), `${name} listens for up to 5 seconds, then sings it back in a bird accent. Tap ${name} when you're done.`);
+    const listen = chip('🎤 Listen', false, () => act({ type: 'lyreListen' }), `${name} ${v.copyHint ?? 'listens for up to 5 seconds, then sings it back in a bird accent.'} Tap ${name} when you're done.`);
     listen.classList.add('lyre-listen');
     copy.append(el('span', 'dl', 'Copy my voice'), listen);
   } else {
     copy = disclosure('Copy my voice', 'Off', false, () => act({ type: 'openDen', pane: 'chat' }), 'lyre-row');
     copy.removeAttribute('aria-expanded');
-    copy.title = `Turn it on in the Den, and ${name} sings back what you say in a bird accent.`;
+    copy.title = v.copyHint
+      ? `Turn it on in the Den, and ${name} says back what you say in a raspy parrot voice.`
+      : `Turn it on in the Den, and ${name} sings back what you say in a bird accent.`;
     copy.setAttribute('aria-label', `Copy my voice is off. Turn it on in the Den.`);
   }
   const open = folds.isOpen('phrases');

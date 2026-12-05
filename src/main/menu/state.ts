@@ -12,6 +12,7 @@ import { menuSelection } from '../../shared/menu-sections.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { pickerPacks } from '../../shared/pet-picker.js';
 import { PHRASE_MAX_CHARS, PHRASES_MAX } from '../../shared/lyrebird/phrases.js';
+import { copyVoiceOn, phrasesOf, voiceProfile } from '../../shared/voice-profiles.js';
 import { isCustomChoice } from '../../shared/pet-palette.js';
 import { needBars, statusText, type DayStats, type HomeState, type MenuState } from '../../shared/popover.js';
 import { getSpecies, defaultPetName } from '../../shared/species/index.js';
@@ -150,7 +151,9 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     ...householdState(d, pet, s),
     ...yearCardState(d),
     ...(focusV ? { focus: focusV } : {}),
-    ...(species === 'lyrebird' ? { lyre: { copyVoice: s.lyreCopyVoice, phrases: s.lyrePhrases, max: PHRASES_MAX, maxChars: PHRASE_MAX_CHARS } } : {}),
+    ...(voiceProfile(species)
+      ? { lyre: { copyVoice: copyVoiceOn(species, s), phrases: phrasesOf(species, s), max: PHRASES_MAX, maxChars: PHRASE_MAX_CHARS, denLabel: voiceProfile(species)!.denLabel, copyHint: voiceProfile(species)!.copyHint } }
+      : {}),
   };
 }
 

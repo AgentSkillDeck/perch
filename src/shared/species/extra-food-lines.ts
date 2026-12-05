@@ -353,4 +353,33 @@ const lyrebird = pack('lyrebird', {
   ],
 });
 
-export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };
+// cockatoo: seeds and nuts, held up in the left foot; avocado is poisonous to parrots, so it is refused
+const cockatoo = pack('cockatoo', {
+  treatFav: [
+    ['Sunflower seeds! Sunflower seeds! Thank you!', 'happy', 'happy', '🌻'],
+    ['My favourite. Holding it in my left foot. Bliss.', 'happy', 'hearts', '💖'],
+    ['Seeds! I could dance. I am dancing.', 'happy', 'dance', '💃'],
+  ],
+  treatOk: [
+    ['A nut. Crunchy. Good beak workout.', 'calm', 'sit', '🥜'],
+    ['A cookie crumb. Just a nibble, please.', 'gentle', 'sit', '🍪'],
+    ['Nice snack. Holding it up like a sandwich.', 'calm', 'sit'],
+  ],
+  treatDislike: [
+    ['Avocado? Not for parrots. No thank you.', 'gentle', 'shake'],
+    ['I pushed the avocado away. Politely. Mostly.', 'proud', 'none'],
+    ['Avocado is bad for birds. Hard pass.', 'silly', 'shake'],
+  ],
+  coma: [
+    ['So full. Fluffed into a ball now.', 'sleepy', 'sleep', '😴'],
+    ['Too many seeds. No dancing for a bit.', 'silly', 'sleep'],
+    ['Tummy full. Crest flat. Nap.', 'sleepy', 'sleep'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['No room left. Not even for one seed.', 'calm', 'none', '🌻'],
+    ['Still chewing the last one. Give me a tick.', 'gentle', 'sit'],
+  ],
+});
+
+export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird, cockatoo };

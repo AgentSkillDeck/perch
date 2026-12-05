@@ -22,7 +22,9 @@ import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
 import { Sfx, trackSource } from '../voice/sfx.js';
-import { MicError, MicRecorder, hasMicrophone, renderBirdVoice, sayAsBird, warmVoices } from '../voice/mimic.js';
+import { MicError, MicRecorder, hasMicrophone, warmVoices } from '../voice/mimic.js';
+import { renderMimicVoice, sayInVoice } from '../voice/mimic-voice.js';
+import { copyVoiceOn } from '../../shared/voice-profiles.js';
 import { MAX_RECORD_MS, REPLY_DELAY_MS } from '../../shared/lyrebird/accent.js';
 import { HEARD_NOTHING, micProblemFor } from '../../shared/lyrebird/mic.js';
 import { parseMimicMessage } from '../../shared/lyrebird/mimic.js';
@@ -748,7 +750,9 @@ function interactingNow(): boolean {
     listening ||
     thinking ||
     lyreListening ||
-    nowMs() < Math.max(lyreThinkingUntil, lyreSingingUntil)
+    nowMs() < Math.max(lyreThinkingUntil, lyreSingingUntil) ||
+    // a rig still easing into a pose the cursor asked for (the cockatoo bowing its head for a scratch)
+    !!pet3d?.currentRig?.root.userData.settling
   );
 }
 
@@ -2737,7 +2741,8 @@ perch.onSfx((id) => playSound(id));
 // the system voices load lazily: start now, so a learned phrase can be spoken the first time
 warmVoices();
 function lyreCopyOn(): boolean {
-  return species() === 'lyrebird' && !!config?.settings.lyreCopyVoice;
+  // the lyrebird's or the cockatoo's own switch (src/shared/voice-profiles.ts)
+  return !!config && copyVoiceOn(species(), config.settings);
 }
 
 const lyreBadge = document.getElementById('lyre-mic');
@@ -2791,7 +2796,7 @@ async function lyreFinish(): Promise<void> {
   const heard = await rec.stop();
   lyreThinkingUntil = nowMs() + REPLY_DELAY_MS;
   scheduleRender(true);
-  const voice = heard ? await renderBirdVoice(heard, { birdiness: config?.settings.lyreBirdiness }).catch((err) => (console.warn('[perch lyrebird] render failed', err), null)) : null;
+  const voice = heard ? await renderMimicVoice(species(), heard, { birdiness: config?.settings.lyreBirdiness }).catch((err) => (console.warn('[perch mimic] render failed', err), null)) : null;
   if (!voice) {
     lyreThinkingUntil = 0;
     showBubble(HEARD_NOTHING, 3500, true);
@@ -2853,19 +2858,20 @@ perch.onLyre((cmd) => {
   } else if (cmd.type === 'say' && typeof cmd.text === 'string' && soundsOn()) {
     lyreSingingUntil = nowMs() + 2600;
     scheduleRender(true);
-    void sayAsBird(cmd.text.slice(0, 80), {
+    void sayInVoice(species(), cmd.text.slice(0, 80), {
       play: (song) => playBirdsong(song),
       phraseAudio: (t) => perch.lyrePhraseAudio(t),
       birdiness: config?.settings.lyreBirdiness,
       volume: sfx.volume,
+      chirp: (id) => playSound(id),
     })
       .then((said) => {
         if (said) {
           lyreSingingUntil = nowMs() + said.ms;
           scheduleRender(true);
-        } else petVoice('lyrebird');
+        } else petVoice(species());
       })
-      .catch((err) => (console.warn('[perch lyrebird] phrase failed', err), petVoice('lyrebird')));
+      .catch((err) => (console.warn('[perch mimic] phrase failed', err), petVoice(species())));
   }
 });
 // a native dialog is up (src/main/dialog-yield.ts): main made the window click-through; close the compose and the mic

@@ -4,13 +4,14 @@
  * ./lyre-voices.ts (its display song and the birds it copies run a little longer, up to ~1.6 s).
  */
 import { LYRE_VOICES, LYRE_VOICE_IDS, type LyreVoiceId } from './lyre-voices.js';
+import { COCKY_VOICES, COCKY_VOICE_IDS, type CockyVoiceId } from './cocky-voices.js';
 
 type BaseSfxId =
   | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
   | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle'
   | 'roo-click' | 'roo-chuff' | 'roo-huff' | 'roo-joey' | 'snort'
   | 'roo-lick' | 'roo-alarm' | 'roo-hop' | 'roo-snuffle' | 'roo-punch' | 'bell';
-export type SfxId = BaseSfxId | LyreVoiceId;
+export type SfxId = BaseSfxId | LyreVoiceId | CockyVoiceId;
 
 export const SFX_IDS: readonly SfxId[] = [
   'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
@@ -18,6 +19,7 @@ export const SFX_IDS: readonly SfxId[] = [
   'roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort',
   'roo-lick', 'roo-alarm', 'roo-hop', 'roo-snuffle', 'roo-punch', 'bell',
   ...LYRE_VOICE_IDS,
+  ...COCKY_VOICE_IDS,
 ];
 
 interface Env {
@@ -91,7 +93,8 @@ export class Sfx {
     out.connect(ctx.destination);
     this.detune = opts.detune ?? 0;
     const env: Env = { ctx, out, t: ctx.currentTime + 0.005 };
-    const lyre = (LYRE_VOICES as Partial<Record<string, (typeof LYRE_VOICES)[LyreVoiceId]>>)[id];
+    // Echo's and Sunny's own voices (lyre-voices.ts, cocky-voices.ts) take the same env
+    const lyre = (LYRE_VOICES as Partial<Record<string, (typeof LYRE_VOICES)[LyreVoiceId]>>)[id] ?? (COCKY_VOICES as Partial<Record<string, (typeof COCKY_VOICES)[CockyVoiceId]>>)[id];
     const fn = lyre ? null : (this.voices as Partial<Record<string, (this: Sfx, env: Env) => number>>)[id];
     if (!lyre && !fn) return;
     const end = lyre ? lyre({ ctx, out, t: env.t, noise: () => this.noise(ctx) }) : fn!.call(this, env);
