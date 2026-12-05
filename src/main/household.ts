@@ -67,6 +67,8 @@ const BALL_TICK_MS = 33;
 const JEALOUS_AFTER_MS = 4000;
 /** a lull in rub samples this long ends the pat */
 const PAT_GAP_MS = 1500;
+/** A hover rub with no news for this long is treated as over (a lost rubEnd). */
+const PETTING_STALE_MS = 15_000;
 /** the ball pulls everyone in at most this often */
 const BALL_PULL_GAP_MS = 20_000;
 /** a new pet walks in, then the others look over */
@@ -162,7 +164,7 @@ export class Household {
   /** pets watching the joint behaviour in progress (they cheer at its resolution) */
   private spectators: string[] = [];
   /** the pat in progress (jealousy) */
-  private petting: { id: string; since: number; last: number; rolled: boolean } | null = null;
+  private petting: { id: string; since: number; last: number; rolled: boolean; rub: boolean } | null = null;
   private jealousAt: Record<string, number> = {};
   private jealousTimes: number[] = [];
   private lastThrowGameAt = 0;
@@ -869,6 +871,20 @@ export class Household {
    * with a small shrug, and your hand now pets both. Never a push, never a sulk. 60 % chance, at most 3 an hour, 10 min
    * per jealous pet; off with the jealousy setting.
    */
+  /** On a petting touch and on the 2 s director tick: 4 s into a petting session, roll for jealousy once. */
+  private checkJealous(now: number): void {
+    const p = this.petting;
+    if (!p || p.rolled) return;
+    const live = now - p.last <= (p.rub ? PETTING_STALE_MS : PAT_GAP_MS);
+    if (!live) {
+      this.petting = null;
+      return;
+    }
+    if (now - p.since < JEALOUS_AFTER_MS) return;
+    p.rolled = true;
+    this.maybeJealous(p.id, now);
+  }
+
   private maybeJealous(id: string, now: number): void {
     const s = this.deps.store.get();
     const J = SOCIAL.userTriggered.jealousy;
@@ -910,15 +926,15 @@ export class Household {
   onTouch(id: string, kind: string, now: number): boolean {
     if (kind === 'rubEnd' || kind === 'dragStart') this.petting = null;
     if (kind === 'rub' || kind === 'pet' || kind === 'headpat' || kind === 'bellyRub') {
+      // a hover rub only reports when its intensity changes, so a rub lasts until rubEnd; strokes need PAT_GAP_MS
       const p = this.petting;
-      if (!p || p.id !== id || now - p.last > PAT_GAP_MS) this.petting = { id, since: now, last: now, rolled: false };
+      const gap = kind === 'rub' && p?.rub ? PETTING_STALE_MS : PAT_GAP_MS;
+      if (!p || p.id !== id || now - p.last > gap) this.petting = { id, since: now, last: now, rolled: false, rub: kind === 'rub' };
       else {
         p.last = now;
-        if (!p.rolled && now - p.since >= JEALOUS_AFTER_MS) {
-          p.rolled = true;
-          this.maybeJealous(id, now);
-        }
+        p.rub ||= kind === 'rub';
       }
+      this.checkJealous(now);
     }
     if (kind === 'press' || kind === 'rubEnd' || kind === 'longPressEnd' || kind === 'dragMove' || kind === 'chatOpen') return false;
     this.lastTouchAt = now;
@@ -968,6 +984,7 @@ export class Household {
       this.directorCheckAt = now;
       this.welcomeNew(now);
       this.unstick(now);
+      this.checkJealous(now);
       if (!this.run && s.social.enabled) {
         const world = this.world(now);
         const intro = introductionDue(world, this.director, { blocked: this.directorCtx(now).blocked, social: s.social, now });
