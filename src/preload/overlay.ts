@@ -131,6 +131,12 @@ const api: OverlayApi = {
   lyreMic(problem: string) {
     ipcRenderer.send('overlay:lyre-mic', String(problem).slice(0, 20));
   },
+  async lyrePhraseAudio(text: string) {
+    const r: unknown = await ipcRenderer.invoke('overlay:lyre-phrase-audio', String(text).slice(0, 80)).catch(() => null);
+    const a = r as { samples?: unknown; sampleRate?: unknown } | null;
+    if (!a || !(a.samples instanceof Float32Array) || typeof a.sampleRate !== 'number' || a.sampleRate < 8000 || a.sampleRate > 96000) return null;
+    return { samples: a.samples, sampleRate: a.sampleRate };
+  },
 };
 
 contextBridge.exposeInMainWorld('perch', api);

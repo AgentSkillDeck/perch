@@ -339,6 +339,8 @@ export interface OverlayApi {
   onLyre(cb: (cmd: LyreCommand) => void): void;
   /** the lyrebird could not use the microphone (shared/lyrebird/mic.ts MicProblem): main says so and may turn it off */
   lyreMic(problem: string): void;
+  /** a learned phrase spoken by the system voice, as samples (main/lyre-tts.ts); null where that is not possible */
+  lyrePhraseAudio(text: string): Promise<{ samples: Float32Array; sampleRate: number } | null>;
 }
 
 export interface SettingsSnapshot {
