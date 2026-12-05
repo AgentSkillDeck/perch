@@ -137,7 +137,7 @@ export class ClipPlayer {
       src.connect(gain).connect(ctx.destination);
       trackSource(src);
       src.start(vary?.delayMs ? ctx.currentTime + vary.delayMs / 1000 : 0);
-      console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)}`);
+      console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)} detune ${(detune ?? 0).toFixed(2)} delay ${vary?.delayMs ?? 0}`);
       if (loop) this.loops.set(key, { src, gain });
       else src.onended = () => gain.disconnect();
     });
