@@ -60,8 +60,8 @@ export const ATTENTION_LEVELS = ['chill', 'normal', 'clingy'] as const;
 export type AttentionLevel = (typeof ATTENTION_LEVELS)[number];
 export const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 
-/** The most pets beta.4 allows, whatever `maxPets` says (design/multi-pet/SPEC.md A.3). */
-export const MAX_PETS_NOW = 2;
+/** The most pets this build allows, whatever `maxPets` says (design/multi-pet/SPEC.md A.3). Three since v0.1.9. */
+export const MAX_PETS_NOW = 3;
 export const MAX_PETS_CHOICES = [2, 3, 4, 5] as const;
 export type MaxPets = (typeof MAX_PETS_CHOICES)[number];
 /** Removed pets kept for "Bring back", newest first. */
@@ -93,8 +93,15 @@ export interface PetInstance {
   profile?: PetProfile;
 }
 
+/** How often pets start something together (the Den's "How often"). */
+export const SOCIAL_FREQUENCIES = ['less', 'normal', 'more'] as const;
+export type SocialFrequency = (typeof SOCIAL_FREQUENCIES)[number];
+export const SOCIAL_FREQUENCY_LABELS: Record<SocialFrequency, string> = { less: 'Less', normal: 'Normal', more: 'More' };
+
 export interface SocialSettings {
   enabled: boolean;
+  /** how often they start a game, a nap or a groom together (the director's gap and weight) */
+  frequency: SocialFrequency;
   banter: boolean;
   /** gates tag, wrestle, heist and hide-and-seek */
   roughPlay: boolean;
@@ -102,7 +109,7 @@ export interface SocialSettings {
 }
 
 export function defaultSocial(): SocialSettings {
-  return { enabled: true, banter: true, roughPlay: true, jealousy: true };
+  return { enabled: true, frequency: 'normal', banter: true, roughPlay: true, jealousy: true };
 }
 
 export interface QuietHours {
@@ -472,6 +479,9 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   else if (typeof r.breakReminders === 'boolean') out.breakReminders = r.breakReminders;
   if (typeof r.attention === 'string' && (ATTENTION_LEVELS as readonly string[]).includes(r.attention)) out.attention = r.attention as AttentionLevel;
   if (typeof r.maxPets === 'number' && (MAX_PETS_CHOICES as readonly number[]).includes(r.maxPets)) out.maxPets = r.maxPets as MaxPets;
+  // no control sets maxPets: every file saved the cap of the build that wrote it (2 up to v0.1.8), so a saved value
+  // below this build's cap lifts to it (a later build that raises the cap only changes MAX_PETS_NOW)
+  if (out.maxPets < MAX_PETS_NOW) out.maxPets = MAX_PETS_NOW as MaxPets;
   if (Array.isArray(r.pets)) {
     const pets = sanitizePets(r.pets, petCap(out.maxPets));
     if (pets.length) out.pets = pets;
@@ -487,6 +497,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
     const so = r.social;
     out.social = {
       enabled: bool(so.enabled, out.social.enabled),
+      frequency: typeof so.frequency === 'string' && (SOCIAL_FREQUENCIES as readonly string[]).includes(so.frequency) ? (so.frequency as SocialFrequency) : out.social.frequency,
       banter: bool(so.banter, out.social.banter),
       roughPlay: bool(so.roughPlay, out.social.roughPlay),
       jealousy: bool(so.jealousy, out.social.jealousy),

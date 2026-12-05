@@ -9,6 +9,8 @@ import { accelLabel } from '../../shared/accel-label.js';
 import { OLLAMA_MAX_AUTO_BYTES, formatModelSize, providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import {
   ATTENTION_LEVELS,
+  SOCIAL_FREQUENCIES,
+  SOCIAL_FREQUENCY_LABELS,
   BRAIN_PROVIDERS,
   CHAT_OPENS_WITH,
   effectiveBreakReminders,
@@ -803,6 +805,7 @@ function render(next: SettingsSnapshot): void {
   $<HTMLInputElement>('socialEnabled').checked = s.social.enabled;
   $<HTMLInputElement>('socialBanter').checked = s.social.banter;
   $<HTMLInputElement>('socialBanter').disabled = !s.social.enabled;
+  renderSeg($('socialFrequency'), SOCIAL_FREQUENCIES, (v) => SOCIAL_FREQUENCY_LABELS[v], s.social.frequency, (v) => set({ social: { ...s.social, frequency: v } }), () => !s.social.enabled);
   renderHousehold(next);
   renderWardrobe(next);
   renderFriends(next);
@@ -1205,7 +1208,7 @@ function renderHousehold(next: SettingsSnapshot): void {
   const atCap = s.pets.length >= petCap(s.maxPets);
   $<HTMLButtonElement>('hh-add').disabled = atCap;
   sel.disabled = atCap;
-  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Up to two pets for now.';
+  $('hh-add-help').textContent = atCap ? AT_CAP_TOOLTIP : 'Up to three pets at once. More pets use a bit more battery.';
   const away = $('hh-away');
   $('hh-away-group').hidden = s.petsAway.length === 0;
   away.replaceChildren(

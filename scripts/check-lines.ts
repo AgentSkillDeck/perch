@@ -19,9 +19,9 @@ const PAIRS = join(ROOT, 'design', 'multi-pet', 'lines');
 const PLAY = join(ROOT, 'design', 'attention', 'lines');
 const SEASONS = join(ROOT, 'design', 'seasons', 'lines');
 const social = JSON.parse(readFileSync(join(ROOT, 'design', 'multi-pet', 'social.json'), 'utf8')) as {
-  specials: { id: string; species: [string, string]; phase: number }[];
+  specials: { id: string; species: [string, string]; phase: number; banter?: string | null }[];
 };
-const specials: SpecialSpecies[] = social.specials.map((s) => ({ id: s.id, species: s.species, phase: s.phase }));
+const specials: SpecialSpecies[] = social.specials.map((s) => ({ id: s.id, species: s.species, phase: s.phase, banter: s.banter }));
 
 const only = new Set(process.argv.slice(2));
 let failures = 0;

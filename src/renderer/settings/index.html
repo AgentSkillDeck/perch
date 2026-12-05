@@ -239,7 +239,7 @@
         <div class="group" id="hh-list"></div>
         <div class="group">
           <div class="row" data-k="add pet second household">
-            <div class="text"><span class="label">Add a pet</span><span class="help" id="hh-add-help">Up to two pets for now.</span></div>
+            <div class="text"><span class="label">Add a pet</span><span class="help" id="hh-add-help">Up to three pets at once. More pets use a bit more battery.</span></div>
             <span class="hh-add"><select id="hh-add-species" aria-label="Species"></select><button type="button" id="hh-add">Add</button></span>
           </div>
         </div>
@@ -250,9 +250,13 @@
         <h2>Together</h2>
         <div class="group">
           <label class="row" data-k="together social play joint">
-            <div class="text"><span class="label">Play together</span><span class="help">Pets greet, chase and nap together.</span></div>
+            <div class="text"><span class="label">Play together</span><span class="help">Pets chase, play ball, groom and nap together, and favourites become friends.</span></div>
             <input type="checkbox" class="switch" role="switch" id="socialEnabled" />
           </label>
+          <div class="row" data-k="together how often frequency play games often more less social">
+            <div class="text"><span class="label">How often</span><span class="help">How often they start a game together.</span></div>
+            <div id="socialFrequency" class="seg" role="radiogroup" aria-label="How often they play together"></div>
+          </div>
           <label class="row" data-k="banter talk each other lines">
             <div class="text"><span class="label">Banter</span><span class="help">Short chats between your pets.</span></div>
             <input type="checkbox" class="switch" role="switch" id="socialBanter" />

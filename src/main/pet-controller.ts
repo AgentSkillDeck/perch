@@ -74,6 +74,7 @@ import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { SettingsStore } from './settings-store.js';
 import type { Household } from './household.js';
+import { CUE_REACTION, cueSfx, mimicCopy, type VoiceCue } from '../shared/household/joint-voice.js';
 import type { VoicePriority } from '../shared/household/voice-lane.js';
 import { focusFlag } from './focus-flag.js';
 
@@ -1212,6 +1213,8 @@ export class PetController {
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) {
           this.playSoundOf('throwLand', now);
+          // thrown near another pet: it looks over, and a close landing can start a game (household.ts)
+          this.hh?.onThrowLanded(this.petId, now);
           if (landed.reaction === 'throwLand' && this.species() === 'kangaroo') this.kangarooBoing(now, ev.impact >= ROUGH_LANDING_IMPACT);
         }
         // the first-run arrival lands like a throw
@@ -1906,6 +1909,8 @@ export class PetController {
       return;
     }
     this.sendTrick({ id: 'treat', seed: Math.random(), food: { id: out.food.id, emoji: out.food.emoji }, dropX });
+    // the others smell it: they come over, and a friend may get a bite (household.ts)
+    this.hh?.onFed(this.petId, out.food.id, now);
     if (species === 'guineapig' && this.soundsAllowed(now)) this.sfx('call'); // it hears food: a wheek
     this.onStat?.('treat');
     this.hist('treat');
@@ -2566,6 +2571,37 @@ export class PetController {
   callSound(sound: string): void {
     if (!this.soundsAllowed(Date.now())) return;
     if ((SOUNDS as readonly string[]).includes(sound)) this.sfx(sound as Sound, 2);
+  }
+
+  /**
+   * A play-together voice cue (joint-voice.ts) in this pet's own voice: its species' sound for the cue, else (a gallery
+   * or imported pet) its pet.json voice or the default voice set. Unprompted priority, through the voice lane.
+   */
+  jointVoice(cue: VoiceCue): void {
+    const now = Date.now();
+    if (!this.soundsAllowed(now) || this.shy) return;
+    const sp = this.speciesDef();
+    const id = cueSfx(this.species(), cue, (k) => sp?.reactions[k]?.sound?.id);
+    if (id) this.playSfxId(id, 2);
+    else if (!sp) this.playSoundOf(CUE_REACTION[cue], now);
+  }
+
+  /**
+   * A sound mimic (Echo the lyrebird) answers in another species' call: that species' own sound in its higher voice,
+   * the same `mimic:` message as its idle mimicry, through this pet's lane. Nothing it would copy: its own call.
+   */
+  mimicVoice(species: string): void {
+    const now = Date.now();
+    if (!this.soundsAllowed(now) || this.shy) return;
+    const pick = mimicCopy(species, Math.random);
+    if (!pick) {
+      this.jointVoice('call');
+      return;
+    }
+    if (!sfxGapOk(this.lastSfxAt, now)) return;
+    this.lastSfxAt = now;
+    this.lyreLastMimic = pick.sound;
+    this.sendSound(mimicMessage(pick), 'vocal', pick.sound, 2);
   }
 
   /** An overlay effect at this pet (hearts, confetti). */

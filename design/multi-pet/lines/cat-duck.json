@@ -315,6 +315,34 @@
           "mood": "dramatic"
         }
       ]
+    },
+    {
+      "id": "cat-duck-13",
+      "context": "special",
+      "special": "catStalksDuck",
+      "turns": [
+        {
+          "by": "a",
+          "say": "Low. Lower. Tail twitch. Now.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Saw you at the twitch. Flap, flap, bye.",
+          "action": "happy",
+          "mood": "silly",
+          "emoji": [
+            "🦆"
+          ]
+        },
+        {
+          "by": "a",
+          "say": "I meant to sit here. Grooming now.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
     }
   ]
 }

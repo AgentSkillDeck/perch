@@ -365,3 +365,39 @@ export const lyredance: Trick = {
     ctx.after(5700, () => ctx.sound('lyre-mob'));
   },
 };
+
+/**
+ * Play together (dragonSmokeRing): the dragon puffs one tiny smoke ring that drifts up and out over its audience,
+ * widening a little as it goes. Particles only, and harmless: no flame, no sound of its own (the dragon's own voice
+ * plays with it).
+ */
+export const smokering: Trick = {
+  id: 'smokering',
+  name: 'Smoke ring',
+  description: 'One tiny smoke ring.',
+  motion: 'hold',
+  holdMs: 1600,
+  anim: 'puff',
+  hidden: true,
+  run(ctx) {
+    const dir = ctx.pet.facing;
+    const cx = ctx.mouth.x + dir * 6 * ctx.scale;
+    const cy = ctx.mouth.y - 2 * ctx.scale;
+    const r = 10 * ctx.scale;
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      ctx.spawn({
+        kind: 'puff',
+        x: cx + Math.cos(a) * r * 0.45,
+        y: cy + Math.sin(a) * r,
+        vx: dir * 34 + Math.cos(a) * 6,
+        vy: -38 + Math.sin(a) * 9,
+        ttlMs: 1500,
+        size: 6 * ctx.scale,
+        color: 'rgba(120,120,132,0.8)',
+        delayMs: 380,
+      });
+    }
+  },
+};

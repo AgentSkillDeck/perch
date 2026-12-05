@@ -26,19 +26,25 @@ export interface Temper {
   pouncer: number;
   /** unimpressed by other pets' tricks */
   aloof: boolean;
+  /** a herding breed: rounds the others up (the corgi). Absent = 0, never herds */
+  herder?: number;
+  /** loves a ball game with the others (absent: from `chaser`) */
+  baller?: number;
+  /** grooms and nuzzles its friends (absent: 1) */
+  groomer?: number;
 }
 
 export const TEMPERS: Record<string, Temper> = {
-  cat: { rough: 1.2, gentle: false, chaser: 0.9, showoff: 0.6, pouncer: 1.6, aloof: true },
-  dog: { rough: 1.3, gentle: false, chaser: 1.3, showoff: 0.9, pouncer: 0.8, aloof: false },
+  cat: { rough: 1.2, gentle: false, chaser: 0.9, showoff: 0.6, pouncer: 1.6, aloof: true, groomer: 1.4 },
+  dog: { rough: 1.3, gentle: false, chaser: 1.3, showoff: 0.9, pouncer: 0.8, aloof: false, herder: 1.4, baller: 1.6 },
   dragon: { rough: 1.0, gentle: false, chaser: 0.8, showoff: 1.6, pouncer: 0.5, aloof: false },
   duck: { rough: 0.7, gentle: false, chaser: 1.6, showoff: 1.3, pouncer: 0.3, aloof: false },
   penguin: { rough: 0.6, gentle: false, chaser: 1.0, showoff: 1.2, pouncer: 0.2, aloof: false },
   frog: { rough: 0.5, gentle: false, chaser: 0.7, showoff: 1.0, pouncer: 1.2, aloof: false },
   slime: { rough: 0.8, gentle: false, chaser: 0.9, showoff: 0.9, pouncer: 0.6, aloof: false },
-  bunny: { rough: 0.5, gentle: true, chaser: 1.1, showoff: 1.0, pouncer: 0.3, aloof: false },
+  bunny: { rough: 0.5, gentle: true, chaser: 1.1, showoff: 1.0, pouncer: 0.3, aloof: false, groomer: 1.3 },
   hamster: { rough: 0.3, gentle: true, chaser: 0.9, showoff: 0.7, pouncer: 0.2, aloof: false },
-  guineapig: { rough: 0.3, gentle: true, chaser: 0.8, showoff: 0.9, pouncer: 0.1, aloof: false },
+  guineapig: { rough: 0.3, gentle: true, chaser: 0.8, showoff: 0.9, pouncer: 0.1, aloof: false, groomer: 1.3 },
   // a playful sparring roo, but the scuffle stays a cartoon dust cloud; loves an audience
   kangaroo: { rough: 0.9, gentle: false, chaser: 1.1, showoff: 1.4, pouncer: 0.4, aloof: false },
   // the show-off of the household: never rough, loves an audience, copies everyone's sounds
@@ -49,6 +55,16 @@ const DEFAULT_TEMPER: Temper = { rough: 0.7, gentle: false, chaser: 1, showoff: 
 
 export function temperOf(species: string): Temper {
   return TEMPERS[species] ?? DEFAULT_TEMPER;
+}
+
+/**
+ * Species that copy other pets' sounds (copycat: they answer the performer's call in that pet's own voice). The
+ * lyrebird joins this set when it lands; nothing else needs to change for it.
+ */
+export const SOUND_MIMICS: Set<string> = new Set(['lyrebird']);
+
+export function isSoundMimic(species: string): boolean {
+  return SOUND_MIMICS.has(species);
 }
 
 /** Either pet gentle: the pair only plays gently (bonks and giggles, no tumble cloud, no hard pounce). */
@@ -108,6 +124,21 @@ export function chemistryMul(defId: string, a: WorldPet, b: WorldPet, rel: Relat
     case 'showOff':
       // the initiator performs; an audience that adores it makes it more likely
       return ta.showoff * spark(a.species, b.species, 'showOff') * (0.7 + 0.6 * f);
+    case 'herd':
+      // only a herding breed starts it (the corgi), on rested legs
+      return (ta.herder ?? 0) * (0.4 + e);
+    case 'ballGame': {
+      const ball = (t: Temper) => t.baller ?? t.chaser;
+      return Math.sqrt(ball(ta) * ball(tb)) * (0.5 + f) * (0.3 + e);
+    }
+    case 'groomEachOther':
+      // a friend thing, and a calm one: tired-ish pets groom more than wired ones
+      return Math.sqrt((ta.groomer ?? 1) * (tb.groomer ?? 1)) * (0.3 + 1.2 * f);
+    case 'hideSeek':
+      return Math.sqrt(ta.chaser * tb.chaser) * (0.5 + f);
+    case 'copycat':
+      // a sound mimic can't resist a copycat round
+      return isSoundMimic(a.species) || isSoundMimic(b.species) ? 1.8 : 1;
     default:
       return 1;
   }

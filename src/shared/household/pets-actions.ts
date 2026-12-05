@@ -22,7 +22,7 @@ export type PetsAction =
 
 export type PetsResult = { ok: true; settings: Settings; added?: string; removed?: string } | { ok: false; reason: 'cap' | 'last' | 'unknown' | 'species' | 'invalid' };
 
-export const AT_CAP_TOOLTIP = 'Two pets is the most for now. It keeps Perch light on your battery.';
+export const AT_CAP_TOOLTIP = 'Three pets is the most for now. More pets use a bit more battery.';
 export const LAST_PET_TOOLTIP = 'Perch needs at least one pet.';
 
 function knownSpecies(id: unknown): id is string {

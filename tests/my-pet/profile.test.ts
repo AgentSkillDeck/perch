@@ -170,7 +170,15 @@ describe('"Make one like my pet": adopt', () => {
     const two = adoptPet(base, { target: 'new', species: 'dog', name: '', color: null, profile: null, halo: false }, 1, rng);
     expect(two.ok).toBe(true);
     if (!two.ok) return;
-    expect(adoptPet(two.settings, { target: 'new', species: 'cat', name: '', color: null, profile: null, halo: false }, 1, rng)).toEqual({ ok: false, reason: 'cap' });
+    // fill the household to the cap of three, then a fourth is refused
+    let full = two.settings;
+    for (const species of ['frog']) {
+      const n = adoptPet(full, { target: 'new', species, name: '', color: null, profile: null, halo: false }, 1, rng);
+      expect(n.ok).toBe(true);
+      if (n.ok) full = n.settings;
+    }
+    expect(full.pets).toHaveLength(3);
+    expect(adoptPet(full, { target: 'new', species: 'cat', name: '', color: null, profile: null, halo: false }, 1, rng)).toEqual({ ok: false, reason: 'cap' });
     expect(adoptPet(base, { target: 'p_zzzzzz', species: 'cat', name: '', color: null, profile: null, halo: false }, 1, rng)).toEqual({ ok: false, reason: 'unknown' });
     const on = adoptPet(base, { target: 'p_000000', species: 'cat', name: '', color: null, profile: PROFILE, halo: true }, 1, rng);
     const off = on.ok ? adoptPet(on.settings, { target: 'p_000000', species: 'cat', name: '', color: null, profile: null, halo: false }, 1, rng) : null;

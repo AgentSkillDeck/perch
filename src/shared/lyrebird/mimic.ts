@@ -36,6 +36,11 @@ export const PERCH_CHIMES = ['chime', 'jingle', 'pop'] as const;
 /** Sounds it never copies, even if a pet makes them: alarms, hisses, growls and sirens are not party pieces. */
 const NEVER = /hiss|growl|panic|squeal|yelp|whine|roar|fire/;
 
+/** May the lyrebird copy this sound (a clip key, `clip:<key>` or a synth id)? Never an alarm, hiss or growl. */
+export function copyable(sound: string): boolean {
+  return !NEVER.test(sound);
+}
+
 /** Weighted kinds: mostly birds, then the other pets, now and then a Perch chime. */
 const WEIGHTS: Record<MimicPick['kind'], number> = { bird: 0.5, pet: 0.35, perch: 0.15 };
 
