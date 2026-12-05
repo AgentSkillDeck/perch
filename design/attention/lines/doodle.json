@@ -1,0 +1,543 @@
+{
+  "$comment": "Play lines (doodle): attention ladder, games and refresh moments, design/attention/SPEC.md §4. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts doodle",
+  "species": "doodle",
+  "version": 1,
+  "lines": [
+    {
+      "id": "doodle-play-001",
+      "trigger": "ladder1",
+      "mood": "happy",
+      "action": "none",
+      "say": "Looking at you. Still looking. Hi.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-play-002",
+      "trigger": "ladder1",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Ears up. You did something. Probably.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-003",
+      "trigger": "ladder1",
+      "mood": "proud",
+      "action": "none",
+      "say": "Checked on you. Status: excellent human.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-004",
+      "trigger": "ladder2",
+      "mood": "silly",
+      "action": "sit",
+      "say": "Scooting closer. Butt first. Very subtle.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-005",
+      "trigger": "ladder2",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Moved one rug closer. Guard position.",
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-play-006",
+      "trigger": "ladder2",
+      "mood": "happy",
+      "action": "none",
+      "say": "Here now. Right by your cursor. Hello.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-007",
+      "trigger": "ladder3",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "Small bark. Polite bark. For you.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-008",
+      "trigger": "ladder3",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Hey. Hey. It's me. Hey.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-009",
+      "trigger": "ladder3",
+      "mood": "proud",
+      "action": "none",
+      "say": "That bark meant \"play\". I checked.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-010",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Play bow. Front down, back up. Ready.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-011",
+      "trigger": "ladder4",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tail at full speed. Bow held. Your turn.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-play-012",
+      "trigger": "ladder4",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Elbows on the floor. Bottom in the air. Now?",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-013",
+      "trigger": "ladder5",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ball. Here. Near your hand. Just saying.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-014",
+      "trigger": "ladder5",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Brought the ball. Slightly wet. Still good.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-015",
+      "trigger": "ladder5",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Dropped it right there. Pushed it closer. Waiting.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-016",
+      "trigger": "ladder6",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting. Good sitting. Looking at you.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-017",
+      "trigger": "ladder6",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Not moving until something fun happens.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-018",
+      "trigger": "ladder6",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Eyes on you. Ball between paws. Patient.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-019",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You noticed. Best moment of today.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-play-020",
+      "trigger": "delighted",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Whole back half is wagging. Can't stop it.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-021",
+      "trigger": "delighted",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Yes. You. Hello. Top three hellos.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-022",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Lying down. Facing the wall. Big sigh.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-023",
+      "trigger": "sulk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Chin on paws. Heavy chin. Very heavy.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-024",
+      "trigger": "sulk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Fine. Guarding the wall instead.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-025",
+      "trigger": "forgive",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Okay, over it. Wag resumed.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-play-026",
+      "trigger": "forgive",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Sulk complete. Took four seconds. Hi.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-027",
+      "trigger": "forgive",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Already forgot why. Hello again.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-028",
+      "trigger": "fetchDone",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Five throws. Counted them all. Tongue out.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-029",
+      "trigger": "fetchDone",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ball returned. Mostly dry. Mostly.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-030",
+      "trigger": "fetchDone",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Best game. Top one. Need a lie down.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-031",
+      "trigger": "tugWin",
+      "mood": "proud",
+      "action": "zoomies",
+      "say": "Mine! Victory prance! Curls bouncing!",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-032",
+      "trigger": "tugWin",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Won the tug. Shaking it. Ball defeated.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-033",
+      "trigger": "tugWin",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Pulled. Kept pulling. Champion of rope.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-034",
+      "trigger": "tugLose",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "You win. Strong hands. Play bow for you.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-035",
+      "trigger": "tugLose",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Let go. On purpose. Your prize now.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-036",
+      "trigger": "tugLose",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Good pulling. Rematch? Rematch soon?",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-037",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Found! My tail told you. Traitor tail.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-038",
+      "trigger": "hideFound",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You found me. Best seeker. Top one.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-039",
+      "trigger": "hideFound",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Spotted. I was very flat. Not flat enough.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-040",
+      "trigger": "hideTimeout",
+      "mood": "happy",
+      "action": "none",
+      "say": "Came out. Too exciting to keep hiding.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-041",
+      "trigger": "hideTimeout",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hiding was long. Back now. Hi.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-042",
+      "trigger": "hideTimeout",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Done hiding. I won. Probably.",
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-play-043",
+      "trigger": "refreshStretch",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Stretch with me? Front paws out, long back.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-044",
+      "trigger": "refreshStretch",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Big stretch time? I do a great one.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-045",
+      "trigger": "refreshStretch",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Doggy stretch, then a shake. Want to?",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-046",
+      "trigger": "refreshBreathe",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow breaths with me? I'll lie right here.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-047",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Breathe in. Out. I'm doing it too.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-048",
+      "trigger": "refreshBreathe",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Quiet minute together? I'm good at lying down.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-049",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Thirty seconds of ball? Very short. Very fun.",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-play-050",
+      "trigger": "refreshPlay",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Quick play break? I'm ready. Always ready.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-051",
+      "trigger": "refreshPlay",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Small game? One throw. Two. Maybe five.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-052",
+      "trigger": "refreshWater",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Water break? I just had mine. Loudly.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-play-053",
+      "trigger": "refreshWater",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sip of water? I'll guard the chair.",
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "doodle-play-054",
+      "trigger": "refreshWater",
+      "mood": "concerned",
+      "action": "sit",
+      "say": "Your water bowl looks empty. Refill?",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-055",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Yes. Best decision. Top three decisions.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-play-056",
+      "trigger": "refreshAccept",
+      "mood": "proud",
+      "action": "happy",
+      "say": "We're doing it. Together. Obviously.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-057",
+      "trigger": "refreshAccept",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Good. I'll come too. I always come too.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-058",
+      "trigger": "refreshDecline",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay. Later. I'll lie by your feet.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-059",
+      "trigger": "refreshDecline",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Not now is fine. I'm patient. Sort of.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-060",
+      "trigger": "refreshDecline",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Got it. Back to guarding. Very serious.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-061",
+      "trigger": "playApart",
+      "mood": "calm",
+      "action": "sit",
+      "say": "You're on the other screen. Too far to run.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-062",
+      "trigger": "playApart",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Can't reach you from here. Bring me over?",
+      "emoji": []
+    },
+    {
+      "id": "doodle-play-063",
+      "trigger": "playApart",
+      "mood": "concerned",
+      "action": "sit",
+      "say": "Other screen? I'd go, but the gap.",
+      "emoji": []
+    }
+  ]
+}

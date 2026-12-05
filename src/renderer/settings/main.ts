@@ -3,6 +3,9 @@
  * one pane shows at a time, only the pane scrolls. Every control applies on change (no Save). The search
  * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
  */
+import { petDaysLine } from './pet-days.js';
+import { coatButtonLabel, initCoatEditor, type CoatEditor } from './coat-editor.js';
+import { COAT_SPECIES } from '../../shared/coat.js';
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
 import { petMonogram } from '../../shared/monogram.js';
 import { accelLabel } from '../../shared/accel-label.js';
@@ -1120,6 +1123,8 @@ $('hh-add').addEventListener('click', () => {
 });
 
 /** A pets:* action, then the fresh snapshot (main pushes settings:changed too). */
+let coatEditor: CoatEditor | null = null;
+
 async function petsAct(type: string, payload: Record<string, unknown>): Promise<void> {
   const r = await api.petsAction(type, payload);
   if (r && !r.ok) $('hh-add-help').textContent = r.reason === 'cap' ? AT_CAP_TOOLTIP : r.reason === 'last' ? LAST_PET_TOOLTIP : 'That did not work.';
@@ -1194,12 +1199,26 @@ function renderHousehold(next: SettingsSnapshot): void {
       row.append(img, text, ctl);
       // "Make one like my pet": its own quiet line under the row, never a 4th control
       const story = myPet.rowButton(p);
-      if (story) {
-        const line = document.createElement('div');
-        line.className = 'hh-story';
-        line.append(story);
-        row.append(line);
+      const line = document.createElement('div');
+      line.className = 'hh-story';
+      if (story) line.append(story);
+      // their real days: birthday, came home day (and a remembrance day for a pet that has died)
+      const petName = p.name || getSpecies(p.species)?.defaultName || pack?.manifest.name || 'them';
+      line.append(petDaysLine(p, petName, (dates) => void petsAct('pets:update', { id: p.id, dates })));
+      // a cat's coat (tabby, tortie…) and painted markings for cats and dogs
+      if (COAT_SPECIES.has(p.species) && pack) {
+        const coatBtn = document.createElement('button');
+        coatBtn.type = 'button';
+        coatBtn.className = 'hh-days-toggle hh-coat';
+        coatBtn.textContent = coatButtonLabel(p);
+        coatBtn.title = `${petName}'s coat and markings`;
+        coatBtn.addEventListener('click', () => {
+          coatEditor ??= initCoatEditor();
+          coatEditor.open(p, petName, pack, (r) => void petsAct('pets:update', { id: p.id, coat: r.coat, ...(r.color ? { color: r.color } : {}) }));
+        });
+        line.append(coatBtn);
       }
+      row.append(line);
       return row;
     }),
   );

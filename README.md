@@ -18,10 +18,11 @@
 
 ## What it does
 
-- **Twelve 3D pets** with their own walks, voices and moods: a cat, corgi, baby dragon, duck, penguin, frog, slime, bunny, hamster, guinea pig, kangaroo and lyrebird.
+- **Fourteen 3D pets** with their own walks, voices and moods: a cat, corgi, retriever, doodle, baby dragon, duck, penguin, frog, slime, bunny, hamster, guinea pig, kangaroo and lyrebird.
 - **Tap it, squish it, throw it.** Tricks, petting, bonks and a pet that tumbles and lands on its feet.
 - **Two pets at once** that chase, play-fight and make up.
-- **Make one like your own pet:** colours from a photo, their ways and the little things they did.
+- **Make one like your own pet:** colours from a photo, their ways and the little things they did. Cats come in nine coats (tabby, tortie, tuxedo, calico and more) with a long-hair switch, and you can paint on their own markings: the white sock, the patch over one eye.
+- **Their real birthday and gotcha day:** a party hat, confetti and a happy sound on the day. A pet who has died gets a quiet day instead, with a soft glow and a gentle line.
 - **Feed it** its favourite. No hunger, no sickness, no guilt.
 - **Focus together** (opt-in): a 25 or 50 minute session where your pet sits quietly beside you, a three-line sticky note, and a treat when you finish. Missing a day never costs you anything.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
@@ -38,7 +39,7 @@ Built with Electron, TypeScript and Three.js, packaged with electron-builder for
 
 ![Perch on a desk](docs/screenshots/hero.gif)
 
-Twelve pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
+Fourteen pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
 
 | | | |
 |---|---|---|
@@ -46,6 +47,7 @@ Twelve pets, each with its own moves, colours and quirks. Full gallery with ever
 | ![Gerald the duck](docs/screenshots/pets/duck.png) | ![Pascal the penguin](docs/screenshots/pets/penguin.png) | ![Pond the frog](docs/screenshots/pets/frog.png) |
 | ![Blub the slime](docs/screenshots/pets/slime.png) | ![Clover the bunny](docs/screenshots/pets/bunny.png) | ![Barnaby the hamster](docs/screenshots/pets/hamster.png) |
 | ![Nugget the guinea pig](docs/screenshots/pets/guineapig.png) | ![Banjo the kangaroo](docs/screenshots/pets/kangaroo.png) | ![Echo the lyrebird](docs/screenshots/pets/lyrebird.png) |
+| ![Goldie the retriever](docs/screenshots/pets/retriever.png) | ![Teddy the doodle](docs/screenshots/pets/doodle.png) | |
 
 **Tricks and moves**
 
@@ -77,8 +79,11 @@ Twelve pets, each with its own moves, colours and quirks. Full gallery with ever
 ## Features in detail
 
 **A 3D pet with a personality**
-- Twelve procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster, **Nugget** the guinea pig, **Banjo** the kangaroo and **Echo** the lyrebird. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
+- Fourteen procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Goldie** the retriever, **Teddy** the doodle, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster, **Nugget** the guinea pig, **Banjo** the kangaroo and **Echo** the lyrebird. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
 - The bunny binkies when happy (rump and head twist mid-air), flops on its side, periscopes, thumps a hind foot when wronged (dust ring, a real thump clip), chin-marks things, digs at the taskbar and naps with its eyes open. The grey one is a lop. The hamster stuffs its cheeks (a 0–3 cheek morph that persists across restarts), runs a wheel in place, hoards into a stash once the cheeks are at least half full, popcorns, freezes mid-whisker, burrows into a bedding pile to sleep and wakes with a shred on its head.
+- The retriever and the doodle are built on the corgi's rig with their own ears, legs, snout, tail and coat. Goldie the retriever (a Labrador, golden or mixed-breed build) brings you a gift, leans on you, and stares hopefully when there's food about; its bark is the dog recordings pitched lower and softened. Teddy the doodle (a Cavoodle-style poodle cross) has curly fur, prances when happy, follows you from window to window and tilts its teddy-bear head; its voice is higher and brighter.
+- Cats come in nine coats, drawn on the cat itself: tabby, mackerel tabby, tortoiseshell, tuxedo, calico, colourpoint, ginger, solid black and solid grey, plus a long-hair switch (a ruff and a plumed tail). Den › Pets › Coat & markings lets you paint patches on a cat or a dog in six colours, with undo. A cat made from a photo starts in the closest coat.
+- Each pet can have its real birthday and the day it came home (call it gotcha day or adoption day if you like), set in Den › Pets. Not sure of the year? Leave it out. A pet born on 29 February celebrates on 28 February in other years. Until you set a day, pets celebrate the day they joined Perch. For a pet who has died, there's an optional day to remember them: a soft glow and a gentle line, no party and no sounds.
 - The guinea pig popcorns when happy (straight up, a twist at the top), wheeks when it hears food or you come back, purrs while petted, chuts as it strolls, chatters its teeth when bonked, freezes when startled, flops flat, chews hay and hides in a little wooden hideout. Colours include tricolour, Abyssinian rosettes and a Peruvian long-hair. It loves bell pepper, cucumber and lettuce, and turns down cheese (plant eaters, no dairy).
 - The kangaroo never walks: it hops on both feet with its tail out as a counterweight and lands with a soft thump. It stands tall on its tail when something catches its eye, does a big boing when thrown, lounges on its side, and a shy joey peeks out of the pouch now and then. Double-tap it for a shadow-box: little red gloves, soft jabs at the air, a bow. Colours include a red roo, an eastern grey, a sandy wallaby and a white roo. It loves sweet potato and politely turns down bread (not good for roos).
 - The lyrebird is a theatrical mimic. It scratches through leaf litter for worms, struts, glides down from high places and hops back up (it never flies upward), and a few times a day it throws its silver lyre tail up over its head for a short display: a shimmering veil, a narrow mohawk with wing flaps and bobs, then a fold. Its voice is all synthesised (a ringing whistle, the double "plik", a cackle, a soft alarm), and now and then it copies another bird, another pet's call in its own higher voice, or one of Perch's chimes. Teach it a phrase from its menu (one line, up to ten) and it says it now and then and at break reminders, sung through the same bird voice as a copy of yours. Double-tap it for a mini display. Colours include superb, rufous, mountain mist and moonlight.

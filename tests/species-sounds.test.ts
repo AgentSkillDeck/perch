@@ -8,6 +8,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ANSWER_SFX, BEHAVIOUR_SFX, CLIP_FOR, PETTING_LOOP, REACTION_SFX, SPECIES_CALL, SYNTH_VOICED, WELCOME_SFX, clipVoiceKind, triggerableSfx,
+  clipOwner,
 } from '../src/shared/sound-map.js';
 import { FLAVOUR } from '../src/shared/behaviour/flavour.js';
 import { DEFAULT_JITTER, MAX_JITTER, SYNTH_JITTER, drawJitter, isJitter } from '../src/shared/sound-jitter.js';
@@ -93,9 +94,11 @@ describe('sound registry: every pet has every required sound', () => {
       for (const list of Object.values(bySfx)) {
         for (const c of list) {
           if (manifest[c.split('/')[0]!]?.[c.split('/')[1]!]?.pack !== 'species-sounds-2') continue;
-          if (owner.has(c)) expect(owner.get(c), c).toBe(s);
-          owner.set(c, s);
-          expect(c.startsWith(`${s}/`), `${s} lists ${c}`).toBe(true);
+          // a breed with its own voice (CLIP_VOICE: the retriever, the doodle) speaks its base species' clips, re-voiced
+          const own = clipOwner(s);
+          if (owner.has(c)) expect(owner.get(c), c).toBe(own);
+          owner.set(c, own);
+          expect(c.startsWith(`${own}/`), `${s} lists ${c}`).toBe(true);
         }
       }
     }

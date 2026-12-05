@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "retriever",
+  "name": "Goldie the retriever",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "retriever",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "brought you this. it's a leaf.",
+    "is that a snack? it smells like a snack.",
+    "everyone is my friend. even the postie.",
+    "leaning on you. this is a hug.",
+    "puddle? PUDDLE.",
+    "I'll carry it gently. soft mouth.",
+    "ball. lake. you. in that order. or any order.",
+    "sitting nicely, in case of snacks",
+    "you're back! I saved you a toy!",
+    "tail's going. can't stop it. won't."
+  ]
+}

@@ -19,6 +19,10 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'black', name: 'Black' },
     { id: 'cream', name: 'Cream' },
     { id: 'calico', name: 'Calico' },
+    { id: 'brown-tabby', name: 'Brown tabby' },
+    { id: 'tortie', name: 'Tortoiseshell' },
+    { id: 'tuxedo', name: 'Tuxedo' },
+    { id: 'colourpoint', name: 'Colourpoint' },
   ],
   slime: [
     { id: 'green', name: 'Mint green' },
@@ -32,6 +36,22 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'tricolor', name: 'Tricolour' },
     { id: 'cream', name: 'Cream' },
     { id: 'black', name: 'Black' },
+  ],
+  retriever: [
+    { id: 'golden', name: 'Golden' },
+    { id: 'yellow', name: 'Yellow Lab' },
+    { id: 'black', name: 'Black Lab' },
+    { id: 'chocolate', name: 'Chocolate' },
+    { id: 'red', name: 'Fox red' },
+    { id: 'mixed', name: 'Tan and white' },
+  ],
+  doodle: [
+    { id: 'apricot', name: 'Apricot' },
+    { id: 'cream', name: 'Cream' },
+    { id: 'red', name: 'Red' },
+    { id: 'chocolate', name: 'Chocolate' },
+    { id: 'black', name: 'Black' },
+    { id: 'caramel', name: 'Caramel' },
   ],
   dragon: [
     { id: 'ember', name: 'Ember' },

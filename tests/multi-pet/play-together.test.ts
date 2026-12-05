@@ -30,7 +30,7 @@ import { GROOM_MOVE, flockRow, hideX, lobVelocity, pickBallMode, runBall } from 
 import { chemistryMul, isSoundMimic, SOUND_MIMICS, temperOf } from '../../src/shared/household/chemistry.js';
 import { CUE_SOURCES, VOICE_CUES, cueSfx, mimicCopy, mimicSfx } from '../../src/shared/household/joint-voice.js';
 import { MIMIC_DETUNE, mimicMessage, parseMimicMessage } from '../../src/shared/lyrebird/mimic.js';
-import { clipFor } from '../../src/shared/sound-map.js';
+import { clipFor, clipOwner, CLIP_VOICE } from '../../src/shared/sound-map.js';
 import { keepApart, OVERLAP_SHARE, spreadApart } from '../../src/shared/household/keep-apart.js';
 import { initialRelationship } from '../../src/shared/household/relationship.js';
 import { pairKey } from '../../src/shared/household/ids.js';
@@ -533,7 +533,8 @@ describe('sounds (each pet\'s own voice)', () => {
         const clip = clipFor(sp, id!, () => 0);
         const synth = ({ kangaroo: 'roo-', lyrebird: 'lyre-' } as Record<string, string>)[sp];
         if (synth) expect(id!.startsWith(synth), `${sp} ${cue} ${id}`).toBe(true);
-        else expect(clip?.startsWith(`${sp}/`), `${sp} ${cue} ${id} ${clip}`).toBe(true);
+        // a breed with its own voice (CLIP_VOICE) speaks its base species' recordings in that voice
+        else expect(clip?.startsWith(`${clipOwner(sp)}/`) && (clipOwner(sp) === sp || !!CLIP_VOICE[sp]), `${sp} ${cue} ${id} ${clip}`).toBe(true);
       }
     }
     // a gallery pet (no species) gets null, so the controller takes its pack / default voice path

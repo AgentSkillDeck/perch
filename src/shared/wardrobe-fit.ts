@@ -32,6 +32,17 @@ export const SLOT_ANCHORS: Readonly<Record<string, Readonly<Record<WearSlot, Fit
     face: { x: 0, y: 0.045, z: 0.26, s: 1.08 },
     neck: { x: 0, y: -0.22, z: -0.06, s: 1.05, rx: 0.25 },
   },
+  // the retriever has the corgi's skull (drop ears leave the top clear); the doodle's topknot lifts a hat a little
+  retriever: {
+    head: { x: 0, y: 0.235, z: -0.02, s: 1.02 },
+    face: { x: 0, y: 0.045, z: 0.26, s: 1.08 },
+    neck: { x: 0, y: -0.22, z: -0.06, s: 1.05, rx: 0.25 },
+  },
+  doodle: {
+    head: { x: 0, y: 0.29, z: 0, s: 1.06 },
+    face: { x: 0, y: 0.045, z: 0.265, s: 1.08 },
+    neck: { x: 0, y: -0.23, z: -0.06, s: 1.1, rx: 0.25 },
+  },
   dragon: {
     head: { x: 0, y: 0.235, z: 0.02, s: 0.9 },
     face: { x: 0, y: 0.055, z: 0.255, s: 1.12, sx: 1.05 },

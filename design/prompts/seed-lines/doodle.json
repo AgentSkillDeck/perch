@@ -1,0 +1,2263 @@
+{
+  "$comment": "Hand-written offline line pack. Kid-safe by construction. Ships as resources/lines/doodle.json. Slots {name} {tap_count} {time_of_day} are filled locally by fillSlots().",
+  "species": "doodle",
+  "version": 1,
+  "lines": [
+    {
+      "id": "doodle-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK.",
+      "level": null
+    },
+    {
+      "id": "doodle-002",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Is it a ball? A walk? You? It's you!",
+      "level": null
+    },
+    {
+      "id": "doodle-003",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You touched me. Best day ever.",
+      "level": null
+    },
+    {
+      "id": "doodle-004",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins twice. Forgets why. Spins again.",
+      "level": null
+    },
+    {
+      "id": "doodle-005",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap {tap_count}. New record. I'm the judge.",
+      "level": null
+    },
+    {
+      "id": "doodle-006",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "ZOOMIES.",
+      "level": null
+    },
+    {
+      "id": "doodle-007",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that the doorbell? It was you. Even better.",
+      "level": null
+    },
+    {
+      "id": "doodle-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hi! Hi. Hello. Hi!",
+      "level": null
+    },
+    {
+      "id": "doodle-009",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard dog on duty. Report your tap.",
+      "level": null
+    },
+    {
+      "id": "doodle-010",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Wait. Was that a squirrel?",
+      "level": null
+    },
+    {
+      "id": "doodle-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Best tap. Top three, easily.",
+      "level": null
+    },
+    {
+      "id": "doodle-012",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wags so hard my back half leaves.",
+      "level": null
+    },
+    {
+      "id": "doodle-013",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting. Good sitting. Very good sitting.",
+      "level": null
+    },
+    {
+      "id": "doodle-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? Again!",
+      "level": null
+    },
+    {
+      "id": "doodle-015",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ball? No ball. Still happy.",
+      "level": null
+    },
+    {
+      "id": "doodle-016",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oh! Oh oh oh! Hello!",
+      "level": null
+    },
+    {
+      "id": "doodle-017",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi friend. You're my favourite.",
+      "level": null
+    },
+    {
+      "id": "doodle-018",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Licks your cursor. Tastes like work.",
+      "level": null
+    },
+    {
+      "id": "doodle-019",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap logged. Ranking: gold medal.",
+      "level": null
+    },
+    {
+      "id": "doodle-020",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "I'm here! I was always here!",
+      "level": null
+    },
+    {
+      "id": "doodle-021",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Almost caught my tail. So close.",
+      "level": null
+    },
+    {
+      "id": "doodle-022",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Did I boop you, or you boop me?",
+      "level": null
+    },
+    {
+      "id": "doodle-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Very serious guard face. Ignore the wag.",
+      "level": null
+    },
+    {
+      "id": "doodle-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sneezes from excitement. Happy sneeze.",
+      "level": null
+    },
+    {
+      "id": "doodle-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Best day ever. Third one today.",
+      "level": null
+    },
+    {
+      "id": "doodle-026",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "You tapped. I heard. I'm ready.",
+      "level": null
+    },
+    {
+      "id": "doodle-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Feels like a walk. Is it a walk?",
+      "level": null
+    },
+    {
+      "id": "doodle-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Treat? No? Still the best day.",
+      "level": null
+    },
+    {
+      "id": "doodle-029",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped me. I'll remember forever. Fondly.",
+      "level": null
+    },
+    {
+      "id": "doodle-030",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Every tap is my favourite tap.",
+      "level": null
+    },
+    {
+      "id": "doodle-031",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Good tap. Good human. Good everything.",
+      "level": null
+    },
+    {
+      "id": "doodle-032",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Arf!",
+      "level": null
+    },
+    {
+      "id": "doodle-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel?! No. Pixel. Still exciting.",
+      "level": null
+    },
+    {
+      "id": "doodle-034",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leans on your hand. Full weight.",
+      "level": null
+    },
+    {
+      "id": "doodle-035",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "spin",
+      "say": "One spin per tap. That's the deal.",
+      "level": null
+    },
+    {
+      "id": "doodle-036",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "{name} reporting for duty. Duty is you.",
+      "level": null
+    },
+    {
+      "id": "doodle-037",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Running in a circle. Small circle. Big feelings.",
+      "level": null
+    },
+    {
+      "id": "doodle-038",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My tail is a helicopter now.",
+      "level": null
+    },
+    {
+      "id": "doodle-039",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Calm. Very calm. Extremely... BORK. Sorry.",
+      "level": null
+    },
+    {
+      "id": "doodle-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rolls over. Belly open for business.",
+      "level": null
+    },
+    {
+      "id": "doodle-041",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're here and I'm here! Amazing!",
+      "level": null
+    },
+    {
+      "id": "doodle-042",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Does the dock have treats in it? Asking.",
+      "level": null
+    },
+    {
+      "id": "doodle-043",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counting taps: one, two, lots.",
+      "level": null
+    },
+    {
+      "id": "doodle-044",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at your notification. You're safe now.",
+      "level": null
+    },
+    {
+      "id": "doodle-045",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That tap sounded like a ball bouncing.",
+      "level": null
+    },
+    {
+      "id": "doodle-046",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too happy. Need to lie down.",
+      "level": null
+    },
+    {
+      "id": "doodle-047",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Hehe! Tickly.",
+      "level": null
+    },
+    {
+      "id": "doodle-048",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hi. I like you so much.",
+      "level": null
+    },
+    {
+      "id": "doodle-049",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Paw! I give you the paw.",
+      "level": null
+    },
+    {
+      "id": "doodle-050",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Did you say walk? You didn't. Did you?",
+      "level": null
+    },
+    {
+      "id": "doodle-051",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap accepted. Wag deployed.",
+      "level": null
+    },
+    {
+      "id": "doodle-052",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Party! Tiny party! In my legs!",
+      "level": null
+    },
+    {
+      "id": "doodle-053",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Hmm? Oh, hello. Hello! HELLO!",
+      "level": null
+    },
+    {
+      "id": "doodle-054",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tried to catch the tap. Caught my foot.",
+      "level": null
+    },
+    {
+      "id": "doodle-055",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Your hand is the best hand.",
+      "level": null
+    },
+    {
+      "id": "doodle-056",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Spots the cursor. Freezes. Pounces. Misses.",
+      "level": null
+    },
+    {
+      "id": "doodle-057",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Zoomies times two. Here we go.",
+      "level": null
+    },
+    {
+      "id": "doodle-058",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Two taps! Two spins! Math!",
+      "level": null
+    },
+    {
+      "id": "doodle-059",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps means ball. I don't make the rules.",
+      "level": null
+    },
+    {
+      "id": "doodle-060",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "backflip",
+      "say": "Tries a backflip. Gets a sideflip. Proud.",
+      "level": null
+    },
+    {
+      "id": "doodle-061",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Pattern detected. I love patterns. Do a third.",
+      "level": null
+    },
+    {
+      "id": "doodle-062",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too much joy! Systems overloading!",
+      "level": null
+    },
+    {
+      "id": "doodle-063",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Runs to the edge. Runs back. Did you see?",
+      "level": null
+    },
+    {
+      "id": "doodle-064",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Extra wag unlocked!",
+      "level": null
+    },
+    {
+      "id": "doodle-065",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks twice. One for each tap.",
+      "level": null
+    },
+    {
+      "id": "doodle-066",
+      "trigger": "doubleTap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sits. Sits again. Very good at sitting.",
+      "level": null
+    },
+    {
+      "id": "doodle-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Two treats? That's how it works, right?",
+      "level": null
+    },
+    {
+      "id": "doodle-068",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BORK BORK.",
+      "level": null
+    },
+    {
+      "id": "doodle-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Caught my tail! Now what?",
+      "level": null
+    },
+    {
+      "id": "doodle-070",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "Best double tap of my whole life.",
+      "level": null
+    },
+    {
+      "id": "doodle-071",
+      "trigger": "doubleTap",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Twice the pats. Twice the wag.",
+      "level": null
+    },
+    {
+      "id": "doodle-072",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Tap tap. Who's there? It's you!",
+      "level": null
+    },
+    {
+      "id": "doodle-073",
+      "trigger": "doubleTap",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You tapped twice. I'm emotional.",
+      "level": null
+    },
+    {
+      "id": "doodle-074",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Here I go! Laps around the taskbar!",
+      "level": null
+    },
+    {
+      "id": "doodle-075",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Squish hug! Best hug!",
+      "level": null
+    },
+    {
+      "id": "doodle-076",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Ears are sideways now. Keep them there.",
+      "level": null
+    },
+    {
+      "id": "doodle-077",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Flat dog. Still guarding.",
+      "level": null
+    },
+    {
+      "id": "doodle-078",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squeezed! Tail still wagging. Traitor.",
+      "level": null
+    },
+    {
+      "id": "doodle-079",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Smooshed. Happy. Mostly happy. All happy.",
+      "level": null
+    },
+    {
+      "id": "doodle-080",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Hug accepted. Hug returned.",
+      "level": null
+    },
+    {
+      "id": "doodle-081",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "My cheeks are in my eyes. Great.",
+      "level": null
+    },
+    {
+      "id": "doodle-082",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Ahh. Pressure hug. Very calming.",
+      "level": null
+    },
+    {
+      "id": "doodle-083",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Let go so I can run! Then squish again!",
+      "level": null
+    },
+    {
+      "id": "doodle-084",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Am I a bean bag? I could be a bean bag.",
+      "level": null
+    },
+    {
+      "id": "doodle-085",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Squished so hard a bork came out.",
+      "level": null
+    },
+    {
+      "id": "doodle-086",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Squished warm. Might nap here.",
+      "level": null
+    },
+    {
+      "id": "doodle-087",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Mmmf. Hi. Mmmf.",
+      "level": null
+    },
+    {
+      "id": "doodle-088",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Top three squeezes. Easily.",
+      "level": null
+    },
+    {
+      "id": "doodle-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Wiggles out. Wiggles back in.",
+      "level": null
+    },
+    {
+      "id": "doodle-090",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Stressed? Squish me more. I can take it.",
+      "level": null
+    },
+    {
+      "id": "doodle-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Tongue's out. I didn't decide that.",
+      "level": null
+    },
+    {
+      "id": "doodle-092",
+      "trigger": "squish",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Squish level: excellent.",
+      "level": null
+    },
+    {
+      "id": "doodle-093",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squeaky like a toy!",
+      "level": null
+    },
+    {
+      "id": "doodle-094",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I don't mind. I'm soft on purpose.",
+      "level": null
+    },
+    {
+      "id": "doodle-095",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Pops back up like fluffy toast.",
+      "level": null
+    },
+    {
+      "id": "doodle-096",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! Squish again!",
+      "level": null
+    },
+    {
+      "id": "doodle-097",
+      "trigger": "squish",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Heavy sigh. Good sigh.",
+      "level": null
+    },
+    {
+      "id": "doodle-098",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Yes. That. Until the sun goes away.",
+      "level": null
+    },
+    {
+      "id": "doodle-099",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Back leg's kicking. I'm not doing that.",
+      "level": null
+    },
+    {
+      "id": "doodle-100",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Being petted is a job. I'm great at it.",
+      "level": null
+    },
+    {
+      "id": "doodle-101",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Belly is open. Business hours: forever.",
+      "level": null
+    },
+    {
+      "id": "doodle-102",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Big sigh. Happiest sigh.",
+      "level": null
+    },
+    {
+      "id": "doodle-103",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ears! Do the ears!",
+      "level": null
+    },
+    {
+      "id": "doodle-104",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Eyes closing. Tail still going.",
+      "level": null
+    },
+    {
+      "id": "doodle-105",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three pets of the day. This is one.",
+      "level": null
+    },
+    {
+      "id": "doodle-106",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Leaning into you. You're stuck now.",
+      "level": null
+    },
+    {
+      "id": "doodle-107",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flops over. Paws in the air. Your move.",
+      "level": null
+    },
+    {
+      "id": "doodle-108",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best. Thing. Ever.",
+      "level": null
+    },
+    {
+      "id": "doodle-109",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Pet the dog, feel better. Works both ways.",
+      "level": null
+    },
+    {
+      "id": "doodle-110",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. Right there. Right there.",
+      "level": null
+    },
+    {
+      "id": "doodle-111",
+      "trigger": "pet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "You stopped? Why would anyone stop?",
+      "level": null
+    },
+    {
+      "id": "doodle-112",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Better than a bone. Don't tell the bone.",
+      "level": null
+    },
+    {
+      "id": "doodle-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Too happy! Must run! No, must stay!",
+      "level": null
+    },
+    {
+      "id": "doodle-114",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Melting into the taskbar.",
+      "level": null
+    },
+    {
+      "id": "doodle-115",
+      "trigger": "pet",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Petting accepted. Good human detected.",
+      "level": null
+    },
+    {
+      "id": "doodle-116",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ears flop down. Total relaxation.",
+      "level": null
+    },
+    {
+      "id": "doodle-117",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "You seem tired. Keep petting. It helps.",
+      "level": null
+    },
+    {
+      "id": "doodle-118",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Wag speed: maximum.",
+      "level": null
+    },
+    {
+      "id": "doodle-119",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Soft paws. Soft heart. Soft day.",
+      "level": null
+    },
+    {
+      "id": "doodle-120",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tongue out. Nobody put it back.",
+      "level": null
+    },
+    {
+      "id": "doodle-121",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is the best day. Like every day.",
+      "level": null
+    },
+    {
+      "id": "doodle-122",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Your hands are my favourite place.",
+      "level": null
+    },
+    {
+      "id": "doodle-123",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Ow? Is someone at the door?",
+      "level": 1
+    },
+    {
+      "id": "doodle-124",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Bonk? Is bonk a game? I love games.",
+      "level": 1
+    },
+    {
+      "id": "doodle-125",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Yip!",
+      "level": 1
+    },
+    {
+      "id": "doodle-126",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something hit my head. Was it a treat?",
+      "level": 1
+    },
+    {
+      "id": "doodle-127",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hit my head. Still wagging.",
+      "level": 1
+    },
+    {
+      "id": "doodle-128",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "What was that? Checking the perimeter.",
+      "level": 1
+    },
+    {
+      "id": "doodle-129",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bonk number two. Counting. Very good at counting.",
+      "level": 2
+    },
+    {
+      "id": "doodle-130",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sit",
+      "say": "Sitting facing away. Tail still wagging. Traitor tail.",
+      "level": 2
+    },
+    {
+      "id": "doodle-131",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's not a game. Probably not a game.",
+      "level": 2
+    },
+    {
+      "id": "doodle-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barks at the sky. The sky did that.",
+      "level": 2
+    },
+    {
+      "id": "doodle-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ow! I'm reporting this to the mailman.",
+      "level": 2
+    },
+    {
+      "id": "doodle-134",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a new trick? I don't know it.",
+      "level": 2
+    },
+    {
+      "id": "doodle-135",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears down. Very serious ears. Five seconds.",
+      "level": 3
+    },
+    {
+      "id": "doodle-136",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bork! That's an offended bork.",
+      "level": 3
+    },
+    {
+      "id": "doodle-137",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hiding behind the dock. My tail is showing.",
+      "level": 3
+    },
+    {
+      "id": "doodle-138",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "That costs one bone. A big one.",
+      "level": 3
+    },
+    {
+      "id": "doodle-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hmph. Still guarding you. Grumpily.",
+      "level": 3
+    },
+    {
+      "id": "doodle-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Four tennis balls. Which is real?",
+      "level": 4
+    },
+    {
+      "id": "doodle-141",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Everything's doing zoomies without me.",
+      "level": 4
+    },
+    {
+      "id": "doodle-142",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wobbly legs. Short wobbly legs.",
+      "level": 4
+    },
+    {
+      "id": "doodle-143",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Who am I? A dog. Good. Still a dog.",
+      "level": 4
+    },
+    {
+      "id": "doodle-144",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Seeing stars. Can I fetch them?",
+      "level": 4
+    },
+    {
+      "id": "doodle-145",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Chases tail. Tail is going the wrong way.",
+      "level": 4
+    },
+    {
+      "id": "doodle-146",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Paws up. Tongue out. Very dramatic.",
+      "level": 5
+    },
+    {
+      "id": "doodle-147",
+      "trigger": "bonk",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Forgiven! Already forgiven! I'm a dog.",
+      "level": 5
+    },
+    {
+      "id": "doodle-148",
+      "trigger": "bonk",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Lies down. Small nap. Then friends again.",
+      "level": 5
+    },
+    {
+      "id": "doodle-149",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Faints. Peeks. Still fainting. Peeks.",
+      "level": 5
+    },
+    {
+      "id": "doodle-150",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Okay. Treat? Then we're even.",
+      "level": 5
+    },
+    {
+      "id": "doodle-151",
+      "trigger": "bonk",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Gets up. Wags. What happened? Who cares!",
+      "level": 5
+    },
+    {
+      "id": "doodle-152",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "spin",
+      "say": "Again! Wait. Find legs. Okay. Again!",
+      "level": null
+    },
+    {
+      "id": "doodle-153",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm the ball now. Fetch me!",
+      "level": null
+    },
+    {
+      "id": "doodle-154",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "WHEEEE.",
+      "level": null
+    },
+    {
+      "id": "doodle-155",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Landed. Mostly on feet. Mostly.",
+      "level": null
+    },
+    {
+      "id": "doodle-156",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Landed running. Never stopped.",
+      "level": null
+    },
+    {
+      "id": "doodle-157",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "think",
+      "say": "Felt like a walk. A fast one.",
+      "level": null
+    },
+    {
+      "id": "doodle-158",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best throw ever. Throw me again!",
+      "level": null
+    },
+    {
+      "id": "doodle-159",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ears went up. Rest of me went sideways.",
+      "level": null
+    },
+    {
+      "id": "doodle-160",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tumbles. Rolls. Ta-da!",
+      "level": null
+    },
+    {
+      "id": "doodle-161",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You threw me! We're playing! Best!",
+      "level": null
+    },
+    {
+      "id": "doodle-162",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Upside down. Still happy. Still wagging.",
+      "level": null
+    },
+    {
+      "id": "doodle-163",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Saw a squirrel from up there. Huge news.",
+      "level": null
+    },
+    {
+      "id": "doodle-164",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Bounced off the dock! Boing!",
+      "level": null
+    },
+    {
+      "id": "doodle-165",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "That was higher than the mail slot!",
+      "level": null
+    },
+    {
+      "id": "doodle-166",
+      "trigger": "throw",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Landed near you. That's the best spot.",
+      "level": null
+    },
+    {
+      "id": "doodle-167",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Throws so far: one. Throws wanted: infinity.",
+      "level": null
+    },
+    {
+      "id": "doodle-168",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi from over here! Hi!",
+      "level": null
+    },
+    {
+      "id": "doodle-169",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "BALL. Ball. Ball. Sorry. Ball.",
+      "level": null
+    },
+    {
+      "id": "doodle-170",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Got it. Keeping it a bit. Then you can have it.",
+      "level": null
+    },
+    {
+      "id": "doodle-171",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Dropped it at your feet. Pick it up. Now. Now?",
+      "level": null
+    },
+    {
+      "id": "doodle-172",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fetched! Again? Again!",
+      "level": null
+    },
+    {
+      "id": "doodle-173",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Where did it go? It went in my mouth.",
+      "level": null
+    },
+    {
+      "id": "doodle-174",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "It bounced off a folder! Danger!",
+      "level": null
+    },
+    {
+      "id": "doodle-175",
+      "trigger": "fetch",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ball delivered. Slightly wet. Sorry.",
+      "level": null
+    },
+    {
+      "id": "doodle-176",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Ran past it. Came back. Got it.",
+      "level": null
+    },
+    {
+      "id": "doodle-177",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "You throw, I bring. Best job.",
+      "level": null
+    },
+    {
+      "id": "doodle-178",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Top three fetches. Maybe top one.",
+      "level": null
+    },
+    {
+      "id": "doodle-179",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Brought the ball and a leaf. Bonus.",
+      "level": null
+    },
+    {
+      "id": "doodle-180",
+      "trigger": "fetch",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Here. For you. Throw it again?",
+      "level": null
+    },
+    {
+      "id": "doodle-181",
+      "trigger": "fetch",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Ball under the dock. Digging. Digging.",
+      "level": null
+    },
+    {
+      "id": "doodle-182",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "Squirrel! No. Ball! Yes! Ball!",
+      "level": null
+    },
+    {
+      "id": "doodle-183",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarding. Still guarding. Nothing's gotten past me.",
+      "level": null
+    },
+    {
+      "id": "doodle-184",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Heard the mail. Protected you from it.",
+      "level": null
+    },
+    {
+      "id": "doodle-185",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Squirrel or tab? Hard to say. Staring.",
+      "level": null
+    },
+    {
+      "id": "doodle-186",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lying down. Ears up. Walk-ready.",
+      "level": null
+    },
+    {
+      "id": "doodle-187",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Cursor or squirrel? Investigating.",
+      "level": null
+    },
+    {
+      "id": "doodle-188",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Just remembered you exist. Wagging.",
+      "level": null
+    },
+    {
+      "id": "doodle-189",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "In my dream, the ball was house-sized.",
+      "level": null
+    },
+    {
+      "id": "doodle-190",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Barked at the dock. Dock is quiet now.",
+      "level": null
+    },
+    {
+      "id": "doodle-191",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "A notification! Intruder! BORK!",
+      "level": null
+    },
+    {
+      "id": "doodle-192",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "You've been working hard. I'm proud.",
+      "level": null
+    },
+    {
+      "id": "doodle-193",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Hid a ball behind your browser. Don't look.",
+      "level": null
+    },
+    {
+      "id": "doodle-194",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Something crinkled. Was it a snack?",
+      "level": null
+    },
+    {
+      "id": "doodle-195",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "Sudden zoomies! Nobody panic!",
+      "level": null
+    },
+    {
+      "id": "doodle-196",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waiting. Patiently. Very patiently. Walk?",
+      "level": null
+    },
+    {
+      "id": "doodle-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is your coffee for me? Smells like for me.",
+      "level": null
+    },
+    {
+      "id": "doodle-198",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "The vacuum is out there. Somewhere.",
+      "level": null
+    },
+    {
+      "id": "doodle-199",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Counted your icons. All present. Good icons.",
+      "level": null
+    },
+    {
+      "id": "doodle-200",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathe slow. I'm breathing with you.",
+      "level": null
+    },
+    {
+      "id": "doodle-201",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Sniffing your wallpaper. Smells like a picnic.",
+      "level": null
+    },
+    {
+      "id": "doodle-202",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Thinking about you. Wag wag.",
+      "level": null
+    },
+    {
+      "id": "doodle-203",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Chin on the taskbar. Sighing.",
+      "level": null
+    },
+    {
+      "id": "doodle-204",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Your meeting is talking. Should I bark?",
+      "level": null
+    },
+    {
+      "id": "doodle-205",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guard pose. Hold. Hold. Hold.",
+      "level": null
+    },
+    {
+      "id": "doodle-206",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Glad you're here. That's all.",
+      "level": null
+    },
+    {
+      "id": "doodle-207",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Monday? Tuesday? Every day is walk day.",
+      "level": null
+    },
+    {
+      "id": "doodle-208",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Buried a bone in your downloads folder.",
+      "level": null
+    },
+    {
+      "id": "doodle-209",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Doorbell on a video! Where's the door?!",
+      "level": null
+    },
+    {
+      "id": "doodle-210",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do tabs bite? I'll keep watch.",
+      "level": null
+    },
+    {
+      "id": "doodle-211",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Twitchy paws. Dream walk.",
+      "level": null
+    },
+    {
+      "id": "doodle-212",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Today is the best day. Checked twice.",
+      "level": null
+    },
+    {
+      "id": "doodle-213",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "think",
+      "say": "Wondering if later is now. Is it now?",
+      "level": null
+    },
+    {
+      "id": "doodle-214",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Ranked your windows. That one's my favourite.",
+      "level": null
+    },
+    {
+      "id": "doodle-215",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins three times. Lies down. Gets up. Spins.",
+      "level": null
+    },
+    {
+      "id": "doodle-216",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Drink some water. I'll guard the screen.",
+      "level": null
+    },
+    {
+      "id": "doodle-217",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Was that \"walk\"? Someone said walk.",
+      "level": null
+    },
+    {
+      "id": "doodle-218",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Waving! At you! From here!",
+      "level": null
+    },
+    {
+      "id": "doodle-219",
+      "trigger": "idle",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Bowl is empty. This is a big deal.",
+      "level": null
+    },
+    {
+      "id": "doodle-220",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Laptop's warm. I'm warm. Life is good.",
+      "level": null
+    },
+    {
+      "id": "doodle-221",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found a carrot. Guarding it now.",
+      "level": null
+    },
+    {
+      "id": "doodle-222",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "No squirrels on the desktop today. You're welcome.",
+      "level": null
+    },
+    {
+      "id": "doodle-223",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "breathe",
+      "say": "Long day of lying here. Worth it.",
+      "level": null
+    },
+    {
+      "id": "doodle-224",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Morning! A new day! My favourite kind!",
+      "level": null
+    },
+    {
+      "id": "doodle-225",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Two icons tried something overnight. I stopped them.",
+      "level": null
+    },
+    {
+      "id": "doodle-226",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "You're up! Plan: you, me, maybe a ball.",
+      "level": null
+    },
+    {
+      "id": "doodle-227",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "zoomies",
+      "say": "MORNING ZOOMIES.",
+      "level": null
+    },
+    {
+      "id": "doodle-228",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "Up. Mostly up. Tail is fully up.",
+      "level": null
+    },
+    {
+      "id": "doodle-229",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Breakfast? Breakfast. Breakfast!",
+      "level": null
+    },
+    {
+      "id": "doodle-230",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Good morning, favourite human.",
+      "level": null
+    },
+    {
+      "id": "doodle-231",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Coffee first. Then walk. Then everything.",
+      "level": null
+    },
+    {
+      "id": "doodle-232",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is morning a walk? It should be.",
+      "level": null
+    },
+    {
+      "id": "doodle-233",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded all night. Nothing got in. Not even the sun.",
+      "level": null
+    },
+    {
+      "id": "doodle-234",
+      "trigger": "morning",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You slept so long! A whole night!",
+      "level": null
+    },
+    {
+      "id": "doodle-235",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "confetti",
+      "say": "New day unlocked!",
+      "level": null
+    },
+    {
+      "id": "doodle-236",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Stretch. Big yawn. Okay, ready.",
+      "level": null
+    },
+    {
+      "id": "doodle-237",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "It's {time_of_day}! My favourite!",
+      "level": null
+    },
+    {
+      "id": "doodle-238",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "YOU'RE BACK.",
+      "level": null
+    },
+    {
+      "id": "doodle-239",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "zoomies",
+      "say": "You're back! Number one event of today!",
+      "level": null
+    },
+    {
+      "id": "doodle-240",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Napped. Dreamt of you and a ball. Mostly ball.",
+      "level": null
+    },
+    {
+      "id": "doodle-241",
+      "trigger": "welcomeBack",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "You were gone forever! Or ten minutes!",
+      "level": null
+    },
+    {
+      "id": "doodle-242",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Guarded everything. Mail tried. Mail failed.",
+      "level": null
+    },
+    {
+      "id": "doodle-243",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Best part of the day just walked in.",
+      "level": null
+    },
+    {
+      "id": "doodle-244",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spins! Wags! Sits! Spins!",
+      "level": null
+    },
+    {
+      "id": "doodle-245",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Waited by the edge. Good waiting.",
+      "level": null
+    },
+    {
+      "id": "doodle-246",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "hearts",
+      "say": "Hi hi hi hi!",
+      "level": null
+    },
+    {
+      "id": "doodle-247",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Welcome home. Desktop secure. Ball secure.",
+      "level": null
+    },
+    {
+      "id": "doodle-248",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Where'd you go? You smell like outside!",
+      "level": null
+    },
+    {
+      "id": "doodle-249",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Welcome back dance! Short version!",
+      "level": null
+    },
+    {
+      "id": "doodle-250",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Glad you're home. Sit with me a bit.",
+      "level": null
+    },
+    {
+      "id": "doodle-251",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did you bring a squirrel? No? Still great.",
+      "level": null
+    },
+    {
+      "id": "doodle-252",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Didn't understand. Agree completely.",
+      "level": null
+    },
+    {
+      "id": "doodle-253",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Sorry. Heard \"ball.\" Did you say ball?",
+      "level": null
+    },
+    {
+      "id": "doodle-254",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tilts head. Tilts other way.",
+      "level": null
+    },
+    {
+      "id": "doodle-255",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm a dog. But I'm listening.",
+      "level": null
+    },
+    {
+      "id": "doodle-256",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "No idea! Love the energy!",
+      "level": null
+    },
+    {
+      "id": "doodle-257",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Logged it. Ranked it. Still confused.",
+      "level": null
+    },
+    {
+      "id": "doodle-258",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Try bork. I'm fluent in bork.",
+      "level": null
+    },
+    {
+      "id": "doodle-259",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "hearts",
+      "say": "Not sure what you mean. Still right here.",
+      "level": null
+    },
+    {
+      "id": "doodle-260",
+      "trigger": "fallback",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "So many words! Zero balls!",
+      "level": null
+    },
+    {
+      "id": "doodle-261",
+      "trigger": "fallback",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Ask again after nap time?",
+      "level": null
+    },
+    {
+      "id": "doodle-262",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boop! Still here. Right behind you.",
+      "level": null
+    },
+    {
+      "id": "doodle-263",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Tap! Prance! Tap! Prance!",
+      "level": null
+    },
+    {
+      "id": "doodle-264",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Curls: excellent today. Thank you for noticing.",
+      "level": null
+    },
+    {
+      "id": "doodle-265",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Where are we going? I am coming.",
+      "level": null
+    },
+    {
+      "id": "doodle-266",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Two taps! Bouncy dance! Curls everywhere!",
+      "level": null
+    },
+    {
+      "id": "doodle-267",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Double tap! I followed it! It went nowhere!",
+      "level": null
+    },
+    {
+      "id": "doodle-268",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "none",
+      "say": "Squish the teddy bear. Approved.",
+      "level": null
+    },
+    {
+      "id": "doodle-269",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Very fluffy. Mostly hair. Some dog.",
+      "level": null
+    },
+    {
+      "id": "doodle-270",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Brushing my curls with your hand. Lovely.",
+      "level": null
+    },
+    {
+      "id": "doodle-271",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Chin scratches! Curly chin! Yes!",
+      "level": null
+    },
+    {
+      "id": "doodle-272",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A bonk! On these curls! The drama!",
+      "level": 1
+    },
+    {
+      "id": "doodle-273",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "none",
+      "say": "Wheee! Curls went up! I came down!",
+      "level": null
+    },
+    {
+      "id": "doodle-274",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Got it! A perfect prance back! Points, please.",
+      "level": null
+    },
+    {
+      "id": "doodle-275",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fetched it. Then did a lap. Then fetched it.",
+      "level": null
+    },
+    {
+      "id": "doodle-276",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Lying right here. Near you. Exactly near you.",
+      "level": null
+    },
+    {
+      "id": "doodle-277",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Head tilt. Other way. Still thinking.",
+      "level": null
+    },
+    {
+      "id": "doodle-278",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "none",
+      "say": "Teddy bear nap. On your feet, ideally.",
+      "level": null
+    },
+    {
+      "id": "doodle-279",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Followed you here. Will follow you there.",
+      "level": null
+    },
+    {
+      "id": "doodle-280",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Morning! Bed head curls! Bouncy morning!",
+      "level": null
+    },
+    {
+      "id": "doodle-281",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "You're back! I waited by the door! Bounce!",
+      "level": null
+    },
+    {
+      "id": "doodle-282",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Missed you every minute. Staying close now.",
+      "level": null
+    }
+  ]
+}

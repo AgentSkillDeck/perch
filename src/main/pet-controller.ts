@@ -53,8 +53,8 @@ import { BEHAVIOUR_FX, flightBounds, flightScale, flightSpec, isBigMove, mergeSc
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
 import type { AskView } from '../shared/agent-hooks.js';
-import { EVENTS, isNewYearMidnight, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
-import { pickSeasonLine, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
+import { EVENTS, isNewYearMidnight, PET_DAY_SETS, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
+import { pickSeasonLine, remembrancePool, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
 import { gentleFor, personalityFor } from '../shared/my-pet/profile.js';
 import { chooseMemoryLine, initialMemoryState, memorialSafe, memoriesPromptBlock, memoryLineCandidates, memoryTriggerFor, recordLine, type MemoryLineState } from '../shared/my-pet/memory-lines.js';
 import type { Personality } from '../shared/behaviour/vocab.js';
@@ -65,7 +65,7 @@ import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
   JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, joeySqueakOk,
-  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX,
+  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX, isDog, voiced,
 } from '../shared/sound-map.js';
 import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMemory } from '../shared/behaviour/flavour.js';
 import { MIMIC_DETUNE, MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, copyable, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic, type MimicPick } from '../shared/lyrebird/mimic.js';
@@ -1166,7 +1166,26 @@ export class PetController {
     } catch {
       tz = undefined;
     }
-    return seasonView(new Date(now), { enabled: s.seasonalEvents, hemisphere: resolveHemisphere(s.hemisphere, tz), addedAt: withBirthday ? this.inst().addedAt : 0 });
+    const inst = this.inst();
+    const pet = withBirthday ? { addedAt: inst.addedAt, dates: inst.dates, memorial: inst.profile?.memorial === true } : undefined;
+    return seasonView(new Date(now), { enabled: s.seasonalEvents, hemisphere: resolveHemisphere(s.hemisphere, tz), pet });
+  }
+
+  /**
+   * A pet's own day starting: a party (the hat is the overlay's, for the trick) with the species' happy sound, or on a
+   * memorial pet's day the soft glow only, with no sound and nothing that reads as a party.
+   */
+  private petDayStart(view: SeasonView, rm: boolean): void {
+    if (view.events[0] === 'remembrance') {
+      // the glow is light, not motion: shown under reduced motion too, as a still, quiet moment
+      this.startTrick('remembrance', false);
+      return;
+    }
+    if (rm) this.playReaction('greet', Date.now());
+    else this.startTrick(view.trick, false);
+    // the party's own sound: the species' welcome hello (a trill, a run of wheeks, a playful pant), a beat in
+    const happy = WELCOME_SFX[this.species()] ?? SPECIES_CALL[this.species()];
+    if (happy && this.soundsAllowed(Date.now())) setTimeout(() => this.playSfxId(happy, 1), 400);
   }
 
   /**
@@ -1178,20 +1197,26 @@ export class PetController {
     const mine = this.season(now);
     if (!mine) return false;
     const rm = this.reducedMotion();
-    if (rm) this.playReaction('greet', now);
+    const own = mine.day ? mine.events[0] : null;
+    if (own && PET_DAY_SETS.has(own)) this.petDayStart(mine, rm);
+    else if (rm || this.memorial()) this.playReaction('greet', now); // a remembered pet never throws confetti
     else this.startTrick(mine.trick, false);
     // said over the trick: no action of its own (an action would replace the trick's hold)
-    if (!this.seasonLine('greet', mine, primarySets(mine), rm)) this.sayLine(fallback);
-    // a companion's birthday: it celebrates too, a moment later
+    if (!this.seasonLine('greet', mine, primarySets(mine), rm) && own !== 'remembrance') this.sayLine(fallback);
+    // a companion's own day (birthday, came home, remembrance): it has its moment too, a little later
     for (const pc of this.hh?.companions() ?? []) {
       const theirs = pc.season(now);
-      if (!theirs?.events.includes('birthday')) continue;
-      setTimeout(() => {
-        if (!rm) pc.startTrick(theirs.trick, false);
-        pc.seasonLine('greet', theirs, ['birthday'], rm);
-      }, 2500);
+      const set = theirs?.day ? theirs.events[0] : null;
+      if (!theirs || !set || !PET_DAY_SETS.has(set)) continue;
+      setTimeout(() => pc.companionDay(theirs, rm), 2500);
     }
     return true;
+  }
+
+  /** A companion's own day, a moment after the lead's hello (same rules as the lead's). */
+  companionDay(view: SeasonView, rm: boolean): void {
+    this.petDayStart(view, rm);
+    this.seasonLine('greet', view, [view.events[0]], rm);
   }
 
   /**
@@ -1205,7 +1230,11 @@ export class PetController {
     const now = Date.now();
     if (this.dnd(now) || this.quietHours(now)) return false;
     // a 9 pm greeting never opens with "Morning!"
-    const pool = trigger === 'greet' ? fitsHour(seasonPool(this.species()), new Date(now).getHours()) : seasonPool(this.species());
+    // a remembrance day speaks only from the small shared set, never a species' party lines
+    const own = view.events[0] === 'remembrance' ? remembrancePool(view.day?.of) : null;
+    if (own && !(sets ?? view.sets).includes('remembrance')) return false;
+    const base = own ?? seasonPool(this.species());
+    const pool = trigger === 'greet' && !own ? fitsHour(base, new Date(now).getHours()) : base;
     const line = pickSeasonLine(pool, { sets: sets ?? view.sets, trigger, bodyMood: this.mood(), kidMode: s.kidMode }, this.seasonRecent, { ...this.slots(), time_of_day: '' }, Math.random);
     if (!line) return false;
     this.seasonRecent = [...this.seasonRecent, line.id].slice(-12);
@@ -1223,7 +1252,7 @@ export class PetController {
     const view = this.season(now, false);
     if (!view?.events.includes('newyear')) return;
     if (this.dnd(now) || this.quietHours(now)) return;
-    if (!this.reducedMotion()) this.startTrick('countdown', false);
+    if (!this.reducedMotion() && !this.memorial()) this.startTrick('countdown', false);
     else this.playReaction('greet', now);
     if (can(this.budget, 'bubble', this.gates(now), now) && this.seasonLine('trick', view, ['newyear'], false)) this.budget = spend(this.budget, 'bubble', now);
   }
@@ -1233,6 +1262,8 @@ export class PetController {
     if (this.reducedMotion()) return null;
     const view = this.season(Date.now());
     if (!view || Math.random() >= 0.2) return null;
+    // a remembrance day is a moment, not a trick to repeat
+    if (view.events[0] === 'remembrance' || this.memorial()) return null;
     // not again while it's one of the last few tricks
     if (this.recentTricks.includes(view.trick)) return null;
     return this.disabledForRandom().includes(view.trick) ? null : view.trick;
@@ -1409,7 +1440,7 @@ export class PetController {
     if (sp?.id === 'hamster' && frac >= 0.5) this.onHamsterBehaviourDone(def.id);
     if (BEHAVIOUR_LOOP[sp?.id ?? '']?.[def.id]) this.stopLoop();
     // the dog pants for a few seconds after a zoomies run
-    if (sp?.id === 'dog' && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop(DOG_PANT_CLIP, DOG_PANT_MS);
+    if (sp && isDog(sp.id) && def.kind === 'setPiece' && def.body === 'zoomies' && frac >= 0.5) this.startLoop(DOG_PANT_CLIP, DOG_PANT_MS);
   }
 
   /** Hamster cheek/stash bookkeeping (design/species-additions §4.1, §4.3): cheekStuff +1, hoard unloads to the stash. */
@@ -1891,7 +1922,8 @@ export class PetController {
     if (!sfxGapOk(this.lastSfxAt, now)) return;
     this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
-    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : synthVoiceKind(id), clip ?? id, priority);
+    // a retriever or doodle speaks the dog's clips (and synth sounds) in its own voice (sound-map CLIP_VOICE)
+    this.sendSound(voiced(clip ? `clip:${clip}` : id, this.species()), clip ? clipVoiceKind(clip) : synthVoiceKind(id), clip ?? id, priority);
   }
 
   /** Send one sound to this pet's overlay, through the household voice lane when there is one (body sounds as sfx). */
@@ -1956,7 +1988,7 @@ export class PetController {
     this.stopLoop();
     if (this.hh && this.hh.voice(this.petId, 'loop', 0, key) === null) return false;
     this.activeLoop = key;
-    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', `loop:${key}`);
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:sfx', voiced(`loop:${key}`, this.species()));
     if (stopAfterMs) this.loopTimer = setTimeout(() => this.stopLoop(), stopAfterMs);
     return true;
   }
@@ -2141,7 +2173,7 @@ export class PetController {
     const now = Date.now();
     this.say({ text: message.text, emoji: message.emoji });
     const species = this.species();
-    const anim = species === 'cat' ? 'offended' : species === 'dog' ? 'listen' : 'stare';
+    const anim = species === 'cat' ? 'offended' : isDog(species) ? 'listen' : 'stare';
     if (this.state.mode !== 'drag' && this.state.mode !== 'fall') this.act({ type: 'react', id: `anim:${anim}`, anim, holdMs: 2000 });
     if (anim === 'offended') this.playOffended(now);
     this.currentReaction = { key: device === 'mic' ? 'listen' : 'gentle', until: now + 2000 };

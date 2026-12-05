@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, Shot, sleep, data, TMP, gif } = require('./lib.cjs');
 const OUT = path.resolve(__dirname, '..', '..', 'docs', 'screenshots');
-const SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'];
+const SPECIES = ['cat', 'dog', 'retriever', 'doodle', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'];
 const FLAT = '#f1f2f6'; // flat background for GIFs: keeps them small and crisp
 const groups = {};
 const sizes = {};
@@ -15,7 +15,7 @@ async function portraitShot(w = 400, size = 460) {
   return new Shot({ w, h: w, species: 'cat', size, floor: w / 2 - 0.54 * size }).open();
 }
 // the camera fits the rig height, so tall (bunny ears, dog ears) or wide (frog, slime) rigs need their own zoom
-const FIT = { dog: 0.87, bunny: 0.7, frog: 0.92, slime: 0.94, dragon: 0.96, hamster: 0.96, guineapig: 0.8, kangaroo: 1.02, lyrebird: 1.2, cat: 1, duck: 1, penguin: 1 };
+const FIT = { dog: 0.87, retriever: 0.9, doodle: 0.92, bunny: 0.7, frog: 0.92, slime: 0.94, dragon: 0.96, hamster: 0.96, guineapig: 0.8, kangaroo: 1.02, lyrebird: 1.2, cat: 1, duck: 1, penguin: 1 };
 function fit(s, sp, w, base) {
   const size = Math.round(base * (FIT[sp] ?? 1));
   Object.assign(s.snap, { width: size, height: size, scale: size / 110, y: w / 2 + 0.54 * size });
@@ -302,7 +302,7 @@ groups.settings = async (filter) => {
   // /tmp/perch-capture/settings-min for checking that nothing is cut off. Filter: a pane id, or "min" for the small set only.
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
   const PANES = ['home', 'pet', 'tricks', 'relief', 'feeding', 'chat', 'brain', 'agents', 'privacy', 'sounds', 'behaviour', 'menubar', 'support', 'about'];
-  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird', 'pixel-cat'];
+  const ids = ['cat', 'dog', 'retriever', 'doodle', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird', 'pixel-cat'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat' },
     packs: ids.filter((id) => data.manifests[id]).map((id) => ({
@@ -363,7 +363,7 @@ groups.custom = async (filter) => {
 // ---- the Den's Pet pane with the custom colour picker open ----
 groups.denColour = async () => {
   const { BrowserWindow, ipcMain, nativeTheme } = require('./lib.cjs');
-  const ids = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'];
+  const ids = ['cat', 'dog', 'retriever', 'doodle', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'];
   const snapshot = () => ({
     settings: { ...data.settings, petId: 'cat', petColors: { cat: { custom: { body: '#4f8fbf' } } }, savedColors: { cat: [{ body: '#4f8fbf' }, { body: '#b48be0' }, { body: '#2b2d36', eyes: '#f2c14e' }] } },
     packs: ids.map((id) => ({ manifest: data.manifests[id], sheetUrl: '', modelUrl: '', builtIn: true, portraitUrl: `perch-pet://portrait/${id}.png` })),

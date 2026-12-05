@@ -21,6 +21,9 @@ export const VOICE_PROFILES: Record<string, VoiceProfile> = {
   duck: { pitch: 1.7, rate: 1.25, blipHz: 760, blipPattern: 'duck' },
   dragon: { pitch: 0.5, rate: 0.85, blipHz: 150, blipPattern: 'dragon' },
   dog: { pitch: 1.1, rate: 1.15, blipHz: 380, blipPattern: 'dog' },
+  // a big dog is a lower, slower voice; a doodle a higher, quicker one (the same dog blips)
+  retriever: { pitch: 0.9, rate: 1.0, blipHz: 290, blipPattern: 'dog' },
+  doodle: { pitch: 1.35, rate: 1.2, blipHz: 470, blipPattern: 'dog' },
   slime: { pitch: 0.9, rate: 0.95, blipHz: 300, blipPattern: 'slime' },
   penguin: { pitch: 1.2, rate: 1.05, blipHz: 600, blipPattern: 'penguin' },
   frog: { pitch: 0.6, rate: 0.9, blipHz: 180, blipPattern: 'frog' },

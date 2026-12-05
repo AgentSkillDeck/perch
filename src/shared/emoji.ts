@@ -24,6 +24,9 @@ export const SPECIES_EMOJI: Record<string, readonly string[]> = {
   kangaroo: ['🦘', '🍠', '🥕', '🌿', '🥊', '☀️'],
   // 🪶 the tail, 🎵🎶 the songs it copies, 🍂 the leaf litter it rakes, 🪱🪲 its food. 🍋 is the food it refuses.
   lyrebird: ['🪶', '🎵', '🎶', '🍂', '🪱', '🪲', '🍋'],
+  // the new dog shapes: 🎾 the ball a retriever lives for, 🍂 the leaf it brings you; 🧸 the doodle's teddy-bear look
+  retriever: ['🦴', '🎾', '🐾', '💛', '🥕', '🥦', '🍂'],
+  doodle: ['🦴', '🎾', '🐾', '💛', '🥕', '🥦', '🧸'],
 };
 
 /** Most emoji a reply may carry, in `emoji` and inside `say` each. */
@@ -143,6 +146,20 @@ what are you doing
 good boy
 </user_message>
 {"say":"Yes. Also, I found a sock. It's mine now, legally.","action":"happy","mood":"proud","sound":"call","crisis":false,"emoji":["🐾"]}
+</example>`,
+  retriever: `<example>
+<event>message</event>
+<user_message>
+good dog
+</user_message>
+{"say":"Thank you. I brought you this ball to say thank you.","action":"happy","mood":"happy","sound":"call","crisis":false,"emoji":["🎾"]}
+</example>`,
+  doodle: `<example>
+<event>message</event>
+<user_message>
+you're so fluffy
+</user_message>
+{"say":"Curls by nature. Teddy bear by choice.","action":"dance","mood":"proud","sound":"call","crisis":false,"emoji":["🧸"]}
 </example>`,
   dragon: `<example>
 <event>message</event>

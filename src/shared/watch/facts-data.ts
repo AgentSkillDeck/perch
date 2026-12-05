@@ -241,7 +241,29 @@ export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 
 export const FACTS_PER_SPECIES = 15;
 export const PERCH_TIPS = 10;
 
+/**
+ * The new dog shapes (retriever, doodle) know every dog fact plus a few about their own breed. Kept out of FACTS, so
+ * each species in FACT_SPECIES still has exactly FACTS_PER_SPECIES of its own.
+ */
+export const BREED_FACTS: Fact[] = [
+  F('retriever', 1, "the Labrador's ancestors came from Newfoundland, where St. John's water dogs helped fishermen haul in nets and fish.", W('Labrador_Retriever')),
+  F('retriever', 2, 'retrievers are bred to have a "soft mouth": they carry things gently without biting down.', W('Retriever')),
+  F('retriever', 3, "a Labrador's thick \"otter tail\" helps it steer when it swims.", W('Labrador_Retriever')),
+  F('retriever', 4, 'golden retrievers were first bred in Scotland in the mid-1800s.', W('Golden_Retriever')),
+  F('retriever', 5, 'Labradors and golden retrievers are two of the breeds most often trained as guide dogs.', W('Guide_dog')),
+  F('doodle', 1, 'the Labradoodle became well known in Australia in 1989, bred as a guide dog for someone with allergies.', W('Labradoodle')),
+  F('doodle', 2, 'a Cavoodle (or Cavapoo) is a Cavalier King Charles spaniel crossed with a poodle.', W('Cavapoo')),
+  F('doodle', 3, 'poodles were first bred in Germany as water dogs, to fetch ducks from lakes.', W('Poodle')),
+  F('doodle', 4, 'poodle coats keep growing and shed very little, so poodle crosses need regular haircuts.', W('Poodle')),
+  F('doodle', 5, 'no dog is fully hypoallergenic: low-shedding coats can help some people, but not everyone.', W('Hypoallergenic_dog_breed')),
+];
+
+/** The species whose facts a breed also knows. */
+const FACT_BASE: Readonly<Record<string, string>> = { retriever: 'dog', doodle: 'dog' };
+
 export function factsFor(species: string): Fact[] {
+  const base = FACT_BASE[species];
+  if (base) return [...FACTS.filter((f) => f.species === base), ...BREED_FACTS.filter((f) => f.species === species)];
   return FACTS.filter((f) => f.species === species);
 }
 export function perchTips(): Fact[] {

@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "doodle",
+  "name": "Teddy the doodle",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "doodle",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "still here. right behind you.",
+    "where are we going? I'm coming.",
+    "curls: excellent today.",
+    "prance, prance, prance",
+    "head tilt. other way. still thinking.",
+    "you went in the other room. I went too.",
+    "teddy bear reporting for cuddles",
+    "bath? never heard of it.",
+    "bouncy! bouncy! bouncy!",
+    "I'll follow you anywhere. literally anywhere."
+  ]
+}

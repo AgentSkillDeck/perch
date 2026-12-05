@@ -206,7 +206,11 @@
     { "id": "grey", "name": "Grey", "body": "#9aa1ad", "accent": "#6e7580", "belly": "#e8ebef", "extra": "#f2b4b4" },
     { "id": "black", "name": "Black", "body": "#3a3740", "accent": "#2a2730", "belly": "#6c6878", "extra": "#d79aa0" },
     { "id": "cream", "name": "Cream", "body": "#f5e2c3", "accent": "#d9bb8d", "belly": "#fff8ea", "extra": "#f7b6a3" },
-    { "id": "calico", "name": "Calico", "body": "#f4efe6", "accent": "#e38a3c", "belly": "#ffffff", "extra": "#f7b6a3" }
+    { "id": "calico", "name": "Calico", "body": "#f4efe6", "accent": "#e38a3c", "belly": "#ffffff", "extra": "#f7b6a3" },
+    { "id": "brown-tabby", "name": "Brown tabby", "body": "#a8835a", "accent": "#4a3626", "belly": "#ead7b8", "extra": "#e9a99a" },
+    { "id": "tortie", "name": "Tortoiseshell", "body": "#33292a", "accent": "#d9792f", "belly": "#3d3131", "extra": "#c98d8f" },
+    { "id": "tuxedo", "name": "Tuxedo", "body": "#27232a", "accent": "#27232a", "belly": "#f7f3ec", "extra": "#d79aa0" },
+    { "id": "colourpoint", "name": "Colourpoint", "body": "#f0e4d0", "accent": "#5b4537", "belly": "#faf3e6", "extra": "#8a6a5c" }
   ],
   "defaultColor": "orange"
 }

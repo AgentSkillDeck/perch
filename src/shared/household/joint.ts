@@ -253,7 +253,7 @@ export const say = (petId: string, cue: VoiceCue): PetActionOut => out(petId, { 
 // ---------------------------------------------------------------------------
 
 /** What a partner does in reply to the penguin's bow (social.json penguinBow). */
-const BOW_REPLY: Record<string, string> = { duck: 'peck', slime: 'squish', dog: 'bow', cat: 'stare', frog: 'idle', dragon: 'flap', bunny: 'loaf', hamster: 'shiver', penguin: 'bow', guineapig: 'hop', kangaroo: 'reach', lyrebird: 'bow' };
+const BOW_REPLY: Record<string, string> = { duck: 'peck', slime: 'squish', dog: 'bow', retriever: 'bow', doodle: 'bow', cat: 'stare', frog: 'idle', dragon: 'flap', bunny: 'loaf', hamster: 'shiver', penguin: 'bow', guineapig: 'hop', kangaroo: 'reach', lyrebird: 'bow' };
 
 function stepGreet(run: JointRun, w: World, now: number, rng: Rng): StepResult {
   const [aId] = roleOf(run, 'approacher');

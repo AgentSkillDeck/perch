@@ -26,6 +26,9 @@ export const SET_TRIGGERS: Readonly<Record<SeasonSet, readonly SeasonTrigger[]>>
   newyear: ['greet', 'trick'],
   halloween: ['greet', 'trick'],
   birthday: ['greet', 'trick'],
+  gotcha: ['greet', 'trick'],
+  // a memorial pet's day: a small shared set (REMEMBRANCE_LINES), never a species' own persona lines
+  remembrance: [],
 };
 export const MIN_SEASON_LINES = 3;
 
@@ -138,4 +141,27 @@ export function pickSeasonLine(pool: readonly SeasonLine[], q: SeasonLineQuery, 
   const set = fit.length ? fit : c;
   const chosen = set[Math.min(set.length - 1, Math.floor(rng() * set.length))];
   return { ...chosen, say: fillSlots(chosen.say, slots), emoji: [...chosen.emoji] };
+}
+
+/** Which of a memorial pet's days a remembrance line is for ('any' fits every one). */
+export type RemembranceOf = 'birthday' | 'cameHome' | 'remembrance' | 'any';
+
+/**
+ * A memorial pet's day (src/shared/pet-dates.ts): a small, hand-reviewed set shared by every species, never the
+ * species' party lines. Written to the vet-school guidance in the research: quiet, no cheering up, nothing to do, no
+ * "years since", no afterlife imagery (Rainbow Bridge), no exclamation marks and no emoji. {name} = the pet.
+ */
+export const REMEMBRANCE_LINES: readonly (SeasonLine & { of: RemembranceOf })[] = [
+  { id: 'remember-001', of: 'birthday', set: 'remembrance', trigger: 'greet', mood: 'gentle', action: 'none', say: "It's {name}'s birthday today. Thinking of them with you.", emoji: [] },
+  { id: 'remember-002', of: 'birthday', set: 'remembrance', trigger: 'greet', mood: 'calm', action: 'none', say: "Today was {name}'s birthday. I'll keep you quiet company.", emoji: [] },
+  { id: 'remember-003', of: 'cameHome', set: 'remembrance', trigger: 'greet', mood: 'gentle', action: 'none', say: 'This is the day {name} came home. What a lucky day that was.', emoji: [] },
+  { id: 'remember-004', of: 'cameHome', set: 'remembrance', trigger: 'greet', mood: 'calm', action: 'none', say: '{name} came home on this day. Holding that one close.', emoji: [] },
+  { id: 'remember-005', of: 'remembrance', set: 'remembrance', trigger: 'greet', mood: 'gentle', action: 'none', say: 'A quiet day for remembering {name}. Nothing needs doing.', emoji: [] },
+  { id: 'remember-006', of: 'remembrance', set: 'remembrance', trigger: 'greet', mood: 'calm', action: 'none', say: 'Thinking of {name} with you today. Take all the time you need.', emoji: [] },
+  { id: 'remember-007', of: 'any', set: 'remembrance', trigger: 'greet', mood: 'calm', action: 'none', say: "I'm right here, nice and quiet, if you'd like the company.", emoji: [] },
+];
+
+/** The remembrance lines for one of a memorial pet's days. */
+export function remembrancePool(of: RemembranceOf | undefined): SeasonLine[] {
+  return REMEMBRANCE_LINES.filter((l) => l.of === 'any' || l.of === of);
 }

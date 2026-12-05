@@ -67,7 +67,7 @@ const cat = pack('cat', {
   ],
 });
 
-const dog = pack('dog', {
+const DOG_ROWS = {
   treatFav: [
     ['A BONE. Top one. Best bone. Possibly best day.', 'happy', 'hearts', '🦴'],
     ['You remembered. You always remember. Ranking: number one human.', 'happy', 'hearts'],
@@ -93,7 +93,11 @@ const dog = pack('dog', {
     ['Not right now. Put it somewhere I can see it.', 'gentle', 'sit'],
     ['Full. Top three fullest I have ever been.', 'calm', 'none'],
   ],
-});
+} satisfies Parameters<typeof pack>[1];
+const dog = pack('dog', DOG_ROWS);
+// the retriever and the doodle share the dog's lines here (their own voice is in their seed lines and bible)
+const retriever = pack('retriever', DOG_ROWS);
+const doodle = pack('doodle', DOG_ROWS);
 
 const dragon = pack('dragon', {
   treatFav: [
@@ -353,4 +357,4 @@ const lyrebird = pack('lyrebird', {
   ],
 });
 
-export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };
+export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, retriever, doodle, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };

@@ -1,4 +1,5 @@
 import type { PetPalette } from '../../../shared/pet-palette.js';
+import type { PetCoat } from '../../../shared/coat.js';
 import type * as THREE from 'three';
 
 /** Everything a procedural rig needs to animate one frame. */
@@ -64,6 +65,8 @@ export interface PetRig {
   /** paint a custom colour (src/shared/pet-palette.ts derivePalette); optional, rigs without it keep their preset */
   applyPalette?(p: PetPalette): void;
   update(pose: PetPose, dt: number): void;
+  /** Coat & markings (src/shared/coat.ts): pattern, long hair and painted patches; rigs without coats ignore it */
+  setCoat?(coat: PetCoat | null): void;
   /** optional anchor for fire / tongue / bubbles, in root space */
   mouth?: THREE.Object3D;
   /** the head group (wardrobe accessories hang here, src/shared/wardrobe-fit.ts); the slime's is its body */
