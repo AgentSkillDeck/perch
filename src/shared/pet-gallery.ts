@@ -243,6 +243,21 @@ export interface GalleryPackView {
 
 export type GalleryInstallResult = { ok: true; id: string; name: string } | { ok: false; cancelled?: boolean; error?: string };
 
+/**
+ * A gallery card's main button. Installing also puts the pet on the desk (pet-gallery-ipc.ts), so the pet that is
+ * out now says so instead of a bare "Reinstall"; an installed pet that isn't out offers "Use". Reinstall stays as
+ * its own small button on installed cards.
+ */
+export function galleryCardAction(installed: boolean, current: boolean): { label: string; kind: 'install' | 'use' | 'current' } {
+  if (!installed) return { label: 'Install', kind: 'install' };
+  return current ? { label: 'On your desk', kind: 'current' } : { label: 'Use', kind: 'use' };
+}
+
+/** The note after a successful install: where the pet went and how to swap back. */
+export function galleryInstalledNote(name: string): { title: string; line: string } {
+  return { title: `${name} is on your desk now`, line: 'Swap pets any time in Pet.' };
+}
+
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;

@@ -682,8 +682,18 @@ label.row {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.gallery-card button {
+.gallery-card .gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
   margin-top: 4px;
+}
+/* "On your desk": a calm status, not a greyed-out button */
+.gallery-card button.on-desk:disabled {
+  opacity: 1;
+  color: var(--muted);
+  cursor: default;
 }
 
 /* ---------- models list ---------- */
@@ -944,6 +954,14 @@ input[type='range'] {
   object-fit: cover;
   object-position: 50% 30%;
   background: var(--line);
+}
+.hh-mono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--fg);
 }
 .row .hh-name {
   font: inherit;
