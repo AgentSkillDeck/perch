@@ -62,6 +62,9 @@ export const SPAR_REACT: Record<string, SparReact> = {
   cat: { ready: 'stare', dodge: 'hop', answer: 'refusePush', win: 'groom', answerCue: 'boop' },
   // the corgi play-bows at everything: the invitation, the dodge and the answer
   dog: { ready: 'bow', dodge: 'bow', answer: 'bow', win: 'dance', dodgeCue: 'excited', answerCue: 'excited' },
+  // the retriever and the doodle are dogs on the corgi's rig: the same play-bows (a retriever is all soft mouth and bows)
+  retriever: { ready: 'bow', dodge: 'bow', answer: 'bow', win: 'dance', dodgeCue: 'excited', answerCue: 'excited' },
+  doodle: { ready: 'bow', dodge: 'bow', answer: 'bow', win: 'dance', dodgeCue: 'excited', answerCue: 'excited' },
   // flaps and quacks
   duck: { ready: 'stare', dodge: 'flap', answer: 'flap', win: 'flap', dodgeCue: 'excited', answerCue: 'excited' },
   // Echo copies the foot thump in its own voice, stamps a little dance, and wins with its tail display
