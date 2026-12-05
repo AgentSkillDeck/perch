@@ -26,7 +26,7 @@
       "effects": { "boredom": -0.08 },
       "cooldownMs": 240000, "durationMs": [4000, 7000], "body": "stay", "anim": "groom", "gates": [],
       "variants": ["nibbles wing, shakes tail", "nibbles chest, one feather floats off"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.85 }, "line": null,
       "recipe": "Head turns 120 deg into wing, bill nibbles at 6 Hz. Ends with a tail wiggle (3 fast oscillations). Feather variant: 1 feather particle drifts down."
     },
     {
@@ -35,7 +35,7 @@
       "effects": { "curiosity": -0.1, "boredom": -0.08 },
       "cooldownMs": 300000, "durationMs": [3000, 5000], "body": "stay", "anim": "peck", "gates": [],
       "variants": ["head down, tail up, feet paddle", "head down, comes up with nothing, tries again"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
       "recipe": "Pitch forward 70 deg so the tail points up, feet paddle in the air at 5 Hz, tail wiggles. Pop back up with an overshoot."
     },
     {
@@ -109,6 +109,42 @@
       "variants": ["head tucked into back", "head tucked, one eye pops open when cursor moves"],
       "sound": null, "line": null,
       "recipe": "Head rotates 180 and tucks into the back feathers. Sits low. One-eye variant: an eye opens, tracks the cursor 1 s, closes."
+    },
+    {
+      "id": "waddleRun", "kind": "locomotion", "base": 0.5,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "energetic": 0.6, "silly": 0.5 },
+      "effects": { "boredom": -0.15 },
+      "cooldownMs": 1800000, "durationMs": [2000, 4000], "body": "wander", "anim": "run", "gates": ["travel"],
+      "variants": ["hurried flat-footed run, wings slightly out", "a run, a stop, a look back"],
+      "sound": { "id": "call", "at": 0.05 }, "line": null,
+      "recipe": "A hurried, wobbling flat-footed run to a new spot, wings held slightly out for balance."
+    },
+    {
+      "id": "wingRouse", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": {},
+      "effects": { "boredom": -0.05 },
+      "cooldownMs": 1500000, "durationMs": [1500, 2500], "body": "stay", "anim": "flap", "gates": [],
+      "variants": ["two flaps and a full feather shake", "rises, flaps, settles every feather"],
+      "sound": { "id": "call", "at": 0.4 }, "line": null,
+      "recipe": "Rises, flaps twice, then a full feather rouse from head to tail (the shake that settles every feather)."
+    },
+    {
+      "id": "decrescendoCall", "kind": "rare", "base": 0.3,
+      "needs": { "affection": { "kind": "up", "strength": 0.5 } }, "traits": { "sociable": 0.6 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 10800000, "durationMs": [2000, 3000], "body": "stay", "anim": "stretch", "gates": ["setPiece", "sound"],
+      "variants": ["stands tall, five quacks, each softer", "calls across the desk, then listens"],
+      "sound": { "id": "call", "at": 0.15 }, "line": null,
+      "recipe": "Stands tall and calls across the desk: five quacks, each a little softer and lower (the decrescendo call)."
+    },
+    {
+      "id": "headPump", "kind": "social", "base": 0.45,
+      "needs": { "affection": { "kind": "up", "strength": 0.5 } }, "traits": { "sociable": 0.7, "silly": 0.5 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 2700000, "durationMs": [2000, 3500], "body": "stay", "anim": "dance", "gates": ["cursorOnDisplay"],
+      "variants": ["bobs his head at the pointer", "bob, bob, a soft kwek"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Faces the pointer and bobs his head rhythmically (the head-pumping hello), with a soft \"kwek\"."
     }
   ],
   "micro": [

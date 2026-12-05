@@ -54,7 +54,7 @@
       "effects": { "boredom": -0.3, "tiredness": 0.05, "affection": -0.05 },
       "cooldownMs": 1200000, "durationMs": [1500, 3000], "body": "hold", "anim": "hop", "gates": ["setPiece", "notReducedMotion"],
       "variants": ["one big twist-jump", "big binky then a smaller one", "binky, lands, half-binky head flick on the ground"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.6 }, "line": null,
       "recipe": "SIGNATURE. Silent anticipation crouch 0.2 s. Leap 0.45 units. Mid-air, head yaws +35 deg while hips yaw -35 deg (the twist), hind legs kick out sideways, ears flick outward. Hang 80 ms at apex. Land with squash 0.25 and a 2-settle overshoot. Half-binky: grounded, head and ears flick sideways in 150 ms. glanceAtUser after the last one."
     },
     {
@@ -82,7 +82,7 @@
       "effects": { "boredom": -0.15, "curiosity": -0.1 },
       "cooldownMs": 7200000, "durationMs": [5000, 9000], "body": "hold", "anim": "knead", "gates": ["setPiece", "awakeLong"],
       "variants": ["digs at the screen edge, inspects the hole, nothing there", "digs, stops, digs harder", "digs, sneezes at the dust, shakes"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
       "recipe": "Rig plays 'knead' as digging at the taskbar/screen edge: front paws alternate scrape at 8 Hz, rump up 10 deg, tiny pixel-dust particles fly back between the hind legs. Pause 0.6 s to look down into the 'hole' (nothing), glanceAtUser, one more burst. Shakes a paw at the end."
     },
     {
@@ -91,7 +91,7 @@
       "effects": {"boredom": -0.2, "tiredness": 0.03},
       "cooldownMs": 600000, "durationMs": [2000, 4000], "body": "flight", "anim": "hop", "gates": [],
       "variants": ["two happy binky hops along the floor", "three binkies, the last with a twist"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
       "recipe": "Temperament signature. 2-4 binky leaps along the floor (twist at the apex), turning at a wall. Reduced motion: one binky in place."
     },
     {
@@ -129,6 +129,42 @@
       "variants": ["loaf nap with eyes still half open", "stretched-out pancake nap, eyes closed", "loaf nap, one ear keeps swivelling"],
       "sound": null, "line": null,
       "recipe": "Loaf pose; eyes stay 30% open (lidOverride 0.3). The tell is the nose: twitch slows to a stop. Ears fold slowly back. Pancake variant: body flattens and lengthens 20%, hind legs out behind, eyes closed. Breathing 4 s period."
+    },
+    {
+      "id": "circleHonk", "kind": "social", "base": 0.4,
+      "needs": { "affection": { "kind": "up", "strength": 0.6 } }, "traits": { "sociable": 0.7 },
+      "effects": { "affection": -0.15 },
+      "cooldownMs": 3600000, "durationMs": [3000, 5000], "body": "approachCursor", "anim": "hop", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["hops in circles round the pointer, honking", "two circles, a honk, a binky"],
+      "sound": { "id": "call", "at": 0.5 }, "line": null,
+      "recipe": "Hops in small circles round the pointer, honking softly (excitement)."
+    },
+    {
+      "id": "noseBonk", "kind": "social", "base": 0.45,
+      "needs": { "affection": { "kind": "up", "strength": 0.6 } }, "traits": { "bold": 0.6 },
+      "effects": { "affection": -0.1 },
+      "cooldownMs": 2400000, "durationMs": [2000, 3500], "body": "approachCursor", "anim": "sniff", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["hops to the pointer and nose-bonks it", "a firm nudge: pet me"],
+      "sound": { "id": "call", "at": 0.8 }, "line": null,
+      "recipe": "Hops to the pointer and gives it a firm nose bonk: pet me now."
+    },
+    {
+      "id": "dustRoll", "kind": "rare", "base": 0.3,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "silly": 0.7 },
+      "effects": { "boredom": -0.15 },
+      "cooldownMs": 10800000, "durationMs": [3000, 5000], "body": "stay", "anim": "coma", "gates": ["setPiece", "notReducedMotion"],
+      "variants": ["flops, half rolls, wriggles, sneezes", "a roll and a tiny sneeze"],
+      "sound": { "id": "call", "at": 0.8 }, "line": null,
+      "recipe": "Flops and rolls half over, wriggles, sits up and sneezes."
+    },
+    {
+      "id": "munchLoaf", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": { "lazy": 0.5 },
+      "effects": { "boredom": -0.05 },
+      "cooldownMs": 1800000, "durationMs": [3000, 6000], "body": "sit", "anim": "chomp", "gates": [],
+      "variants": ["loafs and munches a strand of hay", "munch, pause, munch"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "Loafs and chews a strand of hay, ears relaxed."
     }
   ],
   "micro": [

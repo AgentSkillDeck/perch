@@ -35,7 +35,7 @@
       "effects": { "boredom": -0.1, "curiosity": -0.08 },
       "cooldownMs": 40000, "durationMs": [3000, 8000], "body": "wander", "anim": "walk", "gates": ["travel"],
       "variants": ["easy bounces along the taskbar", "hops, stops, stands tall to look, hops on", "hops to a sunny spot and settles"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
       "recipe": "Hop gait (see locomotion): crouch, push with both feet, tail up behind, land with a squash and a soft thump. Stops now and then to stand tall and look about."
     },
     {
@@ -127,6 +127,42 @@
       "variants": ["a slow scratch of the belly with both front paws", "a long stretch up on the toes, then settles"],
       "sound": null, "line": null,
       "recipe": "Leans back on the tail and scratches the belly with both front paws, eyes half closed, foot twitching with pleasure."
+    },
+    {
+      "id": "forearmLick", "kind": "ambient", "base": 0.4,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "lazy": 0.4 },
+      "effects": { "tiredness": -0.05 },
+      "cooldownMs": 2700000, "durationMs": [3000, 5000], "body": "sit", "anim": "groom", "gates": [],
+      "variants": ["licks one forearm, then the other", "sits up and licks his arms to cool down"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "Sits up and licks his forearms in turn to keep cool (kangaroos do this in the heat)."
+    },
+    {
+      "id": "alarmThump", "kind": "rare", "base": 0.3,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": 0.4 },
+      "effects": { "curiosity": -0.2 },
+      "cooldownMs": 10800000, "durationMs": [2000, 3000], "body": "stay", "anim": "reach", "gates": ["setPiece", "sound"],
+      "variants": ["freezes upright, two heavy foot thumps", "ears forward, thump thump, then relaxes"],
+      "sound": { "id": "call", "at": 0.25 }, "line": null,
+      "recipe": "Freezes upright, ears forward, and gives two heavy hind-foot thumps (the alarm signal), then relaxes. Other pets look up."
+    },
+    {
+      "id": "sideGroom", "kind": "ambient", "base": 0.45,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.5 } }, "traits": { "lazy": 0.7 },
+      "effects": { "tiredness": -0.1 },
+      "cooldownMs": 3600000, "durationMs": [6000, 12000], "body": "sit", "anim": "melt", "gates": ["awakeLong"],
+      "variants": ["on his side, grooming his shoulder with a hind foot", "lying on his side, contented snuffles"],
+      "sound": { "id": "purr", "at": 0.4 }, "line": null,
+      "recipe": "Lying on his side, propped on an elbow, he grooms his shoulder with a hind foot and snuffles contentedly."
+    },
+    {
+      "id": "tailStand", "kind": "rare", "base": 0.25,
+      "needs": { "boredom": { "kind": "up", "strength": 0.5 } }, "traits": { "bold": 0.7, "silly": 0.5 },
+      "effects": { "boredom": -0.2 },
+      "cooldownMs": 14400000, "durationMs": [2000, 3000], "body": "hold", "anim": "stretch", "gates": ["setPiece", "notReducedMotion"],
+      "variants": ["balances on his tail for a second", "a proud tail balance and a chuff"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Leans back and balances on his tail for a second (the sparring trick), then lands with a chuff."
     }
   ],
   "micro": [

@@ -107,7 +107,7 @@
       "effects": { "affection": -0.15 },
       "cooldownMs": 900000, "durationMs": [4000, 7000], "body": "stay", "anim": "breathe", "gates": [],
       "variants": ["belly glows softly in slow pulses", "glows, then offers the warmth toward the cursor"],
-      "sound": null, "line": null,
+      "sound": { "id": "purr", "at": 0.3 }, "line": null,
       "recipe": "Belly emissive pulses 0 to 0.5 on a 4 s cycle, eyes half closed, wings wrap forward."
     },
     {
@@ -118,6 +118,51 @@
       "variants": ["coils, wing as a blanket", "coils around a gem"],
       "sound": null, "line": null,
       "recipe": "Curls tail-to-nose, one wing draped over. Every 4th breath, one tiny smoke puff from the nostrils (smokePuff micro)."
+    },
+    {
+      "id": "hoardCount", "kind": "ambient", "base": 0.5,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.4 } }, "traits": { "curious": 0.7 },
+      "effects": { "curiosity": -0.15 },
+      "cooldownMs": 3600000, "durationMs": [4000, 8000], "body": "sit", "anim": "think", "gates": [],
+      "variants": ["nudges coins one by one, nodding", "counts, loses count, starts again"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Sits and nudges an imaginary coin pile with its snout, nodding as it counts. Two clinks."
+    },
+    {
+      "id": "wingStretch", "kind": "ambient", "base": 0.5,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.3 } }, "traits": { "energetic": 0.5 },
+      "effects": { "tiredness": -0.05 },
+      "cooldownMs": 2400000, "durationMs": [3000, 5000], "body": "stay", "anim": "stretch", "gates": ["notReducedMotion"],
+      "variants": ["wings fully out, three slow beats", "one wing, then the other, then both"],
+      "sound": { "id": "call", "at": 0.3 }, "line": null,
+      "recipe": "Stands and unfurls both wings fully, three slow leathery beats, then folds them neatly."
+    },
+    {
+      "id": "bask", "kind": "ambient", "base": 0.4,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.4 } }, "traits": { "lazy": 0.7 },
+      "effects": { "tiredness": -0.1 },
+      "cooldownMs": 5400000, "durationMs": [10000, 25000], "body": "sit", "anim": "coma", "gates": ["awakeLong"],
+      "variants": ["belly up in the warm, embers crackling", "sprawled, wings half spread"],
+      "sound": { "id": "purr", "at": 0.2 }, "line": null,
+      "recipe": "Lies belly up like a lizard on a warm rock, embers crackling softly inside."
+    },
+    {
+      "id": "curiousKrrr", "kind": "social", "base": 0.5,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.6 } }, "traits": { "curious": 0.8 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 1800000, "durationMs": [2000, 3500], "body": "stay", "anim": "listen", "gates": ["cursorOnDisplay", "sound"],
+      "variants": ["head cocked at the pointer, krrrp", "a rolling krrrp, the tail tip curling"],
+      "sound": { "id": "call", "at": 0.2 }, "line": null,
+      "recipe": "Cocks its head at the pointer, tail tip curling, and gives a rolling \"krrrp\"."
+    },
+    {
+      "id": "smokyYawn", "kind": "ambient", "base": 0.45,
+      "needs": { "tiredness": { "kind": "up", "strength": 0.6 } }, "traits": { "lazy": 0.6 },
+      "effects": { "tiredness": -0.05 },
+      "cooldownMs": 2700000, "durationMs": [2500, 3500], "body": "stay", "anim": "puff", "gates": [],
+      "variants": ["a huge yawn ending in a smoke ring", "yawn, a puff of smoke, blinks"],
+      "sound": { "id": "yawn", "at": 0.1 }, "line": null,
+      "recipe": "A huge jaw-cracking yawn that ends in a little puff of smoke."
     }
   ],
   "micro": [

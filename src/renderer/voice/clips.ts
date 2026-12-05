@@ -7,11 +7,14 @@
  */
 import { SOUND_SCHEME } from '../../shared/ipc.js';
 import { trackSource } from './sfx.js';
+import { DEFAULT_JITTER, drawJitter, isJitter, type Jitter } from '../../shared/sound-jitter.js';
 
 interface ClipMeta {
   files: string[];
   durationMs: number;
   loop: boolean;
+  /** per-play variation (scripts/sounds/make-pack.mjs); DEFAULT_JITTER when absent */
+  jitter?: Jitter;
 }
 type Manifest = Record<string, Record<string, ClipMeta>>;
 
@@ -109,6 +112,9 @@ export class ClipPlayer {
     const meta = this.meta(key);
     if (!meta) return false;
     const loop = opts.loop ?? meta.loop;
+    // a little variation on every one-shot, so repeats never grate (never on loops, nor on an explicit detune)
+    const vary = !loop && opts.detune === undefined ? drawJitter(isJitter(meta.jitter) ? meta.jitter : DEFAULT_JITTER) : null;
+    const detune = vary ? vary.detune : opts.detune;
     const gen = (this.gen.get(key) ?? 0) + 1;
     this.gen.set(key, gen);
     void this.buffer(key).then((buf) => {
@@ -123,15 +129,15 @@ export class ClipPlayer {
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = loop;
-      if (opts.detune) src.detune.value = opts.detune * 100;
+      if (detune) src.detune.value = detune * 100;
       const gain = ctx.createGain();
       const g = Math.max(0.0002, Math.min(1, (opts.gain ?? 0.6) * this.volume));
       gain.gain.setValueAtTime(0.0001, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(g, ctx.currentTime + 0.02);
       src.connect(gain).connect(ctx.destination);
       trackSource(src);
-      src.start();
-      console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)}`);
+      src.start(vary?.delayMs ? ctx.currentTime + vary.delayMs / 1000 : 0);
+      console.info(`[perch sound] play ${key}${loop ? ' (loop)' : ''} gain ${g.toFixed(2)} detune ${(detune ?? 0).toFixed(2)} delay ${vary?.delayMs ?? 0}`);
       if (loop) this.loops.set(key, { src, gain });
       else src.onended = () => gain.disconnect();
     });

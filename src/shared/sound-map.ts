@@ -111,16 +111,77 @@ export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine',
 
 /** A one-shot sfx id when a behaviour starts, instead of the behaviour's own generic sound. */
 export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
-  duck: { panicRun: 'panic', shortFlight: 'quackquack' },
-  guineapig: { rumbleStrut: 'rumble' },
+  // species sounds 2 (research: ~/.orca research pet-sounds-behaviours.md; clips: scripts/sounds/make-pack.mjs). The
+  // behaviours marked "flavour" in behaviour/flavour.ts are the new ones; the rest are older behaviours given a voice.
+  cat: {
+    chatter: 'chatter', slowBlink: 'purrlet', zoomies: 'patter',
+    pounceWiggle: 'patter', bellyTrap: 'sigh', edgeScratch: 'knead', trillChat: 'trill',
+  },
+  duck: {
+    panicRun: 'panic', shortFlight: 'quackquack', dabble: 'dabble', preen: 'rustle',
+    waddleRun: 'slap', wingRouse: 'rustle', decrescendoCall: 'decrescendo', headPump: 'kwek',
+  },
+  guineapig: {
+    rumbleStrut: 'rumble', popcorn: 'hoppat', hayChew: 'munch',
+    chirrupSong: 'chirrup', noseBoop: 'bubble', popcornRun: 'hoppat',
+  },
   // temperament signatures (behaviour/temperament.ts): a roar on take-off, an excited double bark at the pointer
-  dragon: { skyGlide: 'fire', sneezeFire: 'sneeze' },
-  dog: { seekAttention: 'woofwoof' },
+  dragon: {
+    skyGlide: 'fire', sneezeFire: 'sneeze', hiccups: 'hiccup', hoardInspect: 'clink', warmBelly: 'crackle',
+    hoardCount: 'clink', wingStretch: 'wingbeat', bask: 'crackle', curiousKrrr: 'krrr', smokyYawn: 'yawn',
+  },
+  dog: {
+    seekAttention: 'woofwoof', playBow: 'playpant', tailChase: 'snort', zoomies: 'patter',
+    herdCursor: 'playpant', circleSettle: 'sigh', backWiggle: 'playgrowl', watchBoof: 'boof', littleAroo: 'aroo',
+  },
+  penguin: {
+    bellySlide: 'slide',
+    ecstaticDisplay: 'ecstatic', featherShake: 'shake', pebbleGift: 'chime', hurryWaddle: 'pitpat',
+  },
+  frog: {
+    tongueSnap: 'tongue', rainSong: 'chirrup',
+    bigGulp: 'gulp', shedStretch: 'gulp', pouchCroak: 'pouch',
+  },
+  slime: {
+    colourShift: 'shimmer', absorb: 'slurp', split: 'plip',
+    inchCreep: 'blip', bubbleRise: 'bubbles', happyHum: 'hum', towerUp: 'blip',
+  },
+  bunny: {
+    binky: 'pad', binkyHops: 'pad', digEdge: 'dig',
+    circleHonk: 'honk', noseBonk: 'snuffle', dustRoll: 'sneeze', munchLoaf: 'munch',
+  },
+  hamster: {
+    cheekStuff: 'nibble', hoard: 'rustle',
+    seedCrack: 'crack', burrowDig: 'rustle', pouchEmpty: 'click', peekaboo: 'squeak',
+  },
   // the pouch check is a cluck to the joey; standing tall to look around and the shadow-box are chuffs
-  kangaroo: { pouchPeek: 'roo-click', standTall: 'roo-chuff', shadowBox: 'roo-chuff', bigBoing: 'boing' },
+  kangaroo: {
+    pouchPeek: 'roo-click', standTall: 'roo-chuff', shadowBox: 'roo-chuff', bigBoing: 'boing', hopAbout: 'roo-hop',
+    forearmLick: 'roo-lick', alarmThump: 'roo-alarm', sideGroom: 'roo-snuffle', tailStand: 'roo-chuff',
+  },
   // the recital is its whistle song, a listening pause ends in a whimper, the climb starts with a plik; the display's
   // own song (A, C, D) is played by its hidden trick (tricks/reactions.ts lyredance)
   lyrebird: { recital: 'lyre-whistle', listen: 'lyre-whimper', perchFlight: 'lyre-plik', tailDisplay: 'lyre-plik' },
+};
+
+/**
+ * The welcome-back hello (the user returns after a while: pet-controller greet('welcomeBack')), instead of the
+ * greeting's usual sound: a cat's trill, a guinea pig's run of wheeks, a penguin's contact "haw".
+ */
+export const WELCOME_SFX: Record<string, string> = {
+  cat: 'trill', dog: 'playpant', dragon: 'krrr', duck: 'kwek', penguin: 'haw', frog: 'chirrup', slime: 'hum',
+  bunny: 'honk', hamster: 'chime', guineapig: 'wheekbout', kangaroo: 'roo-click', lyrebird: 'lyre-whistle',
+};
+
+/**
+ * Play together, call and answer: when another pet calls nearby, a pet of these species may answer in its own voice.
+ * Frogs answer a neighbour's call (antiphonal calling), ducks answer a quack with a soft "kwek", guinea pigs answer a
+ * wheek. `hears` is the calling clip or synth id; the household rate-limits answers (household/answer.ts).
+ */
+export const ANSWER_SFX: Record<string, { sfx: string; hears: (sound: string) => boolean }> = {
+  frog: { sfx: 'pouch', hears: (s) => !s.startsWith('frog/') && !s.startsWith('land/') && !s.startsWith('toys/') && !s.startsWith('treats/') },
+  duck: { sfx: 'kwek', hears: (s) => /^duck\/(quack|decrescendo)/.test(s) },
+  guineapig: { sfx: 'wheek', hears: (s) => /^guineapig\/wheek/.test(s) },
 };
 
 /**
@@ -148,45 +209,60 @@ export const CLIP_FOR: Record<string, Record<string, string[]>> = {
   cat: {
     meow: ['cat/meow2', 'cat/meow3'], purr: ['cat/purr'], chime: ['cat/chirp'], hiss: ['cat/hiss'], mrrp: ['cat/mrrp1', 'cat/mrrp2'],
     complain: ['cat/complain'], dizzy: ['cat/dizzy'], sigh: ['cat/sigh'], land: THUMP,
+    chatter: ['cat/chatter1', 'cat/chatter2'], trill: ['cat/trill1', 'cat/trill2'], purrlet: ['cat/purrlet'], patter: ['cat/patter'],
+    knead: ['cat/knead'],
   },
   dog: {
     woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'], whine: ['dog/whine'],
     woofwoof: ['dog/woofwoof'], grumble: ['dog/grumble1', 'dog/grumble2'], yelp: ['dog/yelp'], sigh: ['dog/sigh'], land: THUMP,
+    playpant: ['dog/playpant1', 'dog/playpant2'], snort: ['dog/snort1', 'dog/snort2'], playgrowl: ['dog/playgrowl'], boof: ['dog/boof'],
+    aroo: ['dog/aroo'], patter: ['dog/patter'],
   },
   duck: {
     quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'], panic: ['duck/panic_series'], quackquack: ['duck/quackquack'],
     squeaktoy: ['duck/squeak1', 'duck/squeak2'], squeakout: ['duck/squeak_release'], chatter: ['duck/chatter'], dizzy: ['duck/dizzy'],
     sigh: ['duck/sigh'], land: FLAP,
+    kwek: ['duck/kwek1', 'duck/kwek2'], decrescendo: ['duck/decrescendo'], dabble: ['duck/dabble'], slap: ['duck/slap'], rustle: ['duck/rustle'],
   },
   penguin: {
     squeak: ['penguin/squawk1', 'penguin/squawk2'], chime: ['penguin/chirp'], squawk: ['penguin/squawk3'], bray: ['penguin/squawk4'],
     coo: ['penguin/coo'], dizzy: ['penguin/dizzy'], sigh: ['penguin/sigh'], land: FLAP,
+    ecstatic: ['penguin/ecstatic'], haw: ['penguin/haw'], slide: ['penguin/slide'], shake: ['penguin/shake'], pitpat: ['penguin/pitpat'],
   },
   frog: {
     croak: ['frog/croak1', 'frog/croak2', 'frog/croak3'], ribbit: ['frog/ribbit'], grunt: ['frog/grunt'], blrrp: ['frog/blrrp1', 'frog/blrrp2'],
     trill: ['frog/trill'], croakbig: ['frog/croak_big'], dizzy: ['frog/dizzy'], sigh: ['frog/sigh'], eep: ['frog/eep'], land: SPLAT,
+    pouch: ['frog/pouch1', 'frog/pouch2'], tongue: ['frog/tongue'], gulp: ['frog/gulp'], chirrup: ['frog/chirrup'],
   },
   dragon: {
     fire: ['dragon/squeak_roar1', 'dragon/squeak_roar2'], sneeze: ['dragon/sneeze_puff'], growl: ['dragon/growl'], puff: ['dragon/puff1', 'dragon/puff2'],
     snort: ['dragon/snort'], purr: ['dragon/purr'], hiss: ['dragon/hiss'], dizzy: ['dragon/dizzy'], sigh: ['dragon/sigh'], land: FLAP,
+    krrr: ['dragon/krrr'], crackle: ['dragon/crackle'], clink: ['dragon/clink'], wingbeat: ['dragon/wingbeat'],
+    hiccup: ['dragon/hiccup1', 'dragon/hiccup2'], yawn: ['dragon/yawn'],
   },
   slime: {
     boing: ['slime/bloop'], pop: ['slime/squelch1', 'slime/squelch2'], schlup: ['slime/schlup'], wobble: ['slime/wobble'], splort: ['slime/splort'],
     blorp: ['slime/blorp'], dizzy: ['slime/dizzy'], sigh: ['slime/deflate'], wheee: ['slime/wheee'], land: SPLAT,
+    blip: ['slime/blip1', 'slime/blip2'], bubbles: ['slime/bubbles'], slurp: ['slime/slurp'], plip: ['slime/plip'], hum: ['slime/hum'],
+    shimmer: ['slime/shimmer'],
   },
   bunny: {
     snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'], brux: ['bunny/tooth_purr'], honk: ['bunny/honk'],
     grunt: ['bunny/grunt1', 'bunny/grunt2'], dizzy: ['bunny/dizzy'], sigh: ['bunny/sigh'], land: THUMP,
+    pad: ['bunny/pad'], dig: ['bunny/dig'], sneeze: ['bunny/sneeze1', 'bunny/sneeze2'], munch: ['bunny/munch'],
   },
   hamster: {
     squeak: ['hamster/squeak1', 'hamster/squeak2', 'hamster/squeak3'], chime: ['hamster/chitter'], brux: ['hamster/brux'], squeal: ['hamster/squeal'],
     dizzy: ['hamster/dizzy'], sigh: ['hamster/sigh'], land: THUMP,
+    nibble: ['hamster/nibble1', 'hamster/nibble2'], crack: ['hamster/crack'], rustle: ['hamster/rustle'], click: ['hamster/click'],
   },
   guineapig: {
     wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chut: ['guineapig/chut1', 'guineapig/chut2'],
     chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'], dizzy: ['guineapig/dizzy'], sigh: ['guineapig/sigh'], land: THUMP,
+    wheekbout: ['guineapig/wheekbout'], hoppat: ['guineapig/hoppat'], munch: ['guineapig/munch'], chirrup: ['guineapig/chirrup'],
   },
-  // kangaroo: none. Banjo's voice is synthesised (sfx.ts roo-click, roo-chuff, roo-huff, roo-joey, thump), so nothing
+  // kangaroo: none. Banjo's voice is synthesised (sfx.ts roo-click, roo-chuff, roo-huff, roo-joey, roo-lick, roo-alarm,
+  // roo-hop, roo-snuffle, thump), so nothing
   // here may name him: a clip would win over his own synth voice. The same goes for Echo the lyrebird (lyre-voices.ts).
 };
 
@@ -211,8 +287,18 @@ export const TOY_CLIPS: Record<'bounce' | 'pounce', string> = { bounce: 'toys/bo
  */
 export function clipVoiceKind(clip: string): 'vocal' | 'sfx' {
   if (clip.startsWith('land/') || clip.startsWith('toys/') || clip.startsWith('treats/')) return 'sfx';
+  if (BODY_CLIPS.has(clip.replace(/\d+$/, ''))) return 'sfx';
   return clip.startsWith('duck/squeak') || clip.startsWith('bunny/thump') ? 'sfx' : 'vocal';
 }
+
+/** Species sounds 2 that are the body, not the voice: paws, feet, wings, feathers, chewing, digging, water, embers. */
+const BODY_CLIPS: ReadonlySet<string> = new Set([
+  'cat/patter', 'cat/knead', 'dog/patter', 'dragon/crackle', 'dragon/clink', 'dragon/wingbeat',
+  'duck/dabble', 'duck/slap', 'duck/rustle', 'penguin/slide', 'penguin/shake', 'penguin/pitpat',
+  'frog/tongue', 'frog/gulp', 'slime/blip', 'slime/bubbles', 'slime/slurp', 'slime/plip', 'slime/shimmer',
+  'bunny/pad', 'bunny/dig', 'bunny/munch', 'hamster/nibble', 'hamster/crack', 'hamster/rustle', 'hamster/click',
+  'guineapig/hoppat', 'guineapig/munch',
+]);
 
 /**
  * A synthesised voice sent without a clip: a vocalisation takes its turn in the household voice lane like a recorded
@@ -312,6 +398,8 @@ export function triggerableSfx(species: string): Set<string> {
   for (const v of Object.values(SPECIES_SOUND_OVERRIDE[species] ?? {})) out.add(v);
   for (const v of Object.values(REACTION_SFX[species] ?? {})) out.add(v);
   for (const v of Object.values(BEHAVIOUR_SFX[species] ?? {})) out.add(v);
+  if (WELCOME_SFX[species]) out.add(WELCOME_SFX[species]!);
+  if (ANSWER_SFX[species]) out.add(ANSWER_SFX[species]!.sfx);
   if (OFFENDED_SFX[species]) out.add(OFFENDED_SFX[species]!);
   return out;
 }

@@ -48,6 +48,7 @@ import type { BehaviourStore } from './behaviour-store.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
+import { pickAnswer, startles } from '../shared/household/answer.js';
 import type { SettingsStore } from './settings-store.js';
 
 const FAST_MS = 33;
@@ -121,6 +122,9 @@ export class Household {
   budget: BudgetState = defaultBudget(Date.now());
   activity: ActivityState = defaultActivity(Date.now());
   private lane: LaneState = emptyLane();
+  /** call and answer (household/answer.ts): each pet's last answer, and the household's */
+  private answeredAt = new Map<string, number>();
+  private houseAnsweredAt = 0;
   private bubbles: BubbleLane = emptyBubbleLane();
   private director: DirectorMemory = emptyDirectorMemory();
   private run: { run: JointRun; cand: JointCandidate } | null = null;
@@ -373,7 +377,26 @@ export class Household {
       const cut = this.pet(g.preempted);
       cut?.stopVoice();
     }
+    if (g.play) this.afterVoice(id, kind, clip, now, g.delayMs);
     return g.play ? g.delayMs : null;
+  }
+
+  /** Play together, call and answer: another pet may answer this call, and an alarm thump makes the others look up. */
+  private afterVoice(id: string, kind: VoiceKind, sound: string, now: number, delayMs: number): void {
+    const caller = this.pet(id);
+    const others = this.all().filter((p) => p.petId !== id);
+    if (!caller || others.length === 0) return;
+    if (startles(sound)) {
+      for (const p of others) setTimeout(() => p.lookUp(), delayMs + 250 + Math.round(Math.random() * 300));
+      return;
+    }
+    const listeners = others.map((p) => ({ id: p.petId, species: p.species(), lastAnswerAt: this.answeredAt.get(p.petId) ?? 0 }));
+    const a = pickAnswer({ id, species: caller.species() }, sound, kind === 'vocal', listeners, this.houseAnsweredAt, now, Math.random);
+    if (!a) return;
+    if (this.pet(a.id)?.answerCall(a.sfx, delayMs + a.delayMs)) {
+      this.answeredAt.set(a.id, now);
+      this.houseAnsweredAt = now;
+    }
   }
 
   releaseLoop(id: string): void {

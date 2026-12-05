@@ -63,8 +63,9 @@ import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
   JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, joeySqueakOk,
-  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL,
+  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX,
 } from '../shared/sound-map.js';
+import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMemory } from '../shared/behaviour/flavour.js';
 import { MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic } from '../shared/lyrebird/mimic.js';
 import { pickPhrase } from '../shared/lyrebird/phrases.js';
 import { micProblemBubble, micProblemDisables, type MicProblem } from '../shared/lyrebird/mic.js';
@@ -187,6 +188,8 @@ export class PetController {
   private needs: Needs = { ...DEFAULT_NEEDS };
   private ruffle = 0;
   private memory: ChooserMemory = emptyMemory(localDay(Date.now()));
+  /** the hourly cap on the species-sounds-2 flavour behaviours (behaviour/flavour.ts) */
+  private flavour: FlavourMemory = emptyFlavour();
   private interactions: InteractionState = defaultInteractionState();
   /** one budget and one activity for the household (shared by every pet); local only without a household */
   private localBudget: BudgetState = defaultBudget(Date.now());
@@ -237,6 +240,9 @@ export class PetController {
   private curiositySpikeAt = 0;
   /** temperament: when the pet last ate (the hamster stuffs its cheeks after, the guinea pig wheeks when it has been a while) */
   private lastFedAt = Date.now();
+  /** dev only (PERCH_DEBUG_TEMPER): how many forced so far (cycles the list) */
+  private debugTemperN = 0;
+  private debugTemperStaggered = false;
   /** dev only (PERCH_DEBUG_TEMPER=<behaviour id>): when to force that behaviour next */
   private debugTemperAt = Date.now() + 4000;
   private rubActiveSince: number | null = null;
@@ -675,7 +681,11 @@ export class PetController {
         activity: this.activity.activity,
         budget: this.budget,
         gates: this.gates(now),
-        scoreMul: mergeScoreMul(this.scoreMul(), temperScoreMul(this.temperCtx(now))),
+        scoreMul: mergeScoreMul(
+          this.scoreMul(),
+          temperScoreMul(this.temperCtx(now)),
+          flavourScoreMul(sp.id, this.flavour, now, (id) => sp.behaviours.find((b) => b.id === id)?.kind),
+        ),
       },
       this.memory,
       Math.random,
@@ -683,21 +693,15 @@ export class PetController {
     // the social director: maybe a joint behaviour with a pet nearby instead of this solo pick (SPEC §3.3)
     if (this.hh && pick.def.id !== IDLE_BEHAVIOUR.id && this.hh.offerJoint(this.petId, pick.def.id, pick.score, now)) return null;
     if (pick.def.id !== IDLE_BEHAVIOUR.id) this.memory = recordPick(this.memory, pick.def.id, now);
+    if (isFlavour(sp.id, pick.def.id)) this.flavour = recordFlavour(this.flavour, now, pick.def.kind);
     if ((pick.def.kind === 'setPiece' || pick.def.kind === 'rare') && can(this.budget, 'setPiece', this.gates(now), now)) {
       this.budget = spend(this.budget, 'setPiece', now);
     }
     // Under DND the wander distance is capped at 100 px by never allowing travel (see travelAllowed).
     if (pick.def.sound && this.soundsAllowed(now) && can(this.budget, 'sound', this.gates(now), now)) {
       this.budget = spend(this.budget, 'sound', now);
-      const delay = Math.max(0, pick.def.sound.at * pick.durationMs);
+      const delay = this.behaviourSound(sp.id, pick);
       const id = pick.def.id;
-      // a behaviour with its own clip (the duck's panic run) plays that instead of the generic call
-      const own = BEHAVIOUR_SFX[sp.id]?.[id];
-      setTimeout(() => {
-        if (this.state.behaviour?.id !== id) return;
-        if (own) this.playSfxId(own, 2);
-        else this.sfx(pick.def.sound!.id, 2);
-      }, delay);
       // the kangaroo's joey peeks out a beat later and may squeak (rate-limited; rides on this behaviour's sound budget)
       if (sp.id === 'kangaroo' && JOEY_PEEK_DELAY_MS[id] !== undefined) {
         setTimeout(() => {
@@ -726,6 +730,23 @@ export class PetController {
     }
     this.behaviourFx(sp.id, pick);
     return pick;
+  }
+
+  /**
+   * A behaviour's sound, `sound.at` of the way in: its species' own clip (BEHAVIOUR_SFX: the duck's panic run, the
+   * cat's chatter) or the generic sound id. Returns the delay. The caller has checked the budget and the mute.
+   */
+  private behaviourSound(species: string, pick: BehaviourPick): number {
+    if (!pick.def.sound) return 0;
+    const delay = Math.max(0, pick.def.sound.at * pick.durationMs);
+    const id = pick.def.id;
+    const own = BEHAVIOUR_SFX[species]?.[id];
+    setTimeout(() => {
+      if (this.state.behaviour?.id !== id) return;
+      if (own) this.playSfxId(own, 2);
+      else this.sfx(pick.def.sound!.id, 2);
+    }, delay);
+    return delay;
   }
 
   /** A signature's own effect (the dragon's fire puff, the frog's fly, the cat's cup), part-way into the behaviour. */
@@ -772,20 +793,32 @@ export class PetController {
     if (this.dnd(now) || this.quietHours(now) || this.shy || ic?.meeting || ic?.fullscreen || this.store.get().temperament === 'off') this.act({ type: 'cancelTrick' });
   }
 
-  /** Dev only: PERCH_DEBUG_TEMPER=<behaviour id> plays that behaviour every ~12 s, skipping budget and activity. */
+  /**
+   * Dev only: PERCH_DEBUG_TEMPER=<behaviour id>[,<id>…] plays those behaviours in turn (each pet the ones its species
+   * has), one every ~12 s (PERCH_DEBUG_TEMPER_MS), skipping budget and activity, with their sounds (preview clips).
+   */
   private debugTemper(now: number): void {
-    const id = process.env.PERCH_DEBUG_TEMPER;
-    if (!id || app.isPackaged || now < this.debugTemperAt) return;
+    const list = (process.env.PERCH_DEBUG_TEMPER ?? '').split(',').filter((x) => this.speciesDef()?.behaviours.some((b) => b.id === x));
+    if (list.length === 0 || app.isPackaged) return;
+    // stagger the pets of a household (1.5 s apart), so their moments and sounds take turns
+    if (this.debugTemperN === 0 && !this.debugTemperStaggered) {
+      this.debugTemperStaggered = true;
+      this.debugTemperAt += Math.max(0, this.hh?.all().indexOf(this) ?? 0) * 1500;
+    }
+    if (now < this.debugTemperAt) return;
+    const id = list[this.debugTemperN % list.length]!;
     const st = this.state;
     const walking = st.mode === 'walk' && !!st.behaviour && !st.behaviour.id.startsWith('scripted:');
     if (st.mode !== 'idle' && st.mode !== 'sit' && !walking) return;
     if (this.hh?.holds(this.petId)) return;
     const def = this.speciesDef()?.behaviours.find((b) => b.id === id);
     if (!def) return;
-    this.debugTemperAt = now + 12_000;
+    this.debugTemperAt = now + (Number(process.env.PERCH_DEBUG_TEMPER_MS) || 12_000);
+    this.debugTemperN++;
     const pick: BehaviourPick = { def, variant: 0, durationMs: Math.round((def.durationMs[0] + def.durationMs[1]) / 2), score: 1 };
     this.act({ type: 'behave', pick });
     this.behaviourFx(this.species(), pick);
+    if (this.soundsAllowed(now)) this.behaviourSound(this.species(), pick);
   }
 
   private env(displays: DisplayInfo[] = this.overlays.displays(), now = Date.now()): PetEnv {
@@ -1048,7 +1081,10 @@ export class PetController {
     if (this.dnd(now) || this.quietHours(now)) return;
     this.needs = applyNeedEffects(this.needs, { affection: -0.1 });
     if ((kind === 'morning' || launch) && this.seasonGreet(now, kind)) return;
-    this.playReaction('greet', now);
+    // coming back after a while: the species' own welcome (a cat's trill, a guinea pig's run of wheeks, a penguin's haw)
+    const welcome = kind === 'welcomeBack' ? WELCOME_SFX[this.species()] : undefined;
+    this.playReaction('greet', now, !!welcome);
+    if (welcome && this.soundsAllowed(now)) setTimeout(() => this.playSfxId(welcome, 1), 250);
     this.sayLine(kind);
   }
 
@@ -1705,6 +1741,36 @@ export class PetController {
     if (key === 'bonk5' && this.species() === 'kangaroo' && this.soundsAllowed(now)) {
       setTimeout(() => this.joeySqueak(Date.now()), JOEY_PEEK_DELAY_MS.bonk5);
     }
+  }
+
+  /**
+   * Play together, call and answer: another pet just called and this one answers in its own voice (a frog croaks back,
+   * a duck kweks). False when it can't: muted, asleep, busy being held or tricking. The household rate-limits.
+   */
+  answerCall(sfxId: string, delayMs: number): boolean {
+    const now = Date.now();
+    if (!this.soundsAllowed(now) || !this.mayJoinIn(now)) return false;
+    setTimeout(() => {
+      if (this.soundsAllowed(Date.now())) this.playSfxId(sfxId, 1);
+    }, delayMs);
+    return true;
+  }
+
+  /** Play together: a startling sound nearby (the kangaroo's alarm thump): this pet looks up, silently. */
+  lookUp(): void {
+    if (this.mayJoinIn(Date.now())) this.playReaction('listen', Date.now(), true);
+  }
+
+  /**
+   * Can this pet join in an unprompted household moment (answer a call, look up)? Not while hidden, held, falling,
+   * asleep or mid-trick, and never during Focus together, a meeting or a fullscreen app.
+   */
+  private mayJoinIn(now: number): boolean {
+    if (this.shy || this.focusing()) return false;
+    const mode = this.state.mode;
+    if (mode === 'drag' || mode === 'fall' || mode === 'sleep' || mode === 'trick') return false;
+    const ic = this.hh?.interruptState(now);
+    return !ic?.meeting && !ic?.fullscreen;
   }
 
   private soundsAllowed(now: number): boolean {

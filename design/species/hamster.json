@@ -62,7 +62,7 @@
       "effects": { "boredom": -0.12, "curiosity": -0.05 },
       "cooldownMs": 300000, "durationMs": [4000, 7000], "body": "sit", "anim": "gulp", "gates": [],
       "variants": ["finds a seed in the bedding, stuffs it in the left cheek", "stuffs a seed, checks the cheek with a paw, stuffs another", "tries to stuff a seed into an already-full cheek, it pops back out"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
       "recipe": "SIGNATURE. Rig plays 'gulp' as cheek stuffing: a seed sprite appears at the front paws; hamster turns it twice, pushes it into the mouth; the cheek morph steps up one level (cheekFill 0..3: cheek scale 1.0, 1.35, 1.7, 2.0) with a 12% overshoot. glanceAtUser with full cheeks. cheekFill persists until hoard or sleep."
     },
     {
@@ -118,6 +118,42 @@
       "variants": ["two sudden straight-up jumps", "three jumps, turns round in mid-air on the last"],
       "sound": { "id": "squeak", "at": 0.2 }, "line": null,
       "recipe": "No anticipation (that is the joke). 2 to 4 sudden vertical jumps of 0.2 units with all four feet leaving at once, legs splay mid-air, small squash on each landing. Last jump may flip facing."
+    },
+    {
+      "id": "seedCrack", "kind": "ambient", "base": 0.5,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.3 } }, "traits": {},
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 1200000, "durationMs": [2000, 4000], "body": "sit", "anim": "chomp", "gates": [],
+      "variants": ["turns a seed in its paws and cracks it", "crack, nibble, drops the shell"],
+      "sound": { "id": "call", "at": 0.4 }, "line": null,
+      "recipe": "Holds a sunflower seed in both paws, turns it, cracks it and drops the shell."
+    },
+    {
+      "id": "burrowDig", "kind": "ambient", "base": 0.45,
+      "needs": { "boredom": { "kind": "up", "strength": 0.4 } }, "traits": { "energetic": 0.5 },
+      "effects": { "boredom": -0.15 },
+      "cooldownMs": 2400000, "durationMs": [3000, 5000], "body": "stay", "anim": "sniff", "gates": [],
+      "variants": ["pushes bedding about to build a nest", "digs, kicks bedding back, pops up"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "Pushes imaginary bedding about with its nose and paws, building a nest."
+    },
+    {
+      "id": "pouchEmpty", "kind": "rare", "base": 0.3,
+      "needs": {}, "traits": { "silly": 0.6 },
+      "effects": {},
+      "cooldownMs": 10800000, "durationMs": [2500, 4000], "body": "hold", "anim": "happy", "gates": ["setPiece"],
+      "variants": ["pushes its cheeks forward, seeds tumble out", "empties the pouches, looks proud"],
+      "sound": { "id": "call", "at": 0.5 }, "line": null,
+      "recipe": "Pushes both cheeks forward with its paws and a pile of seeds tumbles out; a few contented clicks."
+    },
+    {
+      "id": "peekaboo", "kind": "social", "base": 0.45,
+      "needs": { "curiosity": { "kind": "up", "strength": 0.5 } }, "traits": { "curious": 0.7 },
+      "effects": { "curiosity": -0.1 },
+      "cooldownMs": 1800000, "durationMs": [1500, 3000], "body": "stay", "anim": "stare", "gates": ["cursorOnDisplay"],
+      "variants": ["looks up at the pointer, ducks", "pops up, squeaks, ducks"],
+      "sound": { "id": "squeak", "at": 0.2 }, "line": null,
+      "recipe": "Pops its head up to look at the pointer, squeaks quietly, and ducks."
     }
   ],
   "micro": [

@@ -26,7 +26,7 @@
       "effects": { "boredom": -0.1 },
       "cooldownMs": 120000, "durationMs": [5000, 12000], "body": "sit", "anim": "gulp", "gates": [],
       "variants": ["a long hay strand disappears into the mouth bit by bit", "chews, stops, stares into the middle distance, chews again", "two strands at once, one in each corner of the mouth"],
-      "sound": null, "line": null,
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
       "recipe": "A hay strand (thin flat green-gold box) sticks out of the mouth and shortens in steps as the jaw chews at 6 Hz (head bobs 2 deg per chew). Stare variant: chewing pauses for 1.2 s with the strand still hanging out, then resumes."
     },
     {
@@ -136,6 +136,42 @@
       "variants": ["sways the hips side to side while rumbling", "rumblestrut, a popcorn, then a loaf"],
       "sound": { "id": "purr", "at": 0.1 }, "line": null,
       "recipe": "Rumblestrut, a showing-off dance: steps slowly in place, rump swaying side to side (yaw 12 deg at 2 Hz), head held high, while a deep rumble plays."
+    },
+    {
+      "id": "chirrupSong", "kind": "rare", "base": 0.2,
+      "needs": {}, "traits": { "curious": 0.4 },
+      "effects": {},
+      "cooldownMs": 21600000, "durationMs": [2500, 4000], "body": "stay", "anim": "listen", "gates": ["setPiece", "sound", "awakeLong"],
+      "variants": ["sits perfectly still and warbles", "a soft bird-like song"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "Sits perfectly still, head up, and warbles a soft bird-like song (guinea pigs do this; nobody is sure why)."
+    },
+    {
+      "id": "noseBoop", "kind": "social", "base": 0.45,
+      "needs": { "affection": { "kind": "up", "strength": 0.6 } }, "traits": { "sociable": 0.7 },
+      "effects": { "affection": -0.15 },
+      "cooldownMs": 2400000, "durationMs": [2500, 4000], "body": "approachCursor", "anim": "reach", "gates": ["travel", "cursorOnDisplay"],
+      "variants": ["trots to the pointer, nose to nose", "stretches its neck out for a sniff"],
+      "sound": { "id": "call", "at": 0.85 }, "line": null,
+      "recipe": "Trots to the pointer and stretches its neck out, nose to \"nose\", with a happy bubble."
+    },
+    {
+      "id": "popcornRun", "kind": "setPiece", "base": 0.35,
+      "needs": { "boredom": { "kind": "up", "strength": 0.6 } }, "traits": { "energetic": 0.8 },
+      "effects": { "boredom": -0.25 },
+      "cooldownMs": 3600000, "durationMs": [3000, 5000], "body": "zoomies", "anim": "hop", "gates": ["travel", "setPiece", "notReducedMotion"],
+      "variants": ["runs, popcorning every few steps", "a run with three popcorn hops"],
+      "sound": { "id": "call", "at": 0.1 }, "line": null,
+      "recipe": "A run with popcorn hops every few steps: the whole body pops up and twists."
+    },
+    {
+      "id": "furShake", "kind": "ambient", "base": 0.5,
+      "needs": {}, "traits": {},
+      "effects": {},
+      "cooldownMs": 1500000, "durationMs": [1000, 1600], "body": "stay", "anim": "shiver", "gates": [],
+      "variants": ["a quick full-body shake after grooming", "shake, ears flapping, then settles"],
+      "sound": null, "line": null,
+      "recipe": "A quick full-body shake from nose to rump after a groom, ears flapping, then settles back into a loaf."
     }
   ],
   "micro": [
