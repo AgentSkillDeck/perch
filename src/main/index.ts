@@ -560,7 +560,7 @@ function main(): void {
           return pet0.isShy() || pet0.dnd(now) || pet0.quietHours(now) || s.get().paused || pet0.isRecording() || hh.isFullscreen();
         },
         // nothing while you type or are away, and within the interruption budget (the reveal is a set piece)
-        momentOk: () => pet0.canRevealFind(),
+        momentOk: (heldForMs) => pet0.canRevealFind(heldForMs),
         reveal: (_item, line) => pet0.revealFind(line),
         petsAction: (a) => hh.petsAction(a),
       });

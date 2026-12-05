@@ -2281,8 +2281,8 @@ export class PetController {
    * already waits out quiet, shy, meetings, full screen and pauses.
    */
   /** A calm moment for the album's reveal (src/main/wardrobe.ts momentOk; src/shared/album.ts revealMomentOk). */
-  canRevealFind(now = Date.now()): boolean {
-    return revealMomentOk(this.budget, this.gates(now), now);
+  canRevealFind(heldForMs = 0, now = Date.now()): boolean {
+    return revealMomentOk(this.budget, this.gates(now), now, heldForMs);
   }
 
   /**

@@ -8,7 +8,8 @@
  *
  * The reveal is gentle: it waits out quiet, shy, meetings and full screen (holdGifts), and also for a calm moment
  * (momentOk: not while you type, not while you are away, and within the interruption budget), checked again every
- * couple of minutes until one comes. Nothing is marked found until it can be shown.
+ * couple of minutes until one comes (after 45 minutes the budget stops counting, so other lines never starve a find).
+ * Nothing is marked found until it can be shown.
  *
  * Hook for other features: `grantFind(source)` awards a find (the next everyday draw, brought forward; still at most
  * one find a day, and it waits for a calm moment like any other). Nothing calls it yet; a focus session could.
@@ -39,9 +40,10 @@ export interface WardrobeDeps {
   holdGifts: () => boolean;
   /**
    * A calm moment for the reveal: not while the user types, not while they are away, and within the interruption
-   * budget. Default: always calm.
+   * budget. `heldForMs`: how long this find has waited for one (after a while the budget stops counting; see
+   * src/shared/album.ts revealMomentOk). Default: always calm.
    */
-  momentOk?: () => boolean;
+  momentOk?: (heldForMs: number) => boolean;
   /** the reveal: the lead pet sparkles and shows the find off (calmer under reduced motion), and says the line */
   reveal: (item: Accessory, line: string) => void;
   /** the time zone for the hemisphere (seasonal pages); default the system's */
@@ -57,6 +59,8 @@ export class WardrobeKeeper {
   private timer: NodeJS.Timeout | null = null;
   /** a granted find still to hand over (in memory: a restart forgets it) */
   private granted: FindSource | null = null;
+  /** when the due find was first held for want of a calm moment (null = not held) */
+  private momentHeldSince: number | null = null;
 
   constructor(private readonly deps: WardrobeDeps) {}
 
@@ -105,6 +109,7 @@ export class WardrobeKeeper {
       if (!due && w.lastGiftDay < w.activeDays) this.granted = null;
     }
     if (!due) {
+      this.momentHeldSince = null;
       this.schedule(CHECK_MS);
       return null;
     }
@@ -112,10 +117,14 @@ export class WardrobeKeeper {
       this.schedule(RETRY_MS);
       return null;
     }
-    if (this.deps.momentOk && !this.deps.momentOk()) {
-      this.schedule(MOMENT_RETRY_MS);
-      return null;
+    if (this.deps.momentOk) {
+      this.momentHeldSince ??= now;
+      if (!this.deps.momentOk(now - this.momentHeldSince)) {
+        this.schedule(MOMENT_RETRY_MS);
+        return null;
+      }
     }
+    this.momentHeldSince = null;
     if (fromGrant) {
       console.log(`[perch wardrobe] a find granted by ${this.granted}`);
       this.granted = null;

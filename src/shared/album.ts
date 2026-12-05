@@ -17,7 +17,7 @@
  * Nothing is paid, tradable or online.
  */
 import type { EventId } from './seasons/events.js';
-import { can, type BudgetState, type Gates } from './behaviour/budget.js';
+import { can, gateAllows, type BudgetState, type Gates } from './behaviour/budget.js';
 import {
   editionOf,
   FOUND_ACCESSORIES,
@@ -107,12 +107,18 @@ export function drawFind(w: WardrobeState, rng: () => number, catalogue: readonl
   return catalogue.find((a) => a.id === odds[odds.length - 1][0]) ?? null; // rounding
 }
 
+/** After waiting this long for budget tokens, a find needs only the policy gates (it is never starved by other lines). */
+export const REVEAL_MAX_WAIT_MS = 45 * 60_000;
+
 /**
  * A calm moment for the reveal (PetController.canRevealFind): it is unprompted, so it is a set piece: never while the
- * user types or is away, never in DND, shy or quiet hours, and only with a set-piece token (and a bubble token while
- * speech bubbles are on, so the find's line is never lost).
+ * user types or is away, never in DND, shy or quiet hours or the distress silence. For its first REVEAL_MAX_WAIT_MS it
+ * also waits for a set-piece token (and a bubble token while speech bubbles are on, so the line comes too); after that
+ * the policy gates are enough, and the reveal plays whichever parts have a token (revealParts).
  */
-export function revealMomentOk(b: BudgetState, gates: Gates, now: number): boolean {
+export function revealMomentOk(b: BudgetState, gates: Gates, now: number, heldForMs = 0): boolean {
+  if (!gateAllows(b, 'setPiece', gates, now)) return false;
+  if (heldForMs >= REVEAL_MAX_WAIT_MS) return true;
   if (!can(b, 'setPiece', gates, now)) return false;
   return !gates.speechBubbles || can(b, 'bubble', gates, now);
 }

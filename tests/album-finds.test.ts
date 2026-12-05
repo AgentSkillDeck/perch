@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ dialog: { showMessageBox: vi.fn() }, shell: { openExternal: vi.fn() } }));
 
-import { albumPages, drawFind, findOdds, findRng, findsUntilRare, revealMomentOk, revealParts, grantedGift, newSeed, nextGift, seededRng } from '../src/shared/album.js';
+import { albumPages, drawFind, findOdds, findRng, findsUntilRare, revealMomentOk, revealParts, REVEAL_MAX_WAIT_MS, grantedGift, newSeed, nextGift, seededRng } from '../src/shared/album.js';
 import {
   defaultWardrobe,
   editionOf,
@@ -191,14 +191,14 @@ function fakeStore(init: Settings) {
   return { get: () => s, update: (p: Partial<Settings>) => (s = { ...s, ...p }) } as unknown as SettingsStore & { get(): Settings };
 }
 
-function setup(opts: { calm?: () => boolean; rng?: () => number } = {}) {
+function setup(opts: { calm?: () => boolean; momentOk?: (heldForMs: number) => boolean; rng?: () => number } = {}) {
   const store = fakeStore(defaultSettings());
   const revealed: string[] = [];
   let now = new Date(2026, 10, 4, 12).getTime(); // before the festive season
   const k = new WardrobeKeeper({
     store,
     holdGifts: () => false,
-    momentOk: opts.calm,
+    momentOk: opts.momentOk ?? opts.calm,
     reveal: (item) => revealed.push(item.id),
     rng: opts.rng,
     timeZone: () => 'Australia/Brisbane',
@@ -209,7 +209,7 @@ function setup(opts: { calm?: () => boolean; rng?: () => number } = {}) {
     },
     now: () => now,
   });
-  return { store, revealed, k, advance: (days: number) => (now += days * 86_400_000) };
+  return { store, revealed, k, advance: (days: number) => (now += days * 86_400_000), advanceMs: (ms: number) => (now += ms) };
 }
 
 describe('WardrobeKeeper: a calm moment', () => {
@@ -238,6 +238,23 @@ describe('WardrobeKeeper: a calm moment', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('a find held only by the budget is never starved: the keeper passes how long it has waited', () => {
+    const waited: number[] = [];
+    // the budget is never there; the policy gates pass: calm only once the cap is reached (as revealMomentOk does)
+    const { store, k, advanceMs } = setup({ calm: undefined, momentOk: (ms) => (waited.push(ms), ms >= REVEAL_MAX_WAIT_MS) });
+    expect(k.check()).toBeNull();
+    for (let t = 0; t < 22; t++) {
+      advanceMs(2 * 60_000);
+      expect(k.check()).toBeNull();
+    }
+    advanceMs(2 * 60_000); // 46 min held
+    expect(k.check()).toBe('party-hat');
+    k.stop();
+    expect(waited[0]).toBe(0);
+    expect(waited[waited.length - 1]).toBe(46 * 60_000);
+    expect(store.get().wardrobe.found).toEqual(['party-hat']);
   });
 
   it('the first check gives the install its draw seed and leaves the finds alone', () => {
@@ -329,6 +346,18 @@ describe('the reveal respects the interruption budget, typing and shy mode', () 
     const noBubble = spend(full(), 'bubble', now);
     expect(revealMomentOk(noBubble, gates(), now)).toBe(false);
     expect(revealMomentOk(noBubble, gates({ speechBubbles: false }), now)).toBe(true);
+  });
+
+  it('after REVEAL_MAX_WAIT_MS the budget stops counting, the policy gates never do', () => {
+    const spent = spend(spend(full(), 'setPiece', now), 'bubble', now);
+    expect(revealMomentOk(spent, gates(), now, REVEAL_MAX_WAIT_MS - 1)).toBe(false);
+    expect(revealMomentOk(spent, gates(), now, REVEAL_MAX_WAIT_MS)).toBe(true);
+    for (const g of [{ activity: 'active' as const }, { activity: 'away' as const }, { dnd: true }, { quietHours: true }]) {
+      expect(revealMomentOk(spent, gates(g), now, 10 * REVEAL_MAX_WAIT_MS)).toBe(false);
+    }
+    expect(revealMomentOk(silence(spent, now + 60_000), gates(), now, 10 * REVEAL_MAX_WAIT_MS)).toBe(false);
+    // and the reveal then plays only what has a token: no line, no set-piece spend
+    expect(revealParts(spent, gates(), now, true)).toEqual({ setPiece: false, sound: true, bubble: false });
   });
 
   it('the parts: sparkle, happy sound and one line, each only on its own token', () => {
