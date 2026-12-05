@@ -1,0 +1,160 @@
+{
+  "$comment": "Pair banter (dog + kangaroo), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (dog) or 'b' (kangaroo). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts dog-kangaroo",
+  "a": "dog",
+  "b": "kangaroo",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "dog-kangaroo-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Hi! Hi! You bounce! Can I bounce?",
+          "action": "wave",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "G'day, mate! Bounce away, plenty of floor.",
+          "action": "wave",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Catch me if you can! Boing!",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Running! You're hopping! This is the best!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "I'll lie by your feet. They're big feet.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "b",
+          "say": "Good spot. The joey likes you too.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Who's faster? Hops or paws?",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "a",
+          "say": "Paws! Wait, you won. Again!",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-05",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Watch me stand tall! Wobble, wobble.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Lovely try. Lean on your tail. Oh.",
+          "action": "happy",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "They threw the ball for you. I'm fine.",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Here, mate. You fetch the next one.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-07",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Hear that? My ears caught it first.",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "I heard it too! What was it?",
+          "action": "listen",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "dog-kangaroo-08",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Bone for me! Best day!",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Sweet potato for me. Cheers, mate.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    }
+  ]
+}

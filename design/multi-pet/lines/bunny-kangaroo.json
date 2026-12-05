@@ -1,0 +1,166 @@
+{
+  "$comment": "Pair banter (bunny + kangaroo), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (bunny) or 'b' (kangaroo). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts bunny-kangaroo",
+  "a": "bunny",
+  "b": "kangaroo",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "bunny-kangaroo-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "G'day, little hopper! Fellow boinger?",
+          "action": "wave",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "A giant bunny! With a pocket!",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Race you! Hop hop hop!",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Big hops beat quick hops. Probably.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "Binky! Points for style.",
+          "action": "dance",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Lean on my tail if you like.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Softest backrest on the whole desk.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Who hops higher? Thinking it's me.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "Watch this boing. Then decide.",
+          "action": "happy",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-05",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Copy me. Stand tall on your tail.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "I don't have that much tail.",
+          "action": "shake",
+          "mood": "silly"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "You got pats first. I'm thumping a foot.",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Plenty of pats for both of us.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-07",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "My ears are bigger, you know.",
+          "action": "listen",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Mine flop better. It's a skill.",
+          "action": "think",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "bunny-kangaroo-08",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "A carrot for me! Crunch crunch.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Sweet potato for me. Fair trade.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    }
+  ]
+}

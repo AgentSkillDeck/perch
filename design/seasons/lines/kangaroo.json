@@ -1,0 +1,423 @@
+{
+  "$comment": "Season lines (kangaroo): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts kangaroo",
+  "species": "kangaroo",
+  "version": 1,
+  "lines": [
+    {
+      "id": "kangaroo-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Chilly morning. My fur's fluffed right up.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Frosty grass! It crunches under my big feet.",
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Winter. I'm a fluffy roo with a warm pouch.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Tail tucked round my feet. Toasty.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Did a few boings to warm up. It worked.",
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sit",
+      "say": "The joey's snug in the pouch. Lucky joey.",
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shook my fur. Frost went flying. Boing!",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Little shimmy! Ears wiggled, tail too.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "All shaken off. Back to my sunny spot?",
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! So much shiny paper about.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Pretty lights. I'll stand tall to see them all.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Holiday month. Is there a sweet potato feast?",
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting by the fairy lights. Warm and glowy, like summer.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "The joey hid in a gift bag. Very cosy.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Tinsel on my tail. Very festive tail.",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A present! I'll open it with my big feet.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Unwrapping with my paws. Taking ages.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "It was a carrot! Best present ever.",
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "kangaroo-season-019",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkin week. Do roos eat pumpkin? Asking.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-season-020",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Spooky week. I'll stand tall and keep watch.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-021",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Costume week. The joey's dressed as a pumpkin.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-022",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boing! That's my spooky jump. Ish.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-023",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Had a nibble of pumpkin. Spooky and sweet.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-024",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "The joey peeked out. Hello. Boo.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-025",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Birthday boings! Lots of them!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-season-026",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year with you. Thank you, mate.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-season-027",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "It's my birthday. Is the cake sweet potato?",
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-season-028",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party hops! Bounce, bounce!",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-029",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Confetti stuck in my fur. Decorated.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-030",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my little party. Boing.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-031",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Merry Christmas! Big boings by the tree!",
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-season-032",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "It's Christmas. Sunshine and you nearby. Perfect.",
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-season-033",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Christmas! Sweet potato with a bow on top.",
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-season-034",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Boinged by the tree! The bells rang too!",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-035",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Jingled the bells with my tail. Oops.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-036",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A little tree for a big-footed roo. Thank you.",
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-season-037",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New Year! A boing for every month ahead!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-season-038",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "My resolution: higher hops. Very serious goal.",
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-season-039",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A new year with you. Lovely start.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-season-040",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Three, two, one, boing! Happy New Year!",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-041",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "The fireworks went boom. I went boing.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-042",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Counted down with tiny hops. A soft new year.",
+      "emoji": []
+    }
+  ]
+}

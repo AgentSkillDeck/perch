@@ -43,7 +43,8 @@
     "frog": { "desc": "leap toward the cursor", "anim": "hop", "then": "sit", "sound": "call" },
     "dragon": { "desc": "smoke puff", "anim": "puff", "then": "happy", "sound": "pop" },
     "slime": { "desc": "wobble", "anim": "squish", "then": "happy", "sound": "boop" },
-    "guineapig": { "desc": "a popcorn, then a wheek up at the cursor", "anim": "hop", "then": "reach", "sound": "call" }
+    "guineapig": { "desc": "a popcorn, then a wheek up at the cursor", "anim": "hop", "then": "reach", "sound": "call" },
+    "kangaroo": { "desc": "stands tall on the tail to look at the cursor, then a big boing", "anim": "reach", "then": "hop", "sound": "call" }
   },
 
   "toys": {

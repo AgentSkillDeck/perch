@@ -1,0 +1,160 @@
+{
+  "$comment": "Pair banter (cat + kangaroo), design/multi-pet/SPEC.md §4 and A.3. 'by' is 'a' (cat) or 'b' (kangaroo). Seed-line voice; kid-safe in both modes; {name} = speaker, {other} = listener. Validate: npx tsx scripts/check-lines.ts cat-kangaroo",
+  "a": "cat",
+  "b": "kangaroo",
+  "version": 1,
+  "exchanges": [
+    {
+      "id": "cat-kangaroo-01",
+      "context": "greet",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "G'day! I've got a joey, want to say hi?",
+          "action": "wave",
+          "mood": "happy"
+        },
+        {
+          "by": "a",
+          "say": "A tiny one in a pocket. Acceptable.",
+          "action": "sit",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-02",
+      "context": "play",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Your tail moves. I must chase it.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "b",
+          "say": "Go on then. I'll boing out of reach.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-03",
+      "context": "rest",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Sunny spot here. Big enough for two.",
+          "action": "sit",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "Fine. You keep the warm half.",
+          "action": "sleep",
+          "mood": "sleepy"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-04",
+      "context": "contest",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Staring contest. I never blink first.",
+          "action": "think",
+          "mood": "proud"
+        },
+        {
+          "by": "b",
+          "say": "My ears turned away. Does that count?",
+          "action": "listen",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-05",
+      "context": "mimic",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Try my lounge. On your side, elbow down.",
+          "action": "happy",
+          "mood": "silly"
+        },
+        {
+          "by": "a",
+          "say": "Cats invented lounging, thank you.",
+          "action": "sit",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-06",
+      "context": "jealous",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "They patted you. I saw everything.",
+          "action": "sit",
+          "mood": "dramatic"
+        },
+        {
+          "by": "b",
+          "say": "Next pat's yours. Roo's honour.",
+          "action": "sit",
+          "mood": "gentle"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-07",
+      "context": "idle",
+      "special": null,
+      "turns": [
+        {
+          "by": "b",
+          "say": "Do you ever just stand tall and look?",
+          "action": "think",
+          "mood": "calm"
+        },
+        {
+          "by": "a",
+          "say": "I sit on high things. Same idea.",
+          "action": "listen",
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "cat-kangaroo-08",
+      "context": "treat",
+      "special": null,
+      "turns": [
+        {
+          "by": "a",
+          "say": "Fish for me. Perfect.",
+          "action": "happy",
+          "mood": "happy"
+        },
+        {
+          "by": "b",
+          "say": "Sweet potato for me. Everyone wins.",
+          "action": "happy",
+          "mood": "happy"
+        }
+      ]
+    }
+  ]
+}
