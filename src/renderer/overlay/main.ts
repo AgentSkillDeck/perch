@@ -4,6 +4,7 @@ import { SPECIES_CALL, clipFor } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import { shouldReportPointer } from '../../shared/pointer-seen.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
+import { askClick, ASK_ARM_MS, type AskPress, type AskView } from '../../shared/agent-hooks.js';
 import { CompanionView, COALESCE_MS } from './companion.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
@@ -1138,7 +1139,7 @@ function armThreadTimer(ms: number): void {
 
 function onThreadTimeout(): void {
   threadTimer = null;
-  if (threadHover) return;
+  if (threadHover || askId) return;
   hideThread();
 }
 
@@ -1183,10 +1184,11 @@ function showPetMessage(text: string, ms: number, typing = false): void {
   const replacing = !threadEl.hidden && !threadEl.classList.contains('leave') && !msgPetEl.hidden;
   if (typing) {
     bubbleEl.replaceChildren(typingDots());
+    bubbleEl.classList.remove('ask');
     bubbleEl.classList.add('typing');
   } else {
     bubbleEl.textContent = text;
-    bubbleEl.classList.remove('typing');
+    bubbleEl.classList.remove('typing', 'ask');
     // a reply closes the open turn but keeps the sent bubble on screen; an unrelated line drops a stale one
     if (!userTurnOpen) msgUserEl.hidden = true;
     userTurnOpen = false;
@@ -1237,6 +1239,72 @@ function addChoices(choices: { id: string; label: string }[]): void {
   measureThread();
   positionThread();
   scheduleShape();
+}
+
+// ---------- agent permission bubble (opt-in hooks, src/main/agents) ----------
+// Plain text only (textContent). Stays up until main clears it: answered here, answered in the terminal, or gone.
+let askId: string | null = null;
+/** when the current request appeared (performance.now()) and the press waiting for its release */
+let askShownAt = 0;
+let askPress: AskPress | null = null;
+
+function askLine(cls: string, text: string, tag = 'div'): HTMLElement {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+
+function showAsk(view: AskView | null): void {
+  if (!view) {
+    if (!askId) return;
+    askId = null;
+    if (bubbleEl.classList.contains('ask')) hideThread();
+    return;
+  }
+  if (askId !== view.id) {
+    askShownAt = performance.now();
+    askPress = null;
+  }
+  askId = view.id;
+  for (const c of companions.values()) c.hideBubble();
+  refreshSender();
+  const parts: HTMLElement[] = [askLine('ask-title', view.title)];
+  if (view.detail) parts.push(askLine('ask-detail', view.detail, 'code'));
+  if (view.where) parts.push(askLine('ask-where', view.where));
+  if (view.more > 0) parts.push(askLine('ask-more', view.more === 1 ? '1 more waiting' : `${view.more} more waiting`));
+  const row = document.createElement('div');
+  row.className = 'choices ask-actions';
+  for (const [id, label] of [['deny', 'Deny'], ['allow', 'Allow']] as const) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `ask-${id}`;
+    b.textContent = label;
+    b.dataset.ask = id;
+    row.appendChild(b);
+  }
+  parts.push(row);
+  bubbleEl.replaceChildren(...parts);
+  bubbleEl.classList.remove('typing');
+  bubbleEl.classList.add('ask');
+  msgUserEl.hidden = true;
+  userTurnOpen = false;
+  msgPetEl.hidden = false;
+  presentThread();
+  if (threadTimer !== null) clearTimeout(threadTimer);
+  threadTimer = null;
+  scheduleShape();
+  scheduleRender();
+}
+
+/** Allow / Deny under the pointer, by position (the pet's canvas can sit over the bubble's tail). */
+function askButtonAt(x: number, y: number): HTMLButtonElement | null {
+  if (!askId) return null;
+  for (const b of bubbleEl.querySelectorAll<HTMLButtonElement>('button[data-ask]')) {
+    const r = rectOf(b);
+    if (x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2) return b;
+  }
+  return null;
 }
 
 /** Trick / local lines: a plain pet bubble (respects the speech-bubbles setting unless forced). */
@@ -1382,6 +1450,11 @@ function say(msg: SayMessage): void {
     thinking = false;
     showHelp(msg);
     scheduleRender();
+    return;
+  }
+  if (askId) {
+    // the permission bubble stays put until it is answered; other lead lines are dropped meanwhile
+    if (msg.sound) playSound(msg.sound);
     return;
   }
   if (msg.thinking) {
@@ -1883,6 +1956,20 @@ window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const x = ptX(e);
   const y = ptY(e);
+  const askBtn = askButtonAt(x, y);
+  if (askBtn && askId && threadHit(x, y)) {
+    // the only way a request is ever answered: a press and release on Allow or Deny (answered on pointerup below);
+    // presses in the first moment after the request appeared don't count
+    e.preventDefault();
+    const now = performance.now();
+    askPress = now - askShownAt >= ASK_ARM_MS ? { id: askId, which: askBtn.dataset.ask === 'allow' ? 'allow' : 'deny', at: now } : null;
+    return;
+  }
+  if (askId && threadHit(x, y)) {
+    // a tap on the request itself does nothing (no chat, no dismiss)
+    e.preventDefault();
+    return;
+  }
   const choice = choiceAt(x, y);
   if (choice && threadHit(x, y)) {
     e.preventDefault();
@@ -2509,6 +2596,19 @@ perch.onClearEffects(() => {
   for (const c of companions.values()) c.hideBubble();
 });
 perch.onSay((msg) => say(msg));
+perch.onAsk((view) => showAsk(view));
+window.addEventListener('pointerup', (e) => {
+  if (e.button !== 0 || !askPress) return;
+  const press = askPress;
+  askPress = null;
+  const btn = askButtonAt(ptX(e), ptY(e));
+  const which = btn ? (btn.dataset.ask === 'allow' ? 'allow' : 'deny') : null;
+  const answer = askClick(press, { id: askId, which }, askShownAt);
+  if (!answer || !askId) return;
+  perch.askAnswer(askId, answer);
+  askId = null;
+  hideThread();
+});
 perch.onChatOpen(toggleChat);
 perch.onListen((msg) => {
   if (msg.op === 'start') {

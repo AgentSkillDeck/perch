@@ -5,6 +5,7 @@ import type { ScrapbookApi } from '../shared/scrapbook.js';
 import type { GalleryApi } from '../shared/pet-gallery.js';
 import type { WardrobeApi } from '../shared/wardrobe.js';
 import type { MyPetApi } from '../shared/my-pet/api.js';
+import type { AgentHooksApi } from '../shared/agent-hooks.js';
 
 declare global {
   interface Window {
@@ -21,6 +22,8 @@ declare global {
     perchWardrobe?: WardrobeApi;
     /** Den › Pets › Make one like my pet: photo picker, kept photo, save (src/main/my-pet.ts) */
     perchMyPet?: MyPetApi;
+    /** Den › Coding agents › Answer from Perch: the opt-in Claude Code hooks (src/main/agents/hooks-feature.ts) */
+    perchAgentHooks?: AgentHooksApi;
   }
 }
 

@@ -852,6 +852,13 @@ input:focus-visible {
 .agent .state.working {
   color: var(--accent-text);
 }
+.agent .state.waiting {
+  color: #c2410c;
+  font-weight: 600;
+}
+.agent .state {
+  white-space: nowrap;
+}
 .plinks {
   display: flex;
   gap: 16px;
@@ -1169,4 +1176,9 @@ input:focus-visible {
 }
 .disclose[aria-expanded='true'] .chev {
   margin-left: auto;
+}
+@media (prefers-color-scheme: dark) {
+  .agent .state.waiting {
+    color: #fdba74;
+  }
 }

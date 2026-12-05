@@ -305,6 +305,8 @@ export interface AgentSession {
   cpuWindow: { at: number; cpu: number }[];
   /** an agentQuiet was announced for the latest working stretch */
   alerted: boolean;
+  /** when the current state began (the menu-bar panel's "working · 4 min") */
+  stateSince?: number;
 }
 
 export type AgentEventType = 'agentStarted' | 'agentWorking' | 'agentQuiet' | 'agentExited' | 'agentLongRun';
@@ -414,6 +416,7 @@ export function stepAgents(prev: readonly AgentSession[], samples: readonly Proc
         lastCpuAt: now,
         cpuWindow: [{ at: now, cpu: r.cpu }],
         alerted: false,
+        stateSince: now,
       };
       if (r.sample.cwd) s.cwd = r.sample.cwd;
       sessions.push(s);
@@ -441,6 +444,7 @@ export function stepAgents(prev: readonly AgentSession[], samples: readonly Proc
       const announce = s.state === 'started' || s.alerted;
       s.state = 'working';
       s.workingSince = now;
+      s.stateSince = now;
       if (announce) events.push({ type: 'agentWorking', session: s });
     } else if (s.state === 'working') {
       const stretch = now - (s.workingSince ?? now);
@@ -448,6 +452,7 @@ export function stepAgents(prev: readonly AgentSession[], samples: readonly Proc
       if (idle) {
         s.state = 'quiet';
         s.workingSince = null;
+        s.stateSince = now;
         if (stretch >= QUIET_MIN_WORKING_MS && !s.alerted) {
           s.alerted = true;
           events.push({ type: 'agentQuiet', session: s });

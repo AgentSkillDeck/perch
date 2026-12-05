@@ -48,6 +48,7 @@ import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
+import type { AskView } from '../shared/agent-hooks.js';
 import { EVENTS, isNewYearMidnight, primarySets, resolveHemisphere, seasonalTrickIds, seasonView, type SeasonSet, type SeasonView } from '../shared/seasons/events.js';
 import { pickSeasonLine, seasonPool, type SeasonTrigger } from '../shared/seasons/lines.js';
 import { gentleFor, personalityFor } from '../shared/my-pet/profile.js';
@@ -1908,6 +1909,8 @@ export class PetController {
         if (this.agentLine('agentWorking', slots, now)) this.playReaction('listen', now, true);
         break;
       case 'agentQuiet':
+        // with the hooks on, Claude Code's own Stop event says this exactly (onHookStop)
+        if (!force && ev.session.agent === 'Claude Code' && ev.session.cwd && this.hookCwds.has(ev.session.cwd)) break;
         if (this.agentLine('agentQuiet', slots, now)) this.playReaction('think', now, true);
         if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
           const note = new Notification({ title: `${ev.session.agent} is waiting`, body: `${this.petName()} says it went quiet — it probably needs you.`, silent: true });
@@ -1930,6 +1933,55 @@ export class PetController {
 
   agents(): AgentSession[] {
     return this.agentSessions;
+  }
+
+  // ---- agent hooks (opt-in; src/main/agents/hooks-feature.ts) ----
+
+  /**
+   * Folders of live Claude Code hook sessions: there the hooks report waits and finishes exactly, so the process-list
+   * guess stays out of it. Sessions started before the hooks were added still get the guess.
+   */
+  hookCwds: ReadonlySet<string> = new Set();
+  private askShownId: string | null = null;
+
+  /**
+   * May the pet show a permission request now? If not, the request is released and the terminal prompt decides:
+   * an agent must never wait behind a bubble nobody can see.
+   */
+  canAsk(now = Date.now()): boolean {
+    const s = this.store.get();
+    return s.agentsEnabled && s.speechBubbles && !s.paused && !this.dnd(now) && !this.quietHours(now) && !this.demo;
+  }
+
+  /** Show (or clear, with null) the Allow / Deny bubble over the lead pet. A new request gets a little tap. */
+  showAsk(view: AskView | null): void {
+    this.overlays.sendAsk(view ? this.state.displayId : null, view);
+    const fresh = !!view && view.id !== this.askShownId;
+    this.askShownId = view ? view.id : null;
+    if (!fresh || !view) return;
+    const now = Date.now();
+    this.playReaction('listen', now, true);
+    const s = this.store.get();
+    if (s.agentsNotify && Notification.isSupported()) {
+      const note = new Notification({ title: view.title, body: s.streamerMode ? `${this.petName()} has the details.` : view.detail || `${this.petName()} has the details.`, silent: true });
+      this.liveNotes.add(note);
+      note.on('close', () => this.liveNotes.delete(note));
+      note.show();
+    }
+  }
+
+  /** A hook said an agent finished its turn: the same "it went quiet" moment as the process-list guess, but exact. */
+  onHookStop(agent: string): void {
+    const s = this.store.get();
+    if (!s.agentsEnabled || this.demo) return;
+    const now = Date.now();
+    if (this.agentLine('agentQuiet', { agent }, now)) this.playReaction('think', now, true);
+    if (s.agentsNotify && !this.dnd(now) && !this.quietHours(now) && Notification.isSupported()) {
+      const note = new Notification({ title: `${agent} is done`, body: `${this.petName()} says it's your turn.`, silent: true });
+      this.liveNotes.add(note);
+      note.on('close', () => this.liveNotes.delete(note));
+      note.show();
+    }
   }
 
   /**

@@ -58,6 +58,7 @@ import { addSavedColor, isCustomChoice, removeSavedColor, type CustomColor, type
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
 import { initWardrobe, renderWardrobe } from './wardrobe.js';
 import { initMyPet } from './my-pet.js';
+import { initAgentHooks } from './agent-hooks.js';
 import { rowMatches } from '../../shared/den-search.js';
 
 const api = window.perchSettings;
@@ -69,6 +70,8 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 
 let snap: SettingsSnapshot | null = null;
+/** Den › Coding agents › Answer from Perch (re-read when the pane opens: the file can change outside Perch) */
+let agentHooksPane: { refresh(): void } | null = null;
 
 /** species id of a pack: the procedural model, else the pack id */
 function speciesOf(pack: PackInfo): string {
@@ -228,6 +231,7 @@ function showPane(id: string, remember = false): void {
   const grp = navGroupOf(id);
   if (grp && !navOpen.has(grp.id)) setGroupOpen(grp.id, true);
   $('panes').scrollTop = 0;
+  if (id === 'agents') agentHooksPane?.refresh();
   if (remember) api.setPane(id);
   home?.sync();
   // the Pet preview only animates on its own pane: start it on the way in (it was blank when the Den opened on
@@ -1284,6 +1288,7 @@ reportPane = initReport();
 installRowIcons();
 initWardrobe({ petsAct });
 const myPet = initMyPet(api, window.perchMyPet);
+agentHooksPane = initAgentHooks(window.perchAgentHooks, $);
 buildNav();
 api.onChanged(render);
 api.onShowPane((pane) => showPane(pane));

@@ -52,6 +52,8 @@ export interface MenuDeps {
   updates?: { menuUpdate(): MenuUpdate | undefined; restart(): void; later(): void; openRelease(): void; checkNow(): void };
   /** supporting Perch: the tap tally, the milestone card and the support links (src/main/support.ts) */
   support?: SupportHandle;
+  /** Claude Code sessions from the opt-in hooks */
+  hookSessions?: () => import('../../shared/agent-hooks.js').HookSession[];
   /** 📸 photos, 🎬 clips and the anniversary card (src/main/share) */
   share?: Share | null;
 }
@@ -129,6 +131,7 @@ export function installMenu(d: MenuDeps): MenuHandle {
     update: () => d.updates?.menuUpdate(),
     supportCard: () => d.support?.card(),
     yearCard: () => d.share?.yearCardBanner(),
+    hookSessions: () => d.hookSessions?.() ?? [],
   };
   // PERCH_SHOW_POPOVER=1: open (and keep open) at the top-right of the primary work area, for screenshots and probes
   // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)

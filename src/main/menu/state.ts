@@ -5,6 +5,7 @@
 import type { MenuUpdate } from '../../shared/updates.js';
 import { app } from 'electron';
 import { shortenPath, type AgentSession } from '../../shared/agents.js';
+import { agentRows, shortDuration, type HookSession } from '../../shared/agent-hooks.js';
 import { providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import { favouriteFor, foodsFor } from '../../shared/food.js';
 import { menuSelection } from '../../shared/menu-sections.js';
@@ -41,6 +42,8 @@ export interface StateDeps {
   supportCard?(): SupportCardView | undefined;
   /** the quiet anniversary card (src/main/share), if due */
   yearCard?(): { title: string; text: string } | undefined;
+  /** Claude Code sessions from the opt-in hooks (empty while they are off) */
+  hookSessions?(): HookSession[];
 }
 
 /** A swatch colour for a preset: the species body colour, else a hue from the id. */
@@ -142,16 +145,22 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
       quietLabel: quietOn ? `Quiet until ${new Date(s.dndUntil!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Not quiet',
     },
     replies: { on: s.smartReplies, provider: providerName(s, d.brainStatuses()) },
-    agents: {
-      enabled: s.agentsEnabled,
-      rows: sessions.slice(0, 4).map((x) => ({ agent: x.agent, state: x.state === 'working' ? 'working' : x.state === 'quiet' ? 'waiting' : 'starting', where: x.cwd ? shortenPath(x.cwd, home) : '' })),
-      more: Math.max(0, sessions.length - 4),
-    },
+    agents: agentsView(sessions, s.agentsEnabled ? (d.hookSessions?.() ?? []) : [], s.agentsEnabled, home, now),
     privacy: { alerts: s.watch.privacy, mic: privacy.mic, camera: privacy.camera, note: privacy.note, keepwatch: privacy.keepwatch },
     ...(update ? { update } : {}),
     ...(support ? { support } : {}),
     ...householdState(d, pet, s),
     ...yearCardState(d),
+  };
+}
+
+/** The menu-bar panel's agent list: hook sessions (exact) first, then the process-list ones, each with its time. */
+export function agentsView(sessions: AgentSession[], hooks: HookSession[], enabled: boolean, home: string, now: number): MenuState['agents'] {
+  const rows = agentRows(sessions, hooks, home);
+  return {
+    enabled,
+    rows: rows.slice(0, 4).map((r) => ({ agent: r.agent, state: r.state, where: r.where, for: r.since !== null ? shortDuration(now - r.since) : '' })),
+    more: Math.max(0, rows.length - 4),
   };
 }
 
