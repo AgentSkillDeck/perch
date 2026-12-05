@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { RELIEF_TRICKS, TRICKS } from '../shared/tricks/index.js';
 import { foodsFor } from '../shared/food.js';
+import { SUPPORT_LABEL } from '../shared/support.js';
 import type { WatchSnapshot } from './watch/index.js';
 import { PET_COLORS } from '../shared/pet-colors.js';
 import { defaultPetName } from '../shared/species/index.js';
@@ -41,6 +42,8 @@ export interface TrayDeps {
   onHover?(): void;
   /** "Check for updates…" near Quit; the item shows only when this is set (the auto-update feature sets it) */
   checkForUpdates?(): void;
+  /** "Support Perch ☕": the support page in the default browser (src/main/support.ts) */
+  openSupport?(): void;
 }
 
 
@@ -252,6 +255,7 @@ export class PerchTray {
         ? [{ label: 'Launch at login', icon: icon('login'), type: 'checkbox' as const, checked: s.launchAtLogin, click: (i: Electron.MenuItem) => void this.toggleLaunchAtLogin(i.checked) }]
         : []),
       ...(this.deps.checkForUpdates ? [{ label: 'Check for updates…', icon: icon('update'), click: () => this.deps.checkForUpdates?.() }] : []),
+      ...(this.deps.openSupport ? [{ label: SUPPORT_LABEL, click: () => this.deps.openSupport?.() }] : []),
       { label: 'Quit Perch', icon: icon('quit'), accelerator: 'CmdOrCtrl+Q', registerAccelerator: false, click: () => app.quit() },
     ];
     // checkbox and radio items show their tick instead of an icon on macOS; keep the icon off them there

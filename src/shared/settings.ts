@@ -229,6 +229,10 @@ export interface Settings {
   supportPrompts: boolean;
   /** The milestone card's bookkeeping (src/shared/support.ts). Main-owned: changed only through the card's buttons. */
   supportCard: SupportCardState;
+  /** "Show support hints": the one-time "buy me a treat" bubble (src/shared/support.ts). Default on. */
+  supportHints: boolean;
+  /** The support hint has been said (it is said once, ever). Main-owned. */
+  supportHintShown: boolean;
   /** Streamer mode (docs/STREAMING.md): a capturable "Perch for OBS" window; overrides shy, meeting and quiet hours. Default off. */
   streamerMode: boolean;
   /** The streamer window's background: chroma green (default) or transparent. */
@@ -257,7 +261,7 @@ export interface Settings {
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5). `agentHooks` changes only
  * through the agent-hooks consent flow in main (it edits Claude Code's settings file).
  */
-export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'supportHintShown', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -338,6 +342,8 @@ export function defaultSettings(): Settings {
     firstRunAt: null,
     supportPrompts: true,
     supportCard: defaultSupportCard(),
+    supportHints: true,
+    supportHintShown: false,
     streamerMode: false,
     streamBackground: 'green',
     twitchChat: false,
@@ -535,6 +541,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (r.firstRunAt !== undefined) out.firstRunAt = sanitizeFirstRunAt(r.firstRunAt, out.firstRunAt);
   out.supportPrompts = bool(r.supportPrompts, out.supportPrompts);
   if (r.supportCard !== undefined) out.supportCard = sanitizeSupportCard(r.supportCard, out.supportCard);
+  out.supportHints = bool(r.supportHints, out.supportHints);
+  out.supportHintShown = bool(r.supportHintShown, out.supportHintShown);
   out.streamerMode = bool(r.streamerMode, out.streamerMode);
   out.streamBackground = sanitizeStreamBackground(r.streamBackground, out.streamBackground);
   out.twitchChat = bool(r.twitchChat, out.twitchChat);

@@ -118,6 +118,10 @@ export function initSupport(api: SettingsApi): SupportPane {
 
   const prompts = $('supportPrompts') as HTMLInputElement;
   prompts.addEventListener('change', () => void api.set({ supportPrompts: prompts.checked }));
+  const hints = $('supportHints') as HTMLInputElement;
+  hints.addEventListener('change', () => void api.set({ supportHints: hints.checked }));
+  // Den › About: "Support Perch ☕" opens the support page in the browser
+  $('about-support').addEventListener('click', () => open('page'));
 
   renderSupporters($('supporters'));
   renderSupporters($('aboutSupporters'));
@@ -126,6 +130,7 @@ export function initSupport(api: SettingsApi): SupportPane {
     onSnapshot(snap) {
       const s = snap.settings;
       prompts.checked = s.supportPrompts;
+      hints.checked = s.supportHints;
       // the hero: your pet first, then the others take turns, each with a little trick
       const withPortrait = snap.packs.filter((p) => p.portraitUrl);
       const mine = withPortrait.find((p) => p.manifest.id === s.petId);

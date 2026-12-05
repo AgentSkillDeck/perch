@@ -79,6 +79,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   Shimeji: '🧸',
   Shortcut: '⌘',
   'Show over full-screen apps': '🖥️',
+  'Show support hints': '💬',
   'Shy in meetings': '🙈',
   Size: '📏',
   'Sleep when idle': '💤',

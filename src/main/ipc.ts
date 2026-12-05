@@ -40,6 +40,8 @@ export interface IpcDeps {
   showStreamWindow?(): void;
   /** Allow / Deny on the agent permission bubble (src/main/agents/hooks-feature.ts); only a click gets here */
   answerAsk?(id: string, decision: 'allow' | 'deny'): void;
+  /** the support hint's bubble was tapped (src/main/support.ts) */
+  tapSupportHint?(): void;
 }
 
 function topFrame(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
@@ -201,6 +203,12 @@ export function registerIpc(deps: IpcDeps): void {
   ipcMain.on('overlay:choice', (e, id: unknown) => {
     if (displayOf(e) === null || typeof id !== 'string') return;
     deps.household?.onChoice(id);
+  });
+
+  // the support hint's bubble (src/main/support.ts): main checks it was said a moment ago, then opens the fixed page
+  ipcMain.on('overlay:bubble-tap', (e, id: unknown) => {
+    if (displayOf(e) === null || id !== 'support') return;
+    deps.tapSupportHint?.();
   });
 
   ipcMain.on('overlay:ask-answer', (e, id: unknown, decision: unknown) => {

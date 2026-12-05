@@ -7,7 +7,13 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path';
 import type { SettingsStore } from './settings-store.js';
 import {
+  HINT_TAP_WINDOW_MS,
   SHARE_URL,
+  SUPPORT_HINT_TAP,
+  SUPPORT_HINT_TEXT,
+  SUPPORT_PAGE_URL,
+  supportHintDue,
+  type SupportHintContext,
   TALLY_CAP,
   answerSupportCard,
   parseTapTally,
@@ -31,6 +37,14 @@ export interface SupportDeps {
   meeting(): boolean;
   /** the lead pet's name, for the card */
   petName(): string;
+  /**
+   * The pet can't talk right now (shy, a meeting or recording, full screen, paused, speech bubbles off, asleep, still
+   * introducing itself). Absent:
+   * never (no hint at all, e.g. in tests of the card alone).
+   */
+  hintBusy?(now: number): boolean;
+  /** the lead pet says the one-time hint; `tap` marks the bubble so a tap on it comes back through tapHint() */
+  sayHint?(text: string, tap: string): void;
   /** PERCH_SUPPORT_CARD=1 in a dev build: show the card regardless (screenshots) */
   forceCard?: boolean;
 }
@@ -42,6 +56,10 @@ export interface SupportHandle {
   card(now?: number): SupportCardView | undefined;
   answer(a: CardAnswer): void;
   openLink(link: SupportLink): Promise<void>;
+  /** "Support Perch ☕" (tray menu, panel footer, Den › About): the support page in the default browser */
+  openSupportPage(): void;
+  /** the hint's bubble was tapped: opens the support page if the hint was said a moment ago; true if it did */
+  tapHint(now?: number): boolean;
   copyShareLink(): void;
   /** taps so far (tests, debugging) */
   taps(): number;
@@ -80,6 +98,36 @@ export function installSupport(d: SupportDeps): SupportHandle {
     }, 5000);
   };
 
+  // the one-time hint: looked at a few seconds after a tap (so the tap's own line has had its moment), never on a timer
+  const HINT_AFTER_TAP_MS = 4000;
+  let hintTimer: NodeJS.Timeout | null = null;
+  let hintSaidAt: number | null = null;
+  const hintCtx = (now: number, gates: boolean): SupportHintContext => {
+    const s = d.store.get();
+    return {
+      now,
+      firstRunAt: s.firstRunAt,
+      taps,
+      hintsOn: s.supportHints,
+      shown: s.supportHintShown,
+      dismissed: s.supportCard.dismissed,
+      streamerMode: s.streamerMode,
+      quiet: gates ? d.quiet(now) : false,
+      busy: gates ? (d.hintBusy?.(now) ?? true) : false,
+    };
+  };
+  const tryHint = () => {
+    hintTimer = null;
+    const now = Date.now();
+    if (!d.sayHint || !supportHintDue(hintCtx(now, true))) return;
+    // once, ever: written straight away, so a quit right after can't bring it back
+    d.store.update({ supportHintShown: true });
+    d.store.flushSync();
+    hintSaidAt = now;
+    d.sayHint(SUPPORT_HINT_TEXT, SUPPORT_HINT_TAP);
+  };
+  const openSupportPage = () => void shell.openExternal(SUPPORT_PAGE_URL);
+
   const ctx = (now: number): SupportContext => {
     const s = d.store.get();
     return { now, firstRunAt: s.firstRunAt, taps, promptsOn: s.supportPrompts, kidMode: s.kidMode, quiet: d.quiet(now), meeting: d.meeting() };
@@ -90,6 +138,11 @@ export function installSupport(d: SupportDeps): SupportHandle {
       if (taps >= TALLY_CAP) return;
       taps += 1;
       save();
+      // the cheap rules first (no gates): almost every tap stops here
+      if (d.sayHint && !hintTimer && supportHintDue(hintCtx(Date.now(), false))) {
+        hintTimer = setTimeout(tryHint, HINT_AFTER_TAP_MS);
+        hintTimer.unref?.();
+      }
     },
     card(now = Date.now()) {
       if (d.forceCard) {
@@ -111,11 +164,20 @@ export function installSupport(d: SupportDeps): SupportHandle {
       if (!url) return;
       void shell.openExternal(url);
     },
+    openSupportPage,
+    tapHint(now = Date.now()) {
+      if (hintSaidAt === null || now - hintSaidAt > HINT_TAP_WINDOW_MS) return false;
+      hintSaidAt = null;
+      openSupportPage();
+      return true;
+    },
     copyShareLink() {
       clipboard.writeText(SHARE_URL);
     },
     taps: () => taps,
     flush() {
+      if (hintTimer) clearTimeout(hintTimer);
+      hintTimer = null;
       if (saveTimer) clearTimeout(saveTimer);
       saveTimer = null;
       write();

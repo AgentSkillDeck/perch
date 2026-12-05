@@ -733,6 +733,10 @@
             <div class="text"><span class="label">Thank-you card at milestones</span><span class="help">One small card, once, after a milestone.</span></div>
             <input type="checkbox" class="switch" role="switch" id="supportPrompts" />
           </label>
+          <label class="row" data-k="support hints hint bubble treat coffee pet says">
+            <div class="text"><span class="label">Show support hints</span><span class="help">Your pet may mention it once, ever. Never in Quiet or streamer mode.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="supportHints" />
+          </label>
         </div>
         <h2>Supporters</h2>
         <div class="group supporters" id="supporters" data-k="supporters credits thanks names pet parents"></div>
@@ -749,6 +753,10 @@
           </div>
           <div class="row" data-k="about made by agentskilldeck official website credits">
             <div class="text"><span class="label">Made by</span><span class="help" id="aboutCredit">Perch by AgentSkillDeck · agentskilldeck.github.io/perch</span></div>
+          </div>
+          <div class="row" data-k="support perch donate coffee treat thanks ko-fi">
+            <div class="text"><span class="label">Support Perch ☕</span><span class="help">Perch is free. If you love your pet, you can chip in.</span></div>
+            <button type="button" id="about-support" class="secondary small" title="Opens the support page in your browser">Chip in</button>
           </div>
           <!-- Auto-update (src/main/updater.ts, window.perchUpdates). Keep the ids stable. -->
           <div class="row" id="updates-row" data-k="updates update check version new release">

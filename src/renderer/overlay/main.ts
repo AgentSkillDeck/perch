@@ -1192,12 +1192,14 @@ function showPetMessage(text: string, ms: number, typing = false): void {
   refreshSender();
   const replacing = !threadEl.hidden && !threadEl.classList.contains('leave') && !msgPetEl.hidden;
   if (typing) {
+    delete bubbleEl.dataset.tap;
     bubbleEl.replaceChildren(typingDots());
     bubbleEl.classList.remove('ask');
     bubbleEl.classList.add('typing');
   } else {
     bubbleEl.textContent = text;
     bubbleEl.classList.remove('typing', 'ask');
+    delete bubbleEl.dataset.tap;
     // a reply closes the open turn but keeps the sent bubble on screen; an unrelated line drops a stale one
     if (!userTurnOpen) msgUserEl.hidden = true;
     userTurnOpen = false;
@@ -1478,6 +1480,8 @@ function say(msg: SayMessage): void {
     const spokenTurn = userTurnOpen && userTurnVoice;
     showPetMessage(text, msg.choices?.length ? 60_000 : displayMs(text));
     if (msg.choices?.length) addChoices(msg.choices);
+    // the support hint: a tap on this bubble opens the support page (main checks it), not the chat
+    if (msg.tap) bubbleEl.dataset.tap = msg.tap;
     if (msg.emoji?.length) floatEmoji(msg.emoji);
     const mode = config?.settings.voiceMode ?? 'off';
     if (mode === 'speak') speak(text, species());
@@ -1983,6 +1987,13 @@ window.addEventListener('pointerdown', (e) => {
   if (choice && threadHit(x, y)) {
     e.preventDefault();
     perch.choice(choice.dataset.choice ?? '');
+    hideThread();
+    return;
+  }
+  if (threadHit(x, y) && bubbleEl.dataset.tap && !msgPetEl.hidden) {
+    e.preventDefault();
+    perch.bubbleTap(bubbleEl.dataset.tap);
+    delete bubbleEl.dataset.tap;
     hideThread();
     return;
   }
