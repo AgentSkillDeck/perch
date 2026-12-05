@@ -11,3 +11,7 @@ dist-steam/
 .sign-exports.sh
 smoke.log
 smoke-result.json
+
+# Metrics snapshots live outside the repo (scripts/metrics/snapshot.sh); never commit them
+metrics*.jsonl
+.perch-metrics/

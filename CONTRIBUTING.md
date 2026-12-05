@@ -1,0 +1,18 @@
+# Contributing to Perch
+
+Thanks for wanting to help! Bug reports, ideas and pull requests are all welcome.
+
+## Licence of contributions
+
+Perch is licensed under GPL-3.0-or-later with a small [platform SDK linking exception](LICENSE-EXCEPTION.md) under GPL section 7. By sending a contribution, you agree it's licensed under those same terms: GPL-3.0-or-later plus that exception. This keeps Perch able to ship on stores such as Steam.
+
+Please only send work you have the right to share, and keep any third-party credits (sounds, models, code) with it.
+
+## Before you open a pull request
+
+- Run `npm run typecheck` and `npx vitest run`.
+- Keep Perch light: no extra per-frame work, and idle CPU unchanged.
+- Nothing leaves the computer. No telemetry, analytics or network calls home.
+- Copy is short and warm, with Australian/British spelling.
+
+The Perch name, logo and pet names are covered by [TRADEMARKS.md](TRADEMARKS.md).
