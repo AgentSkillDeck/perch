@@ -92,7 +92,7 @@ export async function tidyPhotos(userDataDir: string, keep: ReadonlySet<string>)
 }
 
 const REASON_COPY: Record<string, string> = {
-  cap: 'Two pets is the most for now. Choose a pet to turn into them instead.',
+  cap: 'Four pets is the most for now. Choose a pet to turn into them instead.',
   last: 'Perch needs at least one pet.',
   unknown: 'That pet has gone home. Choose another.',
   species: 'Choose the closest kind of pet first.',

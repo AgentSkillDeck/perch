@@ -284,7 +284,7 @@ export function initMyPet(api: SettingsApi, bridge: MyPetApi | undefined): MyPet
     sel.value = draft.target;
     const cur = s.pets.find((p) => p.id === draft.target);
     $('mp-where-help').textContent =
-      draft.target === 'new' ? 'A new pet joins the ones you have.' : cur && cur.species !== draft.species ? `${nameOf(cur)} goes to Bring back; you can have them back any time.` : atCap ? 'Two pets is the most for now.' : 'A new pet, or one you have now.';
+      draft.target === 'new' ? 'A new pet joins the ones you have.' : cur && cur.species !== draft.species ? `${nameOf(cur)} goes to Bring back; you can have them back any time.` : atCap ? 'Four pets is the most for now.' : 'A new pet, or one you have now.';
   }
 
   /** "They might say": a few memory lines, made the way the pet makes them. */

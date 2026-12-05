@@ -6,13 +6,22 @@
  * Phase 1 scripts: greet (+ penguinBow, introduction), tag (+ catDogChase), followLeader (+ duckWaddleLine),
  * stareContest (+ catJudgeOff), copycat, napNear. Temperament pair play: scuffle (+ pillow-bonks for gentle pairs),
  * pounce, showOff (chemistry.ts). Every travel target is clamped to the pet's own display.
+ *
+ * Play together (2-4 pets): the ball game, grooming, hide and seek and the herd live in ./activities.ts; nap together,
+ * follow-the-leader and the ball game take up to four pets (the director recruits the extras). Species moments ride on
+ * the base scripts: rooBoxing (scuffle), catStalksDuck (pounce), dragonSmokeRing (showOff), penguinBellySlide (tag),
+ * frogLeapfrog (followLeader), corgiRoundUp (herd); a sound mimic (chemistry.ts SOUND_MIMICS) copies a call in copycat.
+ * Every beat that makes a sound asks for a voice cue (./joint-voice.ts): each pet answers in its own voice.
  */
 import { getSpecies } from '../species/index.js';
 import type { Rng } from '../state-machine.js';
 import { jointDef, type JointCandidate, type JointEnd } from './director.js';
 import { SOCIAL } from './social-generated.js';
 import { clampToFloor, type World, type WorldPet } from './world.js';
-import { SHOW_OFF_FLIERS, SHOW_OFF_MOVE, audienceReaction, gentlePair, scuffleOutcome } from './chemistry.js';
+import { SHOW_OFF_FLIERS, SHOW_OFF_MOVE, audienceReaction, gentlePair, isSoundMimic, scuffleOutcome } from './chemistry.js';
+import type { Toy } from '../attention/toy.js';
+import type { VoiceCue } from './joint-voice.js';
+import { stepBallGame, stepGroom, stepHerd, stepHideSeek } from './activities.js';
 
 export interface SyncSpec {
   kind: 'breath' | 'dance' | 'binky';
@@ -33,6 +42,12 @@ export type JointAction =
   | { type: 'fx'; trick: string }
   /** fly a path (feet points, global DIP); `calm` is the in-place anim when flying is not allowed (reduced motion) */
   | { type: 'fly'; path: { x: number; y: number }[]; anim: string; calm: string }
+  /** a sound in the pet's own voice (its species' sound for the cue) */
+  | { type: 'voice'; cue: VoiceCue }
+  /** a sound mimic (the lyrebird) answers in another species' call */
+  | { type: 'mimic'; species: string }
+  /** lie down and really nap (the overlay's Zzz); the pet wakes on its own schedule */
+  | { type: 'nap' }
   /** hand the pet back to its own chooser */
   | { type: 'release' };
 
@@ -70,6 +85,15 @@ export interface JointRun {
     winner?: string | null;
     gentle?: boolean;
     bonks?: number;
+    /** the ball game's ball (attention/toy.ts physics); drawn by the household like the fetch toy */
+    ball?: Toy | null;
+    ballAt?: number;
+    /** activities: a variant, a counter, an order of turns, a spot */
+    mode?: string;
+    round?: number;
+    order?: string[];
+    spot?: number;
+    edge?: 'left' | 'right' | null;
   };
   sync: SyncSpec | null;
 }
@@ -83,42 +107,42 @@ export interface StepResult {
   end: JointEnd | null;
 }
 
-const ARRIVE_PX = 8;
-const PHASE_TIMEOUT_MS = 8000;
-const CONTACT_GAP_PX = 6;
+export const ARRIVE_PX = 8;
+export const PHASE_TIMEOUT_MS = 8000;
+export const CONTACT_GAP_PX = 6;
 const MAX_TAG_SWAPS = 3;
 
-function pet(w: World, id: string): WorldPet {
+export function pet(w: World, id: string): WorldPet {
   const p = w.pets.find((x) => x.id === id);
   if (!p) throw new Error(`joint: pet ${id} missing`);
   return p;
 }
 
-function roleOf(run: JointRun, role: string): string[] {
+export function roleOf(run: JointRun, role: string): string[] {
   return run.pets.filter((id) => run.roles[id] === role);
 }
 
-function other(run: JointRun, id: string): string {
+export function other(run: JointRun, id: string): string {
   return run.pets.find((p) => p !== id) ?? id;
 }
 
-function hasMove(species: string, move: string): boolean {
+export function hasMove(species: string, move: string): boolean {
   const sp = getSpecies(species);
   if (!sp) return false;
   if ((sp.actions as readonly string[]).includes(move)) return true;
   return sp.behaviours.some((b) => b.anim === move);
 }
 
-function arrived(w: World, run: JointRun): boolean {
+export function arrived(w: World, run: JointRun): boolean {
   const t = run.data.target ?? {};
   return Object.entries(t).every(([id, x]) => Math.abs(pet(w, id).x - x) <= ARRIVE_PX);
 }
 
-function boxGap(a: WorldPet, b: WorldPet): number {
+export function boxGap(a: WorldPet, b: WorldPet): number {
   return Math.abs(a.x - b.x) - (a.width + b.width) / 2;
 }
 
-function to(run: JointRun, phase: string, now: number, data: Partial<JointRun['data']> = {}): JointRun {
+export function to(run: JointRun, phase: string, now: number, data: Partial<JointRun['data']> = {}): JointRun {
   return { ...run, phase, phaseAt: now, data: { ...run.data, ...data } };
 }
 
@@ -146,6 +170,8 @@ export function startJoint(c: JointCandidate, world: World, now: number, rng: Rn
   return stepJoint(run, world, now, rng);
 }
 
+export { SCRIPTED, hasScript } from './scripted.js';
+
 /** Advance the run. Ends it (run null, `end` set) after the last beat or at the hard stop. */
 export function stepJoint(run: JointRun, world: World, now: number, rng: Rng): StepResult {
   for (const id of run.pets) if (!world.pets.some((p) => p.id === id)) return finish(run, 'interrupted', []);
@@ -169,6 +195,14 @@ export function stepJoint(run: JointRun, world: World, now: number, rng: Rng): S
       return stepPounce(run, world, now, rng);
     case 'showOff':
       return stepShowOff(run, world, now, rng);
+    case 'ballGame':
+      return stepBallGame(run, world, now, rng);
+    case 'groomEachOther':
+      return stepGroom(run, world, now, rng);
+    case 'hideSeek':
+      return stepHideSeek(run, world, now, rng);
+    case 'herd':
+      return stepHerd(run, world, now, rng);
     default:
       return finish(run, 'interrupted', []);
   }
@@ -194,7 +228,7 @@ export function interruptJoint(run: JointRun, byPetId: string, world: World, gra
   return { run: null, actions, banter: false, end: { outcome: 'interrupted' } };
 }
 
-function finish(run: JointRun, outcome: 'completed' | 'interrupted', last: PetActionOut[], extra: Partial<JointEnd> = {}): StepResult {
+export function finish(run: JointRun, outcome: 'completed' | 'interrupted', last: PetActionOut[], extra: Partial<JointEnd> = {}): StepResult {
   const actions = [...last];
   for (const id of run.pets) {
     actions.push({ petId: id, action: { type: 'sync', sync: null } });
@@ -206,7 +240,10 @@ function finish(run: JointRun, outcome: 'completed' | 'interrupted', last: PetAc
   return { run: null, actions, banter: false, end: { outcome, ...extra } };
 }
 
-const out = (petId: string, action: JointAction): PetActionOut => ({ petId, action });
+export const out = (petId: string, action: JointAction): PetActionOut => ({ petId, action });
+
+/** A voice cue for one pet (its own sound). */
+export const say = (petId: string, cue: VoiceCue): PetActionOut => out(petId, { type: 'voice', cue });
 
 // ---------------------------------------------------------------------------
 // greet (+ penguinBow, introduction)
@@ -232,7 +269,7 @@ function stepGreet(run: JointRun, w: World, now: number, rng: Rng): StepResult {
     }
     case 'approach':
       if (!arrived(w, run) && since < PHASE_TIMEOUT_MS) return idle(run);
-      return { run: to(run, 'sniff', now, { holdMs: sniffMs(run, rng), target: undefined }), actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'anim', anim: 'sniff', holdMs: 1200 }), out(bId, { type: 'anim', anim: 'sniff', holdMs: 1200 }), out(aId, { type: 'lookAt', target: bId }), out(bId, { type: 'lookAt', target: aId })], banter: false, end: null };
+      return { run: to(run, 'sniff', now, { holdMs: sniffMs(run, rng), target: undefined }), actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'anim', anim: 'sniff', holdMs: 1200 }), out(bId, { type: 'anim', anim: 'sniff', holdMs: 1200 }), out(aId, { type: 'lookAt', target: bId }), out(bId, { type: 'lookAt', target: aId }), say(aId, 'hello')], banter: false, end: null };
     case 'sniff': {
       if (since < (run.data.holdMs ?? 1000)) return idle(run);
       const actions: PetActionOut[] = [];
@@ -251,7 +288,7 @@ function stepGreet(run: JointRun, w: World, now: number, rng: Rng): StepResult {
     }
     case 'style':
       if (since < 1200) return idle(run);
-      return { run: to(run, 'happy', now), actions: [out(aId, { type: 'anim', anim: 'happy', holdMs: 500 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 500 })], banter: true, end: null };
+      return { run: to(run, 'happy', now), actions: [out(aId, { type: 'anim', anim: 'happy', holdMs: 500 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 500 }), say(bId, 'hello')], banter: true, end: null };
     case 'happy':
       if (since < 600) return idle(run);
       if (run.introduction) return { run: to(run, 'sitTogether', now), actions: [out(aId, { type: 'anim', anim: 'sit', holdMs: 1000 }), out(bId, { type: 'anim', anim: 'sit', holdMs: 1000 })], banter: false, end: null };
@@ -267,7 +304,7 @@ function sniffMs(run: JointRun, rng: Rng): number {
   return run.introduction ? 2500 : Math.round(800 + 700 * rng());
 }
 
-function idle(run: JointRun): StepResult {
+export function idle(run: JointRun): StepResult {
   return { run, actions: [], banter: false, end: null };
 }
 
@@ -275,7 +312,7 @@ function idle(run: JointRun): StepResult {
 // tag (+ catDogChase)
 // ---------------------------------------------------------------------------
 
-function runAwayX(runner: WorldPet, chaser: WorldPet, w: World, rng: Rng): number {
+export function runAwayX(runner: WorldPet, chaser: WorldPet, w: World, rng: Rng): number {
   const dir = runner.x >= chaser.x ? 1 : -1;
   const dist = 150 + 150 * rng();
   let x = clampToFloor(runner.x + dir * dist, runner, w.floors);
@@ -301,12 +338,12 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
   }
   switch (run.phase) {
     case 'start':
-      return { run: to(run, 'invite', now, { it, swaps: 0 }), actions: [out(it, { type: 'face', toward: runnerId }), out(it, { type: 'anim', anim: 'bow', holdMs: 600 }), out(runnerId, { type: 'lookAt', target: it }), out(runnerId, { type: 'anim', anim: cdc ? 'stare' : 'happy', holdMs: 500 })], banter: false, end: null };
+      return { run: to(run, 'invite', now, { it, swaps: 0 }), actions: [out(it, { type: 'face', toward: runnerId }), out(it, { type: 'anim', anim: 'bow', holdMs: 600 }), say(it, 'excited'), out(runnerId, { type: 'lookAt', target: it }), out(runnerId, { type: 'anim', anim: cdc ? 'stare' : 'happy', holdMs: 500 })], banter: false, end: null };
     case 'invite': {
       if (since < 700) return idle(run);
       const runner = pet(w, runnerId);
       const x = runAwayX(runner, pet(w, it), w, rng);
-      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [out(runnerId, { type: 'goTo', x, speed: 'run' }), out(it, { type: 'goTo', x: runner.x, speed: 'run' })], banter: false, end: null };
+      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...flee(run, runner, x, w), out(it, { type: 'goTo', x: runner.x, speed: 'run' })], banter: false, end: null };
     }
     case 'chase': {
       const chaser = pet(w, it);
@@ -317,7 +354,7 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
         // out of swaps (or time): the catch ends the round in the mutual flop
         if (swaps >= maxSwaps || now >= run.endsAt) return endTag(run, w, it);
         // boop (or, for catDogChase, the cat stops dead and turns): roles swap
-        const actions = [out(it, { type: 'anim', anim: cdc ? 'shrug' : 'reach', holdMs: 300 }), out(runnerId, { type: 'squash', amount: 0.3 }), out(runnerId, { type: 'face', toward: it })];
+        const actions = [out(it, { type: 'anim', anim: cdc ? 'shrug' : 'reach', holdMs: 300 }), out(runnerId, { type: 'squash', amount: 0.3 }), out(runnerId, { type: 'face', toward: it }), say(runnerId, 'boop')];
         return { run: to(run, 'boop', now, { it: runnerId, swaps: swaps + 1, target: undefined }), actions, banter: false, end: null };
       }
       if (now >= run.endsAt || (arrived(w, run) && since > 4000)) return endTag(run, w, it);
@@ -325,7 +362,7 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
       const actions = [out(it, { type: 'goTo', x: runner.x, speed: 'run' })];
       if (arrived(w, run)) {
         const x = runAwayX(runner, chaser, w, rng);
-        return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...actions, out(runnerId, { type: 'goTo', x, speed: 'run' })], banter: false, end: null };
+        return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...actions, ...flee(run, runner, x, w)], banter: false, end: null };
       }
       return { run, actions, banter: false, end: null };
     }
@@ -333,13 +370,26 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
       if (since < 400) return idle(run);
       const runner = pet(w, runnerId);
       const x = runAwayX(runner, pet(w, it), w, rng);
-      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [out(runnerId, { type: 'goTo', x, speed: 'run' }), out(it, { type: 'goTo', x: runner.x, speed: 'run' })], banter: false, end: null };
+      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...flee(run, runner, x, w), out(it, { type: 'goTo', x: runner.x, speed: 'run' })], banter: false, end: null };
     }
     case 'flop':
       if (since < 1500) return idle(run);
       return finish(run, 'completed', [], { lastIt: run.data.it ?? null });
   }
   return idle(run);
+}
+
+/**
+ * The runner's dash to `x`: a run, or for the penguin in penguinBellySlide a belly slide along the floor (a flight
+ * path at floor height with the slide pose; under reduced motion the run is not offered at all).
+ */
+function flee(run: JointRun, runner: WorldPet, x: number, w: World): PetActionOut[] {
+  if (run.special === 'penguinBellySlide' && runner.species === 'penguin' && !run.reducedMotion) {
+    const y = w.floors[runner.displayId]?.y ?? runner.y;
+    const path = [1, 2, 3, 4, 5, 6].map((i) => ({ x: runner.x + ((x - runner.x) * i) / 6, y }));
+    return [out(runner.id, { type: 'fly', path, anim: 'slide', calm: 'happy' }), say(runner.id, 'whee')];
+  }
+  return [out(runner.id, { type: 'goTo', x, speed: 'run' })];
 }
 
 function endTag(run: JointRun, w: World, endIt: string): StepResult {
@@ -349,10 +399,11 @@ function endTag(run: JointRun, w: World, endIt: string): StepResult {
     const cat = run.pets.find((id) => pet(w, id).species === 'cat') ?? run.pets[0];
     const dog = other(run, cat);
     actions.push(out(cat, { type: 'anim', anim: 'groom', holdMs: 1400 }), out(cat, { type: 'lookAt', target: 'screen' }));
-    actions.push(out(dog, { type: 'anim', anim: 'tumble', holdMs: 700 }), out(dog, { type: 'anim', anim: 'happy', holdMs: 800 }));
+    actions.push(out(dog, { type: 'anim', anim: 'tumble', holdMs: 700 }), out(dog, { type: 'anim', anim: 'happy', holdMs: 800 }), say(dog, 'excited'));
     return { run: to(run, 'flop', w.now, { it: dog, target: undefined }), actions, banter: true, end: null };
   }
   for (const id of run.pets) actions.push(out(id, { type: 'anim', anim: 'tumble', holdMs: 700 }), out(id, { type: 'anim', anim: 'sit', holdMs: 800 }));
+  actions.push(say(endIt, 'excited'));
   return { run: to(run, 'flop', w.now, { it: endIt, target: undefined }), actions, banter: true, end: null };
 }
 
@@ -385,27 +436,71 @@ function stepFollow(run: JointRun, w: World, now: number, rng: Rng): StepResult 
       if (run.phase === 'nextLeg' && since < 900) return idle(run);
       const legs = run.data.legs ?? 0;
       if (legs >= 2 + (rng() < 0.5 ? 1 : 0) || now >= run.endsAt) {
-        return { run: to(run, 'sit', now, { target: undefined }), actions: run.pets.map((id) => out(id, { type: 'anim', anim: 'sit', holdMs: 1200 })), banter: true, end: null };
+        return { run: to(run, 'sit', now, { target: undefined }), actions: [...run.pets.map((id) => out(id, { type: 'anim', anim: 'sit', holdMs: 1200 })), say(run.pets[run.pets.length - 1], 'content')], banter: true, end: null };
       }
-      const dir = rng() < 0.5 ? -1 : 1;
-      let x = clampToFloor(leader.x + dir * (200 + 300 * rng()), leader, w.floors);
-      if (Math.abs(x - leader.x) < 60) x = clampToFloor(leader.x - dir * (200 + 300 * rng()), leader, w.floors);
+      const edge = legs === 0 ? edgeLine(run, leader, w, rng) : (run.data.edge ?? null);
+      const x = legTarget(edge, run.pets.length, leader, legs, w, rng);
       const actions = [out(leaderId, { type: 'goTo', x, speed: 'walk' }), ...followers.map((id) => out(id, { type: 'lookAt', target: leaderId }))];
+      if (legs === 0) actions.push(say(leaderId, 'call'));
       if (waddle) actions.push(...followers.map((id) => out(id, { type: 'gaitStyle', style: 'waddle' })));
-      return { run: to(run, 'leg', now, { legs: legs + 1, target: { [leaderId]: x } }), actions: [...actions, ...followTargets()], banter: false, end: null };
+      return { run: to(run, 'leg', now, { legs: legs + 1, target: { [leaderId]: x }, edge }), actions: [...actions, ...followTargets()], banter: false, end: null };
     }
     case 'leg':
       if (!arrived(w, run) && since < PHASE_TIMEOUT_MS * 1.5) return { run, actions: followTargets(), banter: false, end: null };
       // the leader stops dead; followers stop 250 ms late: a bump down the chain
       return { run: to(run, 'bump', now, { target: undefined }), actions: [out(leaderId, { type: 'anim', anim: 'stare', holdMs: 600 }), out(leaderId, { type: 'lookAt', target: waddle ? followers[0] : 'user' })], banter: false, end: null };
-    case 'bump':
+    case 'bump': {
       if (since < 250) return idle(run);
-      return { run: to(run, 'nextLeg', now), actions: followers.map((id, i) => out(id, { type: 'squash', amount: 0.2 / (i + 1) })), banter: false, end: null };
+      const actions = followers.map((id, i) => out(id, { type: 'squash', amount: 0.2 / (i + 1) }));
+      // frogLeapfrog: the frog hops right over the pet in front of it and lands ahead (then falls back into line)
+      if (run.special === 'frogLeapfrog') actions.push(...leapfrog(run, followers, leader, w));
+      return { run: to(run, 'nextLeg', now), actions, banter: false, end: null };
+    }
     case 'sit':
       if (since < 1300) return idle(run);
       return finish(run, 'completed', []);
   }
   return idle(run);
+}
+
+/**
+ * The edge line: with three or more pets (or by chance with two) the leader takes the line to the nearer screen edge
+ * first, then marches the line back along the bottom of the screen. Walls with a neighbour display count too: the walk
+ * stops a box inside them, so nobody spills onto the other screen.
+ */
+function edgeLine(run: JointRun, leader: WorldPet, w: World, rng: Rng): 'left' | 'right' | null {
+  if (run.pets.length < 3 && rng() >= 0.5) return null;
+  const f = w.floors[leader.displayId];
+  if (!f) return null;
+  return leader.x - f.left <= f.right - leader.x ? 'left' : 'right';
+}
+
+function legTarget(edge: 'left' | 'right' | null, n: number, leader: WorldPet, legs: number, w: World, rng: Rng): number {
+  const f = w.floors[leader.displayId];
+  if (f && edge) {
+    const room = n * leader.width * 1.1;
+    if (legs === 0) return clampToFloor(edge === 'left' ? f.left + room : f.right - room, leader, w.floors);
+    // back along the floor, a long march away from that edge
+    const dir = edge === 'left' ? 1 : -1;
+    return clampToFloor(leader.x + dir * Math.min(700, (f.right - f.left) * 0.45) * (0.7 + 0.3 * rng()), leader, w.floors);
+  }
+  const dir = rng() < 0.5 ? -1 : 1;
+  let x = clampToFloor(leader.x + dir * (200 + 300 * rng()), leader, w.floors);
+  if (Math.abs(x - leader.x) < 60) x = clampToFloor(leader.x - dir * (200 + 300 * rng()), leader, w.floors);
+  return x;
+}
+
+function leapfrog(run: JointRun, followers: string[], leader: WorldPet, w: World): PetActionOut[] {
+  const rank = followers.findIndex((id) => pet(w, id).species === 'frog');
+  if (rank < 0 || run.reducedMotion) return [];
+  const frog = pet(w, followers[rank]);
+  const over = rank === 0 ? leader : pet(w, followers[rank - 1]);
+  const dir = over.x >= frog.x ? 1 : -1;
+  const land = clampToFloor(over.x + dir * (over.width / 2 + frog.width / 2 + 6), frog, w.floors);
+  const floor = w.floors[frog.displayId]?.y ?? frog.y;
+  const top = floor - over.height - frog.height * 0.3;
+  const path = [0.25, 0.5, 0.75, 1].map((k) => ({ x: frog.x + (land - frog.x) * k, y: k === 1 ? floor : floor - (floor - top) * Math.sin(k * Math.PI) }));
+  return [out(frog.id, { type: 'fly', path, anim: 'hop', calm: 'hop' }), say(frog.id, 'whee')];
 }
 
 // ---------------------------------------------------------------------------
@@ -453,7 +548,7 @@ function stepStare(run: JointRun, w: World, now: number, rng: Rng): StepResult {
       }
       const loser = run.data.loser ?? aId;
       const winner = other(run, loser);
-      return { run: to(run, 'blink', now), actions: [out(loser, { type: 'suppress', what: [] }), out(loser, { type: 'anim', anim: 'shrug', holdMs: 800 }), out(winner, { type: 'anim', anim: 'happy', holdMs: 400 })], banter: false, end: null };
+      return { run: to(run, 'blink', now), actions: [out(loser, { type: 'suppress', what: [] }), out(loser, { type: 'anim', anim: 'shrug', holdMs: 800 }), out(winner, { type: 'anim', anim: 'happy', holdMs: 400 }), say(winner, 'proud')], banter: false, end: null };
     }
     case 'blink':
       if (since < 900) return idle(run);
@@ -496,15 +591,21 @@ function stepCopycat(run: JointRun, w: World, now: number, rng: Rng): StepResult
       let move = pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : 'stretch';
       // popcornBinkyParty (guinea pig + bunny): the guinea pig popcorns, the bunny answers with a binky (its hop)
       if (run.special === 'popcornBinkyParty' && !run.reducedMotion && hasMove(pet(w, performer).species, 'hop')) move = 'hop';
-      return { run: to(run, 'perform', now, { move }), actions: [out(mimic, { type: 'lookAt', target: performer }), out(performer, { type: 'anim', anim: move, holdMs: 1500 })], banter: false, end: null };
+      return { run: to(run, 'perform', now, { move }), actions: [out(mimic, { type: 'lookAt', target: performer }), out(performer, { type: 'anim', anim: move, holdMs: 1500 }), say(performer, 'call')], banter: false, end: null };
     }
     case 'perform': {
       if (since < 1800) return idle(run);
       const move = run.data.move ?? 'stretch';
       const m = pet(w, mimic);
-      if (hasMove(m.species, move)) return { run: to(run, 'copy', now), actions: [out(mimic, { type: 'anim', anim: move, holdMs: 1500, tempo: 0.85 })], banter: false, end: null };
+      // a sound mimic (the lyrebird) copies the performer's call note for note, then its move if it can
+      if (isSoundMimic(m.species)) {
+        const p = pet(w, performer);
+        const actions = [out(mimic, { type: 'face', toward: performer }), out(mimic, { type: 'mimic', species: p.species }), out(mimic, { type: 'anim', anim: hasMove(m.species, move) ? move : 'happy', holdMs: 1400 })];
+        return { run: to(run, 'copy', now), actions, banter: false, end: null };
+      }
+      if (hasMove(m.species, move)) return { run: to(run, 'copy', now), actions: [out(mimic, { type: 'anim', anim: move, holdMs: 1500, tempo: 0.85 }), say(mimic, 'excited')], banter: false, end: null };
       // the mimic can't do it: shrug, then wave (the slime has no wave: spin), which is the joke
-      return { run: to(run, 'copy', now), actions: [out(mimic, { type: 'anim', anim: 'shrug', holdMs: 700 }), out(mimic, { type: 'anim', anim: m.species === 'slime' ? 'spin' : 'wave', holdMs: 800 })], banter: false, end: null };
+      return { run: to(run, 'copy', now), actions: [out(mimic, { type: 'anim', anim: 'shrug', holdMs: 700 }), out(mimic, { type: 'anim', anim: m.species === 'slime' ? 'spin' : 'wave', holdMs: 800 }), say(mimic, 'boop')], banter: false, end: null };
     }
     case 'copy':
       if (since < 1700) return idle(run);
@@ -521,42 +622,63 @@ function stepCopycat(run: JointRun, w: World, now: number, rng: Rng): StepResult
 // ---------------------------------------------------------------------------
 
 function stepNap(run: JointRun, w: World, now: number, _rng: Rng): StepResult {
-  const [settler] = roleOf(run, 'settler');
-  const napper = other(run, settler);
-  const s = pet(w, settler);
+  // nap together: one napper, up to three settlers curling up in a row beside it (nearest first, alternating sides)
+  const [napper] = roleOf(run, 'napper').length ? roleOf(run, 'napper') : [run.pets[run.pets.length - 1]];
+  const settlers = run.pets.filter((id) => id !== napper);
   const n = pet(w, napper);
   const since = now - run.phaseAt;
   switch (run.phase) {
     case 'start': {
-      const side = s.x < n.x ? -1 : 1;
-      const x = clampToFloor(n.x + side * (s.width / 2 + n.width / 2 + 0.5 * Math.min(s.width, n.width)), s, w.floors);
-      return { run: to(run, 'approach', now, { target: { [settler]: x } }), actions: [out(settler, { type: 'goTo', x, speed: 'walk' })], banter: false, end: null };
+      const target: Record<string, number> = {};
+      const actions: PetActionOut[] = [];
+      const reach = { [-1]: n.x - n.width / 2, [1]: n.x + n.width / 2 } as Record<number, number>;
+      const sorted = [...settlers].sort((x, y) => Math.abs(pet(w, x).x - n.x) - Math.abs(pet(w, y).x - n.x));
+      for (const id of sorted) {
+        const s = pet(w, id);
+        const f = w.floors[s.displayId];
+        // the side the settler comes from, unless that side is against a wall
+        let side = s.x < n.x ? -1 : 1;
+        const gap = 0.35 * Math.min(s.width, n.width);
+        const want = (sd: number) => reach[sd] + sd * (gap + s.width / 2);
+        if (f && (want(side) - s.width / 2 < f.left || want(side) + s.width / 2 > f.right)) side = -side;
+        const x = clampToFloor(want(side), s, w.floors);
+        reach[side] = x + side * (s.width / 2);
+        target[id] = x;
+        actions.push(out(id, { type: 'goTo', x, speed: 'walk' }));
+      }
+      return { run: to(run, 'approach', now, { target }), actions, banter: false, end: null };
     }
     case 'approach': {
       if (!arrived(w, run) && since < PHASE_TIMEOUT_MS) return idle(run);
-      const actions = [out(settler, { type: 'face', toward: napper })];
-      if (!n.asleep) actions.push(out(settler, { type: 'anim', anim: 'sniff', holdMs: 900 }));
+      const actions: PetActionOut[] = [];
+      for (const id of settlers) {
+        actions.push(out(id, { type: 'face', toward: napper }));
+        if (!n.asleep) actions.push(out(id, { type: 'anim', anim: 'sniff', holdMs: 900 }));
+      }
+      if (settlers[0]) actions.push(say(settlers[0], 'sleepy'));
       return { run: to(run, 'settle', now, { target: undefined }), actions, banter: false, end: null };
     }
     case 'settle': {
       if (since < 1000) return idle(run);
       const sync: SyncSpec = { kind: 'breath', t0: now, periodMs: 5000 };
       const actions: PetActionOut[] = [];
-      for (const p of [s, n]) {
+      for (const id of [...settlers, napper]) {
+        const p = pet(w, id);
         if (p.asleep) {
           actions.push(out(p.id, { type: 'sync', sync })); // joined, never woken
           continue;
         }
         if (p.species === 'cat' || p.species === 'bunny') actions.push(out(p.id, { type: 'anim', anim: 'loaf', holdMs: 1200 }));
-        actions.push(out(p.id, { type: 'anim', anim: 'sleep', holdMs: run.endsAt - now }));
+        // a real nap: the overlay draws the Zzz, and each pet wakes on its own schedule
+        actions.push(out(p.id, { type: 'nap' }));
         actions.push(out(p.id, { type: 'sync', sync }));
       }
       // banter only at settle, and never once both are asleep
       return { run: { ...to(run, 'asleep', now), sync }, actions, banter: !n.asleep, end: null };
     }
     case 'asleep':
-      if (now < run.endsAt) return idle(run);
-      // each pet then wakes on its own schedule: release without waking anyone
+      // the pets are asleep: hand them back without waking anyone (their own sleep runs from here)
+      if (since < 2500) return idle(run);
       return finish(run, 'completed', []);
   }
   return idle(run);
@@ -568,7 +690,7 @@ function stepNap(run: JointRun, w: World, now: number, _rng: Rng): StepResult {
 
 const BONKS = 4;
 
-function contactX(mover: WorldPet, other: WorldPet, w: World): number {
+export function contactX(mover: WorldPet, other: WorldPet, w: World): number {
   const side = mover.x <= other.x ? -1 : 1;
   return clampToFloor(other.x + side * (other.width / 2 + mover.width / 2 - 4), mover, w.floors);
 }
@@ -602,7 +724,7 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
         // a short bump-and-giggle in place: no tumble, no travel
         return { run: to(run, 'rmBump', now, { gentle, tie: true }), actions: [out(aId, { type: 'face', toward: bId }), out(bId, { type: 'face', toward: aId }), out(aId, { type: 'anim', anim: 'reach', holdMs: 500 }), out(bId, { type: 'squash', amount: 0.2 })], banter: false, end: null };
       }
-      return { run: to(run, 'invite', now, { gentle }), actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'anim', anim: 'bow', holdMs: 700 }), out(bId, { type: 'face', toward: aId }), out(bId, { type: 'anim', anim: 'stare', holdMs: 700 })], banter: false, end: null };
+      return { run: to(run, 'invite', now, { gentle }), actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'anim', anim: 'bow', holdMs: 700 }), say(aId, 'excited'), out(bId, { type: 'face', toward: aId }), out(bId, { type: 'anim', anim: 'stare', holdMs: 700 })], banter: false, end: null };
     }
     case 'rmBump':
       if (since < 600) return idle(run);
@@ -612,9 +734,47 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
       return makeUp(run, aId, bId, now);
     case 'invite': {
       if (since < 800) return idle(run);
+      if (run.special === 'rooBoxing' && !run.data.gentle) {
+        // the roo squares up a little way off: the jabs land on air
+        const side = a.x <= b.x ? -1 : 1;
+        const x = clampToFloor(b.x + side * (b.width / 2 + a.width / 2 + 0.6 * a.width), a, w.floors);
+        return { run: to(run, 'squareUp', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: 'walk' })], banter: false, end: null };
+      }
+      if (!run.data.gentle) {
+        // circling: both back off half a step and size each other up
+        const side = a.x <= b.x ? -1 : 1;
+        const xa = clampToFloor(a.x + side * 0.4 * a.width, a, w.floors);
+        const xb = clampToFloor(b.x - side * 0.4 * b.width, b, w.floors);
+        return {
+          run: to(run, 'circle', now, { target: { [aId]: xa, [bId]: xb } }),
+          actions: [out(aId, { type: 'goTo', x: xa, speed: 'walk' }), out(bId, { type: 'goTo', x: xb, speed: 'walk' }), out(aId, { type: 'face', toward: bId }), out(bId, { type: 'face', toward: aId }), out(aId, { type: 'anim', anim: 'stare', holdMs: 500 }), out(bId, { type: 'anim', anim: 'stare', holdMs: 500 })],
+          banter: false,
+          end: null,
+        };
+      }
       const x = contactX(a, b, w);
-      return { run: to(run, 'approach', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: run.data.gentle ? 'walk' : 'run' })], banter: false, end: null };
+      return { run: to(run, 'approach', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: 'walk' })], banter: false, end: null };
     }
+    case 'circle': {
+      if (!arrived(w, run) && since < 2500) return idle(run);
+      if (since < 1200) return idle(run);
+      // the pounce in
+      const x = contactX(a, b, w);
+      return { run: to(run, 'approach', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: 'run' }), say(aId, 'whee')], banter: false, end: null };
+    }
+    case 'squareUp': {
+      if (!arrived(w, run) && since < PHASE_TIMEOUT_MS) return idle(run);
+      // rooBoxing: a bouncy shadow-box toward the partner, who hops about dodging, delighted; nobody is hit
+      return {
+        run: to(run, 'box', now, { target: undefined, tie: true }),
+        actions: [out(aId, { type: 'face', toward: bId }), out(bId, { type: 'face', toward: aId }), out(aId, { type: 'fx', trick: 'shadowbox' }), say(aId, 'excited'), out(bId, { type: 'anim', anim: 'hop', holdMs: 500 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 400 }), out(bId, { type: 'anim', anim: 'hop', holdMs: 500 }), say(bId, 'whee')],
+        banter: false,
+        end: null,
+      };
+    }
+    case 'box':
+      if (since < 2500) return idle(run);
+      return { run: to(run, 'result', now), actions: [out(aId, { type: 'anim', anim: 'bow', holdMs: 800 }), out(bId, { type: 'anim', anim: 'bow', holdMs: 800 }), say(bId, 'proud')], banter: false, end: null };
     case 'approach': {
       const touching = boxGap(a, b) < CONTACT_GAP_PX + 8;
       if (!arrived(w, run) && !touching && since < PHASE_TIMEOUT_MS) return idle(run);
@@ -625,7 +785,7 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
       // the cartoon dust cloud: both whirl inside it, stars fly out; nobody is hit
       return {
         run: to(run, 'cloud', now, { target: undefined }),
-        actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'fx', trick: 'scuffle' }), out(aId, { type: 'anim', anim: 'spin', holdMs: 2200 }), out(bId, { type: 'anim', anim: 'spin', holdMs: 2200 })],
+        actions: [out(aId, { type: 'face', toward: bId }), out(aId, { type: 'fx', trick: 'scuffle' }), out(aId, { type: 'anim', anim: 'spin', holdMs: 2200 }), out(bId, { type: 'anim', anim: 'spin', holdMs: 2200 }), say(bId, 'boop')],
         banter: false,
         end: null,
       };
@@ -635,18 +795,22 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
       const n = run.data.bonks ?? 0;
       if (n >= BONKS) return { run: to(run, 'giggle', now), actions: [out(aId, { type: 'anim', anim: 'happy', holdMs: 1000 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 1000 })], banter: false, end: null };
       const [who, hit] = n % 2 === 0 ? [aId, bId] : [bId, aId];
-      return { run: to(run, 'bonk', now, { bonks: n + 1 }), actions: [out(who, { type: 'anim', anim: 'reach', holdMs: 400 }), out(hit, { type: 'squash', amount: 0.25 }), out(hit, { type: 'fx', trick: 'boing' })], banter: false, end: null };
+      return { run: to(run, 'bonk', now, { bonks: n + 1 }), actions: [out(who, { type: 'anim', anim: 'reach', holdMs: 400 }), out(hit, { type: 'squash', amount: 0.25 }), out(hit, { type: 'fx', trick: 'boing' }), ...(n % 2 === 1 ? [say(hit, 'boop')] : [])], banter: false, end: null };
     }
     case 'giggle':
       if (since < 1100) return idle(run);
       return makeUp(run, aId, bId, now);
-    case 'cloud': {
+    case 'cloud':
       if (since < 2300) return idle(run);
+      // out of the cloud, both sit up (blinking), then the outcome
+      return { run: to(run, 'sitUp', now), actions: [out(aId, { type: 'anim', anim: 'sit', holdMs: 700 }), out(bId, { type: 'anim', anim: 'sit', holdMs: 700 })], banter: false, end: null };
+    case 'sitUp': {
+      if (since < 800) return idle(run);
       const o = scuffleOutcome(a, b, rng);
       if (o.kind === 'tie') {
         return {
           run: to(run, 'result', now, { tie: true, winner: null, loser: null }),
-          actions: [out(aId, { type: 'anim', anim: 'dizzy', holdMs: 1800 }), out(bId, { type: 'anim', anim: 'dizzy', holdMs: 1800 }), out(aId, { type: 'fx', trick: 'dizzy' }), out(bId, { type: 'fx', trick: 'dizzy' })],
+          actions: [out(aId, { type: 'anim', anim: 'dizzy', holdMs: 1800 }), out(bId, { type: 'anim', anim: 'dizzy', holdMs: 1800 }), out(aId, { type: 'fx', trick: 'dizzy' }), out(bId, { type: 'fx', trick: 'dizzy' }), say(aId, 'dizzy')],
           banter: false,
           end: null,
         };
@@ -654,7 +818,7 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
       // the winner struts, the loser sulks (briefly: the make-up comes next)
       return {
         run: to(run, 'result', now, { tie: false, winner: o.winner, loser: o.loser }),
-        actions: [out(o.winner, { type: 'anim', anim: 'dance', holdMs: 1500 }), out(o.loser, { type: 'anim', anim: 'offended', holdMs: 1700 })],
+        actions: [out(o.winner, { type: 'anim', anim: 'dance', holdMs: 1500 }), say(o.winner, 'proud'), out(o.loser, { type: 'anim', anim: 'offended', holdMs: 1700 })],
         banter: false,
         end: null,
       };
@@ -695,11 +859,28 @@ function stepPounce(run: JointRun, w: World, now: number, rng: Rng): StepResult 
     case 'wiggle': {
       if (since < 600) return idle(run);
       const x = contactX(p, t, w);
-      return { run: to(run, 'leap', now, { target: { [pId]: x } }), actions: [out(pId, { type: 'goTo', x, speed: 'run' })], banter: false, end: null };
+      if (run.special === 'catStalksDuck' && t.species === 'duck' && !run.reducedMotion) {
+        // the duck notices at the last moment and flaps off in a short flight; the cat lands where it was
+        const away = runAwayX(t, p, w, rng);
+        const floor = w.floors[t.displayId]?.y ?? t.y;
+        const top = floor - t.height * 1.6;
+        const path = [0.2, 0.4, 0.6, 0.8, 1].map((k) => ({ x: t.x + (away - t.x) * k, y: k === 1 ? floor : floor - (floor - top) * Math.sin(k * Math.PI * 0.95) }));
+        return {
+          run: to(run, 'flapAway', now, { target: { [pId]: t.x, [tId]: away } }),
+          actions: [out(pId, { type: 'goTo', x: clampToFloor(t.x, p, w.floors), speed: 'run' }), say(pId, 'whee'), out(tId, { type: 'fly', path, anim: 'fly', calm: 'flap' }), say(tId, 'excited')],
+          banter: false,
+          end: null,
+        };
+      }
+      return { run: to(run, 'leap', now, { target: { [pId]: x } }), actions: [out(pId, { type: 'goTo', x, speed: 'run' }), say(pId, 'whee')], banter: false, end: null };
     }
+    case 'flapAway':
+      if (since < 2200) return idle(run);
+      // the cat sits where the duck was and grooms as if that was the plan; the duck looks back, pleased with itself
+      return { run: to(run, 'end', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'sit', holdMs: 500 }), out(pId, { type: 'anim', anim: 'groom', holdMs: 1400 }), out(tId, { type: 'face', toward: pId }), out(tId, { type: 'anim', anim: 'flap', holdMs: 800 }), say(tId, 'proud')], banter: true, end: null };
     case 'leap':
       if (!arrived(w, run) && boxGap(p, t) >= CONTACT_GAP_PX + 8 && since < 4000) return idle(run);
-      return { run: to(run, 'startle', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'hop', holdMs: 500 }), out(tId, { type: 'face', toward: pId }), out(tId, { type: 'anim', anim: 'happy', holdMs: 600 })], banter: false, end: null };
+      return { run: to(run, 'startle', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'hop', holdMs: 500 }), out(tId, { type: 'face', toward: pId }), out(tId, { type: 'anim', anim: 'happy', holdMs: 600 }), say(tId, 'boop')], banter: false, end: null };
     case 'startle': {
       if (since < 700) return idle(run);
       const x = runAwayX(t, p, w, rng);
@@ -707,7 +888,7 @@ function stepPounce(run: JointRun, w: World, now: number, rng: Rng): StepResult 
     }
     case 'chase':
       if (!arrived(w, run) && since < 3500) return idle(run);
-      return { run: to(run, 'end', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'happy', holdMs: 800 }), out(tId, { type: 'anim', anim: 'happy', holdMs: 800 })], banter: true, end: null };
+      return { run: to(run, 'end', now, { target: undefined }), actions: [out(pId, { type: 'anim', anim: 'happy', holdMs: 800 }), out(tId, { type: 'anim', anim: 'happy', holdMs: 800 }), say(pId, 'excited')], banter: true, end: null };
     case 'end':
       if (since < 1000) return idle(run);
       return finish(run, 'completed', []);
@@ -763,12 +944,16 @@ function stepShowOff(run: JointRun, w: World, now: number, _rng: Rng): StepResul
       return { run: to(run, 'glance', now), actions: [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'anim', anim: 'stare', holdMs: 600 }), out(aId, { type: 'lookAt', target: pId })], banter: false, end: null };
     case 'glance': {
       if (since < 700) return idle(run);
+      if (run.special === 'dragonSmokeRing' && p.species === 'dragon') {
+        // a deep breath, then one tiny smoke ring drifting up over the audience (particles only, fine under reduced motion)
+        return { run: to(run, 'move', now), actions: [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'anim', anim: 'puff', holdMs: 1600 }), out(pId, { type: 'fx', trick: 'smokering' }), say(pId, 'proud'), out(aId, { type: 'anim', anim: 'stare', holdMs: 1600 })], banter: false, end: null };
+      }
       if (SHOW_OFF_FLIERS.has(p.species) && !run.reducedMotion) {
         const { path, landX } = showOffPath(p, a, w);
-        return { run: to(run, 'flying', now, { target: { [pId]: landX } }), actions: [out(pId, { type: 'fly', path, anim: 'fly', calm: 'flap' }), out(aId, { type: 'anim', anim: 'stare', holdMs: 1500 })], banter: false, end: null };
+        return { run: to(run, 'flying', now, { target: { [pId]: landX } }), actions: [out(pId, { type: 'fly', path, anim: 'fly', calm: 'flap' }), say(pId, 'whee'), out(aId, { type: 'anim', anim: 'stare', holdMs: 1500 })], banter: false, end: null };
       }
       const move = SHOW_OFF_MOVE[p.species] ?? 'spin';
-      return { run: to(run, 'move', now), actions: [out(pId, { type: 'anim', anim: move, holdMs: 1800 })], banter: false, end: null };
+      return { run: to(run, 'move', now), actions: [out(pId, { type: 'anim', anim: move, holdMs: 1800 }), say(pId, 'excited')], banter: false, end: null };
     }
     case 'flying': {
       const floor = w.floors[p.displayId]?.y ?? p.y;
@@ -789,6 +974,8 @@ function stepShowOff(run: JointRun, w: World, now: number, _rng: Rng): StepResul
 function react(run: JointRun, pId: string, aId: string, a: WorldPet, now: number): StepResult {
   const verdict = audienceReaction(a.species);
   const actions: PetActionOut[] = [out(pId, { type: 'face', toward: aId }), out(pId, { type: 'anim', anim: 'bow', holdMs: 800 }), out(aId, { type: 'anim', anim: verdict, holdMs: verdict === 'groom' ? 1400 : 900 })];
-  if (verdict === 'happy') actions.push(out(aId, { type: 'fx', trick: 'hearts' }));
+  // the audience cheers in its own voice; the aloof cat says nothing and the performer bows with a proud little sound
+  if (verdict === 'happy') actions.push(out(aId, { type: 'fx', trick: 'hearts' }), say(aId, 'excited'));
+  else actions.push(say(pId, 'proud'));
   return { run: to(run, 'bow', now, { target: undefined }), actions, banter: true, end: null };
 }

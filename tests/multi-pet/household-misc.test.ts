@@ -19,9 +19,17 @@ describe('pets:* actions (SPEC §1.4)', () => {
     expect(r.settings.pets).toHaveLength(2);
     expect(r.settings.pets[1]).toMatchObject({ species: 'dog', name: '', addedAt: 100 });
     expect(r.settings.petId).toBe('cat');
-    expect(applyPetsAction(r.settings, { type: 'add', species: 'frog' }, 200, rng())).toEqual({ ok: false, reason: 'cap' });
+    // up to four pets at once; the fifth is rejected
+    let full = r.settings;
+    for (const sp of ['frog', 'duck']) {
+      const n = applyPetsAction(full, { type: 'add', species: sp }, 200, rng());
+      expect(n.ok).toBe(true);
+      if (n.ok) full = n.settings;
+    }
+    expect(full.pets).toHaveLength(4);
+    expect(applyPetsAction(full, { type: 'add', species: 'bunny' }, 300, rng())).toEqual({ ok: false, reason: 'cap' });
     expect(applyPetsAction(base(), { type: 'add', species: 'unicorn' }, 0, rng())).toEqual({ ok: false, reason: 'species' });
-    expect(MAX_PETS_NOW).toBe(2);
+    expect(MAX_PETS_NOW).toBe(4);
   });
 
   it('a second cat gets a second name (Miso), not Mochi again', () => {

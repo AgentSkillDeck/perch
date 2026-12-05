@@ -342,7 +342,7 @@ function householdRow(s: MenuState): HTMLElement | null {
   const hint = el('div', 'cap-hint');
   hint.setAttribute('role', 'status');
   const n = h.pets.length;
-  hint.append(el('span', '', `${n === 2 ? 'Two' : n} pets is the most for now. Send one home in the Den to swap.`));
+  hint.append(el('span', '', `${n === 4 ? 'Four' : n} pets is the most for now. Send one home in the Den to swap.`));
   const open = el('button', 'link-btn on', 'Open Pets');
   open.type = 'button';
   open.addEventListener('click', () => act({ type: 'openDen', pane: 'pets' }));

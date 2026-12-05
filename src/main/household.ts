@@ -18,11 +18,15 @@ import type { Personality } from '../shared/behaviour/vocab.js';
 import { getSpecies, type SpeciesDef } from '../shared/species/index.js';
 import { emptyLane, releaseLoop as laneReleaseLoop, requestVoice, tidyLane, type LaneState, type VoiceKind, type VoicePriority } from '../shared/household/voice-lane.js';
 import { canShowUnprompted, emptyBubbleLane, showUnprompted, type BubbleLane } from '../shared/household/bubble-layout.js';
-import { decide, emptyDirectorMemory, ENABLED_PHASE, introductionDue, jointDef, pickSpecial, playTogether as planPlayTogether, recordJointEnd, recordJointStart, recordPick, type DirectorCtx, type DirectorMemory, type JointCandidate } from '../shared/household/director.js';
+import { decide, emptyDirectorMemory, ENABLED_PHASE, groupRole, introductionDue, jointDef, pairGame, pairMemory, pickSpecial, playTogether as planPlayTogether, recordJointEnd, recordJointStart, recordMoment, recordPick, sanitizeDirectorMemory, sitGap, type DirectorCtx, type DirectorMemory, type JointCandidate } from '../shared/household/director.js';
+import { runBall } from '../shared/household/activities.js';
+import { friendliness, temperOf } from '../shared/household/chemistry.js';
+import { foodReaction } from '../shared/household/feed-plan.js';
+import { SOCIAL } from '../shared/household/social-generated.js';
 import { interruptJoint, startJoint, stepJoint, type JointAction, type JointRun, type PetActionOut, type StepResult } from '../shared/household/joint.js';
 import { canStartJoint, spendForJoint, tryBanterToken } from '../shared/household/budget-joint.js';
-import { clampToFloor, type Floor, type World, type WorldPet } from '../shared/household/world.js';
-import { keepApart } from '../shared/household/keep-apart.js';
+import { clampToFloor, distanceWidths, type Floor, type World, type WorldPet } from '../shared/household/world.js';
+import { keepApart, spreadApart } from '../shared/household/keep-apart.js';
 import { zRank } from '../shared/household/zorder.js';
 import { feedAll } from '../shared/household/feed-plan.js';
 import { fillExchange, markExchangeUsed, pairSpecies, pickExchange, turnMs, type BanterContext, type ExchangeUse } from '../shared/pair-lines.js';
@@ -56,6 +60,19 @@ const FAST_ATTENTION = process.env.PERCH_ATTENTION_FAST === '1';
 const TIME_SCALE = FAST_ATTENTION ? 60 : 1;
 /** a queued script step that never completes is dropped after this long */
 const STEP_TIMEOUT_MS = 12_000;
+
+/** a ball game's ball in the air is stepped at the fast rate (like the fetch toy) */
+const BALL_TICK_MS = 33;
+/** a pat this long on one pet, and another may wiggle in (social.json userTriggered.jealousy) */
+const JEALOUS_AFTER_MS = 4000;
+/** a lull in rub samples this long ends the pat */
+const PAT_GAP_MS = 1500;
+/** the ball pulls everyone in at most this often */
+const BALL_PULL_GAP_MS = 20_000;
+/** a new pet walks in, then the others look over */
+const WELCOME_DELAY_MS = 1800;
+/** social.json userTriggered.jealousy.line.chance: a third of wiggle-ins get a pair line */
+const JEALOUS_LINE_CHANCE = 0.33;
 
 const DEFAULT_PERSONALITY: Personality = { energy: 0.5, sociability: 0.5, curiosity: 0.5, independence: 0.5, playfulness: 0.5 } as unknown as Personality;
 
@@ -142,6 +159,17 @@ export class Household {
   private visitWalk: { x: number; tries: number } | null = null;
   /** a visitor arrived, changed phase or left (the Den's "Visiting now" row; set by src/main/friends.ts) */
   onVisitChanged: (() => void) | null = null;
+  /** pets watching the joint behaviour in progress (they cheer at its resolution) */
+  private spectators: string[] = [];
+  /** the pat in progress (jealousy) */
+  private petting: { id: string; since: number; last: number; rolled: boolean } | null = null;
+  private jealousAt: Record<string, number> = {};
+  private jealousTimes: number[] = [];
+  private lastThrowGameAt = 0;
+  private lastBallPullAt = 0;
+  private feedingAllUntil = 0;
+  /** new pets the others should look over at */
+  private welcomes: { id: string; at: number }[] = [];
 
   constructor(private readonly deps: HouseholdDeps) {
     const s = deps.store.get();
@@ -229,7 +257,8 @@ export class Household {
       // started now: at launch this runs before the lead's start(), so the lead is the controller started last
       // (the perf hook's perf.pc)
       pc.start();
-      void initial;
+      // a pet added now (not at launch): the others look over once it has walked in
+      if (!initial) this.welcomes.push({ id: p.id, at: Date.now() + WELCOME_DELAY_MS });
     }
     this.deps.bstore.prune([...s.pets, ...s.petsAway].map((p) => p.id));
     this.deps.overlays.broadcastConfig(this.lead.config());
@@ -281,8 +310,8 @@ export class Household {
     const now = Date.now();
     const b = h?.budget as Partial<BudgetState> | null | undefined;
     if (b && b.tokens && typeof b.updatedAt === 'number') this.budget = refill({ ...defaultBudget(now), ...b, updatedAt: Math.min(b.updatedAt, now) } as BudgetState, now);
-    const dir = h?.director as DirectorMemory | undefined;
-    if (dir && typeof dir === 'object' && dir.pairs && typeof dir.pairs === 'object') this.director = { ...emptyDirectorMemory(), ...dir };
+    // behaviour-state.json is untrusted and older files lack newer fields: repair every pair row
+    if (h?.director && typeof h.director === 'object') this.director = sanitizeDirectorMemory(h.director, now);
   }
 
   private persist(now: number): void {
@@ -478,20 +507,48 @@ export class Household {
     return this.startRun(d.joint, world, now);
   }
 
-  private startRun(c: JointCandidate, world: World, now: number): boolean {
+  /** `free`: you started it (a throw at another pet): no interruption-budget token, like Play together's ask. */
+  private startRun(c: JointCandidate, world: World, now: number, free = false): boolean {
     if (this.guests.size && !this.visitRun && c.pets.some((id) => this.guests.has(id))) return false; // only the visit pairs with a guest
     const def = jointDef(c.defId);
     if (!def) return false;
-    if (!canStartJoint(this.budget, def, this.gates(now), now, !!c.introduction)) return false;
+    if (!free && !canStartJoint(this.budget, def, this.gates(now), now, !!c.introduction)) return false;
     const r = startJoint(c, world, now, Math.random, { reducedMotion: this.lead.reducedMotion() });
     if (!r.run) return false;
-    this.budget = spendForJoint(this.budget, def, now, !!c.introduction);
+    if (!free) this.budget = spendForJoint(this.budget, def, now, !!c.introduction);
     this.director = recordJointStart(this.director, c, world, now);
     this.run = { run: r.run, cand: c };
     for (const id of c.pets) this.queues.delete(id);
     this.applyJoint(r, world, now);
+    if (def.tier !== 'rest') this.spectate(c, world);
     this.kickAll();
     return true;
+  }
+
+  /**
+   * The pets not in the run (a third or fourth pet) watch it: they turn to the action and cheer at the resolution.
+   * Only awake, free pets near the action on its display.
+   */
+  private spectate(c: JointCandidate, world: World): void {
+    const first = world.pets.find((p) => p.id === c.pets[0]);
+    if (!first) return;
+    this.spectators = world.pets.filter((p) => !c.pets.includes(p.id) && p.displayId === first.displayId && !p.asleep && p.available && distanceWidths(p, first) <= 10).map((p) => p.id);
+    for (const id of this.spectators) {
+      const pc = this.pet(id);
+      if (!pc) continue;
+      this.enqueue(id, [{ type: 'call', fn: () => pc.face(first.x >= pc.stateView().x ? 1 : -1) }, { type: 'anim', anim: this.animFor(pc, 'stare'), holdMs: 1200 }], true);
+    }
+  }
+
+  private cheer(): void {
+    const ids = this.spectators;
+    this.spectators = [];
+    ids.forEach((id, i) => {
+      const pc = this.pet(id);
+      if (!pc || pc.stateView().mode === 'sleep') return;
+      this.enqueue(id, [{ type: 'anim', anim: this.animFor(pc, i % 2 ? 'hop' : 'happy'), holdMs: 700 }], false);
+      if (i === 0) pc.jointVoice('excited');
+    });
   }
 
   private stepRun(now: number): void {
@@ -505,14 +562,25 @@ export class Household {
     this.applyJoint(r, world, now);
   }
 
+  /** The tick the run needs: the fast rate while its ball is in the air. */
+  private runTickMs(): number {
+    const b = runBall(this.run?.run ?? null);
+    return b && !b.resting && !b.carriedBy ? BALL_TICK_MS : SCRIPT_TICK_MS;
+  }
+
   private applyJoint(r: StepResult, world: World, now: number): void {
     const cur = this.run;
     for (const a of r.actions) this.jointAction(a, world);
-    if (r.banter && cur) this.banter(cur.run, now);
+    if (r.banter && cur) {
+      this.banter(cur.run, now);
+      this.cheer();
+    }
     if (r.run && cur) this.run = { run: r.run, cand: cur.cand };
     if (r.end && cur) {
       this.director = recordJointEnd(this.director, cur.cand, world, now, r.end);
       this.run = null;
+      this.cheer();
+      this.spreadAfter(cur.cand.pets, world);
       this.persist(now);
     }
   }
@@ -540,12 +608,28 @@ export class Household {
       case 'fly':
         this.enqueue(o.petId, [{ type: 'fly', path: a.path, anim: a.anim, calm: a.calm }], false);
         break;
+      case 'voice':
+        // at the beat, in the pet's own voice (through the voice lane, so two never talk over each other)
+        pc.jointVoice(a.cue);
+        break;
+      case 'mimic':
+        pc.mimicVoice(a.species);
+        break;
+      case 'nap':
+        this.enqueue(o.petId, [{ type: 'call', fn: () => pc.nap() }], false);
+        break;
       case 'release':
         break;
       default:
         // lookAt, sync, suppress, squash, gaitStyle: rig flavour the overlay does not draw yet (Phase 2+)
         break;
     }
+  }
+
+  /** After a run: pets left overlapping (a scuffle ends nose to nose) step aside, after their last beat. */
+  private spreadAfter(ids: readonly string[], world: World): void {
+    const moves = spreadApart(ids, world.pets, world.floors, this.dragged ? [this.dragged] : []);
+    for (const [id, x] of Object.entries(moves)) this.enqueue(id, [{ type: 'goTo', x, run: false }], false);
   }
 
   /** A pet interrupted (dragged, tapped mid-run): the run ends gracefully for everyone. */
@@ -560,23 +644,27 @@ export class Household {
     const r = interruptJoint(this.run.run, id, world, graceful);
     this.applyJoint(r, world, now);
     this.run = null;
+    this.spectators = [];
   }
 
   /** Pair banter at the run's natural pause: one bubble token for the whole exchange (SPEC §4). */
   private banter(run: JointRun, now: number): void {
-    const s = this.deps.store.get();
-    if (!s.speechBubbles || !s.social.banter) return;
     const [a, b] = run.pets.map((id) => this.pet(id));
     if (!a || !b) return;
-    const tok = tryBanterToken(this.budget, this.gates(now), now);
-    if (!tok.ok) return;
     const def = jointDef(run.defId);
     const ctxMap: Record<string, BanterContext> = { greet: 'greet', play: 'play', contest: 'contest', mimic: 'mimic', rest: 'rest', contact: 'idle' };
-    const context = ctxMap[def?.category ?? 'contact'] ?? 'idle';
+    this.banterPair(a, b, ctxMap[def?.category ?? 'contact'] ?? 'idle', run.special, now);
+  }
+
+  private banterPair(a: PetController, b: PetController, context: BanterContext, special: string | null, now: number): void {
+    const s = this.deps.store.get();
+    if (!s.speechBubbles || !s.social.banter) return;
+    const tok = tryBanterToken(this.budget, this.gates(now), now);
+    if (!tok.ok) return;
     const key = pairSpecies(a.species(), b.species());
     const file = PAIR_LINES[key];
     const mem = this.banterMem[key] ?? { recent: [], use: {} };
-    const ex = pickExchange(file, { context, special: run.special }, mem.recent, mem.use, Math.random);
+    const ex = pickExchange(file, { context, special }, mem.recent, mem.use, Math.random);
     if (!ex || !file) return;
     this.budget = tok.budget;
     this.banterMem[key] = markExchangeUsed(mem.recent, mem.use, ex.id, now);
@@ -624,12 +712,177 @@ export class Household {
 
   /** "Feed everyone": each pet's favourite, 250 ms apart (feed-plan.ts). */
   feedAll(): void {
+    this.feedingAllUntil = Date.now() + 3000;
     const world = this.world(Date.now());
     for (const d of feedAll(world.pets)) {
       const pc = this.pet(d.petId);
       if (!pc) continue;
       setTimeout(() => pc.feed(d.food), d.delayMs);
     }
+  }
+
+  // ---------------------------------------------------------------- play together with you (combos)
+
+  /** May the others react to something you did with one pet right now (a look over, a wiggle in)? */
+  private combosAllowed(now: number): boolean {
+    const s = this.deps.store.get();
+    return this.comps.size > 0 && !this.deps.demo && !this.visit && !s.paused && s.social.enabled && !this.lead.isShy() && !this.fullscreen && !this.lead.dnd(now);
+  }
+
+  /** Free pets on `of`'s display within `widths` boxes of it, nearest first (never the sleeping, held or busy). */
+  private nearbyFree(of: WorldPet, world: World, widths: number, except: readonly string[] = []): WorldPet[] {
+    return world.pets
+      .filter((p) => p.id !== of.id && !except.includes(p.id) && p.displayId === of.displayId && !p.asleep && p.available && !this.guests.has(p.id) && distanceWidths(p, of) <= widths)
+      .sort((a, b) => distanceWidths(a, of) - distanceWidths(b, of));
+  }
+
+  /** Others turn to look at `at` (a throw landing, a new pet): stare, then a reaction. One of them makes a sound. */
+  private lookOver(watchers: readonly WorldPet[], at: WorldPet, then: string, cue: 'boop' | 'hello' | 'excited'): void {
+    watchers.forEach((w, i) => {
+      const pc = this.pet(w.id);
+      if (!pc) return;
+      this.enqueue(w.id, [{ type: 'call', fn: () => pc.face(at.x >= pc.stateView().x ? 1 : -1) }, { type: 'anim', anim: this.animFor(pc, 'stare'), holdMs: 800 }, { type: 'anim', anim: this.animFor(pc, then), holdMs: 700 }], true);
+      if (i === 0) pc.jointVoice(cue);
+    });
+  }
+
+  /**
+   * You threw a pet and it landed. Pets nearby look over; one it landed right next to (2.5 boxes) may take it as an
+   * invitation: a play game for that pair starts at once (tag, a scuffle, a pounce, the ball game). At most one such
+   * game every throwHitCooldownMs, and cooldowns and gates still apply.
+   */
+  onThrowLanded(id: string, now: number): void {
+    if (!this.combosAllowed(now)) return;
+    const world = this.world(now);
+    const me = world.pets.find((p) => p.id === id);
+    if (!me) return;
+    const near = this.nearbyFree(me, world, 6);
+    if (near.length === 0) return;
+    const first = near[0];
+    if (!this.run && !this.game && distanceWidths(first, me) <= 2.5 && now - this.lastThrowGameAt >= SOCIAL.limits.throwHitCooldownMs) {
+      const c = pairGame(first.id, id, world, this.director, { ...this.directorCtx(now), blocked: false }, Math.random);
+      if (c) {
+        for (const p of world.pets) if (p.id === id || p.id === first.id) p.available = true;
+        if (this.startRun(c, world, now, true)) {
+          this.lastThrowGameAt = now;
+          this.lookOver(near.slice(1), me, 'happy', 'excited');
+          return;
+        }
+      }
+    }
+    this.lookOver(near, me, 'happy', 'boop');
+  }
+
+  /**
+   * You fed one pet: the others smell it and come over (up to three, from within 10 boxes), sit beside it and look
+   * hopeful. One that likes the food and gets on with the eater is given a bite (a chomp, hearts both ways, and their
+   * friendship grows); the rest sit politely. "Feed everyone" skips this: everyone has their own.
+   */
+  onFed(id: string, food: string, now: number): void {
+    if (now < this.feedingAllUntil || !this.combosAllowed(now) || this.run?.run.pets.includes(id)) return;
+    const world = this.world(now);
+    const fed = world.pets.find((p) => p.id === id);
+    if (!fed) return;
+    const come = this.nearbyFree(fed, world, 10).slice(0, 3);
+    const reach: Record<number, number> = { [-1]: fed.x - fed.width / 2, [1]: fed.x + fed.width / 2 };
+    come.forEach((o, i) => {
+      const pc = this.pet(o.id);
+      if (!pc) return;
+      let side = o.x < fed.x ? -1 : 1;
+      const f = world.floors[o.displayId];
+      const want = (sd: number) => reach[sd] + sd * (o.width / 2 + 0.3 * o.width);
+      if (f && (want(side) - o.width / 2 < f.left || want(side) + o.width / 2 > f.right)) side = -side;
+      const x = clampToFloor(want(side), o, world.floors);
+      reach[side] = x + side * (o.width / 2);
+      const likes = foodReaction(o.species, food);
+      const pal = friendliness(pairMemory(this.director, fed, o, now).rel);
+      const shares = (likes === 'fav' || likes === 'ok') && (pal >= 0.35 || Math.random() < 0.5);
+      const steps: Step[] = [
+        { type: 'goTo', x, run: temperOf(o.species).chaser >= 1.2 },
+        { type: 'call', fn: () => pc.face(fed.x >= pc.stateView().x ? 1 : -1) },
+        { type: 'anim', anim: this.animFor(pc, 'stare'), holdMs: 2200 },
+      ];
+      if (i === 0) steps.splice(1, 0, { type: 'call', fn: () => pc.jointVoice('call') });
+      if (shares) {
+        steps.push(
+          { type: 'anim', anim: this.animFor(pc, 'chomp'), holdMs: 900 },
+          {
+            type: 'call',
+            fn: () => {
+              pc.effect('hearts');
+              this.pet(id)?.effect('hearts');
+              pc.jointVoice('content');
+              const w2 = this.world(Date.now());
+              const a = w2.pets.find((p) => p.id === id);
+              const b = w2.pets.find((p) => p.id === o.id);
+              if (a && b) this.director = recordMoment(this.director, a, b, Date.now(), 0.02);
+            },
+          },
+        );
+      } else steps.push({ type: 'anim', anim: this.animFor(pc, 'sit'), holdMs: 900 });
+      this.enqueue(o.id, steps, true);
+    });
+  }
+
+  /**
+   * The ball pulls everyone in: when you throw the fetch ball (or a fetch game starts), the other awake pets on that
+   * display come over too, the keen chasers at a run, and watch it, delighted. At most once every 20 s.
+   */
+  private ballPull(toyX: number, displayId: number, playerId: string, now: number): void {
+    if (!this.combosAllowed(now) || now - this.lastBallPullAt < BALL_PULL_GAP_MS || this.run) return;
+    const world = this.world(now);
+    const player = world.pets.find((p) => p.id === playerId);
+    if (!player || player.displayId !== displayId) return;
+    const come = this.nearbyFree(player, world, 14, [playerId]);
+    if (come.length === 0) return;
+    this.lastBallPullAt = now;
+    const others = world.pets.filter((p) => p.id !== playerId);
+    come.forEach((o, i) => {
+      const pc = this.pet(o.id);
+      if (!pc) return;
+      const side = o.x < toyX ? -1 : 1;
+      const x = keepApart(toyX + side * (o.width * (1.4 + i)), o, [player, ...others.filter((p) => p.id !== o.id)], world.floors, 0.25);
+      const keen = temperOf(o.species).chaser >= 1.2;
+      this.enqueue(o.id, [{ type: 'goTo', x, run: keen }, { type: 'call', fn: () => pc.face(toyX >= pc.stateView().x ? 1 : -1) }, { type: 'anim', anim: this.animFor(pc, 'stare'), holdMs: 1500 }, { type: 'anim', anim: this.animFor(pc, keen ? 'hop' : 'happy'), holdMs: 700 }], true);
+      if (i === 0) pc.jointVoice('excited');
+    });
+  }
+
+  /**
+   * Jealousy (social.json userTriggered.jealousy): you have been petting one pet for 4 s; another, awake and free
+   * within 7 boxes, may trot over and wiggle in on the cursor side, leaning in; the petted one shuffles over a little
+   * with a small shrug, and your hand now pets both. Never a push, never a sulk. 60 % chance, at most 3 an hour, 10 min
+   * per jealous pet; off with the jealousy setting.
+   */
+  private maybeJealous(id: string, now: number): void {
+    const s = this.deps.store.get();
+    const J = SOCIAL.userTriggered.jealousy;
+    if (!s.social.jealousy || !this.combosAllowed(now) || this.run || this.game) return;
+    this.jealousTimes = this.jealousTimes.filter((t) => now - t < 3_600_000);
+    if (this.jealousTimes.length >= (J.maxPerHour ?? 3) || Math.random() >= (J.chance ?? 0.6)) return;
+    const world = this.world(now);
+    const a = world.pets.find((p) => p.id === id);
+    if (!a || a.asleep) return;
+    const cands = this.nearbyFree(a, world, 7).filter((b) => now - (this.jealousAt[b.id] ?? 0) >= (J.cooldownMsPerPet ?? 600_000));
+    // the closest friend is the most put out
+    cands.sort((x, y) => friendliness(pairMemory(this.director, a, y, now).rel) - friendliness(pairMemory(this.director, a, x, now).rel));
+    const b = cands[0];
+    const pb = b && this.pet(b.id);
+    const pa = this.pet(id);
+    if (!b || !pb || !pa) return;
+    this.jealousAt[b.id] = now;
+    this.jealousTimes.push(now);
+    const c = this.cursor();
+    const side = c && c.x < a.x ? -1 : 1;
+    const rm = this.lead.reducedMotion();
+    const steps: Step[] = [];
+    if (!rm) steps.push({ type: 'goTo', x: clampToFloor(a.x + side * (a.width / 2 + b.width / 2 - 0.15 * Math.min(a.width, b.width)), b, world.floors), run: false });
+    steps.push({ type: 'call', fn: () => pb.face(a.x >= pb.stateView().x ? 1 : -1) }, { type: 'call', fn: () => pb.jointVoice('call') }, { type: 'anim', anim: this.animFor(pb, 'reach'), holdMs: 1400 });
+    this.enqueue(b.id, steps, true);
+    // the petted pet shuffles over a little to make room, with a small shrug (it keeps being petted)
+    if (!rm) this.enqueue(id, [{ type: 'goTo', x: clampToFloor(a.x - side * 24, a, world.floors), run: false }, { type: 'anim', anim: this.animFor(pa, 'shrug'), holdMs: 600 }], true);
+    this.director = recordMoment(this.director, a, b, now, 0.01);
+    if (Math.random() < JEALOUS_LINE_CHANCE) this.banterPair(pa, pb, 'jealous', null, now);
   }
 
   // ---------------------------------------------------------------- touches
@@ -640,6 +893,18 @@ export class Household {
    * interaction for "the user has not touched any pet for a while".
    */
   onTouch(id: string, kind: string, now: number): boolean {
+    if (kind === 'rubEnd' || kind === 'dragStart') this.petting = null;
+    if (kind === 'rub' || kind === 'pet' || kind === 'headpat' || kind === 'bellyRub') {
+      const p = this.petting;
+      if (!p || p.id !== id || now - p.last > PAT_GAP_MS) this.petting = { id, since: now, last: now, rolled: false };
+      else {
+        p.last = now;
+        if (!p.rolled && now - p.since >= JEALOUS_AFTER_MS) {
+          p.rolled = true;
+          this.maybeJealous(id, now);
+        }
+      }
+    }
     if (kind === 'press' || kind === 'rubEnd' || kind === 'longPressEnd' || kind === 'dragMove' || kind === 'chatOpen') return false;
     this.lastTouchAt = now;
     this.lastTouched[id] = now;
@@ -686,6 +951,7 @@ export class Household {
     // the social director: the first meeting greet, then whatever the pets' own decision points offer
     if (this.comps.size > 0 && !this.deps.demo && !this.visit && now - this.directorCheckAt > 2000) {
       this.directorCheckAt = now;
+      this.welcomeNew(now);
       if (!this.run && s.social.enabled) {
         const world = this.world(now);
         const intro = introductionDue(world, this.director, { blocked: this.directorCtx(now).blocked, social: s.social, now });
@@ -695,8 +961,8 @@ export class Household {
       const dbg = process.env.PERCH_DEBUG_JOINT;
       if (dbg && !app.isPackaged && !this.run && now - this.debugJointAt > 20_000) {
         const ids = dbg.split(',').filter(Boolean);
-        const id = ids[this.debugJointN % ids.length];
-        if (id && this.all().every((pc) => !pc.busy() && pc.stateView().mode !== 'sleep') && this.debugJoint(id)) {
+        const [id, n] = (ids[this.debugJointN % ids.length] ?? '').split(':');
+        if (id && this.all().every((pc) => !pc.busy() && pc.stateView().mode !== 'sleep') && this.debugJoint(id, { pets: n ? Number(n) : 2 })) {
           this.debugJointAt = now;
           this.debugJointN++;
         }
@@ -704,7 +970,7 @@ export class Household {
     }
     if (this.run) {
       this.stepRun(now);
-      want = SCRIPT_TICK_MS;
+      want = this.runTickMs();
     }
 
     // attention ladder (one seeker at a time) and break offers
@@ -731,6 +997,19 @@ export class Household {
     this.publishPlay();
     if (now % 60_000 < 260) this.persist(now);
     return want;
+  }
+
+  /** A pet was just added: once it has walked in, the others look over at it and say hello (the greet follows). */
+  private welcomeNew(now: number): void {
+    if (this.welcomes.length === 0) return;
+    const due = this.welcomes.filter((w) => now >= w.at);
+    this.welcomes = this.welcomes.filter((w) => now < w.at && now - w.at < 60_000);
+    if (!this.combosAllowed(now)) return;
+    const world = this.world(now);
+    for (const w of due) {
+      const p = world.pets.find((x) => x.id === w.id);
+      if (p) this.lookOver(this.nearbyFree(p, world, 20), p, 'happy', 'hello');
+    }
   }
 
   /** The household clock for the attention and refresh timers (60× in PERCH_ATTENTION_FAST mode). */
@@ -937,6 +1216,7 @@ export class Household {
         const scale = Math.max(0.6, pc.dims().height / 80);
         this.game = startFetch(gp, floor, now, toy ?? makeToy(toyKindFor(pc.species()), gp.x + gp.facing * gp.width, floor, gp.displayId, scale));
         this.looseToy = null;
+        this.ballPull(this.game.kind === 'fetch' ? this.game.toy.x : gp.x, gp.displayId, pc.petId, now);
         break;
       }
       case 'laser':
@@ -1103,6 +1383,8 @@ export class Household {
       } else if (g?.kind === 'fetch' && g.toy.held) {
         this.game = throwToy(g, { vx: m.vx ?? 0, vy: m.vy ?? 0 }, now);
         this.answerLadder(g.petId, 'toyThrow', now);
+        // where it is heading, roughly: everyone else comes to watch
+        this.ballPull(g.toy.x + (m.vx ?? 0) * 0.6, g.toy.displayId, g.petId, now);
       }
     }
     this.lead.kick();
@@ -1124,7 +1406,7 @@ export class Household {
   private publishPlay(): void {
     let view: PlayView | null = null;
     const g = this.game;
-    const toy = g?.kind === 'fetch' ? g.toy : this.looseToy;
+    const toy = g?.kind === 'fetch' ? g.toy : (this.looseToy ?? runBall(this.run?.run ?? null));
     if (toy) {
       let x = toy.x;
       let y = toy.y;
@@ -1499,21 +1781,27 @@ export class Household {
     };
   }
 
-  /** Debug/CDP: start a joint behaviour by id with the first two pets (PERCH_DEBUG_JOINT, the perf hook). */
-  debugJoint(defId: string): boolean {
+  /**
+   * Debug/CDP: start a joint behaviour by id (PERCH_DEBUG_JOINT=<id>[:<n>], the perf hook). `pets`: how many take part
+   * (a group behaviour takes up to its max), or their ids, first the initiator; `special` forces one (or 'none').
+   */
+  debugJoint(defId: string, opts: { pets?: number | string[]; special?: string } = {}): boolean {
     const now = Date.now();
     const world = this.world(now);
     if (world.pets.length < 2) return false;
     const def = jointDef(defId);
     if (!def) return false;
-    const [a, b] = world.pets;
+    const chosen = Array.isArray(opts.pets) ? opts.pets.map((id) => world.pets.find((p) => p.id === id)).filter((p): p is WorldPet => !!p) : world.pets.slice(0, Math.max(2, Math.min(def.pets[1], opts.pets ?? 2)));
+    if (chosen.length < 2) return false;
+    const [a, b] = chosen;
     for (const p of world.pets) p.available = true;
     // the pair's special for this base, if any (chance forced: the proof wants it)
-    const sp = pickSpecial(def, a, b, ENABLED_PHASE, () => 0);
+    const sp = opts.special === 'none' ? null : opts.special ? (SOCIAL.specials.find((x) => x.id === opts.special) ?? null) : pickSpecial(def, a, b, ENABLED_PHASE, () => 0);
     const ra = sp?.roles?.[a.species];
     const rb = sp?.roles?.[b.species];
-    const roles = ra && rb && ra !== rb ? { [a.id]: ra, [b.id]: rb } : { [a.id]: def.roles[0].id, [b.id]: def.roles[1]?.id ?? def.roles[0].id };
-    const c: JointCandidate = { defId, special: sp?.id ?? null, pets: [a.id, b.id], roles, score: 1, durationMs: def.durationMs[1] };
+    const roles: Record<string, string> = ra && rb && ra !== rb ? { [a.id]: ra, [b.id]: rb } : ra ? { [a.id]: ra, [b.id]: ra === def.roles[0].id ? (def.roles[1]?.id ?? ra) : def.roles[0].id } : rb ? { [b.id]: rb, [a.id]: rb === def.roles[0].id ? (def.roles[1]?.id ?? rb) : def.roles[0].id } : { [a.id]: def.roles[0].id, [b.id]: def.roles[1]?.id ?? def.roles[0].id };
+    for (const e of chosen.slice(2)) roles[e.id] = groupRole(def);
+    const c: JointCandidate = { defId, special: sp?.id ?? null, pets: chosen.map((p) => p.id), roles, score: 1, durationMs: def.durationMs[1] };
     if (this.run) this.endRunFor(this.run.run.pets[0]);
     this.budget = { ...this.budget, tokens: { ...this.budget.tokens, setPiece: Math.max(1, this.budget.tokens.setPiece ?? 0) } };
     return this.startRun(c, world, now);
@@ -1531,6 +1819,7 @@ export class Household {
     const world = this.world(Date.now());
     const me = world.pets.find((p) => p.id === id);
     if (!me) return x;
-    return keepApart(x, me, world.pets.filter((p) => p.id !== id), world.floors);
+    // friends sit closer (director.ts sitGap): best pals snuggle up, new friends keep a polite gap
+    return keepApart(x, me, world.pets.filter((p) => p.id !== id), world.floors, (o) => sitGap(this.director, id, o.id ?? ''));
   }
 }

@@ -426,7 +426,8 @@ export const SOCIAL: SocialData = {
       ],
       "reducedMotion": "No travel: both alternate anim happy in place, 3 rounds.",
       "variants": [
-        "catDogChase"
+        "catDogChase",
+        "penguinBellySlide"
       ]
     },
     {
@@ -436,7 +437,7 @@ export const SOCIAL: SocialData = {
       "category": "play",
       "pets": [
         2,
-        3
+        4
       ],
       "roles": [
         {
@@ -499,7 +500,8 @@ export const SOCIAL: SocialData = {
       "reducedMotion": "No travel: followers turn to face the leader's direction one after another.",
       "variants": [
         "duckWaddleLine",
-        "penguinSlideTrain"
+        "penguinSlideTrain",
+        "frogLeapfrog"
       ]
     },
     {
@@ -664,7 +666,7 @@ export const SOCIAL: SocialData = {
       "category": "rest",
       "pets": [
         2,
-        3
+        4
       ],
       "roles": [
         {
@@ -807,7 +809,7 @@ export const SOCIAL: SocialData = {
     },
     {
       "id": "groomEachOther",
-      "phase": 2,
+      "phase": 1,
       "kind": "jointAmbient",
       "category": "contact",
       "pets": [
@@ -849,8 +851,8 @@ export const SOCIAL: SocialData = {
         "sameDisplay": true,
         "maxStartDistance": 4,
         "bothAwake": true,
-        "familiarity": 0.4,
-        "fondness": 0.4
+        "familiarity": 0.15,
+        "fondness": 0.3
       },
       "gates": [
         "social"
@@ -1116,7 +1118,7 @@ export const SOCIAL: SocialData = {
     },
     {
       "id": "hideSeek",
-      "phase": 2,
+      "phase": 1,
       "kind": "jointSetPiece",
       "category": "play",
       "pets": [
@@ -1162,7 +1164,7 @@ export const SOCIAL: SocialData = {
         "sameDisplay": true,
         "maxStartDistance": 8,
         "bothAwake": true,
-        "familiarity": 0.3
+        "familiarity": 0.15
       },
       "gates": [
         "social",
@@ -1423,7 +1425,155 @@ export const SOCIAL: SocialData = {
         "performer: bows (anim bow); banter (play)"
       ],
       "reducedMotion": "No flight: the performer flaps or does its move in place; the audience reacts as usual.",
-      "variants": []
+      "variants": [
+        "dragonSmokeRing"
+      ]
+    },
+    {
+      "id": "ballGame",
+      "phase": 1,
+      "kind": "jointSetPiece",
+      "category": "play",
+      "pets": [
+        2,
+        4
+      ],
+      "roles": [
+        {
+          "id": "thrower",
+          "front": true
+        },
+        {
+          "id": "catcher",
+          "front": false,
+          "repeat": true
+        }
+      ],
+      "base": 0.7,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 1
+        },
+        "tiredness": {
+          "kind": "down",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "energetic": 1,
+        "silly": 0.5
+      },
+      "rel": {
+        "playfulness": {
+          "kind": "up",
+          "strength": 0.8
+        }
+      },
+      "requires": {
+        "sameDisplay": true,
+        "maxStartDistance": 8,
+        "bothAwake": true,
+        "familiarity": 0.05
+      },
+      "gates": [
+        "social",
+        "travel",
+        "setPiece"
+      ],
+      "cooldownMs": 1500000,
+      "durationMs": [
+        12000,
+        20000
+      ],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": {
+        "boredom": -0.35,
+        "tiredness": 0.06
+      },
+      "beats": [
+        "thrower: the ball pops out by its paws; everyone looks at it",
+        "pass: the thrower bats it to a catcher in an arc; the catcher runs under it, catches it and passes it on",
+        "keepAway: the thrower carries it off; a catcher chases, steals it and runs; they swap",
+        "fetchPass: the thrower tosses it long; a catcher fetches it and brings it back",
+        "end: the ball rolls to a stop; everyone sits and looks pleased"
+      ],
+      "reducedMotion": "No travel: the ball rolls gently between them and each taps it back.",
+      "variants": [
+        "pass",
+        "keepAway",
+        "fetchPass"
+      ]
+    },
+    {
+      "id": "herd",
+      "phase": 1,
+      "kind": "jointAmbient",
+      "category": "play",
+      "pets": [
+        2,
+        4
+      ],
+      "roles": [
+        {
+          "id": "herder",
+          "front": true
+        },
+        {
+          "id": "flock",
+          "front": false,
+          "repeat": true
+        }
+      ],
+      "base": 0.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.8
+        }
+      },
+      "traits": {
+        "energetic": 0.8,
+        "bold": 0.5
+      },
+      "rel": {
+        "familiarity": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "requires": {
+        "sameDisplay": true,
+        "maxStartDistance": 8,
+        "bothAwake": true,
+        "familiarity": 0.05
+      },
+      "gates": [
+        "social",
+        "travel"
+      ],
+      "cooldownMs": 2400000,
+      "durationMs": [
+        8000,
+        14000
+      ],
+      "window": "separate",
+      "tier": "motion",
+      "banter": "play",
+      "effects": {
+        "boredom": -0.2
+      },
+      "beats": [
+        "herder (only a herding breed: the corgi): play-bow, then trots round the far side of the others",
+        "the flock shuffles together toward the herder's spot, a bit put out",
+        "herder: a proud sit facing them; the flock sits in a tidy row"
+      ],
+      "reducedMotion": "No travel: the herder looks from one to the next and gives a happy wiggle.",
+      "variants": [
+        "corgiRoundUp"
+      ]
     }
   ],
   "specials": [
@@ -1737,6 +1887,112 @@ export const SOCIAL: SocialData = {
         "herd animal: the guinea pig falls in nose-to-rump behind whoever is walking and trots after it, chutting (sound chirp: a short purr burst until a chut clip exists)",
         "when the leader stops, the guinea pig bumps into it (squash), freezes, then a small popcorn",
         "with two guinea pigs (or a guinea pig and a bunny) the train is two long, both chutting"
+      ],
+      "banter": "play"
+    },
+    {
+      "id": "catStalksDuck",
+      "phase": 1,
+      "species": [
+        "cat",
+        "duck"
+      ],
+      "base": "pounce",
+      "chance": 0.9,
+      "roles": {
+        "cat": "pouncer",
+        "duck": "target"
+      },
+      "beats": [
+        "cat: crouch, stalk low, wiggle",
+        "the duck notices at the last moment and flaps away in a short flight",
+        "cat: lands where the duck was, sits and grooms as if that was the plan"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "rooBoxing",
+      "phase": 1,
+      "species": [
+        "kangaroo",
+        "*"
+      ],
+      "base": "scuffle",
+      "chance": 0.8,
+      "roles": {
+        "kangaroo": "instigator"
+      },
+      "beats": [
+        "roo: little gloves on, a bouncy shadow-box toward the partner; the jabs land on air",
+        "partner: hops back and forth, dodging, delighted",
+        "both: a bow; nobody is hit"
+      ],
+      "banter": "play"
+    },
+    {
+      "id": "dragonSmokeRing",
+      "phase": 1,
+      "species": [
+        "dragon",
+        "*"
+      ],
+      "base": "showOff",
+      "chance": 0.7,
+      "roles": {
+        "dragon": "performer"
+      },
+      "beats": [
+        "dragon: a deep breath, then one tiny smoke ring that drifts up over the audience",
+        "audience: watches it rise, delighted"
+      ],
+      "banter": "play"
+    },
+    {
+      "id": "penguinBellySlide",
+      "phase": 1,
+      "species": [
+        "penguin",
+        "*"
+      ],
+      "base": "tag",
+      "chance": 0.8,
+      "beats": [
+        "the penguin runs from (or after) its partner on its belly: a whoosh of a slide",
+        "the boop and the swap as in tag"
+      ],
+      "banter": "play"
+    },
+    {
+      "id": "frogLeapfrog",
+      "phase": 1,
+      "species": [
+        "frog",
+        "*"
+      ],
+      "base": "followLeader",
+      "chance": 0.8,
+      "roles": {
+        "frog": "follower"
+      },
+      "beats": [
+        "the frog follows the line by leapfrogging over the pet in front, one big hop each leg"
+      ],
+      "banter": "play"
+    },
+    {
+      "id": "corgiRoundUp",
+      "phase": 1,
+      "species": [
+        "dog",
+        "*"
+      ],
+      "base": "herd",
+      "chance": 1,
+      "roles": {
+        "dog": "herder"
+      },
+      "beats": [
+        "the corgi rounds everyone up into a tidy row, then sits, very proud"
       ],
       "banter": "play"
     }
@@ -4629,6 +4885,34 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Gone. A moment of silence. Okay, done.",
             "action": "shake",
             "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "cat-duck-13",
+        "context": "special",
+        "special": "catStalksDuck",
+        "turns": [
+          {
+            "by": "a",
+            "say": "Low. Lower. Tail twitch. Now.",
+            "action": "think",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "Saw you at the twitch. Flap, flap, bye.",
+            "action": "happy",
+            "mood": "silly",
+            "emoji": [
+              "🦆"
+            ]
+          },
+          {
+            "by": "a",
+            "say": "I meant to sit here. Grooming now.",
+            "action": "sit",
+            "mood": "calm"
           }
         ]
       }

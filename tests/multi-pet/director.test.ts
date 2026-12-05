@@ -15,6 +15,7 @@ import {
 } from '../../src/shared/household/director.js';
 import { spendForJoint } from '../../src/shared/household/budget-joint.js';
 import { pairKey } from '../../src/shared/household/ids.js';
+import { defaultSocial } from '../../src/shared/settings.js';
 import { ctx, world, wpet } from './helpers.js';
 import type { WorldPet } from '../../src/shared/household/world.js';
 import type { Rng } from '../../src/shared/state-machine.js';
@@ -141,7 +142,7 @@ describe('social director (SPEC §3.3)', () => {
 
   it('15. gates: no roughPlay joint without roughPlay, no travel when travel is off or the user is active, no setPiece without a token', () => {
     const roughIds = new Set(['tag']);
-    const noRough = simulate(21, 3000, { ctxOver: { social: { enabled: true, banter: true, roughPlay: false, jealousy: true } } });
+    const noRough = simulate(21, 3000, { ctxOver: { social: { ...defaultSocial(), roughPlay: false } } });
     expect(noRough.log.some((e) => roughIds.has(e.defId))).toBe(false);
     const noTravel = simulate(22, 3000, { ctxOver: { travelAllowed: false } });
     expect(noTravel.log.some((e) => jointDef(e.defId)!.gates.includes('travel'))).toBe(false);
@@ -149,7 +150,7 @@ describe('social director (SPEC §3.3)', () => {
     expect(active.log.some((e) => jointDef(e.defId)!.tier === 'motion' || jointDef(e.defId)!.gates.includes('travel'))).toBe(false);
     const rm = simulate(24, 3000, { ctxOver: { reducedMotion: true } });
     expect(rm.log.some((e) => e.defId === 'tag')).toBe(false);
-    const off = simulate(25, 1000, { ctxOver: { social: { enabled: false, banter: true, roughPlay: true, jealousy: true } } });
+    const off = simulate(25, 1000, { ctxOver: { social: { ...defaultSocial(), enabled: false } } });
     expect(off.joint).toBe(0);
     const blocked = simulate(26, 1000, { ctxOver: { blocked: true } });
     expect(blocked.joint).toBe(0);

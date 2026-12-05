@@ -23,7 +23,7 @@ import { generateAttentionSource, generateSocialSource } from '../../scripts/lib
 const ROOT = resolve(__dirname, '..', '..');
 const DIR = join(ROOT, 'design', 'multi-pet', 'lines');
 const FILES = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
-const specials = SOCIAL.specials.map((s) => ({ id: s.id, species: s.species, phase: s.phase }));
+const specials = SOCIAL.specials.map((s) => ({ id: s.id, species: s.species, phase: s.phase, banter: s.banter }));
 const load = (f: string) => JSON.parse(readFileSync(join(DIR, f), 'utf8')) as PairFile;
 
 describe('pair banter seed lines (SPEC §4.2, tests 38–42)', () => {

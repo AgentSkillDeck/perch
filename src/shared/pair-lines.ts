@@ -55,6 +55,8 @@ export interface SpecialSpecies {
   species: [string, string];
   /** 1 = plays in beta.4, so every pair it fits must have an exchange for it */
   phase: number;
+  /** 'special' (the default): it has its own exchanges; any other context (e.g. 'play') borrows that context's lines */
+  banter?: string | null;
 }
 
 /** Does a special's species pattern (`cat`, `*`, `cat|dog|duck`) match the pair (in either order)? */
@@ -114,7 +116,7 @@ export function checkPairFile(file: PairFile, name: string, specials: readonly S
     for (const c of REQUIRED_CONTEXTS) if (!file.exchanges.some((e) => e.context === c)) bad(name, `no ${c} exchange`);
     // P1 specials that fit this pair must each have an exchange
     for (const sp of specials) {
-      if (sp.phase === 1 && specialMatches(sp.species, a, b) && !file.exchanges.some((e) => e.special === sp.id)) bad(name, `no exchange for special ${sp.id}`);
+      if (sp.phase === 1 && (sp.banter ?? 'special') === 'special' && specialMatches(sp.species, a, b) && !file.exchanges.some((e) => e.special === sp.id)) bad(name, `no exchange for special ${sp.id}`);
     }
   }
   // variety inside the pair

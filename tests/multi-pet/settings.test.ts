@@ -44,12 +44,17 @@ describe('multi-pet settings (SPEC §1.5, A.3)', () => {
   it('4. bad entries dropped, duplicate ids deduped, clamped to the cap; nothing valid falls back to migration', () => {
     const list = [pet({ id: 'nope' }), pet({ id: 'p_aaaaaa', species: 'BAD SPECIES' }), pet({ id: 'p_cccccc' }), pet({ id: 'p_cccccc', species: 'cat' }), pet({ id: 'p_dddddd' }), pet({ id: 'p_eeeeee' })];
     expect(sanitizePets(list, 5).map((p) => p.id)).toEqual(['p_cccccc', 'p_dddddd', 'p_eeeeee']);
-    expect(sanitizePets(list, MAX_PETS_NOW).map((p) => p.id)).toEqual(['p_cccccc', 'p_dddddd']);
+    expect(sanitizePets(list, 2).map((p) => p.id)).toEqual(['p_cccccc', 'p_dddddd']);
     const s = migrate({ petId: 'slime', pets: [{ id: 42 }, 'x', null] });
     expect(s.pets).toEqual([expect.objectContaining({ id: LEAD_PET_ID, species: 'slime' })]);
-    const capped = migrate({ petId: 'cat', maxPets: 5, pets: [pet({ id: 'p_000001' }), pet({ id: 'p_000002' }), pet({ id: 'p_000003' })] });
+    const five = [1, 2, 3, 4, 5].map((i) => pet({ id: `p_00000${i}` }));
+    const capped = migrate({ petId: 'cat', maxPets: 5, pets: five });
     expect(capped.pets).toHaveLength(MAX_PETS_NOW);
     expect(capped.maxPets).toBe(5);
+    // a file from v0.1.8 or earlier saved the then-forced 2: it lifts to this build's cap of four
+    const old = migrate({ petId: 'cat', maxPets: 2, pets: five.slice(0, 4) });
+    expect(old.maxPets).toBe(MAX_PETS_NOW);
+    expect(old.pets).toHaveLength(4);
   });
 
   it('4b. names, sizes, colours and positions are sanitised per pet', () => {
@@ -79,7 +84,7 @@ describe('multi-pet settings (SPEC §1.5, A.3)', () => {
     expect('petsAway' in w).toBe(false);
     expect(w.attention).toBe('clingy');
     const s = sanitizeSettings(w, defaultSettings());
-    expect(s.social).toEqual({ enabled: true, banter: false, roughPlay: true, jealousy: true });
+    expect(s.social).toEqual({ enabled: true, frequency: 'normal', banter: false, roughPlay: true, jealousy: true });
   });
 
   it('petsAway never repeats a live pet and keeps at most 6', () => {
