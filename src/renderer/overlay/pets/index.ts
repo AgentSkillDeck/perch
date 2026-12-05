@@ -9,11 +9,12 @@ import { frogRig } from './frog.js';
 import { bunnyRig } from './bunny.js';
 import { hamsterRig } from './hamster.js';
 import { guineapigRig } from './guineapig.js';
+import { kangarooRig } from './kangaroo.js';
 
 export type { PetPose, PetRig, RigDefinition, ColorPreset } from './types.js';
 export { idlePose } from './types.js';
 
-export const RIGS: readonly RigDefinition[] = [catRig, slimeRig, dogRig, dragonRig, duckRig, penguinRig, frogRig, bunnyRig, hamsterRig, guineapigRig];
+export const RIGS: readonly RigDefinition[] = [catRig, slimeRig, dogRig, dragonRig, duckRig, penguinRig, frogRig, bunnyRig, hamsterRig, guineapigRig, kangarooRig];
 
 export function getRig(id: string): RigDefinition | undefined {
   return RIGS.find((r) => r.id === id);

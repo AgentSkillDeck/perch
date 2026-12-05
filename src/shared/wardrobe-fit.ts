@@ -72,6 +72,12 @@ export const SLOT_ANCHORS: Readonly<Record<string, Readonly<Record<WearSlot, Fit
     face: { x: 0, y: 0.05, z: 0.2, s: 0.95, sx: 1.4 },
     neck: { x: 0, y: -0.08, z: -0.1, s: 0.95, rx: 1.1 },
   },
+  // a small round skull (r 0.15) between two tall ears at x ±0.075; the neck sits on the chest
+  kangaroo: {
+    head: { x: 0, y: 0.13, z: 0.01, s: 0.6 },
+    face: { x: 0, y: 0.035, z: 0.14, s: 0.6, sx: 1.05 },
+    neck: { x: 0, y: -0.13, z: -0.01, s: 0.62, rx: 0.3 },
+  },
 };
 
 /** Per species × accessory nudges on top of the slot anchor (only the fields that change). */
