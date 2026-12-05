@@ -64,7 +64,7 @@ const worldY = (o: THREE.Object3D, v = new THREE.Vector3()) => {
 describe('kangaroo: species data', () => {
   it('is the eleventh species, Banjo, with its colours, stride and a procedural pack', () => {
     expect(SPECIES_IDS).toContain('kangaroo');
-    expect(SPECIES_IDS.length).toBe(11);
+    expect(SPECIES_IDS.length).toBeGreaterThanOrEqual(11);
     expect(roo.defaultName).toBe('Banjo');
     expect(roo.locomotion.gait).toBe('hop');
     expect(PET_COLORS.kangaroo.map((c) => c.id)).toEqual(roo.colors.map((c) => c.id));

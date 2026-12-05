@@ -324,4 +324,33 @@ const kangaroo = pack('kangaroo', {
   ],
 });
 
-export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo };
+// lyrebird: earthworms are its everyday food, scratched out of the leaf litter; a sour lemon is politely refused
+const lyrebird = pack('lyrebird', {
+  treatFav: [
+    ['A worm! The finest thing in the leaf litter. Thank you!', 'happy', 'happy', '🪱'],
+    ['Worm! I will sing about this one. Worm!', 'happy', 'hearts', '🎶'],
+    ['My favourite. Wriggly, earthy, perfect.', 'happy', 'happy', '💖'],
+  ],
+  treatOk: [
+    ['A beetle. Crunchy. A good forest snack.', 'calm', 'sit', '🪲'],
+    ['A cookie crumb. Just a peck, please.', 'gentle', 'sit', '🍪'],
+    ['Nice nibble. I still like scratching for my own.', 'calm', 'sit', '🍂'],
+  ],
+  treatDislike: [
+    ['Lemon? Very sour. I copied the face instead.', 'silly', 'shake', '🍋'],
+    ['I raked the lemon away with one foot. Politely.', 'proud', 'none'],
+    ['Lemon is not a forest food. No thank you.', 'gentle', 'shake'],
+  ],
+  coma: [
+    ['So full. Fluffed up and lying down now.', 'sleepy', 'sleep', '😴'],
+    ['Too many treats. No high notes for a while.', 'silly', 'sleep'],
+    ['Tummy full. The tail is a blanket now.', 'sleepy', 'sleep', '🪶'],
+  ],
+  full: [
+    ["I'm full. Ask me again in a bit.", 'calm', 'sit'],
+    ['No room left. Not even for a worm.', 'calm', 'none', '🪱'],
+    ['Still digesting the last one. Give me a moment.', 'gentle', 'sit'],
+  ],
+});
+
+export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };

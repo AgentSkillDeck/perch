@@ -1,17 +1,21 @@
 /**
  * Tiny synthesised sound effects (no audio files). Browser-only.
- * Every sound is < 600 ms and built from oscillators / noise buffers.
+ * Every sound is built from oscillators / noise buffers; most are < 600 ms. Echo the lyrebird's voices live in
+ * ./lyre-voices.ts (its display song and the birds it copies run a little longer, up to ~1.6 s).
  */
+import { LYRE_VOICES, LYRE_VOICE_IDS, type LyreVoiceId } from './lyre-voices.js';
 
-export type SfxId =
+type BaseSfxId =
   | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
   | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle'
   | 'roo-click' | 'roo-chuff' | 'roo-huff' | 'roo-joey' | 'snort';
+export type SfxId = BaseSfxId | LyreVoiceId;
 
 export const SFX_IDS: readonly SfxId[] = [
   'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
   'snuffle', 'thump', 'brux', 'wheel', 'jingle',
   'roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort',
+  ...LYRE_VOICE_IDS,
 ];
 
 interface Env {
@@ -85,9 +89,10 @@ export class Sfx {
     out.connect(ctx.destination);
     this.detune = opts.detune ?? 0;
     const env: Env = { ctx, out, t: ctx.currentTime + 0.005 };
-    const fn = this.voices[id];
-    if (!fn) return;
-    const end = fn.call(this, env);
+    const lyre = (LYRE_VOICES as Partial<Record<string, (typeof LYRE_VOICES)[LyreVoiceId]>>)[id];
+    const fn = lyre ? null : (this.voices as Partial<Record<string, (this: Sfx, env: Env) => number>>)[id];
+    if (!lyre && !fn) return;
+    const end = lyre ? lyre({ ctx, out, t: env.t, noise: () => this.noise(ctx) }) : fn!.call(this, env);
     this.detune = 0;
     // Disconnect the per-shot bus a little after the sound finishes.
     setTimeout(() => {
@@ -181,7 +186,7 @@ export class Sfx {
     return g;
   }
 
-  private voices: Record<SfxId, (this: Sfx, env: Env) => number> = {
+  private voices: Record<BaseSfxId, (this: Sfx, env: Env) => number> = {
     boing(this: Sfx, { ctx, out, t }) {
       const o = this.osc(ctx, 'sine', 620, t);
       o.frequency.exponentialRampToValueAtTime(130, t + 0.32);

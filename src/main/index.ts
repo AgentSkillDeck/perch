@@ -23,6 +23,7 @@ if (process.platform === 'darwin' && process.env.PERCH_SPLIT_SERVICES !== '1') {
 if (enableFeatures.length) app.commandLine.appendSwitch('enable-features', enableFeatures.join(','));
 if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', disableFeatures.join(','));
 
+import { enableLyreMic as enableLyreMicFlow } from './lyre-mic.js';
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { registerFriends } from './friends.js';
@@ -395,6 +396,24 @@ function main(): void {
         registerMicShortcut(true);
       };
 
+      /**
+       * "Let the lyrebird copy your voice" was switched on (the Den). It is the only thing that asks for the mic, and
+       * only now: on macOS the system prompt (askForMediaAccess) appears the first time; a refusal (now or earlier)
+       * turns the setting back off with a friendly bubble from the lyrebird. Then the overlay checks there is a
+       * microphone at all (Windows, Linux and macOS alike) and reports 'no-mic' otherwise (overlay:lyre-mic).
+       */
+      const enableLyreMic = async (): Promise<void> => {
+        const bird = (): PetController => hh.all().find((p) => p.species() === 'lyrebird') ?? hh.lead;
+        await enableLyreMicFlow({
+          platform: process.platform,
+          status: () => systemPreferences.getMediaAccessStatus('microphone'),
+          ask: () => yieldDialog(() => systemPreferences.askForMediaAccess('microphone')),
+          setOn: () => s.update({ lyreCopyVoice: true }),
+          problem: (p) => bird().lyreMicProblem(p),
+          checkMic: () => bird().lyreCheckMic(),
+        });
+      };
+
       let listeningToggle = false;
       let listeningReset: NodeJS.Timeout | null = null; // review L2: one reset timer at a time
       const listen = () => {
@@ -647,7 +666,7 @@ function main(): void {
       app.on('before-quit', () => void agentHooks.stop());
       registerAgentHooksIpc(ipcMain, agentHooks, (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender);
       const deps = {
-        store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
+        store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, enableLyreMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
         enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
         answerAsk: (id: string, decision: 'allow' | 'deny') => void agentHooks.answer(id, decision),
         tapSupportHint: () => void supportHandle?.tapHint(),

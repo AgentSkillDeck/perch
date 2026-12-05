@@ -10,6 +10,8 @@ import { providerUsable, type ProviderStatus } from '../../shared/brain-types.js
 import { favouriteFor, foodsFor } from '../../shared/food.js';
 import { menuSelection } from '../../shared/menu-sections.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
+import { pickerPacks } from '../../shared/pet-picker.js';
+import { PHRASE_MAX_CHARS, PHRASES_MAX } from '../../shared/lyrebird/phrases.js';
 import { isCustomChoice } from '../../shared/pet-palette.js';
 import { needBars, statusText, type DayStats, type HomeState, type MenuState } from '../../shared/popover.js';
 import { getSpecies, defaultPetName } from '../../shared/species/index.js';
@@ -57,12 +59,6 @@ export function swatchFor(species: string, colorId: string): string {
   for (const ch of colorId) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `hsl(${h} 55% 55%)`;
 }
-
-const PET_ORDER = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo'];
-const order = (p: LoadedPack) => {
-  const i = PET_ORDER.indexOf(p.manifest.id);
-  return i < 0 ? PET_ORDER.length : i;
-};
 
 function speciesOf(p: LoadedPack): string {
   const m = p.manifest;
@@ -125,12 +121,9 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
       foods: foodsFor(species).map((f) => ({ id: f.id, emoji: f.emoji, name: f.name, kind: f.kind })),
       tricks: TRICKS.map((t) => ({ id: t.id, name: t.name })),
     },
-    pets: d.packs
-      .list()
-      // round portraits only (the 2D sprite pets have none); the current pet always shows
-      .filter((p) => p.manifest.id === pack.manifest.id || (p.builtIn && d.packs.portraitUrl(p)))
-      .sort((a, b) => order(a) - order(b))
-      .slice(0, 10)
+    // every built-in pet with a round portrait (the 2D sprite pets have none), in the registry order, no cap; the
+    // current pet always shows (src/shared/pet-picker.ts)
+    pets: pickerPacks(d.packs.list(), pack.manifest.id, (p) => !!d.packs.portraitUrl(p))
       .map((p) => ({
         id: p.manifest.id,
         name: (p.manifest.id === pack.manifest.id ? name : undefined) ?? s.petNames[p.manifest.id] ?? defaultPetName(speciesOf(p), p.manifest.name),
@@ -157,6 +150,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     ...householdState(d, pet, s),
     ...yearCardState(d),
     ...(focusV ? { focus: focusV } : {}),
+    ...(species === 'lyrebird' ? { lyre: { copyVoice: s.lyreCopyVoice, phrases: s.lyrePhrases, max: PHRASES_MAX, maxChars: PHRASE_MAX_CHARS } } : {}),
   };
 }
 

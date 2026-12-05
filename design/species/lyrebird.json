@@ -1,0 +1,703 @@
+{
+  "$schema": "../species.schema.json",
+  "format": 1,
+  "id": "lyrebird",
+  "name": "Lyrebird",
+  "defaultName": "Echo",
+  "rig": "lyrebird",
+  "tagline": "a desk-raised lyrebird and theatrical mimic who copies sounds and throws its silver tail over its head to show off",
+  "personality": {
+    "energetic": 0.6,
+    "sociable": 0.7,
+    "curious": 0.85,
+    "lazy": 0.35,
+    "silly": 0.75,
+    "bold": 0.6
+  },
+  "needRateMul": {
+    "tiredness": 0.9,
+    "boredom": 1.2,
+    "affection": 1.0,
+    "curiosity": 1.3
+  },
+  "locomotion": {
+    "gait": "trot",
+    "walkSpeedMul": 0.9,
+    "runSpeedMul": 1.5,
+    "recipe": "Walks or trots on long strong legs like a small pheasant: the head bobs forward on every step and the long tail is carried as a level train, gently up-curved with drooping tips. Flees in a swift run. Never flies upward: it climbs by leaping with awkward flaps and glides down heavily."
+  },
+  "fallbackBehaviour": "roost",
+  "behaviours": [
+    {
+      "id": "roost",
+      "kind": "ambient",
+      "base": 1.4,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "lazy": 0.7
+      },
+      "effects": {
+        "tiredness": -0.03
+      },
+      "cooldownMs": 60000,
+      "durationMs": [
+        20000,
+        70000
+      ],
+      "body": "sit",
+      "anim": "loaf",
+      "gates": [],
+      "variants": [
+        "settles low, the long tail trailing along the floor",
+        "sits fluffed up, one eye on the cursor",
+        "rests and listens to the room, very still"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Settles down over the legs, body fluffed 5%, the long tail lying flat behind like a train. The head turns now and then toward a sound."
+    },
+    {
+      "id": "forage",
+      "kind": "ambient",
+      "base": 1.7,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.3
+        },
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "curious": 0.5
+      },
+      "effects": {
+        "boredom": -0.08,
+        "curiosity": -0.06
+      },
+      "cooldownMs": 60000,
+      "durationMs": [
+        5000,
+        12000
+      ],
+      "body": "stay",
+      "anim": "peck",
+      "gates": [],
+      "variants": [
+        "rakes the leaf litter with a big backward kick, then pecks",
+        "kick, kick, peer, peck",
+        "flicks the litter aside and checks underneath"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "SIGNATURE and the most common idle. One strong foot kicks backwards twice (a big rake), the body tips forward, the beak darts down to peck two or three times, the head comes up to look. The tail stays a level train behind for balance."
+    },
+    {
+      "id": "strut",
+      "kind": "locomotion",
+      "base": 1.0,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.5
+        },
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "energetic": 0.5,
+        "curious": 0.4
+      },
+      "effects": {
+        "boredom": -0.1,
+        "curiosity": -0.08
+      },
+      "cooldownMs": 40000,
+      "durationMs": [
+        3000,
+        8000
+      ],
+      "body": "wander",
+      "anim": "walk",
+      "gates": [
+        "travel"
+      ],
+      "variants": [
+        "struts along the taskbar, head bobbing",
+        "walks, stops to listen, walks on",
+        "a proud little walk with the tail held high"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Walk gait: long legs, the head bobs forward and back with each step, the tail trails level behind. Stops now and then, head up, listening."
+    },
+    {
+      "id": "tailDisplay",
+      "kind": "setPiece",
+      "base": 0.45,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.5
+        },
+        "affection": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "bold": 0.8,
+        "silly": 0.4,
+        "sociable": 0.4
+      },
+      "effects": {
+        "boredom": -0.22,
+        "affection": -0.08
+      },
+      "cooldownMs": 10800000,
+      "durationMs": [
+        6500,
+        8500
+      ],
+      "body": "hold",
+      "anim": "puff",
+      "gates": [
+        "setPiece"
+      ],
+      "variants": [
+        "throws the tail forward over its head in a shimmering silver veil, side-steps, then flaps and bobs",
+        "the full display: veil and side-steps, mohawk and bobs, a burst of chatter"
+      ],
+      "sound": {
+        "id": "chirp",
+        "at": 0.1
+      },
+      "line": null,
+      "recipe": "SIGNATURE, rare (a few times a day at most). A shortened lyrebird dance. A-song: the tail flips forward over the head, silver undersides out, shimmering, while the bird side-steps to arcade-like blips. C-song: the tail narrows into a mohawk, both wings flap and it does two-legged bobs to a twang and a galloping thud. D-song: a short chattering burst like a flock of small birds, then the tail folds back down. Reduced motion: the tail rises and fans slowly, no stepping."
+    },
+    {
+      "id": "recital",
+      "kind": "ambient",
+      "base": 0.9,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.4
+        },
+        "boredom": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {
+        "sociable": 0.5,
+        "silly": 0.4
+      },
+      "effects": {
+        "boredom": -0.1,
+        "curiosity": -0.06
+      },
+      "cooldownMs": 240000,
+      "durationMs": [
+        2500,
+        4500
+      ],
+      "body": "sit",
+      "anim": "reach",
+      "gates": [],
+      "variants": [
+        "sits with the tail folded and sings a quiet recital",
+        "a run of whistles with a borrowed bird call in the middle",
+        "sings to the room, then listens"
+      ],
+      "sound": {
+        "id": "call",
+        "at": 0.1
+      },
+      "line": null,
+      "recipe": "A recital: settles with the tail folded, head up, beak working, throat pulsing. Visually low-key. Its own whistle song with now and then a borrowed bird call."
+    },
+    {
+      "id": "perchFlight",
+      "kind": "setPiece",
+      "base": 0.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.6
+        },
+        "tiredness": {
+          "kind": "down",
+          "strength": 0.6
+        }
+      },
+      "traits": {
+        "energetic": 0.7,
+        "bold": 0.3
+      },
+      "effects": {
+        "boredom": -0.2,
+        "tiredness": 0.05
+      },
+      "cooldownMs": 1500000,
+      "durationMs": [
+        3000,
+        5000
+      ],
+      "body": "flight",
+      "anim": "fly",
+      "gates": [
+        "setPiece"
+      ],
+      "variants": [
+        "leaps up with awkward flaps onto the top of a window, then looks around",
+        "hops and flaps its way up to a perch",
+        "a leap, a scramble, a look around from the top"
+      ],
+      "sound": {
+        "id": "chirp",
+        "at": 0.05
+      },
+      "line": null,
+      "recipe": "Temperament signature. Never a powered flight: crouches, springs with both legs and scrambles up with awkward flaps onto a window top (or a little way along), then a roosting look-around. Coming down is a heavy low glide. Reduced motion: flaps in place."
+    },
+    {
+      "id": "preen",
+      "kind": "ambient",
+      "base": 0.9,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.2
+        }
+      },
+      "traits": {},
+      "effects": {
+        "boredom": -0.05
+      },
+      "cooldownMs": 150000,
+      "durationMs": [
+        3000,
+        7000
+      ],
+      "body": "stay",
+      "anim": "groom",
+      "gates": [],
+      "variants": [
+        "preens the long tail plumes one by one",
+        "runs a plume through its beak, very fussy",
+        "fluffs up, preens, shakes, admires the result"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Turns the head round to the side and runs the beak along the tail plumes, which lift and settle. Ends with a full shake from head to tail."
+    },
+    {
+      "id": "listen",
+      "kind": "ambient",
+      "base": 0.9,
+      "needs": {
+        "curiosity": {
+          "kind": "up",
+          "strength": 0.7
+        }
+      },
+      "traits": {
+        "curious": 1
+      },
+      "effects": {
+        "curiosity": -0.15
+      },
+      "cooldownMs": 180000,
+      "durationMs": [
+        2000,
+        4000
+      ],
+      "body": "stay",
+      "anim": "listen",
+      "gates": [],
+      "variants": [
+        "stops, tilts its head and listens",
+        "freezes mid-step, one eye toward a sound"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Stops whatever it was doing, freezes, tilts the head so one eye points at the sound, then relaxes with a soft whimper of a note."
+    },
+    {
+      "id": "wingStretch",
+      "kind": "ambient",
+      "base": 0.6,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.3
+        }
+      },
+      "traits": {},
+      "effects": {
+        "boredom": -0.06
+      },
+      "cooldownMs": 220000,
+      "durationMs": [
+        2000,
+        4000
+      ],
+      "body": "stay",
+      "anim": "stretch",
+      "gates": [],
+      "variants": [
+        "stretches one wing and one leg out behind",
+        "a long wing stretch, then a shake"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Stretches one short round wing down and back along with the leg on the same side, then the other side. Finishes with a shake."
+    },
+    {
+      "id": "doze",
+      "kind": "nap",
+      "base": 0.8,
+      "needs": {
+        "tiredness": {
+          "kind": "up",
+          "strength": 1
+        }
+      },
+      "traits": {
+        "lazy": 0.8
+      },
+      "effects": {
+        "tiredness": -0.25
+      },
+      "cooldownMs": 600000,
+      "durationMs": [
+        60000,
+        240000
+      ],
+      "body": "sleep",
+      "anim": "sleep",
+      "gates": [],
+      "variants": [
+        "dozes fluffed up, the head tucked back into the feathers",
+        "naps with the tail wrapped round like a blanket"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "Settles low, fluffs up, turns the head and tucks the beak into the back feathers. Breathing slows to 4 s."
+    },
+    {
+      "id": "tinyYawn",
+      "kind": "ambient",
+      "base": 0.5,
+      "needs": {
+        "tiredness": {
+          "kind": "peak",
+          "strength": 0.5
+        }
+      },
+      "traits": {},
+      "effects": {
+        "tiredness": -0.02
+      },
+      "cooldownMs": 400000,
+      "durationMs": [
+        1500,
+        3000
+      ],
+      "body": "stay",
+      "anim": "yawn",
+      "gates": [],
+      "variants": [
+        "a wide beak yawn and a shake",
+        "yawns, fluffs, settles"
+      ],
+      "sound": {
+        "id": "yawn",
+        "at": 0.5
+      },
+      "line": null,
+      "recipe": "Head tips up, the beak opens wide, the eyes squeeze. Ends with a shake from head to tail."
+    }
+  ],
+  "micro": [
+    {
+      "id": "blink",
+      "meanMs": 5500,
+      "sleepOk": false,
+      "recipe": "Quick blink, 120 ms."
+    },
+    {
+      "id": "glance",
+      "meanMs": 6000,
+      "sleepOk": false,
+      "recipe": "Sharp head turn toward the cursor, one eye forward, 0.3 s."
+    },
+    {
+      "id": "tailTwitch",
+      "meanMs": 8000,
+      "sleepOk": true,
+      "recipe": "The filmy plumes quiver for 0.4 s."
+    },
+    {
+      "id": "feather",
+      "meanMs": 25000,
+      "sleepOk": false,
+      "recipe": "Fluffs up 5% for 0.4 s, settles."
+    }
+  ],
+  "reactions": {
+    "tap": {
+      "anim": "happy",
+      "holdMs": 600,
+      "sound": {
+        "id": "call",
+        "at": 0.05
+      },
+      "recipe": "A hen-like cackle and a flinch, then a look at the user."
+    },
+    "doubleTap": {
+      "anim": "puff",
+      "holdMs": 3200,
+      "sound": {
+        "id": "chirp",
+        "at": 0.1
+      },
+      "recipe": "A short display: the tail flips up over its head in a silver veil, a few side-steps and a bow."
+    },
+    "squish": {
+      "anim": "squish",
+      "holdMs": 0,
+      "sound": {
+        "id": "squeak",
+        "at": 0.6
+      },
+      "recipe": "Squashes down, feathers puff out, the tail fans a little. A small indignant chip at max depth."
+    },
+    "squishRelease": {
+      "anim": "happy",
+      "holdMs": 800,
+      "sound": null,
+      "recipe": "Pops back up, shakes its feathers into place, flicks the tail."
+    },
+    "petting": {
+      "anim": "happy",
+      "holdMs": 0,
+      "sound": {
+        "id": "purr",
+        "at": 0
+      },
+      "recipe": "Tolerates it like a tame bird: the crest lifts, a few soft clicks, eyes half closed."
+    },
+    "petLong": {
+      "anim": "melt",
+      "holdMs": 6000,
+      "sound": null,
+      "recipe": "Settles down fluffed up and contented, the tail spread on the floor."
+    },
+    "bonk1": {
+      "anim": "stare",
+      "holdMs": 600,
+      "sound": {
+        "id": "squeak",
+        "at": 0
+      },
+      "recipe": "Freeze: neck up, one eye wide."
+    },
+    "bonk2": {
+      "anim": "offended",
+      "holdMs": 900,
+      "sound": {
+        "id": "boop",
+        "at": 0.2
+      },
+      "recipe": "A sharp alarm whistle, the tail snaps shut."
+    },
+    "bonk3": {
+      "anim": "offended",
+      "holdMs": 1500,
+      "sound": {
+        "id": "boop",
+        "at": 0.2
+      },
+      "recipe": "Turns its back with a cackle, the tail swishing."
+    },
+    "bonk4": {
+      "anim": "dizzy",
+      "holdMs": 2000,
+      "sound": null,
+      "recipe": "Spiral eyes, wobbles, the tail plumes droop, little stars orbit the head."
+    },
+    "bonk5": {
+      "anim": "faint",
+      "holdMs": 2500,
+      "sound": {
+        "id": "sigh",
+        "at": 0.2
+      },
+      "recipe": "A long falling whistle and a dramatic topple onto its side, the tail fanned out like a curtain call."
+    },
+    "recover": {
+      "anim": "shrug",
+      "holdMs": 1400,
+      "sound": {
+        "id": "chirp",
+        "at": 0.6
+      },
+      "recipe": "Springs up, shakes every feather into place, a proud little trill. 1 heart."
+    },
+    "throwAir": {
+      "anim": "tumble",
+      "holdMs": 0,
+      "sound": {
+        "id": "squeak",
+        "at": 0
+      },
+      "recipe": "Legs dangle, a small croak, then the wings go out for a heavy glide that only goes downward."
+    },
+    "throwLand": {
+      "anim": "shrug",
+      "holdMs": 1300,
+      "sound": null,
+      "recipe": "Lands running: a few fast steps to brake, a bounce of the tail, then shakes out every feather."
+    },
+    "dizzy": {
+      "anim": "dizzy",
+      "holdMs": 1500,
+      "sound": null,
+      "recipe": "Turns a small wobbly circle, head bobbing out of time."
+    },
+    "fetch": {
+      "style": "retrieve",
+      "recipe": "Runs to the ball, rakes it back with one big foot like a leaf, and pecks it once, pleased."
+    },
+    "listen": {
+      "anim": "listen",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Head cocked, one eye toward the chat box, very still: it is memorising every sound."
+    },
+    "think": {
+      "anim": "think",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Head tilted, beak slightly open, the tail plumes quivering."
+    },
+    "wake": {
+      "anim": "yawn",
+      "holdMs": 900,
+      "sound": {
+        "id": "yawn",
+        "at": 0.4
+      },
+      "recipe": "Untucks the head, yawns, shakes from head to tail."
+    },
+    "greet": {
+      "anim": "wave",
+      "holdMs": 1200,
+      "sound": {
+        "id": "call",
+        "at": 0.2
+      },
+      "recipe": "A bright whistle, a little bow and a flick of the tail."
+    },
+    "gentle": {
+      "anim": "breathe",
+      "holdMs": 0,
+      "sound": null,
+      "recipe": "Sits low beside the bubble, slow breathing, the tail spread soft on the floor. No song, no particles."
+    }
+  },
+  "actions": [
+    "none",
+    "hearts",
+    "confetti",
+    "zoomies",
+    "petrain",
+    "stickers",
+    "shake",
+    "dance",
+    "wave",
+    "spin",
+    "sit",
+    "sleep",
+    "breathe",
+    "happy",
+    "think",
+    "listen"
+  ],
+  "actionFallback": "sit",
+  "doubleTapTrick": "lyredisplay",
+  "voice": {
+    "gibberish": {
+      "basePitchHz": 1350,
+      "pitchJitter": 0.3,
+      "syllablesPerSec": 11,
+      "contour": "bounce",
+      "wave": "sine",
+      "formantHz": 2600,
+      "syllables": [
+        "twee",
+        "tchk",
+        "piu",
+        "lilt",
+        "chew",
+        "tik"
+      ],
+      "maxSyllables": 10
+    },
+    "tts": {
+      "pitch": 1.8,
+      "rate": 1.15,
+      "voiceHints": [
+        "Karen",
+        "Microsoft Catherine",
+        "Google UK English Female"
+      ]
+    }
+  },
+  "colors": [
+    {
+      "id": "superb",
+      "name": "Superb",
+      "body": "#5d5650",
+      "accent": "#7a4b33",
+      "belly": "#a7a39c",
+      "extra": "#9a4421"
+    },
+    {
+      "id": "rufous",
+      "name": "Rufous",
+      "body": "#6b4330",
+      "accent": "#8a4a2a",
+      "belly": "#a5826a",
+      "extra": "#b5531f"
+    },
+    {
+      "id": "mist",
+      "name": "Mountain mist",
+      "body": "#7d7e82",
+      "accent": "#6d5c52",
+      "belly": "#b9b9bc",
+      "extra": "#a2603b"
+    },
+    {
+      "id": "moonlight",
+      "name": "Moonlight",
+      "body": "#c9c4bc",
+      "accent": "#a49e95",
+      "belly": "#e6e2db",
+      "extra": "#c0703f"
+    }
+  ],
+  "defaultColor": "superb"
+}

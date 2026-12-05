@@ -2,6 +2,7 @@
  * The menu-bar popover: placement, the status header text, the pushed state shape and the action allow-list.
  * Pure (no Electron), shared by main, the popover renderer and the Den's Home pane.
  */
+import { PHRASE_MAX_CHARS, PHRASES_MAX } from './lyrebird/phrases.js';
 import type { MenuUpdate } from './updates.js';
 import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
@@ -251,6 +252,17 @@ export interface MenuState {
   yearCard?: { title: string; text: string };
   /** Focus with your pet (src/shared/focus.ts): the session, the to-do card, treats and the gentle streak */
   focus?: FocusView;
+  /** the lyrebird's own block (only when the menu's pet is a lyrebird): voice copy and learned phrases */
+  lyre?: LyreView;
+}
+
+/** The lyrebird's menu block (src/shared/lyrebird). */
+export interface LyreView {
+  /** "Let the lyrebird copy your voice" is on (the Den): "Copy me" can listen */
+  copyVoice: boolean;
+  phrases: string[];
+  max: number;
+  maxChars: number;
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;
@@ -350,7 +362,12 @@ export type MenuAction =
   /** the to-do card: write line `index` (0..2), tick it, clear the ticked lines */
   | { type: 'todoSet'; index: number; text: string }
   | { type: 'todoToggle'; index: number }
-  | { type: 'todoClear' };
+  | { type: 'todoClear' }
+  /** the lyrebird: listen and copy (mic), learn / forget / say a typed phrase */
+  | { type: 'lyreListen' }
+  | { type: 'lyreTeach'; text: string }
+  | { type: 'lyreForget'; index: number }
+  | { type: 'lyreSay'; index: number };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
@@ -359,6 +376,7 @@ export const MENU_ACTION_TYPES = [
   'supportLink', 'supportCopy', 'supportCard',
   'snap', 'clip', 'meetClip', 'yearCardOpen', 'yearCardDismiss',
   'focusStart', 'focusStop', 'focusTreat', 'todoSet', 'todoToggle', 'todoClear',
+  'lyreListen', 'lyreTeach', 'lyreForget', 'lyreSay',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset, the privacy links, the Support pane and captures (no quit, no settings writes). */
@@ -398,7 +416,20 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'focusStop':
     case 'focusTreat':
     case 'todoClear':
+    case 'lyreListen':
       return { type: t };
+    case 'lyreTeach': {
+      // one line, sensible length; the store sanitises again and runs the safety filter (shared/lyrebird/phrases.ts)
+      if (typeof r.text !== 'string') return null;
+      const text = r.text.replace(/\s+/g, ' ').trim().slice(0, PHRASE_MAX_CHARS);
+      return text ? { type: 'lyreTeach', text } : null;
+    }
+    case 'lyreForget':
+    case 'lyreSay': {
+      const i = r.index;
+      if (typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= PHRASES_MAX) return null;
+      return { type: t, index: i };
+    }
     case 'focusStart': {
       const m = clampMinutes(r.minutes);
       return m === null ? null : { type: 'focusStart', minutes: m };

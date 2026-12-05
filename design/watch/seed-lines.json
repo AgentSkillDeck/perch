@@ -121,6 +121,13 @@
       "action": "listen"
     },
     {
+      "id": "w-mic-lyrebird",
+      "trigger": "micOn",
+      "species": "lyrebird",
+      "say": "🎤 {app} has the mic. I'm listening too. not copying. promise.",
+      "action": "listen"
+    },
+    {
       "id": "w-micoff-01",
       "trigger": "micOff",
       "species": "any",
@@ -218,6 +225,12 @@
       "say": "📷 camera's on in {app}. standing tall. the joey's hiding."
     },
     {
+      "id": "w-cam-lyrebird",
+      "trigger": "cameraOn",
+      "species": "lyrebird",
+      "say": "📷 camera's on in {app}. tail preened. this is my best side."
+    },
+    {
       "id": "w-camkid-01",
       "trigger": "cameraOnKid",
       "species": "any",
@@ -296,6 +309,12 @@
       "trigger": "battery20",
       "species": "kangaroo",
       "say": "battery's at {percent}% 🔋. fewer boings till we charge, mate."
+    },
+    {
+      "id": "w-bat20-lyrebird",
+      "trigger": "battery20",
+      "species": "lyrebird",
+      "say": "battery's at {percent}% 🔋. I can do the low battery beep. want to hear?"
     },
     {
       "id": "w-bat10-01",

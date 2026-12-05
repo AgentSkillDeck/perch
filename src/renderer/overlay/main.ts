@@ -20,7 +20,11 @@ import { edgeHasSnow } from '../../shared/seasons/events.js';
 import { getRig } from './pets/index.js';
 import { Sprite } from './sprite.js';
 import { spriteMiniRig } from './sprite-mini.js';
-import { Sfx } from '../voice/sfx.js';
+import { Sfx, trackSource } from '../voice/sfx.js';
+import { MicError, MicRecorder, hasMicrophone, renderBirdVoice, sayAsBird, warmVoices } from '../voice/mimic.js';
+import { MAX_RECORD_MS, REPLY_DELAY_MS } from '../../shared/lyrebird/accent.js';
+import { HEARD_NOTHING, micProblemFor } from '../../shared/lyrebird/mic.js';
+import { parseMimicMessage } from '../../shared/lyrebird/mimic.js';
 import { ClipPlayer } from '../voice/clips.js';
 import { cancelSpeech, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
@@ -99,6 +103,13 @@ let stt: Stt | null = null;
 // squish / petting / tumble / micro-idle state (BEHAVIOUR_SPEC §6, §9)
 let squish = 0; // 0..1 depth passed to the rig (rigs clamp to their max depth)
 let squishHeld = false; // between onLongPress and its release
+// the lyrebird's voice copy (see "the lyrebird" near the end): the mic is open / a hold opened it / think and sing until
+let lyreRec: MicRecorder | null = null;
+let lyreListening = false;
+let lyreHoldActive = false;
+let lyreThinkingUntil = 0;
+let lyreSingingUntil = 0;
+const nowMs = (): number => performance.now();
 let squishPoint: { x: number; y: number } | null = null;
 let petLevel = 0; // smoothed pose.pet
 let rub: RubState = defaultRubState();
@@ -387,6 +398,18 @@ function playSound(id: string): void {
     return;
   }
   if (!soundsOn()) return;
+  // the lyrebird copying a sound: a bird it knows, another pet's call or a Perch chime, in its own pitch
+  const mimic = id.startsWith('mimic:') ? parseMimicMessage(id) : null;
+  if (mimic) {
+    if (mimic.sound.startsWith('clip:')) {
+      const key = mimic.sound.slice(5);
+      if (!clips.play(key, { loop: false, detune: mimic.detune })) {
+        const synth = synthFor(key);
+        if (synth) sfx.play(synth, { detune: mimic.detune });
+      }
+    } else if ((sfx.ids as string[]).includes(mimic.sound)) sfx.play(mimic.sound as Parameters<Sfx['play']>[0], { detune: mimic.detune });
+    return;
+  }
   if (id.startsWith('loop:')) {
     clips.play(id.slice(5), { loop: true, gain: 0.45 });
     return;
@@ -596,6 +619,8 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
   const quality = effectiveQuality(cfg.settings.quality, cfg.powerProfile);
   const prevColor = config ? config.settings.petColors[config.pack.manifest.id] : undefined;
   config = cfg;
+  // voice copy turned off, another pet, or paused: the mic closes at once
+  if (!lyreCopyOn() || cfg.settings.paused) lyreCancel();
   const m = cfg.pack.manifest;
   const want3d = m.type !== 'sprite';
   const color = cfg.settings.petColors[m.id];
@@ -719,7 +744,9 @@ function interactingNow(): boolean {
     Math.abs(tumble % 360) > 1 ||
     chatOpen ||
     listening ||
-    thinking
+    thinking ||
+    lyreListening ||
+    nowMs() < Math.max(lyreThinkingUntil, lyreSingingUntil)
   );
 }
 
@@ -920,7 +947,7 @@ function frame3d(dt: number, now: number, draw = true): void {
     keyframes.sort((a, b) => a - b);
   }
 
-  poseOut.anim = listening ? 'listen' : thinking ? 'think' : pet.anim;
+  poseOut.anim = listening || lyreListening ? 'listen' : thinking || nowMs() < lyreThinkingUntil ? 'think' : nowMs() < lyreSingingUntil ? 'reach' : pet.anim;
   poseOut.facing = pet.facing;
   poseOut.glance = glance;
   poseOut.squish = squish;
@@ -1906,6 +1933,11 @@ const gestures = new GestureTracker({
     scheduleRender(true);
   },
   onTap(x, y) {
+    // "Copy me" from the menu is listening: a tap on the bird means "that's all"
+    if (lyreListening && !lyreHoldActive) {
+      void lyreFinish();
+      return;
+    }
     const now = performance.now();
     tapStreak = now - lastTapAt < 1600 ? tapStreak + 1 : 1;
     lastTapAt = now;
@@ -1928,6 +1960,11 @@ const gestures = new GestureTracker({
       openChat();
       return;
     }
+    // the lyrebird with "copy your voice" on: holding it is push-to-talk instead of a squish
+    if (lyreCopyOn() && !listening) {
+      void lyreStartListening('hold');
+      return;
+    }
     squishHeld = true;
     squishPoint = { x: ((x - petRect.x) / petRect.width) * 2 - 1, y: 1 - ((y - petRect.y) / petRect.height) * 2 };
     const g = toGlobal(x, y);
@@ -1935,6 +1972,10 @@ const gestures = new GestureTracker({
     scheduleRender(true);
   },
   onLongPressEnd(x, y, heldMs) {
+    if (lyreHoldActive) {
+      void lyreFinish(); // let go: it sings back what it heard
+      return;
+    }
     if (!squishHeld) return; // the hold opened chat instead
     squishHeld = false;
     const depth = squish;
@@ -2685,6 +2726,122 @@ perch.onListen((msg) => {
   else cancelListening();
 });
 perch.onSfx((id) => playSound(id));
+
+// ---------- the lyrebird: copy your voice (push-to-talk), learned phrases ----------
+// Privacy: the recording is a local variable in lyreFinish and is dropped when it returns; the mic tracks are stopped
+// the moment listening ends (release, the 5 s cap, a pause in "Copy me", the setting going off, the pet changing).
+
+// the system voices load lazily: start now, so a learned phrase can be spoken the first time
+warmVoices();
+function lyreCopyOn(): boolean {
+  return species() === 'lyrebird' && !!config?.settings.lyreCopyVoice;
+}
+
+const lyreBadge = document.getElementById('lyre-mic');
+function lyreBadgeShow(on: boolean, level = 0): void {
+  if (!lyreBadge) return;
+  lyreBadge.hidden = !on;
+  if (!on) return;
+  const head = bubbleAnchor();
+  lyreBadge.style.left = `${Math.round(head.x)}px`;
+  lyreBadge.style.top = `${Math.round(head.y - 6)}px`;
+  lyreBadge.style.setProperty('--level', String(Math.min(1, Math.max(0, level))));
+}
+
+async function lyreStartListening(mode: 'hold' | 'menu'): Promise<void> {
+  if (lyreListening || listening || !lyreCopyOn()) return;
+  const rec = new MicRecorder({
+    maxMs: MAX_RECORD_MS,
+    silenceStopMs: mode === 'menu' ? 1300 : undefined,
+    onLevel: (l) => lyreBadgeShow(true, l),
+    onAutoStop: () => void lyreFinish(),
+  });
+  lyreRec = rec;
+  lyreListening = true;
+  lyreHoldActive = mode === 'hold';
+  lyreBadgeShow(true);
+  const g = toGlobal(petRect.x + petRect.width / 2, petRect.y + petRect.height);
+  perch.gesture({ type: 'lyreHold', x: g.x, y: g.y, value: MAX_RECORD_MS + 1500 });
+  scheduleRender(true);
+  try {
+    await rec.start();
+  } catch (err) {
+    if (lyreRec === rec) lyreRec = null;
+    lyreListening = false;
+    lyreHoldActive = false;
+    lyreBadgeShow(false);
+    perch.lyreMic(micProblemFor(err instanceof MicError ? err.errorName : (err as { name?: string })?.name));
+    scheduleRender(true);
+    return;
+  }
+  // let go (or turned off) before the mic even opened: close it again at once
+  if (lyreRec !== rec) rec.cancel();
+}
+
+async function lyreFinish(): Promise<void> {
+  const rec = lyreRec;
+  lyreRec = null;
+  if (!rec || !lyreListening) return;
+  lyreListening = false;
+  lyreHoldActive = false;
+  lyreBadgeShow(false);
+  const heard = await rec.stop();
+  lyreThinkingUntil = nowMs() + REPLY_DELAY_MS;
+  scheduleRender(true);
+  const voice = heard ? await renderBirdVoice(heard).catch((err) => (console.warn('[perch lyrebird] render failed', err), null)) : null;
+  if (!voice) {
+    lyreThinkingUntil = 0;
+    showBubble(HEARD_NOTHING, 3500, true);
+    return;
+  }
+  if (!soundsOn()) {
+    lyreThinkingUntil = 0;
+    showBubble('My sounds are off, so I can only mouth it. Turn sounds on to hear me.', 4000, true);
+    return;
+  }
+  const wait = Math.max(0, lyreThinkingUntil - nowMs());
+  const g = toGlobal(petRect.x + petRect.width / 2, petRect.y + petRect.height);
+  perch.gesture({ type: 'lyreHold', x: g.x, y: g.y, value: wait + voice.buffer.duration * 1000 + 300 });
+  window.setTimeout(() => {
+    const ctx = audioContext();
+    const src = ctx.createBufferSource();
+    src.buffer = voice.buffer;
+    const gain = ctx.createGain();
+    gain.gain.value = Math.min(1, 0.9 * sfx.volume);
+    src.connect(gain).connect(ctx.destination);
+    trackSource(src);
+    src.start();
+    lyreSingingUntil = nowMs() + voice.buffer.duration * 1000;
+    scheduleRender(true);
+  }, wait);
+}
+
+/** The mic must close when the feature goes off, the pet changes, or the overlay pauses. */
+function lyreCancel(): void {
+  if (!lyreRec) return;
+  lyreRec.cancel();
+  lyreRec = null;
+  lyreListening = false;
+  lyreHoldActive = false;
+  lyreBadgeShow(false);
+  scheduleRender(true);
+}
+
+perch.onLyre((cmd) => {
+  if (cmd.type === 'listen') void lyreStartListening('menu');
+  else if (cmd.type === 'checkMic') {
+    void hasMicrophone().then((ok) => {
+      if (!ok) perch.lyreMic('no-mic');
+    });
+  } else if (cmd.type === 'say' && typeof cmd.text === 'string' && soundsOn()) {
+    lyreSingingUntil = nowMs() + 2600;
+    scheduleRender(true);
+    void sayAsBird(cmd.text.slice(0, 80), (id) => playSound(id), { volume: sfx.volume }).then((spoken) => {
+      // no speech engine (or no voices installed): its own whistle instead (the bubble still shows the words)
+      if (!spoken) petVoice('lyrebird');
+    });
+  }
+});
 // a native dialog is up (src/main/dialog-yield.ts): main made the window click-through; close the compose and the mic
 // note so nothing takes focus back, and when it closes re-run the hit test so clicks come back only over the pet
 // main forced click-through (watchdog, display change, compose closed away from the pet): the next mousemove re-tests

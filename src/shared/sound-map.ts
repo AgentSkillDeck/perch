@@ -17,6 +17,7 @@ export const SPECIES_CALL: Record<string, string> = {
   cat: 'meow', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire',
   penguin: 'squeak', slime: 'boing', bunny: 'snuffle', hamster: 'squeak', guineapig: 'wheek',
   kangaroo: 'roo-click',
+  lyrebird: 'lyre-whistle',
 };
 
 export const SOUND_SFX: Record<Sound, string | null> = {
@@ -30,6 +31,8 @@ export const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string
   guineapig: { squeak: 'wheek', chirp: 'chut', boop: 'chatter' },
   // kangaroo: squeaks and purrs are the soft cluck, happy chirps a curious chuff, the generic boop the warning foot thump
   kangaroo: { squeak: 'roo-click', purr: 'roo-click', chirp: 'roo-chuff', boop: 'thump' },
+  // lyrebird: squeaks are a soft croak, purrs a click train, happy chirps a plik-plik, the generic boop a cackle
+  lyrebird: { squeak: 'lyre-croak', purr: 'lyre-click', chirp: 'lyre-plik', boop: 'lyre-cackle', yawn: 'lyre-whimper', sigh: 'lyre-whimper' },
 };
 
 /** Every touch reaction that must play a recorded clip for every species (tests/sound-map.test.ts). */
@@ -93,10 +96,18 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
     doubleTap: 'roo-chuff', squish: 'roo-chuff', squishRelease: 'roo-click', recover: 'roo-click', petting: 'roo-click', listen: 'roo-chuff',
     bonk1: 'roo-chuff', bonk2: 'thump', bonk3: 'roo-huff', bonk4: 'dizzy', bonk5: 'roo-huff', throwAir: 'roo-chuff', throwLand: 'thump',
   },
+  // lyrebird: Echo's own synth voice (lyre-voices.ts), no borrowed clips; the research touch map: a tap is a hen-like
+  // cackle, petting a soft click train, picking up and squeezing a small croak, landing a run-out and a feather shake.
+  // The intense-alarm shriek is the second bonk only, and quiet in the mix; the faint is a falling whimper.
+  lyrebird: {
+    tap: 'lyre-cackle', doubleTap: 'lyre-plik', squish: 'lyre-croak', squishRelease: 'lyre-plik', recover: 'lyre-whistle', petting: 'lyre-click',
+    listen: 'lyre-whimper', bonk1: 'lyre-cackle', bonk2: 'lyre-shriek', bonk3: 'lyre-cackle', bonk4: 'dizzy', bonk5: 'lyre-whimper',
+    throwAir: 'lyre-croak', throwLand: 'lyre-land',
+  },
 };
 
 /** The sfx id for the "offended" animation outside the bonk ladder (a refused treat, a camera stare). */
-export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', dragon: 'growl', bunny: 'thump', guineapig: 'chatter', kangaroo: 'thump' };
+export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', dragon: 'growl', bunny: 'thump', guineapig: 'chatter', kangaroo: 'thump', lyrebird: 'lyre-cackle' };
 
 /** A one-shot sfx id when a behaviour starts, instead of the behaviour's own generic sound. */
 export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
@@ -107,6 +118,9 @@ export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
   dog: { seekAttention: 'woofwoof' },
   // the pouch check is a cluck to the joey; standing tall to look around and the shadow-box are chuffs
   kangaroo: { pouchPeek: 'roo-click', standTall: 'roo-chuff', shadowBox: 'roo-chuff', bigBoing: 'boing' },
+  // the recital is its whistle song, a listening pause ends in a whimper, the climb starts with a plik; the display's
+  // own song (A, C, D) is played by its hidden trick (tricks/reactions.ts lyredance)
+  lyrebird: { recital: 'lyre-whistle', listen: 'lyre-whimper', perchFlight: 'lyre-plik', tailDisplay: 'lyre-plik' },
 };
 
 /**
@@ -173,7 +187,7 @@ export const CLIP_FOR: Record<string, Record<string, string[]>> = {
     chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'], dizzy: ['guineapig/dizzy'], sigh: ['guineapig/sigh'], land: THUMP,
   },
   // kangaroo: none. Banjo's voice is synthesised (sfx.ts roo-click, roo-chuff, roo-huff, roo-joey, thump), so nothing
-  // here may name him: a clip would win over his own synth voice.
+  // here may name him: a clip would win over his own synth voice. The same goes for Echo the lyrebird (lyre-voices.ts).
 };
 
 /** A looping clip while a behaviour runs (the hamster's wheel). */
@@ -204,7 +218,14 @@ export function clipVoiceKind(clip: string): 'vocal' | 'sfx' {
  * A synthesised voice sent without a clip: a vocalisation takes its turn in the household voice lane like a recorded
  * one; anything else (thump, boing, pop, jingle...) is a body or toy sound that may overlap.
  */
-const SYNTH_VOCAL = new Set(['roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort']);
+const SYNTH_VOCAL = new Set([
+  'roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort',
+  'lyre-whistle', 'lyre-plik', 'lyre-cackle', 'lyre-shriek', 'lyre-croak', 'lyre-click', 'lyre-whimper', 'lyre-twang', 'lyre-arcade',
+  'lyre-mob', 'lyre-song', 'mimic-whipbird', 'mimic-kookaburra',
+]);
+
+/** Species whose voice is synthesised only (no recorded clips): nothing in CLIP_FOR or PETTING_LOOP may name them. */
+export const SYNTH_VOICED: ReadonlySet<string> = new Set(['kangaroo', 'lyrebird']);
 export function synthVoiceKind(id: string): 'vocal' | 'sfx' {
   return SYNTH_VOCAL.has(id) ? 'vocal' : 'sfx';
 }

@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "lyrebird",
+  "name": "Echo the lyrebird",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "lyrebird",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "I learned your keyboard. clack clack.",
+    "every sound is a song if you listen.",
+    "tail up. show time.",
+    "I can do the kettle. want to hear?",
+    "raking the leaves for beetles.",
+    "front row seat, just for you.",
+    "copying is my way of saying I heard you.",
+    "the tail is real. thank you for asking.",
+    "dawn chorus? that's mostly me.",
+    "hello, you. you."
+  ]
+}

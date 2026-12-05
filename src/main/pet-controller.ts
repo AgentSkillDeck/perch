@@ -63,8 +63,12 @@ import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
   JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, joeySqueakOk,
-  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor,
+  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL,
 } from '../shared/sound-map.js';
+import { MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic } from '../shared/lyrebird/mimic.js';
+import { pickPhrase } from '../shared/lyrebird/phrases.js';
+import { micProblemBubble, micProblemDisables, type MicProblem } from '../shared/lyrebird/mic.js';
+import { SPECIES_IDS } from '../shared/species/index.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
@@ -1249,6 +1253,7 @@ export class PetController {
       else this.store.update({ petPosition: pos });
     }
     this.ambient(now, env.paused);
+    this.lyreTick(now, env.paused);
     if (!this.demo) {
       if (this.isLead()) this.maybeBatch(now, s);
       this.persist(now);
@@ -1335,6 +1340,7 @@ export class PetController {
         this.budget = spend(this.budget, 'bubble', now);
         this.say({ text: 'stretch break? shoulders down, jaw loose, look far away for 20 s.', action: 'wave' });
         this.playReaction('greet', now);
+        this.lyreBreakPhrase();
       }
     }
     // a new day may start or end an event: the overlay redraws its decoration (one config push a day at most)
@@ -1422,6 +1428,10 @@ export class PetController {
     switch (g.type) {
       case 'press':
         // The renderer already squashed 6% within a frame; nothing to do in main.
+        break;
+      case 'lyreHold':
+        // the lyrebird listens, thinks, then sings your voice back: it stays put meanwhile (the overlay draws the pose)
+        if (this.species() === 'lyrebird') this.hold('listen', Math.min(12_000, Math.max(300, g.value ?? 1500)));
         break;
       case 'dragStart':
         this.dragging = true;
@@ -1643,6 +1653,8 @@ export class PetController {
       let id = sp?.doubleTapTrick ?? 'confetti';
       // the kangaroo's shadow-box bounces and jabs: under reduced motion it is hearts, like the other species' big tricks
       if (id === 'shadowbox' && this.reducedMotion()) id = 'hearts';
+      // the lyrebird's display side-steps and shimmers: under reduced motion it is hearts too (the rig still fans slowly)
+      if (id === 'lyredisplay' && this.reducedMotion()) id = 'hearts';
       if (this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id ?? id;
       this.playSoundOf('doubleTap', now);
       if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);
@@ -2348,6 +2360,80 @@ export class PetController {
     this.pack = this.packs.resolve(this.inst().species);
     this.overlays.broadcastConfig(this.config());
     this.publish(true);
+  }
+
+  // ---------- the lyrebird: idle mimicry, learned phrases, the voice-copy mic ----------
+
+  /** When the lyrebird may next copy a sound / say a learned phrase unprompted (src/shared/lyrebird/mimic.ts). */
+  private lyreMimicAt = Date.now() + MIMIC_FIRST_MS + Math.random() * MIMIC_FIRST_MS;
+  private lyrePhraseAt = nextAt(Date.now(), Math.random, PHRASE_GAP_MS);
+  private lyreLastMimic: string | null = null;
+  private lyreLastPhrase: string | null = null;
+
+  /** Rarely, at idle: copy another sound (a bird it knows, another pet in its own pitch, a Perch chime) or say a phrase. */
+  private lyreTick(now: number, paused: boolean): void {
+    if (this.species() !== 'lyrebird' || this.demo || paused) return;
+    const gate = { soundsAllowed: this.soundsAllowed(now), idle: this.available(now) && this.state.mode !== 'walk', hushed: this.dnd(now) || this.isShy() };
+    if (mimicDue(now, this.lyreMimicAt, gate)) {
+      this.lyreMimicAt = nextAt(now, Math.random, MIMIC_GAP_MS);
+      this.lyreMimic(now);
+    } else if (this.store.get().lyrePhrases.length && mimicDue(now, this.lyrePhraseAt, gate)) {
+      this.lyrePhraseAt = nextAt(now, Math.random, PHRASE_GAP_MS);
+      this.sayLearnedPhrase();
+    }
+  }
+
+  /** One mimicry bout: it stands tall and sings the copy. */
+  lyreMimic(now = Date.now()): void {
+    const household = this.hh ? this.hh.all().map((p) => p.species()) : [];
+    const clips = mimicPetClips(household, SPECIES_IDS, (s) => CLIP_FOR[s]?.[SPECIES_CALL[s] ?? ''] ?? []);
+    const pick = pickMimic(Math.random, clips, this.lyreLastMimic);
+    this.lyreLastMimic = pick.sound;
+    if (!this.soundsAllowed(now)) return;
+    this.hold('reach', 1800);
+    this.sendSound(mimicMessage(pick), 'vocal', pick.sound, 1);
+  }
+
+  /**
+   * Say a learned phrase in the bird voice (the overlay speaks it, src/renderer/voice/mimic.ts sayAsBird), with the
+   * words in a bubble. `text` from the menu's "Say it"; otherwise one it knows, not the one said last.
+   */
+  sayLearnedPhrase(text?: string): void {
+    const s = this.store.get();
+    const phrase = text ?? pickPhrase(s.lyrePhrases, Math.random, this.lyreLastPhrase);
+    if (!phrase || this.species() !== 'lyrebird') return;
+    this.lyreLastPhrase = phrase;
+    const now = Date.now();
+    this.hold('reach', 2600);
+    if (s.speechBubbles) this.say({ text: `♪ ${phrase} ♪`, action: 'none' });
+    if (this.soundsAllowed(now)) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:lyre', { type: 'say', text: phrase });
+  }
+
+  /** A break reminder (a refresh offer) may come with a learned phrase, a beat after the offer. */
+  lyreBreakPhrase(): void {
+    if (this.species() !== 'lyrebird' || !this.store.get().lyrePhrases.length || Math.random() >= BREAK_PHRASE_CHANCE) return;
+    setTimeout(() => this.sayLearnedPhrase(), 2600);
+  }
+
+  /** "Copy me" in the menu: listen (the overlay opens the mic for up to 5 s, then sings it back). */
+  lyreListen(): void {
+    if (this.species() !== 'lyrebird') return;
+    if (!this.store.get().lyreCopyVoice) {
+      this.say({ text: 'Turn on "Let the lyrebird copy your voice" in the Den first, and I will.', action: 'think' });
+      return;
+    }
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:lyre', { type: 'listen' });
+  }
+
+  /** The voice-copy setting was just turned on: the overlay checks there is a microphone at all. */
+  lyreCheckMic(): void {
+    this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:lyre', { type: 'checkMic' });
+  }
+
+  /** The overlay could not use the mic: a friendly bubble, and the setting goes back off when it would only fail again. */
+  lyreMicProblem(problem: MicProblem): void {
+    if (micProblemDisables(problem) && this.store.get().lyreCopyVoice) this.store.update({ lyreCopyVoice: false });
+    this.say({ text: micProblemBubble(problem, process.platform), action: 'think' });
   }
 
   // ---------- talking ----------

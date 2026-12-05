@@ -387,6 +387,8 @@ function petSection(s: MenuState): HTMLElement[] {
   // "Change look": the species faces and the colour dots stay folded away until asked for. Adding a pet always
   // shows the faces (they are the picker for the new pet); the custom colour picker keeps it open too.
   const lookVisible = lookOpen || colorOpen;
+  // the lyrebird's own block (Copy me, learned phrases) sits above the look fold, so the fold stays one piece
+  if (!adding && s.lyre) out.push(lyreBlock(s.lyre, s.name));
   if (!adding) {
     const d = disclosure('Change look', lookVisible ? '' : currentColour, lookVisible, () => {
       lookOpen = !lookVisible;
@@ -642,6 +644,70 @@ function holdWhileEditing(input: HTMLInputElement): void {
       if (focusDeferred && !focusPress && !editingFocus) render();
     }, 0);
   });
+}
+
+/**
+ * The lyrebird's own block (src/shared/lyrebird): "🎤 Copy me" (listens up to 5 s, then sings it back in a bird
+ * accent; needs the Den's "Let the lyrebird copy your voice"), a one-line box to teach it a phrase, and the phrases
+ * it knows, each with ▶ (say it) and ✕ (forget it).
+ */
+function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement {
+  const box = el('div', 'lyre');
+  const top = el('div', 'chips lyre-top');
+  const copy = chip('🎤 Copy me', false, () => act({ type: 'lyreListen' }), v.copyVoice ? `${name} listens for up to 5 seconds, then sings it back in a bird accent. Tap ${name} when you're done.` : 'Turn on "Let the lyrebird copy your voice" in the Den first');
+  copy.disabled = !v.copyVoice;
+  top.append(copy);
+  if (!v.copyVoice) {
+    const den = el('button', 'link-btn on', 'Turn on in the Den');
+    den.type = 'button';
+    den.addEventListener('click', () => act({ type: 'openDen', pane: 'chat' }));
+    top.append(den);
+  }
+  box.append(top);
+  const form = el('form', 'lyre-teach');
+  const input = el('input', 'lyre-input');
+  input.type = 'text';
+  input.maxLength = v.maxChars;
+  input.placeholder = v.phrases.length >= v.max ? `Knows ${v.max} phrases (the most)` : `Teach ${name} a phrase…`;
+  input.disabled = v.phrases.length >= v.max;
+  input.setAttribute('aria-label', `Teach ${name} a phrase`);
+  input.autocomplete = 'off';
+  input.spellcheck = true;
+  holdWhileEditing(input);
+  const teach = el('button', 'chip', 'Teach');
+  teach.type = 'submit';
+  teach.disabled = input.disabled;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = input.value.replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    input.value = '';
+    act({ type: 'lyreTeach', text });
+  });
+  form.append(input, teach);
+  box.append(form);
+  if (v.phrases.length) {
+    const list = el('ul', 'lyre-phrases');
+    list.setAttribute('aria-label', 'Phrases it knows');
+    v.phrases.forEach((p, i) => {
+      const li = el('li', 'lyre-phrase');
+      const say = el('button', 'lyre-say', '▶');
+      say.type = 'button';
+      say.title = 'Say it';
+      say.setAttribute('aria-label', `Say "${p}"`);
+      say.addEventListener('click', () => act({ type: 'lyreSay', index: i }));
+      const text = el('span', 'lyre-text', p);
+      const x = el('button', 'lyre-forget', '✕');
+      x.type = 'button';
+      x.title = 'Forget it';
+      x.setAttribute('aria-label', `Forget "${p}"`);
+      x.addEventListener('click', () => act({ type: 'lyreForget', index: i }));
+      li.append(say, text, x);
+      list.append(li);
+    });
+    box.append(list);
+  }
+  return box;
 }
 
 /** Focus together (src/shared/focus.ts): start / stop, the sticky-note to-dos, focus treats and the gentle streak. */

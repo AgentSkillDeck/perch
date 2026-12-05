@@ -9,6 +9,7 @@
  *   den:act         Den → main       a MenuAction (play subset only: HOME_ACTION_TYPES)
  *   den:home        Den → main       invoke → HomeState
  */
+import { forgetPhrase, sanitizePhrase, teachPhrase, teachRefusal } from '../../shared/lyrebird/phrases.js';
 import type { MenuUpdate } from '../../shared/updates.js';
 import { app, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -344,6 +345,31 @@ export function installMenu(d: MenuDeps): MenuHandle {
       case 'todoClear':
         d.focus?.clearDone();
         break;
+      case 'lyreListen':
+        popover.hide();
+        pet.lyreListen();
+        break;
+      case 'lyreTeach': {
+        const r = teachPhrase(s.lyrePhrases, a.text, { kidMode: s.kidMode });
+        if (r.ok) {
+          d.store.update({ lyrePhrases: r.list });
+          pet.sayLearnedPhrase(r.phrase);
+        } else if (r.reason === 'duplicate') {
+          // it already knows that one: it sings it, the way it learned it
+          const want = sanitizePhrase(a.text).toLowerCase();
+          pet.sayLearnedPhrase(s.lyrePhrases.find((p) => p.toLowerCase() === want) ?? a.text);
+        }
+        else pet.say({ text: teachRefusal(r.reason), action: 'think' });
+        break;
+      }
+      case 'lyreForget':
+        d.store.update({ lyrePhrases: forgetPhrase(s.lyrePhrases, a.index) });
+        break;
+      case 'lyreSay': {
+        const phrase = s.lyrePhrases[a.index];
+        if (phrase) pet.sayLearnedPhrase(phrase);
+        break;
+      }
     }
     popover.push();
   };

@@ -4,7 +4,7 @@
  */
 import { getSpecies, type VoiceDef } from '../../shared/species/index.js';
 
-export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog' | 'bunny' | 'hamster' | 'guineapig' | 'kangaroo';
+export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog' | 'bunny' | 'hamster' | 'guineapig' | 'kangaroo' | 'lyrebird';
 
 export interface VoiceProfile {
   /** speechSynthesis pitch 0..2 */
@@ -28,6 +28,7 @@ export const VOICE_PROFILES: Record<string, VoiceProfile> = {
   hamster: { pitch: 1.9, rate: 1.35, blipHz: 980, blipPattern: 'hamster' },
   guineapig: { pitch: 1.8, rate: 1.2, blipHz: 860, blipPattern: 'guineapig' },
   kangaroo: { pitch: 1.3, rate: 1.1, blipHz: 520, blipPattern: 'kangaroo' },
+  lyrebird: { pitch: 1.8, rate: 1.15, blipHz: 1350, blipPattern: 'lyrebird' },
 };
 
 const DEFAULT_PROFILE: VoiceProfile = { pitch: 1, rate: 1, blipHz: 440 };
@@ -201,6 +202,8 @@ const PATTERNS: Record<BlipPattern | 'default', PatternSpec> = {
   guineapig: { type: 'triangle', jitter: 3, glide: 6, wobble: 0, wobbleHz: 0, durMs: [45, 58], gapMs: [55, 70] },
   // bouncy: each blip springs up in pitch like a hop
   kangaroo: { type: 'triangle', jitter: 2, glide: 9, wobble: 0, wobbleHz: 0, durMs: [55, 70], gapMs: [60, 80] },
+  // liquid whistles: pure sine blips that swoop up and down with a fast warble, like a songbird running through its repertoire
+  lyrebird: { type: 'sine', jitter: 7, glide: 7, wobble: 25, wobbleHz: 28, durMs: [45, 70], gapMs: [45, 70], alternate: true },
 };
 
 let cachedNoise: AudioBuffer | null = null;

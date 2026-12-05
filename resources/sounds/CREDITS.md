@@ -188,3 +188,7 @@ Every species got a sound for every touch (squeeze, release, petting, the five b
 | toys/bounce | toy_ball_bounce_4 | Rubber ball bouncing on a wooden floor (fetch ball lands) |
 
 Unpicked takes are kept in `_candidates/elevenlabs/` for auditioning. They aren't bundled.
+
+## Synthesised in code (no files)
+
+The kangaroo and the lyrebird have no recorded clips: every call is synthesised at runtime with Web Audio oscillators, noise and filters (`src/renderer/voice/sfx.ts`, `src/renderer/voice/lyre-voices.ts`), so there is nothing to license or attribute. The lyrebird's calls follow published descriptions of the superb lyrebird (pitch ranges in `src/renderer/voice/lyre-voices.ts`): a ringing territorial whistle, the double "plik", a cackle, an alarm shriek, croaks and clicks. The two birds it "copies" (an eastern whipbird whip-crack and a kookaburra laugh) are synthesised imitations, not recordings. Its copies of the other pets replay their own clips above, pitched up a few semitones, and its copies of Perch's chimes are the synth chimes. The voice copy (`src/renderer/voice/mimic.ts`) only ever plays back the user's own voice, from memory, and nothing is bundled for it.

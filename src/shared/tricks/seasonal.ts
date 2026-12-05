@@ -38,6 +38,7 @@ const SNOW_ANIMS: Readonly<Record<string, string>> = {
   penguin: 'slide',
   guineapig: 'shake',
   kangaroo: 'shake',
+  lyrebird: 'flap',
   bunny: 'shake',
   hamster: 'shake',
   duck: 'flap',

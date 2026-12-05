@@ -18,6 +18,7 @@ export const STRIDE_FRACTION: Record<string, number> = {
   hamster: 0.5, // scurry: two tiny leg cycles per stride
   guineapig: 0.36, // a trot on tiny legs: short strides, quick steps
   kangaroo: 0.42, // one two-footed bound per cycle: a longer bound than the bunny's (~0.8 s at walk speed)
+  lyrebird: 0.5, // two long-legged steps per cycle, the head bobbing on each
 };
 
 export function strideFor(rigId: string, heightPx: number): number {

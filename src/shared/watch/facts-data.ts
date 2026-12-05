@@ -207,6 +207,23 @@ export const FACTS: Fact[] = [
   F('kangaroo', 14, 'kangaroos are good swimmers, and often head for water when something chases them.', W('Kangaroo')),
   F('kangaroo', 15, 'the word kangaroo comes from gangurru, a word in the Guugu Yimithirr language.', W('Kangaroo')),
 
+  // lyrebird
+  F('lyrebird', 1, 'most of a male lyrebird\'s song is copied from other birds, such as kookaburras, whipbirds and rosellas.', W('Lyrebird')),
+  F('lyrebird', 2, 'there are two kinds of lyrebird: the superb lyrebird and the smaller, rarer Albert\'s lyrebird.', W('Lyrebird')),
+  F('lyrebird', 3, 'lyrebirds live only in the forests of south-eastern Australia.', W('Lyrebird')),
+  F('lyrebird', 4, 'a male superb lyrebird\'s tail has 16 feathers: two broad lyrates, two thin medians and twelve filmy plumes.', W('Superb_lyrebird')),
+  F('lyrebird', 5, 'lyrebirds are named after the lyre, an old harp, because the spread outer tail feathers look like its frame.', W('Lyrebird')),
+  F('lyrebird', 6, 'when a male shows off, he throws his tail up over his head like a silver canopy and sings.', W('Superb_lyrebird')),
+  F('lyrebird', 7, 'a male superb lyrebird sings and dances on little mounds of earth he clears on the forest floor.', W('Superb_lyrebird')),
+  F('lyrebird', 8, 'lyrebirds find food by scratching through the leaf litter with their big strong feet.', W('Lyrebird')),
+  F('lyrebird', 9, 'lyrebirds mostly eat insects, spiders and worms from the forest floor.', W('Lyrebird')),
+  F('lyrebird', 10, 'lyrebirds hardly fly. they glide down, and climb to their night roost by leaping from branch to branch.', W('Lyrebird')),
+  F('lyrebird', 11, 'the superb lyrebird is one of the largest songbirds in the world.', W('Superb_lyrebird')),
+  F('lyrebird', 12, 'a female superb lyrebird lays just one egg each year, and raises the chick on her own.', W('Superb_lyrebird')),
+  F('lyrebird', 13, 'female lyrebirds sing and copy sounds too, not only the males.', W('Lyrebird')),
+  F('lyrebird', 14, 'superb lyrebirds sing most in winter, which is their breeding season.', W('Superb_lyrebird')),
+  F('lyrebird', 15, 'the superb lyrebird has been on the Australian ten-cent coin since 1966.', W('Superb_lyrebird')),
+
   // Perch tips
   F('perch', 1, "you can squish me. it's allowed. encouraged, even. press and hold.", 'https://github.com/AgentSkillDeck/perch'),
   F('perch', 2, 'double-tap me for my signature trick.', 'https://github.com/AgentSkillDeck/perch'),
@@ -220,7 +237,7 @@ export const FACTS: Fact[] = [
   F('perch', 10, 'Gentle mode turns off the dizzy and faint reactions if the bonk ladder is too much.', 'https://github.com/AgentSkillDeck/perch'),
 ];
 
-export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo'] as const;
+export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'] as const;
 export const FACTS_PER_SPECIES = 15;
 export const PERCH_TIPS = 10;
 

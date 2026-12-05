@@ -198,6 +198,11 @@ export const SOCIAL: SocialData = {
       "anim": "reach",
       "then": "hop",
       "recipe": "Stands tall on its tail to get a proper look at the new arrival, ears swivelling, then one friendly boing toward it and a nose touch. The joey peeks out too."
+    },
+    "lyrebird": {
+      "anim": "reach",
+      "then": "puff",
+      "recipe": "Stretches its neck up, listens to the new arrival, then copies its call back as a friendly hello and gives a small half-fan of the tail."
     }
   },
   "defaultNames": {
@@ -255,6 +260,11 @@ export const SOCIAL: SocialData = {
       "Banjo",
       "Matilda",
       "Wattle"
+    ],
+    "lyrebird": [
+      "Echo",
+      "Lyra",
+      "Menura"
     ]
   },
   "behaviours": [

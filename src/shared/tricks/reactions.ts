@@ -281,3 +281,87 @@ export const scuffle: Trick = {
     ctx.after(1000, () => ctx.sound('boing'));
   },
 };
+
+/** Silver shimmer over the raised tail: small sparks drifting up through the veil above the head. */
+function veilShimmer(ctx: TrickContext, fromMs: number, toMs: number): void {
+  for (let at = fromMs; at < toMs; at += 140) {
+    ctx.spawn({
+      kind: 'spark',
+      x: ctx.pet.cx + range(ctx, -ctx.pet.width * 0.42, ctx.pet.width * 0.42),
+      y: ctx.pet.y + ctx.pet.height * range(ctx, 0.02, 0.3),
+      vx: range(ctx, -12, 12),
+      vy: range(ctx, -40, -15),
+      ttlMs: 520,
+      size: 3 * ctx.scale,
+      color: '#e9ecef',
+      delayMs: at,
+      fade: true,
+    });
+  }
+}
+
+/** A few music notes rising as it sings. */
+function songNotes(ctx: TrickContext, fromMs: number, n: number, gapMs: number): void {
+  for (let i = 0; i < n; i++) {
+    ctx.spawn({
+      kind: 'note',
+      x: ctx.pet.cx + ctx.pet.facing * ctx.pet.width * range(ctx, 0.15, 0.35),
+      y: ctx.pet.y + ctx.pet.height * 0.25,
+      vx: ctx.pet.facing * range(ctx, 10, 30),
+      vy: -range(ctx, 50, 80),
+      ttlMs: 1300,
+      size: 12 * ctx.scale,
+      color: '#d9dde3',
+      wobble: 6,
+      delayMs: fromMs + i * gapMs,
+    });
+  }
+}
+
+/**
+ * The lyrebird's double tap: a short display (the A-song part only). The tail flips forward over its head in a
+ * silver veil and shimmers while it side-steps to arcade-like blips, then a plik-plik and a bow. No motion of its
+ * own: the rig's `puff` anim does the dance (lyrebird.ts).
+ */
+export const lyredisplay: Trick = {
+  id: 'lyredisplay',
+  name: 'Tail display',
+  description: 'The silver veil over its head, a side-step and a song.',
+  motion: 'hold',
+  holdMs: 3200,
+  anim: 'puff',
+  hidden: true,
+  run(ctx) {
+    ctx.after(250, () => ctx.sound('lyre-song'));
+    veilShimmer(ctx, 450, 2900);
+    songNotes(ctx, 500, 4, 420);
+  },
+};
+
+/**
+ * The lyrebird's full display (the tailDisplay signature, temperament BEHAVIOUR_FX): a shortened version of the real
+ * dance's fixed order (research/lyrebird-behaviour.md §3): A-song (veil over the head, side-steps, video-game blips),
+ * C-song (tail narrowed into a mohawk, wing flaps and two-legged bobs to a twang and a galloping thud), then D-song (a
+ * burst of mobbing chatter) as the tail folds down. Sound and particles only; the rig's `puff` anim times the moves
+ * to the same clock (0-3.4 s A, 3.4-5.6 s C, then D).
+ */
+export const lyredance: Trick = {
+  id: 'lyredance',
+  name: 'Lyrebird dance',
+  description: 'Veil, mohawk, a burst of chatter.',
+  motion: 'hold',
+  holdMs: 7000,
+  anim: 'puff',
+  hidden: true,
+  run(ctx) {
+    ctx.after(300, () => ctx.sound('lyre-arcade'));
+    ctx.after(1500, () => ctx.sound('lyre-arcade'));
+    ctx.after(2700, () => ctx.sound('lyre-plik'));
+    veilShimmer(ctx, 450, 3300);
+    songNotes(ctx, 500, 4, 600);
+    ctx.after(3500, () => ctx.sound('lyre-twang'));
+    ctx.after(4100, () => ctx.sound('lyre-gallop'));
+    ctx.after(4900, () => ctx.sound('lyre-twang'));
+    ctx.after(5700, () => ctx.sound('lyre-mob'));
+  },
+};

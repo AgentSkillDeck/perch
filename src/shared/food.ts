@@ -93,6 +93,13 @@ export const FOODS: Record<string, FoodDef[]> = {
     { id: 'bread', name: 'bread', emoji: '🍞', kind: 'dislike', refuse: 'push', color: '#e2b26b' },
     COOKIE,
   ],
+  // lyrebird: earthworms are its everyday food (it rakes the leaf litter for them); a sour lemon is refused
+  lyrebird: [
+    { id: 'worm', name: 'worm', emoji: '🪱', kind: 'fav', color: '#c97b7b' },
+    { id: 'beetle', name: 'beetle', emoji: '🪲', kind: 'ok', color: '#3f4a3a' },
+    { id: 'lemon', name: 'lemon', emoji: '🍋', kind: 'dislike', refuse: 'push', color: '#f5d33f' },
+    COOKIE,
+  ],
   slime: [
     { id: 'bubbletea', name: 'bubble tea', emoji: '🫧', kind: 'fav', tint: '#d9a7ff', color: '#d9a7ff' },
     { id: 'blueberries', name: 'blueberries', emoji: '🫐', kind: 'ok', tint: '#6f7fe6', color: '#5b6bd6' },

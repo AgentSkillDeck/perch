@@ -914,6 +914,7 @@ function render(next: SettingsSnapshot): void {
 
   // chat & voice
   $<HTMLInputElement>('micEnabled').checked = s.micEnabled;
+  $<HTMLInputElement>('lyreCopyVoice').checked = s.lyreCopyVoice;
   $('micShortcut').textContent = accelLabel(s.micShortcut, next.platform);
   const whisper = $<HTMLSelectElement>('whisperModel');
   whisper.replaceChildren(...WHISPER_MODELS.map((m) => new Option(WHISPER_LABELS[m] ?? m, m)));
@@ -1067,7 +1068,7 @@ $<HTMLSelectElement>('screen').addEventListener('change', (e) => {
 });
 $<HTMLSelectElement>('tapDoes').addEventListener('change', (e) => set({ tapDoes: (e.target as HTMLSelectElement).value }));
 $<HTMLSelectElement>('brainProvider').addEventListener('change', (e) => set({ brainProvider: (e.target as HTMLSelectElement).value as BrainProviderChoice }));
-for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode'] as const) {
+for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode', 'lyreCopyVoice'] as const) {
   $<HTMLInputElement>(key).addEventListener('change', (e) => set({ [key]: (e.target as HTMLInputElement).checked } as Partial<Settings>));
 }
 for (const k of WATCH_BOOL_KEYS) $<HTMLInputElement>(`w-${k}`).addEventListener('change', (e) => setWatch({ [k]: (e.target as HTMLInputElement).checked }));

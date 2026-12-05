@@ -1247,6 +1247,8 @@ export class Household {
     const prev = this.playMem.use[line.id] ?? { lastUsedAt: 0, usedCount: 0 };
     this.playMem = { recent: [...this.playMem.recent, line.id].slice(-24), use: { ...this.playMem.use, [line.id]: { lastUsedAt: now, usedCount: prev.usedCount + 1 } } };
     pc.speak(line.say, undefined, line.emoji);
+    // a break offer from the lyrebird may come with one of its learned phrases
+    if (trigger === 'refreshStretch' || trigger === 'refreshBreathe' || trigger === 'refreshPlay' || trigger === 'refreshWater') pc.lyreBreakPhrase();
   }
 
   // ---------------------------------------------------------------- visits (pet cards, src/shared/friends)

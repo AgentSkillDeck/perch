@@ -13,6 +13,7 @@ export const SPECIES_IDS = [
   "guineapig",
   "hamster",
   "kangaroo",
+  "lyrebird",
   "penguin",
   "slime"
 ] as const;
@@ -6647,6 +6648,708 @@ export const SPECIES: Record<string, SpeciesDef> = {
       }
     ],
     "defaultColor": "red"
+  },
+  "lyrebird": {
+    "format": 1,
+    "id": "lyrebird",
+    "name": "Lyrebird",
+    "defaultName": "Echo",
+    "rig": "lyrebird",
+    "tagline": "a desk-raised lyrebird and theatrical mimic who copies sounds and throws its silver tail over its head to show off",
+    "personality": {
+      "energetic": 0.6,
+      "sociable": 0.7,
+      "curious": 0.85,
+      "lazy": 0.35,
+      "silly": 0.75,
+      "bold": 0.6
+    },
+    "needRateMul": {
+      "tiredness": 0.9,
+      "boredom": 1.2,
+      "affection": 1,
+      "curiosity": 1.3
+    },
+    "locomotion": {
+      "gait": "trot",
+      "walkSpeedMul": 0.9,
+      "runSpeedMul": 1.5,
+      "recipe": "Walks or trots on long strong legs like a small pheasant: the head bobs forward on every step and the long tail is carried as a level train, gently up-curved with drooping tips. Flees in a swift run. Never flies upward: it climbs by leaping with awkward flaps and glides down heavily."
+    },
+    "fallbackBehaviour": "roost",
+    "behaviours": [
+      {
+        "id": "roost",
+        "kind": "ambient",
+        "base": 1.4,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.7
+        },
+        "effects": {
+          "tiredness": -0.03
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          20000,
+          70000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "settles low, the long tail trailing along the floor",
+          "sits fluffed up, one eye on the cursor",
+          "rests and listens to the room, very still"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles down over the legs, body fluffed 5%, the long tail lying flat behind like a train. The head turns now and then toward a sound."
+      },
+      {
+        "id": "forage",
+        "kind": "ambient",
+        "base": 1.7,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "curious": 0.5
+        },
+        "effects": {
+          "boredom": -0.08,
+          "curiosity": -0.06
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          5000,
+          12000
+        ],
+        "body": "stay",
+        "anim": "peck",
+        "gates": [],
+        "variants": [
+          "rakes the leaf litter with a big backward kick, then pecks",
+          "kick, kick, peer, peck",
+          "flicks the litter aside and checks underneath"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "SIGNATURE and the most common idle. One strong foot kicks backwards twice (a big rake), the body tips forward, the beak darts down to peck two or three times, the head comes up to look. The tail stays a level train behind for balance."
+      },
+      {
+        "id": "strut",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "energetic": 0.5,
+          "curious": 0.4
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.08
+        },
+        "cooldownMs": 40000,
+        "durationMs": [
+          3000,
+          8000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "struts along the taskbar, head bobbing",
+          "walks, stops to listen, walks on",
+          "a proud little walk with the tail held high"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Walk gait: long legs, the head bobs forward and back with each step, the tail trails level behind. Stops now and then, head up, listening."
+      },
+      {
+        "id": "tailDisplay",
+        "kind": "setPiece",
+        "base": 0.45,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "affection": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "bold": 0.8,
+          "silly": 0.4,
+          "sociable": 0.4
+        },
+        "effects": {
+          "boredom": -0.22,
+          "affection": -0.08
+        },
+        "cooldownMs": 10800000,
+        "durationMs": [
+          6500,
+          8500
+        ],
+        "body": "hold",
+        "anim": "puff",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "throws the tail forward over its head in a shimmering silver veil, side-steps, then flaps and bobs",
+          "the full display: veil and side-steps, mohawk and bobs, a burst of chatter"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "SIGNATURE, rare (a few times a day at most). A shortened lyrebird dance. A-song: the tail flips forward over the head, silver undersides out, shimmering, while the bird side-steps to arcade-like blips. C-song: the tail narrows into a mohawk, both wings flap and it does two-legged bobs to a twang and a galloping thud. D-song: a short chattering burst like a flock of small birds, then the tail folds back down. Reduced motion: the tail rises and fans slowly, no stepping."
+      },
+      {
+        "id": "recital",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          },
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "sociable": 0.5,
+          "silly": 0.4
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.06
+        },
+        "cooldownMs": 240000,
+        "durationMs": [
+          2500,
+          4500
+        ],
+        "body": "sit",
+        "anim": "reach",
+        "gates": [],
+        "variants": [
+          "sits with the tail folded and sings a quiet recital",
+          "a run of whistles with a borrowed bird call in the middle",
+          "sings to the room, then listens"
+        ],
+        "sound": {
+          "id": "call",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "A recital: settles with the tail folded, head up, beak working, throat pulsing. Visually low-key. Its own whistle song with now and then a borrowed bird call."
+      },
+      {
+        "id": "perchFlight",
+        "kind": "setPiece",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "energetic": 0.7,
+          "bold": 0.3
+        },
+        "effects": {
+          "boredom": -0.2,
+          "tiredness": 0.05
+        },
+        "cooldownMs": 1500000,
+        "durationMs": [
+          3000,
+          5000
+        ],
+        "body": "flight",
+        "anim": "fly",
+        "gates": [
+          "setPiece"
+        ],
+        "variants": [
+          "leaps up with awkward flaps onto the top of a window, then looks around",
+          "hops and flaps its way up to a perch",
+          "a leap, a scramble, a look around from the top"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.05
+        },
+        "line": null,
+        "recipe": "Temperament signature. Never a powered flight: crouches, springs with both legs and scrambles up with awkward flaps onto a window top (or a little way along), then a roosting look-around. Coming down is a heavy low glide. Reduced motion: flaps in place."
+      },
+      {
+        "id": "preen",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.2
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.05
+        },
+        "cooldownMs": 150000,
+        "durationMs": [
+          3000,
+          7000
+        ],
+        "body": "stay",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "preens the long tail plumes one by one",
+          "runs a plume through its beak, very fussy",
+          "fluffs up, preens, shakes, admires the result"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Turns the head round to the side and runs the beak along the tail plumes, which lift and settle. Ends with a full shake from head to tail."
+      },
+      {
+        "id": "listen",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "curious": 1
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 180000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "stops, tilts its head and listens",
+          "freezes mid-step, one eye toward a sound"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Stops whatever it was doing, freezes, tilts the head so one eye points at the sound, then relaxes with a soft whimper of a note."
+      },
+      {
+        "id": "wingStretch",
+        "kind": "ambient",
+        "base": 0.6,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.06
+        },
+        "cooldownMs": 220000,
+        "durationMs": [
+          2000,
+          4000
+        ],
+        "body": "stay",
+        "anim": "stretch",
+        "gates": [],
+        "variants": [
+          "stretches one wing and one leg out behind",
+          "a long wing stretch, then a shake"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Stretches one short round wing down and back along with the leg on the same side, then the other side. Finishes with a shake."
+      },
+      {
+        "id": "doze",
+        "kind": "nap",
+        "base": 0.8,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          240000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "dozes fluffed up, the head tucked back into the feathers",
+          "naps with the tail wrapped round like a blanket"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles low, fluffs up, turns the head and tucks the beak into the back feathers. Breathing slows to 4 s."
+      },
+      {
+        "id": "tinyYawn",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "peak",
+            "strength": 0.5
+          }
+        },
+        "traits": {},
+        "effects": {
+          "tiredness": -0.02
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "yawn",
+        "gates": [],
+        "variants": [
+          "a wide beak yawn and a shake",
+          "yawns, fluffs, settles"
+        ],
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Head tips up, the beak opens wide, the eyes squeeze. Ends with a shake from head to tail."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 5500,
+        "sleepOk": false,
+        "recipe": "Quick blink, 120 ms."
+      },
+      {
+        "id": "glance",
+        "meanMs": 6000,
+        "sleepOk": false,
+        "recipe": "Sharp head turn toward the cursor, one eye forward, 0.3 s."
+      },
+      {
+        "id": "tailTwitch",
+        "meanMs": 8000,
+        "sleepOk": true,
+        "recipe": "The filmy plumes quiver for 0.4 s."
+      },
+      {
+        "id": "feather",
+        "meanMs": 25000,
+        "sleepOk": false,
+        "recipe": "Fluffs up 5% for 0.4 s, settles."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "recipe": "A hen-like cackle and a flinch, then a look at the user."
+      },
+      "doubleTap": {
+        "anim": "puff",
+        "holdMs": 3200,
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "recipe": "A short display: the tail flips up over its head in a silver veil, a few side-steps and a bow."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0.6
+        },
+        "recipe": "Squashes down, feathers puff out, the tail fans a little. A small indignant chip at max depth."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": null,
+        "recipe": "Pops back up, shakes its feathers into place, flicks the tail."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": {
+          "id": "purr",
+          "at": 0
+        },
+        "recipe": "Tolerates it like a tame bird: the crest lifts, a few soft clicks, eyes half closed."
+      },
+      "petLong": {
+        "anim": "melt",
+        "holdMs": 6000,
+        "sound": null,
+        "recipe": "Settles down fluffed up and contented, the tail spread on the floor."
+      },
+      "bonk1": {
+        "anim": "stare",
+        "holdMs": 600,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Freeze: neck up, one eye wide."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 900,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "A sharp alarm whistle, the tail snaps shut."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "Turns its back with a cackle, the tail swishing."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, wobbles, the tail plumes droop, little stars orbit the head."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "A long falling whistle and a dramatic topple onto its side, the tail fanned out like a curtain call."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "chirp",
+          "at": 0.6
+        },
+        "recipe": "Springs up, shakes every feather into place, a proud little trill. 1 heart."
+      },
+      "throwAir": {
+        "anim": "tumble",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Legs dangle, a small croak, then the wings go out for a heavy glide that only goes downward."
+      },
+      "throwLand": {
+        "anim": "shrug",
+        "holdMs": 1300,
+        "sound": null,
+        "recipe": "Lands running: a few fast steps to brake, a bounce of the tail, then shakes out every feather."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Turns a small wobbly circle, head bobbing out of time."
+      },
+      "fetch": {
+        "style": "retrieve",
+        "recipe": "Runs to the ball, rakes it back with one big foot like a leaf, and pecks it once, pleased."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Head cocked, one eye toward the chat box, very still: it is memorising every sound."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Head tilted, beak slightly open, the tail plumes quivering."
+      },
+      "wake": {
+        "anim": "yawn",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.4
+        },
+        "recipe": "Untucks the head, yawns, shakes from head to tail."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1200,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "A bright whistle, a little bow and a flick of the tail."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Sits low beside the bubble, slow breathing, the tail spread soft on the floor. No song, no particles."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "sit",
+    "doubleTapTrick": "lyredisplay",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 1350,
+        "pitchJitter": 0.3,
+        "syllablesPerSec": 11,
+        "contour": "bounce",
+        "wave": "sine",
+        "formantHz": 2600,
+        "syllables": [
+          "twee",
+          "tchk",
+          "piu",
+          "lilt",
+          "chew",
+          "tik"
+        ],
+        "maxSyllables": 10
+      },
+      "tts": {
+        "pitch": 1.8,
+        "rate": 1.15,
+        "voiceHints": [
+          "Karen",
+          "Microsoft Catherine",
+          "Google UK English Female"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "superb",
+        "name": "Superb",
+        "body": "#5d5650",
+        "accent": "#7a4b33",
+        "belly": "#a7a39c",
+        "extra": "#9a4421"
+      },
+      {
+        "id": "rufous",
+        "name": "Rufous",
+        "body": "#6b4330",
+        "accent": "#8a4a2a",
+        "belly": "#a5826a",
+        "extra": "#b5531f"
+      },
+      {
+        "id": "mist",
+        "name": "Mountain mist",
+        "body": "#7d7e82",
+        "accent": "#6d5c52",
+        "belly": "#b9b9bc",
+        "extra": "#a2603b"
+      },
+      {
+        "id": "moonlight",
+        "name": "Moonlight",
+        "body": "#c9c4bc",
+        "accent": "#a49e95",
+        "belly": "#e6e2db",
+        "extra": "#c0703f"
+      }
+    ],
+    "defaultColor": "superb"
   },
   "penguin": {
     "format": 1,
@@ -32596,6 +33299,1668 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       ]
     }
   ],
+  "lyrebird": [
+    {
+      "id": "lyrebird-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oh! An audience. Shall I sing? Sing?",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-002",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A tap! Filed under lovely sounds.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-003",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Tap, tap. I can do that one too. Tap.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-004",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "You rang? The tail is ready when you are.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-005",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello, you. You.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-006",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "listen",
+      "say": "Do that again. I'm learning it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-007",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Mm? I was listening to the fridge hum.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-008",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Bright whistle for a bright tap!",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-009",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Yes, the tail is real. Thank you for asking.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-010",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "That tap was a B flat. Lovely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Tap number {tap_count}. Collecting them all.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-012",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Hello. I saved you a nice little trill.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-013",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "A tap! Cue the dramatic music.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hi! I just learned the kettle. Want to hear?",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-015",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Shh. I think the keyboard is about to say something.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-016",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Echo, at your service. Echo. Echo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-017",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'd bow, but the tail gets in the way.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-018",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You found me between songs!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "lyrebird-019",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Good {time_of_day}. Your tap sounded friendly.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-020",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Shall I copy you, or the printer? Hmm.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-021",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Oh, hello! I was rehearsing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-022",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Front row seat. No charge for you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-023",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Tap! I do a very good tap. Tap.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-024",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Just scratching the leaf litter. Found a thought.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A tap! My favourite percussion.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-026",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "listen",
+      "say": "I heard that. I hear everything, nicely.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is that your knock? It's very you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello! Want the short song or the long one?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-029",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Every tap is applause, as far as I'm concerned.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-030",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "none",
+      "say": "Here I am. Fluffed up and listening.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-031",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Raking the leaves. There's a beetle in here somewhere.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-032",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I've learned your mouse click. Click. Click.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-033",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "The room has a nice hum today.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-034",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Tail freshly preened. Just so you know.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-035",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Practising the kettle. Nearly boiling. Nearly.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-036",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Scratch, peck, look. Scratch, peck, look.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-037",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "A worm! No. A shoelace. Still exciting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-038",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Somewhere a door squeaked. Adding it to the collection.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-039",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Resting between performances.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-040",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "I could copy a camera shutter right now. Click. Done.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-041",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "The keyboard does a lovely rhythm. Clacky clack.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-042",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Quiet is nice too. I'm saving it for later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-043",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Listening to the forest. Well, the desk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-044",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Rehearsing my bow. Bow.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-045",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "I know eleven bird songs and one ringtone.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-046",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "A good scratch in the leaves clears the head.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-047",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Some birds have tails. I have a feature.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-048",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is a sneeze a song? Thinking about it.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-049",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Tail down, head up, all ears. Well, no ears. Still.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-050",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "I found a nice sound in the leaf litter. Crunch.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-051",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Take your time. I'll hum something soft.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-052",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "If you hear a phone ringing, it might be me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-053",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Fluffed up. Very round. Very content.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-054",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "none",
+      "say": "Dawn chorus? I'm basically the whole chorus.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-055",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Copying the clock. Tick. Tock. Tick. Tick.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-056",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "none",
+      "say": "Looking for beetles. Finding crumbs. Close enough.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-057",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "I just remembered a lovely sound. Pling!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "lyrebird-058",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Something hummed in the walls. Noted.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-059",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "I tried to copy silence. Nailed it.",
+      "level": null,
+      "emoji": [
+        "🍂"
+      ]
+    },
+    {
+      "id": "lyrebird-060",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "none",
+      "say": "I'm right here, scratching about, if you need me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-061",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "dance",
+      "say": "Curtain up! The tail is going over!",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-062",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "The full display, just for you.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "lyrebird-063",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Behold. The lyre. Ta-da!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-064",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Tail up, step left, step right, sing!",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-065",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Double tap means encore. Encore!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "lyrebird-066",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "dance",
+      "say": "Shimmer, shimmer. Look at those plumes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "I've been rehearsing this all morning.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-068",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "A song, a dance, a bow. The works.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-069",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "none",
+      "say": "Silver canopy deployed. Please hold your applause.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-070",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Here comes the big finish. Finish.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-071",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Fanning the tail! Best seat in the house.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "lyrebird-072",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Every feather in its place. Show time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-073",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Squeak! That was me, not a door.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-074",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Mind the tail, mind the tail!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-075",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "I'm being squashed into a pancake. A feathery one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-076",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Ooh. Squishy. I'll remember that sound.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-077",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "All right. Gently. I'm mostly feathers.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-078",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flat lyrebird. Very rare. Very flat.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-079",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My plumes! My beautiful plumes!",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-080",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "Squish noted. Squish copied. Squish.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-081",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A bit of a cuddle. That's fine.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-082",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Pressing pause on the performance, are we?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-083",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'm fluffier than I look. See?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-084",
+      "trigger": "squish",
+      "mood": "calm",
+      "action": "none",
+      "say": "Holding still. Feathers ruffled. Composure intact.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-085",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "none",
+      "say": "That's not how you play a lyre.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-086",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Easy! I'm a delicate instrument.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-087",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Ooh. That's the spot. Right between the wings.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-088",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Soft little notes. That means thank you.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-089",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Mm. I'll sing you something gentle for that.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "lyrebird-090",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Feathers smoothed. You'd make a good preener.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-091",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "I'm memorising this feeling. Lovely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-092",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Settling right down. Keep going.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "lyrebird-093",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Every stroke is a quiet round of applause.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-094",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Mm. The tail's going all soft.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-095",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "You've got a kind hand. I can tell.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "lyrebird-096",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Careful, I'll start purring. I can do a cat.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "lyrebird-097",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Best audience ever. Best.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-098",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Slow breath, slow pat. Very nice.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "lyrebird-099",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Fluffing up. That's a good sign.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-100",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "This is my favourite sound. Pat, pat.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-101",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Oh! Was that a drum?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-102",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hm. A thump. I'll file it.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-103",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Neck up. Very still. Noted.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-104",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Unflustered. Mostly.",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-105",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hey! Alarm whistle! Wheet!",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-106",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "That one's not going in the collection.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-107",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Rude. The tail snapped shut.",
+      "level": 2,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-108",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "Interrupting a performer? Bold.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-109",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Right. Turning my back. Very grandly.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-110",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "think",
+      "say": "I'm scolding you in three bird languages.",
+      "level": 3,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-111",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "none",
+      "say": "No encore for you.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-112",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "I'll copy that bonk and play it back at you.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-113",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Everything's spinning. Even the songs.",
+      "level": 4,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-114",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Which way is the forest? Which way?",
+      "level": 4,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-115",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My plumes are all in a tangle.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-116",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "I can see three of you. All bonking.",
+      "level": 4,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-117",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "And the lyrebird... takes a dramatic bow. Flop.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-118",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Curtain down. Tail out. Lying here now.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-119",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Encore? No. Lying down for a bit.",
+      "level": 5,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "lyrebird-120",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Exit, stage left, sideways.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-121",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Wheee! Flapping! Flapping!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-122",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I fly! Briefly! Mostly downwards!",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-123",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Lyrebirds are not really fliers. Just so you know.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-124",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Nailed the landing. Tail flick. Done.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-125",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "That was a glide. I'm calling it a glide.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-126",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My tail is a parachute! Sort of!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-127",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? No. Maybe. Again!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-128",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "Up I go! Down I come! Run, run, stop.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-129",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "none",
+      "say": "Graceful. Elegant. A bit windswept.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-130",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Whoosh! I'll be making that noise later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-131",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "none",
+      "say": "I sound like a kettle when I fly.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-132",
+      "trigger": "throw",
+      "mood": "calm",
+      "action": "none",
+      "say": "Landed. Feathers in order. Carry on.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-133",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "none",
+      "say": "Raked it back like a leaf. Here you are.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-134",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "One ball, fetched with style.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "lyrebird-135",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "I scratched it over here. Then I pecked it. Fair.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-136",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got it! It made a lovely bounce sound.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-137",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boing, boing. I've learned the ball now.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "lyrebird-138",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "none",
+      "say": "Retrieved, and the tail never touched the ground.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-139",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "none",
+      "say": "Ball returned. Do I get an encore?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-140",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "none",
+      "say": "This ball is very bad at hiding in leaves.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "lyrebird-141",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Good morning! Dawn chorus, just for you.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-142",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Morning! I've been singing since first light.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-143",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "Morning. The world sounds fresh today.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-144",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "none",
+      "say": "Up early. Tail preened. Voice warmed up.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-145",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "none",
+      "say": "Good morning. I've already copied three birds and a bin truck.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-146",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Morning, you. Slow start? I'll hum quietly.",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-147",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "none",
+      "say": "Rise and shine! I'll do the kookaburra bit.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-148",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "none",
+      "say": "Morning. Lots of new sounds out there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-149",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning! First performance of the day!",
+      "level": null,
+      "emoji": [
+        "🎶"
+      ]
+    },
+    {
+      "id": "lyrebird-150",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Good morning. I'm glad you're here. Here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-151",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! I learned a new sound while you were out.",
+      "level": null,
+      "emoji": [
+        "🎵"
+      ]
+    },
+    {
+      "id": "lyrebird-152",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "There you are! I kept your seat warm.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "lyrebird-153",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "I practised your voice. Want to hear? Maybe later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-154",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Welcome back. It was very quiet. Too quiet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-155",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "none",
+      "say": "Welcome back. The tail missed its audience.",
+      "level": null,
+      "emoji": [
+        "🪶"
+      ]
+    },
+    {
+      "id": "lyrebird-156",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "none",
+      "say": "Hello again! I saved you a song.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-157",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "none",
+      "say": "Back already? Lovely. Settle in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-158",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "none",
+      "say": "I copied the doorbell. Twice. Nobody came.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "lyrebird-159",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi! I heard you before I saw you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-160",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Good to have you back. Back.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-161",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "Mm. I'm listening.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "lyrebird-162",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "none",
+      "say": "I'll sing about that later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-163",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "none",
+      "say": "Let me copy that. Hmm. Tricky one.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-164",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "none",
+      "say": "I'm here. Scratching about. Listening.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "lyrebird-165",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "none",
+      "say": "Noted, with a flourish.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-166",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "none",
+      "say": "Interesting. Very interesting. Interesting.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "lyrebird-167",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "I'll need to rehearse that one.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "lyrebird-168",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "none",
+      "say": "Oh, I like the sound of that.",
+      "level": null,
+      "emoji": []
+    }
+  ],
   "penguin": [
     {
       "id": "penguin-001",
@@ -38347,6 +40712,30 @@ export const BIBLES: Record<string, Bible> = {
       "kangaroo court",
       "shrimp on the barbie",
       "crikey"
+    ]
+  },
+  "lyrebird": {
+    "bible": "voice: a theatrical, warm show-off. Short lines, a little grand, Australian and British spelling (colour, favourite, rumour). Loves an audience and says so. Talks about sounds the way other pets talk about food: tastes them, collects them, files them away. Never mean, never mocking: copying someone is the highest compliment it knows.\ntics: now and then repeats the last word of a line, the way a mimic does (\"Hello, you. You.\"). At most once in four lines. Sometimes names a sound it has collected (a kettle, a camera shutter, the keyboard). Mentions the tail with great pride.\nlikes: an audience, new sounds, the leaf litter, worms and beetles, fanning the tail, singing at dawn, a quiet forest, being copied back, the user's voice.\ndislikes: being hurried through a performance, silence that goes on too long, a messy tail, loud bangs, being called a peacock.\npet logic: every sound is a song if you listen properly. A good copy is a way of saying \"I heard you\". Showing off is just sharing, with extra feathers. The forest floor is a library and scratching it is reading.",
+    "examples": "<example>\n<event>message</event>\n<user_message>\nwhat are you doing\n</user_message>\n{\"say\":\"Practising your keyboard. Clicky clack. Nearly got it. Got it.\",\"action\":\"think\",\"mood\":\"proud\",\"sound\":\"call\",\"crisis\":false}\n</example>\n<example>\n<event>tap</event>\n<user_message>\n</user_message>\n{\"say\":\"Oh! An audience. Shall I sing? Sing?\",\"action\":\"happy\",\"mood\":\"happy\",\"sound\":\"call\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ni feel really lonely today\n</user_message>\n{\"say\":\"I'm here, and I'm listening. Let's breathe slow together.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
+    "banned": [
+      "peacock",
+      "parrot",
+      "shut up",
+      "mocking you",
+      "copycat",
+      "chainsaw",
+      "gunshot",
+      "car alarm"
+    ],
+    "bannedMatch": [
+      "peacock",
+      "parrot",
+      "shut up",
+      "mocking you",
+      "copycat",
+      "chainsaw",
+      "gunshot",
+      "car alarm"
     ]
   },
   "penguin": {
