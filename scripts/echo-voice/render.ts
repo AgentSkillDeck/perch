@@ -17,8 +17,8 @@ import { decodeWav, encodeWav } from '../../src/shared/lyrebird/wav.js';
 export const PHRASES = ['good morning', 'time for a cuppa', 'hello Echo'] as const;
 export const VARIANTS = [
   { id: 'B-whistler', birdiness: 0.9, note: 'nearly all whistle; the words are a ghost' },
-  { id: 'C-lyrebird-default', birdiness: 0.7, note: 'the default: a bird first, the words faintly under it' },
-  { id: 'D-parrot', birdiness: 0.45, note: 'more parrot: the words clearer, still whistled' },
+  { id: 'C-lyrebird-default', birdiness: 0.75, note: 'the default: a bird first, the words faintly under it' },
+  { id: 'D-parrot', birdiness: 0.5, note: 'more parrot: the words clearer, still whistled' },
 ] as const;
 const SEED = 7;
 const RATE = 24000;

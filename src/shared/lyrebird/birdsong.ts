@@ -46,12 +46,12 @@ export interface BirdParams {
   trillHz: number;
   /** chance the last syllable is sung again at the end */
   repeatChance: number;
-  /** semitones the voice layer is shifted up (pitch and formants together) */
+  /** semitones the voice layer is shifted up (pitch and formants together): a small parrot lift; more costs the words */
   voiceSemitones: number;
 }
 
 /** The default balance (settings `lyreBirdiness`). Laxman's pick from the A/B in docs/screenshots/echo-voice decides it. */
-export const LYRE_BIRDINESS_DEFAULT = 0.7;
+export const LYRE_BIRDINESS_DEFAULT = 0.75;
 
 export const BIRD_DEFAULTS: Readonly<BirdParams> = {
   birdiness: LYRE_BIRDINESS_DEFAULT,
@@ -61,7 +61,7 @@ export const BIRD_DEFAULTS: Readonly<BirdParams> = {
   trillMinMs: 210,
   trillHz: 24,
   repeatChance: 0.55,
-  voiceSemitones: 5,
+  voiceSemitones: 2,
 };
 
 export const BIRD_LIMITS: Readonly<Record<keyof BirdParams, readonly [number, number]>> = {
@@ -105,9 +105,11 @@ export interface BirdMix {
 export function birdMix(birdiness: number): BirdMix {
   const b = Math.min(1, Math.max(0, Number.isFinite(birdiness) ? birdiness : BIRD_DEFAULTS.birdiness));
   return {
-    melody: 0.45 + 0.55 * b,
-    formant: 0.2 + 0.4 * (1 - b),
-    voice: 0.85 * Math.pow(1 - b, 1.15),
+    // tuned with Whisper on the A/B phrases (scripts/echo-voice/intelligibility.ts): louder whistles or formant
+    // tones, or a bigger shift on the words layer, and the words go; these keep about 4-6 of 7 words at 0.7
+    melody: 0.21 + 0.39 * b,
+    formant: 0.06 + 0.12 * (1 - b),
+    voice: Math.pow(1 - b, 0.9),
     clicks: 0.35 + 0.45 * b,
     expand: 1.25 + 0.6 * b,
   };
@@ -692,6 +694,10 @@ function addFormants(out: Float32Array, sampleRate: number, at: number, t: Speec
   addWhistle(out, sampleRate, at, t.hopS, hz2, a2, gain, false, 0);
 }
 
+/** The words layer's band: thin, but wide enough to keep the vowels (F1 above ~650 Hz, F2, F3). */
+const VOICE_LOW_HZ = 650;
+const VOICE_HIGH_HZ = 5000;
+
 export interface RenderOptions {
   params?: Partial<BirdParams>;
   seed?: number;
@@ -735,7 +741,7 @@ export function synthesise(plan: BirdPlan, track: SpeechTrack, p: BirdParams, so
   let voice: Float32Array | null = null;
   if (source && mix.voice > 0.01) {
     voice = p.voiceSemitones > 0 ? pitchShiftGranular(source.samples, source.sampleRate, p.voiceSemitones, 40) : Float32Array.from(source.samples);
-    for (const [type, hz] of [['highpass', 1100], ['highpass', 1100], ['lowpass', 4200], ['lowpass', 4200]] as const) biquad(voice, source.sampleRate, type, hz);
+    for (const [type, hz] of [['highpass', VOICE_LOW_HZ], ['highpass', VOICE_LOW_HZ], ['lowpass', VOICE_HIGH_HZ], ['lowpass', VOICE_HIGH_HZ]] as const) biquad(voice, source.sampleRate, type, hz);
     // level it by its loudness while sounding (not its peak: speech is spiky), so a layer gain means the same for
     // every voice: an RMS of 0.5, about a whistle's at full level
     let vp = 0;
@@ -770,7 +776,7 @@ export function synthesise(plan: BirdPlan, track: SpeechTrack, p: BirdParams, so
         break;
       case 'voice': {
         if (!voice || !source) break;
-        const g = mix.voice * (e.repeat ? 0.6 : 1) * 0.55;
+        const g = mix.voice * (e.repeat ? 0.6 : 1) * 0.8;
         const ratio = source.sampleRate / sr;
         const start = Math.round(e.at * sr);
         const len = Math.round((e.to - e.from) / ratio);

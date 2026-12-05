@@ -180,7 +180,8 @@ describe('the synthesis parameters', () => {
     // the default keeps the words faintly there and the bird on top
     const d = birdMix(LYRE_BIRDINESS_DEFAULT);
     expect(d.voice).toBeGreaterThan(0.1);
-    expect(d.melody).toBeGreaterThan(d.voice * 2);
+    expect(d.melody).toBeGreaterThan(d.voice);
+    expect(d.melody).toBeGreaterThan(d.formant * 3);
   });
 });
 

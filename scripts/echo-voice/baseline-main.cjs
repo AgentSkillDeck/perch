@@ -11,7 +11,7 @@ function decode(buf){ // PCM16 mono 44-byte header from say
     o+=8+size+(size&1);} }
 function encode(s, rate){ const b=Buffer.alloc(44+s.length*2); b.write('RIFF',0); b.writeUInt32LE(36+s.length*2,4); b.write('WAVE',8); b.write('fmt ',12); b.writeUInt32LE(16,16); b.writeUInt16LE(1,20); b.writeUInt16LE(1,22); b.writeUInt32LE(rate,24); b.writeUInt32LE(rate*2,28); b.writeUInt16LE(2,32); b.writeUInt16LE(16,34); b.write('data',36); b.writeUInt32LE(s.length*2,40); s.forEach((v,i)=>b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,v))*32767),44+i*2)); return b; }
 app.whenReady().then(async () => {
-  const w = new BrowserWindow({ show: false, x: -6000, y: -6000, webPreferences: { backgroundThrottling: false } });
+  const w = new BrowserWindow({ show: false, focusable: false, x: -6000, y: -6000, webPreferences: { backgroundThrottling: false } });
   await w.loadURL('about:blank');
   await w.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname,'bundle.js'),'utf8'));
   for (const f of fs.readdirSync(inDir).filter(f=>f.endsWith('.wav'))) {

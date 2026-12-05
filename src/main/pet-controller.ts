@@ -2475,7 +2475,8 @@ export class PetController {
     if (!phrase || this.species() !== 'lyrebird') return;
     this.lyreLastPhrase = phrase;
     const now = Date.now();
-    this.hold('reach', 2600);
+    // the bird voice adds an intro whistle and sometimes a repeat: hold the pose for a typical song's length
+    this.hold('reach', 3400);
     if (s.speechBubbles) this.say({ text: `♪ ${phrase} ♪`, action: 'none' });
     if (this.soundsAllowed(now)) this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:lyre', { type: 'say', text: phrase });
   }
