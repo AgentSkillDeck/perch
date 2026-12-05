@@ -43,3 +43,52 @@ describe('call and answer', () => {
     expect(startles('roo-click')).toBe(false);
   });
 });
+
+describe('a pet only joins in when it is a good moment (PetController.answerCall / lookUp)', async () => {
+  const { vi } = await import('vitest');
+  const { PetController } = await import('../../src/main/pet-controller.js');
+  const flag = await import('../../src/main/focus-flag.js');
+  const pet = (over: { mode?: string; meeting?: boolean; fullscreen?: boolean; sounds?: boolean } = {}) => {
+    const sent: string[] = [];
+    const reactions: string[] = [];
+    const pc = Object.create(PetController.prototype) as Record<string, unknown>;
+    Object.assign(pc, {
+      store: { get: () => ({ sounds: over.sounds ?? true, dndUntil: null, quietHours: { enabled: false, start: '22:00', end: '08:00' }, streamerMode: false, reducedMotion: 'off' }) },
+      pack: { manifest: { type: 'procedural', model: 'frog', id: 'frog' } },
+      overlays: { sendToPetDisplay: (_d: number, ch: string, msg: string) => ch === 'overlay:sfx' && sent.push(msg) },
+      hh: { interruptState: () => ({ meeting: !!over.meeting, fullscreen: !!over.fullscreen }), voice: () => 0 },
+      shy: null,
+      guest: null,
+      state: { displayId: 1, mode: over.mode ?? 'idle', behaviour: null },
+      lastSfxAt: 0,
+      queuedVocal: null,
+      playReaction: (k: string) => reactions.push(k),
+    });
+    return { pc: pc as unknown as InstanceType<typeof PetController>, sent, reactions };
+  };
+
+  it('answers when idle, and stays quiet in a meeting, fullscreen, asleep, held, muted or during Focus', () => {
+    vi.useFakeTimers();
+    try {
+      const ok = pet();
+      expect(ok.pc.answerCall('pouch', 100)).toBe(true);
+      vi.advanceTimersByTime(200);
+      expect(ok.sent[0]).toMatch(/^clip:frog\/pouch[12]$/);
+      for (const o of [{ meeting: true }, { fullscreen: true }, { mode: 'sleep' }, { mode: 'drag' }, { sounds: false }]) expect(pet(o).pc.answerCall('pouch', 100), JSON.stringify(o)).toBe(false);
+      const spy = vi.spyOn(flag, 'focusFlag').mockReturnValue('focus' as ReturnType<typeof flag.focusFlag>);
+      expect(pet().pc.answerCall('pouch', 100)).toBe(false);
+      const f = pet();
+      f.pc.lookUp();
+      expect(f.reactions).toEqual([]);
+      spy.mockRestore();
+      const g = pet();
+      g.pc.lookUp();
+      expect(g.reactions).toEqual(['listen']);
+      const m = pet({ meeting: true });
+      m.pc.lookUp();
+      expect(m.reactions).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

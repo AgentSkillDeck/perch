@@ -1749,9 +1749,7 @@ export class PetController {
    */
   answerCall(sfxId: string, delayMs: number): boolean {
     const now = Date.now();
-    if (!this.soundsAllowed(now) || this.shy) return false;
-    const mode = this.state.mode;
-    if (mode === 'drag' || mode === 'fall' || mode === 'sleep' || mode === 'trick') return false;
+    if (!this.soundsAllowed(now) || !this.mayJoinIn(now)) return false;
     setTimeout(() => {
       if (this.soundsAllowed(Date.now())) this.playSfxId(sfxId, 1);
     }, delayMs);
@@ -1760,9 +1758,19 @@ export class PetController {
 
   /** Play together: a startling sound nearby (the kangaroo's alarm thump): this pet looks up, silently. */
   lookUp(): void {
+    if (this.mayJoinIn(Date.now())) this.playReaction('listen', Date.now(), true);
+  }
+
+  /**
+   * Can this pet join in an unprompted household moment (answer a call, look up)? Not while hidden, held, falling,
+   * asleep or mid-trick, and never during Focus together, a meeting or a fullscreen app.
+   */
+  private mayJoinIn(now: number): boolean {
+    if (this.shy || this.focusing()) return false;
     const mode = this.state.mode;
-    if (this.shy || mode === 'drag' || mode === 'fall' || mode === 'sleep' || mode === 'trick') return;
-    this.playReaction('listen', Date.now(), true);
+    if (mode === 'drag' || mode === 'fall' || mode === 'sleep' || mode === 'trick') return false;
+    const ic = this.hh?.interruptState(now);
+    return !ic?.meeting && !ic?.fullscreen;
   }
 
   private soundsAllowed(now: number): boolean {
