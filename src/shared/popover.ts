@@ -6,6 +6,7 @@ import type { MenuUpdate } from './updates.js';
 import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
 import { isSupportLink, type SupportCardView, type SupportLink } from './support.js';
+import { clampMinutes, cleanTodoText, focusStatus, TODO_MAX, type FocusView } from './focus.js';
 
 export const POPOVER_WIDTH = 340;
 export const POPOVER_MIN_HEIGHT = 160;
@@ -105,6 +106,8 @@ export interface StatusInput {
   /** working agents, first one named */
   workingAgent: { agent: string; where?: string } | null;
   agentCount: number;
+  /** a running focus session (src/shared/focus.ts), or absent */
+  focus?: FocusView['session'];
   now: number;
   /** formats a time of day (injected so tests do not depend on the locale) */
   time?: (ms: number) => string;
@@ -144,6 +147,8 @@ export function statusText(i: StatusInput): StatusText {
   const chip = quietManual ? `🤫 until ${fmt(i.quietUntil!)}` : i.quietHours ? '🤫 quiet hours' : !i.sounds ? '🔇 off' : `🔊 ${Math.round(i.volume * 100)}%`;
   if (i.paused) return { title: `${i.name} is paused ⏸️`, caption: 'Frozen where it is until you resume.', chip, tone: 'paused' };
   if (i.shy) return { title: `${i.name} is hiding 🙈`, caption: 'Back when the camera or screen share stops.', chip, tone: 'quiet' };
+  const focus = focusStatus(i.name, i.focus ?? null, fmt);
+  if (focus) return { ...focus, chip, tone: i.focus?.phase === 'focus' && !i.focus.away ? 'busy' : 'awake' };
   if (i.mode === 'sleep') return { title: `${i.name} is napping 💤`, caption: 'Tap it to wake it up.', chip, tone: 'asleep' };
   if (i.workingAgent) {
     // never the working folder: the header is glanced at in screen shares, and the path says little anyway
@@ -244,6 +249,8 @@ export interface MenuState {
   support?: SupportCardView;
   /** the quiet "A year with <pet>" card near the anniversary (src/main/share); absent = none */
   yearCard?: { title: string; text: string };
+  /** Focus with your pet (src/shared/focus.ts): the session, the to-do card, treats and the gentle streak */
+  focus?: FocusView;
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;
@@ -335,7 +342,15 @@ export type MenuAction =
   | { type: 'meetClip' }
   /** the quiet anniversary card: open the Scrapbook's year card, or put it away until next year */
   | { type: 'yearCardOpen' }
-  | { type: 'yearCardDismiss' };
+  | { type: 'yearCardDismiss' }
+  /** Focus with your pet (src/shared/focus.ts): start (minutes, clamped 5..120), stop, give a focus treat */
+  | { type: 'focusStart'; minutes: number }
+  | { type: 'focusStop' }
+  | { type: 'focusTreat' }
+  /** the to-do card: write line `index` (0..2), tick it, clear the ticked lines */
+  | { type: 'todoSet'; index: number; text: string }
+  | { type: 'todoToggle'; index: number }
+  | { type: 'todoClear' };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
@@ -343,6 +358,7 @@ export const MENU_ACTION_TYPES = [
   'focusPet', 'addPet', 'removePet', 'playTogether', 'feedAll', 'game',
   'supportLink', 'supportCopy', 'supportCard',
   'snap', 'clip', 'meetClip', 'yearCardOpen', 'yearCardDismiss',
+  'focusStart', 'focusStop', 'focusTreat', 'todoSet', 'todoToggle', 'todoClear',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset, the privacy links, the Support pane and captures (no quit, no settings writes). */
@@ -379,7 +395,22 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
     case 'meetClip':
     case 'yearCardOpen':
     case 'yearCardDismiss':
+    case 'focusStop':
+    case 'focusTreat':
+    case 'todoClear':
       return { type: t };
+    case 'focusStart': {
+      const m = clampMinutes(r.minutes);
+      return m === null ? null : { type: 'focusStart', minutes: m };
+    }
+    case 'todoSet':
+    case 'todoToggle': {
+      const i = r.index;
+      if (typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= TODO_MAX) return null;
+      if (t === 'todoToggle') return { type: 'todoToggle', index: i };
+      const text = cleanTodoText(r.text);
+      return text === null ? null : { type: 'todoSet', index: i, text };
+    }
     case 'supportLink':
       return isSupportLink(r.link) ? { type: 'supportLink', link: r.link } : null;
     case 'supportCard':

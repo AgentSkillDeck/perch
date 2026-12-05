@@ -23,6 +23,7 @@
 - **Two pets at once** that chase, play-fight and make up.
 - **Make one like your own pet:** colours from a photo, their ways and the little things they did.
 - **Feed it** its favourite. No hunger, no sickness, no guilt.
+- **Focus together** (opt-in): a 25 or 50 minute session where your pet sits quietly beside you, a three-line sticky note, and a treat when you finish. Missing a day never costs you anything.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
 - **Taps you on the shoulder** when the mic or camera turns on.
 - **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates.

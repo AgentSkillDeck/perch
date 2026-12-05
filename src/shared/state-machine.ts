@@ -120,6 +120,8 @@ export interface PetEnv {
   systemIdleMs?: number;
   /** false under DND, reduced motion, user active (§7.3). Never walk/run when false. */
   travelAllowed?: boolean;
+  /** a focus session runs (src/shared/focus.ts): no wandering, the pet sits and watches for long stretches */
+  focus?: boolean;
   /** ms epoch of this step; feeds ActiveBehaviour.startedAt and the chooser. */
   nowMs?: number;
   /**
@@ -853,6 +855,9 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
+/** A focus session's calm sit: 45-90 s per stretch, so the pet barely changes pose (a resting pet draws no frames). */
+export const FOCUS_SIT_MS = 45_000;
+
 function pickIdleDuration(rng: Rng): number {
   return 1500 + rng() * 4000;
 }
@@ -861,6 +866,8 @@ function pickIdleDuration(rng: Rng): number {
 function decide(s: PetState, env: PetEnv, rng: Rng, events: PetEvent[]): PetState {
   const d = findDisplay(env.displays, s.displayId) ?? env.displays[0];
   const walls = homeWalls(d, env.width / 2);
+
+  if (env.focus) return setMode(s, 'sit', FOCUS_SIT_MS + rng() * FOCUS_SIT_MS);
 
   if (!travelAllowed(env)) {
     // No locomotion at all: only sit or idle.

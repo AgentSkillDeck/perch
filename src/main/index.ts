@@ -61,6 +61,8 @@ import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 import { installSmokeTest, type SmokeHandle } from './smoke.js';
 import { installLogCapture, registerBugReportIpc } from './bug-report.js';
 import { smokeSecondsFrom, SMOKE_EXIT } from '../shared/smoke.js';
+import { FocusKeeper } from './focus.js';
+import { cheerLine } from '../shared/focus.js';
 
 // "Report a bug" (src/main/bug-report.ts): a memory-only copy of Perch's recent log lines, shown before any report
 installLogCapture();
@@ -673,7 +675,26 @@ function main(): void {
         sayHint: (text, tap) => leadPet.say({ text, emoji: ['☕'], tap }),
         forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',
       }));
+      // Focus with your pet (src/main/focus.ts): opt-in from the popover; no timer runs unless a session does
+      const focusKeeper = new FocusKeeper({
+        file: DEMO ? undefined : path.join(app.getPath('userData'), 'focus.json'),
+        idleSec: () => powerMonitor.getSystemIdleTime(),
+        cheer: () => void leadPet.focusCheer(cheerLine()),
+        todoTicked: () => leadPet.focusTodoHappy(),
+        feedTreat: () => leadPet.feed(),
+        onChange: () => {
+          // the quiet flag and the book prop follow the session: every pet settles (or wakes up) at once
+          for (const p of hh.residents()) p.onQuietChanged();
+          menu?.refresh();
+        },
+      });
+      app.on('before-quit', () => focusKeeper.destroy());
+      powerMonitor.on('suspend', () => focusKeeper.setLocked(true));
+      powerMonitor.on('lock-screen', () => focusKeeper.setLocked(true));
+      powerMonitor.on('resume', () => focusKeeper.setLocked(false));
+      powerMonitor.on('unlock-screen', () => focusKeeper.setLocked(false));
       menu = installMenu({
+        focus: focusKeeper,
         store: s,
         packs,
         pet: controller,

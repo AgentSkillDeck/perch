@@ -22,6 +22,7 @@ import { petCap } from '../../shared/settings.js';
 import { AT_CAP_TOOLTIP } from '../../shared/household/pets-actions.js';
 import { laserAllowed, tugAllowed } from '../../shared/attention/games.js';
 import type { SupportCardView } from '../../shared/support.js';
+import type { FocusView } from '../../shared/focus.js';
 
 const PROVIDER_LABELS: Record<string, string> = { auto: 'Auto', claude: 'Claude Code', codex: 'Codex CLI', gemini: 'Gemini CLI', ollama: 'Ollama', local: 'Built-in lines' };
 
@@ -44,6 +45,8 @@ export interface StateDeps {
   yearCard?(): { title: string; text: string } | undefined;
   /** Claude Code sessions from the opt-in hooks (empty while they are off) */
   hookSessions?(): HookSession[];
+  /** Focus with your pet (src/main/focus.ts): the session, to-dos, treats and streak */
+  focusView?(): FocusView;
 }
 
 /** A swatch colour for a preset: the species body colour, else a hue from the id. */
@@ -84,6 +87,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   const sessions: AgentSession[] = s.agentsEnabled ? pet.agents() : [];
   const working = sessions.filter((x) => x.state === 'working');
   const home = app.getPath('home');
+  const focusV = d.focusView?.();
   const status = statusText({
     name,
     mode: pet.mode(),
@@ -96,6 +100,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     volume: s.soundVolume,
     workingAgent: working[0] ? { agent: working[0].agent, where: working[0].cwd ? shortenPath(working[0].cwd, home) : undefined } : null,
     agentCount: working.length,
+    focus: focusV?.session ?? null,
     now,
   });
   const fav = favouriteFor(species);
@@ -151,6 +156,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     ...(support ? { support } : {}),
     ...householdState(d, pet, s),
     ...yearCardState(d),
+    ...(focusV ? { focus: focusV } : {}),
   };
 }
 
