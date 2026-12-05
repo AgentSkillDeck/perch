@@ -85,7 +85,7 @@ Perch is a tiny 3D pet that walks along the bottom of your screen while you work
 
 **Free and open source**
 
-- Perch is free, and the same full app is on GitHub under the Apache-2.0 licence.
+- Perch is free, and the same full app is on GitHub under the GPL-3.0 licence.
 - Every pet and every feature is free, now and later.
 
 **Optional Supporter Pack**
