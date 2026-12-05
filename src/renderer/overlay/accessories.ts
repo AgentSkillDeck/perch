@@ -462,6 +462,86 @@ const BUILDERS: Record<string, Builder> = {
     g.rotation.z = -0.08;
     return g;
   },
+  // edition 3
+  'acorn-cap': () => {
+    const g = new THREE.Group();
+    const cupM = mat(0x8a5a2b, { roughness: 0.95 });
+    const cup = dome(0.13, cupM);
+    cup.scale.y = 0.55;
+    const rim = torus(0.128, 0.018, mat(0x6e4320, { roughness: 0.95 }));
+    rim.rotation.x = Math.PI / 2;
+    // little scales round the cup
+    const scaleM = mat(0x7a4d24, { roughness: 1 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const bump = sphere(0.022, scaleM, 1, 0.7, 0.6, 8);
+      bump.position.set(Math.sin(a) * 0.1, 0.035, Math.cos(a) * 0.1);
+      g.add(bump);
+    }
+    const stalk = cylinder(0.012, 0.016, 0.05, mat(0x5a3818), 8);
+    stalk.position.set(0.01, 0.09, 0);
+    stalk.rotation.z = -0.35;
+    g.add(cup, rim, stalk);
+    g.rotation.z = 0.15;
+    return g;
+  },
+  'daisy-chain': () => {
+    const g = new THREE.Group();
+    g.add(ring(0.19, 0.008, mat(0x5aa64b)));
+    const petalM = mat(0xffffff, { roughness: 0.7 });
+    const eyeM = mat(0xf2b705);
+    for (let i = 0; i < 7; i++) {
+      // the front half of the ring, where the daisies show
+      const a = -1.35 + (i / 6) * 2.7;
+      const f = new THREE.Group();
+      f.position.set(Math.sin(a) * 0.19, 0, Math.cos(a) * 0.19);
+      for (let k = 0; k < 6; k++) {
+        const b = (k / 6) * Math.PI * 2;
+        const p = sphere(0.016, petalM, 1.6, 0.7, 0.4, 8);
+        p.position.set(Math.cos(b) * 0.02, Math.sin(b) * 0.02, 0);
+        p.rotation.z = b;
+        f.add(p);
+      }
+      const eye = sphere(0.011, eyeM, 1, 1, 0.7, 8);
+      eye.position.z = 0.006;
+      f.add(eye);
+      f.lookAt(Math.sin(a) * 2, 0, Math.cos(a) * 2);
+      g.add(f);
+    }
+    return g;
+  },
+  // rare: five-pointed gold frames with a soft glow and a tiny sparkle on each
+  'starry-specs': () => {
+    const g = new THREE.Group();
+    const gold = mat(0xf5c542, { metalness: 0.45, roughness: 0.3, emissive: 0x4a3600 });
+    const lensM = glossy(0xbfe3ff, { transparent: true, opacity: 0.5, roughness: 0.05, iridescence: 1, depthWrite: false });
+    const star = (r: number, m: THREE.Material, depth: number) => {
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+        const rr = i % 2 === 0 ? r : r * 0.48;
+        if (i === 0) shape.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else shape.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      shape.closePath();
+      return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), m);
+    };
+    for (const s of [-1, 1]) {
+      const frame = star(0.085, gold, 0.018);
+      frame.position.set(s * 0.11, 0.005, 0.02);
+      const lens = star(0.06, lensM, 0.008);
+      lens.position.set(s * 0.11, 0.005, 0.04);
+      const glint = sphere(0.009, mat(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.8 }), 1, 1, 1, 8);
+      glint.position.set(s * 0.11 + 0.025, 0.035, 0.05);
+      const arm = box(0.01, 0.01, 0.2, gold);
+      arm.position.set(s * 0.18, 0.01, -0.09);
+      g.add(frame, lens, glint, arm);
+    }
+    const bridge = box(0.05, 0.014, 0.014, gold);
+    bridge.position.set(0, 0.02, 0.03);
+    g.add(bridge);
+    return g;
+  },
   // keepsake: a soft gold ring floating above the head with one small star (memorial pets, "Make one like my pet")
   halo: () => {
     const g = new THREE.Group();

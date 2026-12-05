@@ -40,6 +40,7 @@ import { DEFAULT_NEEDS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects
 import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
+import { revealMomentOk, revealParts } from '../shared/album.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
 import { fallGroundY } from '../shared/fall-shadow.js';
 import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, gesturesHintLine, INTRO_GESTURES_DELAY_MS, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introAfterDrag, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
@@ -2279,9 +2280,28 @@ export class PetController {
    * line. Reduced motion: a few still sparkles and a happy pose, no twirl. No line with speech bubbles off. The keeper
    * already waits out quiet, shy, meetings, full screen and pauses.
    */
+  /** A calm moment for the album's reveal (src/main/wardrobe.ts momentOk; src/shared/album.ts revealMomentOk). */
+  canRevealFind(now = Date.now()): boolean {
+    return revealMomentOk(this.budget, this.gates(now), now);
+  }
+
+  /**
+   * The reveal: sparkles and a twirl (calm under reduced motion), the pet's happy sound and one line, each on its own
+   * budget token. A missing sound or bubble token (or sounds or bubbles off) just leaves that part out.
+   */
   revealFind(line: string): void {
+    const now = Date.now();
+    const parts = revealParts(this.budget, this.gates(now), now, this.soundsAllowed(now));
+    if (parts.setPiece) this.budget = spend(this.budget, 'setPiece', now);
     this.startTrick(this.reducedMotion() ? 'revealCalm' : 'reveal', false);
-    if (this.store.get().speechBubbles) this.say({ text: line, emoji: ['✨'] });
+    if (parts.sound) {
+      this.budget = spend(this.budget, 'sound', now);
+      this.playSoundOf('greet', now);
+    }
+    if (parts.bubble) {
+      this.budget = spend(this.budget, 'bubble', now);
+      this.say({ text: line, emoji: ['✨'] });
+    }
   }
 
   /**

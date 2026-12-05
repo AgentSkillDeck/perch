@@ -10,9 +10,14 @@
  *   behind it, so adding items never lowers the odds of an item someone is chasing.
  * - Seasonal pages (festive season, Halloween) tie to the seasonal events (src/shared/seasons/events.ts): their items
  *   come only while the event is on, as an extra find that never takes an everyday find's place or moves the pity.
+ * - Seeded: the draw's randomness comes from findRng(state), a small PRNG seeded by the install's seed and how many
+ *   finds there are, so a given album always gives the same next find (tests pin the odds with it).
+ * - Granted finds (grantedGift; WardrobeKeeper.grantFind(source)): a hook for features that award a find (a focus
+ *   session, say). A grant is the next everyday draw brought forward, still at most one find a day.
  * Nothing is paid, tradable or online.
  */
 import type { EventId } from './seasons/events.js';
+import { can, type BudgetState, type Gates } from './behaviour/budget.js';
 import {
   editionOf,
   FOUND_ACCESSORIES,
@@ -102,6 +107,47 @@ export function drawFind(w: WardrobeState, rng: () => number, catalogue: readonl
   return catalogue.find((a) => a.id === odds[odds.length - 1][0]) ?? null; // rounding
 }
 
+/**
+ * A calm moment for the reveal (PetController.canRevealFind): it is unprompted, so it is a set piece: never while the
+ * user types or is away, never in DND, shy or quiet hours, and only with a set-piece token (and a bubble token while
+ * speech bubbles are on, so the find's line is never lost).
+ */
+export function revealMomentOk(b: BudgetState, gates: Gates, now: number): boolean {
+  if (!can(b, 'setPiece', gates, now)) return false;
+  return !gates.speechBubbles || can(b, 'bubble', gates, now);
+}
+
+/** Which parts of the reveal may play now, each on its own token (sound also needs sounds allowed: not muted, DND or quiet). */
+export function revealParts(b: BudgetState, gates: Gates, now: number, soundsAllowed: boolean): { setPiece: boolean; sound: boolean; bubble: boolean } {
+  return {
+    setPiece: can(b, 'setPiece', gates, now),
+    sound: soundsAllowed && can(b, 'sound', gates, now),
+    bubble: gates.speechBubbles && can(b, 'bubble', gates, now),
+  };
+}
+
+/** mulberry32: a tiny, fast, seedable PRNG (0 ≤ x < 1). Plenty for picking a hat; not for anything secret. */
+export function seededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh install seed (uint32, never 0). */
+export function newSeed(random: () => number = Math.random): number {
+  return 1 + Math.floor(random() * 0xfffffffe);
+}
+
+/** The draw's randomness for this album state: the same seed and the same number of finds give the same draw. */
+export function findRng(w: Pick<WardrobeState, 'seed' | 'found'>): () => number {
+  return seededRng((Math.imul(w.seed >>> 0, 0x9e3779b1) ^ Math.imul(w.found.length + 1, 0x85ebca6b)) >>> 0);
+}
+
 /** The activeDays count on which the next everyday find is due (day 1 for the first). */
 export function nextFindDay(w: WardrobeState): number {
   return w.lastFindDay === 0 ? 1 : w.lastFindDay + GIFT_EVERY_DAYS;
@@ -132,6 +178,16 @@ export function nextGift(w: WardrobeState, ctx: FindContext, rng: () => number, 
   const seasonal = w.lastFindDay > 0 ? inSeasonToFind(w, ctx, catalogue)[0] : undefined;
   if (seasonal) return { item: seasonal, seasonal: true };
   if (w.activeDays < nextFindDay(w)) return null;
+  const item = drawFind(w, rng, catalogue);
+  return item ? { item, seasonal: false } : null;
+}
+
+/**
+ * A granted find (a feature awarded one): the next everyday draw, brought forward. Null when today's find has already
+ * come, before the first day of use, or when every everyday item is found.
+ */
+export function grantedGift(w: WardrobeState, rng: () => number, catalogue: readonly Accessory[] = FOUND_ACCESSORIES): DueFind | null {
+  if (w.activeDays < 1 || w.lastGiftDay >= w.activeDays) return null;
   const item = drawFind(w, rng, catalogue);
   return item ? { item, seasonal: false } : null;
 }

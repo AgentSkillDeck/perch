@@ -64,7 +64,7 @@ describe('album catalogue', () => {
     const old = ['party-hat', 'bandana', 'sunglasses', 'bow', 'beanie', 'scarf', 'flower-crown', 'round-specs', 'bell-collar', 'chef-hat', 'headphones', 'tiny-crown', 'wizard-hat'];
     expect(FOUND_ACCESSORIES.slice(0, 13).map((a) => a.id)).toEqual(old);
     for (const a of FOUND_ACCESSORIES.slice(0, 13)) expect(editionOf(a)).toBe(1);
-    const added = FOUND_ACCESSORIES.slice(13);
+    const added = FOUND_ACCESSORIES.slice(13, 21);
     expect(added).toHaveLength(8);
     for (const a of added) expect(editionOf(a)).toBe(2);
     const rares = added.filter((a) => rarityOf(a) === 'rare').length;
