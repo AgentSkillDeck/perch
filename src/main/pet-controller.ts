@@ -74,7 +74,7 @@ import type { LoadedPack, PackManager } from './packs.js';
 import type { OverlayManager } from './overlay-manager.js';
 import type { SettingsStore } from './settings-store.js';
 import type { Household } from './household.js';
-import { CUE_REACTION, cueSfx, mimicSfx, type VoiceCue } from '../shared/household/joint-voice.js';
+import { CUE_REACTION, cueSfx, mimicCopy, type VoiceCue } from '../shared/household/joint-voice.js';
 import type { VoicePriority } from '../shared/household/voice-lane.js';
 import { focusFlag } from './focus-flag.js';
 
@@ -2586,15 +2586,22 @@ export class PetController {
     else if (!sp) this.playSoundOf(CUE_REACTION[cue], now);
   }
 
-  /** A sound mimic (the lyrebird) answers in another species' call: that species' clip, through this pet's lane. */
+  /**
+   * A sound mimic (Echo the lyrebird) answers in another species' call: that species' own sound in its higher voice,
+   * the same `mimic:` message as its idle mimicry, through this pet's lane. Nothing it would copy: its own call.
+   */
   mimicVoice(species: string): void {
     const now = Date.now();
     if (!this.soundsAllowed(now) || this.shy) return;
-    const id = mimicSfx(species);
-    if (!id || !sfxGapOk(this.lastSfxAt, now)) return;
+    const pick = mimicCopy(species, Math.random);
+    if (!pick) {
+      this.jointVoice('call');
+      return;
+    }
+    if (!sfxGapOk(this.lastSfxAt, now)) return;
     this.lastSfxAt = now;
-    const clip = clipFor(species, id);
-    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : synthVoiceKind(id), clip ?? id, 2);
+    this.lyreLastMimic = pick.sound;
+    this.sendSound(mimicMessage(pick), 'vocal', pick.sound, 2);
   }
 
   /** An overlay effect at this pet (hearts, confetti). */

@@ -28,7 +28,8 @@ import {
 import { hasScript, SCRIPTED, startJoint, stepJoint, type JointAction, type JointRun, type PetActionOut } from '../../src/shared/household/joint.js';
 import { GROOM_MOVE, flockRow, hideX, lobVelocity, pickBallMode, runBall } from '../../src/shared/household/activities.js';
 import { chemistryMul, isSoundMimic, SOUND_MIMICS, temperOf } from '../../src/shared/household/chemistry.js';
-import { CUE_SOURCES, VOICE_CUES, cueSfx, mimicSfx } from '../../src/shared/household/joint-voice.js';
+import { CUE_SOURCES, VOICE_CUES, cueSfx, mimicCopy, mimicSfx } from '../../src/shared/household/joint-voice.js';
+import { MIMIC_DETUNE, mimicMessage, parseMimicMessage } from '../../src/shared/lyrebird/mimic.js';
 import { clipFor } from '../../src/shared/sound-map.js';
 import { keepApart, OVERLAP_SHARE, spreadApart } from '../../src/shared/household/keep-apart.js';
 import { initialRelationship } from '../../src/shared/household/relationship.js';
@@ -46,7 +47,7 @@ const TICK = 100;
 const ACTIVITIES = [...SCRIPTED];
 const KNOWN_ANIMS = new Set<string>([...ANIMS, ...ACTIONS, ...SOCIAL.newAnims.map((a) => a.id), ...ATTENTION.newAnims.map((a) => a.id)]);
 
-/** A pet of a species the app has never heard of (a gallery pet, or the lyrebird before its pack lands). */
+/** A pet of a species the app has never heard of (a gallery pet, or a species from a newer build). */
 function stranger(id: string, x: number, species = 'mystery', over: Partial<WorldPet> = {}): WorldPet {
   const base = wpet(id, 'cat', x);
   return { ...base, species, name: 'Stranger', personality: { energetic: 0.5, sociable: 0.5, curious: 0.5, lazy: 0.5, silly: 0.5, bold: 0.5 }, ...over };
@@ -298,10 +299,11 @@ describe('pairing rules (species moments)', () => {
     expect(temperOf('mystery')).toEqual(temperOf('another-new-one'));
   });
 
-  it('the lyrebird hook: a sound mimic takes the mimic role in copycat and copies the performer\'s call', () => {
+  it('Echo the lyrebird: a sound mimic takes the mimic role in copycat and copies the performer\'s call', () => {
     expect(SOUND_MIMICS.has('lyrebird')).toBe(true);
+    expect(getSpecies('lyrebird')).toBeTruthy();
     expect(isSoundMimic('cat')).toBe(false);
-    const lyre = stranger('l', 300, 'lyrebird');
+    const lyre = pet('l', 'lyrebird', 300);
     const dog = wpet('d', 'dog', 420);
     // the director gives the lyrebird the mimic role whichever way round
     const pets = [lyre, dog];
@@ -321,6 +323,23 @@ describe('pairing rules (species moments)', () => {
     const m = r.acts('l').find((a) => a.type === 'mimic');
     expect(m && m.type === 'mimic' && m.species).toBe('dog');
     expect(mimicSfx('dog')).toBe('woof');
+    // Echo's copy: the dog's own recording in Echo's higher voice, the same message its idle mimicry sends
+    const pick = mimicCopy('dog', () => 0)!;
+    expect(pick.sound).toBe(`clip:${clipFor('dog', 'woof', () => 0)}`);
+    expect(pick.sound.startsWith('clip:dog/')).toBe(true);
+    expect(pick.detune).toBeGreaterThanOrEqual(MIMIC_DETUNE[0]);
+    expect(parseMimicMessage(mimicMessage(pick))).toEqual({ detune: pick.detune, sound: pick.sound });
+    // every other built-in species has a call Echo will copy (the kangaroo's is his synth click; the dragon's roar is
+    // never copied, so its puff instead); never Echo itself
+    for (const sp of SPECIES_IDS) {
+      const p = mimicCopy(sp, () => 0.5);
+      if (sp === 'lyrebird') expect(p).toBeNull();
+      else expect(p, sp).not.toBeNull();
+    }
+    expect(mimicCopy('kangaroo', () => 0)!.sound).toBe('roo-click');
+    expect(mimicCopy('dragon', () => 0)!.sound).not.toMatch(/roar|fire/);
+    // a gallery pet has nothing to copy: Echo answers in its own call
+    expect(mimicCopy('mystery', () => 0)).toBeNull();
   });
 });
 
@@ -510,7 +529,8 @@ describe('sounds (each pet\'s own voice)', () => {
         expect(id, `${sp} ${cue}`).not.toBeNull();
         // its own recording (cat/..., dog/...), or the kangaroo's own synth voice: never another pet's or a shared one
         const clip = clipFor(sp, id!, () => 0);
-        if (sp === 'kangaroo') expect(id!.startsWith('roo-'), `${sp} ${cue} ${id}`).toBe(true);
+        const synth = ({ kangaroo: 'roo-', lyrebird: 'lyre-' } as Record<string, string>)[sp];
+        if (synth) expect(id!.startsWith(synth), `${sp} ${cue} ${id}`).toBe(true);
         else expect(clip?.startsWith(`${sp}/`), `${sp} ${cue} ${id} ${clip}`).toBe(true);
       }
     }
