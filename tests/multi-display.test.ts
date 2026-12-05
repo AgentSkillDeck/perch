@@ -214,10 +214,10 @@ describe('user actions still move the pet between displays', () => {
 });
 
 describe('display changes', () => {
-  it('display removal moves the pet to a remaining display (the primary)', () => {
+  it('display removal: the pet appears at the near edge of the remaining display and walks in (walkTo)', () => {
     const pet = { x: -500, y: floorY(LEFT), displayId: LEFT.id };
-    const to = reconcileDisplays(DISPLAYS, [MAIN], pet, MAIN.id);
-    expect(to).toEqual({ x: 735, y: 133, displayId: MAIN.id });
+    const to = reconcileDisplays(DISPLAYS, [MAIN], pet, W / 2);
+    expect(to).toEqual({ x: W / 2, y: floorY(MAIN), displayId: MAIN.id, walkTo: W / 2 + 3 * W });
     const s = apply({ ...grounded(-500, LEFT) }, { type: 'teleport', ...to! }, env({ displays: [MAIN] }));
     expect(s.state.displayId).toBe(MAIN.id);
     const landed = run(s.state, 3000, env({ displays: [MAIN], chaseCursor: false, walkAround: false }));
@@ -225,7 +225,7 @@ describe('display changes', () => {
     expect(landed.state.y).toBe(floorY(MAIN));
   });
 
-  it('display removal without a primary id falls back to the first remaining display; the state machine recovers on its own too', () => {
+  it('display removal picks the nearest remaining display; the state machine recovers on its own too', () => {
     expect(reconcileDisplays(DISPLAYS, [MAIN], { x: -500, y: 900, displayId: LEFT.id })?.displayId).toBe(MAIN.id);
     const r = run(grounded(-500, LEFT), 2000, env({ displays: [MAIN], chaseCursor: false }));
     expect(r.state.displayId).toBe(MAIN.id);
@@ -234,19 +234,19 @@ describe('display changes', () => {
 
   it('the left display moved to the right of the primary: the pet keeps its relative spot on it', () => {
     const moved: DisplayInfo = { ...LEFT, bounds: { ...LEFT.bounds, x: 1470 }, workArea: { ...LEFT.workArea, x: 1470 } };
-    const to = reconcileDisplays(DISPLAYS, [MAIN, moved], { x: -480, y: floorY(LEFT), displayId: LEFT.id }, MAIN.id);
+    const to = reconcileDisplays(DISPLAYS, [MAIN, moved], { x: -480, y: floorY(LEFT), displayId: LEFT.id });
     expect(to).toEqual({ x: 1470 + 1440, y: floorY(moved), displayId: LEFT.id });
   });
 
   it('a scale / resolution change on the pet’s display maps it proportionally (mixed scale factors)', () => {
     const scaled: DisplayInfo = { ...LEFT, bounds: { x: -1280, y: 236, width: 1280, height: 720 }, workArea: { x: -1280, y: 236, width: 1280, height: 720 }, scaleFactor: 1.5 };
-    const to = reconcileDisplays(DISPLAYS, [MAIN, scaled], { x: -960, y: floorY(LEFT), displayId: LEFT.id }, MAIN.id);
+    const to = reconcileDisplays(DISPLAYS, [MAIN, scaled], { x: -960, y: floorY(LEFT), displayId: LEFT.id });
     expect(to).toEqual({ x: -640, y: floorY(scaled), displayId: LEFT.id });
   });
 
   it('only the work area changed (the Dock followed the cursor to the other screen): the pet stays put, no curiosity', () => {
     const noDock: DisplayInfo = { ...MAIN, workArea: { x: 0, y: 33, width: 1470, height: 923 } };
-    expect(reconcileDisplays(DISPLAYS, [noDock, LEFT], { x: 400, y: floorY(MAIN), displayId: MAIN.id }, MAIN.id)).toBeNull();
+    expect(reconcileDisplays(DISPLAYS, [noDock, LEFT], { x: 400, y: floorY(MAIN), displayId: MAIN.id })).toBeNull();
     expect(displaySetChanged(DISPLAYS, [noDock, LEFT])).toBe(false);
     expect(displaySetChanged(DISPLAYS, [MAIN])).toBe(true);
     expect(displaySetChanged([MAIN], DISPLAYS)).toBe(true);

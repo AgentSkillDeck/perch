@@ -61,6 +61,7 @@ import { initWardrobe, renderWardrobe } from './wardrobe.js';
 import { initMyPet } from './my-pet.js';
 import { initAgentHooks } from './agent-hooks.js';
 import { rowMatches } from '../../shared/den-search.js';
+import { screenFromValue, screenSelect } from '../../shared/screens.js';
 
 const api = window.perchSettings;
 
@@ -784,6 +785,7 @@ function render(next: SettingsSnapshot): void {
   // switches
   for (const key of BOOL_KEYS) $<HTMLInputElement>(key).checked = s[key];
   renderWindowPerch(next);
+  renderScreen(next);
   $('fullscreen-row').hidden = next.platform !== 'darwin';
   $<HTMLInputElement>('idleToSleepMinutes').value = String(s.idleToSleepMinutes);
   // "Fall asleep after" only matters while Sleep when idle is on; with it off the pet stays awake (except in quiet hours)
@@ -1016,6 +1018,16 @@ function renderWindowPerch(next: SettingsSnapshot): void {
   $('perchOnWindowsHelp').textContent = ok ? PERCH_HELP : 'Not available on this system.';
 }
 
+/** Den › On screen › Screen (src/shared/screens.ts): all, main, or one display; hidden with a single screen. */
+function renderScreen(next: SettingsSnapshot): void {
+  const v = screenSelect(next.settings.screen, next.screens ?? []);
+  const sel = $<HTMLSelectElement>('screen');
+  sel.replaceChildren(...v.options.map((o) => new Option(o.label, o.value)));
+  sel.value = v.value;
+  $('screenHelp').textContent = v.help;
+  $('screen-row').hidden = v.hidden;
+}
+
 const ATTENTION_LABELS: Record<AttentionLevel, string> = { chill: 'Chill', normal: 'Normal', clingy: 'Clingy' };
 const WATCH_BOOL_KEYS = ['privacy', 'shyInMeetings', 'recordingLight', 'systemNotifications'] as const;
 const REDUCED_MOTION_LABELS: Record<ReducedMotion, string> = { system: 'System', on: 'Reduced', off: 'Full' };
@@ -1049,6 +1061,10 @@ function renderSeg<T extends string | number>(root: HTMLElement, values: readonl
 // ============================================================================
 
 $<HTMLInputElement>('updateChannel').addEventListener('change', (e) => set({ updateChannel: (e.target as HTMLInputElement).checked ? 'beta' : 'stable' }));
+$<HTMLSelectElement>('screen').addEventListener('change', (e) => {
+  const choice = screenFromValue((e.target as HTMLSelectElement).value, snap?.screens ?? []);
+  if (choice) set({ screen: choice });
+});
 $<HTMLSelectElement>('tapDoes').addEventListener('change', (e) => set({ tapDoes: (e.target as HTMLSelectElement).value }));
 $<HTMLSelectElement>('brainProvider').addEventListener('change', (e) => set({ brainProvider: (e.target as HTMLSelectElement).value as BrainProviderChoice }));
 for (const key of [...BOOL_KEYS, 'launchAtLogin', 'smartReplies', 'micEnabled', 'conversationMode'] as const) {

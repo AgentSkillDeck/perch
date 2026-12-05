@@ -159,6 +159,8 @@ export class PetController {
   private cursorPrev: { x: number; y: number; at: number } | null = null;
   /** the layout at the last display change: what the pet's display looked like before it moved or resized */
   private lastDisplays: DisplayInfo[] = [];
+  /** its screen went away: once it lands on the new one it walks in to here (reconcileDisplays' walkTo) */
+  private walkIn: { x: number; displayId: number } | null = null;
   private suspended = false;
   private powerProfile: PowerProfile = 'normal';
   private demoTimer: NodeJS.Timeout | null = null;
@@ -1196,6 +1198,7 @@ export class PetController {
       this.applyReaction(rec.out, now);
     }
 
+    if (this.walkIn) this.walkInTick(env);
     this.perchTick(now, env);
     this.publish();
     if (now - this.positionSavedAt > 10_000 && !isActive(this.state)) {
@@ -2141,14 +2144,13 @@ export class PetController {
     const prev = this.lastDisplays;
     if (key(prev) === key(displays)) return;
     this.lastDisplays = displays;
-    let primaryId: number | undefined;
-    try {
-      primaryId = screen.getPrimaryDisplay().id;
-    } catch {
-      /* no screen yet */
+    const wasAsleep = this.state.mode === 'sleep';
+    const to = reconcileDisplays(prev, displays, this.state, this.dims().width / 2);
+    if (to) {
+      this.act({ type: 'teleport', x: to.x, y: to.y, displayId: to.displayId });
+      // a pet that was asleep (or is being held) is simply put there; an awake one walks back in from the edge
+      this.walkIn = to.walkTo !== undefined && !wasAsleep && this.state.mode !== 'drag' ? { x: to.walkTo, displayId: to.displayId } : null;
     }
-    const to = reconcileDisplays(prev, displays, this.state, primaryId);
-    if (to) this.act({ type: 'teleport', x: to.x, y: to.y, displayId: to.displayId });
     const now = Date.now();
     if (displaySetChanged(prev, displays) && now - this.curiositySpikeAt > 30_000) {
       this.curiositySpikeAt = now;
@@ -2156,7 +2158,23 @@ export class PetController {
     }
   }
 
+  /** After a display went away: once landed on the new one, walk in from the edge (not while paused or travel is off). */
+  private walkInTick(env: PetEnv): void {
+    const w = this.walkIn;
+    if (!w) return;
+    const m = this.state.mode;
+    if (m === 'fall') return;
+    this.walkIn = null;
+    if (m === 'drag' || m === 'sleep' || this.state.displayId !== w.displayId || env.paused || env.travelAllowed === false) return;
+    this.act({ type: 'goTo', x: w.x });
+  }
+
   private onSettingsChanged(settings: Settings, keys: (keyof Settings)[]): void {
+    // Den › On screen: a pet on a screen it may no longer use walks over to an allowed one now, not on its next tick
+    if (keys.includes('screen')) {
+      this.reconcileLayout(this.overlays.displays());
+      this.schedule(fastTickMs(this.powerProfile));
+    }
     if (keys.includes('petId') || keys.includes('pets')) {
       const next = this.packs.resolve(this.inst().species);
       if (next !== this.pack) {

@@ -8,6 +8,7 @@ export const REARM_FORWARDING_MS = 2000;
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
 import { overlayFrame, type Extents } from './overlay-frame.js';
+import { allowedDisplays, screenOptions, type ScreenChoice, type ScreenOption } from '../shared/screens.js';
 
 interface Overlay {
   win: BrowserWindow;
@@ -46,6 +47,8 @@ export interface OverlayManagerDeps {
   /** linux cursor polling needs the pet's global rect */
   getPetGlobalRect(): Rect | null;
   onDisplaysChanged(): void;
+  /** Den › On screen (read on every displays() call: keep it a plain settings read) */
+  getScreenChoice?(): ScreenChoice;
   /** an overlay renderer died more than CRASH_LIMIT times within CRASH_WINDOW_MS (review L9) */
   onRepeatedCrash?(): void;
 }
@@ -151,8 +154,29 @@ export class OverlayManager {
     return this.lastPet ?? this.deps.getSnapshot();
   }
 
+  /**
+   * The displays the pets may use: every display, or only the one chosen in Den › On screen (src/shared/screens.ts),
+   * primary first. The overlay windows still cover every display (sync()).
+   */
   displays(): DisplayInfo[] {
-    return screen.getAllDisplays().map(toDisplayInfo);
+    const all = screen.getAllDisplays();
+    const choice = this.deps.getScreenChoice?.() ?? 'all';
+    let primaryId: number | undefined;
+    try {
+      primaryId = screen.getPrimaryDisplay().id;
+    } catch {
+      /* no screen yet */
+    }
+    return allowedDisplays(all, choice, primaryId).map(toDisplayInfo);
+  }
+
+  /** Every connected display, named for the Den's screen list. */
+  screenOptions(): ScreenOption[] {
+    try {
+      return screenOptions(screen.getAllDisplays(), screen.getPrimaryDisplay().id);
+    } catch {
+      return [];
+    }
   }
 
   /** Create/destroy/resize windows so there is exactly one per display. */
@@ -230,6 +254,9 @@ export class OverlayManager {
       },
     });
     win.setMenu(null);
+    // Windows, mixed DPI: a window created on a monitor whose scale differs from the primary's can come up sized with
+    // the primary's scale; setting the bounds again once it exists lands it on the display's real DIP rect
+    if (process.platform === 'win32') win.setBounds({ ...d.bounds });
     win.setAlwaysOnTop(true, 'screen-saver');
     if (isMac) {
       win.setVisibleOnAllWorkspaces(true, {
@@ -406,6 +433,9 @@ export class OverlayManager {
       }
     }
     if (!f && this.play?.toy && this.play.toy.displayId === o.display.id && !pet.paused) f = { x: 0, y: 0, width: b.width, height: b.height };
+    // a drag carried the pet to another screen: the window it started in holds the pointer until the drop, so it
+    // stays up (hiding it would end the drag mid-air); it hides on the next placement after the release
+    if (!f && o.shown && o.frame && pet.mode === 'drag') f = o.frame;
     if (!f || !o.ready) {
       if (o.shown) {
         o.win.hide(); // not composited at all; the renderer's document.hidden stops its loop
