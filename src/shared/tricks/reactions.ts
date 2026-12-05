@@ -383,7 +383,7 @@ export const smokering: Trick = {
     const dir = ctx.pet.facing;
     const cx = ctx.mouth.x + dir * 6 * ctx.scale;
     const cy = ctx.mouth.y - 2 * ctx.scale;
-    const r = 7 * ctx.scale;
+    const r = 10 * ctx.scale;
     const n = 14;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
@@ -394,8 +394,8 @@ export const smokering: Trick = {
         vx: dir * 34 + Math.cos(a) * 6,
         vy: -38 + Math.sin(a) * 9,
         ttlMs: 1500,
-        size: 4.5 * ctx.scale,
-        color: 'rgba(225,225,230,0.85)',
+        size: 6 * ctx.scale,
+        color: 'rgba(120,120,132,0.8)',
         delayMs: 380,
       });
     }
