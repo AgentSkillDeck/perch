@@ -1834,6 +1834,11 @@ export class PetController {
   }
 
   /** mic or camera on (the watch's recording light): the attention gates treat it as a meeting */
+  /** The first-run introduction is still under way (hello, toys hint, gestures hint): other one-off lines wait. */
+  introducing(): boolean {
+    return this.intro !== 'done';
+  }
+
   isRecording(): boolean {
     return this.recording;
   }

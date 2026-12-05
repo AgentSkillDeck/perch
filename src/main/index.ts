@@ -660,7 +660,7 @@ function main(): void {
         petName: () => leadPet.petName(),
         hintBusy: () => {
           const st = s.get();
-          return leadPet.isShy() || leadPet.isRecording() || hh.isFullscreen() || st.paused || !st.speechBubbles || leadPet.stateView().mode === 'sleep';
+          return leadPet.isShy() || leadPet.isRecording() || hh.isFullscreen() || st.paused || !st.speechBubbles || leadPet.stateView().mode === 'sleep' || leadPet.introducing();
         },
         sayHint: (text, tap) => leadPet.say({ text, emoji: ['☕'], tap }),
         forceCard: !app.isPackaged && process.env.PERCH_SUPPORT_CARD === '1',

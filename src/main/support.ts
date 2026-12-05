@@ -38,7 +38,8 @@ export interface SupportDeps {
   /** the lead pet's name, for the card */
   petName(): string;
   /**
-   * The pet can't talk right now (shy, a meeting or recording, full screen, paused, speech bubbles off, asleep). Absent:
+   * The pet can't talk right now (shy, a meeting or recording, full screen, paused, speech bubbles off, asleep, still
+   * introducing itself). Absent:
    * never (no hint at all, e.g. in tests of the card alone).
    */
   hintBusy?(now: number): boolean;
