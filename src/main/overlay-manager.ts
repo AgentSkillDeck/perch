@@ -373,6 +373,12 @@ export class OverlayManager {
   }
 
   /** A non-lead pet: every overlay gets it (each draws it only while its box is on that display). */
+  /** Another household pet is being held (rare: only then is the companion list walked). */
+  private companionDragging(): boolean {
+    for (const c of this.companionSnaps.values()) if (c.mode === 'drag') return true;
+    return false;
+  }
+
   private broadcastCompanion(pet: PetSnapshot): void {
     this.companionSnaps.set(pet.petId!, pet);
     this.rescueOnWake(pet);
@@ -435,7 +441,7 @@ export class OverlayManager {
     if (!f && this.play?.toy && this.play.toy.displayId === o.display.id && !pet.paused) f = { x: 0, y: 0, width: b.width, height: b.height };
     // a drag carried the pet to another screen: the window it started in holds the pointer until the drop, so it
     // stays up (hiding it would end the drag mid-air); it hides on the next placement after the release
-    if (!f && o.shown && o.frame && pet.mode === 'drag') f = o.frame;
+    if (!f && o.shown && o.frame && (pet.mode === 'drag' || this.companionDragging())) f = o.frame;
     if (!f || !o.ready) {
       if (o.shown) {
         o.win.hide(); // not composited at all; the renderer's document.hidden stops its loop

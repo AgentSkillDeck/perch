@@ -39,7 +39,9 @@ All screens (default), Main screen, or one named display. The row is hidden whil
 
 With All screens, the pet can be dragged onto any screen. The overlay window where the drag started holds the
 pointer, so it now stays up until the drop. Before this change it hid once the pet was about 300 px into the next
-screen, which ended the drag mid-air. With one screen chosen, a drag toward another screen stops at the edge, and a
+screen, which ended the drag mid-air. The same holds for any household pet being carried. The renderer listens for
+pointer moves and the release on `window`, not on the pet, so it keeps getting the drag after the pet has left its
+screen. With one screen chosen, a drag toward another screen stops at the edge, and a
 throw bounces off that wall.
 
 ### A display disconnects
@@ -91,5 +93,6 @@ filters a short list. Nothing per frame. The overlay that holds a cross-screen d
   left, and a 125% screen with a taskbar on top.
 - `tests/overlay-displays.test.ts`: OverlayManager with Electron's `screen` mocked. One overlay per display with its
   own scale factor, filtering by choice, plugging in and unplugging while running (debounced), a scale change re-sent
-  to its overlay, and the drag window staying up until the drop.
+  to its overlay, and the drag window staying up until the drop (for the lead pet and a companion). Runs on macOS,
+  Windows and Linux in CI.
 - `tests/multi-display.test.ts`: updated for the walk back in.

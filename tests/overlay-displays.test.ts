@@ -85,7 +85,7 @@ const RIGHT = { id: 9, label: 'LG HDR 4K', bounds: r(1470, -484, 2560, 1440), wo
 
 type Choice = 'all' | 'main' | { id: number; label: string };
 
-describe.skipIf(process.platform === 'linux')('OverlayManager across displays (mocked screen)', () => {
+describe('OverlayManager across displays (mocked screen)', () => {
   let pet = { x: 700, y: 886, width: 64, height: 64, visible: true, paused: false, mode: 'idle', anim: 'idle' };
   let choice: Choice = 'all';
   let changed = 0;
@@ -203,6 +203,23 @@ describe.skipIf(process.platform === 'linux')('OverlayManager across displays (m
     om.broadcastPet(pet as never);
     expect(main.shown).toBe(false);
     expect(right.shown).toBe(true);
+    om.destroy();
+  });
+
+  it('the same for a second household pet carried across', async () => {
+    const { om, winOn } = await setup();
+    const main = winOn(1);
+    // the lead is asleep on the left screen; a companion sits on the main one
+    pet = { ...pet, x: -900, y: 956 };
+    om.broadcastPet(pet as never);
+    const buddy = { ...pet, petId: 'p2', x: 700, y: 886, mode: 'idle' };
+    om.broadcastPet(buddy as never);
+    expect(main.shown).toBe(true);
+    om.broadcastPet({ ...buddy, mode: 'drag', x: 2600, y: 300 } as never);
+    expect(main.shown).toBe(true);
+    expect(winOn(9).shown).toBe(true);
+    om.broadcastPet({ ...buddy, mode: 'fall', x: 2600, y: 300 } as never);
+    expect(main.shown).toBe(false);
     om.destroy();
   });
 
