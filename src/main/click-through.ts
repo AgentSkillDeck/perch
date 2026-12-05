@@ -210,3 +210,72 @@ export function healStep(i: HealInput): { since: number | null; healed: boolean;
   if (!i.healed && i.now - since >= HEAL_DWELL_MS) return { since: null, healed: true, fire: true };
   return { since, healed: i.healed, fire: false };
 }
+
+/**
+ * Deaf overlay (macOS). Seen in v0.1.9 on a user's Mac: the overlay page stopped receiving mouse events altogether.
+ * The window still took the clicks the rescue gave it (the window server said so) and the page still answered main's
+ * IPC, but no pointer move, press or release reached it, so no pet could be hovered, tapped or dragged until Perch was
+ * relaunched. The renderer reports every move it hears (pointer-seen, at most every POINTER_SEEN_MS), so main can
+ * tell: the cursor keeps moving where the page must hear it (the window takes the clicks, or the cursor is on a pet,
+ * a bubble or the compose) and nothing is reported for DEAF_MS, after the 2 s forwarding re-arm has had its chance.
+ * Main then rebuilds the overlay window (OverlayManager), which gives the page a fresh window and input path.
+ */
+export const DEAF_MS = 4000;
+/** at least this many moving samples where the page had to hear the pointer, within the window */
+export const DEAF_MIN_MOVES = 5;
+/** a gap this long without such a sample starts the count again (the cursor went elsewhere) */
+export const DEAF_GAP_MS = 1500;
+/** never rebuild one overlay more often than this */
+export const DEAF_REBUILD_COOLDOWN_MS = 30_000;
+
+export interface DeafInput {
+  now: number;
+  /** the overlay is shown and ready, no native dialog is up and nothing is held (a drag captures the pointer in the
+   * window it started in, so another display's page rightly hears nothing) */
+  live: boolean;
+  /** the cursor moved (≥ MOVE_EPS_PX) since the previous sample */
+  moved: boolean;
+  /** the page must hear the pointer here: the window takes the clicks, or the cursor is in a hit region */
+  mustHear: boolean;
+  /** when the page last reported a pointer move (-Infinity: never) */
+  heardAt: number;
+  /** first sample of the current unheard run (null: none) */
+  since: number | null;
+  /** moving samples counted in the run */
+  moves: number;
+  /** last counted sample */
+  last: number | null;
+}
+
+export interface DeafResult {
+  since: number | null;
+  moves: number;
+  last: number | null;
+  /** the page has gone deaf: rebuild its window */
+  fire: boolean;
+}
+
+export function deafStep(i: DeafInput, deafMs = DEAF_MS): DeafResult {
+  const reset: DeafResult = { since: null, moves: 0, last: null, fire: false };
+  if (!i.live) return reset;
+  // anything heard since the run began proves the page is listening
+  if (i.since !== null && i.heardAt >= i.since - POINTER_SEEN_MS) return reset;
+  if (!i.moved || !i.mustHear) {
+    if (i.last !== null && i.now - i.last > DEAF_GAP_MS) return reset;
+    return { since: i.since, moves: i.moves, last: i.last, fire: false };
+  }
+  if (i.last !== null && i.now - i.last > DEAF_GAP_MS) return { since: i.now, moves: 1, last: i.now, fire: false };
+  const since = i.since ?? i.now;
+  const moves = i.moves + 1;
+  if (moves >= DEAF_MIN_MOVES && i.now - since >= deafMs && i.now - i.heardAt >= deafMs) return { ...reset, fire: true };
+  return { since, moves, last: i.now, fire: false };
+}
+
+/**
+ * Last resort for a deaf overlay: a rebuilt window went deaf again, so Perch relaunches (the one cure seen to work on
+ * the user's Mac). Never twice within DEAF_RELAUNCH_MIN_GAP_MS, so a Mac where it keeps happening cannot loop.
+ */
+export const DEAF_RELAUNCH_MIN_GAP_MS = 10 * 60_000;
+export function shouldRelaunchForDeafness(lastRelaunchAt: number | null, now: number): boolean {
+  return lastRelaunchAt === null || !(now - lastRelaunchAt < DEAF_RELAUNCH_MIN_GAP_MS && now >= lastRelaunchAt);
+}

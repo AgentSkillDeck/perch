@@ -26,10 +26,12 @@ if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', dis
 import { enableLyreMic as enableLyreMicFlow } from './lyre-mic.js';
 import { warmPhraseAudio } from './lyre-tts.js';
 import path from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { registerFriends } from './friends.js';
 import { readPhoto, registerMyPet } from './my-pet.js';
-import { OverlayManager } from './overlay-manager.js';
+import { OverlayManager, overlayLog } from './overlay-manager.js';
+import { shouldRelaunchForDeafness } from './click-through.js';
 import { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
 import { Household } from './household.js';
@@ -236,6 +238,31 @@ function main(): void {
           pushDen(); // the Den's screen list
         },
         getScreenChoice: () => s.get().screen,
+        onStillDeaf: (why) => {
+          // the overlay page heard no pointer even in a fresh window (overlay-manager.ts rebuild): relaunch, at most
+          // once every 10 minutes (the time of the last one is kept in userData)
+          const file = path.join(app.getPath('userData'), 'deaf-relaunch.json');
+          let last: number | null = null;
+          try {
+            const at = (JSON.parse(readFileSync(file, 'utf8')) as { at?: unknown }).at;
+            last = typeof at === 'number' ? at : null;
+          } catch {
+            /* none yet */
+          }
+          const now = Date.now();
+          if (!shouldRelaunchForDeafness(last, now)) {
+            overlayLog(`not relaunching again (last relaunch ${Math.round((now - (last ?? now)) / 1000)} s ago): ${why}`);
+            return;
+          }
+          try {
+            writeFileSync(file, JSON.stringify({ at: now }), 'utf8');
+          } catch {
+            /* best effort */
+          }
+          overlayLog('relaunching Perch: the overlay stayed deaf after its window was rebuilt');
+          app.relaunch();
+          app.quit();
+        },
         onRepeatedCrash: () => {
           if (s.get().petId !== 'cat') {
             console.error('[perch] switching to the built-in cat after repeated overlay crashes');

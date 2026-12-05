@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { healStep, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+import { deafStep, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
   const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
@@ -575,6 +575,223 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay
       vi.advanceTimersByTime(250);
     }
     expect(om.isForwardingLost()).toBe(false);
+    om.destroy();
+  });
+});
+
+describe('deaf page check (pure)', () => {
+  const base = { now: 0, live: true, moved: true, mustHear: true, heardAt: -Infinity, since: null as number | null, moves: 0, last: null as number | null };
+  const run = (samples: Partial<typeof base>[], start = base) => {
+    let s = { since: start.since, moves: start.moves, last: start.last };
+    let fired = -1;
+    samples.forEach((p, i) => {
+      const r = deafStep({ ...base, ...s, ...p });
+      s = { since: r.since, moves: r.moves, last: r.last };
+      if (r.fire && fired < 0) fired = i;
+    });
+    return fired;
+  };
+  const every = (ms: number, n: number, extra: Partial<typeof base> = {}) => Array.from({ length: n }, (_, i) => ({ now: i * ms, ...extra }));
+
+  it('fires once the pointer has moved where the page must hear it for DEAF_MS with nothing reported', () => {
+    const fired = run(every(250, 20));
+    expect(fired).toBeGreaterThan(0);
+    expect(fired * 250).toBeGreaterThanOrEqual(DEAF_MS);
+  });
+  it('never fires while the page reports moves', () => {
+    expect(run(every(250, 40).map((p) => ({ ...p, heardAt: p.now - 100 })))).toBe(-1);
+  });
+  it('never fires for a still cursor, a cursor away from the pets, a hidden overlay or a dialog', () => {
+    expect(run(every(250, 40, { moved: false }))).toBe(-1);
+    expect(run(every(250, 40, { mustHear: false }))).toBe(-1);
+    expect(run(every(250, 40, { live: false }))).toBe(-1);
+  });
+  it('a pause longer than DEAF_GAP_MS starts the count again', () => {
+    const samples = [...every(250, 6), ...every(250, 6).map((p) => ({ ...p, now: p.now + 1500 + DEAF_GAP_MS }))];
+    expect(run(samples)).toBe(-1);
+  });
+});
+
+describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page is rebuilt (macOS)', () => {
+  const MAIN = { id: 1, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 923 }, scaleFactor: 2 };
+  const core = { x: 680, y: 830, width: 40, height: 40 };
+  const snap = { x: 700, y: 956, width: 64, height: 64, visible: true, paused: false, mode: 'idle', anim: 'idle' };
+  let cursorAt = { x: 0, y: 0 };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    h.FakeWin.all = [];
+    h.state.displays = [MAIN];
+    Object.defineProperty(h.state, 'cursor', { configurable: true, get: () => cursorAt, set: (v) => (cursorAt = v) });
+    cursorAt = { x: 300, y: 300 };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(h.state, 'cursor', { configurable: true, writable: true, value: { x: 5000, y: 5000 } });
+  });
+
+  async function setup() {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 32, y: snap.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+    });
+    om.sync();
+    const win = h.FakeWin.all[0];
+    win.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    return { om, win };
+  }
+  /** the user moves the mouse around on the pet for `ms`; a healthy page reports what it hears */
+  const wiggle = (om: { pointerSeen(id: number): void }, ms: number, heard: boolean) => {
+    for (let t = 0; t < ms; t += 50) {
+      cursorAt = { x: 690 + ((t / 50) % 4) * 6, y: 845 + ((t / 50) % 3) * 4 };
+      if (heard && t % 200 === 0) om.pointerSeen(1);
+      vi.advanceTimersByTime(50);
+    }
+  };
+
+  it('the cursor moves over the pet and the page hears nothing (v0.1.9, Laxman): its window is replaced', async () => {
+    const { om, win } = await setup();
+    vi.advanceTimersByTime(1000);
+    wiggle(om, 6000, false);
+    expect(om.rebuilds).toBe(1);
+    expect(win.destroyed).toBe(true);
+    const fresh = h.FakeWin.all.at(-1)!;
+    expect(fresh).not.toBe(win);
+    expect(fresh.destroyed).toBe(false);
+    expect([fresh.ignore, fresh.forward]).toEqual([true, true]); // click-through until its page asks
+    fresh.handlers['did-finish-load']();
+    expect(fresh.sent.some((m) => m[0] === 'overlay:init')).toBe(true); // the pets come back on it
+    om.destroy();
+  });
+
+  it('the window took the clicks (the rescue) and the page hears no move while the cursor leaves: replaced', async () => {
+    const { om, win } = await setup();
+    vi.advanceTimersByTime(1000);
+    cursorAt = { x: 700, y: 850 };
+    vi.advanceTimersByTime(300);
+    expect(om.isInteractive(1)).toBe(true); // the rescue forced it; the page never answers
+    for (let t = 0; t < 3000; t += 50) {
+      cursorAt = { x: 700 + t / 10, y: 850 - t / 20 }; // sweeping away; the watchdog hands the clicks back after 1 s
+      vi.advanceTimersByTime(50);
+    }
+    // still deaf while the cursor crosses the pet again
+    wiggle(om, 5000, false);
+    expect(om.rebuilds).toBe(1);
+    expect(win.destroyed).toBe(true);
+    om.destroy();
+  });
+
+  it('a page that hears the pointer is never rebuilt, nor one far from the cursor, nor under a native dialog', async () => {
+    const { om } = await setup();
+    wiggle(om, 10_000, true);
+    for (let t = 0; t < 10_000; t += 50) {
+      cursorAt = { x: 200 + (t % 400), y: 300 }; // moving far from every pet: forwarding loss here is the rescue's business
+      vi.advanceTimersByTime(50);
+    }
+    let checked = false;
+    await om.yieldForDialog(async () => {
+      wiggle(om, 5000, false);
+      checked = true;
+    });
+    expect(checked).toBe(true);
+    expect(om.rebuilds).toBe(0);
+    om.destroy();
+  });
+
+  it('a rebuilt window that goes deaf again asks for a relaunch, once', async () => {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const still: string[] = [];
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 32, y: snap.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+      onStillDeaf: (why) => still.push(why),
+    });
+    om.sync();
+    h.FakeWin.all[0].handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    vi.advanceTimersByTime(1000);
+    wiggle(om, 6000, false);
+    expect([om.rebuilds, still.length]).toEqual([1, 0]);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    wiggle(om, 6000, false);
+    expect([om.rebuilds, still.length]).toEqual([1, 1]);
+    wiggle(om, 8000, false);
+    expect(still.length).toBe(1);
+    om.destroy();
+  });
+
+  it('a rebuilt page that heard the pointer once is not deaf, just unfed for a while: no relaunch', async () => {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const still: string[] = [];
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 32, y: snap.y - 64, width: 64, height: 64 }),
+      onDisplaysChanged: () => undefined,
+      onStillDeaf: (why) => still.push(why),
+    });
+    om.sync();
+    h.FakeWin.all[0].handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    vi.advanceTimersByTime(1000);
+    wiggle(om, 6000, false);
+    expect(om.rebuilds).toBe(1);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    wiggle(om, 1000, true); // the new page hears
+    wiggle(om, 6000, false); // then a file dragged across the pet, a context menu, Mission Control…
+    expect([om.rebuilds, still.length]).toEqual([1, 0]);
+    om.destroy();
+  });
+
+  it('no deaf check while a pet is held: a drag captures the pointer in the window it started in', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(1000);
+    om.broadcastPet({ ...snap, mode: 'drag', anim: 'drag' } as never); // carried, maybe onto another display
+    wiggle(om, 8000, false);
+    expect(om.rebuilds).toBe(0);
+    om.broadcastPet(snap as never); // dropped; this page really is deaf
+    wiggle(om, 6000, false);
+    expect(om.rebuilds).toBe(1);
+    om.destroy();
+  });
+
+  it('the relaunch is never repeated within 10 minutes', () => {
+    expect(shouldRelaunchForDeafness(null, 1_000)).toBe(true);
+    expect(shouldRelaunchForDeafness(1_000, 1_000 + DEAF_RELAUNCH_MIN_GAP_MS - 1)).toBe(false);
+    expect(shouldRelaunchForDeafness(1_000, 1_000 + DEAF_RELAUNCH_MIN_GAP_MS)).toBe(true);
+    expect(shouldRelaunchForDeafness(5_000, 1_000)).toBe(true); // the clock went back: allowed
+  });
+
+  it('at most one rebuild per cooldown, even if the new page stays deaf', async () => {
+    const { om } = await setup();
+    vi.advanceTimersByTime(1000);
+    wiggle(om, 6000, false);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    wiggle(om, 10_000, false);
+    expect(om.rebuilds).toBe(1);
+    wiggle(om, DEAF_REBUILD_COOLDOWN_MS, false);
+    expect(om.rebuilds).toBe(2);
     om.destroy();
   });
 });
