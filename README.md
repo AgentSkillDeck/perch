@@ -12,7 +12,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/AgentSkillDeck/perch?color=4b5563" alt="Apache-2.0 licence"></a>
 </p>
 
-<p align="center"><a href="https://agentskilldeck.github.io/perch/"><b>Website</b></a> · <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><b>Download the latest release</b></a> · <a href="docs/GALLERY.md">Gallery</a> · <a href="https://agentskilldeck.github.io/perch/support/">Support</a></p>
+<p align="center"><a href="https://agentskilldeck.github.io/perch/"><b>Website</b></a> · <a href="https://github.com/AgentSkillDeck/perch"><b>GitHub</b></a> · <a href="https://ko-fi.com/laxsociety"><b>Ko-fi</b></a> · <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><b>Download the latest release</b></a> · <a href="docs/GALLERY.md">Gallery</a> · <a href="https://agentskilldeck.github.io/perch/support/">Support</a></p>
+
+<p align="center"><a href="https://ko-fi.com/laxsociety"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support Perch on Ko-fi"></a></p>
 
 ## What it does
 
@@ -26,8 +28,6 @@
 - **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates.
 
 Everything is set from a menu-bar / system-tray icon.
-
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/laxsociety)
 
 Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands.
 
