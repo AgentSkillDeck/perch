@@ -5,11 +5,11 @@
 
 export type SfxId =
   | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
-  | 'snuffle' | 'thump' | 'brux' | 'wheel';
+  | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle';
 
 export const SFX_IDS: readonly SfxId[] = [
   'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
-  'snuffle', 'thump', 'brux', 'wheel',
+  'snuffle', 'thump', 'brux', 'wheel', 'jingle',
 ];
 
 interface Env {
@@ -469,6 +469,31 @@ export class Sfx {
       n.start(t);
       n.stop(t + 0.08);
       return t + 0.1;
+    },
+    jingle(this: Sfx, { ctx, out, t }) {
+      // sleigh bells: five quick shakes, each a small bell (inharmonic partials, fast decay) over a bright shimmer
+      const hits = [0, 0.07, 0.15, 0.2, 0.3];
+      const pitch = [2350, 2620, 2480, 2790, 2560];
+      hits.forEach((dt, i) => {
+        const at = t + dt;
+        const peak = i === hits.length - 1 ? 0.32 : 0.24;
+        for (const [ratio, amp] of [[1, 1], [2.76, 0.45], [5.4, 0.2]] as const) {
+          const o = this.osc(ctx, 'sine', pitch[i] * ratio, at);
+          const g = this.adsr(ctx, at, 0.002, 0.01, 0.16, peak * amp);
+          o.connect(g).connect(out);
+          o.start(at);
+          o.stop(at + 0.2);
+        }
+        const n = this.noise(ctx);
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 6000;
+        const ng = this.adsr(ctx, at, 0.002, 0.015, 0.06, 0.12);
+        n.connect(hp).connect(ng).connect(out);
+        n.start(at);
+        n.stop(at + 0.09);
+      });
+      return t + 0.52;
     },
   };
 }

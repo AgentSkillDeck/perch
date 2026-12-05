@@ -2,11 +2,11 @@
  * Den › Gallery: browse and install community pet packs (docs/GALLERY_INDEX.md).
  *
  * No electron import here, so the whole flow is unit-tested with a fake fetch (tests/pet-gallery.test.ts). The
- * electron wiring (an isolated session with a host allowlist, the grown-up dialog, IPC) is in pet-gallery-ipc.ts.
+ * electron wiring (an isolated session with a host allowlist, IPC) is in pet-gallery-ipc.ts.
  *
  * - Nothing happens until the user clicks "Browse pets": the constructor does no I/O and nothing runs at startup.
- * - Kid-safe mode: browsing and every install ask a grown-up first (main decides; the page cannot skip it), and only
- *   packs marked kidSafe are listed (the Den says how many are hidden).
+ * - Kid-safe mode: only packs marked kidSafe are listed (the Den says how many are hidden), and a hidden pack can't be
+ *   fetched or installed by id. There is no grown-up prompt for browsing or installing.
  * - A download must match the index's size and sha256 before it is written to disk, and then goes through the normal
  *   pack importer (data files only, validated pet.json). Nothing from a pack is ever run.
  */

@@ -2,102 +2,22 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { PackInfo } from '../../shared/ipc.js';
-import { resolveClip } from '../../shared/pet-format.js';
 import type { PetTransform } from '../../shared/tricks/types.js';
 import type { Quality } from '../../shared/settings.js';
 import type { PetColorChoice } from '../../shared/pet-palette.js';
 import { applyColorChoice } from './pets/color.js';
 import { getRig, idlePose, type ColorPreset, type PetPose, type PetRig } from './pets/index.js';
-import { approach, disposeGroup, SquashSpring, squishScale, substeps } from './pets/rig-utils.js';
+import { disposeGroup, SquashSpring, squishScale, substeps } from './pets/rig-utils.js';
 
 const NO_MICRO: string[] = [];
 import { fitHeightFor } from './pets/fit.js';
 import { PetStage, visibleRegion } from './pets/stage.js';
 import { dress } from './accessories.js';
 import { sameWear, wearIsEmpty, type Wear } from '../../shared/wardrobe.js';
+import { GltfRig } from './gltf-rig.js';
 
 export type EyeLook = { x: number; y: number } | null;
 
-
-/** A loaded glTF model adapted to the PetRig contract (clips + crossfade). */
-class GltfRig implements PetRig {
-  root = new THREE.Group();
-  height = 1;
-  colors: readonly ColorPreset[] = [{ id: 'default', name: 'Model colours' }];
-  private mixer: THREE.AnimationMixer | null = null;
-  private actions = new Map<string, THREE.AnimationAction>();
-  private current: THREE.AnimationAction | null = null;
-  private currentName = '';
-  private yaw = 0;
-  private faint = 0;
-  /** pet-rain copies share geometry / materials / textures with the source scene and must not free them */
-  private readonly owns: boolean;
-
-  constructor(
-    private readonly scene: THREE.Object3D,
-    clips: THREE.AnimationClip[],
-    private readonly clipMap: Record<string, string>,
-    opts: { offset?: { x: number; y: number; z: number }; rotation?: { x: number; y: number; z: number }; owns?: boolean },
-  ) {
-    this.owns = opts.owns ?? true;
-    // Normalise: feet at y=0, centred, 1 unit tall.
-    const box = new THREE.Box3().setFromObject(scene);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const h = size.y || 1;
-    const k = 1 / h;
-    const centre = new THREE.Vector3();
-    box.getCenter(centre);
-    const inner = new THREE.Group();
-    inner.add(scene);
-    scene.position.set(-centre.x, -box.min.y, -centre.z);
-    inner.scale.setScalar(k);
-    if (opts.rotation) inner.rotation.set(THREE.MathUtils.degToRad(opts.rotation.x), THREE.MathUtils.degToRad(opts.rotation.y), THREE.MathUtils.degToRad(opts.rotation.z));
-    if (opts.offset) inner.position.set(opts.offset.x, opts.offset.y, opts.offset.z);
-    this.root.add(inner);
-    this.height = 1;
-    if (clips.length) {
-      this.mixer = new THREE.AnimationMixer(scene);
-      for (const c of clips) this.actions.set(c.name, this.mixer.clipAction(c));
-    }
-  }
-
-  setColor(): void {
-    /* glTF models keep their own materials */
-  }
-
-  update(p: PetPose, dt: number): void {
-    const clipName = resolveClip(this.clipMap, p.anim);
-    if (this.mixer && clipName !== this.currentName) {
-      const next = this.actions.get(clipName) ?? this.actions.values().next().value ?? null;
-      if (next && next !== this.current) {
-        next.reset().setEffectiveWeight(1).play();
-        if (this.current) this.current.crossFadeTo(next, 0.25, false);
-        this.current = next;
-      }
-      this.currentName = clipName;
-    }
-    if (this.mixer) this.mixer.update(p.anim === 'sleep' ? dt * 0.5 : dt);
-    let yawTarget = p.facing === 1 ? 0.75 : -0.75;
-    if (p.anim !== 'walk' && p.anim !== 'run') yawTarget *= 0.45;
-    if (p.anim === 'spin' || p.anim === 'tailchase') yawTarget = this.yaw + dt * (p.anim === 'spin' ? 11 : 6);
-    this.yaw = p.anim === 'spin' || p.anim === 'tailchase' ? yawTarget : approach(this.yaw, yawTarget, 7, dt);
-    this.root.rotation.y = this.yaw;
-    const faintTarget = p.anim === 'faint' && p.t > 0.5 ? Math.PI / 2 : 0;
-    this.faint = approach(this.faint, faintTarget, 6, dt);
-    this.root.rotation.z = this.faint + (p.anim === 'dizzy' ? Math.sin(p.time * 5) * 0.12 : 0);
-    this.root.position.y = this.faint > 0.3 ? 0.3 * (this.faint / (Math.PI / 2)) : p.anim === 'happy' ? Math.abs(Math.sin(p.t * 9)) * 0.15 : 0;
-    const sq = p.squish;
-    const breathe = p.anim === 'breathe' ? 1 + 0.12 * p.breath : 1;
-    this.root.scale.set((1 + 0.45 * sq) * breathe, (1 - 0.5 * sq) * breathe, (1 + 0.45 * sq) * breathe);
-  }
-
-  dispose(): void {
-    this.mixer?.stopAllAction();
-    this.mixer?.uncacheRoot(this.scene);
-    if (this.owns) disposeGroup(this.scene);
-  }
-}
 
 function makeShadowTexture(): THREE.Texture {
   const c = document.createElement('canvas');
@@ -234,6 +154,8 @@ export class Pet3D {
   private customColor = false;
   private lastPack: PackInfo | null = null;
   private wear: Wear = {};
+  /** glTF `glow*` materials: 1 by day, brighter at night or in dark mode (setGlow) */
+  private glowLevel = 1;
 
   /** What the pet wears (src/shared/wardrobe.ts). Kept across rig reloads; glTF pets have no head anchor and stay bare. */
   setWear(wear: Wear): void {
@@ -284,9 +206,21 @@ export class Pet3D {
     }
   }
 
+  /** Brighten a glTF pet's `glow*` parts (night or dark mode; 1 = as modelled). Built-in rigs ignore it. */
+  get glow(): number {
+    return this.glowLevel;
+  }
+
+  setGlow(boost: number): void {
+    if (boost === this.glowLevel) return;
+    this.glowLevel = boost;
+    if (this.rig instanceof GltfRig) this.rig.setGlow(boost);
+  }
+
   private attach(rig: PetRig, id: string): void {
     this.rig = rig;
     this.rigId = id;
+    if (rig instanceof GltfRig) rig.setGlow(this.glowLevel);
     this.shadow.visible = this.quality === 'high';
     // camera fit height: the rig's nominal height, or more when its rest-pose box reaches higher (bunny ears, gallery issue 1)
     this.stage.attach(rig, fitHeightFor(rig, this.box));
@@ -310,7 +244,9 @@ export class Pet3D {
     if (!this.rig) return null;
     if (this.gltfSource) {
       const scene = skeletonClone(this.gltfSource.scene);
-      return new GltfRig(scene, this.gltfSource.clips, this.gltfSource.map, { owns: false });
+      const copy = new GltfRig(scene, this.gltfSource.clips, this.gltfSource.map, { owns: false });
+      copy.setGlow(this.glowLevel);
+      return copy;
     }
     const def = getRig(this.rigId);
     if (!def) return null;

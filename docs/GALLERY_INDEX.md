@@ -8,7 +8,7 @@ Den › Gallery lists pets made by the Perch community. The list is one JSON fil
 How Perch uses it:
 
 - **Opt-in.** Nothing is fetched at startup. Perch downloads the index only when someone clicks **Browse pets**, and a pet only when someone clicks **Install**. There are no accounts, no telemetry and no tracking.
-- **Kid-safe mode** (on by default). A grown-up confirms before browsing, and again before each install. Only entries with `"kidSafe": true` are listed. The Den shows how many are hidden.
+- **Kid-safe mode.** While it is on, only entries with `"kidSafe": true` are listed, and a hidden pet can't be installed by id either. The Den shows how many are hidden. Browsing and installing don't ask for a grown-up; turning kid-safe mode off still does.
 - **Checked before install.** Perch downloads the zip, then checks it is exactly `size` bytes and matches `sha256`. Only then does it go through the normal **Import pet…** validator (docs/PET_FORMAT.md). The zip's `pet.json` `id` must match the entry's `id`.
 - **Data only.** Perch copies only `.json`, `.png`, `.webp`, `.jpg`, `.glb`, `.gltf` and `.bin` files from a pack. Nothing in a pack or in the index is ever run.
 - **Hosts.** Every request, redirects included, must go to `raw.githubusercontent.com`, `github.com`, `objects.githubusercontent.com` or `release-assets.githubusercontent.com` over https. Anything else is blocked.

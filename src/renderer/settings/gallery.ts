@@ -1,6 +1,6 @@
 /**
  * Den › Gallery (window.perchGallery → src/main/pet-gallery-ipc.ts) and the Pet pane's "Import Shimeji…" button.
- * Nothing is fetched until "Browse pets" is clicked; main does every network call, the grown-up check and the
+ * Nothing is fetched until "Browse pets" is clicked; main does every network call, the kid-safe filter and the
  * install. Previews arrive as data: URLs (the Den's CSP allows no remote images).
  */
 import type { SettingsApi } from '../../shared/ipc.js';

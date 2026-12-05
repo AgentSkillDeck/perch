@@ -23,7 +23,8 @@ let last: SettingsSnapshot | null = null;
 let deps: WardrobeDeps | null = null;
 
 function petLabel(p: PetInstance): string {
-  return p.name || getSpecies(p.species)?.defaultName || p.species;
+  // an imported or gallery pet has no species entry: its pet.json name ("Comet"), not its id
+  return p.name || getSpecies(p.species)?.defaultName || last?.packs.find((pk) => pk.manifest.id === p.species)?.manifest.name || p.species;
 }
 
 const RARITY_MARK: Record<string, string> = { rare: '★', veryRare: '★★' };
@@ -99,8 +100,14 @@ export function renderWardrobe(next: SettingsSnapshot): void {
       return b;
     }),
   );
-  const procedural = next.packs.find((pk) => pk.manifest.id === pet?.species)?.manifest.type === 'procedural';
-  $('wd-who-help').textContent = !pet ? '' : procedural ? `Tap an item to put it on ${petLabel(pet)}.` : 'Accessories show on built-in 3D pets only.';
+  const type = next.packs.find((pk) => pk.manifest.id === pet?.species)?.manifest.type;
+  $('wd-who-help').textContent = !pet
+    ? ''
+    : type === 'procedural'
+      ? `Tap an item to put it on ${petLabel(pet)}.`
+      : type === 'gltf'
+        ? `Tap an item to put it on ${petLabel(pet)}. It shows if its maker gave it a spot for one.`
+        : 'Accessories show on 3D pets only.';
   $('wd-next').textContent = nextGiftText(w);
 
   // the album: a page per season; finds in the order they came, then the rest as silhouettes with a hint

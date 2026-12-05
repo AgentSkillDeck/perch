@@ -67,6 +67,12 @@ export interface PetRig {
   /** the head group (wardrobe accessories hang here, src/shared/wardrobe-fit.ts); the slime's is its body */
   head?: THREE.Object3D;
   /**
+   * glTF pets only: where each wardrobe slot hangs (empty nodes named perch_hat / perch_face / perch_neck in the model,
+   * see src/shared/gltf-extras.ts) and the scale that cancels the model's own normalisation, so an item is the same size
+   * as on a built-in pet times the node's own scale. Rigs with this skip the species fit table.
+   */
+  wearSpots?: Partial<Record<'head' | 'face' | 'neck', { node: THREE.Object3D; s: number }>>;
+  /**
    * Slime only: take on a food colour (hex) that fades out over ~10 s; null clears it.
    * TODO(main.ts owner): call `rig.setTint?.(out.tint ?? null)` when routeFeed returns a tint.
    */

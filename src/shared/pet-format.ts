@@ -37,6 +37,11 @@ export interface PetManifest {
   /** display scale multiplier, default 1 */
   scale: number;
   quips: string[];
+  /**
+   * Optional: one of Perch's built-in sounds (PACK_VOICES) for a pet that is not a built-in species, played on a tap,
+   * a double tap, a throw and a squish release. Packs carry no audio files; this only picks a sound Perch already has.
+   */
+  voice?: PackVoice;
 
   // ---- type: sprite ----
   sheet?: string;
@@ -55,6 +60,24 @@ export interface PetManifest {
   offset?: Vec3;
   /** degrees */
   rotation?: Vec3;
+}
+
+/**
+ * Built-in synth sounds a pack may name as its `voice` (all of them are SfxIds in src/renderer/voice/sfx.ts;
+ * tests/pet-format.test.ts checks). Short, friendly ones only: no bonks, sneezes or fire.
+ */
+export const PACK_VOICES = ['jingle', 'chime', 'boing', 'pop', 'squeak', 'quack', 'woof', 'croak', 'snuffle', 'purr', 'thump'] as const;
+export type PackVoice = (typeof PACK_VOICES)[number];
+
+/** The touches a pack's `voice` answers. */
+const PACK_VOICE_KEYS: readonly string[] = ['tap', 'doubleTap', 'throwAir', 'squishRelease'];
+
+/**
+ * The sound a pack's own `voice` makes for one touch reaction, or null. Used only where the species has no sound of its
+ * own (an imported or gallery pet), so a built-in pet never changes.
+ */
+export function packVoiceFor(manifest: Pick<PetManifest, 'voice'>, key: string): PackVoice | null {
+  return manifest.voice && PACK_VOICE_KEYS.includes(key) ? manifest.voice : null;
 }
 
 /** On-screen size of a pet before the user Size setting. */
@@ -256,6 +279,15 @@ export function validateManifest(input: unknown): ValidationResult {
     }
   }
 
+  let voice: PackVoice | undefined;
+  if (input.voice !== undefined) {
+    if (typeof input.voice !== 'string' || !(PACK_VOICES as readonly string[]).includes(input.voice)) {
+      errors.push(`"voice" must be one of ${PACK_VOICES.join(', ')}`);
+    } else {
+      voice = input.voice as PackVoice;
+    }
+  }
+
   if (errors.length) return { ok: false, errors };
 
   return {
@@ -268,6 +300,7 @@ export function validateManifest(input: unknown): ValidationResult {
       type,
       scale,
       quips,
+      ...(voice ? { voice } : {}),
       ...(type === 'sprite'
         ? { sheet: input.sheet as string, frameWidth: input.frameWidth as number, frameHeight: input.frameHeight as number, animations }
         : { model, clips, width, height, offset, rotation }),

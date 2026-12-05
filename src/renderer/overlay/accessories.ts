@@ -500,19 +500,29 @@ export function wearAnchor(rig: PetRig): THREE.Object3D | null {
 
 /** Remove and free whatever the rig wears. */
 export function undress(rig: PetRig): void {
-  const anchor = wearAnchor(rig);
-  const old = anchor?.getObjectByName(WEAR_GROUP);
-  if (!old || !anchor) return;
-  anchor.remove(old);
-  disposeGroup(old);
+  const anchors = new Set<THREE.Object3D>();
+  const head = wearAnchor(rig);
+  if (head) anchors.add(head);
+  for (const spot of Object.values(rig.wearSpots ?? {})) if (spot) anchors.add(spot.node);
+  for (const anchor of anchors) {
+    const old = anchor.getObjectByName(WEAR_GROUP);
+    if (!old) continue;
+    old.parent?.remove(old);
+    disposeGroup(old);
+  }
 }
 
 /**
- * Dress a procedural rig: one child group under the head anchor holding each equipped item, placed by the species fit
- * table. Replaces what it wore. Species without a fit row (glTF pets) stay bare.
+ * Dress a rig: one child group under the head anchor holding each equipped item, placed by the species fit table.
+ * A glTF pet with wear spots (perch_hat …) gets each item on its own spot instead; one without stays bare.
+ * Replaces what it wore.
  */
 export function dress(rig: PetRig, species: string, wear: Wear): void {
   undress(rig);
+  if (rig.wearSpots) {
+    dressSpots(rig, wear);
+    return;
+  }
   const anchor = wearAnchor(rig);
   if (!anchor) return;
   const g = new THREE.Group();
@@ -529,4 +539,22 @@ export function dress(rig: PetRig, species: string, wear: Wear): void {
     g.add(mesh);
   }
   if (g.children.length) anchor.add(g);
+}
+
+function dressSpots(rig: PetRig, wear: Wear): void {
+  for (const slot of WEAR_SLOTS) {
+    const id = wear[slot];
+    const spot = rig.wearSpots?.[slot];
+    if (!id || !spot) continue;
+    const mesh = buildAccessory(id);
+    if (!mesh) continue;
+    mesh.scale.setScalar(spot.s);
+    let g = spot.node.getObjectByName(WEAR_GROUP);
+    if (!g) {
+      g = new THREE.Group();
+      g.name = WEAR_GROUP;
+      spot.node.add(g);
+    }
+    g.add(mesh);
+  }
 }

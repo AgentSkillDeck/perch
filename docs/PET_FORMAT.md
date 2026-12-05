@@ -58,8 +58,21 @@ my-pet/
 | `rotation` | no | Degrees applied to the model so it faces +Z (towards the camera) at rest. Perch turns it ±45° towards the walking direction. |
 | `offset` | no | Model-space nudge (units: model height = 1). |
 | `quips` | no | Lines for the speech bubble. |
+| `voice` | no | One of Perch's built-in sounds, played on a tap, a double tap, a throw and a squish release: `jingle`, `chime`, `boing`, `pop`, `squeak`, `quack`, `woof`, `croak`, `snuffle`, `purr`, `thump`. Packs can't carry audio files; this picks a sound Perch already has. Also works for sprite packs. |
 
 Perch normalises the model: it is centred on x/z, its lowest point is put on the floor, and it is scaled to 1 unit tall. States that have no clip simply play the fallback; the squish, flip, spin and faint motions are applied to the whole model, so even a model with only `Idle` and `Walk` gets the full set of interactions.
+
+### Extras inside the model
+
+A few names inside the `.glb` mean something to Perch. They are optional, live in the model itself (so they survive import as they are), and an older Perch simply ignores them.
+
+| Name | What it is | What Perch does |
+|---|---|---|
+| `perch_hat` | An empty node (Blender: an Empty) on top of the head | Wardrobe hats sit here and follow the head. Size: 1 is the size a hat is on Mochi the cat; scale the node to fit your pet's head (Comet the reindeer uses 0.62). |
+| `perch_face`, `perch_neck` | Empty nodes between the eyes and at the collar | Glasses and neck items, the same way. Leave one out and those items don't show. |
+| a material named `glow…` (`glow`, `glow_nose`, `glow-lamp`) | Give it an emissive colour | At night (19:00 to 06:59) or in dark mode the glow is 2.4 times brighter, with a soft halo around the mesh. Keep the emissive gentle in the model; that is how it looks by day. |
+
+A pet without a `perch_hat` node stays bare: there is no safe place to guess for a hat on a model Perch did not make.
 
 ### Where to get free rigged models
 
