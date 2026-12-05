@@ -18,7 +18,7 @@
 
 ## What it does
 
-- **Twelve 3D pets** with their own walks, voices and moods: a cat, corgi, baby dragon, duck, penguin, frog, slime, bunny, hamster, guinea pig, kangaroo and lyrebird.
+- **Thirteen 3D pets** with their own walks, voices and moods: a cat, corgi, baby dragon, duck, penguin, frog, slime, bunny, hamster, guinea pig, kangaroo, lyrebird and cockatoo.
 - **Tap it, squish it, throw it.** Tricks, petting, bonks and a pet that tumbles and lands on its feet.
 - **Two pets at once** that chase, play-fight and make up.
 - **Make one like your own pet:** colours from a photo, their ways and the little things they did.
@@ -30,7 +30,7 @@
 
 Everything is set from a menu-bar / system-tray icon.
 
-Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird copy your voice.
+Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice.
 
 > Status: developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
 
@@ -38,7 +38,7 @@ Built with Electron, TypeScript and Three.js, packaged with electron-builder for
 
 ![Perch on a desk](docs/screenshots/hero.gif)
 
-Twelve pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
+Thirteen pets, each with its own moves, colours and quirks. Full gallery with every trick and window: [docs/GALLERY.md](docs/GALLERY.md).
 
 | | | |
 |---|---|---|
@@ -46,6 +46,7 @@ Twelve pets, each with its own moves, colours and quirks. Full gallery with ever
 | ![Gerald the duck](docs/screenshots/pets/duck.png) | ![Pascal the penguin](docs/screenshots/pets/penguin.png) | ![Pond the frog](docs/screenshots/pets/frog.png) |
 | ![Blub the slime](docs/screenshots/pets/slime.png) | ![Clover the bunny](docs/screenshots/pets/bunny.png) | ![Barnaby the hamster](docs/screenshots/pets/hamster.png) |
 | ![Nugget the guinea pig](docs/screenshots/pets/guineapig.png) | ![Banjo the kangaroo](docs/screenshots/pets/kangaroo.png) | ![Echo the lyrebird](docs/screenshots/pets/lyrebird.png) |
+| ![Sunny the cockatoo](docs/screenshots/pets/cockatoo.png) | | |
 
 **Tricks and moves**
 
@@ -77,11 +78,12 @@ Twelve pets, each with its own moves, colours and quirks. Full gallery with ever
 ## Features in detail
 
 **A 3D pet with a personality**
-- Twelve procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster, **Nugget** the guinea pig, **Banjo** the kangaroo and **Echo** the lyrebird. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
+- Thirteen procedural pets (no model files): **Mochi** the cat, **Blub** the slime, **Biscuit** the corgi, **Pip** the baby dragon, **Gerald** the duck, **Pascal** the penguin, **Pond** the frog, **Clover** the bunny, **Barnaby** the hamster, **Nugget** the guinea pig, **Banjo** the kangaroo, **Echo** the lyrebird and **Sunny** the cockatoo. Each has colour presets plus any custom colour (a picker with Body, Belly, Markings and Eyes, and six saved swatches), its own gait (trot, waddle, hop, bounce, flutter, scurry), voice and lines. Rename yours in the Den.
 - The bunny binkies when happy (rump and head twist mid-air), flops on its side, periscopes, thumps a hind foot when wronged (dust ring, a real thump clip), chin-marks things, digs at the taskbar and naps with its eyes open. The grey one is a lop. The hamster stuffs its cheeks (a 0–3 cheek morph that persists across restarts), runs a wheel in place, hoards into a stash once the cheeks are at least half full, popcorns, freezes mid-whisker, burrows into a bedding pile to sleep and wakes with a shred on its head.
 - The guinea pig popcorns when happy (straight up, a twist at the top), wheeks when it hears food or you come back, purrs while petted, chuts as it strolls, chatters its teeth when bonked, freezes when startled, flops flat, chews hay and hides in a little wooden hideout. Colours include tricolour, Abyssinian rosettes and a Peruvian long-hair. It loves bell pepper, cucumber and lettuce, and turns down cheese (plant eaters, no dairy).
 - The kangaroo never walks: it hops on both feet with its tail out as a counterweight and lands with a soft thump. It stands tall on its tail when something catches its eye, does a big boing when thrown, lounges on its side, and a shy joey peeks out of the pouch now and then. Double-tap it for a shadow-box: little red gloves, soft jabs at the air, a bow. Colours include a red roo, an eastern grey, a sandy wallaby and a white roo. It loves sweet potato and politely turns down bread (not good for roos).
 - The lyrebird is a theatrical mimic. It scratches through leaf litter for worms, struts, glides down from high places and hops back up (it never flies upward), and a few times a day it throws its silver lyre tail up over its head for a short display: a shimmering veil, a narrow mohawk with wing flaps and bobs, then a fold. Its voice is all synthesised (a ringing whistle, the double "plik", a cackle, a soft alarm), and now and then it copies another bird, another pet's call in its own higher voice, or one of Perch's chimes. Teach it a phrase from its menu (one line, up to ten) and it says it now and then and at break reminders, sung through the same bird voice as a copy of yours. Double-tap it for a mini display. Colours include superb, rufous, mountain mist and moonlight.
+- The cockatoo is a cheeky sulphur-crested larrikin, and its yellow crest shows how it feels: flat when it's asleep or busy with a nut, half up when it's curious, fanned right out when it's chuffed, talking or cross. It flaps and glides about, lands on window tops, and now and then flies up to the top of the screen to hang upside down and swing. Rest the cursor on its head and it bows for a scratch, crest up. Double-tap it and it dances on the beat with moves that change as it goes, after Snowball, the famous dancing cockatoo. On a Mac it also dances now and then when sound has been playing for a while (it checks `pmset`, never the microphone, and not during calls or meetings). Its calls are all synthesised: a raspy contact call, soft chatter, a happy whistle, an annoyed squawk, a landing flap and, very rarely, a short, soft screech. It holds its food in its left foot. Teach it a phrase from its menu and it says it in its own parrot voice. Colours include sulphur-crested, pink (after the Major Mitchell's), galah and corella.
 - Every pet's behaviour comes from a data file (`design/species/<id>.json`): needs (tiredness, boredom, affection, curiosity) drift in real time, a body mood is derived from them, and a utility chooser picks what to do next (loaf, groom, stretch, slow-blink, wander, patrol, chatter, zoomies, naps, a rare knock-something-off if you allow mischief). Nothing is ever a crisis: there is no hunger, no sickness, no guilt.
 - It walks along the bottom of the screen with legs that step in time with the distance it travels (no foot sliding), turns into the walk, glances at your cursor, blinks, twitches an ear, breathes.
 - Drag it anywhere and throw it; it tumbles, bounces and dusts itself off. A third throw in a minute makes it dizzy first.
@@ -162,6 +164,10 @@ Off by default. Push-to-talk only: the mic opens when you press **Ctrl+Alt+Space
 **The lyrebird copies your voice** (off by default; the Den › Chat & Voice › "Let the lyrebird copy your voice")
 - A playful trick: hold the lyrebird (or choose "Copy me" in its menu) and talk for up to 5 s, and it sings your words back the way a lyrebird or a parrot would. It tracks your pitch, rhythm and loudness and whistles them back in its own range (about 0.8 to 3 kHz): a trill on a long vowel, a "plik" on a hard consonant, liquid glides between syllables, an intro whistle, and sometimes the last syllable again. A thin, band-limited copy of your voice sits underneath, so you can just make out the words.
 - The mic is open only while it listens, with a "Listening" badge on the bird. The recording stays in memory on this computer, is never saved or sent, and is dropped once it has sung it back. macOS asks for microphone permission when you first turn it on; if it is refused, or there is no microphone, the bird says so and the setting turns back off.
+
+**The cockatoo talks back** (off by default; the Den › Chat & Voice › "Let the cockatoo copy your voice")
+- Hold the cockatoo (or choose "Copy me" in its menu) and talk for up to 5 s, and it says your words back like a parrot: a beak click, then your words in your own timing, a bit higher, nasal and raspy, and sometimes a squawk and the last word again. The words stay clear enough to understand.
+- Each talking pet has its own switch and its own phrases, and the same privacy as the lyrebird: the mic is open only while it listens, the recording stays in memory, is never saved or sent, and is dropped once it has said it back.
 
 ## How click-through works
 

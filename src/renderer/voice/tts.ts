@@ -4,7 +4,7 @@
  */
 import { getSpecies, type VoiceDef } from '../../shared/species/index.js';
 
-export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog' | 'bunny' | 'hamster' | 'guineapig' | 'kangaroo' | 'lyrebird';
+export type BlipPattern = 'cat' | 'duck' | 'dragon' | 'dog' | 'slime' | 'penguin' | 'frog' | 'bunny' | 'hamster' | 'guineapig' | 'kangaroo' | 'lyrebird' | 'cockatoo';
 
 export interface VoiceProfile {
   /** speechSynthesis pitch 0..2 */
@@ -29,6 +29,7 @@ export const VOICE_PROFILES: Record<string, VoiceProfile> = {
   guineapig: { pitch: 1.8, rate: 1.2, blipHz: 860, blipPattern: 'guineapig' },
   kangaroo: { pitch: 1.3, rate: 1.1, blipHz: 520, blipPattern: 'kangaroo' },
   lyrebird: { pitch: 1.8, rate: 1.15, blipHz: 1350, blipPattern: 'lyrebird' },
+  cockatoo: { pitch: 1.35, rate: 1.05, blipHz: 620, blipPattern: 'cockatoo' },
 };
 
 const DEFAULT_PROFILE: VoiceProfile = { pitch: 1, rate: 1, blipHz: 440 };
@@ -204,6 +205,8 @@ const PATTERNS: Record<BlipPattern | 'default', PatternSpec> = {
   kangaroo: { type: 'triangle', jitter: 2, glide: 9, wobble: 0, wobbleHz: 0, durMs: [55, 70], gapMs: [60, 80] },
   // liquid whistles: pure sine blips that swoop up and down with a fast warble, like a songbird running through its repertoire
   lyrebird: { type: 'sine', jitter: 7, glide: 7, wobble: 25, wobbleHz: 28, durMs: [45, 70], gapMs: [45, 70], alternate: true },
+  // raspy parrot chatter: sawtooth blips at speaking pitch, a fast amplitude rasp, the line rising at the end like a question
+  cockatoo: { type: 'sawtooth', jitter: 4, glide: 3, wobble: 18, wobbleHz: 90, durMs: [55, 80], gapMs: [45, 65], gain: 0.6, breath: 0.08 },
 };
 
 let cachedNoise: AudioBuffer | null = null;

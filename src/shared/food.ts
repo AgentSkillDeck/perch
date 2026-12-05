@@ -100,6 +100,13 @@ export const FOODS: Record<string, FoodDef[]> = {
     { id: 'lemon', name: 'lemon', emoji: '🍋', kind: 'dislike', refuse: 'push', color: '#f5d33f' },
     COOKIE,
   ],
+  // cockatoo: seeds and nuts held in the left foot; avocado is poisonous to parrots, so it is refused (a food glyph only)
+  cockatoo: [
+    { id: 'sunflower', name: 'sunflower seeds', emoji: '🌻', kind: 'fav', color: '#e8b93a' },
+    { id: 'nut', name: 'nut', emoji: '🥜', kind: 'ok', color: '#b98552' },
+    { id: 'avocado', name: 'avocado', emoji: '🥑', kind: 'dislike', refuse: 'push', color: '#7fa34a' },
+    COOKIE,
+  ],
   slime: [
     { id: 'bubbletea', name: 'bubble tea', emoji: '🫧', kind: 'fav', tint: '#d9a7ff', color: '#d9a7ff' },
     { id: 'blueberries', name: 'blueberries', emoji: '🫐', kind: 'ok', tint: '#6f7fe6', color: '#5b6bd6' },

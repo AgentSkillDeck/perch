@@ -66,6 +66,8 @@ export const SPAR_REACT: Record<string, SparReact> = {
   duck: { ready: 'stare', dodge: 'flap', answer: 'flap', win: 'flap', dodgeCue: 'excited', answerCue: 'excited' },
   // Echo copies the foot thump in its own voice, stamps a little dance, and wins with its tail display
   lyrebird: { ready: 'stare', dodge: 'flap', answer: 'dance', win: 'puff', copiesThump: true },
+  // Sunny raises its crest, flaps out of the way, leans back hissing with a squawk, and wins with a dance
+  cockatoo: { ready: 'puff', dodge: 'flap', answer: 'offended', win: 'dance', answerCue: 'boop' },
   // another roo spars back, move for move
   kangaroo: { ready: 'sparGuard', dodge: 'sparGuard', answer: 'sparPush', win: 'sparWin', answerCue: 'excited' },
   // rabbits really do box: up on the hind legs, a paw push, a thump

@@ -276,6 +276,13 @@ export interface Settings {
    * nearly all whistle, at 0 the words come through clearly. No Den control yet; the default is LYRE_BIRDINESS_DEFAULT.
    */
   lyreBirdiness: number;
+  /**
+   * The cockatoo copies your voice in its own raspy parrot voice (opt-in, default off; src/shared/voice-profiles.ts).
+   * The same privacy as the lyrebird's: push-to-talk, up to 5 s, in memory only, never saved or sent.
+   */
+  cockatooCopyVoice: boolean;
+  /** Short phrases the cockatoo has learned from its menu (the same rules as the lyrebird's). Local only. */
+  cockatooPhrases: string[];
 }
 
 /**
@@ -382,6 +389,8 @@ export function defaultSettings(): Settings {
     lyreCopyVoice: false,
     lyrePhrases: [],
     lyreBirdiness: LYRE_BIRDINESS_DEFAULT,
+    cockatooCopyVoice: false,
+    cockatooPhrases: [],
   };
 }
 
@@ -549,6 +558,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.lyreCopyVoice = bool(r.lyreCopyVoice, out.lyreCopyVoice);
   if (r.lyrePhrases !== undefined) out.lyrePhrases = sanitizePhraseList(r.lyrePhrases);
   if (typeof r.lyreBirdiness === 'number' && Number.isFinite(r.lyreBirdiness)) out.lyreBirdiness = Math.round(Math.min(1, Math.max(0, r.lyreBirdiness)) * 100) / 100;
+  out.cockatooCopyVoice = bool(r.cockatooCopyVoice, out.cockatooCopyVoice);
+  if (r.cockatooPhrases !== undefined) out.cockatooPhrases = sanitizePhraseList(r.cockatooPhrases);
   if (isRecord(r.petNames)) {
     const names: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.petNames)) {
@@ -609,7 +620,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  *
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
- * the lyrebird's `lyreCopyVoice` (off), `lyrePhrases` (none) and `lyreBirdiness` (the default balance),
+ * the lyrebird's `lyreCopyVoice` (off), `lyrePhrases` (none) and `lyreBirdiness` (the default balance), the
+ * cockatoo's `cockatooCopyVoice` and `cockatooPhrases`,
  * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
  * The wardrobe migrates by shape instead: a v0.1.1 save (no album fields) gets its schedule and pity timer rebuilt in
  * sanitizeWardrobe (migrateLegacyWardrobe, src/shared/wardrobe.ts), keeping every found id.

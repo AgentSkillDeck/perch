@@ -24,6 +24,7 @@ import { reveal, revealCalm } from './reveal.js';
 import { bellyUp, headpat, rollOver, sitPretty, sleepyStretch } from './touch.js';
 import { SPAR_TRICKS } from './spar.js';
 import { boing, catchfly, dizzy, faint, firepuff, knock, lyredance, lyredisplay, offended, purr, scuffle, shadowbox, smokering, tailchase } from './reactions.js';
+import { cockydance, crestpop } from './cockatoo.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeMode, PetTransform, PetRectInfo } from './types.js';
 
@@ -31,7 +32,7 @@ export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeM
 export const ALL_TRICKS: readonly Trick[] = [
   hearts, confetti, backflip, bubble, fireworks, zoomies, fetch, petrain, stickers, shake, spin, dance, wave,
   breathe, bubblewrap, party, sitPretty,
-  offended, dizzy, faint, purr, boing, tailchase, firepuff, catchfly, knock, scuffle, shadowbox, lyredisplay, lyredance, smokering,
+  offended, dizzy, faint, purr, boing, tailchase, firepuff, catchfly, knock, scuffle, shadowbox, lyredisplay, lyredance, smokering, cockydance, crestpop,
   headpat, bellyUp, sleepyStretch, rollOver,
   treat,
   reveal, revealCalm,

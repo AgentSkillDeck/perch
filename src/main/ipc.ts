@@ -1,6 +1,7 @@
 import { app, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { micProblemFor } from '../shared/lyrebird/mic.js';
 import { phraseAudio } from './lyre-tts.js';
+import { copyVoiceOn, voiceProfile } from '../shared/voice-profiles.js';
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
 import { pickIpcWritable } from '../shared/settings.js';
 import { TRICKS } from '../shared/tricks/index.js';
@@ -30,7 +31,7 @@ export interface IpcDeps {
   enableSmartReplies(on: boolean): Promise<void>;
   enableMic(on: boolean): Promise<void>;
   /** "Let the lyrebird copy your voice" was switched on: ask for the mic (macOS), then check there is one */
-  enableLyreMic?(): Promise<void>;
+  enableLyreMic?(species?: 'lyrebird' | 'cockatoo'): Promise<void>;
   /** kid-safe off goes through the grown-up dialog in main (review M5) */
   setKidMode(on: boolean): Promise<void>;
   /** e.g. rebuild the tray after a rescan */
@@ -262,7 +263,9 @@ export function registerIpc(deps: IpcDeps): void {
   ipcMain.on('overlay:lyre-mic', (e, problem: unknown) => {
     if (displayOf(e) === null || typeof problem !== 'string') return;
     const p = micProblemFor(problem);
-    const bird = deps.household?.all().find((x) => x.species() === 'lyrebird') ?? pet;
+    // the talking pet whose voice copy is on (the lyrebird or the cockatoo), else any talking pet
+    const talkers = deps.household?.all().filter((x) => voiceProfile(x.species())) ?? [];
+    const bird = talkers.find((x) => copyVoiceOn(x.species(), store.get())) ?? talkers[0] ?? pet;
     bird.lyreMicProblem(p);
     pushSettingsChanged(deps);
   });
@@ -317,6 +320,11 @@ export function registerIpc(deps: IpcDeps): void {
         // turning voice copy on is the only thing that asks for the microphone (macOS permission prompt)
         await deps.enableLyreMic();
         delete p.lyreCopyVoice;
+      }
+      if (p.cockatooCopyVoice === true && !store.get().cockatooCopyVoice && deps.enableLyreMic) {
+        // the cockatoo's own switch: the same one-time mic question, the same privacy
+        await deps.enableLyreMic('cockatoo');
+        delete p.cockatooCopyVoice;
       }
       if (typeof p.micEnabled === 'boolean' && p.micEnabled !== store.get().micEnabled) {
         await deps.enableMic(p.micEnabled);

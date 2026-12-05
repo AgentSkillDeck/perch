@@ -49,6 +49,8 @@ export const TEMPERS: Record<string, Temper> = {
   kangaroo: { rough: 0.9, gentle: false, chaser: 1.1, showoff: 1.4, pouncer: 0.4, aloof: false },
   // the show-off of the household: never rough, loves an audience, copies everyone's sounds
   lyrebird: { rough: 0.3, gentle: true, chaser: 0.8, showoff: 1.8, pouncer: 0.2, aloof: false },
+  // a cheeky squabbler and a ball thief, but its play-fights stay a cartoon flap and squawk
+  cockatoo: { rough: 0.6, gentle: false, chaser: 1.3, showoff: 1.7, pouncer: 0.4, aloof: false },
 };
 
 const DEFAULT_TEMPER: Temper = { rough: 0.7, gentle: false, chaser: 1, showoff: 1, pouncer: 0.5, aloof: false };
@@ -172,6 +174,7 @@ export const SHOW_OFF_MOVE: Record<string, string> = {
   guineapig: 'hop',
   kangaroo: 'hop',
   lyrebird: 'puff',
+  cockatoo: 'dance',
   hamster: 'spin',
   slime: 'split',
   cat: 'stretch',

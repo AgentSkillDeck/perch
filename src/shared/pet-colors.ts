@@ -89,6 +89,12 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'mist', name: 'Mountain mist' },
     { id: 'moonlight', name: 'Moonlight' },
   ],
+  cockatoo: [
+    { id: 'sulphur', name: 'Sulphur-crested' },
+    { id: 'majormitchell', name: 'Pink cockatoo' },
+    { id: 'galah', name: 'Galah' },
+    { id: 'corella', name: 'Corella' },
+  ],
 };
 
 /**

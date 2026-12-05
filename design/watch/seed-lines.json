@@ -128,6 +128,13 @@
       "action": "listen"
     },
     {
+      "id": "w-mic-cockatoo",
+      "trigger": "micOn",
+      "species": "cockatoo",
+      "say": "🎤 {app} has the mic. beak shut. not a peep. well, maybe one.",
+      "action": "listen"
+    },
+    {
       "id": "w-micoff-01",
       "trigger": "micOff",
       "species": "any",
@@ -231,6 +238,12 @@
       "say": "📷 camera's on in {app}. tail preened. this is my best side."
     },
     {
+      "id": "w-cam-cockatoo",
+      "trigger": "cameraOn",
+      "species": "cockatoo",
+      "say": "📷 camera's on in {app}. crest up. ready for my close-up."
+    },
+    {
       "id": "w-camkid-01",
       "trigger": "cameraOnKid",
       "species": "any",
@@ -315,6 +328,12 @@
       "trigger": "battery20",
       "species": "lyrebird",
       "say": "battery's at {percent}% 🔋. I can do the low battery beep. want to hear?"
+    },
+    {
+      "id": "w-bat20-cockatoo",
+      "trigger": "battery20",
+      "species": "cockatoo",
+      "say": "battery's at {percent}% 🔋. charger, charger! I'll keep saying it."
     },
     {
       "id": "w-bat10-01",

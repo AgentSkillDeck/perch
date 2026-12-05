@@ -362,7 +362,36 @@ const lyrebird = pack('lyrebird', {
   ],
 });
 
+// cockatoo: a chatty watcher who says it twice; the agent finishing is a reason to dance
+const cockatoo = pack('cockatoo', {
+  agentWorking: [
+    ['{agent} is typing. Clicky clacky. I could dance to that.', 'happy', 'listen', '🎵'],
+    ['Busy window over there. Keeping my beak shut. Mostly.', 'gentle', 'listen'],
+    ['{agent} is working hard. I am chewing hard.', 'calm', 'sit', '🥜'],
+    ['Somebody is busy. No squawks from me.', 'calm', 'sit'],
+  ],
+  agentQuiet: [
+    ["{agent}'s waiting for you. Waiting, waiting.", 'calm', 'listen', '👀'],
+    ['The typing stopped. Might be a question for you.', 'calm', 'think'],
+    ['{agent} went quiet. Hello? Hello? Over to you.', 'gentle', 'listen'],
+    ['Quiet window. Worth a look, I reckon.', 'gentle', 'think', '🤔'],
+    ['{agent} paused. I tilted my head at it. Your turn.', 'silly', 'think'],
+  ],
+  agentLong: [
+    ['{agent} has been going ages. I learned a new word. "Ages".', 'calm', 'sit', '🦜'],
+    ['Still running. Good time for a stretch and a sip of water.', 'gentle', 'sit', '💧'],
+    ['Long job. I preened under both wings. Twice.', 'sleepy', 'sit'],
+    ['{agent} is still at it. I am still here.', 'proud', 'sit'],
+  ],
+  agentsDone: [
+    ['All done! Crest up! Dance break!', 'happy', 'confetti', '💃'],
+    ['{agent} finished! Finished! Hooray!', 'happy', 'happy', '🎉'],
+    ['Everything is quiet. Time for a little chatter.', 'calm', 'sit', '🎵'],
+    ['Job done. Head bob for you.', 'happy', 'dance', '✨'],
+  ],
+});
+
 /** Species id -> extra seed lines. Empty for species without a pack. */
-export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };
+export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird, cockatoo };
 
 export const AGENT_TRIGGERS = ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const;

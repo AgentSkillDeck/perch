@@ -531,7 +531,7 @@ describe('sounds (each pet\'s own voice)', () => {
         expect(id, `${sp} ${cue}`).not.toBeNull();
         // its own recording (cat/..., dog/...), or the kangaroo's own synth voice: never another pet's or a shared one
         const clip = clipFor(sp, id!, () => 0);
-        const synth = ({ kangaroo: 'roo-', lyrebird: 'lyre-' } as Record<string, string>)[sp];
+        const synth = ({ kangaroo: 'roo-', lyrebird: 'lyre-', cockatoo: 'cocky-' } as Record<string, string>)[sp];
         if (synth) expect(id!.startsWith(synth), `${sp} ${cue} ${id}`).toBe(true);
         else expect(clip?.startsWith(`${sp}/`), `${sp} ${cue} ${id} ${clip}`).toBe(true);
       }

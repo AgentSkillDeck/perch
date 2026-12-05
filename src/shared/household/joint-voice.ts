@@ -39,7 +39,7 @@ export const CUE_REACTION: Record<VoiceCue, ReactionKey> = {
 };
 
 /** Species whose voice is synthesised, not recorded (sound-map.ts SYNTH_VOICED): the prefix of their own synth ids. */
-const SYNTH_PREFIX: Record<string, string> = { kangaroo: 'roo-', lyrebird: 'lyre-' };
+const SYNTH_PREFIX: Record<string, string> = { kangaroo: 'roo-', lyrebird: 'lyre-', cockatoo: 'cocky-' };
 
 /**
  * The species' own sfx id for a cue, or null (then the controller takes the pack/default voice path). Only an id the
