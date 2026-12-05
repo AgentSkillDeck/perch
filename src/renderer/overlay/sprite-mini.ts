@@ -15,12 +15,14 @@ export function spriteMiniRig(sprite: Sprite): PetRig | null {
   c.height = fh;
   const ctx = c.getContext('2d');
   if (!ctx) return null;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = !!sprite.pack?.smooth;
   sprite.drawFrameTo(ctx, 'idle', 0, 0, 0, fw, fh);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
+  // painted art (smooth packs, e.g. Codex pets) filters linearly; pixel art stays crisp
+  const filter = sprite.pack?.smooth ? THREE.LinearFilter : THREE.NearestFilter;
+  tex.magFilter = filter;
+  tex.minFilter = filter;
   const geo = new THREE.PlaneGeometry(fw / fh, 1);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
   const mesh = new THREE.Mesh(geo, mat);

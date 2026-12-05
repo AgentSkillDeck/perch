@@ -429,6 +429,9 @@ function loadPreview(pack: PackInfo, color: PetColorChoice | undefined): void {
   stop3d();
   preview3dCanvas.hidden = true;
   previewCanvas.hidden = false;
+  // painted art (a Codex pet) is drawn smoothly and keeps its shape; pixel art stays crisp
+  previewCanvas.style.imageRendering = pack.manifest.smooth ? 'auto' : '';
+  previewCanvas.style.objectFit = pack.manifest.smooth ? 'contain' : '';
   renderColors();
   if (samePack && prevPack) return;
   previewImg = null;
