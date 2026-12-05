@@ -5,11 +5,13 @@
 
 export type SfxId =
   | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
-  | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle';
+  | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle'
+  | 'roo-click' | 'roo-chuff' | 'roo-huff' | 'roo-joey' | 'snort';
 
 export const SFX_IDS: readonly SfxId[] = [
   'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
   'snuffle', 'thump', 'brux', 'wheel', 'jingle',
+  'roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort',
 ];
 
 interface Env {
@@ -494,6 +496,126 @@ export class Sfx {
         n.stop(at + 0.09);
       });
       return t + 0.52;
+    },
+    // ---- Banjo the kangaroo (synth only, no clips). Real roos are mostly quiet: a mother clucks softly to her joey,
+    // males chuff (short low grunts) when curious or sparring, an annoyed roo gives a cough and a hiss, and the alarm
+    // is a hind-foot thump (the `thump` voice above).
+    'roo-click'(this: Sfx, { ctx, out, t }) {
+      // a soft cluck: four tongue clicks, uneven like a real one, each a 6 ms noise tick through a hollow 1.4 kHz
+      // band plus a tiny 750 Hz "tock" that decays in 30 ms
+      const at = [0, 0.085, 0.16, 0.25];
+      const peak = [0.55, 0.45, 0.5, 0.35];
+      at.forEach((dt, i) => {
+        const s = t + dt;
+        const n = this.noise(ctx);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1400 + i * 60;
+        bp.Q.value = 6;
+        const ng = this.adsr(ctx, s, 0.001, 0.002, 0.012, peak[i] * 2.2);
+        n.connect(bp).connect(ng).connect(out);
+        n.start(s);
+        n.stop(s + 0.02);
+        const o = this.osc(ctx, 'sine', 780 - i * 15, s);
+        o.frequency.exponentialRampToValueAtTime(560, s + 0.03);
+        const og = this.adsr(ctx, s, 0.002, 0.004, 0.028, peak[i] * 0.5);
+        o.connect(og).connect(out);
+        o.start(s);
+        o.stop(s + 0.04);
+      });
+      return t + 0.3;
+    },
+    'roo-chuff'(this: Sfx, { ctx, out, t }) {
+      // two short low chuffs ("hh-hm, hh-hm"): a breathy puff through a 500 Hz band over a 95 Hz voiced grunt
+      for (const [dt, pk] of [[0, 1], [0.17, 0.7]] as const) {
+        const s = t + dt;
+        const n = this.noise(ctx);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(700, s);
+        bp.frequency.exponentialRampToValueAtTime(380, s + 0.09);
+        bp.Q.value = 1.2;
+        const ng = this.adsr(ctx, s, 0.008, 0.02, 0.07, 0.8 * pk);
+        n.connect(bp).connect(ng).connect(out);
+        n.start(s);
+        n.stop(s + 0.11);
+        const o = this.osc(ctx, 'sawtooth', 105, s);
+        o.frequency.exponentialRampToValueAtTime(82, s + 0.09);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 420;
+        lp.Q.value = 3;
+        const og = this.adsr(ctx, s, 0.01, 0.03, 0.06, 0.65 * pk);
+        o.connect(lp).connect(og).connect(out);
+        o.start(s);
+        o.stop(s + 0.11);
+      }
+      return t + 0.29;
+    },
+    'roo-huff'(this: Sfx, { ctx, out, t }) {
+      // annoyed: a short throaty cough, then a hiss that fades (about 0.5 s)
+      const o = this.osc(ctx, 'sawtooth', 140, t);
+      o.frequency.exponentialRampToValueAtTime(90, t + 0.07);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 650;
+      const og = this.adsr(ctx, t, 0.004, 0.02, 0.05, 0.6);
+      o.connect(lp).connect(og).connect(out);
+      o.start(t);
+      o.stop(t + 0.08);
+      const c = this.noise(ctx);
+      const cbp = ctx.createBiquadFilter();
+      cbp.type = 'bandpass';
+      cbp.frequency.value = 1100;
+      cbp.Q.value = 1.5;
+      const cg = this.adsr(ctx, t, 0.003, 0.02, 0.05, 1.1);
+      c.connect(cbp).connect(cg).connect(out);
+      c.start(t);
+      c.stop(t + 0.08);
+      const h = this.noise(ctx);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(2600, t + 0.1);
+      hp.frequency.exponentialRampToValueAtTime(4200, t + 0.48);
+      const hg = this.adsr(ctx, t + 0.1, 0.03, 0.12, 0.25, 0.32);
+      h.connect(hp).connect(hg).connect(out);
+      h.start(t + 0.1);
+      h.stop(t + 0.5);
+      return t + 0.5;
+    },
+    'roo-joey'(this: Sfx, { ctx, out, t }) {
+      // the joey: one tiny, quiet two-note squeak
+      for (const [dt, f, pk] of [[0, 2300, 0.28], [0.075, 2700, 0.22]] as const) {
+        const s = t + dt;
+        const o = this.osc(ctx, 'sine', f, s);
+        o.frequency.exponentialRampToValueAtTime(f * 1.25, s + 0.025);
+        o.frequency.exponentialRampToValueAtTime(f * 0.95, s + 0.055);
+        const g = this.adsr(ctx, s, 0.004, 0.015, 0.035, pk);
+        o.connect(g).connect(out);
+        o.start(s);
+        o.stop(s + 0.06);
+      }
+      return t + 0.14;
+    },
+    snort(this: Sfx, { ctx, out, t }) {
+      // a soft nasal snort ("hmph"): a puff through a 900 Hz band and a short 130 Hz hum, for pets with no species voice
+      const n = this.noise(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1300, t);
+      bp.frequency.exponentialRampToValueAtTime(650, t + 0.15);
+      bp.Q.value = 2.5;
+      const ng = this.adsr(ctx, t, 0.006, 0.03, 0.1, 0.9);
+      n.connect(bp).connect(ng).connect(out);
+      n.start(t);
+      n.stop(t + 0.16);
+      const o = this.osc(ctx, 'triangle', 135, t);
+      o.frequency.exponentialRampToValueAtTime(100, t + 0.12);
+      const og = this.adsr(ctx, t, 0.01, 0.03, 0.08, 0.35);
+      o.connect(og).connect(out);
+      o.start(t);
+      o.stop(t + 0.14);
+      return t + 0.17;
     },
   };
 }

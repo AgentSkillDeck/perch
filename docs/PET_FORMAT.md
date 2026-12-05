@@ -60,7 +60,7 @@ my-pet/
 | `quips` | no | Lines for the speech bubble. |
 | `licence` | no | The art's licence as its maker wrote it, e.g. `"CC BY 4.0"` (max 600 chars). Shown on the pet's card in the Den. Also works for sprite packs. |
 | `source` | no | An `https://` link to where the pet came from, for credit. Perch never fetches it. |
-| `voice` | no | One of Perch's built-in sounds, played on a tap, a double tap, a throw and a squish release: `jingle`, `chime`, `boing`, `pop`, `squeak`, `quack`, `woof`, `croak`, `snuffle`, `purr`, `thump`. Packs can't carry audio files; this picks a sound Perch already has. Also works for sprite packs. |
+| `voice` | no | One of Perch's built-in sounds, played on a tap, a double tap, a throw and a squish release: `jingle`, `chime`, `boing`, `pop`, `squeak`, `quack`, `woof`, `croak`, `snuffle`, `purr`, `thump`. Packs can't carry audio files; this picks a sound Perch already has. Also works for sprite packs. Without it the pet pops instead. Either way, no pet is silent: every pack also chimes when happy, gives a soft snort when annoyed and lands with a thud. |
 
 Perch normalises the model: it is centred on x/z, its lowest point is put on the floor, and it is scaled to 1 unit tall. States that have no clip simply play the fallback; the squish, flip, spin and faint motions are applied to the whole model, so even a model with only `Idle` and `Walk` gets the full set of interactions.
 

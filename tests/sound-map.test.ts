@@ -11,6 +11,7 @@ import {
 } from '../src/shared/sound-map.js';
 import { IPC_READONLY_KEYS, SETTINGS_VERSION, defaultSettings, migrate, pickIpcWritable, sanitizeSettings, volumeGain } from '../src/shared/settings.js';
 import { getSpecies } from '../src/shared/species/index.js';
+import { SFX_IDS } from '../src/renderer/voice/sfx.js';
 
 type Manifest = Record<string, Record<string, { files: string[]; loop: boolean }>>;
 const manifest = JSON.parse(readFileSync(path.join(__dirname, '..', 'resources', 'sounds', 'manifest.json'), 'utf8')) as Manifest;
@@ -37,11 +38,13 @@ describe('every recorded clip has a trigger', () => {
     }
   });
 
-  it('the reaction, offended and behaviour tables only name sfx ids that have clips', () => {
+  it('the reaction, offended and behaviour tables only name sfx ids that have clips (or a synth voice)', () => {
+    // a synth-voiced species (the kangaroo: sfx.ts roo-*) may name a synth id with no clip; nothing may be silent
+    const playable = (species: string, id: string) => !!CLIP_FOR[species]?.[id] || (SFX_IDS as readonly string[]).includes(id);
     for (const [species, table] of [...Object.entries(REACTION_SFX), ...Object.entries(BEHAVIOUR_SFX)]) {
-      for (const id of Object.values(table)) expect(CLIP_FOR[species]?.[id as string], `${species}/${id}`).toBeTruthy();
+      for (const id of Object.values(table)) expect(playable(species, id as string), `${species}/${id}`).toBe(true);
     }
-    for (const [species, id] of Object.entries(OFFENDED_SFX)) expect(CLIP_FOR[species]?.[id], `${species}/${id}`).toBeTruthy();
+    for (const [species, id] of Object.entries(OFFENDED_SFX)) expect(playable(species, id), `${species}/${id}`).toBe(true);
   });
 
   it('every mapped clip has both encoded files on disk', () => {
