@@ -24,6 +24,7 @@ if (enableFeatures.length) app.commandLine.appendSwitch('enable-features', enabl
 if (disableFeatures.length) app.commandLine.appendSwitch('disable-features', disableFeatures.join(','));
 
 import { enableLyreMic as enableLyreMicFlow } from './lyre-mic.js';
+import { warmPhraseAudio } from './lyre-tts.js';
 import path from 'node:path';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { registerFriends } from './friends.js';
@@ -673,6 +674,12 @@ function main(): void {
       };
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);
+      // the lyrebird's learned phrases: fetch the system voice's audio in the background (macOS; src/main/lyre-tts.ts)
+      if (!DEMO && !smoke) {
+        setTimeout(() => {
+          if (hh.all().some((x) => x.species() === 'lyrebird')) void warmPhraseAudio(s.get().lyrePhrases);
+        }, 60_000).unref?.();
+      }
       registerPetGalleryIpc(deps);
       registerFriends({ store: s, packs, overlays: ov, household: hh, yieldDialog, openDen: openSettings, push: () => pushSettingsChanged(deps), photoFor: (id) => readPhoto(app.getPath('userData'), id) });
       registerMyPet({ store: s, household: hh, userDataDir: app.getPath('userData'), yieldDialog, push: () => pushSettingsChanged(deps) });

@@ -2790,7 +2790,7 @@ async function lyreFinish(): Promise<void> {
   const heard = await rec.stop();
   lyreThinkingUntil = nowMs() + REPLY_DELAY_MS;
   scheduleRender(true);
-  const voice = heard ? await renderBirdVoice(heard).catch((err) => (console.warn('[perch lyrebird] render failed', err), null)) : null;
+  const voice = heard ? await renderBirdVoice(heard, { birdiness: config?.settings.lyreBirdiness }).catch((err) => (console.warn('[perch lyrebird] render failed', err), null)) : null;
   if (!voice) {
     lyreThinkingUntil = 0;
     showBubble(HEARD_NOTHING, 3500, true);
@@ -2818,6 +2818,20 @@ async function lyreFinish(): Promise<void> {
   }, wait);
 }
 
+/** Play a rendered bird song (a learned phrase) at the pet's volume. */
+function playBirdsong(song: { samples: Float32Array; sampleRate: number }): void {
+  const ctx = audioContext();
+  const buf = ctx.createBuffer(1, Math.max(1, song.samples.length), song.sampleRate);
+  buf.copyToChannel(song.samples as Float32Array<ArrayBuffer>, 0);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const gain = ctx.createGain();
+  gain.gain.value = Math.min(1, 0.9 * sfx.volume);
+  src.connect(gain).connect(ctx.destination);
+  trackSource(src);
+  src.start();
+}
+
 /** The mic must close when the feature goes off, the pet changes, or the overlay pauses. */
 function lyreCancel(): void {
   if (!lyreRec) return;
@@ -2838,10 +2852,19 @@ perch.onLyre((cmd) => {
   } else if (cmd.type === 'say' && typeof cmd.text === 'string' && soundsOn()) {
     lyreSingingUntil = nowMs() + 2600;
     scheduleRender(true);
-    void sayAsBird(cmd.text.slice(0, 80), (id) => playSound(id), { volume: sfx.volume }).then((spoken) => {
-      // no speech engine (or no voices installed): its own whistle instead (the bubble still shows the words)
-      if (!spoken) petVoice('lyrebird');
-    });
+    void sayAsBird(cmd.text.slice(0, 80), {
+      play: (song) => playBirdsong(song),
+      phraseAudio: (t) => perch.lyrePhraseAudio(t),
+      birdiness: config?.settings.lyreBirdiness,
+      volume: sfx.volume,
+    })
+      .then((said) => {
+        if (said) {
+          lyreSingingUntil = nowMs() + said.ms;
+          scheduleRender(true);
+        } else petVoice('lyrebird');
+      })
+      .catch((err) => (console.warn('[perch lyrebird] phrase failed', err), petVoice('lyrebird')));
   }
 });
 // a native dialog is up (src/main/dialog-yield.ts): main made the window click-through; close the compose and the mic

@@ -1,29 +1,17 @@
 /**
- * The lyrebird copies your voice in a bird accent: the browser half (getUserMedia + Web Audio). The DSP and the plan
- * are pure and tested (src/shared/lyrebird/accent.ts); this file records and renders them.
+ * The lyrebird copies your voice as a bird: the browser half (getUserMedia + Web Audio). The DSP and the plan are pure
+ * and tested (src/shared/lyrebird/birdsong.ts); this file records, and wraps the song for playback.
  *
  * Privacy: the recording is a Float32Array in this renderer's memory only. It is never written anywhere, never sent
  * over IPC or the network, and dropped once the bird has sung it back. The mic tracks are stopped as soon as
  * recording ends (release, the 5 s cap, a cancel, a blur), so the system's mic indicator goes off with it.
  *
- * Learned phrases (typed, no mic) use the system voice (Web Speech). Chromium gives speechSynthesis no audio stream
- * to route into Web Audio, so the accent chain cannot process it; instead the voice is pitched right up with the
- * lyrebird's own chirps and trills around it, and the last word is sometimes repeated after a trill.
+ * Learned phrases (typed, no mic) go through the same bird voice: from the system voice's audio where main can get it
+ * (macOS `say`, src/main/lyre-tts.ts), otherwise from a pitch and rhythm model of the text with the Web Speech voice
+ * quietly underneath (Chromium gives speechSynthesis no stream to route into Web Audio).
  */
-import {
-  ACCENT_DEFAULTS,
-  MAX_RECORD_MS,
-  MIN_VOICED_MS,
-  clampAccent,
-  findSyllables,
-  pitchShiftGranular,
-  planAccent,
-  seededRandom,
-  vibratoDelayDepth,
-  voicedMs,
-  type AccentParams,
-  type AccentPlan,
-} from '../../shared/lyrebird/accent.js';
+import { MAX_RECORD_MS, MIN_VOICED_MS, findSyllables, voicedMs } from '../../shared/lyrebird/accent.js';
+import { BIRD_DEFAULTS, birdMix, renderBirdsong, renderTextBirdsong, type BirdParams, type BirdPlan, type Birdsong } from '../../shared/lyrebird/birdsong.js';
 
 // ---------------------------------------------------------------------------
 // Recording
@@ -172,125 +160,31 @@ export class MicRecorder {
 }
 
 // ---------------------------------------------------------------------------
-// The accent chain (Web Audio)
+// The bird voice (src/shared/lyrebird/birdsong.ts does the work; this wraps it for Web Audio)
 // ---------------------------------------------------------------------------
-
-/**
- * Wire the accent's tone chain into `ctx` and return its input. Voice → high-pass (thin out the chest) → split into a
- * whistly band-pass (+ a peaking lift at the same centre) and a little of the high-passed voice (so the words stay
- * clear) → a delay line whose time an LFO wobbles (the fast warble: vibrato without changing the timing) → a gentle
- * compressor → `dest`. Exported for tests (a recording fake context checks the parameters reach the nodes).
- */
-export function wireAccentChain(ctx: BaseAudioContext, dest: AudioNode, p: AccentParams = ACCENT_DEFAULTS): AudioNode {
-  const input = ctx.createGain();
-  const hp = ctx.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.value = 420;
-  hp.Q.value = 0.7;
-  const band = ctx.createBiquadFilter();
-  band.type = 'bandpass';
-  band.frequency.value = p.bandHz;
-  band.Q.value = p.bandQ;
-  const lift = ctx.createBiquadFilter();
-  lift.type = 'peaking';
-  lift.frequency.value = p.bandHz * 1.3;
-  lift.Q.value = 1.4;
-  lift.gain.value = 6;
-  const bandGain = ctx.createGain();
-  bandGain.gain.value = 1.6;
-  const dry = ctx.createGain();
-  dry.gain.value = p.dryMix;
-  const warble = ctx.createDelay(0.05);
-  warble.delayTime.value = 0.006;
-  const lfo = ctx.createOscillator();
-  lfo.type = 'sine';
-  lfo.frequency.value = p.vibratoHz;
-  const depth = ctx.createGain();
-  depth.gain.value = vibratoDelayDepth(p.vibratoHz, p.vibratoCents);
-  lfo.connect(depth).connect(warble.delayTime);
-  lfo.start(0);
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -20;
-  comp.ratio.value = 4;
-  input.connect(hp);
-  hp.connect(band).connect(lift).connect(bandGain).connect(warble);
-  hp.connect(dry).connect(warble);
-  warble.connect(comp).connect(dest);
-  return input;
-}
-
-/** A whistled chirp (or a fast trill) on its own path, not through the warble. */
-function scheduleChirp(ctx: BaseAudioContext, dest: AudioNode, at: number, dur: number, f0: number, f1: number, trill: boolean): void {
-  const o = ctx.createOscillator();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(f0, at);
-  o.frequency.exponentialRampToValueAtTime(f1, at + dur);
-  if (trill) {
-    const lfo = ctx.createOscillator();
-    lfo.type = 'square';
-    lfo.frequency.value = 26;
-    const d = ctx.createGain();
-    d.gain.value = f0 * 0.12;
-    lfo.connect(d).connect(o.frequency);
-    lfo.start(at);
-    lfo.stop(at + dur + 0.01);
-  }
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(0.22, at + Math.min(0.012, dur / 3));
-  g.gain.setValueAtTime(0.22, at + dur * 0.6);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g).connect(dest);
-  o.start(at);
-  o.stop(at + dur + 0.01);
-}
 
 export interface BirdVoice {
   buffer: AudioBuffer;
-  plan: AccentPlan;
+  plan: BirdPlan;
+}
+
+function toBuffer(song: Birdsong): AudioBuffer {
+  const ctx = new OfflineAudioContext(1, Math.max(1, song.samples.length), song.sampleRate);
+  const buf = ctx.createBuffer(1, Math.max(1, song.samples.length), song.sampleRate);
+  buf.copyToChannel(song.samples as Float32Array<ArrayBuffer>, 0);
+  return buf;
 }
 
 /**
- * Render a recording in the bird accent (OfflineAudioContext, faster than real time). Null when it heard too little
- * voice to copy.
+ * Sing a recording back as the bird: whistles that follow your pitch and rhythm, pliks on your consonants, a thin copy
+ * of your words underneath (`birdiness` sets the balance). Null when it heard too little voice to copy.
  */
-export async function renderBirdVoice(rec: Recording, opts: { params?: Partial<AccentParams>; seed?: number } = {}): Promise<BirdVoice | null> {
-  const p = clampAccent(opts.params);
+export async function renderBirdVoice(rec: Recording, opts: { birdiness?: number; params?: Partial<BirdParams>; seed?: number } = {}): Promise<BirdVoice | null> {
   const { samples, sampleRate } = rec;
-  const segs = findSyllables(samples, sampleRate, p.maxSyllableMs);
-  if (voicedMs(segs, sampleRate) < MIN_VOICED_MS) return null;
-  const shifted = pitchShiftGranular(samples, sampleRate, p.semitones, p.grainMs);
-  const plan = planAccent(segs, sampleRate, p, seededRandom(opts.seed ?? (Date.now() & 0xffff)));
-  const ctx = new OfflineAudioContext(1, Math.ceil((plan.duration + 0.25) * sampleRate), sampleRate);
-  const src = ctx.createBuffer(1, shifted.length, sampleRate);
-  src.copyToChannel(shifted as Float32Array<ArrayBuffer>, 0);
-  // normalise: a quiet recording still comes back at a sensible level
-  let peak = 0;
-  for (let i = 0; i < shifted.length; i++) peak = Math.max(peak, Math.abs(shifted[i]!));
-  const master = ctx.createGain();
-  master.gain.value = peak > 1e-4 ? Math.min(6, 0.7 / peak) : 1;
-  const chain = wireAccentChain(ctx, ctx.destination, p);
-  master.connect(chain);
-  for (const e of plan.events) {
-    if (e.kind === 'chirp') {
-      scheduleChirp(ctx, ctx.destination, e.at, e.dur, e.f0, e.f1, e.trill);
-      continue;
-    }
-    const s = ctx.createBufferSource();
-    s.buffer = src;
-    // the repeat is a touch higher and brighter, like a bird pushing the end of a phrase
-    if (e.repeat) s.detune.value = 120;
-    const g = ctx.createGain();
-    const dur = (e.to - e.from) / sampleRate;
-    g.gain.setValueAtTime(0, e.at);
-    g.gain.linearRampToValueAtTime(1, e.at + 0.008);
-    g.gain.setValueAtTime(1, e.at + Math.max(0.008, dur - 0.012));
-    g.gain.linearRampToValueAtTime(0, e.at + dur);
-    s.connect(g).connect(master);
-    s.start(e.at, e.from / sampleRate, dur);
-  }
-  const buffer = await ctx.startRendering();
-  return { buffer, plan };
+  if (voicedMs(findSyllables(samples, sampleRate), sampleRate) < MIN_VOICED_MS) return null;
+  const params = { ...opts.params, ...(opts.birdiness !== undefined ? { birdiness: opts.birdiness } : {}) };
+  const song = renderBirdsong(samples, sampleRate, { params, seed: opts.seed ?? (Date.now() & 0xffff) });
+  return song ? { buffer: toBuffer(song), plan: song.plan } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -300,29 +194,86 @@ export async function renderBirdVoice(rec: Recording, opts: { params?: Partial<A
 /** The system voice for a learned phrase: as high as it goes, a little quick (speechSynthesis pitch is 0..2). */
 export const PHRASE_VOICE = { pitch: 2, rate: 1.12 } as const;
 
-/** The last word of a phrase (letters and apostrophes), or '' — for the mimic's repeat. */
+/** The last word of a phrase (letters and apostrophes), or '' (kept for the bubble and tests). */
 export function lastWord(text: string): string {
   const words = text.match(/[\p{L}\p{N}']+/gu);
   return words ? words[words.length - 1]! : '';
 }
 
+/** How loud the system voice sits under a text-modelled song, from the words-layer level (birdsong.ts birdMix). */
+export function phraseVoiceVolume(birdiness: number, volume = 1): number {
+  return Math.max(0, Math.min(1, volume * (0.15 + 0.85 * birdMix(birdiness).voice)));
+}
+
+export interface SayAsBirdOptions {
+  /** plays a rendered song (the overlay wraps it in an AudioBuffer at the pet's volume) */
+  play: (song: Birdsong) => void;
+  /** the system voice's audio for the phrase (main/lyre-tts.ts), or null where that cannot be had */
+  phraseAudio?: (text: string) => Promise<Recording | null>;
+  birdiness?: number;
+  /** the pet's sound volume, 0..1 (for the system voice under a text-modelled song) */
+  volume?: number;
+  seed?: number;
+  voice?: SpeechSynthesisVoice | null;
+  /** how long to wait for `phraseAudio` before singing from the text instead, ms */
+  waitMs?: number;
+}
+
+/** How long a phrase waits for the system voice's audio before it sings from the text model instead. */
+export const PHRASE_AUDIO_WAIT_MS = 2500;
+
+export interface SaidAsBird {
+  /** 'voice': the system voice's audio sung through the bird voice; 'text': the text-modelled song (with the system
+   * voice quietly underneath when there is one) */
+  via: 'voice' | 'text';
+  /** how long it sings, ms */
+  ms: number;
+}
+
 /**
- * Say a learned phrase as the lyrebird: a plik first, the phrase in a pitched-up system voice, a chirp now and then
- * on a word boundary, and sometimes a trill and the last word again. `chirp(id)` plays one of its synth voices.
- * Resolves when done (or at once when there is no speech engine: the caller plays its babble instead).
+ * Say a learned phrase as the lyrebird, through the same bird voice as a copy of yours. Best: the system voice's
+ * audio for the phrase (macOS), analysed and resung like a recording, so its tune, rhythm and a thin copy of the words
+ * come through. Otherwise: a song from a pitch and rhythm model of the text, with the system voice (Web Speech, which
+ * Chromium cannot route into Web Audio) quietly underneath for the words. Null for an empty phrase.
  */
-export function sayAsBird(
-  text: string,
-  chirp: (id: string) => void,
-  opts: { random?: () => number; voice?: SpeechSynthesisVoice | null; /** the pet's sound volume, 0..1 */ volume?: number } = {},
-): Promise<boolean> {
+export async function sayAsBird(text: string, opts: SayAsBirdOptions): Promise<SaidAsBird | null> {
+  if (!text.trim()) return null;
+  const birdiness = opts.birdiness ?? BIRD_DEFAULTS.birdiness;
+  const seed = opts.seed ?? (Date.now() & 0xffff);
+  // the system voice's audio, if it comes quickly (a first `say` can take seconds; main caches it for next time)
+  const audio = await Promise.race([
+    (opts.phraseAudio?.(text) ?? Promise.resolve(null)).catch(() => null),
+    new Promise<null>((res) => setTimeout(() => res(null), opts.waitMs ?? PHRASE_AUDIO_WAIT_MS)),
+  ]);
+  if (audio && audio.samples.length) {
+    const song = renderBirdsong(audio.samples, audio.sampleRate, { params: { birdiness }, seed });
+    if (song) {
+      opts.play(song);
+      return { via: 'voice', ms: (song.samples.length / song.sampleRate) * 1000 };
+    }
+  }
+  const song = renderTextBirdsong(text, 24000, { params: { birdiness }, seed });
+  if (!song) return null;
+  opts.play(song);
+  // the words, quietly, under the song: the speech starts where the modelled syllables do (after the intro)
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
-  const random = opts.random ?? Math.random;
-  if (!synth || !text.trim()) return Promise.resolve(false);
-  return voicesOf(synth).then((voices) => {
-    const voice = opts.voice ?? voices.find((v) => v.localService && /^en/i.test(v.lang)) ?? voices[0] ?? null;
-    return voice ? sing(synth, voice, text, chirp, random, opts.volume) : false;
-  });
+  if (synth) {
+    void voicesOf(synth).then((voices) => {
+      const voice = opts.voice ?? voices.find((v) => v.localService && /^en/i.test(v.lang)) ?? voices[0] ?? null;
+      if (!voice) return;
+      setTimeout(() => {
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = voice;
+        u.lang = voice.lang;
+        u.pitch = PHRASE_VOICE.pitch;
+        u.rate = PHRASE_VOICE.rate;
+        u.volume = phraseVoiceVolume(birdiness, opts.volume ?? 1);
+        synth.speak(u);
+      }, Math.round(song.plan.speechAt * 1000));
+    });
+  }
+  return { via: 'text', ms: (song.samples.length / song.sampleRate) * 1000 };
 }
 
 /**
@@ -354,38 +305,4 @@ export function warmVoices(): void {
   } catch {
     /* no speech engine */
   }
-}
-
-function sing(synth: SpeechSynthesis, voice: SpeechSynthesisVoice, text: string, chirp: (id: string) => void, random: () => number, volume?: number): Promise<boolean> {
-  const utter = (t: string) =>
-    new Promise<void>((res) => {
-      const u = new SpeechSynthesisUtterance(t);
-      u.voice = voice;
-      u.lang = voice.lang;
-      u.pitch = PHRASE_VOICE.pitch;
-      u.rate = PHRASE_VOICE.rate;
-      u.volume = Math.max(0, Math.min(1, volume ?? 1));
-      let words = 0;
-      u.onboundary = (e) => {
-        if (e.name === 'word' && words++ > 0 && random() < 0.3) chirp('lyre-click');
-      };
-      u.onend = () => res();
-      u.onerror = () => res();
-      synth.speak(u);
-    });
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  return (async () => {
-    synth.cancel();
-    chirp('lyre-plik');
-    await wait(420);
-    await utter(text);
-    const last = lastWord(text);
-    if (last && random() < 0.5) {
-      chirp('lyre-whimper');
-      await wait(380);
-      await utter(last);
-    }
-    chirp('lyre-plik');
-    return true;
-  })();
 }

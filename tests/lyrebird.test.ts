@@ -5,10 +5,7 @@
  */
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ACCENT_DEFAULTS, ACCENT_LIMITS, MAX_RECORD_MS, clampAccent, findSyllables, pitchRatio, pitchShiftGranular, planAccent, seededRandom,
-  vibratoDelayDepth, voicedMs,
-} from '../src/shared/lyrebird/accent.js';
+import { MAX_RECORD_MS, findSyllables, pitchRatio, pitchShiftGranular, seededRandom, voicedMs } from '../src/shared/lyrebird/accent.js';
 import { PHRASES_MAX, PHRASE_MAX_CHARS, forgetPhrase, pickPhrase, sanitizePhrase, sanitizePhraseList, teachPhrase, teachRefusal } from '../src/shared/lyrebird/phrases.js';
 import {
   MIMIC_FIRST_MS, MIMIC_GAP_MS, PERCH_CHIMES, PHRASE_GAP_MS, WILD_BIRDS, mimicDue, mimicMessage, mimicPetClips, nextAt, parseMimicMessage, pickMimic,
@@ -17,7 +14,8 @@ import { COPY_VOICE_HELP, COPY_VOICE_LABEL, micProblemBubble, micProblemDisables
 import { enableLyreMic } from '../src/main/lyre-mic.js';
 import { defaultSettings, migrate, pickIpcWritable, sanitizeSettings } from '../src/shared/settings.js';
 import { parseMenuAction } from '../src/shared/popover.js';
-import { MicError, MicRecorder, PHRASE_VOICE, hasMicrophone, lastWord, sayAsBird, wireAccentChain } from '../src/renderer/voice/mimic.js';
+import { MicError, MicRecorder, PHRASE_VOICE, hasMicrophone, lastWord, phraseVoiceVolume, sayAsBird } from '../src/renderer/voice/mimic.js';
+import type { Birdsong } from '../src/shared/lyrebird/birdsong.js';
 import { LYRE_VOICES, LYRE_VOICE_IDS, type LyreVoiceId } from '../src/renderer/voice/lyre-voices.js';
 import { SFX_IDS } from '../src/renderer/voice/sfx.js';
 import { CLIP_FOR, PETTING_LOOP, REACTION_SFX, SPECIES_CALL, SYNTH_VOICED, TOUCH_KEYS, synthVoiceKind } from '../src/shared/sound-map.js';
@@ -62,15 +60,15 @@ function bursts(spec: [onS: number, offS: number][], hz = 200): Float32Array {
   return x;
 }
 
-describe('the bird accent: time-preserving pitch shift', () => {
+describe('the voice layer: time-preserving pitch shift', () => {
   it('keeps the length (the timing) and raises the pitch by the ratio', () => {
     const x = sine(220, 1.0);
-    const y = pitchShiftGranular(x, SR, 12, ACCENT_DEFAULTS.grainMs);
+    const y = pitchShiftGranular(x, SR, 12, 46);
     expect(y.length).toBe(x.length);
     expect(zeroCrossHz(y)).toBeGreaterThan(220 * 2 * 0.93);
     expect(zeroCrossHz(y)).toBeLessThan(220 * 2 * 1.07);
-    const z = pitchShiftGranular(x, SR, ACCENT_DEFAULTS.semitones, ACCENT_DEFAULTS.grainMs);
-    const want = 220 * pitchRatio(ACCENT_DEFAULTS.semitones);
+    const z = pitchShiftGranular(x, SR, 5, 40);
+    const want = 220 * pitchRatio(5);
     expect(Math.abs(zeroCrossHz(z) - want) / want).toBeLessThan(0.07);
   });
 
@@ -83,31 +81,12 @@ describe('the bird accent: time-preserving pitch shift', () => {
     for (let i = 0; i < a.length; i++) expect(Math.abs(b[i]!.start - a[i]!.start) / SR).toBeLessThan(0.04);
   });
 
-  it('parameters are clamped to ranges that still sound like a bird and keep the words', () => {
-    expect(clampAccent()).toEqual(ACCENT_DEFAULTS);
-    const wild = clampAccent({ semitones: 40, vibratoHz: 0.1, bandHz: 99999, dryMix: -1, chirpChance: 2, grainMs: Number.NaN });
-    expect(wild.semitones).toBe(ACCENT_LIMITS.semitones[1]);
-    expect(wild.vibratoHz).toBe(ACCENT_LIMITS.vibratoHz[0]);
-    expect(wild.bandHz).toBe(ACCENT_LIMITS.bandHz[1]);
-    expect(wild.dryMix).toBe(ACCENT_LIMITS.dryMix[0]);
-    expect(wild.chirpChance).toBe(1);
-    expect(wild.grainMs).toBe(ACCENT_DEFAULTS.grainMs);
-    // the defaults: up (not down), a fast warble, a whistly band in the bird range, about 5 s of recording
-    expect(ACCENT_DEFAULTS.semitones).toBeGreaterThanOrEqual(7);
-    expect(ACCENT_DEFAULTS.vibratoHz).toBeGreaterThanOrEqual(8);
-    expect(ACCENT_DEFAULTS.bandHz).toBeGreaterThanOrEqual(1500);
-    expect(ACCENT_DEFAULTS.bandHz).toBeLessThanOrEqual(3000);
+  it('records about 5 s at most', () => {
     expect(MAX_RECORD_MS).toBe(5000);
-  });
-
-  it('the warble depth gives the asked-for vibrato', () => {
-    const d = vibratoDelayDepth(11, 55);
-    // Δf/f = 2π·f·D
-    expect(2 * Math.PI * 11 * d).toBeCloseTo(Math.pow(2, 55 / 1200) - 1, 6);
   });
 });
 
-describe('the bird accent: syllables and the plan', () => {
+describe('syllables', () => {
   it('finds the voiced runs and ignores the noise floor', () => {
     const x = bursts([[0.25, 0.3], [0.2, 0.3], [0.3, 0.2]]);
     const s = findSyllables(x, SR);
@@ -123,38 +102,6 @@ describe('the bird accent: syllables and the plan', () => {
     const s = findSyllables(x, SR, 380);
     expect(s.length).toBeGreaterThanOrEqual(4);
     for (const seg of s) expect((seg.end - seg.start) / SR).toBeLessThan(0.45);
-  });
-
-  it('lays syllables out in order with chirps between them, a pick-up and a flourish', () => {
-    const segs = findSyllables(bursts([[0.25, 0.3], [0.2, 0.3], [0.3, 0.2]]), SR);
-    const plan = planAccent(segs, SR, { ...ACCENT_DEFAULTS, chirpChance: 1, repeatChance: 0 }, seededRandom(1));
-    const voices = plan.events.filter((e) => e.kind === 'voice');
-    expect(voices.length).toBe(3);
-    for (let i = 1; i < plan.events.length; i++) expect(plan.events[i]!.at).toBeGreaterThanOrEqual(plan.events[i - 1]!.at);
-    expect(plan.events[0]!.kind).toBe('chirp');
-    expect(plan.events[plan.events.length - 1]!.kind).toBe('chirp');
-    expect(plan.events.filter((e) => e.kind === 'chirp').length).toBeGreaterThanOrEqual(4);
-    // the chirps are bird-range whistles
-    for (const e of plan.events) if (e.kind === 'chirp') for (const f of [e.f0, e.f1]) expect(f).toBeGreaterThan(1500);
-    expect(plan.repeated).toBe(false);
-  });
-
-  it('sometimes repeats the last word after a trill, like a mimic', () => {
-    const segs = findSyllables(bursts([[0.25, 0.3], [0.2, 0.3], [0.3, 0.2]]), SR);
-    const plan = planAccent(segs, SR, { ...ACCENT_DEFAULTS, repeatChance: 1 }, seededRandom(3));
-    expect(plan.repeated).toBe(true);
-    const rep = plan.events.filter((e) => e.kind === 'voice' && e.repeat);
-    expect(rep.length).toBe(1);
-    const last = segs[segs.length - 1]!;
-    expect(rep[0]).toMatchObject({ from: last.start, to: last.end });
-    expect(plan.events.some((e) => e.kind === 'chirp' && e.trill)).toBe(true);
-  });
-
-  it('the same seed gives the same plan; a different one may not', () => {
-    const segs = findSyllables(bursts([[0.25, 0.3], [0.2, 0.3], [0.3, 0.2]]), SR);
-    const a = planAccent(segs, SR, ACCENT_DEFAULTS, seededRandom(42));
-    const b = planAccent(segs, SR, ACCENT_DEFAULTS, seededRandom(42));
-    expect(a).toEqual(b);
   });
 });
 
@@ -236,27 +183,6 @@ function fakeCtx(): { ctx: BaseAudioContext; nodes: FakeNode[] } {
   } as unknown as BaseAudioContext;
   return { ctx, nodes };
 }
-
-describe('the accent chain (Web Audio): its parameters reach the nodes', () => {
-  it('a whistly band-pass, a high-pass, a peaking lift, a warble LFO on a delay line, a compressor', () => {
-    const { ctx, nodes } = fakeCtx();
-    const p = clampAccent({ bandHz: 2500, bandQ: 1.5, vibratoHz: 12, vibratoCents: 60 });
-    const dest = { kind: 'dest' } as unknown as AudioNode;
-    wireAccentChain(ctx, dest, p);
-    const biq = nodes.filter((n) => n.kind === 'biquad');
-    const band = biq.find((n) => n.type === 'bandpass')!;
-    expect(band.frequency.value).toBe(2500);
-    expect(band.Q.value).toBe(1.5);
-    expect(biq.find((n) => n.type === 'highpass')).toBeTruthy();
-    expect(biq.find((n) => n.type === 'peaking')!.gain.value).toBeGreaterThan(0);
-    const lfo = nodes.find((n) => n.kind === 'osc')!;
-    expect(lfo.frequency.value).toBe(12);
-    const depth = lfo.out[0]!;
-    expect(depth.gain.value).toBeCloseTo(vibratoDelayDepth(12, 60), 9);
-    expect(nodes.some((n) => n.kind === 'delay')).toBe(true);
-    expect(nodes.some((n) => n.kind === 'comp')).toBe(true);
-  });
-});
 
 describe('the settings', () => {
   it('voice copy is off by default and knows no phrases', () => {
@@ -846,34 +772,71 @@ describe('a learned phrase in the bird voice (Web Speech, no mic)', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('says it high and quick, at the pet volume, with chirps around it, and may repeat the last word', async () => {
+  /** A spoken phrase, synthesised: a few voiced bursts at a speaking pitch (stands in for the system voice's audio). */
+  const fakePhraseAudio = () => ({ samples: bursts([[0.25, 0.1], [0.3, 0.2]], 190), sampleRate: SR });
+
+  it('sings the system voice\'s audio through the bird voice when main can get it (macOS), and nothing is spoken over it', async () => {
     synth.voices = [{ name: 'Karen', lang: 'en-AU', localService: true }];
-    const chirps: string[] = [];
-    const ok = await sayAsBird('good morning', (id) => chirps.push(id), { random: () => 0.1, volume: 0.4 });
-    expect(ok).toBe(true);
-    expect(synth.spoken.map((u) => u.text)).toEqual(['good morning', 'morning']);
-    for (const u of synth.spoken) expect(u).toMatchObject({ pitch: PHRASE_VOICE.pitch, rate: PHRASE_VOICE.rate, volume: 0.4 });
-    expect(chirps[0]).toBe('lyre-plik');
-    expect(chirps[chirps.length - 1]).toBe('lyre-plik');
+    const played: Birdsong[] = [];
+    const asked: string[] = [];
+    const said = await sayAsBird('good morning', {
+      play: (s) => played.push(s),
+      phraseAudio: (t) => (asked.push(t), Promise.resolve(fakePhraseAudio())),
+      seed: 3,
+    });
+    expect(asked).toEqual(['good morning']);
+    expect(said?.via).toBe('voice');
+    expect(played).toHaveLength(1);
+    expect(said!.ms).toBeCloseTo((played[0]!.samples.length / played[0]!.sampleRate) * 1000, 3);
+    expect(played[0]!.plan.events.some((e) => e.kind === 'voice')).toBe(true);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(synth.spoken).toEqual([]);
+  });
+
+  it('no phrase audio (not a Mac, or it failed): a song from the text, with the system voice quietly underneath', async () => {
+    vi.useFakeTimers();
+    synth.voices = [{ name: 'Karen', lang: 'en-AU', localService: true }];
+    const played: Birdsong[] = [];
+    const said = await sayAsBird('time for a cuppa', { play: (s) => played.push(s), phraseAudio: () => Promise.resolve(null), birdiness: 0.7, volume: 0.8, seed: 1 });
+    expect(said?.via).toBe('text');
+    expect(played).toHaveLength(1);
+    // whistles only: no recorded voice in a text-modelled song
+    expect(played[0]!.plan.events.some((e) => e.kind === 'voice')).toBe(false);
+    expect(synth.spoken).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(synth.spoken).toHaveLength(1);
+    expect(synth.spoken[0]).toMatchObject({ text: 'time for a cuppa', pitch: PHRASE_VOICE.pitch, rate: PHRASE_VOICE.rate });
+    expect(synth.spoken[0]!.volume).toBeCloseTo(phraseVoiceVolume(0.7, 0.8), 6);
+    expect(synth.spoken[0]!.volume).toBeLessThan(0.5);
+    vi.useRealTimers();
     expect(lastWord("it's tea time!")).toBe('time');
   });
 
-  it('waits for the voices to load (Chromium lists none at first)', async () => {
-    const said = sayAsBird('hello', () => undefined, { random: () => 0.9 });
-    setTimeout(() => {
-      synth.voices = [{ name: 'Karen', lang: 'en-AU', localService: true }];
-      synth.dispatchEvent(new Event('voiceschanged'));
-    }, 20);
-    expect(await said).toBe(true);
-    expect(synth.spoken.map((u) => u.text)).toEqual(['hello']);
-  });
-
-  it('no speech voices at all: false, so the overlay whistles instead', async () => {
+  it('a slow system voice (a first `say`): sings from the text rather than keep you waiting', async () => {
     vi.useFakeTimers();
-    const said = sayAsBird('hello', () => undefined);
-    await vi.advanceTimersByTimeAsync(3200);
-    expect(await said).toBe(false);
-    expect(synth.spoken).toEqual([]);
+    const played: Birdsong[] = [];
+    const said = sayAsBird('hello Echo', { play: (s) => played.push(s), phraseAudio: () => new Promise(() => undefined), waitMs: 300 });
+    await vi.advanceTimersByTimeAsync(320);
+    expect((await said)?.via).toBe('text');
+    expect(played).toHaveLength(1);
     vi.useRealTimers();
   });
+
+  it('the words layer is quieter the birdier it is', () => {
+    expect(phraseVoiceVolume(0.2)).toBeGreaterThan(phraseVoiceVolume(0.7));
+    expect(phraseVoiceVolume(0.7)).toBeGreaterThan(phraseVoiceVolume(1));
+    expect(phraseVoiceVolume(1)).toBeGreaterThan(0);
+    expect(phraseVoiceVolume(0, 0.5)).toBeLessThanOrEqual(0.5);
+  });
+
+  it('no speech engine at all: still a song from the text; an empty phrase: nothing', async () => {
+    vi.stubGlobal('window', {});
+    const played: Birdsong[] = [];
+    const said = await sayAsBird('hello', { play: (s) => played.push(s) });
+    expect(said?.via).toBe('text');
+    expect(played).toHaveLength(1);
+    expect(await sayAsBird('   ', { play: (s) => played.push(s) })).toBeNull();
+    expect(played).toHaveLength(1);
+  });
+
 });

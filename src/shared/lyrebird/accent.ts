@@ -1,85 +1,17 @@
 /**
- * The lyrebird's "bird accent" for your voice: the pure DSP and planning half (no Web Audio, so it is unit-tested on
- * plain sample buffers). src/renderer/voice/mimic.ts renders the plan through Web Audio (a whistly band-pass, a fast
- * warble from a modulated delay line, chirps and trills from oscillators) on an OfflineAudioContext.
+ * The lyrebird's voice copy: the shared signal helpers (no Web Audio, unit-tested on plain sample buffers). The bird
+ * voice itself is src/shared/lyrebird/birdsong.ts; src/renderer/voice/mimic.ts records and plays it.
  *
- * How the accent is made (and why it is not a chipmunk speed-up):
- *  1. pitchShiftGranular: overlapping Hann-windowed grains (~46 ms, 4× overlap) are each resampled up by the pitch
- *     ratio and laid back at their ORIGINAL times. The pitch rises (+9 semitones by default) while the timing stays
- *     exactly the same: a 2 s phrase is still 2 s long. A plain speed-up would make it shorter.
- *  2. findSyllables: a 10 ms RMS envelope finds the voiced runs; long runs are chopped at their quietest point so the
- *     words come out as separate bird-like syllables.
- *  3. planAccent: the syllables are laid out with short gaps, a chirp or trill in most gaps, a pick-up "plik" before
- *     and a flourish after, and sometimes the last word again after a trill, the way a mimic repeats a phrase's end.
+ *  - pitchShiftGranular: overlapping Hann-windowed grains (~46 ms, 4x overlap) each resampled by the pitch ratio and
+ *    laid back at their ORIGINAL times, so the pitch (and the formants with it) rise while the timing stays the same.
+ *    The bird voice uses it for the thin real-voice layer under the whistles.
+ *  - findSyllables: a 10 ms RMS envelope finds the voiced runs; long runs are chopped at their quietest point.
  *
- * Nothing here keeps audio anywhere: every function takes a buffer and returns a new one or a plan of offsets.
+ * Nothing here keeps audio anywhere: every function takes a buffer and returns a new one or a list of offsets.
  */
 
-export interface AccentParams {
-  /** pitch shift up, semitones (time-preserving) */
-  semitones: number;
-  /** granular grain length, ms */
-  grainMs: number;
-  /** warble (vibrato) rate, Hz */
-  vibratoHz: number;
-  /** warble depth, cents */
-  vibratoCents: number;
-  /** centre of the whistly band-pass, Hz */
-  bandHz: number;
-  /** band-pass Q */
-  bandQ: number;
-  /** how much of the un-banded (high-passed) voice is kept, for the words to stay clear (0..1) */
-  dryMix: number;
-  /** chance of a chirp or trill in a gap between syllables */
-  chirpChance: number;
-  /** chance the last word is repeated at the end */
-  repeatChance: number;
-  /** voiced runs longer than this are chopped into syllables, ms */
-  maxSyllableMs: number;
-  /** pause added between syllables, ms */
-  gapMs: number;
-}
-
-export const ACCENT_DEFAULTS: Readonly<AccentParams> = {
-  semitones: 9,
-  grainMs: 46,
-  vibratoHz: 11,
-  vibratoCents: 55,
-  bandHz: 2300,
-  bandQ: 1.2,
-  dryMix: 0.45,
-  chirpChance: 0.7,
-  repeatChance: 0.45,
-  maxSyllableMs: 380,
-  gapMs: 70,
-};
-
-/** Each parameter's safe range: kept up high enough to sound like a bird, low enough for the words to survive. */
-export const ACCENT_LIMITS: Readonly<Record<keyof AccentParams, readonly [number, number]>> = {
-  semitones: [5, 12],
-  grainMs: [20, 90],
-  vibratoHz: [6, 16],
-  vibratoCents: [15, 120],
-  bandHz: [1200, 3500],
-  bandQ: [0.5, 4],
-  dryMix: [0.15, 0.8],
-  chirpChance: [0, 1],
-  repeatChance: [0, 1],
-  maxSyllableMs: [150, 800],
-  gapMs: [20, 200],
-};
-
-export function clampAccent(p: Partial<AccentParams> = {}): AccentParams {
-  const out = { ...ACCENT_DEFAULTS };
-  for (const k of Object.keys(ACCENT_LIMITS) as (keyof AccentParams)[]) {
-    const v = p[k];
-    if (typeof v === 'number' && Number.isFinite(v)) {
-      const [lo, hi] = ACCENT_LIMITS[k];
-      out[k] = Math.min(hi, Math.max(lo, v));
-    }
-  }
-  return out;
-}
+/** Voiced runs longer than this are chopped into syllables, ms. */
+export const MAX_SYLLABLE_MS = 380;
 
 /** The most it records: about 5 s. */
 export const MAX_RECORD_MS = 5000;
@@ -91,11 +23,6 @@ export const REPLY_DELAY_MS = 650;
 /** Pitch ratio for a shift in semitones. */
 export function pitchRatio(semitones: number): number {
   return Math.pow(2, semitones / 12);
-}
-
-/** Modulated-delay depth (seconds) that gives a vibrato of ±`cents` at `hz`: Δf/f = 2π·hz·D. */
-export function vibratoDelayDepth(hz: number, cents: number): number {
-  return (Math.pow(2, cents / 1200) - 1) / (2 * Math.PI * hz);
 }
 
 /** A small seeded PRNG (mulberry32), so a phrase's chirps are reproducible in tests and the preview clip. */
@@ -195,7 +122,7 @@ export function rmsFrames(x: Float32Array, sampleRate: number, frameMs = 10): Fl
  * peak), short gaps bridged, tiny blips dropped, a little padding, and runs over `maxSyllableMs` chopped at their
  * quietest frame.
  */
-export function findSyllables(x: Float32Array, sampleRate: number, maxSyllableMs = ACCENT_DEFAULTS.maxSyllableMs): Segment[] {
+export function findSyllables(x: Float32Array, sampleRate: number, maxSyllableMs = MAX_SYLLABLE_MS): Segment[] {
   const frameMs = 10;
   const f = Math.max(1, Math.round((frameMs / 1000) * sampleRate));
   const env = rmsFrames(x, sampleRate, frameMs);
@@ -247,65 +174,4 @@ export function findSyllables(x: Float32Array, sampleRate: number, maxSyllableMs
 /** Total voiced time of the segments, ms. */
 export function voicedMs(segs: readonly Segment[], sampleRate: number): number {
   return (segs.reduce((n, s) => n + (s.end - s.start), 0) / sampleRate) * 1000;
-}
-
-export type AccentEvent =
-  /** play the (pitch-shifted) source from sample `from` to `to` at `at` seconds */
-  | { kind: 'voice'; from: number; to: number; at: number; repeat: boolean }
-  /** a whistled chirp sweeping f0 → f1; `trill` warbles it fast */
-  | { kind: 'chirp'; at: number; dur: number; f0: number; f1: number; trill: boolean };
-
-export interface AccentPlan {
-  events: AccentEvent[];
-  /** seconds */
-  duration: number;
-  /** the last word comes again at the end */
-  repeated: boolean;
-}
-
-/** Words: syllables closer than this (seconds) belong to one word. */
-const WORD_GAP_S = 0.14;
-
-/**
- * Lay out the bird's version: a pick-up chirp, the syllables in order with a short pause (and usually a chirp) between
- * them, sometimes a trill and the last word again, and a closing flourish.
- */
-export function planAccent(segs: readonly Segment[], sampleRate: number, p: AccentParams, random: () => number): AccentPlan {
-  const events: AccentEvent[] = [];
-  const chirp = (at: number, dur: number, trill = false): number => {
-    const up = random() < 0.6;
-    const lo = 1700 + random() * 900;
-    const hi = lo * (1.35 + random() * 0.5);
-    events.push({ kind: 'chirp', at, dur, f0: up ? lo : hi, f1: up ? hi : lo, trill });
-    return at + dur;
-  };
-  if (!segs.length) return { events, duration: 0, repeated: false };
-  let t = chirp(0, 0.09) + 0.05;
-  const gap = p.gapMs / 1000;
-  for (let i = 0; i < segs.length; i++) {
-    const s = segs[i]!;
-    events.push({ kind: 'voice', from: s.start, to: s.end, at: t, repeat: false });
-    t += (s.end - s.start) / sampleRate;
-    if (i < segs.length - 1) {
-      const natural = Math.min(0.25, Math.max(0, (segs[i + 1]!.start - s.end) / sampleRate));
-      const pause = gap + natural * 0.5;
-      if (random() < p.chirpChance && pause >= 0.05) chirp(t + 0.01, Math.min(0.09, pause - 0.02), random() < 0.25);
-      t += pause;
-    }
-  }
-  // the last word: the trailing syllables with short gaps between them
-  let first = segs.length - 1;
-  while (first > 0 && (segs[first]!.start - segs[first - 1]!.end) / sampleRate < WORD_GAP_S) first--;
-  const lastWord = segs.slice(first);
-  const wordS = (lastWord[lastWord.length - 1]!.end - lastWord[0]!.start) / sampleRate;
-  const repeated = wordS <= 1.4 && random() < p.repeatChance;
-  if (repeated) {
-    t = chirp(t + 0.08, 0.2, true) + 0.08;
-    for (const s of lastWord) {
-      events.push({ kind: 'voice', from: s.start, to: s.end, at: t, repeat: true });
-      t += (s.end - s.start) / sampleRate + 0.02;
-    }
-  }
-  t = chirp(t + 0.06, 0.12) + 0.05;
-  return { events, duration: t, repeated };
 }

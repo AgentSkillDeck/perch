@@ -1,5 +1,6 @@
 import { app, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { micProblemFor } from '../shared/lyrebird/mic.js';
+import { phraseAudio } from './lyre-tts.js';
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
 import { pickIpcWritable } from '../shared/settings.js';
 import { TRICKS } from '../shared/tricks/index.js';
@@ -264,6 +265,12 @@ export function registerIpc(deps: IpcDeps): void {
     const bird = deps.household?.all().find((x) => x.species() === 'lyrebird') ?? pet;
     bird.lyreMicProblem(p);
     pushSettingsChanged(deps);
+  });
+
+  // a learned phrase's audio from the system voice, for the lyrebird to sing through its bird voice (null: not here)
+  ipcMain.handle('overlay:lyre-phrase-audio', async (e, text: unknown) => {
+    if (!topFrame(e) || overlays.displayIdFor(e.sender.id) === null || typeof text !== 'string') return null;
+    return phraseAudio(text.slice(0, 80));
   });
 
   ipcMain.on('overlay:open-settings', (e) => {

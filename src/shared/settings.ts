@@ -16,6 +16,7 @@ import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js
 import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 import { sanitizePetProfile, type PetProfile } from './my-pet/profile.js';
 import { sanitizePhraseList } from './lyrebird/phrases.js';
+import { LYRE_BIRDINESS_DEFAULT } from './lyrebird/birdsong.js';
 
 export const SETTINGS_VERSION = 10;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
@@ -270,6 +271,11 @@ export interface Settings {
   lyreCopyVoice: boolean;
   /** Short phrases the lyrebird has learned from its menu (src/shared/lyrebird/phrases.ts). Local only. */
   lyrePhrases: string[];
+  /**
+   * How much the lyrebird's copy is bird and how much your words (0..1, src/shared/lyrebird/birdsong.ts birdMix): at 1
+   * nearly all whistle, at 0 the words come through clearly. No Den control yet; the default is LYRE_BIRDINESS_DEFAULT.
+   */
+  lyreBirdiness: number;
 }
 
 /**
@@ -375,6 +381,7 @@ export function defaultSettings(): Settings {
     wardrobe: defaultWardrobe(),
     lyreCopyVoice: false,
     lyrePhrases: [],
+    lyreBirdiness: LYRE_BIRDINESS_DEFAULT,
   };
 }
 
@@ -541,6 +548,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.keepDiary = bool(r.keepDiary, out.keepDiary);
   out.lyreCopyVoice = bool(r.lyreCopyVoice, out.lyreCopyVoice);
   if (r.lyrePhrases !== undefined) out.lyrePhrases = sanitizePhraseList(r.lyrePhrases);
+  if (typeof r.lyreBirdiness === 'number' && Number.isFinite(r.lyreBirdiness)) out.lyreBirdiness = Math.round(Math.min(1, Math.max(0, r.lyreBirdiness)) * 100) / 100;
   if (isRecord(r.petNames)) {
     const names: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.petNames)) {
@@ -601,7 +609,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  *
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
- * the lyrebird's `lyreCopyVoice` (off) and `lyrePhrases` (none),
+ * the lyrebird's `lyreCopyVoice` (off), `lyrePhrases` (none) and `lyreBirdiness` (the default balance),
  * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
  * The wardrobe migrates by shape instead: a v0.1.1 save (no album fields) gets its schedule and pity timer rebuilt in
  * sanitizeWardrobe (migrateLegacyWardrobe, src/shared/wardrobe.ts), keeping every found id.
