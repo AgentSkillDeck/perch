@@ -13,7 +13,7 @@
 import type { BehaviourPick } from './behaviour/chooser.js';
 import { logUniform } from './behaviour/chooser.js';
 import type { Ledge } from './perch-windows.js';
-import { clampToBounds, flightBounds, flightSpec, pathLength, planFlight, type FlightPoint } from './behaviour/temperament.js';
+import { clampToBounds, flightBounds, flightSpec, pathDurationMs, planFlight, type FlightPoint } from './behaviour/temperament.js';
 
 export type PetMode = 'idle' | 'walk' | 'run' | 'sit' | 'sleep' | 'drag' | 'fall' | 'trick';
 
@@ -182,7 +182,7 @@ export type PetAction =
    * fly a given path (a household show-off loop); clamped to the work area. Without travel (reduced motion, quiet):
    * `calm` held in place instead.
    */
-  | { type: 'fly'; id: string; anim: string; path: FlightPoint[]; calm: string; speedMul?: number };
+  | { type: 'fly'; id: string; anim: string; path: FlightPoint[]; calm: string; speedMul?: number; endOnPath?: boolean };
 
 /** Longest patrol leg (§2). */
 export const PATROL_MAX_PX = 600;
@@ -476,7 +476,7 @@ export function createPet(displays: DisplayInfo[], opts?: { x?: number; y?: numb
 
 /** Which sprite animation to show for a state: trick.anim → behaviour.anim (idle/sit) → the mode. */
 /** Anims that are themselves a way of travelling (or flying): they keep showing while the pet translates. */
-export const TRAVEL_ANIMS: ReadonlySet<string> = new Set(['walk', 'run', 'slide', 'bellySlide', 'tumble', 'fall', 'drag', 'fly', 'hop', 'flap']);
+export const TRAVEL_ANIMS: ReadonlySet<string> = new Set(['walk', 'run', 'slide', 'bellySlide', 'tumble', 'fall', 'drag', 'fly', 'glide', 'hop', 'flap']);
 
 /** Airborne on a planned flight (temperament): no gravity, no floor snapping until it lands. */
 export function isFlying(s: Pick<PetState, 'mode' | 'trick'>): boolean {
@@ -498,6 +498,9 @@ export function isTravelling(s: PetState): boolean {
  */
 export function animationFor(s: PetState): string {
   if (isTravelling(s)) {
+    // a flight path may name its own anim per stretch (the lyrebird beats up with 'fly' and comes down in a 'glide')
+    const leg = s.mode === 'trick' && s.trick?.motion === 'flight' ? s.trick.path?.[s.trick.phase]?.anim : undefined;
+    if (leg && TRAVEL_ANIMS.has(leg)) return leg;
     const own = s.mode === 'trick' ? s.trick?.anim : undefined;
     if (own && TRAVEL_ANIMS.has(own)) return own;
     return s.mode === 'walk' ? 'walk' : 'run';
@@ -616,14 +619,14 @@ function startPick(s: PetState, pick: BehaviourPick, env: PetEnv, rng: Rng, even
       const gd = findDisplay(env.groundDisplays ?? env.displays, s.displayId) ?? d;
       const b = flightBounds(gd, env.width, env.height);
       let ledge: { left: number; right: number; y: number } | null = null;
-      if (spec.ledges && env.ledges && !s.perch && rng() < 0.4) {
+      if (spec.ledges && env.ledges && !s.perch && rng() < (spec.ledgeChance ?? 0.4)) {
         const l = env.ledges.find((x) => x.displayId === gd.id && perchable(x, env) && x.y > b.top && b.floor - x.y >= 60);
         if (l) ledge = { left: l.left + env.width / 2 + 4, right: l.right - env.width / 2 - 4, y: l.y };
       }
       const path = planFlight(spec.style, { x: s.x, y: s.y }, b, rng, { scale: env.flightScale ?? 1, petHeight: env.height, ledge });
       if (path.length === 0) return calm();
       const speed = Math.max(60, env.runSpeed * spec.speedMul);
-      const flyMs = Math.round((pathLength({ x: s.x, y: s.y }, path) / speed) * 1000 + path.reduce((a, p) => a + (p.pauseMs ?? 0), 0));
+      const flyMs = pathDurationMs({ x: s.x, y: s.y }, path, speed);
       const trick: TrickState = { id: def.id, motion: 'flight', holdMs: 0, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: spec.anim, path, speed, waitMs: 0 };
       if (s.perch) events.push({ type: 'unperched', reason: 'hop' });
       return { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), perch: null, fallIgnore: s.perch?.id ?? null, behaviour: { ...behaviour, anim: spec.anim, durationMs: flyMs } };
@@ -736,10 +739,11 @@ export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng
       const gd = findDisplay(env0.displays, s.displayId) ?? env0.displays[0];
       const b = flightBounds(gd, env0.width, env0.height);
       const path = action.path.map((p) => clampToBounds(p, b));
-      path[path.length - 1] = { ...path[path.length - 1], y: b.floor };
+      // a household path always ends on the floor; a planned one may end on a window top (it lands with the fall)
+      if (!action.endOnPath) path[path.length - 1] = { ...path[path.length - 1], y: b.floor };
       const trick: TrickState = { id: action.id, motion: 'flight', holdMs: 0, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: action.anim, path, speed: Math.max(60, env0.runSpeed * (action.speedMul ?? 1.3)), waitMs: 0 };
       if (s.perch) events.push({ type: 'unperched', reason: 'hop' });
-      s = { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), perch: null };
+      s = { ...setMode({ ...s, vx: 0, vy: 0, trick }, 'trick'), perch: null, fallIgnore: s.perch?.id ?? null };
       break;
     }
     case 'teleport': {
@@ -1251,9 +1255,12 @@ function stepFlight(s: PetState, t: TrickState, env: PetEnv, d: DisplayInfo, dt:
     t.waitMs = Math.max(0, (t.waitMs ?? 0) - dtMs);
     return;
   }
-  let budget = (t.speed ?? env.runSpeed) * dt;
-  while (budget > 0 && t.phase < path.length) {
+  // a time budget: each stretch has its own speed (a point's speedMul: a laboured climb, a slow flare)
+  let left = dt;
+  while (left > 0 && t.phase < path.length) {
     const q = path[t.phase];
+    const speed = Math.max(1, (t.speed ?? env.runSpeed) * (q.speedMul ?? 1));
+    const budget = speed * left;
     const dx = q.x - s.x;
     const dy = q.y - s.y;
     const dist = Math.hypot(dx, dy);
@@ -1261,7 +1268,7 @@ function stepFlight(s: PetState, t: TrickState, env: PetEnv, d: DisplayInfo, dt:
     if (dist <= budget) {
       s.x = q.x;
       s.y = q.y;
-      budget -= dist;
+      left -= dist / speed;
       t.phase += 1;
       if (q.pauseMs) {
         t.waitMs = q.pauseMs;
@@ -1270,7 +1277,7 @@ function stepFlight(s: PetState, t: TrickState, env: PetEnv, d: DisplayInfo, dt:
     } else {
       s.x += (dx / dist) * budget;
       s.y += (dy / dist) * budget;
-      budget = 0;
+      left = 0;
     }
   }
   s.x = clamp(s.x, b.left, b.right);

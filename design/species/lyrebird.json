@@ -248,10 +248,10 @@
         "boredom": -0.2,
         "tiredness": 0.05
       },
-      "cooldownMs": 1500000,
+      "cooldownMs": 900000,
       "durationMs": [
-        3000,
-        5000
+        4000,
+        8000
       ],
       "body": "flight",
       "anim": "fly",
@@ -268,7 +268,40 @@
         "at": 0.05
       },
       "line": null,
-      "recipe": "Temperament signature. Never a powered flight: crouches, springs with both legs and scrambles up with awkward flaps onto a window top (or a little way along), then a roosting look-around. Coming down is a heavy low glide. Reduced motion: flaps in place."
+      "recipe": "Temperament signature. Never a powered flight: crouches, springs with both legs and flutter-hops up branch by branch (a few strong beats, a sag with the wings out, the tail trailing) onto a window top, or up the side of the screen and then a long steep glide down across it, wings spread, banking a little, a flare and a soft landing with a tail flick and a plik. From a window top it glides down the same way. Reduced motion: flaps in place."
+    },
+    {
+      "id": "flutterHop",
+      "kind": "ambient",
+      "base": 0.35,
+      "needs": {
+        "boredom": {
+          "kind": "up",
+          "strength": 0.4
+        }
+      },
+      "traits": {
+        "energetic": 0.6,
+        "silly": 0.3
+      },
+      "effects": {
+        "boredom": -0.06
+      },
+      "cooldownMs": 420000,
+      "durationMs": [
+        1200,
+        2500
+      ],
+      "body": "flight",
+      "anim": "fly",
+      "gates": [],
+      "variants": [
+        "a sudden flutter along the floor, wings out, tail streaming",
+        "springs up with a couple of wing beats and planes down a little way on"
+      ],
+      "sound": null,
+      "line": null,
+      "recipe": "A weak flier's flutter: springs with both legs, two or three heavy beats, the wings held out as it planes down a body length or two on, a tail flick on landing. Reduced motion: flaps in place."
     },
     {
       "id": "preen",

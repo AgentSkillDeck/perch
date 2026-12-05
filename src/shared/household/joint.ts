@@ -343,7 +343,7 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
       if (since < 700) return idle(run);
       const runner = pet(w, runnerId);
       const x = runAwayX(runner, pet(w, it), w, rng);
-      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...flee(run, runner, x, w), out(it, { type: 'goTo', x: runner.x, speed: 'run' })], banter: false, end: null };
+      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...flee(run, runner, x, w), chaseOff(run, pet(w, it), runner.x, w)], banter: false, end: null };
     }
     case 'chase': {
       const chaser = pet(w, it);
@@ -370,7 +370,7 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
       if (since < 400) return idle(run);
       const runner = pet(w, runnerId);
       const x = runAwayX(runner, pet(w, it), w, rng);
-      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...flee(run, runner, x, w), out(it, { type: 'goTo', x: runner.x, speed: 'run' })], banter: false, end: null };
+      return { run: to(run, 'chase', now, { target: { [runnerId]: x } }), actions: [...flee(run, runner, x, w), chaseOff(run, pet(w, it), runner.x, w)], banter: false, end: null };
     }
     case 'flop':
       if (since < 1500) return idle(run);
@@ -384,12 +384,40 @@ function stepTag(run: JointRun, w: World, now: number, rng: Rng): StepResult {
  * path at floor height with the slide pose; under reduced motion the run is not offered at all).
  */
 function flee(run: JointRun, runner: WorldPet, x: number, w: World): PetActionOut[] {
+  if (runner.species === 'lyrebird' && !run.reducedMotion) return [out(runner.id, { type: 'fly', path: lyreFlutter(runner, x, w), anim: 'fly', calm: 'happy' })];
   if (run.special === 'penguinBellySlide' && runner.species === 'penguin' && !run.reducedMotion) {
     const y = w.floors[runner.displayId]?.y ?? runner.y;
     const path = [1, 2, 3, 4, 5, 6].map((i) => ({ x: runner.x + ((x - runner.x) * i) / 6, y }));
     return [out(runner.id, { type: 'fly', path, anim: 'slide', calm: 'happy' }), say(runner.id, 'whee')];
   }
   return [out(runner.id, { type: 'goTo', x, speed: 'run' })];
+}
+
+/**
+ * The lyrebird in a chase: a weak flier's flutter (research: "flee with a combination of leaps and short gliding
+ * flights"), a few beats up off the floor, then planing down with the wings out to `x`. Low: about a body height.
+ */
+export function lyreFlutter(p: WorldPet, x: number, w: World): { x: number; y: number; anim: string; speedMul: number }[] {
+  const y = w.floors[p.displayId]?.y ?? p.y;
+  const rise = Math.max(14, Math.min(0.8 * p.height, 70));
+  const n = 8;
+  const out: { x: number; y: number; anim: string; speedMul: number }[] = [];
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    // up fast in the first third (beating), then a long flat plane down
+    const hgt = t < 0.35 ? rise * Math.sin((t / 0.35) * (Math.PI / 2)) : rise * (1 - ((t - 0.35) / 0.65) ** 1.6);
+    out.push({ x: p.x + (x - p.x) * t, y: y - hgt, anim: t <= 0.35 ? 'fly' : 'glide', speedMul: t <= 0.35 ? 0.8 : 1 });
+  }
+  return out;
+}
+
+/** The chaser sets off: a lyrebird bursts into a short flutter part of the way, then runs on (goTo resumes after). */
+function chaseOff(run: JointRun, chaser: WorldPet, x: number, w: World): PetActionOut {
+  if (chaser.species === 'lyrebird' && !run.reducedMotion && Math.abs(x - chaser.x) > 80) {
+    const part = chaser.x + Math.sign(x - chaser.x) * Math.min(Math.abs(x - chaser.x) * 0.6, 220);
+    return out(chaser.id, { type: 'fly', path: lyreFlutter(chaser, part, w), anim: 'fly', calm: 'happy' });
+  }
+  return out(chaser.id, { type: 'goTo', x, speed: 'run' });
 }
 
 function endTag(run: JointRun, w: World, endIt: string): StepResult {

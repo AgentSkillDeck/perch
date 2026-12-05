@@ -17,7 +17,7 @@ export type TemperLevel = 'lively' | 'calm' | 'off';
 export const TEMPER_LEVELS: readonly TemperLevel[] = ['lively', 'calm', 'off'];
 
 /** How a flight behaviour moves. */
-export type FlightStyle = 'hop' | 'glide' | 'hover' | 'leaps';
+export type FlightStyle = 'hop' | 'glide' | 'hover' | 'leaps' | 'roost' | 'glideDown' | 'burst' | 'flutter';
 
 export interface FlightSpec {
   style: FlightStyle;
@@ -31,6 +31,8 @@ export interface FlightSpec {
   calm: { anim: string; holdMs: number };
   /** may end on top of a window ("Perch on windows" ledges) when one is in reach */
   ledges?: boolean;
+  /** how often a flight with `ledges` takes a window top that is in reach (default 0.4) */
+  ledgeChance?: number;
 }
 
 /** Flight behaviours by species and behaviour id (their JSON body is `flight`). */
@@ -51,9 +53,11 @@ export const FLIGHTS: Record<string, Record<string, FlightSpec>> = {
   bunny: {
     binkyHops: { style: 'leaps', anim: 'hop', speedMul: 1.4, big: false, calm: { anim: 'hop', holdMs: 1600 } },
   },
-  // a lyrebird seldom flies: it flutters up to a perch (a window top when one is in reach) and glides down
+  // a lyrebird is a weak flier (research lyrebird-behaviour.md §2): it flutter-hops up, branch by branch, to a perch
+  // (a window top when one is in reach), glides down steeply with the wings spread, and now and then just flutters
   lyrebird: {
-    perchFlight: { style: 'hop', anim: 'fly', speedMul: 1.3, big: true, calm: { anim: 'flap', holdMs: 2000 }, ledges: true },
+    perchFlight: { style: 'roost', anim: 'fly', speedMul: 1.3, big: true, calm: { anim: 'flap', holdMs: 2000 }, ledges: true, ledgeChance: 0.85 },
+    flutterHop: { style: 'flutter', anim: 'fly', speedMul: 1.1, big: false, calm: { anim: 'flap', holdMs: 1400 } },
   },
 };
 
@@ -76,7 +80,7 @@ export const SIGNATURES: Record<string, readonly string[]> = {
   hamster: ['wheel', 'cheekStuff'],
   guineapig: ['popcorn', 'wheek'],
   kangaroo: ['bigBoing', 'standTall', 'shadowBox', 'zoomies'],
-  lyrebird: ['tailDisplay', 'recital', 'perchFlight'],
+  lyrebird: ['tailDisplay', 'recital', 'perchFlight', 'flutterHop'],
   slime: ['megaBounce', 'split'],
 };
 
@@ -202,6 +206,10 @@ export interface FlightPoint {
   y: number;
   /** hover here this long before going on */
   pauseMs?: number;
+  /** the rig anim on the way to this point (the lyrebird: 'fly' while it beats up, 'glide' on the way down) */
+  anim?: string;
+  /** × the flight's speed on the way to this point (a laboured climb, a slow flare before landing) */
+  speedMul?: number;
 }
 
 /** The box the feet point stays in while airborne: the work area (never the menu bar or the Dock), the whole pet inside. */
@@ -270,6 +278,8 @@ export interface PlanOpts {
   petHeight: number;
   /** a window top to land on: its stretch [left, right] at y (feet), reachable from here */
   ledge?: { left: number; right: number; y: number } | null;
+  /** burst: the side to flee to (away from the hand that tapped it) */
+  away?: 1 | -1;
 }
 
 /**
@@ -345,8 +355,137 @@ export function planFlight(style: FlightStyle, from: { x: number; y: number }, b
       }
       break;
     }
+    case 'roost':
+      // the lyrebird's climb: from up on a window it glides down instead; otherwise flutter-hops up branch by branch
+      // onto a window top in reach, or up the side of the screen and then the long glide down across it
+      if (b.floor - start.y > Math.max(60, 1.2 * h)) {
+        pts.push(...lyreGlideDown(start, b, rng, h, k));
+        break;
+      }
+      pts.push(...lyreRoost(start, b, rng, h, k, opts.ledge ?? null));
+      break;
+    case 'glideDown':
+      pts.push(...lyreGlideDown(start, b, rng, h, k));
+      break;
+    case 'burst': {
+      // startled: two or three frantic beats up and away (opts.away: the side to flee to), then a steep glide down
+      let dir = opts.away ?? (rng() < 0.5 ? -1 : 1);
+      // pinned against a wall: away is the other way
+      if ((dir > 0 ? b.right - start.x : start.x - b.left) < 120) dir = -dir as 1 | -1;
+      const rise = Math.min(span * 0.4, between(rng, 0.9, 1.5) * h * k + 20);
+      let p: FlightPoint = start;
+      const beats = 2;
+      for (let i = 1; i <= beats; i++) {
+        const q: FlightPoint = { x: start.x + dir * between(rng, 45, 75) * i * k, y: start.y - (rise * i) / beats };
+        pts.push(...flagged(hump(p, q, 6, 4), 'fly', 1.15));
+        p = clampToBounds(q, b);
+      }
+      const end: FlightPoint = clampToBounds({ x: p.x + dir * (between(rng, 0.9, 1.6) * (b.floor - p.y) + 30), y: b.floor }, b);
+      pts.push(...lyreGlide(p, end, h));
+      break;
+    }
+    case 'flutter': {
+      // a small flutter along the floor: a couple of beats up, wings out on the way down
+      const dist = between(rng, 70, 150) * k + 20;
+      const end: FlightPoint = { x: landingX(start.x, dist, b, rng), y: b.floor };
+      const rise = Math.min(span * 0.2, between(rng, 0.5, 0.9) * h * k + 10);
+      const arcPts = hump({ x: start.x, y: b.floor }, end, rise, 10);
+      if (start.y < b.floor - 1) pts.push({ x: start.x, y: b.floor, anim: 'glide' });
+      pts.push(...arcPts.map((q, i) => ({ ...q, anim: i < 5 ? 'fly' : 'glide', speedMul: i < 5 ? 0.8 : 0.9 })));
+      break;
+    }
   }
-  return pts.map((q) => clampToBounds(q, b)).map((q) => (q.pauseMs === undefined ? { x: q.x, y: q.y } : q));
+  return pts.map((q) => clampToBounds(q, b)).map(tidy);
+}
+
+/** Drop the optional fields a point does not use (plain {x, y} for the older flights). */
+function tidy(q: FlightPoint): FlightPoint {
+  const o: FlightPoint = { x: q.x, y: q.y };
+  if (q.pauseMs !== undefined) o.pauseMs = q.pauseMs;
+  if (q.anim !== undefined) o.anim = q.anim;
+  if (q.speedMul !== undefined) o.speedMul = q.speedMul;
+  return o;
+}
+
+function flagged(pts: FlightPoint[], anim: string, speedMul: number): FlightPoint[] {
+  return pts.map((q) => ({ ...q, anim, speedMul }));
+}
+
+/**
+ * A lyrebird glide from `a` down to `end` on the floor: a steep straight-ish plane with the wings spread (it may sag a
+ * little, never climb), then a flare about a body height above the ground, slower, before the soft landing.
+ */
+function lyreGlide(a: FlightPoint, end: FlightPoint, h: number): FlightPoint[] {
+  const drop = Math.max(0, end.y - a.y);
+  // the flare: the last fifth of the way across takes only the last ~12 % of the height (at most a body height)
+  const flareH = Math.min(0.9 * h, 0.12 * drop);
+  const flare: FlightPoint = { x: a.x + (end.x - a.x) * 0.8, y: end.y - flareH };
+  // a gentle sag: the control point sits a little below the straight line, so the glide steepens slightly as it goes
+  const c = { x: (a.x + flare.x) / 2, y: (a.y + flare.y) / 2 + Math.min(30, (flare.y - a.y) * 0.08) };
+  const n = Math.max(4, Math.min(14, Math.round(Math.hypot(flare.x - a.x, flare.y - a.y) / 60)));
+  const plane = arc(a, c, flare, n);
+  const mid: FlightPoint = { x: flare.x + (end.x - flare.x) * 0.55, y: flare.y + flareH * 0.7 };
+  return [...flagged(plane, 'glide', 1), ...flagged([mid], 'glide', 0.7), ...flagged([end], 'glide', 0.5)];
+}
+
+/**
+ * The long glide down from up high (a window top, the top of a climb): one step off with a beat of the wings, then a
+ * steep glide (about 0.5-0.85 down per 1 across) towards the side with more room, a flare and the landing.
+ */
+function lyreGlideDown(from: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number): FlightPoint[] {
+  const drop = b.floor - from.y;
+  const mid = (b.left + b.right) / 2;
+  const dir = from.x < mid ? 1 : -1;
+  const slope = between(rng, 0.5, 0.85);
+  const room = dir > 0 ? b.right - from.x : from.x - b.left;
+  const across = Math.max(40, Math.min(room, (drop / slope) * (0.6 + 0.4 * k)));
+  const off: FlightPoint = { x: from.x + dir * Math.min(across * 0.12, 0.6 * h + 10), y: from.y - Math.min(16, 0.15 * h) };
+  const end: FlightPoint = { x: from.x + dir * across, y: b.floor };
+  return [...flagged([off], 'fly', 0.7), ...lyreGlide(off, end, h)];
+}
+
+/**
+ * The climb, after research: "leaping from branch to branch, assisted by awkward flapping". Two to four bursts, each a
+ * short beating rise and a small sag with the wings held out as it gathers itself. With a ledge the last burst comes
+ * down onto it (the normal landing then perches); without one the bird turns at the top and glides down across.
+ */
+function lyreRoost(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number, ledge: { left: number; right: number; y: number } | null): FlightPoint[] {
+  const pts: FlightPoint[] = [];
+  const onLedge = !!ledge && ledge.y >= b.top && ledge.y < b.floor - 20 && ledge.right >= ledge.left;
+  let topX: number;
+  let topY: number;
+  if (onLedge) {
+    topX = Math.min(Math.min(b.right, ledge!.right), Math.max(Math.max(b.left, ledge!.left), start.x + between(rng, -120, 120)));
+    topY = ledge!.y;
+  } else {
+    // up the side of the screen nearer the bird: a third to a half of the way up (a calm personality: lower)
+    const span = b.floor - b.top;
+    topY = Math.max(b.top, start.y - Math.max(2.2 * h, span * between(rng, 0.3, 0.5) * k));
+    const mid = (b.left + b.right) / 2;
+    const toward = start.x < mid ? -1 : 1;
+    topX = start.x + toward * between(rng, 40, 120);
+  }
+  const rise = start.y - topY;
+  const n = Math.max(2, Math.min(4, Math.round(rise / Math.max(60, 1.8 * h))));
+  let p: FlightPoint = { x: start.x, y: start.y };
+  for (let i = 1; i <= n; i++) {
+    const f = i / n;
+    const q: FlightPoint = { x: start.x + (topX - start.x) * f, y: start.y - rise * f };
+    const last = i === n;
+    if (last && onLedge) {
+      // the last burst clears the edge and drops onto it
+      pts.push(...flagged(hump(p, q, Math.min(between(rng, 18, 36), Math.max(0, q.y - b.top)), 6), 'fly', 0.75));
+    } else {
+      // a beating rise to a bit above the branch, then a small sag with the wings out: the next "branch"
+      const sag = Math.min(14, 0.12 * h + 4);
+      const up: FlightPoint = { x: p.x + (q.x - p.x) * 0.8, y: q.y - sag };
+      pts.push(...flagged([{ x: p.x + (up.x - p.x) * 0.5, y: p.y + (up.y - p.y) * 0.55 }, up], 'fly', 0.7));
+      pts.push(...flagged([q], 'glide', 0.45));
+    }
+    p = clampToBounds(q, b);
+  }
+  if (!onLedge) pts.push(...lyreGlideDown(p, b, rng, h, k));
+  return pts;
 }
 
 /** Total path length (px), for a duration estimate. */
@@ -358,6 +497,17 @@ export function pathLength(from: { x: number; y: number }, pts: readonly FlightP
     p = q;
   }
   return len;
+}
+
+/** How long a flight takes at `speed` px/s, with each point's speedMul and pauses. */
+export function pathDurationMs(from: { x: number; y: number }, pts: readonly FlightPoint[], speed: number): number {
+  let ms = 0;
+  let p = from;
+  for (const q of pts) {
+    ms += (Math.hypot(q.x - p.x, q.y - p.y) / Math.max(1, speed * (q.speedMul ?? 1))) * 1000 + (q.pauseMs ?? 0);
+    p = q;
+  }
+  return Math.round(ms);
 }
 
 /**

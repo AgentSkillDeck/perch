@@ -14,6 +14,7 @@ import {
   createPet,
   cursorOnDisplay,
   displaySetChanged,
+  findDisplay,
   floorY,
   isActive,
   isFlying,
@@ -47,7 +48,7 @@ import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, ge
 import { SLEEPY_PAT_GAP_MS, SLEEPY_RUB_DELAY_MS, sleepyPatFor, TOUCH_REACTION_GAP_MS, TOUCH_REACTIONS, TOUCH_SOUND_GAP_MS, type StrokeKind, type TouchReactionId } from '../shared/behaviour/touch.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
-import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
+import { BEHAVIOUR_FX, flightBounds, flightScale, flightSpec, isBigMove, mergeScoreMul, planFlight, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
 import { COMA_NAP_MS, favouriteFor, foodFor, initialFeedState, routeFeed, type FeedOutcome, type FeedState } from '../shared/food.js';
 import { allQuiet, summarizeAgents, type AgentEvent, type AgentSession } from '../shared/agents.js';
 import type { AskView } from '../shared/agent-hooks.js';
@@ -133,6 +134,8 @@ const IDLE_POLL_MS = 5000;
 const BATCH_POLL_MS = 30_000;
 const CURSOR_POLITE_PX = 250;
 const QUIET_WAKE_MS = 3000;
+/** Echo's startled burst-flap (a hard tap) comes at most this often; between, a bonk is the usual alarm in place. */
+export const LYRE_BURST_GAP_MS = 20_000;
 const HISTORY_MAX = 6;
 const HISTORY_MAX_KID = 4;
 const RECENT_LINES = 8;
@@ -274,6 +277,10 @@ export class PetController {
   private hopDownAt = 0;
   private perchWasOn = false;
   private windowFall = false;
+  /** a lyrebird flight ended and the bird is coming down the last hair: its landing gets a plik */
+  private lyreLanding = false;
+  /** the last startled burst (a hard tap): at most one per LYRE_BURST_GAP_MS */
+  private lyreBurstAt = 0;
   private rideMovedAt = 0;
   private ledgeCache: { snap: WindowSnapshot; displays: DisplayInfo[]; ledges: Ledge[] } | null = null;
   private recording = false;
@@ -888,11 +895,13 @@ export class PetController {
         this.act({ type: 'hopDown' });
         return;
       }
-      if (!this.hopDownAt) this.hopDownAt = now + 90_000 + Math.random() * 150_000;
+      // the lyrebird roosts a shorter while, then glides down rather than hopping
+      const lyre = this.species() === 'lyrebird';
+      if (!this.hopDownAt) this.hopDownAt = now + (lyre ? 45_000 + Math.random() * 75_000 : 90_000 + Math.random() * 150_000);
       if (now >= this.hopDownAt && (st.mode === 'idle' || st.mode === 'sit') && env.travelAllowed !== false) {
         this.hopDownAt = 0;
         this.nextHopAt = now + 60_000 + Math.random() * 120_000;
-        this.act({ type: 'hopDown' });
+        if (!this.lyreFly('glideDown', env)) this.act({ type: 'hopDown' });
       }
       return;
     }
@@ -906,12 +915,35 @@ export class PetController {
     }
     this.nextHopAt = 0;
     this.hopWalkUntil = 0;
-    if (!planHop(st, env)) {
+    const plan = planHop(st, env);
+    if (!plan) {
       this.nextHopAt = now + 15_000;
       return;
     }
+    // the lyrebird flutter-hops up to it, branch by branch, instead of one leap
+    if (plan.reach && this.lyreFly('roost', env, { ledge: { left: plan.x, right: plan.x, y: plan.ledge.y } })) return;
     this.act({ type: 'hop' });
     if (this.state.mode === 'walk') this.hopWalkUntil = now + 25_000;
+  }
+
+  /**
+   * Echo's own flights outside the chooser (research: a weak flier): the flutter-hop climb onto a window top, the long
+   * glide down off one, the startled burst when tapped hard. A planned path the state machine follows (it may end on
+   * the ledge); false when it cannot fly now (another species, reduced motion, held or falling). The caller checks
+   * travel: the window flights only go when travel is allowed, the startle also when the cursor is right there.
+   */
+  private lyreFly(style: 'roost' | 'glideDown' | 'burst', env: PetEnv, opts: { ledge?: { left: number; right: number; y: number }; away?: 1 | -1 } = {}): boolean {
+    if (this.species() !== 'lyrebird' || this.reducedMotion() || env.paused) return false;
+    const st = this.state;
+    if (st.mode === 'drag' || st.mode === 'fall' || st.mode === 'sleep' || isFlying(st)) return false;
+    const d = findDisplay(env.displays, st.displayId);
+    if (!d) return false;
+    const b = flightBounds(d, env.width, env.height);
+    const path = planFlight(style, { x: st.x, y: st.y }, b, Math.random, { scale: env.flightScale ?? 1, petHeight: env.height, ledge: opts.ledge ?? null, away: opts.away });
+    if (path.length === 0) return false;
+    const speedMul = flightSpec('lyrebird', 'perchFlight')?.speedMul ?? 1.3;
+    this.act({ type: 'fly', id: `lyre:${style}`, anim: 'fly', path, calm: 'flap', speedMul, endOnPath: true });
+    return isFlying(this.state);
   }
 
   /** The last cursor sample (household: the companions read the lead's). */
@@ -1225,6 +1257,9 @@ export class PetController {
     this.state = state;
     // picked up mid-drop: that is no longer the arrival
     if (this.arrival === 'falling' && state.mode === 'drag') this.arrival = null;
+    // a lyrebird flight just ended (it drops the last hair onto the floor or a window): it lands with a plik
+    if (isFlying(before) && state.mode === 'fall' && this.species() === 'lyrebird') this.lyreLanding = true;
+    if (state.mode === 'drag') this.lyreLanding = false;
     this.fallGround = this.groundBelow(this.state, displays, env);
     if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
     if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
@@ -1245,6 +1280,11 @@ export class PetController {
       } else if (ev.type === 'landed') {
         const arrived = this.arrival === 'falling';
         if (arrived) this.arrival = null;
+        if (this.lyreLanding) {
+          // the soft landing after a glide: the rig flicks the tail; the voice is a plik
+          this.lyreLanding = false;
+          if (this.soundsAllowed(now) && !this.shy) this.playSfxId('lyre-plik', 1);
+        }
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) {
@@ -1522,6 +1562,8 @@ export class PetController {
           this.playReaction('wake', now);
           return;
         }
+        // Echo flutters off when tapped hard: a tap that catches it in the air is not a reaction (it would drop it)
+        if (isFlying(this.state) && this.species() === 'lyrebird') return;
         this.act({ type: 'tap' });
         if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
         const out = this.routeInteraction({ kind: g.type }, now);
@@ -1729,6 +1771,14 @@ export class PetController {
     if (this.state.mode === 'trick' && this.state.trick?.id === 'squish' && key !== 'squishRelease') return;
     this.act({ type: 'react', id: key, anim, holdMs });
     this.currentReaction = { key, until: now + holdMs };
+    // tapped hard (the second bonk, the alarm shriek): the lyrebird bursts off a few metres with frantic beats
+    // (cursor politeness does not hold it back: the hand right there is what it is fleeing)
+    const startleOk = this.store.get().walkAround && !this.dnd(now) && !this.quietHours(now) && !this.shy && !this.hh?.holds(this.petId);
+    if (key === 'bonk2' && startleOk && this.species() === 'lyrebird' && now - this.lyreBurstAt >= LYRE_BURST_GAP_MS) {
+      const c = this.petCursor();
+      const away: 1 | -1 = c ? (c.x > this.state.x ? -1 : 1) : this.state.facing === 1 ? -1 : 1;
+      if (this.lyreFly('burst', this.env(), { away })) this.lyreBurstAt = now;
+    }
     if (key.startsWith('bonk') && !rm) {
       const n = Number(key.slice(4));
       if (n === 4 || n === 1) this.sendTrick({ id: n === 4 ? 'dizzy' : 'shake', seed: Math.random() });

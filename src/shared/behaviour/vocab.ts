@@ -47,7 +47,8 @@ export const ANIMS = [
   // refusePush = cat paws a disliked food away, bury = dog digs a disliked food under
   'chomp', 'coma', 'absorb', 'refusePush', 'bury',
   // temperament flights (behaviour/temperament.ts): wings out, legs tucked, body level; rigs without wings fall back
-  'fly',
+  // glide = wings held spread on the way down (the lyrebird's flight paths name it per stretch)
+  'fly', 'glide',
 ] as const;
 export type Anim = (typeof ANIMS)[number];
 
