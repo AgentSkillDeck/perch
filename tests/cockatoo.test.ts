@@ -399,6 +399,25 @@ describe('the parrot voice (pure DSP)', () => {
   });
 });
 
+describe('learned phrases, in the same parrot voice', () => {
+  it("the system voice's audio for the phrase goes through the parrot voice; no speech at all → null", async () => {
+    const { sayAsParrotPhrase } = await import('../src/renderer/voice/parrot-voice.js');
+    const played: { samples: Float32Array; sampleRate: number }[] = [];
+    const chirps: string[] = [];
+    const audio = { samples: phrase([[0.3, 0.12], [0.35, 0.1]]), sampleRate: SR };
+    const said = await sayAsParrotPhrase("g'day mate", { play: (s) => played.push(s), phraseAudio: async () => audio, chirp: (id) => chirps.push(id), seed: 3 });
+    expect(said?.via).toBe('voice');
+    expect(played).toHaveLength(1);
+    // the parrot render: a click first, then the words; not the plain system voice
+    expect(played[0]!.samples.length).toBeGreaterThan(audio.samples.length * 0.9);
+    expect(said!.ms).toBeCloseTo((played[0]!.samples.length / played[0]!.sampleRate) * 1000, 0);
+    expect(chirps).toEqual([]);
+    // no audio and no speech engine here (tests run without a window): nothing said, the caller plays its call
+    expect(await sayAsParrotPhrase('hello', { play: (s) => played.push(s), phraseAudio: async () => null, chirp: (id) => chirps.push(id) })).toBeNull();
+    expect(await sayAsParrotPhrase('   ', { play: (s) => played.push(s), chirp: () => undefined })).toBeNull();
+  });
+});
+
 // ---------------------------------------------------------------------------------------------- voice profiles
 
 describe('each talking pet has its own voice profile, with the same privacy', () => {
