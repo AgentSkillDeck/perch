@@ -48,7 +48,7 @@ function fakeContext(over: Partial<TrickContext> = {}): { ctx: TrickContext; cal
 
 describe('registry', () => {
   it('offers the planned tap tricks with unique ids and names', () => {
-    expect(trickIds()).toEqual(['hearts', 'confetti', 'backflip', 'bubble', 'fireworks', 'zoomies', 'fetch', 'petrain', 'stickers', 'shake', 'spin', 'dance', 'wave']);
+    expect(trickIds()).toEqual(['hearts', 'confetti', 'backflip', 'bubble', 'fireworks', 'zoomies', 'fetch', 'petrain', 'stickers', 'shake', 'spin', 'dance', 'wave', 'sitPretty']);
     expect(new Set(ALL_TRICKS.map((t) => t.id)).size).toBe(ALL_TRICKS.length);
     expect(new Set(ALL_TRICKS.map((t) => t.name)).size).toBe(ALL_TRICKS.length);
     expect(RELIEF_TRICKS.map((t) => t.id)).toEqual(['breathe', 'bubblewrap', 'party']);
@@ -69,7 +69,7 @@ describe('registry', () => {
   });
 
   it('enabledTricks honours the deny-list', () => {
-    expect(enabledTricks([]).length).toBe(TRICKS.length);
+    expect(enabledTricks([]).length).toBe(TRICKS.filter((t) => !t.menuOnly).length);
     expect(enabledTricks(['hearts', 'shake']).map((t) => t.id)).not.toContain('hearts');
     expect(enabledTricks(trickIds())).toEqual([]);
   });
@@ -85,7 +85,7 @@ describe('registry', () => {
     for (let i = 0; i < 20; i++) expect(pickTrick('random', two, Math.random, 'confetti')?.id).toBe('hearts');
     const seen = new Set<string>();
     for (let i = 0; i < 400; i++) seen.add(pickTrick('random', [])!.id);
-    expect(seen.size).toBe(TRICKS.length);
+    expect(seen.size).toBe(TRICKS.filter((t) => !t.menuOnly).length);
   });
 });
 

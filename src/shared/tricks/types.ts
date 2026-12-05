@@ -154,6 +154,8 @@ export interface Trick {
   hidden?: boolean;
   /** Shown under "Stress relief" instead of "Tricks". */
   relief?: boolean;
+  /** Offered in menus (and to "Tap does") but never picked by Random: a pose the user asks for. */
+  menuOnly?: boolean;
   run(ctx: TrickContext): void;
 }
 

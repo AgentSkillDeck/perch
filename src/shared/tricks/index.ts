@@ -21,6 +21,7 @@ import { party } from './party.js';
 import { treat } from './treat.js';
 import { SEASON_TRICKS } from './seasonal.js';
 import { reveal, revealCalm } from './reveal.js';
+import { bellyUp, headpat, rollOver, sitPretty, sleepyStretch } from './touch.js';
 import { boing, catchfly, dizzy, faint, firepuff, knock, offended, purr, scuffle, shadowbox, tailchase } from './reactions.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeMode, PetTransform, PetRectInfo } from './types.js';
@@ -28,8 +29,9 @@ export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeM
 /** Every trick, including hidden reactions. */
 export const ALL_TRICKS: readonly Trick[] = [
   hearts, confetti, backflip, bubble, fireworks, zoomies, fetch, petrain, stickers, shake, spin, dance, wave,
-  breathe, bubblewrap, party,
+  breathe, bubblewrap, party, sitPretty,
   offended, dizzy, faint, purr, boing, tailchase, firepuff, catchfly, knock, scuffle, shadowbox,
+  headpat, bellyUp, sleepyStretch, rollOver,
   treat,
   reveal, revealCalm,
   ...SEASON_TRICKS,
@@ -49,9 +51,10 @@ export function trickIds(): string[] {
   return TRICKS.map((t) => t.id);
 }
 
+/** The Random pool: tap tricks not switched off, without the poses the user asks for from the menu. */
 export function enabledTricks(disabled: readonly string[]): Trick[] {
   const off = new Set(disabled);
-  return TRICKS.filter((t) => !off.has(t.id));
+  return TRICKS.filter((t) => !off.has(t.id) && !t.menuOnly);
 }
 
 /**

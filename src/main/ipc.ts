@@ -67,7 +67,7 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
   return {
     settings: deps.store.get(),
     packs: deps.packs.list().map((p) => deps.packs.info(p)),
-    tricks: TRICKS.map((t) => ({ id: t.id, name: t.name, description: t.description })),
+    tricks: TRICKS.map((t) => ({ id: t.id, name: t.name, description: t.description, ...(t.menuOnly ? { menuOnly: true } : {}) })),
     platform: process.platform,
     version: app.getVersion(),
     userPetsDir: deps.packs.userDir,

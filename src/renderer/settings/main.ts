@@ -753,7 +753,7 @@ function render(next: SettingsSnapshot): void {
   tap.value = s.tapDoes;
   const tricks = $('tricks');
   tricks.replaceChildren(
-    ...next.tricks.map((t) => {
+    ...next.tricks.filter((t) => !t.menuOnly).map((t) => {
       const l = document.createElement('label');
       l.className = 'row';
       l.dataset.k = `trick ${t.id}`;

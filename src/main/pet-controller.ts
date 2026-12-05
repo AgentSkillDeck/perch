@@ -36,7 +36,7 @@ import { crisisCopy } from '../shared/safety.js';
 import { mapActionForReducedMotion } from '../shared/brain-schema.js';
 import { isAction, SOUNDS } from '../shared/behaviour/vocab.js';
 import { getSpecies, type SpeciesDef, type ReactionKey } from '../shared/species/index.js';
-import { DEFAULT_NEEDS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects, type Needs } from '../shared/behaviour/needs.js';
+import { DEFAULT_NEEDS, INTERACTION_EFFECTS, applyNeedEffects, driftNeeds, restoreNeeds, scaleEffects, type Needs } from '../shared/behaviour/needs.js';
 import { decayRuffle, deriveMood, tempoFor } from '../shared/behaviour/mood.js';
 import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserMemory, type BehaviourPick } from '../shared/behaviour/chooser.js';
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
@@ -44,6 +44,7 @@ import { revealMomentOk, revealParts } from '../shared/album.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
 import { fallGroundY } from '../shared/fall-shadow.js';
 import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, gesturesHintLine, INTRO_GESTURES_DELAY_MS, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introAfterDrag, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
+import { SLEEPY_PAT_GAP_MS, SLEEPY_RUB_DELAY_MS, sleepyPatFor, TOUCH_REACTION_GAP_MS, TOUCH_REACTIONS, TOUCH_SOUND_GAP_MS, type StrokeKind, type TouchReactionId } from '../shared/behaviour/touch.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -61,8 +62,8 @@ import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
-  JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, defaultPackSfx, joeySqueakOk,
-  mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor,
+  JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, joeySqueakOk,
+  mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor,
 } from '../shared/sound-map.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
@@ -266,6 +267,16 @@ export class PetController {
   private ledgeCache: { snap: WindowSnapshot; displays: DisplayInfo[]; ledges: Ledge[] } | null = null;
   private recording = false;
   private currentReaction: { key: string; until: number } | null = null;
+  /** touch reactions (src/shared/behaviour/touch.ts): the last awake headpat or belly flop, and this nap's sleepy pats */
+  private lastTouchReactionAt = -Infinity;
+  private lastSleepyPatAt = -Infinity;
+  /** when each touch reaction last made its sound */
+  private touchSoundAt: Partial<Record<TouchReactionId, number>> = {};
+  private sleepyPats = 0;
+  /** a patted napping pet settles back to sleep when its stretch or roll is over */
+  private renapTimer: NodeJS.Timeout | null = null;
+  /** a rub just started on a napping pet: its sleepy reaction waits a beat for a headpat or belly rub to name it */
+  private sleepyRubTimer: NodeJS.Timeout | null = null;
   private pendingThen: { key: string; at: number } | null = null;
   private readonly bstore: BehaviourStore;
   private helplines: Helplines | null = null;
@@ -405,6 +416,7 @@ export class PetController {
 
   stop(): void {
     if (this.timer) clearTimeout(this.timer);
+    this.clearRenap();
     if (this.demoTimer) clearInterval(this.demoTimer);
     if (this.quietNapTimer) clearTimeout(this.quietNapTimer);
     if (this.comaTimer) clearTimeout(this.comaTimer);
@@ -1381,9 +1393,9 @@ export class PetController {
 
   // ---------- inputs ----------
 
-  private act(action: Parameters<typeof apply>[1]): void {
+  private act(action: Parameters<typeof apply>[1], log = true): void {
     const { state } = apply(this.state, action, this.env());
-    if (this.state.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
+    if (log && this.state.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
     this.state = state;
     this.publish();
     if (isActive(this.state)) this.schedule(fastTickMs(this.powerProfile));
@@ -1405,6 +1417,8 @@ export class PetController {
     if (settings.paused && !drag) return;
     // the household hears every touch first: a seeking pet is answered, a hiding pet found, a script let go
     if (this.hh && this.hh.onTouch(this.petId, g.type, now)) return;
+    // a tap, grab, squeeze or chat while a patted napper stretches: it is awake now, so it stays up
+    if (g.type === 'tap' || g.type === 'doubleTap' || g.type === 'dragStart' || g.type === 'squishStart' || g.type === 'longPress' || g.type === 'chatOpen') this.clearRenap();
     switch (g.type) {
       case 'press':
         // The renderer already squashed 6% within a frame; nothing to do in main.
@@ -1491,12 +1505,21 @@ export class PetController {
       case 'pet': {
         if (this.rubActiveSince === null) {
           this.rubActiveSince = now;
+          // petting a napping pet: a sleepy stretch or a roll-over, never a full wake-up (its purr loop still plays).
+          // A beat later, so a belly rub the overlay recognises from the same strokes can roll it over instead.
+          if (this.state.mode === 'sleep' && !this.sleepyRubTimer) {
+            this.sleepyRubTimer = setTimeout(() => {
+              this.sleepyRubTimer = null;
+              if (this.state.mode === 'sleep') this.sleepyPat('rub', Date.now());
+            }, SLEEPY_RUB_DELAY_MS);
+          }
           this.startPettingSound(now);
           this.hist('pet');
         }
         const out = this.routeInteraction({ kind: 'rub', intensity: g.value ?? 0.5, activeMs: now - this.rubActiveSince }, now);
+        const touching = !!this.currentReaction && this.currentReaction.key in TOUCH_REACTIONS && this.currentReaction.until > now;
         if (out.reaction === 'petLong') this.playReaction('petLong', now);
-        else this.currentReaction = { key: 'petting', until: now + 1500 };
+        else if (!touching) this.currentReaction = { key: 'petting', until: now + 1500 };
         if (out.nap && !this.quietHours(now)) this.nap();
         if (out.line) this.sayLine(out.line.trigger);
         break;
@@ -1508,11 +1531,80 @@ export class PetController {
         this.routeInteraction({ kind: 'rubEnd' }, now);
         if (this.currentReaction?.key === 'petting') this.currentReaction = null;
         break;
+      case 'headpat':
+      case 'bellyRub':
+        this.onStroke(g.type, now);
+        break;
       case 'chatOpen':
         this.overlays.sendToPetDisplay(this.state.displayId, 'overlay:chat-open');
         this.playReaction('listen', now);
         break;
     }
+  }
+
+  /**
+   * A headpat or a belly rub (src/shared/behaviour/touch.ts). Awake: leans into the hand with its eyes closed, or flops
+   * belly-up and wriggles. Napping: a sleepy stretch or a roll-over, then back to sleep. Never cuts a trick short.
+   */
+  private onStroke(kind: StrokeKind, now: number): void {
+    if (this.shy) return;
+    if (this.state.mode === 'sleep' || this.renapTimer) {
+      this.sleepyPat(kind, now);
+      return;
+    }
+    if (this.state.mode === 'drag' || this.state.mode === 'fall') return;
+    if (this.state.mode === 'trick' && !(this.state.trick && this.state.trick.id in TOUCH_REACTIONS)) return;
+    if (now - this.lastTouchReactionAt < TOUCH_REACTION_GAP_MS) return;
+    if (!this.touchReaction(kind === 'headpat' ? 'headpat' : 'bellyUp', now)) return;
+    this.lastTouchReactionAt = now;
+    this.needs = applyNeedEffects(this.needs, scaleEffects(INTERACTION_EFFECTS.pettingPerSecond, 3));
+    this.hist('pet');
+    this.onPetted?.();
+  }
+
+  /** A pat, rub or stroke on a napping pet: one sleepy reaction per SLEEPY_PAT_GAP_MS, then it settles back to sleep. */
+  private sleepyPat(kind: 'rub' | StrokeKind, now: number): void {
+    if (this.sleepyRubTimer) clearTimeout(this.sleepyRubTimer);
+    this.sleepyRubTimer = null;
+    if (this.shy || now - this.lastSleepyPatAt < SLEEPY_PAT_GAP_MS) return;
+    const id = sleepyPatFor(kind, this.sleepyPats);
+    if (!this.touchReaction(id, now)) return;
+    this.lastSleepyPatAt = now;
+    this.sleepyPats++;
+    this.clearRenap();
+    this.renapTimer = setTimeout(() => {
+      this.renapTimer = null;
+      // only if nothing else has happened since: still in its stretch or roll, or just finished it
+      const s = this.state;
+      if ((s.mode === 'trick' && s.trick?.id === id) || s.mode === 'idle') this.act({ type: 'nap' }, false);
+    }, TOUCH_REACTIONS[id].holdMs);
+  }
+
+  private clearRenap(): void {
+    if (this.renapTimer) clearTimeout(this.renapTimer);
+    this.renapTimer = null;
+    if (this.sleepyRubTimer) clearTimeout(this.sleepyRubTimer);
+    this.sleepyRubTimer = null;
+  }
+
+  /** Play one touch reaction: its hidden trick (reduced motion: the calm anim) and the pet's own sound for it. */
+  private touchReaction(id: TouchReactionId, now: number): boolean {
+    const def = TOUCH_REACTIONS[id];
+    if (!this.startTrick(id, false, this.reducedMotion() ? def.calmAnim : def.anim)) return false;
+    // the overlay reads the reaction (headpat: eyes closed, leaning into the hand)
+    this.currentReaction = { key: id, until: now + def.holdMs };
+    this.publish();
+    if (now - (this.touchSoundAt[id] ?? -Infinity) >= TOUCH_SOUND_GAP_MS) {
+      this.touchSoundAt[id] = now;
+      this.playTouchSound(id, now);
+    }
+    return true;
+  }
+
+  /** A touch reaction's sound: a species reaction key every built-in pet has a clip or voice for; a pack's default voice otherwise. */
+  private playTouchSound(id: TouchReactionId, now: number): void {
+    const def = TOUCH_REACTIONS[id];
+    this.playSoundOf(getSpecies(this.species()) ? def.sound : def.packSound, now);
   }
 
   /**
@@ -1611,9 +1703,7 @@ export class PetController {
     // an imported or gallery pet has no species sounds: its pet.json `voice` (a built-in sound) answers touches instead,
     // and the default voice set covers the rest (pop, chime, snort, thud), so no pet is ever silent
     const species = this.species();
-    const id =
-      reactionSfxFor(species, key, r?.sound?.id) ??
-      (getSpecies(species) ? null : (packVoiceFor(this.pack.manifest, key) ?? defaultPackSfx(key)));
+    const id = resolveReactionSfx(species, key, r?.sound?.id, !!getSpecies(species), packVoiceFor(this.pack.manifest, key));
     if (!id || !this.soundsAllowed(now)) return;
     const delay = Math.min(holdMs, 3000) * (r?.sound?.at ?? 0);
     if (delay > 30) setTimeout(() => this.playSfxId(id), delay);
@@ -1729,7 +1819,7 @@ export class PetController {
   }
 
   /** Run a trick by id: state machine first, then the overlay effect. A season trick says a line unless `talk` is false. */
-  startTrick(id: string, talk = true): boolean {
+  startTrick(id: string, talk = true, anim?: string): boolean {
     if (isAction(id)) id = mapActionForReducedMotion(id, this.reducedMotion());
     const trick = getTrick(id);
     if (!trick) return false;
@@ -1739,7 +1829,7 @@ export class PetController {
       this.recentTricks = [...this.recentTricks.filter((t) => t !== id), id].slice(-RECENT_TRICKS);
     }
     if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
-    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: trick.animFor?.(this.species()) ?? trick.anim });
+    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: anim ?? trick.animFor?.(this.species()) ?? trick.anim });
     this.sendTrick({ id, seed: Math.random() });
     if (talk && SEASON_TRICK_IDS.has(id)) {
       // a line from the trick's own event (never a present line over the snow shake), on the bubble budget
@@ -1751,6 +1841,8 @@ export class PetController {
       }
     }
     this.currentReaction = null;
+    // the menu pose says hello in the pet's own voice as it settles
+    if (id === 'sitPretty') this.playTouchSound('sitPretty', Date.now());
     if (id === 'breathe') this.onStat?.('breath');
     else if (!trick.hidden) this.onStat?.('trick');
     if (!trick.hidden && id !== 'breathe' && id !== 'treat') this.hist('trick', id);
