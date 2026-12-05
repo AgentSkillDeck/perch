@@ -44,7 +44,7 @@
       "effects": { "curiosity": -0.15 },
       "cooldownMs": 150000, "durationMs": [2500, 5000], "body": "stay", "anim": "reach", "gates": ["cursorOnDisplay"],
       "variants": ["rises up on the tail to see over everything", "stands tall, ears swivel one at a time", "up on the tail, then a little hop toward the cursor"],
-      "sound": null, "line": null,
+      "sound": { "id": "chirp", "at": 0.15 }, "line": null,
       "recipe": "SIGNATURE. Rises up and balances on the hind toes and the tail tip, body upright, front paws held at the chest, ears high and turning independently toward the cursor. Holds very still, then settles back down."
     },
     {
@@ -62,7 +62,7 @@
       "effects": { "affection": -0.06 },
       "cooldownMs": 240000, "durationMs": [3000, 6000], "body": "sit", "anim": "groom", "gates": [],
       "variants": ["the joey pops its head out and looks around", "the joey peeks out and gets a gentle nuzzle", "a tiny head appears, blinks at the user, ducks back in"],
-      "sound": null, "line": null,
+      "sound": { "id": "purr", "at": 0.05 }, "line": null,
       "recipe": "Sits up, looks down at the pouch. The joey's head (and two tiny ears) rises out of the pouch, looks left and right, blinks at the user, gets a nose nuzzle, and ducks back in. Small, quick and cute."
     },
     {

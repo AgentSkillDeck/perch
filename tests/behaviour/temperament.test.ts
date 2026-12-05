@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SFX_IDS } from '../../src/renderer/voice/sfx.js';
 import { seededRng } from '../../src/shared/behaviour/clock.js';
 import {
   FLIGHTS,
@@ -323,8 +324,13 @@ describe('temperament gates (scoreMul)', () => {
     }
   });
 
-  it('a behaviour sound of a signature is a real clip of that species', () => {
-    for (const [species, m] of Object.entries(BEHAVIOUR_SFX)) for (const sfx of Object.values(m)) expect(CLIP_FOR[species]?.[sfx], `${species}:${sfx}`).toBeTruthy();
+  it('a behaviour sound of a signature is a real clip of that species (or its synth voice: the kangaroo has no clips)', () => {
+    for (const [species, m] of Object.entries(BEHAVIOUR_SFX)) {
+      for (const sfx of Object.values(m)) {
+        const ok = CLIP_FOR[species] ? !!CLIP_FOR[species]![sfx] : (SFX_IDS as readonly string[]).includes(sfx);
+        expect(ok, `${species}:${sfx}`).toBe(true);
+      }
+    }
   });
 });
 

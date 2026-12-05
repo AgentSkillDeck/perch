@@ -138,14 +138,14 @@ describe('kangaroo: species data', () => {
     expect(ratio).toBeLessThan(0.45);
   });
 
-  it('sounds: no new recordings; a cluck on tap, a boing on the double tap, a soft thump on landing', () => {
-    for (const list of Object.values(CLIP_FOR.kangaroo!)) for (const c of list) expect(c.startsWith('kangaroo/'), c).toBe(false);
-    expect(sfxIdFor('kangaroo', 'call')).toBe('cluck');
-    expect(reactionSfxFor('kangaroo', 'doubleTap', roo.reactions.doubleTap.sound?.id)).toBe('boing');
-    expect(CLIP_FOR.kangaroo!.boing).toEqual(['toys/bounce']);
-    expect(CLIP_FOR.kangaroo!.land).toEqual(['land/thump1', 'land/thump2']);
+  it('sounds: his own synth voice, no borrowed clips; a cluck on tap, a chuff on the double tap, a foot thump on landing', () => {
+    expect(CLIP_FOR.kangaroo).toBeUndefined();
+    expect(sfxIdFor('kangaroo', 'call')).toBe('roo-click');
+    expect(reactionSfxFor('kangaroo', 'doubleTap', roo.reactions.doubleTap.sound?.id)).toBe('roo-chuff');
+    expect(reactionSfxFor('kangaroo', 'throwLand', roo.reactions.throwLand.sound?.id)).toBe('thump');
     expect(reactionSfxFor('kangaroo', 'bonk2', roo.reactions.bonk2.sound?.id)).toBe('thump'); // a warning foot thump
-    expect(PETTING_LOOP.kangaroo).toBeTruthy();
+    expect(reactionSfxFor('kangaroo', 'bonk3', roo.reactions.bonk3.sound?.id)).toBe('roo-huff');
+    expect(PETTING_LOOP.kangaroo).toBeUndefined(); // petting clucks once (tests/roo-sounds.test.ts)
   });
 
   it('the wardrobe has a hat, face and neck anchor for the small skull between the tall ears', () => {

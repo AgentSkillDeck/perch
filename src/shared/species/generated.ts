@@ -6045,7 +6045,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "stands tall, ears swivel one at a time",
           "up on the tail, then a little hop toward the cursor"
         ],
-        "sound": null,
+        "sound": {
+          "id": "chirp",
+          "at": 0.15
+        },
         "line": null,
         "recipe": "SIGNATURE. Rises up and balances on the hind toes and the tail tip, body upright, front paws held at the chest, ears high and turning independently toward the cursor. Holds very still, then settles back down."
       },
@@ -6121,7 +6124,10 @@ export const SPECIES: Record<string, SpeciesDef> = {
           "the joey peeks out and gets a gentle nuzzle",
           "a tiny head appears, blinks at the user, ducks back in"
         ],
-        "sound": null,
+        "sound": {
+          "id": "purr",
+          "at": 0.05
+        },
         "line": null,
         "recipe": "Sits up, looks down at the pouch. The joey's head (and two tiny ears) rises out of the pouch, looks left and right, blinks at the user, gets a nose nuzzle, and ducks back in. Small, quick and cute."
       },

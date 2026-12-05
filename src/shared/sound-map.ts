@@ -16,7 +16,7 @@ import { localMinutes } from './behaviour/clock.js';
 export const SPECIES_CALL: Record<string, string> = {
   cat: 'meow', dog: 'woof', duck: 'quack', frog: 'croak', dragon: 'fire',
   penguin: 'squeak', slime: 'boing', bunny: 'snuffle', hamster: 'squeak', guineapig: 'wheek',
-  kangaroo: 'cluck',
+  kangaroo: 'roo-click',
 };
 
 export const SOUND_SFX: Record<Sound, string | null> = {
@@ -28,8 +28,8 @@ export const SPECIES_SOUND_OVERRIDE: Record<string, Partial<Record<Sound, string
   bunny: { boop: 'thump', purr: 'brux' },
   // guinea pig: squeaks are wheeks, happy chirps are chuts, the generic boop is a teeth chatter
   guineapig: { squeak: 'wheek', chirp: 'chut', boop: 'chatter' },
-  // kangaroo: squeaks are snuffles, happy chirps are a boing, the generic boop is the warning foot thump
-  kangaroo: { squeak: 'snuffle', chirp: 'boing', boop: 'thump' },
+  // kangaroo: squeaks and purrs are the soft cluck, happy chirps a curious chuff, the generic boop the warning foot thump
+  kangaroo: { squeak: 'roo-click', purr: 'roo-click', chirp: 'roo-chuff', boop: 'thump' },
 };
 
 /** Every touch reaction that must play a recorded clip for every species (tests/sound-map.test.ts). */
@@ -86,11 +86,12 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
     doubleTap: 'chut', squish: 'wheek', squishRelease: 'bubble', recover: 'bubble', petting: 'purr',
     bonk1: 'wheek', bonk2: 'chatter', bonk3: 'rumble', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'wheek', throwLand: 'land',
   },
-  // kangaroo: no new recordings, it borrows fitting ones. A cluck (mother roos cluck to joeys), a boing for the double
-  // tap and the squish release, a warning foot thump, and the soft landing thump.
+  // kangaroo: his own synth voice (sfx.ts roo-*), no borrowed clips. The soft cluck a mother gives her joey for
+  // affection, a male's low chuff when curious or sparring (the double tap is the shadow-box), the hind-foot alarm
+  // thump, and a cough-and-hiss huff when he has had enough. The faint's huff is a long out-breath.
   kangaroo: {
-    doubleTap: 'boing', squish: 'snuffle', squishRelease: 'boing', recover: 'cluck', petting: 'purr',
-    bonk1: 'snuffle', bonk2: 'thump', bonk3: 'grunt', bonk4: 'dizzy', bonk5: 'sigh', throwAir: 'cluck', throwLand: 'land',
+    doubleTap: 'roo-chuff', squish: 'roo-chuff', squishRelease: 'roo-click', recover: 'roo-click', petting: 'roo-click', listen: 'roo-chuff',
+    bonk1: 'roo-chuff', bonk2: 'thump', bonk3: 'roo-huff', bonk4: 'dizzy', bonk5: 'roo-huff', throwAir: 'roo-chuff', throwLand: 'thump',
   },
 };
 
@@ -104,7 +105,24 @@ export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
   // temperament signatures (behaviour/temperament.ts): a roar on take-off, an excited double bark at the pointer
   dragon: { skyGlide: 'fire', sneezeFire: 'sneeze' },
   dog: { seekAttention: 'woofwoof' },
+  // the pouch check is a cluck to the joey; standing tall to look around and the shadow-box are chuffs
+  kangaroo: { pouchPeek: 'roo-click', standTall: 'roo-chuff', shadowBox: 'roo-chuff', bigBoing: 'boing' },
 };
+
+/**
+ * The joey's squeak when it peeks out of the pouch (the pouch check, standing tall, after a faint), a beat after mum's
+ * own sound. It is a treat, not a habit: at most once every JOEY_SQUEAK_GAP_MS.
+ */
+export const JOEY_SQUEAK = 'roo-joey';
+export const JOEY_SQUEAK_GAP_MS = 45_000;
+/** When the joey's head is up, after the behaviour or reaction starts (kangaroo.ts peeks from ~0.3 s; it is up by ~0.9 s). */
+export const JOEY_PEEK_DELAY_MS: Record<string, number> = { pouchPeek: 900, standTall: 1300, bonk5: 1600 };
+export function joeySqueakOk(lastAt: number, now: number): boolean {
+  return now - lastAt >= JOEY_SQUEAK_GAP_MS;
+}
+
+/** A landing at least this hard is a rough throw: the pet shakes it off, and the kangaroo huffs. */
+export const ROUGH_LANDING_IMPACT = 700;
 
 /** Landings by body: fur lands with a soft thump, slime and frog splat, birds and the dragon flap in. */
 const THUMP = ['land/thump1', 'land/thump2'];
@@ -154,20 +172,19 @@ export const CLIP_FOR: Record<string, Record<string, string[]>> = {
     wheek: ['guineapig/wheek1', 'guineapig/wheek2', 'guineapig/wheek3'], bubble: ['guineapig/bubble1', 'guineapig/bubble2'], chut: ['guineapig/chut1', 'guineapig/chut2'],
     chatter: ['guineapig/chatter'], rumble: ['guineapig/rumble'], purr: ['guineapig/purr'], dizzy: ['guineapig/dizzy'], sigh: ['guineapig/sigh'], land: THUMP,
   },
-  // borrowed clips only (no new assets): the guinea pig's chut is close to a roo's cluck, the bunny's foot thump is
-  // the same alarm signal, and the toy ball's bounce is the boing
-  kangaroo: {
-    cluck: ['guineapig/chut1', 'guineapig/chut2'], snuffle: ['bunny/snuffle1', 'bunny/snuffle2'], thump: ['bunny/thump1', 'bunny/thump2'],
-    grunt: ['bunny/grunt1', 'bunny/grunt2'], boing: ['toys/bounce'], purr: ['guineapig/purr'], dizzy: ['bunny/dizzy'], sigh: ['dog/sigh'], land: THUMP,
-  },
+  // kangaroo: none. Banjo's voice is synthesised (sfx.ts roo-click, roo-chuff, roo-huff, roo-joey, thump), so nothing
+  // here may name him: a clip would win over his own synth voice.
 };
 
 /** A looping clip while a behaviour runs (the hamster's wheel). */
 export const BEHAVIOUR_LOOP: Record<string, Record<string, string>> = { hamster: { wheel: 'hamster/wheel' } };
 
-/** A looping clip while the pet is being petted; it stops when the hand lifts (and after PETTING_LOOP_MAX_MS). */
+/**
+ * A looping clip while the pet is being petted; it stops when the hand lifts (and after PETTING_LOOP_MAX_MS).
+ * The kangaroo has none: petting him plays his cluck once (playSoundOf 'petting').
+ */
 export const PETTING_LOOP: Record<string, string> = {
-  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', kangaroo: 'guineapig/purr', dog: 'dog/pant', dragon: 'dragon/purr',
+  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', dog: 'dog/pant', dragon: 'dragon/purr',
   duck: 'duck/chatter', penguin: 'penguin/coo', frog: 'frog/trill', hamster: 'hamster/brux', slime: 'slime/wobble',
 };
 
@@ -181,6 +198,32 @@ export const TOY_CLIPS: Record<'bounce' | 'pounce', string> = { bounce: 'toys/bo
 export function clipVoiceKind(clip: string): 'vocal' | 'sfx' {
   if (clip.startsWith('land/') || clip.startsWith('toys/') || clip.startsWith('treats/')) return 'sfx';
   return clip.startsWith('duck/squeak') || clip.startsWith('bunny/thump') ? 'sfx' : 'vocal';
+}
+
+/**
+ * A synthesised voice sent without a clip: a vocalisation takes its turn in the household voice lane like a recorded
+ * one; anything else (thump, boing, pop, jingle...) is a body or toy sound that may overlap.
+ */
+const SYNTH_VOCAL = new Set(['roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort']);
+export function synthVoiceKind(id: string): 'vocal' | 'sfx' {
+  return SYNTH_VOCAL.has(id) ? 'vocal' : 'sfx';
+}
+
+/**
+ * The default voice set for a pet with no species sounds (a gallery or imported Codex pet), so no pet is ever silent.
+ * Its pet.json `voice` (packVoiceFor) wins for the touches it answers; everything else falls back to these.
+ */
+export const DEFAULT_PACK_VOICE = { touch: 'pop', happy: 'chime', annoyed: 'snort', dizzy: 'dizzy', land: 'thud' } as const;
+const DEFAULT_PACK_KEYS: Partial<Record<ReactionKey, keyof typeof DEFAULT_PACK_VOICE>> = {
+  tap: 'touch', doubleTap: 'touch', throwAir: 'touch', squishRelease: 'touch', bonk1: 'touch',
+  petting: 'happy', recover: 'happy', greet: 'happy',
+  bonk2: 'annoyed', bonk3: 'annoyed', bonk4: 'dizzy', bonk5: 'annoyed',
+  throwLand: 'land',
+};
+/** The default sound for one reaction of a pet with no species sounds, or null (left quiet: e.g. a squeeze). */
+export function defaultPackSfx(key: string): string | null {
+  const slot = DEFAULT_PACK_KEYS[key as ReactionKey];
+  return slot ? DEFAULT_PACK_VOICE[slot] : null;
 }
 
 /** The dog pants for a few seconds after zoomies. */

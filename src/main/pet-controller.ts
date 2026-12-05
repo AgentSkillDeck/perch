@@ -60,7 +60,8 @@ import type { Brain } from './brain/index.js';
 import type { Helplines } from './brain/helplines.js';
 import {
   BEHAVIOUR_LOOP, BEHAVIOUR_SFX, CLIP_FOR, DOG_PANT_CLIP, DOG_PANT_MS, OFFENDED_SFX, PETTING_LOOP,
-  TOY_CLIPS, clipFor, clipVoiceKind, mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, treatClipFor,
+  JOEY_PEEK_DELAY_MS, JOEY_SQUEAK, ROUGH_LANDING_IMPACT, TOY_CLIPS, clipFor, clipVoiceKind, defaultPackSfx, joeySqueakOk,
+  mutedHint, reactionSfxFor, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor,
 } from '../shared/sound-map.js';
 import { BehaviourStore, type BehaviourPersist } from './behaviour-store.js';
 import type { LoadedPack, PackManager } from './packs.js';
@@ -235,6 +236,8 @@ export class PetController {
   private activeLoop: string | null = null;
   /** when the last one-shot sfx went out: rapid taps never machine-gun clips (MIN_SFX_GAP_MS) */
   private lastSfxAt = 0;
+  /** when the kangaroo's joey last squeaked (JOEY_SQUEAK_GAP_MS) */
+  private lastJoeyAt = -Infinity;
   /** last dragStart/dragMove from the overlay: a drag with no word for DRAG_STALE_MS is dropped (lost release) */
   private lastDragAt = 0;
   /** between a dragStart and its dragEnd: a stray dragMove outside one must not re-grab the pet */
@@ -657,6 +660,12 @@ export class PetController {
         if (own) this.playSfxId(own, 2);
         else this.sfx(pick.def.sound!.id, 2);
       }, delay);
+      // the kangaroo's joey peeks out a beat later and may squeak (rate-limited; rides on this behaviour's sound budget)
+      if (sp.id === 'kangaroo' && JOEY_PEEK_DELAY_MS[id] !== undefined) {
+        setTimeout(() => {
+          if (this.state.behaviour?.id === id) this.joeySqueak(Date.now());
+        }, Math.max(delay + 200, JOEY_PEEK_DELAY_MS[id]!));
+      }
     }
     if (pick.def.line && can(this.budget, 'bubble', this.gates(now), now) && (this.hh?.mayBubble(now) ?? true)) {
       this.budget = spend(this.budget, 'bubble', now);
@@ -1165,14 +1174,14 @@ export class PetController {
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) {
           this.playSoundOf('throwLand', now);
-          if (landed.reaction === 'throwLand' && this.species() === 'kangaroo') this.kangarooBoing(now);
+          if (landed.reaction === 'throwLand' && this.species() === 'kangaroo') this.kangarooBoing(now, ev.impact >= ROUGH_LANDING_IMPACT);
         }
         // the first-run arrival lands like a throw
         else if (arrived) this.playReaction('throwLand', now);
         // fell off a window that closed or went away: the same landing as a throw (pose + its sound)
         else if (this.windowFall && !this.shy) this.playReaction('throwLand', now);
         this.windowFall = false;
-        if (!this.interactions.airborneThrow && ev.impact > 700 && !this.reducedMotion()) {
+        if (!this.interactions.airborneThrow && ev.impact >= ROUGH_LANDING_IMPACT && !this.reducedMotion()) {
           this.sendTrick({ id: 'shake', seed: Math.random() });
         }
       } else if (ev.type === 'woke') {
@@ -1485,14 +1494,23 @@ export class PetController {
 
   /**
    * A thrown kangaroo lands with a big boing (design/species/kangaroo.json throwLand): the landing pose bounds straight
-   * back up and lands again, a boing as it springs and a soft thump when it comes down. Other species just land.
+   * back up and lands again, a boing as it springs and a foot thump when it comes down. After a rough throw he huffs
+   * once he is down (after the second thump, so the 120 ms gap never swallows it). Other species just land.
    */
-  private kangarooBoing(now: number): void {
+  private kangarooBoing(now: number, rough = false): void {
+    if (!this.soundsAllowed(now)) return;
+    if (rough) setTimeout(() => this.playSfxId('roo-huff'), this.reducedMotion() || this.shy ? 400 : 1350);
     if (this.reducedMotion() || this.shy) return;
     this.playReaction('throwLand', now, true);
-    if (!this.soundsAllowed(now)) return;
     setTimeout(() => this.playSfxId('boing'), 300);
-    setTimeout(() => this.playSfxId('land'), 950);
+    setTimeout(() => this.playSfxId('thump'), 950);
+  }
+
+  /** The joey's tiny squeak when it peeks out: at most once every JOEY_SQUEAK_GAP_MS, muted like every other sound. */
+  private joeySqueak(now: number): void {
+    if (this.species() !== 'kangaroo' || !this.soundsAllowed(now) || !joeySqueakOk(this.lastJoeyAt, now)) return;
+    this.lastJoeyAt = now;
+    this.playSfxId(JOEY_SQUEAK, 2);
   }
 
   /** Turn a ReactionOut into state-machine actions, tricks, sounds and lines. */
@@ -1532,7 +1550,11 @@ export class PetController {
   private playReaction(key: ReactionKey, now: number, silent = false): void {
     const sp = this.speciesDef();
     const r = sp?.reactions[key];
-    if (!r) return;
+    if (!r) {
+      // a gallery or imported pet has no species reactions, but it still answers with its voice (never silent)
+      if (!sp && !silent && this.state.mode !== 'drag' && this.state.mode !== 'fall') this.playSoundOf(key, now);
+      return;
+    }
     const rm = this.reducedMotion();
     let anim: string = r.anim;
     if (rm && (anim === 'dizzy' || anim === 'spin' || anim === 'hop' || anim === 'tumble')) anim = 'happy';
@@ -1549,6 +1571,10 @@ export class PetController {
     }
     if (key === 'dizzy' && !rm) this.sendTrick({ id: 'dizzy', seed: Math.random() });
     if (!silent) this.playSoundOf(key, now, r.holdMs);
+    // the joey peeks out after Banjo faints (kangaroo.ts): a tiny squeak, rate-limited
+    if (key === 'bonk5' && this.species() === 'kangaroo' && this.soundsAllowed(now)) {
+      setTimeout(() => this.joeySqueak(Date.now()), JOEY_PEEK_DELAY_MS.bonk5);
+    }
   }
 
   private soundsAllowed(now: number): boolean {
@@ -1559,8 +1585,12 @@ export class PetController {
   /** A direct interaction's sound: never spends the unprompted budget; muted in DND / quiet hours. */
   private playSoundOf(key: ReactionKey, now: number, holdMs = 0): void {
     const r = this.speciesDef()?.reactions[key];
-    // an imported or gallery pet has no species sounds: its pet.json `voice` (a built-in sound) answers touches instead
-    const id = reactionSfxFor(this.species(), key, r?.sound?.id) ?? packVoiceFor(this.pack.manifest, key);
+    // an imported or gallery pet has no species sounds: its pet.json `voice` (a built-in sound) answers touches instead,
+    // and the default voice set covers the rest (pop, chime, snort, thud), so no pet is ever silent
+    const species = this.species();
+    const id =
+      reactionSfxFor(species, key, r?.sound?.id) ??
+      (getSpecies(species) ? null : (packVoiceFor(this.pack.manifest, key) ?? defaultPackSfx(key)));
     if (!id || !this.soundsAllowed(now)) return;
     const delay = Math.min(holdMs, 3000) * (r?.sound?.at ?? 0);
     if (delay > 30) setTimeout(() => this.playSfxId(id), delay);
@@ -1581,7 +1611,7 @@ export class PetController {
     if (!sfxGapOk(this.lastSfxAt, now)) return;
     this.lastSfxAt = now;
     const clip = clipFor(this.species(), id);
-    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : 'sfx', clip ?? id, priority);
+    this.sendSound(clip ? `clip:${clip}` : id, clip ? clipVoiceKind(clip) : synthVoiceKind(id), clip ?? id, priority);
   }
 
   /** Send one sound to this pet's overlay, through the household voice lane when there is one (body sounds as sfx). */
