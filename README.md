@@ -251,6 +251,8 @@ Perch is free, with no ads and no tracking. If it makes your desk a little happi
 
 GPL-3.0-or-later (versions up to 0.1.5 were Apache-2.0). Perch is free and open source. Sound credits in resources/sounds/CREDITS.md.
 
+Perch also carries a small [linking exception](LICENSE-EXCEPTION.md) under GPL section 7. It lets Perch be built and shipped with store SDKs such as Steamworks (for achievements and Workshop later on) and changes nothing else. Contributions are welcome under the same terms; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 You're welcome to fork Perch. Please give your fork its own name and icon, keep the copyright notices, the [LICENSE](LICENSE) and the [NOTICE](NOTICE) file, and share the source of your changes when you distribute them. The details are in [TRADEMARKS.md](TRADEMARKS.md).
 
 **Official downloads:** only the [releases on github.com/AgentSkillDeck/perch](https://github.com/AgentSkillDeck/perch/releases) and [agentskilldeck.github.io/perch](https://agentskilldeck.github.io/perch/) are official. Mac builds are signed and notarised with our Developer ID.

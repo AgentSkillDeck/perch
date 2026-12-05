@@ -4,6 +4,7 @@ https://agentskilldeck.github.io/perch/ · https://github.com/AgentSkillDeck/per
 
 Licensed under the GNU General Public License, version 3 or (at your option) any later version (see LICENSE).
 Versions up to and including 0.1.5 were released under Apache-2.0; from 0.1.6 Perch is licensed under GPL-3.0-or-later.
+From 0.1.6, the GPL comes with an additional permission under section 7 for linking with the Steamworks SDK and other platform-store SDKs (see LICENSE-EXCEPTION.md).
 
 The pet models, app icon and logo are original work (src/renderer/overlay/pets/, assets/brand/).
 Third-party npm packages keep their own licences (see package.json and node_modules).
