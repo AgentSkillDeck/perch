@@ -7,6 +7,7 @@ import { showStatusChip, type MenuAction, type MenuState } from '../../shared/po
 import type { CustomColor } from '../../shared/pet-palette.js';
 import { petMonogram } from '../../shared/monogram.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
+import { Folds, OLD_LOOK_PREF } from './folds.js';
 
 const api = window.perchMenu;
 const $ = (id: string) => document.getElementById(id)!;
@@ -102,9 +103,8 @@ function chip(label: string, pressed: boolean, onClick: () => void, title?: stri
 
 // ---------- sections ----------
 
-/** quiet disclosures that stay as the owner left them (Play "More", Pet "Change look"); never reset on blur */
+/** Play "More" stays as the owner left it; never reset on blur */
 const PREF_MORE = 'perch.popover.playMore';
-const PREF_LOOK = 'perch.popover.lookOpen';
 function pref(key: string): boolean {
   try {
     return localStorage.getItem(key) === '1';
@@ -120,7 +120,13 @@ function setPref(key: string, on: boolean): void {
   }
 }
 let moreOpen = pref(PREF_MORE);
-let lookOpen = pref(PREF_LOOK);
+/** "Change look", "Change <pet> into" and "Phrases": folded again on every open (folds.ts) */
+const folds = new Folds();
+try {
+  localStorage.removeItem(OLD_LOOK_PREF);
+} catch {
+  /* storage off */
+}
 /** the one thing the last click opened: only it plays the reveal animation (render() rebuilds on every push) */
 let reveal: string | null = null;
 function revealOnce(node: HTMLElement, key: string): HTMLElement {
@@ -384,16 +390,16 @@ function petSection(s: MenuState): HTMLElement[] {
   const out = [...heading('pet'), ...(hrow ? [hrow] : [])];
   const currentColour = s.custom ? customLabel(s.custom) : (s.colors.find((c) => c.current)?.name ?? '');
   const currentPet = s.pets.find((p) => p.current)?.name ?? '';
-  // "Change look": the species faces and the colour dots stay folded away until asked for. Adding a pet always
-  // shows the faces (they are the picker for the new pet); the custom colour picker keeps it open too.
-  const lookVisible = lookOpen || colorOpen;
-  // the lyrebird's own block (Copy me, learned phrases) sits above the look fold, so the fold stays one piece
+  // "Change look" and, inside it, "Change <pet> into": folded on every open (folds.ts). Adding a pet always shows
+  // the faces (they are the picker for the new pet); the custom colour picker keeps the look open too.
+  const lookVisible = folds.isOpen('look') || colorOpen;
+  const face = s.pets.find((p) => p.current)?.portraitUrl;
+  // the lyrebird's own card (Copy my voice, Phrases) sits above the look fold, so the fold stays one piece
   if (!adding && s.lyre) out.push(lyreBlock(s.lyre, s.name));
   if (!adding) {
     const d = disclosure('Change look', lookVisible ? '' : currentColour, lookVisible, () => {
-      lookOpen = !lookVisible;
-      if (!lookOpen) colorOpen = false;
-      setPref(PREF_LOOK, lookOpen);
+      folds.set('look', !lookVisible);
+      if (!folds.isOpen('look')) colorOpen = false;
       reveal = 'look';
       render();
     });
@@ -401,13 +407,7 @@ function petSection(s: MenuState): HTMLElement[] {
     // a peek at what is set now: the species face and the colour swatch
     if (!lookVisible) {
       const peek = el('span', 'peek');
-      const face = s.pets.find((p) => p.current)?.portraitUrl;
-      if (face) {
-        const img = el('img');
-        img.src = face;
-        img.alt = '';
-        peek.append(img);
-      }
+      if (face) peek.append(peekFace(face));
       const sw = s.custom?.body ?? s.colors.find((c) => c.current)?.swatch;
       if (sw) {
         const dot = el('span', 'peek-dot');
@@ -420,11 +420,27 @@ function petSection(s: MenuState): HTMLElement[] {
   }
   if (!adding && !lookVisible) return out;
   const look = el('div', 'look');
-  // two rows of pet faces read as one list: say what the second row does
-  look.append(el('div', 'sublabel', adding ? 'Pick a pet to add' : `Change ${s.name} into`));
-  look.append(av);
-  out.push(revealOnce(look, adding ? 'adding' : 'look'));
-  if (adding) return out;
+  if (adding) {
+    look.append(el('div', 'sublabel', 'Pick a pet to add'), av);
+    out.push(revealOnce(look, 'adding'));
+    return out;
+  }
+  // the twelve faces fold away behind their own row, with a peek at the face that is on now
+  const intoOpen = folds.isOpen('into');
+  const into = disclosure(`Change ${s.name} into`, intoOpen ? '' : currentPet, intoOpen, () => {
+    folds.toggle('into');
+    reveal = 'into';
+    render();
+  }, 'sub-disclose');
+  into.title = `Pick another pet for ${s.name}`;
+  if (!intoOpen && face) {
+    const peek = el('span', 'peek');
+    peek.append(peekFace(face));
+    into.querySelector('.ds')!.before(peek);
+  }
+  look.append(into);
+  if (intoOpen) look.append(revealOnce(av, 'into'));
+  out.push(revealOnce(look, 'look'));
   if (s.colors.length || s.customAllowed) {
     const dots = el('div', 'dots');
     dots.setAttribute('role', 'radiogroup');
@@ -492,6 +508,13 @@ function petSection(s: MenuState): HTMLElement[] {
     }
   }
   return out;
+}
+
+function peekFace(src: string): HTMLImageElement {
+  const img = el('img');
+  img.src = src;
+  img.alt = '';
+  return img;
 }
 
 function soundSection(s: MenuState): HTMLElement[] {
@@ -647,29 +670,43 @@ function holdWhileEditing(input: HTMLInputElement): void {
 }
 
 /**
- * The lyrebird's own block (src/shared/lyrebird): "🎤 Copy me" (listens up to 5 s, then sings it back in a bird
- * accent; needs the Den's "Let the lyrebird copy your voice"), a one-line box to teach it a phrase, and the phrases
- * it knows, each with ▶ (say it) and ✕ (forget it).
+ * The lyrebird's own card (src/shared/lyrebird), two quiet rows in one group:
+ * - "Copy my voice": with the Den's "Let the lyrebird copy your voice" on, a "Copy me" chip (listens up to 5 s, then
+ *   sings it back in a bird accent); off, the row says so and opens that Den setting.
+ * - "Phrases" (a count): folds open to a one-line box to teach it a phrase, and the phrases it knows, each with ▶
+ *   (say it) and ✕ (forget it). Folded again on every open (folds.ts).
  */
 function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement {
   const box = el('div', 'lyre');
-  const top = el('div', 'chips lyre-top');
-  const copy = chip('🎤 Copy me', false, () => act({ type: 'lyreListen' }), v.copyVoice ? `${name} listens for up to 5 seconds, then sings it back in a bird accent. Tap ${name} when you're done.` : 'Turn on "Let the lyrebird copy your voice" in the Den first');
-  copy.disabled = !v.copyVoice;
-  top.append(copy);
-  if (!v.copyVoice) {
-    const den = el('button', 'link-btn on', 'Turn on in the Den');
-    den.type = 'button';
-    den.addEventListener('click', () => act({ type: 'openDen', pane: 'chat' }));
-    top.append(den);
+  let copy: HTMLElement;
+  if (v.copyVoice) {
+    copy = el('div', 'lyre-row');
+    const listen = chip('🎤 Listen', false, () => act({ type: 'lyreListen' }), `${name} listens for up to 5 seconds, then sings it back in a bird accent. Tap ${name} when you're done.`);
+    listen.classList.add('lyre-listen');
+    copy.append(el('span', 'dl', 'Copy my voice'), listen);
+  } else {
+    copy = disclosure('Copy my voice', 'Off', false, () => act({ type: 'openDen', pane: 'chat' }), 'lyre-row');
+    copy.removeAttribute('aria-expanded');
+    copy.title = `Turn it on in the Den, and ${name} sings back what you say in a bird accent.`;
+    copy.setAttribute('aria-label', `Copy my voice is off. Turn it on in the Den.`);
   }
-  box.append(top);
+  const open = folds.isOpen('phrases');
+  const n = v.phrases.length;
+  const phrases = disclosure('Phrases', n ? String(n) : 'None yet', open, () => {
+    folds.toggle('phrases');
+    reveal = 'phrases';
+    render();
+  }, `lyre-row${n ? ' counted' : ''}`);
+  phrases.title = `Teach ${name} a phrase to say`;
+  box.append(copy, phrases);
+  if (!open) return box;
+  const body = el('div', 'lyre-body');
   const form = el('form', 'lyre-teach');
   const input = el('input', 'lyre-input');
   input.type = 'text';
   input.maxLength = v.maxChars;
-  input.placeholder = v.phrases.length >= v.max ? `Knows ${v.max} phrases (the most)` : `Teach ${name} a phrase…`;
-  input.disabled = v.phrases.length >= v.max;
+  input.placeholder = n >= v.max ? `Knows ${v.max} phrases, the most` : `Teach ${name} a phrase…`;
+  input.disabled = n >= v.max;
   input.setAttribute('aria-label', `Teach ${name} a phrase`);
   input.autocomplete = 'off';
   input.spellcheck = true;
@@ -685,8 +722,8 @@ function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement
     act({ type: 'lyreTeach', text });
   });
   form.append(input, teach);
-  box.append(form);
-  if (v.phrases.length) {
+  body.append(form);
+  if (n) {
     const list = el('ul', 'lyre-phrases');
     list.setAttribute('aria-label', 'Phrases it knows');
     v.phrases.forEach((p, i) => {
@@ -705,8 +742,9 @@ function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement
       li.append(say, text, x);
       list.append(li);
     });
-    box.append(list);
+    body.append(list);
   }
+  box.append(revealOnce(body, 'phrases'));
   return box;
 }
 
@@ -964,12 +1002,21 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('pointerup', () => (draggingVolume = false));
 // a fresh open starts with the pickers closed
-window.addEventListener('blur', () => {
+// "Change look", "Change <pet> into" and "Phrases" fold too, and the page redraws while hidden, so the next open
+// shows (and measures) the short panel straight away
+function resetForNextOpen(): void {
   picker = null;
   adding = false;
   colorOpen = false;
   draggingVolume = false;
   capHint = false;
+  folds.reset();
+  render();
+}
+window.addEventListener('blur', resetForNextOpen);
+// a close that does not blur the page first (Esc, a second tray click) still hides it
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) resetForNextOpen();
 });
 
 // a sideways scroll position must never stick (the panel has no horizontal content to scroll to)
@@ -987,11 +1034,13 @@ api.onState((s) => {
 });
 
 // capture harness hook (scripts/capture): open an ⓘ or a picker from outside
-(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | 'feedAll' | null; color?: boolean; look?: boolean; more?: boolean; adding?: boolean; capHint?: boolean; title?: string }) => void }).__perchMenu = (o) => {
+(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | 'feedAll' | null; color?: boolean; look?: boolean; into?: boolean; phrases?: boolean; more?: boolean; adding?: boolean; capHint?: boolean; title?: string }) => void }).__perchMenu = (o) => {
   if (o.info) for (const id of o.info) infoOpen.add(id);
   if (o.picker !== undefined) picker = o.picker;
   if (o.color !== undefined) colorOpen = o.color;
-  if (o.look !== undefined) lookOpen = o.look;
+  if (o.look !== undefined) folds.set('look', o.look);
+  if (o.into !== undefined) folds.set('into', o.into);
+  if (o.phrases !== undefined) folds.set('phrases', o.phrases);
   if (o.more !== undefined) moreOpen = o.more;
   if (o.adding !== undefined) adding = o.adding;
   if (o.title !== undefined && state) state = { ...state, status: { ...state.status, title: o.title } };

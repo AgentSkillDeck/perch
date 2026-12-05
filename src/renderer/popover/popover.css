@@ -1184,6 +1184,15 @@ input:focus-visible {
   }
 }
 
+/* "Change <pet> into" inside the open look: a lighter row of the same height */
+.disclose.sub-disclose {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.disclose.sub-disclose:hover {
+  background: var(--soft);
+}
+
 /* "Change look" closed: a peek at the current face and colour */
 .disclose .peek {
   display: inline-flex;
@@ -1335,25 +1344,74 @@ input:focus-visible {
   margin-left: auto;
 }
 
-/* ---- the lyrebird's block in the Pet section: Copy me, teach a phrase, the phrases it knows ---- */
+/* ---- the lyrebird's card in the Pet section: two rows in one group (Copy my voice, Phrases), then the folded
+   teach box and phrase list. The rows share the disclosure look (32 px, --soft, radius 9) of "Change look". ---- */
 .lyre {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 2px 0 4px;
+  border-radius: 9px;
+  background: var(--soft);
+  overflow: hidden;
 }
-.lyre-top {
+.lyre-row,
+.lyre .disclose {
+  border-radius: 0;
+  background: transparent;
+}
+.lyre > * + * {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.lyre-row {
+  display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
 }
-.lyre-top .chip:disabled {
-  opacity: 0.55;
-  cursor: default;
+.lyre-row .dl {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.lyre .disclose:hover {
+  background: var(--soft);
+}
+.lyre .disclose .ds {
+  margin-left: auto;
+}
+/* the phrase count: the same small pill as Play's "More" */
+.lyre .disclose.counted .ds {
+  flex: none;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--soft-2);
+  color: var(--fg);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 15px;
+  text-align: center;
+}
+.lyre-listen {
+  min-height: 22px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+.lyre-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
 }
 .lyre-teach {
   display: flex;
   gap: 6px;
   min-width: 0;
+}
+.lyre-teach .chip {
+  min-height: 26px;
 }
 .lyre-input {
   flex: 1;
