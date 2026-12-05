@@ -49,6 +49,9 @@ export const ANIMS = [
   // temperament flights (behaviour/temperament.ts): wings out, legs tucked, body level; rigs without wings fall back
   // glide = wings held spread on the way down (the lyrebird's flight paths name it per stretch)
   'fly', 'glide',
+  // Banjo's sparring (household/roo-spar.ts; the kangaroo rig draws them): tall on the tail with paws up, paw jabs,
+  // a two-paw push, the neck-and-shoulder grapple, the lean-back tail kick, the winner pose, and the cursor shadow-box
+  'sparGuard', 'sparJab', 'sparPush', 'sparClinch', 'sparKick', 'sparWin', 'sparShadow',
 ] as const;
 export type Anim = (typeof ANIMS)[number];
 

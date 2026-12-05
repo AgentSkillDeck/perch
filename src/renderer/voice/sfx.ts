@@ -9,14 +9,14 @@ type BaseSfxId =
   | 'boing' | 'pop' | 'quack' | 'purr' | 'sneeze' | 'bonk' | 'dizzy' | 'thud' | 'chime' | 'woof' | 'croak' | 'squeak' | 'fire'
   | 'snuffle' | 'thump' | 'brux' | 'wheel' | 'jingle'
   | 'roo-click' | 'roo-chuff' | 'roo-huff' | 'roo-joey' | 'snort'
-  | 'roo-lick' | 'roo-alarm' | 'roo-hop' | 'roo-snuffle';
+  | 'roo-lick' | 'roo-alarm' | 'roo-hop' | 'roo-snuffle' | 'roo-punch' | 'bell';
 export type SfxId = BaseSfxId | LyreVoiceId;
 
 export const SFX_IDS: readonly SfxId[] = [
   'boing', 'pop', 'quack', 'purr', 'sneeze', 'bonk', 'dizzy', 'thud', 'chime', 'woof', 'croak', 'squeak', 'fire',
   'snuffle', 'thump', 'brux', 'wheel', 'jingle',
   'roo-click', 'roo-chuff', 'roo-huff', 'roo-joey', 'snort',
-  'roo-lick', 'roo-alarm', 'roo-hop', 'roo-snuffle',
+  'roo-lick', 'roo-alarm', 'roo-hop', 'roo-snuffle', 'roo-punch', 'bell',
   ...LYRE_VOICE_IDS,
 ];
 
@@ -687,6 +687,45 @@ export class Sfx {
         n.stop(s + 0.11);
       }
       return t + 0.46;
+    },
+    // Banjo's sparring (household/roo-spar.ts): a soft gloved punch-thump and the tiny ring bell
+    'roo-punch'(this: Sfx, { ctx, out, t }) {
+      // a pillowy glove landing on air: a short 150 → 70 Hz thud under a muffled noise puff (lowpass 500 Hz), 90 ms
+      const o = this.osc(ctx, 'sine', 150, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.07);
+      const g = this.adsr(ctx, t, 0.002, 0.015, 0.06, 0.45);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.09);
+      const n = this.noise(ctx);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(900, t);
+      lp.frequency.exponentialRampToValueAtTime(350, t + 0.06);
+      const ng = this.adsr(ctx, t, 0.002, 0.01, 0.045, 0.5);
+      n.connect(lp).connect(ng).connect(out);
+      n.start(t);
+      n.stop(t + 0.07);
+      return t + 0.09;
+    },
+    bell(this: Sfx, { ctx, out, t }) {
+      // one strike of a tiny desk bell: a 2.6 kHz fundamental with two inharmonic partials, a quick ring-out
+      for (const [f, pk, dec] of [[2600, 0.22, 0.5], [6240, 0.08, 0.22], [9100, 0.04, 0.12]] as const) {
+        const o = this.osc(ctx, 'sine', f, t);
+        const g = this.adsr(ctx, t, 0.002, 0.02, dec, pk);
+        o.connect(g).connect(out);
+        o.start(t);
+        o.stop(t + dec + 0.05);
+      }
+      const n = this.noise(ctx);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 5000;
+      const ng = this.adsr(ctx, t, 0.001, 0.003, 0.01, 0.15);
+      n.connect(hp).connect(ng).connect(out);
+      n.start(t);
+      n.stop(t + 0.02);
+      return t + 0.55;
     },
     snort(this: Sfx, { ctx, out, t }) {
       // a soft nasal snort ("hmph"): a puff through a 900 Hz band and a short 130 Hz hum, for pets with no species voice

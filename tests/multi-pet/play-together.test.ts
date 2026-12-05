@@ -364,20 +364,22 @@ describe('activities (JointRun state machine)', () => {
     }
   });
 
-  it('the kangaroo boxes playfully: gloves at the air, the partner hops about, a bow, no dust cloud, never decided', () => {
+  it('the kangaroo spars playfully: a match of real roo moves, the partner plays along, a winner pose, never decided', () => {
+    // the full match is tests/household/roo-spar.test.ts; here it runs through the director's scuffle path
     const roo = wpet('k', 'kangaroo', 300);
     const cat = wpet('c', 'cat', 600);
     const r = play({ ...candFor('scuffle', [roo, cat], 'rooBoxing'), roles: { k: 'instigator', c: 'partner' } }, [roo, cat], 5);
     expect(r.end?.outcome).toBe('completed');
     expect(r.end?.contestDecided).toBe(false);
     const fx = r.acts('k').filter((a) => a.type === 'fx').map((a) => (a.type === 'fx' ? a.trick : ''));
-    expect(fx).toContain('shadowbox');
+    expect(fx).toEqual(expect.arrayContaining(['sparbell', 'sparpunch', 'sparkick', 'sparbell3']));
     expect(fx).not.toContain('scuffle');
-    expect(r.anims('c').filter((a) => a === 'hop').length).toBeGreaterThanOrEqual(2);
-    expect(r.anims('k')).toContain('bow');
-    // the jabs land on air: the roo stops a box short of its partner
-    const roox = r.runs.find((x) => x.phase === 'squareUp')?.data.target?.k ?? 0;
-    expect(Math.abs(roox - 600) - 64).toBeGreaterThan(20);
+    expect(r.anims('k')).toEqual(expect.arrayContaining(['sparGuard', 'sparJab', 'sparPush', 'sparClinch', 'sparKick']));
+    expect(r.anims('c')).toContain('refusePush'); // the cat bats back
+    // the jabs land on air: at sparring distance the boxes overlap a little but the bodies (half a box wide) do not
+    const roox = r.runs.find((x) => x.phase === 'in')?.data.target?.k ?? 0;
+    expect(Math.abs(roox - 600) - 64).toBeGreaterThan(-0.45 * 64);
+    expect(Math.abs(roox - 600) - 64).toBeLessThan(0);
   });
 
   it('the cat stalks the duck, which flaps away in a short flight; the cat sits and grooms where the duck was', () => {

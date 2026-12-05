@@ -9,7 +9,7 @@
  *
  * Play together (2-4 pets): the ball game, grooming, hide and seek and the herd live in ./activities.ts; nap together,
  * follow-the-leader and the ball game take up to four pets (the director recruits the extras). Species moments ride on
- * the base scripts: rooBoxing (scuffle), catStalksDuck (pounce), dragonSmokeRing (showOff), penguinBellySlide (tag),
+ * the base scripts: rooBoxing (scuffle; Banjo's sparring match, ./roo-spar.ts), catStalksDuck (pounce), dragonSmokeRing (showOff), penguinBellySlide (tag),
  * frogLeapfrog (followLeader), corgiRoundUp (herd); a sound mimic (chemistry.ts SOUND_MIMICS) copies a call in copycat.
  * Every beat that makes a sound asks for a voice cue (./joint-voice.ts): each pet answers in its own voice.
  */
@@ -22,6 +22,7 @@ import { SHOW_OFF_FLIERS, SHOW_OFF_MOVE, audienceReaction, gentlePair, isSoundMi
 import type { Toy } from '../attention/toy.js';
 import type { VoiceCue } from './joint-voice.js';
 import { stepBallGame, stepGroom, stepHerd, stepHideSeek } from './activities.js';
+import { stepRooSpar } from './roo-spar.js';
 
 export interface SyncSpec {
   kind: 'breath' | 'dance' | 'binky';
@@ -44,8 +45,10 @@ export type JointAction =
   | { type: 'fly'; path: { x: number; y: number }[]; anim: string; calm: string }
   /** a sound in the pet's own voice (its species' sound for the cue) */
   | { type: 'voice'; cue: VoiceCue }
-  /** a sound mimic (the lyrebird) answers in another species' call */
-  | { type: 'mimic'; species: string }
+  /** a sound mimic (the lyrebird) answers in another species' call, or copies one sound of it (`sfx`: Banjo's thump) */
+  | { type: 'mimic'; species: string; sfx?: string }
+  /** one of the pet's own sfx ids (Banjo's huff, grunt, foot thump in a sparring match) */
+  | { type: 'sfx'; id: string }
   /** lie down and really nap (the overlay's Zzz); the pet wakes on its own schedule */
   | { type: 'nap' }
   /** hand the pet back to its own chooser */
@@ -751,6 +754,8 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
   const a = pet(w, aId);
   const b = pet(w, bId);
   const since = now - run.phaseAt;
+  // rooBoxing: Banjo's sparring match (./roo-spar.ts); under reduced motion the bump-and-giggle below
+  if (run.special === 'rooBoxing' && !run.reducedMotion) return stepRooSpar(run, w, now, rng);
   switch (run.phase) {
     case 'start': {
       const gentle = gentlePair(a.species, b.species);
@@ -768,12 +773,6 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
       return makeUp(run, aId, bId, now);
     case 'invite': {
       if (since < 800) return idle(run);
-      if (run.special === 'rooBoxing' && !run.data.gentle) {
-        // the roo squares up a little way off: the jabs land on air
-        const side = a.x <= b.x ? -1 : 1;
-        const x = clampToFloor(b.x + side * (b.width / 2 + a.width / 2 + 0.6 * a.width), a, w.floors);
-        return { run: to(run, 'squareUp', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: 'walk' })], banter: false, end: null };
-      }
       if (!run.data.gentle) {
         // circling: both back off half a step and size each other up
         const side = a.x <= b.x ? -1 : 1;
@@ -796,19 +795,6 @@ function stepScuffle(run: JointRun, w: World, now: number, rng: Rng): StepResult
       const x = contactX(a, b, w);
       return { run: to(run, 'approach', now, { target: { [aId]: x } }), actions: [out(aId, { type: 'goTo', x, speed: 'run' }), say(aId, 'whee')], banter: false, end: null };
     }
-    case 'squareUp': {
-      if (!arrived(w, run) && since < PHASE_TIMEOUT_MS) return idle(run);
-      // rooBoxing: a bouncy shadow-box toward the partner, who hops about dodging, delighted; nobody is hit
-      return {
-        run: to(run, 'box', now, { target: undefined, tie: true }),
-        actions: [out(aId, { type: 'face', toward: bId }), out(bId, { type: 'face', toward: aId }), out(aId, { type: 'fx', trick: 'shadowbox' }), say(aId, 'excited'), out(bId, { type: 'anim', anim: 'hop', holdMs: 500 }), out(bId, { type: 'anim', anim: 'happy', holdMs: 400 }), out(bId, { type: 'anim', anim: 'hop', holdMs: 500 }), say(bId, 'whee')],
-        banter: false,
-        end: null,
-      };
-    }
-    case 'box':
-      if (since < 2500) return idle(run);
-      return { run: to(run, 'result', now), actions: [out(aId, { type: 'anim', anim: 'bow', holdMs: 800 }), out(bId, { type: 'anim', anim: 'bow', holdMs: 800 }), say(bId, 'proud')], banter: false, end: null };
     case 'approach': {
       const touching = boxGap(a, b) < CONTACT_GAP_PX + 8;
       if (!arrived(w, run) && !touching && since < PHASE_TIMEOUT_MS) return idle(run);
