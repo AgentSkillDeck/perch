@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { allPetsAsleep, distanceToRegions, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, MOVE_EPS_PX, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { allPetsAsleep, distanceToRegions, healStep, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, MOVE_EPS_PX, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
 import { gridDelay } from '../shared/tick-grid.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 
@@ -29,6 +29,9 @@ interface Overlay {
   /** macOS pointer rescue: the tight cores of the pets, bubbles and toy (window-local), and its once-per-visit latch */
   hits: Rect[];
   rescueLatched: boolean;
+  /** self-heal (click-through.ts healStep): when the cursor came to rest on a core while click-through, and whether this visit was healed */
+  healSince: number | null;
+  healed: boolean;
   /** when this overlay's renderer last said it heard a pointer move (Date.now(); -Infinity: never) */
   heardAt: number;
   /** watchdog: when the cursor was first seen outside every region while interactive */
@@ -255,6 +258,8 @@ export class OverlayManager {
       regions: [],
       hits: [],
       rescueLatched: false,
+      healSince: null,
+      healed: false,
       heardAt: -Infinity,
       outsideSince: null,
       composeFocus: false,
@@ -410,6 +415,8 @@ export class OverlayManager {
       if (o.shown) {
         o.win.hide(); // not composited at all; the renderer's document.hidden stops its loop
         o.shown = false;
+        // never shown again still taking clicks for the whole display (the watchdog would need a second to notice)
+        if (o.interactive) this.forceIgnore(o);
       }
       o.frame = null;
       return null;
@@ -845,12 +852,24 @@ export class OverlayManager {
         live: o.shown && o.ready && !dialog,
       });
       o.rescueLatched = r.latched;
-      if (!r.force) continue;
-      o.interactive = true;
-      o.outsideSince = null;
-      o.win.setIgnoreMouseEvents(false);
-      o.win.webContents.send('overlay:force-interactive');
-      this.updateWatchdog();
+      const live = o.shown && o.ready && !dialog;
+      if (r.force) {
+        o.interactive = true;
+        o.outsideSince = null;
+        o.win.setIgnoreMouseEvents(false);
+        // with the cursor: the renderer re-runs its hit test there and reports it, so a hover report that crossed this
+        // one in flight can't leave the two disagreeing (click-through.ts healStep)
+        o.win.webContents.send('overlay:force-interactive', { x: cursor.x, y: cursor.y });
+        this.updateWatchdog();
+      }
+      const heal = healStep({ now, cursor, hits, interactive: o.interactive, live, since: o.healSince, healed: o.healed });
+      o.healSince = heal.since;
+      o.healed = heal.healed;
+      if (heal.fire) {
+        // still click-through with the cursor resting on a pet: re-arm forwarding and have the renderer check again
+        o.win.setIgnoreMouseEvents(true, { forward: true });
+        o.win.webContents.send('overlay:rehit', { x: cursor.x, y: cursor.y });
+      }
     }
     const missed = missedMove({ prev: this.rescuePrev, cursor, covered: !!under && !dialog, heardAt: under?.heardAt ?? -Infinity });
     this.cursorMoved = !!this.rescuePrev && Math.hypot(cursor.x - this.rescuePrev.x, cursor.y - this.rescuePrev.y) >= MOVE_EPS_PX;

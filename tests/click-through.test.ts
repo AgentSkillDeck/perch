@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+import { healStep, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
   const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
@@ -210,6 +210,16 @@ describe.skipIf(process.platform === 'linux')('OverlayManager click-through (mac
     om.destroy();
   });
 
+  it('an overlay hidden while it took clicks comes back click-through (paused, shy, the pet on another screen)', async () => {
+    const { om, win } = await setup();
+    om.setInteractive(1, true);
+    om.broadcastPet({ ...pet, paused: true } as never);
+    expect(om.isInteractive(1)).toBe(false);
+    expect([win.ignore, win.forward]).toEqual([true, true]);
+    expect(win.sent.some((m) => m[0] === 'overlay:force-ignore')).toBe(true);
+    om.destroy();
+  });
+
   it('a display change resets interactivity', async () => {
     const { om, win } = await setup();
     om.setInteractive(1, true);
@@ -235,6 +245,38 @@ describe.skipIf(process.platform === 'linux')('OverlayManager click-through (mac
     expect(om.isInteractive(1)).toBe(false);
     expect([win.ignore, win.forward]).toEqual([true, true]);
     om.destroy();
+  });
+});
+
+describe('self-heal step (pure)', () => {
+  const hits = [{ x: 100, y: 100, width: 50, height: 50 }];
+  const on = { x: 120, y: 120 };
+  const base = { hits, interactive: false, live: true, healed: false, since: null as number | null };
+  it('fires once the cursor has rested on a core for HEAL_DWELL_MS while click-through', () => {
+    let r = healStep({ ...base, now: 0, cursor: on });
+    expect(r).toEqual({ since: 0, healed: false, fire: false });
+    r = healStep({ ...base, now: HEAL_DWELL_MS - 1, cursor: on, since: r.since });
+    expect(r.fire).toBe(false);
+    r = healStep({ ...base, now: HEAL_DWELL_MS, cursor: on, since: r.since });
+    expect(r).toEqual({ since: null, healed: true, fire: true });
+    expect(healStep({ ...base, now: 5000, cursor: on, healed: true, since: 1000 }).fire).toBe(false);
+  });
+  it('resets on leaving; never fires while interactive, hidden or off the cores', () => {
+    expect(healStep({ ...base, now: 9000, cursor: { x: 10, y: 10 }, healed: true, since: 0 })).toEqual({ since: null, healed: false, fire: false });
+    expect(healStep({ ...base, now: 9000, cursor: on, interactive: true, since: 0 }).fire).toBe(false);
+    expect(healStep({ ...base, now: 9000, cursor: on, live: false, since: 0 }).fire).toBe(false);
+  });
+});
+
+describe('renderer: main\'s rescue and self-heal always get a fresh answer', () => {
+  const src = readFileSync(join(process.cwd(), 'src/renderer/overlay/main.ts'), 'utf8');
+  it('the force and the re-check re-run the hit test at main\'s cursor and always report it', () => {
+    expect(src).toMatch(/perch\.onForceInteractive\(\(at\) => \{[^]*?if \(at\) resyncHover\(at\);/);
+    expect(src).toMatch(/perch\.onRehit\(\(at\) => resyncHover\(at\)\);/);
+    const i = src.indexOf('function resyncHover(');
+    const fn = src.slice(i, src.indexOf('\n}\n', i));
+    expect(fn).toMatch(/hitCache\.seq = -1;/);
+    expect(fn).toMatch(/interactive = hit === null;[^]*setInteractive\(hit !== null\);/);
   });
 });
 
@@ -479,6 +521,49 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay
     polls = 0;
     vi.advanceTimersByTime(4000);
     expect(polls).toBeLessThanOrEqual(17);
+    om.destroy();
+  });
+
+  it('regression: a hover report crossing the rescue no longer leaves the pet unclickable while the cursor rests on it', async () => {
+    const { om, win } = await setup();
+    vi.advanceTimersByTime(2000);
+    cursorAt = { x: 700, y: 850 }; // onto the core; macOS forwarded nothing
+    vi.advanceTimersByTime(300);
+    expect(om.isInteractive(1)).toBe(true);
+    // the force carries the cursor, so the renderer re-checks there and reports whatever it finds
+    expect(win.sent.find((m) => m[0] === 'overlay:force-interactive')?.[1]).toEqual({ x: 700, y: 850 });
+    // the renderer's "not over anything", sent just before it saw the force, lands after it
+    om.setInteractive(1, false);
+    expect([om.isInteractive(1), win.ignore]).toEqual([false, true]);
+    // the cursor rests on the pet: before the fix nothing ever asked again (latched rescue, renderer flag already true)
+    vi.advanceTimersByTime(1500);
+    const rehits = win.sent.filter((m) => m[0] === 'overlay:rehit');
+    expect(rehits).toHaveLength(1);
+    expect(rehits[0][1]).toEqual({ x: 700, y: 850 });
+    expect([win.ignore, win.forward]).toEqual([true, true]); // forwarding re-armed too
+    om.setInteractive(1, true); // the renderer's fresh answer
+    expect([om.isInteractive(1), win.ignore]).toEqual([true, false]);
+    om.destroy();
+  });
+
+  it('self-heal: once per visit, only after a rest on a core, never far from the pets or under a dialog', async () => {
+    const { om, win } = await setup();
+    const rehits = () => win.sent.filter((m) => m[0] === 'overlay:rehit').length;
+    cursorAt = { x: 900, y: 700 }; // near the pet, not on it
+    vi.advanceTimersByTime(3000);
+    expect(rehits()).toBe(0);
+    cursorAt = { x: 700, y: 850 };
+    vi.advanceTimersByTime(300);
+    om.setInteractive(1, false); // the renderer: a see-through gap, hand the clicks back
+    vi.advanceTimersByTime(5000);
+    expect(rehits()).toBe(1); // one check, not one a second
+    cursorAt = { x: 900, y: 700 }; // leave, and come back
+    vi.advanceTimersByTime(500);
+    cursorAt = { x: 700, y: 850 };
+    vi.advanceTimersByTime(300);
+    om.setInteractive(1, false);
+    vi.advanceTimersByTime(1500);
+    expect(rehits()).toBe(2);
     om.destroy();
   });
 

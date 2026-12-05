@@ -260,8 +260,16 @@ export interface OverlayApi {
   pointerSeen(): void;
   /** main forced the window back to click-through (watchdog, display change, compose closed away from the pet) */
   onForceIgnore(cb: () => void): void;
-  /** main saw the pointer on a pet while macOS had stopped reporting it, and took the clicks (overlay-manager rescue) */
-  onForceInteractive(cb: () => void): void;
+  /**
+   * main saw the pointer on a pet while macOS had stopped reporting it, and took the clicks (overlay-manager rescue).
+   * `at` is the cursor, global DIP: the renderer re-runs its hit test there and always reports the answer.
+   */
+  onForceInteractive(cb: (at: { x: number; y: number } | null) => void): void;
+  /**
+   * Self-heal: the cursor has rested on a pet for a while and the window is still click-through. Re-run the hit test
+   * at `at` (global DIP) and always report it, so main and the renderer agree again (click-through.ts healStep).
+   */
+  onRehit(cb: (at: { x: number; y: number }) => void): void;
   /** the chat compose opened (focus = keyboard mode: the window may take key focus) or closed */
   setCompose(open: boolean, focus: boolean): void;
   /** clickable rects, window-local: Linux window shape, mac/win click-through watchdog */

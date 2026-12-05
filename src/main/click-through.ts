@@ -175,3 +175,38 @@ export function missedMove(i: MissInput): boolean {
   // any move after prev.at was either reported, or came within POINTER_SEEN_MS of a report (the renderer's throttle)
   return i.heardAt < i.prev.at - POINTER_SEEN_MS;
 }
+
+/**
+ * Self-heal (macOS). The rescue forces clicks once per visit, and the renderer's hover reports can cross it in flight:
+ * the renderer says "not over anything" just as main forces "take the clicks", main applies the stale "no", and the
+ * renderer, which now believes it is interactive, never asks again (its setInteractive skips a repeat). Until the
+ * cursor left every pet, the window stayed click-through and every click on the pet went to the app beneath.
+ *
+ * healStep spots the symptom with the rescue's own cursor samples (no extra timer): the cursor has rested on a hit
+ * core for HEAL_DWELL_MS while the window is still click-through. Main then re-arms forwarding and asks the renderer
+ * to re-run its hit test at the cursor and report the answer whatever its own flag says. Once per visit: a cursor
+ * resting on a see-through gap inside a core costs one hit test, not one a second.
+ */
+export const HEAL_DWELL_MS = 1000;
+
+export interface HealInput {
+  now: number;
+  cursor: { x: number; y: number };
+  /** tight hit cores, global */
+  hits: readonly Rect[];
+  interactive: boolean;
+  /** the overlay is shown and ready, and no native dialog is up */
+  live: boolean;
+  /** when the cursor came to rest on a core while the window was click-through (null: it isn't) */
+  since: number | null;
+  /** this visit has already been healed */
+  healed: boolean;
+}
+
+export function healStep(i: HealInput): { since: number | null; healed: boolean; fire: boolean } {
+  if (!i.live || !pointInRegions(i.cursor, i.hits, 0)) return { since: null, healed: false, fire: false };
+  if (i.interactive) return { since: null, healed: i.healed, fire: false };
+  const since = i.since ?? i.now;
+  if (!i.healed && i.now - since >= HEAL_DWELL_MS) return { since: null, healed: true, fire: true };
+  return { since, healed: i.healed, fire: false };
+}
