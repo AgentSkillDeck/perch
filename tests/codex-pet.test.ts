@@ -352,11 +352,11 @@ describe('importing Codex pets', () => {
     const files = served(slug);
     files[`${RAW}/${slug}/submission.json`] = new TextEncoder().encode(JSON.stringify({ author: 'x', license: 'Unknown license; public Codex Pets upload; no explicit repository redistribution license was provided.' }));
     const f = fakeGitHub(files);
-    await expect(importCodexFromLink(slug, { ...deps, fetch: f })).rejects.toThrow(/doesn't say what licence/);
+    await expect(importCodexFromLink(slug, { ...deps, fetch: f })).rejects.toThrow(/gallery doesn't say what licence/);
     expect(f.calls.some((u) => u.endsWith('spritesheet.webp'))).toBe(false);
     // no submission.json at all: also refused, no fallback to a repository-wide default
     delete files[`${RAW}/${slug}/submission.json`];
-    await expect(importCodexFromLink(slug, { ...deps, fetch: fakeGitHub(files) })).rejects.toThrow(/doesn't say what licence/);
+    await expect(importCodexFromLink(slug, { ...deps, fetch: fakeGitHub(files) })).rejects.toThrow(/gallery doesn't say what licence/);
   });
 
   it('says so when the pet is not there, GitHub is down, or the link is wrong', async () => {

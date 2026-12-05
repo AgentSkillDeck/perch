@@ -231,7 +231,12 @@ export async function importCodexFromLink(input: unknown, deps: CodexImportDeps)
   const credit = submission ? parseCodexSubmission(utf8(submission)) : { author: '', licence: '' };
   // refuse early (before the big download) when the licence won't do
   const verdict = assessCodexLicence(credit.licence);
-  if (!verdict.ok) throw new PackError(verdict.message);
+  if (!verdict.ok) {
+    if (verdict.reason === 'missing' || verdict.reason === 'unknown') {
+      throw new PackError("The gallery doesn't say what licence this pet is under, so Perch won't copy it. Ask its maker if you'd like it.");
+    }
+    throw new PackError(verdict.message);
+  }
   const files: CodexFiles = {
     petJson,
     submission: submission ?? undefined,
