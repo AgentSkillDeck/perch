@@ -77,6 +77,7 @@ export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
     windowPerchAvailable: windowWatch.available(),
     stream: deps.streamStatus?.(),
     visitor: deps.household?.visitor() ?? null,
+    screens: deps.overlays.screenOptions?.() ?? [],
   };
 }
 

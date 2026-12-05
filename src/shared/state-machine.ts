@@ -283,9 +283,29 @@ export function displaySetChanged(prev: DisplayInfo[], next: DisplayInfo[]): boo
 const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
 /**
- * Where the pet goes after the display layout changed (display-added / -removed / -metrics-changed), as a teleport
- * target with its display named; null = stay put.
- * - its display is gone: the middle of the primary display (or the first remaining one), dropping in from near the top;
+ * The pet's display went away (unplugged, or no longer chosen in Den › On screen): where it walks back in. The
+ * nearest remaining display to its last spot; it appears on that display's floor at the edge facing where it was and
+ * walks a few body lengths in (never past the middle).
+ */
+export function walkBackIn(
+  displays: DisplayInfo[],
+  pet: { x: number; y: number },
+  halfWidth: number,
+): { displayId: number; x: number; y: number; targetX: number } | null {
+  if (displays.length === 0) return null;
+  const to = nearestDisplay(displays, pet.x, pet.y);
+  const walls = homeWalls(to, halfWidth);
+  const mid = (walls.left + walls.right) / 2;
+  const fromLeft = pet.x < mid;
+  const x = fromLeft ? walls.left : walls.right;
+  const inward = Math.min(Math.max(halfWidth * 6, 120), Math.abs(mid - x));
+  return { displayId: to.id, x, y: floorY(to), targetX: fromLeft ? x + inward : x - inward };
+}
+
+/**
+ * Where the pet goes after the display layout changed (display-added / -removed / -metrics-changed, or the Den's
+ * screen choice), as a teleport target with its display named; null = stay put.
+ * - its display is gone: the nearest remaining display, at the edge facing where it was, with `walkTo` (walkBackIn);
  * - its display moved or resized (arrangement, resolution, scale): the same relative spot on that display, so its old
  *   global coordinates never land it on a neighbour;
  * - only the work area changed (the Dock / taskbar moved): nothing, the state machine re-floors it on its own display.
@@ -294,13 +314,13 @@ export function reconcileDisplays(
   prev: DisplayInfo[],
   next: DisplayInfo[],
   pet: { x: number; y: number; displayId: number },
-  primaryId?: number,
-): { x: number; y: number; displayId: number } | null {
+  halfWidth = 32,
+): { x: number; y: number; displayId: number; walkTo?: number } | null {
   if (next.length === 0) return null;
   const now = findDisplay(next, pet.displayId);
   if (!now) {
-    const to = (primaryId !== undefined ? findDisplay(next, primaryId) : undefined) ?? next[0];
-    return { x: to.workArea.x + to.workArea.width / 2, y: to.workArea.y + 100, displayId: to.id };
+    const w = walkBackIn(next, pet, halfWidth);
+    return w && { x: w.x, y: w.y, displayId: w.displayId, walkTo: w.targetX };
   }
   const before = findDisplay(prev, pet.displayId);
   if (!before || sameRect(before.bounds, now.bounds)) return null;
@@ -655,13 +675,15 @@ export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng
       break;
     case 'dragMove': {
       if (s.mode !== 'drag') s = setMode({ ...s, trick: null }, 'drag');
-      const d = displayAt(env.displays, action.x, action.y) ?? nearestDisplay(env.displays, action.x, action.y);
+      const on = displayAt(env.displays, action.x, action.y);
+      const d = on ?? nearestDisplay(env.displays, action.x, action.y);
       if (d.id !== s.displayId) {
         events.push({ type: 'display-changed', from: s.displayId, to: d.id });
         s.displayId = d.id;
       }
-      s.x = action.x;
-      s.y = action.y;
+      // dragged toward a screen the pet may not use (Den › On screen), or a gap between screens: it stops at the edge
+      s.x = on ? action.x : clamp(action.x, d.bounds.x, d.bounds.x + d.bounds.width - 1);
+      s.y = on ? action.y : clamp(action.y, d.bounds.y, d.bounds.y + d.bounds.height - 1);
       break;
     }
     case 'dragEnd': {

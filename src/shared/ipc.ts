@@ -1,6 +1,7 @@
 /**
  * Typed contract between main, preload and the renderers.
  */
+import type { ScreenOption } from './screens.js';
 import type { SeasonView } from './seasons/events.js';
 import type { PetManifest } from './pet-format.js';
 import type { Settings } from './settings.js';
@@ -328,6 +329,8 @@ export interface SettingsSnapshot {
   stream?: { twitch: TwitchStatus; window: boolean };
   /** a pet card's visitor on the desk now (design/desk-friends.md), else null */
   visitor?: { name: string; species: string; bio: string; leaving: boolean } | null;
+  /** every connected display, main first, for Den › On screen › Screen */
+  screens?: ScreenOption[];
 }
 
 /** A desk-friends action (pet card save, open, goodbye): a short line for the Den, or cancelled. */

@@ -217,6 +217,7 @@ function main(): void {
       await helplines.load();
       if (!helplines.reviewed) console.warn('[perch] resources/helplines.json has not been human-reviewed (reviewedBy is null)');
       let controller: PetController | null = null;
+      let pushDen = (): void => {}; // set once the IPC deps exist
       overlays = new OverlayManager({
         preloadPath: paths.overlayPreload,
         htmlPath: paths.overlayHtml,
@@ -224,7 +225,11 @@ function main(): void {
         getConfig: () => controller!.config(), // safe: assigned synchronously below, nothing awaits in between
         getSnapshot: () => controller!.snapshot(),
         getPetGlobalRect: () => controller?.petGlobalRect() ?? null,
-        onDisplaysChanged: () => controller?.onDisplaysChanged(),
+        onDisplaysChanged: () => {
+          controller?.onDisplaysChanged();
+          pushDen(); // the Den's screen list
+        },
+        getScreenChoice: () => s.get().screen,
         onRepeatedCrash: () => {
           if (s.get().petId !== 'cat') {
             console.error('[perch] switching to the built-in cat after repeated overlay crashes');
@@ -647,6 +652,7 @@ function main(): void {
       registerFriends({ store: s, packs, overlays: ov, household: hh, yieldDialog, openDen: openSettings, push: () => pushSettingsChanged(deps), photoFor: (id) => readPhoto(app.getPath('userData'), id) });
       registerMyPet({ store: s, household: hh, userDataDir: app.getPath('userData'), yieldDialog, push: () => pushSettingsChanged(deps) });
       s.onChange(() => pushSettingsChanged(deps));
+      pushDen = () => pushSettingsChanged(deps);
       // "Perch on windows": the Den shows "not available" once window positions cannot be read; the helper ends with us
       windowWatch.onStatus = () => pushSettingsChanged(deps);
       app.on('before-quit', () => windowWatch.stop());

@@ -2,6 +2,7 @@
  * Settings schema, defaults and versioned migration. Pure TS.
  */
 
+import { sanitizeScreenChoice, type ScreenChoice } from './screens.js';
 import { defaultWatchSettings, sanitizeWatchSettings, type WatchSettings } from './watch/settings.js';
 import { DEFAULT_MENU_SECTIONS, menuSelection, type MenuSectionId } from './menu-sections.js';
 import { sanitizeColorChoice, sanitizeSavedList, type CustomColor, type PetColorChoice } from './pet-palette.js';
@@ -138,6 +139,8 @@ export interface Settings {
   paused: boolean;
   launchAtLogin: boolean;
   showOverFullscreen: boolean;
+  /** Den › On screen: which displays the pet lives on (src/shared/screens.ts) */
+  screen: ScreenChoice;
   /** Last known pet position (global DIP, feet point) so it comes back where it was. */
   petPosition: { x: number; y: number; displayId: number } | null;
   /** colour per pet id (3D pets): a preset id, or { custom: { body, belly?, markings?, eyes? } } (src/shared/pet-palette.ts) */
@@ -293,6 +296,7 @@ export function defaultSettings(): Settings {
     paused: false,
     launchAtLogin: false,
     showOverFullscreen: true,
+    screen: 'all',
     petPosition: null,
     petColors: {},
     savedColors: {},
@@ -413,6 +417,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.paused = bool(r.paused, out.paused);
   out.launchAtLogin = bool(r.launchAtLogin, out.launchAtLogin);
   out.showOverFullscreen = bool(r.showOverFullscreen, out.showOverFullscreen);
+  out.screen = sanitizeScreenChoice(r.screen) ?? out.screen;
   if (r.petPosition === null) {
     out.petPosition = null;
   } else if (isRecord(r.petPosition)) {

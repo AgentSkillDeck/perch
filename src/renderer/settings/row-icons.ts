@@ -73,6 +73,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   'Quiet mode': '🤫',
   'React to coding agents': '🤖',
   'Recording light': '🔴',
+  Screen: '💻',
   'Seasonal events': '🎄',
   'Share my pet card': '💌',
   'Share your pet': '📤',
