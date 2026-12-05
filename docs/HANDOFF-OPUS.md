@@ -128,9 +128,9 @@ Settings are at version 6 now; the popover section choices and the updater setti
 
 ### 5. Licence bits
 
-`LICENSE` (Apache-2.0) and `NOTICE` are already at the repo root.
-- `"license": "Apache-2.0"` in `package.json`.
-- A short "License" section at the end of `README.md`: "Apache-2.0. Sound credits in resources/sounds/CREDITS.md."
+`LICENSE` (GPL-3.0-or-later since 0.1.6; Apache-2.0 before) and `NOTICE` are already at the repo root.
+- `"license": "GPL-3.0-or-later"` in `package.json`.
+- A short "License" section at the end of `README.md`: "GPL-3.0-or-later. Sound credits in resources/sounds/CREDITS.md."
 - electron-builder `copyright`: "Copyright © 2026 agentskilldeck contributors", if not already set.
 
 ### 6. Stop for the release

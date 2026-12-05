@@ -21,7 +21,7 @@ Evidence labels: **[doc]** is a primary page I opened and read. **[press]** is a
   - Sponsors give "mainly as a means of thanking" the developers of software they use [doc, Zhang et al. 2021]. So time the ask to a moment when Perch just did something nice for you.
 - **Today Perch has no support link inside the app.** It is only in `.github/FUNDING.yml` and on the website. The website's support page lists goals but no perks, and the landing page still says beta.6. Fixing that is the cheapest donation lever there is.
 - **Three things fall straight out of Perch's own rules:**
-  - "Supporter-only" content can't be enforced in an Apache-2.0 app. Perks have to be honour-system or Steam-delivered, and say so openly.
+  - "Supporter-only" content can't be enforced in an open-source (GPL-3.0) app. Perks have to be honour-system or Steam-delivered, and say so openly.
   - "Contacts nothing but GitHub" rules out checking supporters online and rules out an always-on gallery. Anything online must be opt-in and explicit.
   - Kid-safe mode is on by default, so no ask ever appears there.
 
@@ -141,7 +141,7 @@ Effort is for one developer working with agents, given the codebase as it stands
 
 **Donation link, ethically**
 - A **Thank-you set**: three or four cosmetics only (a ♥ scarf, a little "patron" crown, a golden bow tie).
-- The set is honour-system: "If you've supported Perch, tick this box". Say openly that it is honour-based, because the code is Apache-2.0 and anyone could switch it on anyway.
+- The set is honour-system: "If you've supported Perch, tick this box". Say openly that it is honour-based, because the code is open source (GPL-3.0) and anyone could switch it on anyway.
 - Optionally deliver it as a Steam DLC (see #4).
 - Nothing in the set is better than the free items, and no pet is ever paywalled.
 
