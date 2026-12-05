@@ -68,6 +68,10 @@ Ten pets, each with its own moves, colours and quirks. Full gallery with every t
 |---|---|
 | ![](docs/screenshots/app/popover-defaults-light.png) | ![](docs/screenshots/app/den-home-dark.png) |
 
+## On YouTube
+
+- [My Cat Supervises Claude Code](https://youtube.com/shorts/x6bft1GgNC0) (21 s Short): Claude Code works, the cat takes the credit.
+
 ## Features in detail
 
 **A 3D pet with a personality**
