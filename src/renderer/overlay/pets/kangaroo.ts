@@ -58,7 +58,7 @@ const OWN_FOOD_ANIMS = ['chomp', 'coma'] as const;
 /** hip height (the body pivot and the top of the legs) */
 const HIP_Y = 0.22;
 /** tail segment length */
-const TAIL_SEG = 0.15;
+const TAIL_SEG = 0.165;
 /** rest bend of the three tail segments (radians about x; negative = down): base slopes down, the tip runs along the floor */
 const TAIL_REST = [-0.55, -0.2, 0.25] as const;
 
@@ -95,8 +95,8 @@ export function createKangaroo(): PetRig {
     legs.push(leg);
     const foot = new THREE.Group();
     foot.position.set(s * 0.11, 0.032, -0.09);
-    const sole = sphere(0.068, accentM, 0.85, 0.45, 2.6, 12);
-    sole.position.z = 0.15; // heel at the group origin, toes forward
+    const sole = sphere(0.07, accentM, 0.8, 0.42, 2.9, 12);
+    sole.position.z = 0.17; // heel at the group origin, toes forward
     foot.add(sole);
     root.add(foot);
     feet.push(foot);
@@ -109,13 +109,13 @@ export function createKangaroo(): PetRig {
   torso.position.set(0, 0.12, 0.02);
   const chest = sphere(0.14, bodyM, 1, 1.15, 0.95);
   chest.position.set(0, 0.32, 0.06);
-  const belly = sphere(0.16, bellyM, 0.82, 1.15, 0.6);
-  belly.position.set(0, 0.17, 0.12);
+  const belly = sphere(0.16, bellyM, 0.85, 1.15, 0.5);
+  belly.position.set(0, 0.17, 0.165);
   // the pouch: a soft shadowed pocket on the belly with a lip along its top edge
   const pocket = sphere(0.085, pouchM, 1.05, 0.75, 0.35, 14);
-  pocket.position.set(0, 0.1, 0.205);
+  pocket.position.set(0, 0.1, 0.232);
   const lip = torus(0.075, 0.014, bellyM, Math.PI);
-  lip.position.set(0, 0.145, 0.205);
+  lip.position.set(0, 0.145, 0.235);
   lip.rotation.set(-0.35, 0, Math.PI);
   lip.scale.set(1.1, 0.5, 1);
   body.add(torso, chest, belly, pocket, lip);
@@ -135,7 +135,7 @@ export function createKangaroo(): PetRig {
   const joeyNose = sphere(0.011, extraM, 1.3, 0.9, 0.9, 8);
   joeyNose.position.set(0, -0.008, 0.055);
   joey.add(joeyNose);
-  joey.position.set(0, 0.08, 0.2);
+  joey.position.set(0, 0.08, 0.225);
   joey.visible = false;
   body.add(joey);
 
@@ -144,7 +144,7 @@ export function createKangaroo(): PetRig {
   const gloves: THREE.Group[] = [];
   for (const s of [-1, 1]) {
     const arm = new THREE.Group();
-    arm.position.set(s * 0.085, 0.36, 0.12);
+    arm.position.set(s * 0.09, 0.36, 0.165);
     const upper = capsule(0.03, 0.08, bodyM);
     upper.position.y = -0.055;
     const paw = sphere(0.033, accentM, 1, 0.8, 1.1, 10);
@@ -166,34 +166,33 @@ export function createKangaroo(): PetRig {
   const head = new THREE.Group();
   head.position.set(0, 0.5, 0.08);
   const skull = sphere(0.15, bodyM, 1, 0.95, 1.0);
-  const snout = sphere(0.085, bodyM, 0.8, 0.72, 1.25, 16);
-  snout.position.set(0, -0.045, 0.12);
-  const muzzle = sphere(0.06, bellyM, 0.95, 0.6, 1, 12);
-  muzzle.position.set(0, -0.075, 0.15);
-  const nose = sphere(0.026, extraM, 1.35, 0.8, 0.8, 10);
-  nose.position.set(0, -0.02, 0.225);
+  // a long, soft deer-like muzzle (not the bunny's round face) with a pale chin
+  const snout = sphere(0.08, bodyM, 0.78, 0.7, 1.55, 16);
+  snout.position.set(0, -0.05, 0.13);
+  const muzzle = sphere(0.055, bellyM, 0.9, 0.55, 1.3, 12);
+  muzzle.position.set(0, -0.092, 0.15);
+  const nose = sphere(0.027, extraM, 1.4, 0.8, 0.8, 10);
+  nose.position.set(0, -0.028, 0.252);
   const mouth = sphere(0.03, mouthM, 1.2, 1, 0.5, 10);
-  mouth.position.set(0, -0.1, 0.19);
+  mouth.position.set(0, -0.105, 0.2);
   mouth.visible = false;
   head.add(skull, snout, muzzle, nose, mouth);
   const eyes = new Eyes({ spacing: 0.075, radius: 0.042, pupil: 0.032, y: 0.035, z: 0.115, whiteColor: 0xf6f1ea });
   head.add(eyes.group);
   const mouthAnchor = new THREE.Object3D();
-  mouthAnchor.position.set(0, -0.09, 0.21);
+  mouthAnchor.position.set(0, -0.1, 0.24);
   head.add(mouthAnchor);
   // tall ears: a pivot at the base, so they swivel and fold
   const ears: THREE.Group[] = [];
   for (const s of [-1, 1]) {
     const ear = new THREE.Group();
     ear.position.set(s * 0.075, 0.1, -0.03);
-    const outer = capsule(0.045, 0.12, bodyM);
-    outer.scale.set(1, 1, 0.42);
-    outer.position.y = 0.1;
-    const inner = sphere(0.032, earInM, 0.85, 2.1, 0.3, 10);
-    inner.position.set(0, 0.1, 0.016);
-    const tip = sphere(0.03, accentM, 1.1, 1.1, 0.45, 8);
-    tip.position.y = 0.195;
-    ear.add(outer, inner, tip);
+    // long pointed ovals (a bunny's ears are capsules with round tips)
+    const outer = sphere(0.052, bodyM, 1, 2.3, 0.4, 14);
+    outer.position.y = 0.11;
+    const inner = sphere(0.038, earInM, 0.85, 2.15, 0.3, 10);
+    inner.position.set(0, 0.105, 0.013);
+    ear.add(outer, inner);
     head.add(ear);
     ears.push(ear);
   }
@@ -203,7 +202,7 @@ export function createKangaroo(): PetRig {
   const tailSegs: THREE.Group[] = [];
   {
     let parent: THREE.Object3D = body;
-    const radii = [0.07, 0.052, 0.036];
+    const radii = [0.085, 0.062, 0.04];
     for (let i = 0; i < 3; i++) {
       const seg = new THREE.Group();
       if (i === 0) seg.position.set(0, 0.02, -0.17);
@@ -408,13 +407,15 @@ export function createKangaroo(): PetRig {
       tailAng[i] = approach(tailAng[i], rx, 16 - i * 3, dt);
       // the micro tap is additive (no ease), so the pose is exactly back at rest when the twitch ends
       tailSegs[i].rotation.x = tailAng[i] + (i === 2 ? 0.5 * tailTap : 0);
-      tailSegs[i].rotation.y = approach(tailSegs[i].rotation.y, thump && i > 0 ? Math.sin(time * 8) * 0.3 : 0, 10, dt);
+      // at rest the tail curls round to one side (so it shows from the front); straight out behind while hopping
+      const curl = i === 0 && !moving && !boing && anim !== 'tumble' ? 0.75 * p.facing * (1 - tallK * 0.5) : i > 0 && !moving && !boing ? 0.25 * p.facing : 0;
+      tailSegs[i].rotation.y = approach(tailSegs[i].rotation.y, curl + (thump && i > 0 ? Math.sin(time * 8) * 0.3 : 0), 8, dt);
     }
 
     // --- arms: tucked to the chest; jabs, wave, scratch, think, graze, dance ---
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
-      let rx = -0.55;
+      let rx = -0.75;
       let rz = -s * 0.15;
       if (moving || boing) rx = -0.9 - 0.3 * air;
       if (boxing) {
