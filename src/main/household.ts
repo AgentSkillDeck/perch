@@ -537,10 +537,19 @@ export class Household {
     const first = world.pets.find((p) => p.id === c.pets[0]);
     if (!first) return;
     this.spectators = world.pets.filter((p) => !c.pets.includes(p.id) && p.displayId === first.displayId && !p.asleep && p.available && distanceWidths(p, first) <= 10).map((p) => p.id);
+    const players = world.pets.filter((p) => c.pets.includes(p.id));
     for (const id of this.spectators) {
       const pc = this.pet(id);
-      if (!pc) continue;
-      this.enqueue(id, [{ type: 'call', fn: () => pc.face(first.x >= pc.stateView().x ? 1 : -1) }, { type: 'anim', anim: this.animFor(pc, 'stare'), holdMs: 1200 }], true);
+      const me = world.pets.find((p) => p.id === id);
+      if (!pc || !me) continue;
+      const steps: Step[] = [];
+      // standing where the game will happen: back off to a ringside spot first (a box and a half clear)
+      if (players.some((p) => distanceWidths(p, me) < 1.6)) {
+        const x = keepApart(me.x, me, players, world.floors, 1.5);
+        if (Math.abs(x - me.x) > 4) steps.push({ type: 'goTo', x, run: false });
+      }
+      steps.push({ type: 'call', fn: () => pc.face(first.x >= pc.stateView().x ? 1 : -1) }, { type: 'anim', anim: this.animFor(pc, 'stare'), holdMs: 1200 });
+      this.enqueue(id, steps, true);
     }
   }
 
