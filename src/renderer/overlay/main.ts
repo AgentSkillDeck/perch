@@ -25,6 +25,7 @@ import { ClipPlayer } from '../voice/clips.js';
 import { cancelSpeech, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
+import { boxZones, defaultStrokeState, endStroke, headZones, strokeStep, type StrokeState } from '../../shared/behaviour/touch.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroCtx, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { approach } from './pets/rig-utils.js';
@@ -101,6 +102,8 @@ let squishHeld = false; // between onLongPress and its release
 let squishPoint: { x: number; y: number } | null = null;
 let petLevel = 0; // smoothed pose.pet
 let rub: RubState = defaultRubState();
+/** headpat / belly-rub detector, fed the same button-up hover samples as the rub (src/shared/behaviour/touch.ts) */
+let stroke: StrokeState = defaultStrokeState();
 let rubSentIntensity = -1;
 let micro: MicroState = defaultMicroState();
 const microFired: string[] = []; // reused each frame (no per-frame allocation)
@@ -862,8 +865,11 @@ function frame3d(dt: number, now: number, draw = true): void {
     rub = rubStep(rub, rub.lastX, 0, now);
     syncRub(was, lastPointer.x, lastPointer.y);
   }
-  petLevel = approach(petLevel, rub.active ? rub.intensity : 0, rub.active ? 8 : 2, dt);
-  if (!rub.active && petLevel < 0.01) petLevel = 0;
+  // a headpat holds the petted look (eyes closed, leaning into the hand) for as long as main plays it
+  const patted = pet?.reaction === 'headpat';
+  const petTarget = Math.max(rub.active ? rub.intensity : 0, patted ? 0.95 : 0);
+  petLevel = approach(petLevel, petTarget, petTarget > 0 ? 8 : 2, dt);
+  if (petTarget === 0 && petLevel < 0.01) petLevel = 0;
 
   // throw tumble: spin while flying fast (no spin under reduced motion, see onDragEnd)
   if (pet.mode === 'fall') {
@@ -1775,9 +1781,27 @@ function feedRub(x: number, y: number, now: number): void {
   rub = rubStep(rub, x, y, now);
   syncRub(was, x, y);
   armRubTimer();
+  feedStroke(x, y, now);
+}
+
+/** The stroke zones for the lead: around its projected head on a 3D pet, box fractions otherwise. */
+function leadZones(): ReturnType<typeof boxZones> {
+  if (is3d && pet3d) return headZones(petRect.width, petRect.height, pet3d.headAnchor().y);
+  return boxZones(petRect.width, petRect.height);
+}
+
+/** A headpat or belly rub on the lead (only observes hover: never changes what takes clicks). */
+function feedStroke(x: number, y: number, now: number): void {
+  const r = strokeStep(stroke, x - petRect.x, y - petRect.y, now, leadZones);
+  stroke = r.state;
+  if (!r.fired) return;
+  const g = toGlobal(x, y);
+  perch.gesture({ type: r.fired, x: g.x, y: g.y });
+  scheduleRender(true);
 }
 
 function endRub(x: number, y: number): void {
+  stroke = endStroke(stroke);
   if (rub.lastT < 0 && !rub.active) return;
   const was = rub.active;
   rub = defaultRubState();

@@ -20,7 +20,8 @@ export type TrickId =
   | 'wave'
   | 'breathe'
   | 'bubblewrap'
-  | 'party';
+  | 'party'
+  | 'sitPretty';
 
 export type PetId = 'cat' | 'slime' | 'dog' | 'dragon' | 'duck' | 'penguin' | 'frog';
 
@@ -198,6 +199,7 @@ const RULES: Rule[] = [
   r(`zoomies|the zoomies|${DO_A}zoomies|get the zoomies|do zoomies|run around|run around like crazy|go crazy|go nuts|go wild|run wild|run run run|zoom|zoom zoom|zoom around|zoomie time|run|run around the screen|go bananas|sprint`, trick('zoomies')),
   r(`fireworks|firework|${DO_A}fireworks?|set off (?:some |the )?fireworks|launch (?:some |the )?fireworks|make fireworks|light (?:some |the |up the )?fireworks|fireworks time|fireworks show|${DO_A}fireworks? show|light it up|boom`, trick('fireworks')),
   r(`fetch|${PLAY}play fetch|go fetch|play ball|${PLAY}play catch|${PLAY}play with the ball|fetch the ball|get the ball|throw the ball|wanna play fetch|catch|ball|ball time|here comes the ball`, trick('fetch')),
+  r(`sit pretty|${DO_A}pose|pose|pose for me|pose for (?:a|the) (?:photo|picture|pic|camera)|strike a pose|say cheese|smile for the camera|photo time|picture time|hold still for (?:a|the) (?:photo|picture|pic)`, trick('sitPretty')),
   r(`wave|wave at me|wave to me|wave hello|wave hi|wave goodbye|wave bye|give me a wave|${DO_A}wave|say (?:hi|hello|hey|hiya|goodbye|bye)(?: to me| back)?|greet me|say hi to me|high five|wave your (?:hand|paw)`, trick('wave')),
   r(`breathe|breathe with me|breath with me|lets breathe|lets breathe together|breathing|breathing exercise|${DO_A}breathing exercise|breathing time|help me breathe|help me (?:to )?(?:relax|calm down|chill|unwind|de stress|destress)|calm me down|calm down with me|i need to calm down|i need to relax|take a breath|take a deep breath|take a deep breath with me|deep breath|deep breaths|deep breathing|box breathing|meditate|meditate with me|lets meditate|relax with me|relaxation|im stressed|i feel anxious|im anxious|im panicking`, trick('breathe')),
   r(`bubble ?wrap|bubbles|pop (?:some |the |a few |me some )?bubbles|pop (?:some |the )?bubble ?wrap|bubble ?wrap time|give me (?:some )?bubble ?wrap|lets pop (?:some )?bubbles|i want (?:to pop )?(?:some )?bubbles|popping bubbles|bubble time|pop pop|pop some bubble wrap|pop bubbles with me`, trick('bubblewrap')),
@@ -221,7 +223,7 @@ const RULES: Rule[] = [
   ),
 
   // ----- posture / movement -----
-  r('sit|sit down|sit sit|have a seat|take a seat|sit still|sit there|sit here|sit for me|sit pretty|sit tight|park it|stay|stay there|stay put|stay here|sit and stay', simple('sit')),
+  r('sit|sit down|sit sit|have a seat|take a seat|sit still|sit there|sit here|sit for me|sit tight|park it|stay|stay there|stay put|stay here|sit and stay', simple('sit')),
   r('sleep|go to sleep|go sleep|sleep now|go to bed|time for bed|bedtime|bed time|take a nap|have a nap|nap|nap time|naptime|lie down|lay down|get some sleep|get some rest|rest|have a rest|take a rest|snooze|night night|nighty night|goodnight|good night|sweet dreams|zzz|sleepy time|its late go to sleep|time to sleep', simple('sleep')),
   r('come|come here|come over|come over here|come on over|come to me|come closer|come up here|come down here|come to the (?:cursor|mouse|pointer)|over here|get over here|get here|here|here boy|here girl|here kitty|here kitty kitty|cmere|c mere|follow me|follow the (?:cursor|mouse|pointer)|follow my (?:cursor|mouse|pointer)|go to the (?:cursor|mouse|pointer)|walk to me|walk over|walk over here|walk to the (?:cursor|mouse|pointer)|to me', simple('come')),
   r('(?:go|move|walk|run|head|scoot|shuffle|step|slide|hop|jump|scooch|shift|wander|look|turn|scurry|get)(?: a bit| a little| on| over| back| off| away)? ?(?:to |over to |towards |toward |onto )?(?:the |my )?(left|right)(?: side| a bit| a little| hand side| of the screen| of my screen)?|(?:to |on |over to )?(?:the |my )?(left|right)(?: side| a bit| a little| hand side)?|(left|right) side|(left|right) a (?:bit|little)', (m) => ({
@@ -354,6 +356,7 @@ const TRICK_CAPTIONS: Record<string, string> = {
   breathe: 'Breathe with me',
   bubblewrap: 'Bubble wrap!',
   party: 'Party time!',
+  sitPretty: 'Say cheese!',
 };
 
 export function describeIntent(i: Intent): string {

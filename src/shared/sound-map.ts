@@ -268,6 +268,14 @@ export function reactionSfxFor(species: string, key: ReactionKey, generic: Sound
   return REACTION_SFX[species]?.[key] ?? (generic ? sfxIdFor(species, generic) : null);
 }
 
+/**
+ * The sfx id one reaction plays for a pet (the controller's playSoundOf): the species' own sound, or for a pet with no
+ * species (gallery, imported) its pet.json voice where it answers that touch, else the default voice set.
+ */
+export function resolveReactionSfx(species: string, key: ReactionKey, generic: Sound | undefined, builtIn: boolean, packVoice: string | null): string | null {
+  return reactionSfxFor(species, key, generic) ?? (builtIn ? null : (packVoice ?? defaultPackSfx(key)));
+}
+
 /** One recorded clip for an sfx id, or null when the species has none (the synth voice plays instead). */
 export function clipFor(species: string, sfxId: string, random: () => number = Math.random): string | null {
   const list = CLIP_FOR[species]?.[sfxId];

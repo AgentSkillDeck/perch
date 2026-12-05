@@ -649,7 +649,7 @@ export class Household {
       this.game = findHidden(this.game, now);
       return true;
     }
-    const resp: ResponseKind | null = kind === 'tap' || kind === 'doubleTap' ? 'tap' : kind === 'rub' || kind === 'pet' ? 'pet' : kind === 'dragStart' ? 'drag' : null;
+    const resp: ResponseKind | null = kind === 'tap' || kind === 'doubleTap' ? 'tap' : kind === 'rub' || kind === 'pet' || kind === 'headpat' || kind === 'bellyRub' ? 'pet' : kind === 'dragStart' ? 'drag' : null;
     if (resp) this.answerLadder(id, resp, now);
     if (kind === 'dragStart' || kind === 'squishStart' || kind === 'longPress') {
       this.endRunFor(id);

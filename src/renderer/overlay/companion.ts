@@ -12,6 +12,7 @@ import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { CompanionInfo, PetSnapshot, Rect } from '../../shared/ipc.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
+import { boxZones, defaultStrokeState, endStroke, headZones, strokeStep, type StrokeState } from '../../shared/behaviour/touch.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { capFps, type PowerProfile } from '../../shared/power.js';
 import { derivePalette } from '../../shared/pet-palette.js';
@@ -81,6 +82,8 @@ export class CompanionView {
   rub: RubState = defaultRubState();
   private rubSent = -1;
   private petLevel = 0;
+  /** headpat / belly-rub detector (src/shared/behaviour/touch.ts) */
+  private stroke: StrokeState = defaultStrokeState();
   readonly gestures: GestureTracker;
   private grab = { dx: 0, dy: 0 };
   private destroyed = false;
@@ -150,7 +153,7 @@ export class CompanionView {
     };
   }
 
-  private readonly sendRub: (type: 'rub' | 'rubEnd', value?: number) => void;
+  private readonly sendRub: (type: 'rub' | 'rubEnd' | 'headpat' | 'bellyRub', value?: number) => void;
 
   private global(lx: number, ly: number): { x: number; y: number } {
     const o = this.env.toLocal(0, 0);
@@ -394,8 +397,10 @@ export class CompanionView {
       this.rub = rubStep(this.rub, this.rub.lastX, 0, now);
       this.syncRub(was);
     }
-    this.petLevel = approach(this.petLevel, this.rub.active ? this.rub.intensity : 0, this.rub.active ? 8 : 2, dt);
-    if (!this.rub.active && this.petLevel < 0.01) this.petLevel = 0;
+    // a headpat holds the petted look (eyes closed, leaning in) while main plays it
+    const petTarget = Math.max(this.rub.active ? this.rub.intensity : 0, s.reaction === 'headpat' ? 0.95 : 0);
+    this.petLevel = approach(this.petLevel, petTarget, petTarget > 0 ? 8 : 2, dt);
+    if (petTarget === 0 && this.petLevel < 0.01) this.petLevel = 0;
     let glance: { x: number; y: number } | null = null;
     const ptr = this.env.pointer();
     const cx = this.rect.x + this.rect.width / 2;
@@ -458,9 +463,22 @@ export class CompanionView {
     this.rub = rubStep(this.rub, x, y, now);
     this.syncRub(was);
     if (this.rub.active && !was) this.schedule(true);
+    const r = strokeStep(this.stroke, x - this.rect.x, y - this.rect.y, now, () => this.zones());
+    this.stroke = r.state;
+    if (r.fired) {
+      this.sendRub(r.fired);
+      this.schedule(true);
+    }
+  }
+
+  /** stroke zones: around the projected head when the rig is up, box fractions otherwise */
+  private zones(): ReturnType<typeof boxZones> {
+    const { width, height } = this.rect;
+    return this.pet3d ? headZones(width, height, this.pet3d.headAnchor().y) : boxZones(width, height);
   }
 
   endRub(): void {
+    this.stroke = endStroke(this.stroke);
     if (this.rub.lastT < 0 && !this.rub.active) return;
     const was = this.rub.active;
     this.rub = defaultRubState();

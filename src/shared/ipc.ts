@@ -32,6 +32,8 @@ export interface TrickInfo {
   id: string;
   name: string;
   description: string;
+  /** a pose asked for from the menu: never in the Random pool, so the Den hides its Random switch */
+  menuOnly?: boolean;
 }
 
 export interface OverlayInit {
@@ -159,6 +161,8 @@ export interface PetSnapshot {
  * - longPressEnd: same release, value = heldMs (sent alongside squishEnd for the §6 router)
  * - rub: hover-rub petting sample, value = intensity 0..1 (sent on start and when intensity changes)
  * - rubEnd: the rub stopped
+ * - headpat: a slow stroke over the head (src/shared/behaviour/touch.ts)
+ * - bellyRub: a rub over the lower body
  * - pet: legacy alias of rub start (value = intensity), kept for older main handlers
  */
 export type GestureKind =
@@ -174,11 +178,13 @@ export type GestureKind =
   | 'squishEnd'
   | 'rub'
   | 'rubEnd'
+  | 'headpat'
+  | 'bellyRub'
   | 'pet'
   | 'chatOpen';
 
 export const GESTURE_KINDS: readonly GestureKind[] = [
-  'press', 'tap', 'doubleTap', 'longPress', 'longPressEnd', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'rub', 'rubEnd', 'pet', 'chatOpen',
+  'press', 'tap', 'doubleTap', 'longPress', 'longPressEnd', 'dragStart', 'dragMove', 'dragEnd', 'squishStart', 'squishEnd', 'rub', 'rubEnd', 'headpat', 'bellyRub', 'pet', 'chatOpen',
 ];
 
 export interface GestureMessage {
