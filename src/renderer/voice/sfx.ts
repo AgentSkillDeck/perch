@@ -512,7 +512,7 @@ export class Sfx {
         bp.type = 'bandpass';
         bp.frequency.value = 1400 + i * 60;
         bp.Q.value = 6;
-        const ng = this.adsr(ctx, s, 0.001, 0.002, 0.012, peak[i] * 1.6);
+        const ng = this.adsr(ctx, s, 0.001, 0.002, 0.012, peak[i] * 2.2);
         n.connect(bp).connect(ng).connect(out);
         n.start(s);
         n.stop(s + 0.02);
