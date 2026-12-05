@@ -20,6 +20,8 @@ export const SPECIES_EMOJI: Record<string, readonly string[]> = {
   hamster: ['🌻', '🥦', '🐹', '💼'],
   // 🧀 is the food the guinea pig refuses (plant eaters, no dairy): a food glyph only, never a line emoji. 💧 is shared with slime.
   guineapig: ['🫑', '🥬', '🥒', '🍿', '🌿', '💧'],
+  // 🍞 is the food the kangaroo refuses (bread is bad for roos): a food glyph only, never a line emoji. 🥊 is the shadow-box gloves.
+  kangaroo: ['🦘', '🍠', '🥕', '🌿', '🥊', '☀️'],
 };
 
 /** Most emoji a reply may carry, in `emoji` and inside `say` each. */

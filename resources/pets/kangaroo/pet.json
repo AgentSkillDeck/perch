@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "kangaroo",
+  "name": "Banjo the kangaroo",
+  "author": "Perch",
+  "type": "procedural",
+  "model": "kangaroo",
+  "scale": 1,
+  "width": 110,
+  "height": 110,
+  "quips": [
+    "boing. that's roo for hello.",
+    "walking is for other animals.",
+    "best view on the desk, up on my tail.",
+    "the joey says hi. very quietly.",
+    "sweet potato is the best colour.",
+    "three hops. personal best.",
+    "lounging on my side. do not disturb.",
+    "gloves on. it's a dance, promise.",
+    "no worries. none at all.",
+    "my tail is also a chair."
+  ]
+}

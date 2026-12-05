@@ -12,6 +12,7 @@ export const SPECIES_IDS = [
   "frog",
   "guineapig",
   "hamster",
+  "kangaroo",
   "penguin",
   "slime"
 ] as const;
@@ -5876,6 +5877,770 @@ export const SPECIES: Record<string, SpeciesDef> = {
       }
     ],
     "defaultColor": "golden"
+  },
+  "kangaroo": {
+    "format": 1,
+    "id": "kangaroo",
+    "name": "Kangaroo",
+    "defaultName": "Banjo",
+    "rig": "kangaroo",
+    "tagline": "a sunny, bouncy optimist who hops first and thinks later, stands tall on its tail, and carries a shy joey",
+    "personality": {
+      "energetic": 0.85,
+      "sociable": 0.75,
+      "curious": 0.8,
+      "lazy": 0.45,
+      "silly": 0.7,
+      "bold": 0.7
+    },
+    "needRateMul": {
+      "tiredness": 1,
+      "boredom": 1.2,
+      "affection": 1,
+      "curiosity": 1.2
+    },
+    "locomotion": {
+      "gait": "hop",
+      "walkSpeedMul": 1.05,
+      "runSpeedMul": 1.6,
+      "recipe": "Never walks: both big hind feet push off together, the body tips forward and the tail swings up behind as a counterweight, front paws tucked to the chest. Lands on both feet with a squash (12%) and a soft thump. Run = longer, lower bounds with the tail streaming straight out."
+    },
+    "fallbackBehaviour": "tailRest",
+    "behaviours": [
+      {
+        "id": "tailRest",
+        "kind": "ambient",
+        "base": 1.5,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.7
+        },
+        "effects": {
+          "tiredness": -0.03
+        },
+        "cooldownMs": 60000,
+        "durationMs": [
+          25000,
+          80000
+        ],
+        "body": "sit",
+        "anim": "loaf",
+        "gates": [],
+        "variants": [
+          "leans back on the tail like a deckchair",
+          "sits low, front paws folded, ears turning",
+          "rests and watches the cursor, very relaxed"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles low on the hind legs with the tail flat behind as a third leg, body leaning back 10 deg, front paws folded at the chest. Ears swivel on their own now and then."
+      },
+      {
+        "id": "graze",
+        "kind": "ambient",
+        "base": 1.1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "lazy": 0.3
+        },
+        "effects": {
+          "boredom": -0.08
+        },
+        "cooldownMs": 120000,
+        "durationMs": [
+          5000,
+          12000
+        ],
+        "body": "sit",
+        "anim": "gulp",
+        "gates": [],
+        "variants": [
+          "leans down on the front paws and nibbles the grass",
+          "nibbles, looks up chewing, nibbles again"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Tips forward onto the front paws (body pitch 35 deg), tail stays down behind, head low and nibbling at 5 Hz. Every few seconds the head comes up, chewing, ears turning."
+      },
+      {
+        "id": "hopAbout",
+        "kind": "locomotion",
+        "base": 1,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {
+          "energetic": 0.6,
+          "curious": 0.4
+        },
+        "effects": {
+          "boredom": -0.1,
+          "curiosity": -0.08
+        },
+        "cooldownMs": 40000,
+        "durationMs": [
+          3000,
+          8000
+        ],
+        "body": "wander",
+        "anim": "walk",
+        "gates": [
+          "travel"
+        ],
+        "variants": [
+          "easy bounces along the taskbar",
+          "hops, stops, stands tall to look, hops on",
+          "hops to a sunny spot and settles"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Hop gait (see locomotion): crouch, push with both feet, tail up behind, land with a squash and a soft thump. Stops now and then to stand tall and look about."
+      },
+      {
+        "id": "standTall",
+        "kind": "ambient",
+        "base": 1,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.7
+          }
+        },
+        "traits": {
+          "curious": 1,
+          "bold": 0.4
+        },
+        "effects": {
+          "curiosity": -0.15
+        },
+        "cooldownMs": 150000,
+        "durationMs": [
+          2500,
+          5000
+        ],
+        "body": "stay",
+        "anim": "reach",
+        "gates": [
+          "cursorOnDisplay"
+        ],
+        "variants": [
+          "rises up on the tail to see over everything",
+          "stands tall, ears swivel one at a time",
+          "up on the tail, then a little hop toward the cursor"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "SIGNATURE. Rises up and balances on the hind toes and the tail tip, body upright, front paws held at the chest, ears high and turning independently toward the cursor. Holds very still, then settles back down."
+      },
+      {
+        "id": "bigBoing",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.5
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "energetic": 1,
+          "silly": 0.6
+        },
+        "effects": {
+          "boredom": -0.18,
+          "tiredness": 0.03
+        },
+        "cooldownMs": 480000,
+        "durationMs": [
+          1600,
+          2600
+        ],
+        "body": "hold",
+        "anim": "hop",
+        "gates": [
+          "notReducedMotion"
+        ],
+        "variants": [
+          "one huge boing straight up, legs tucked",
+          "two big boings and a proud stand"
+        ],
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "line": null,
+        "recipe": "Deep crouch (anticipation), then a big straight-up bound with the feet tucked and the tail swinging under, a hang at the apex, a squash landing (25%) with a thump and two small settles."
+      },
+      {
+        "id": "pouchPeek",
+        "kind": "ambient",
+        "base": 0.9,
+        "needs": {
+          "affection": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "sociable": 0.5
+        },
+        "effects": {
+          "affection": -0.06
+        },
+        "cooldownMs": 240000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "sit",
+        "anim": "groom",
+        "gates": [],
+        "variants": [
+          "the joey pops its head out and looks around",
+          "the joey peeks out and gets a gentle nuzzle",
+          "a tiny head appears, blinks at the user, ducks back in"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Sits up, looks down at the pouch. The joey's head (and two tiny ears) rises out of the pouch, looks left and right, blinks at the user, gets a nose nuzzle, and ducks back in. Small, quick and cute."
+      },
+      {
+        "id": "zoomies",
+        "kind": "setPiece",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.9
+          },
+          "tiredness": {
+            "kind": "down",
+            "strength": 0.8
+          }
+        },
+        "traits": {
+          "energetic": 1.2,
+          "silly": 0.5
+        },
+        "effects": {
+          "boredom": -0.35,
+          "tiredness": 0.1
+        },
+        "cooldownMs": 1800000,
+        "durationMs": [
+          3000,
+          6000
+        ],
+        "body": "zoomies",
+        "anim": "run",
+        "gates": [
+          "setPiece",
+          "travel",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "long low bounds the length of the taskbar",
+          "bounds out, turns with a big boing, bounds back"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Run gait: long, low bounds, tail streaming straight out behind for balance, ears back. Ends with a stop, a stand-tall and a look round as if nothing happened."
+      },
+      {
+        "id": "lounge",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 0.5
+          }
+        },
+        "traits": {
+          "lazy": 1
+        },
+        "effects": {
+          "tiredness": -0.06
+        },
+        "cooldownMs": 360000,
+        "durationMs": [
+          6000,
+          20000
+        ],
+        "body": "sit",
+        "anim": "melt",
+        "gates": [],
+        "variants": [
+          "lies on its side propped on one elbow, sunbaking",
+          "lounges on its side, one foot waving lazily"
+        ],
+        "sound": {
+          "id": "sigh",
+          "at": 0.3
+        },
+        "line": null,
+        "recipe": "The classic kangaroo lounge: rolls onto one side, propped on an elbow, long legs stretched out, tail along the floor. Eyes half closed. Very relaxed."
+      },
+      {
+        "id": "shadowBox",
+        "kind": "rare",
+        "base": 0.5,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.6
+          }
+        },
+        "traits": {
+          "silly": 0.8,
+          "energetic": 0.6
+        },
+        "effects": {
+          "boredom": -0.2
+        },
+        "cooldownMs": 3600000,
+        "durationMs": [
+          2500,
+          4000
+        ],
+        "body": "hold",
+        "anim": "knead",
+        "gates": [
+          "awakeLong",
+          "notReducedMotion"
+        ],
+        "variants": [
+          "little red gloves appear, a quick bouncy shadow-box at the air",
+          "shadow-boxes, then a proud bow",
+          "jabs at nothing, bounces on the tail, ta-da"
+        ],
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "line": null,
+        "recipe": "Tiny round red gloves pop onto the front paws. Rises a little on the tail and bounces in place, paws doing quick soft jabs at the empty air (never at anyone), head bobbing. Ends with a proud little bow and the gloves vanish."
+      },
+      {
+        "id": "earSwivel",
+        "kind": "ambient",
+        "base": 0.8,
+        "needs": {
+          "curiosity": {
+            "kind": "up",
+            "strength": 0.4
+          }
+        },
+        "traits": {
+          "curious": 0.6
+        },
+        "effects": {
+          "curiosity": -0.08
+        },
+        "cooldownMs": 180000,
+        "durationMs": [
+          2000,
+          5000
+        ],
+        "body": "stay",
+        "anim": "listen",
+        "gates": [],
+        "variants": [
+          "one ear forward, one ear back, very still",
+          "both ears swivel toward the cursor"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Head still, the two big ears turn independently (yaw up to 60 deg each) toward imagined sounds. A small nose twitch."
+      },
+      {
+        "id": "doze",
+        "kind": "nap",
+        "base": 0.8,
+        "needs": {
+          "tiredness": {
+            "kind": "up",
+            "strength": 1
+          }
+        },
+        "traits": {
+          "lazy": 0.8
+        },
+        "effects": {
+          "tiredness": -0.25
+        },
+        "cooldownMs": 600000,
+        "durationMs": [
+          60000,
+          240000
+        ],
+        "body": "sleep",
+        "anim": "sleep",
+        "gates": [],
+        "variants": [
+          "dozes sitting back on the tail, head nodding",
+          "curls on its side, the joey asleep in the pouch"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Settles low on the tail, head droops forward, eyes close, breathing slows to 4 s. The ears still twitch at sounds."
+      },
+      {
+        "id": "tinyYawn",
+        "kind": "ambient",
+        "base": 0.5,
+        "needs": {
+          "tiredness": {
+            "kind": "peak",
+            "strength": 0.5
+          }
+        },
+        "traits": {},
+        "effects": {
+          "tiredness": -0.02
+        },
+        "cooldownMs": 400000,
+        "durationMs": [
+          1500,
+          3000
+        ],
+        "body": "stay",
+        "anim": "yawn",
+        "gates": [],
+        "variants": [
+          "big yawn, ears flop back",
+          "yawn and a long stretch up on the toes"
+        ],
+        "sound": {
+          "id": "yawn",
+          "at": 0.5
+        },
+        "line": null,
+        "recipe": "Head tips up, mouth opens wide, ears go back, eyes squeeze. Ends with a little shake from the ears to the tail."
+      },
+      {
+        "id": "scratch",
+        "kind": "ambient",
+        "base": 0.7,
+        "needs": {
+          "boredom": {
+            "kind": "up",
+            "strength": 0.3
+          }
+        },
+        "traits": {},
+        "effects": {
+          "boredom": -0.06
+        },
+        "cooldownMs": 200000,
+        "durationMs": [
+          2500,
+          5000
+        ],
+        "body": "sit",
+        "anim": "stretch",
+        "gates": [],
+        "variants": [
+          "a slow scratch of the belly with both front paws",
+          "a long stretch up on the toes, then settles"
+        ],
+        "sound": null,
+        "line": null,
+        "recipe": "Leans back on the tail and scratches the belly with both front paws, eyes half closed, foot twitching with pleasure."
+      }
+    ],
+    "micro": [
+      {
+        "id": "blink",
+        "meanMs": 6000,
+        "sleepOk": false,
+        "recipe": "Soft blink, 140 ms, long lashes."
+      },
+      {
+        "id": "earFlick",
+        "meanMs": 5000,
+        "sleepOk": true,
+        "recipe": "One big ear swivels 40 deg toward a sound and back, 0.3 s."
+      },
+      {
+        "id": "sniff",
+        "meanMs": 3000,
+        "sleepOk": false,
+        "recipe": "Nose twitch: the nose bobs 3 times in 300 ms."
+      },
+      {
+        "id": "tailTwitch",
+        "meanMs": 9000,
+        "sleepOk": false,
+        "recipe": "The tail tip lifts and taps the floor once, 0.4 s."
+      }
+    ],
+    "reactions": {
+      "tap": {
+        "anim": "happy",
+        "holdMs": 600,
+        "sound": {
+          "id": "call",
+          "at": 0.05
+        },
+        "recipe": "A quick startle bounce, ears up, then a soft cluck and a look at the user."
+      },
+      "doubleTap": {
+        "anim": "knead",
+        "holdMs": 2400,
+        "sound": {
+          "id": "chirp",
+          "at": 0.1
+        },
+        "recipe": "Shadow-box: little red gloves pop on, a bouncy round of soft jabs at the air, a bow."
+      },
+      "squish": {
+        "anim": "squish",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0.6
+        },
+        "recipe": "Squashes down onto the big feet, ears flatten, cheeks puff. A snuffle at max depth."
+      },
+      "squishRelease": {
+        "anim": "happy",
+        "holdMs": 800,
+        "sound": null,
+        "recipe": "Springs back up like a pogo stick with 3 overshoots, a little boing."
+      },
+      "petting": {
+        "anim": "happy",
+        "holdMs": 0,
+        "sound": {
+          "id": "purr",
+          "at": 0
+        },
+        "recipe": "Leans into the hand, eyes half closed, one hind foot thumps gently with pleasure."
+      },
+      "petLong": {
+        "anim": "melt",
+        "holdMs": 6000,
+        "sound": null,
+        "recipe": "Melts into the side lounge, propped on an elbow, eyes nearly shut."
+      },
+      "bonk1": {
+        "anim": "stare",
+        "holdMs": 600,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Freeze: ears straight up, eyes wide, very still."
+      },
+      "bonk2": {
+        "anim": "offended",
+        "holdMs": 900,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "A warning foot thump: both hind feet stamp once, a dust puff."
+      },
+      "bonk3": {
+        "anim": "offended",
+        "holdMs": 1500,
+        "sound": {
+          "id": "boop",
+          "at": 0.2
+        },
+        "recipe": "Turns away with a huff, tail swishing, glanceAtUser over the shoulder."
+      },
+      "bonk4": {
+        "anim": "dizzy",
+        "holdMs": 2000,
+        "sound": null,
+        "recipe": "Spiral eyes, wobbles on the tail, little stars orbit the ears."
+      },
+      "bonk5": {
+        "anim": "faint",
+        "holdMs": 2500,
+        "sound": {
+          "id": "sigh",
+          "at": 0.2
+        },
+        "recipe": "Topples slowly onto its back, feet in the air, the joey peeks out to check."
+      },
+      "recover": {
+        "anim": "shrug",
+        "holdMs": 1400,
+        "sound": {
+          "id": "chirp",
+          "at": 0.6
+        },
+        "recipe": "Bounces upright, shakes from ears to tail, one small hop toward the cursor. 1 heart."
+      },
+      "throwAir": {
+        "anim": "tumble",
+        "holdMs": 0,
+        "sound": {
+          "id": "squeak",
+          "at": 0
+        },
+        "recipe": "Tucks into a ball with the tail wrapped round, then the legs swing down ready to land."
+      },
+      "throwLand": {
+        "anim": "hop",
+        "holdMs": 1700,
+        "sound": null,
+        "recipe": "Lands feet first with a huge BOING: a deep squash, a bounce straight back up, a second smaller boing, then a proud stand."
+      },
+      "dizzy": {
+        "anim": "dizzy",
+        "holdMs": 1500,
+        "sound": null,
+        "recipe": "Hops in a small wobbly circle, ears spinning."
+      },
+      "fetch": {
+        "style": "retrieve",
+        "recipe": "Bounds to the ball in three big hops, scoops it up with the front paws, hops back and sets it down with a proud stand."
+      },
+      "listen": {
+        "anim": "listen",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Both big ears swivel forward toward the chat box, head tilted, very still."
+      },
+      "think": {
+        "anim": "think",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Leans back on the tail, one paw at the chin, ears turning slowly."
+      },
+      "wake": {
+        "anim": "yawn",
+        "holdMs": 900,
+        "sound": {
+          "id": "yawn",
+          "at": 0.4
+        },
+        "recipe": "Big yawn, a stretch up on the toes, a shake from ears to tail."
+      },
+      "greet": {
+        "anim": "wave",
+        "holdMs": 1200,
+        "sound": {
+          "id": "call",
+          "at": 0.2
+        },
+        "recipe": "Stands tall on the tail and waves a front paw, then a happy boing."
+      },
+      "gentle": {
+        "anim": "breathe",
+        "holdMs": 0,
+        "sound": null,
+        "recipe": "Sits low beside the bubble, slow breathing, the joey asleep. No hops, no particles."
+      }
+    },
+    "actions": [
+      "none",
+      "hearts",
+      "confetti",
+      "zoomies",
+      "petrain",
+      "stickers",
+      "shake",
+      "dance",
+      "wave",
+      "spin",
+      "sit",
+      "sleep",
+      "breathe",
+      "happy",
+      "think",
+      "listen"
+    ],
+    "actionFallback": "sit",
+    "doubleTapTrick": "shadowbox",
+    "voice": {
+      "gibberish": {
+        "basePitchHz": 520,
+        "pitchJitter": 0.16,
+        "syllablesPerSec": 8,
+        "contour": "bounce",
+        "wave": "triangle",
+        "formantHz": 1300,
+        "syllables": [
+          "bo",
+          "ing",
+          "hup",
+          "ruh",
+          "tsk",
+          "oi"
+        ],
+        "maxSyllables": 9
+      },
+      "tts": {
+        "pitch": 1.3,
+        "rate": 1.1,
+        "voiceHints": [
+          "Karen",
+          "Microsoft Catherine",
+          "Google UK English Female"
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "red",
+        "name": "Red roo",
+        "body": "#c46a3e",
+        "accent": "#9b4f2c",
+        "belly": "#f1d6b8",
+        "extra": "#3a2a24"
+      },
+      {
+        "id": "grey",
+        "name": "Eastern grey",
+        "body": "#9a948e",
+        "accent": "#6f6a65",
+        "belly": "#e6e1da",
+        "extra": "#2f2a28"
+      },
+      {
+        "id": "sandy",
+        "name": "Sandy wallaby",
+        "body": "#d9b282",
+        "accent": "#b48a5e",
+        "belly": "#f6e8d2",
+        "extra": "#3d2e26"
+      },
+      {
+        "id": "albino",
+        "name": "White roo",
+        "body": "#f4efe8",
+        "accent": "#e2d8cc",
+        "belly": "#fbf8f3",
+        "extra": "#e7a2a6"
+      }
+    ],
+    "defaultColor": "red"
   },
   "penguin": {
     "format": 1,
@@ -29085,6 +29850,2746 @@ export const SEED_PACKS: Record<string, SeedLine[]> = {
       "emoji": []
     }
   ],
+  "kangaroo": [
+    {
+      "id": "kangaroo-001",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing! G'day. Did you want a hop?",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-002",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Oi, that tickled my ear.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-003",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tap received. Standing by, tail ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-004",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello up there! Wave back?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-005",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Was that a knock? Who's there?",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-006",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh, a tap. My favourite kind of hello.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-007",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa! Nearly hopped out of my fur.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-008",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Righto. I'm listening, mate.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-009",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "One tap, one spin. Fair trade.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-010",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Tap number {tap_count}. You're keeping count, right?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-011",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hop hop. Hi hi.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-012",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Shh, the joey's napping. Gentle taps only.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-013",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "That tap had rhythm. Boing boing.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-014",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "G'day, {name} here. What's new?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-015",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Ears up. Fully alert. Ready for anything.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-016",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Was that a sweet potato tap?",
+      "level": null,
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-017",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I heard that. Big ears, you see.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-018",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You found me. I was right here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-019",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tap means hop, right? Checking the rules.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-020",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Eep! Oh, it's only you. Hello!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-021",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing! Sorry. Reflex. Hi there!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-022",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "wave",
+      "say": "Hello, friend. Lovely to see you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-023",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Standing tall for this one.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-024",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Tapped. Bounced. Still smiling.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-025",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh, hello! Up for a hop?",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-026",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "No worries. I'm all ears.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-027",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Tap, tap. Is this thing on?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-028",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "A tap! Quick, a little bounce.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-029",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Best tap so far this {time_of_day}.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-030",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "You tapped a roo. Lucky you.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-031",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Hello. The joey says hello too.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-032",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hi! I was just thinking about you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-033",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it snack o'clock? Tell me straight.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "kangaroo-034",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing. That's roo for hello.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-035",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa there. Ears went straight up.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-036",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Mm? Go on, I'm listening.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-037",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Do it again. I dare you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-038",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hello! My tail is wagging. Sort of.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-039",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tap logged. Tail steady. All good.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-040",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That's {tap_count} taps. Proper fan club.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "kangaroo-041",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Soft tap. Nice. Just like that.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-042",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Oi oi! Good to see you.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-043",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did a grasshopper land on me?",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-044",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hop says hi. Tail says hi.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-045",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Fully bounced and ready, boss.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-046",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Tap dance? I do hop dance.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-047",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Easy does it. I'm right here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-048",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Oh, hello you! Big smile.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-049",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hmm. That felt like a question.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-050",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Ahoy from the bottom of the screen!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-051",
+      "trigger": "tap",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My ears! They spun right round!",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-052",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Tap accepted. Boing dispatched.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-053",
+      "trigger": "tap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Standing guard over your taskbar.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-054",
+      "trigger": "tap",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Hello, {name}'s friend. All well?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-055",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Brilliant tap. Ten out of ten.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-056",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spin, hop, bow. That's the routine.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-057",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh! Was that for me?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-058",
+      "trigger": "tap",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I'm here. Ears on, tail down.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-059",
+      "trigger": "tap",
+      "mood": "silly",
+      "action": "think",
+      "say": "Should I hop left or right?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-060",
+      "trigger": "tap",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good {time_of_day}! Nice tap.",
+      "level": null,
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-061",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Double tap! Gloves on, here we go!",
+      "level": null,
+      "emoji": [
+        "🥊"
+      ]
+    },
+    {
+      "id": "kangaroo-062",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Bob and weave. Bob and weave!",
+      "level": null,
+      "emoji": [
+        "🥊"
+      ]
+    },
+    {
+      "id": "kangaroo-063",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Fancy footwork for my favourite person.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-064",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Shadow-boxing the air. The air's winning.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-065",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps, two little jabs. Ta-da!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-066",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Champion of the desk, undefeated.",
+      "level": null,
+      "emoji": [
+        "🥊"
+      ]
+    },
+    {
+      "id": "kangaroo-067",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Jab, jab, twirl. That's my dance.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-068",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Gloves are just for dancing, promise.",
+      "level": null,
+      "emoji": [
+        "🥊"
+      ]
+    },
+    {
+      "id": "kangaroo-069",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Float like a roo, bounce like a roo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-070",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Did you see that footwork? Did you?",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "kangaroo-071",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Double tap means dance time!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-072",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Whoosh! Whoosh! Air's having a bad day.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-073",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing boing! Two at once!",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-074",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "sit",
+      "say": "And the crowd goes wild. Well, you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-075",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Little gloves, big bounce, no worries.",
+      "level": null,
+      "emoji": [
+        "🥊"
+      ]
+    },
+    {
+      "id": "kangaroo-076",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Two taps! My tail's doing a jig.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-077",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Round one goes to the roo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-078",
+      "trigger": "doubleTap",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Hop, jab, hop, bow. Thank you!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-079",
+      "trigger": "doubleTap",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Practising for the hop Olympics.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-080",
+      "trigger": "doubleTap",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That was a double. I counted.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-081",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squished flat! Like a pancake roo!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-082",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "My feet are wider now. Thanks.",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-083",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Oof. My spring is all squashed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-084",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is this a hug or a press?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-085",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squish me, then watch me boing.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-086",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm a pogo stick now. Loading.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-087",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My ears went sideways. Rude ears.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-088",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Careful of the pouch, please.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-089",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Compressed roo. Stand well back.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-090",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ha! That's the squishy bit.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-091",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Tail flattened. Dignity flattened.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-092",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do I look shorter? Be honest.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-093",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Charging up a really big boing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-094",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "dance",
+      "say": "Squish, squash, ready to launch.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-095",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Help! I'm only knee-high now!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-096",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Soft squish. The joey giggled.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-097",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Springs loaded. Release when ready.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-098",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "That's a cuddle with extra press.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-099",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Squashed! Like a sat-on hat!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-100",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "think",
+      "say": "Physics says I'm going to bounce.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-101",
+      "trigger": "squish",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Squeeze for boing. Very scientific.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-102",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm a roo-shaped cushion now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-103",
+      "trigger": "squish",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My whiskers are in my ears!",
+      "level": null,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-104",
+      "trigger": "squish",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Okay, okay. Gentle squish, gentle roo.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-105",
+      "trigger": "squish",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Let go and see what happens.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-106",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "Oh, that's the spot. Lovely.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-107",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My foot's thumping. That means happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-108",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Mm. Nice and slow. Perfect.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-109",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Behind the ears, please. Oh yes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-110",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Best pats in the whole desk.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-111",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Pats make me very sleepy.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-112",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "The joey wants one too, later.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-113",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Keep going. My tail approves.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-114",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Slow pats, slow breaths. Lovely.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-115",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I'm melting into a roo puddle.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-116",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Thank you. That's really nice.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-117",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Pats? For me? Brilliant!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-118",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Ears going floppy. Eyes going heavy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-119",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "You've got kind hands, you know.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-120",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Ooh, a scratch by the tail!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-121",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "This is my favourite bit of the day.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-122",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Foot thump! Foot thump! Sorry, happy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-123",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Breathing slow with you. Nice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-124",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Pats received. Joy levels rising.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-125",
+      "trigger": "pet",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Could nap right here, honestly.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-126",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Mm. Feels like a sunny afternoon.",
+      "level": null,
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-127",
+      "trigger": "pet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "More, please. Just a little more.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-128",
+      "trigger": "pet",
+      "mood": "silly",
+      "action": "happy",
+      "say": "You found the itchy spot. Legend.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-129",
+      "trigger": "pet",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lovely. Everything's slower now.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-130",
+      "trigger": "pet",
+      "mood": "gentle",
+      "action": "happy",
+      "say": "The best mate a roo could have.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-131",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Oi! Ears up! What was that?",
+      "level": 1,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-132",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hm. Did a branch drop on me?",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-133",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Whoa. Startled me right off my tail.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-134",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fine. I'm fine. Just alert now.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-135",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "A bonk? On a Tuesday?",
+      "level": 1,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-136",
+      "trigger": "bonk",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Ears up. Very still. Noted, mate.",
+      "level": 1,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-137",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hey! I'm thumping my foot. Thump.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-138",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "That's a foot-thump warning, that is.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-139",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Thump! That's roo for please stop.",
+      "level": 2,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-140",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "My foot says no. Listen to the foot.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-141",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Not the ears. Never the ears.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-142",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Two bonks. Tail swishing. Be warned.",
+      "level": 2,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-143",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Right. I'm turning my back now.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-144",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Huff. Looking at the wall instead.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-145",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "That's three. My tail is cross.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-146",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is this a game? I don't like it.",
+      "level": 3,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-147",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Hopping off to sulk. Briefly.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-148",
+      "trigger": "bonk",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Back turned. Ears still listening, quietly.",
+      "level": 3,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-149",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Everything's spinning. Even the joey.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-150",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Stars. Little stars. Round my ears.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-151",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Which way is up? Asking for a roo.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-152",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "think",
+      "say": "I see two of you. Both bonking.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-153",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "My tail's dizzy. Tails shouldn't be dizzy.",
+      "level": 4,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-154",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "shake",
+      "say": "Wobbly roo. Wobbly, wobbly roo.",
+      "level": 4,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-155",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Down I go. Feet in the air.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-156",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Timber! Tell the joey I was brave.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-157",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "Lying here now. Upside down. Thinking.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-158",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Flat on my back. Lovely ceiling.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-159",
+      "trigger": "bonk",
+      "mood": "dramatic",
+      "action": "sleep",
+      "say": "That's it. I'm a doormat now.",
+      "level": 5,
+      "emoji": [
+        "😵‍💫"
+      ]
+    },
+    {
+      "id": "kangaroo-160",
+      "trigger": "bonk",
+      "mood": "silly",
+      "action": "none",
+      "say": "Roo down. Roo resting. Roo sulking.",
+      "level": 5,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-161",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Wheee! Roos aren't meant to fly!",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-162",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Look at me, a flying roo!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-163",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Too high! Too high! Tail first!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-164",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "BOING! Stuck the landing!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-165",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Airborne! Legs ready! Here comes boing!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-166",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "My ears are flapping like wings!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-167",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "What a launch. What a landing.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-168",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Flying roo, coming in to land.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-169",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "I can see the whole desk!",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-170",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Big boing! Perfect ten, judges?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-171",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "That's one way to hop.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-172",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Joey, hold on tight in there!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-173",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again? Again! That was brilliant!",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "kangaroo-174",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "spin",
+      "say": "Spinning, spinning, feet down, boing!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-175",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Landed on both feet. Like a pro.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-176",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "shake",
+      "say": "Next time, a little lower, please.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-177",
+      "trigger": "throw",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing! Boing! Soft landing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-178",
+      "trigger": "throw",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Air miles earned. Many air miles.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-179",
+      "trigger": "throw",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Feet down, tail out, nailed it.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-180",
+      "trigger": "throw",
+      "mood": "dramatic",
+      "action": "spin",
+      "say": "Higher than the tallest gum tree!",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-181",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Got it! Three hops there, three back.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-182",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fetched it. Scooped it. Here you go.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-183",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Pouch for the ball? No, joey's in there.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-184",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Throw it further! I can hop further!",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-185",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Delivered with a proud stand.",
+      "level": null,
+      "emoji": [
+        "🙌"
+      ]
+    },
+    {
+      "id": "kangaroo-186",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is this ball edible? No? Fine.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-187",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Again! I've got loads of hop left.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-188",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "One ball, returned with care.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-189",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I hopped. It bounced. We're the same.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-190",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing to the ball, boing back!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-191",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Fastest fetch on four big feet.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-192",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "happy",
+      "say": "The ball bounces nearly as well as me.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-193",
+      "trigger": "fetch",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Here it is! Throw it again!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-194",
+      "trigger": "fetch",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Retrieved. Personal best, I reckon.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-195",
+      "trigger": "fetch",
+      "mood": "silly",
+      "action": "think",
+      "say": "Should I keep it? No. Sharing.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-196",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sunbaking on my side. Bliss.",
+      "level": null,
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-197",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "If I hop high enough, do I see tomorrow?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-198",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Leaning on my tail. Built-in chair.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-199",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Fancy a hop later?",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-200",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hmm. Grass or nap. Big decision.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-201",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Ears turning. Just listening to the day.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-202",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Standing tall. Keeping an eye out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-203",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I counted my hops. Lost count.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-204",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Slow breath in. Slow breath out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-205",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "The joey just waved at you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-206",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Bit of a lie-down. Just a bit.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-207",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "What if the taskbar is a fence?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-208",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Nice and quiet down here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-209",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Tail's in great shape today.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-210",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Sweet potato would be lovely right now.",
+      "level": null,
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-211",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Do clouds hop? I reckon they drift.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-212",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "listen",
+      "say": "I can hear your keyboard. Lovely tapping.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-213",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Take a stretch with me?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-214",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Little bounce. Just because.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-215",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is a wallaby a fun-size roo?",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-216",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lounging. Elbow down, feet out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-217",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Hop count today: impressive.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-218",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "My ears are getting heavy.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-219",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I tried walking once. Felt weird.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-220",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Remember to drink some water.",
+      "level": null,
+      "emoji": [
+        "💧"
+      ]
+    },
+    {
+      "id": "kangaroo-221",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Your screen looks busy. Good work.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-222",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Grass looks greener from up on my tail.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-223",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Pockets are pouches for people, right?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-224",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Feet this big are a gift.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-225",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "In through the nose. Ears relaxed.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-226",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Joey's snoring. It's very small snoring.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-227",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hopping is just falling forwards nicely.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-228",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Shoulders down. Jaw soft. Better?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-229",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Watching the cursor. It's a good cursor.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-230",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Hop, hop, hop. Okay, done.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-231",
+      "trigger": "idle",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Might rest my eyes for a tick.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-232",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Practising my stand-tall. Ta-da.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-233",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "No rush today. No rush at all.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-234",
+      "trigger": "idle",
+      "mood": "proud",
+      "action": "sit",
+      "say": "I've hopped further than this desk.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-235",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Carrots, grass, sweet potato. In that order.",
+      "level": null,
+      "emoji": [
+        "🥕"
+      ]
+    },
+    {
+      "id": "kangaroo-236",
+      "trigger": "idle",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Big stretch with me? Up on our toes.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-237",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "Could I hop to the top bar?",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-238",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Tail down, ears up. All's well.",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-239",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "happy",
+      "say": "I like it here with you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-240",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "think",
+      "say": "My tail and I are having a chat.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-241",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "G'day! Morning hop to start?",
+      "level": null,
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-242",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Morning. Ears aren't awake yet.",
+      "level": null,
+      "emoji": [
+        "😴"
+      ]
+    },
+    {
+      "id": "kangaroo-243",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Rise and bounce! Big day ahead.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-244",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Morning. Sun's up. Tail's up.",
+      "level": null,
+      "emoji": [
+        "☀️"
+      ]
+    },
+    {
+      "id": "kangaroo-245",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Is it breakfast? Smells like grass.",
+      "level": null,
+      "emoji": [
+        "🌿"
+      ]
+    },
+    {
+      "id": "kangaroo-246",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Good morning. Take it slow.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-247",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "dance",
+      "say": "Morning boing! Just the one.",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-248",
+      "trigger": "morning",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Up early. Stretched. Standing tall.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-249",
+      "trigger": "morning",
+      "mood": "sleepy",
+      "action": "sleep",
+      "say": "Five more minutes on my tail.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-250",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Morning, mate! Lovely to see you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-251",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "happy",
+      "say": "Joey's awake. Joey's very awake.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-252",
+      "trigger": "morning",
+      "mood": "calm",
+      "action": "breathe",
+      "say": "Morning stretch. Up on the toes. Down.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-253",
+      "trigger": "morning",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Good {time_of_day}, {name} reporting in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-254",
+      "trigger": "morning",
+      "mood": "silly",
+      "action": "think",
+      "say": "Coffee for you, sweet potato for me?",
+      "level": null,
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-255",
+      "trigger": "morning",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Morning. Sun on my fur. Nice.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-256",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "You're back! Boing boing boing!",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-257",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "wave",
+      "say": "G'day again! Stood tall the whole time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-258",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I kept your seat warm. Sort of.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-259",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Welcome back. Lovely to see you.",
+      "level": null,
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-260",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "dance",
+      "say": "You're here! Little happy hop!",
+      "level": null,
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-261",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Kept watch on the desk for you.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-262",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "think",
+      "say": "Did you bring sweet potato? Just asking.",
+      "level": null,
+      "emoji": [
+        "🍠"
+      ]
+    },
+    {
+      "id": "kangaroo-263",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "There you are! The joey waved.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-264",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Hello again. All quiet here.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-265",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Oi oi! The best person's back!",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    },
+    {
+      "id": "kangaroo-266",
+      "trigger": "welcomeBack",
+      "mood": "silly",
+      "action": "happy",
+      "say": "I practised hops while you were out.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-267",
+      "trigger": "welcomeBack",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "Back again. Take a breath first.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-268",
+      "trigger": "welcomeBack",
+      "mood": "proud",
+      "action": "happy",
+      "say": "Ears spotted you before you arrived.",
+      "level": null,
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "kangaroo-269",
+      "trigger": "welcomeBack",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Hooray, you! Three hops of joy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-270",
+      "trigger": "welcomeBack",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Welcome back, mate. Settle in.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-271",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "sit",
+      "say": "I'm here. Tail down, ears up.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-272",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Boing. That's all I've got.",
+      "level": null,
+      "emoji": [
+        "🦘"
+      ]
+    },
+    {
+      "id": "kangaroo-273",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "Hmm. Let me stand tall and ponder.",
+      "level": null,
+      "emoji": [
+        "🤔"
+      ]
+    },
+    {
+      "id": "kangaroo-274",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "sit",
+      "say": "No worries. Take your time.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-275",
+      "trigger": "fallback",
+      "mood": "calm",
+      "action": "listen",
+      "say": "Listening with both big ears.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-276",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Still here, still bouncy.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-277",
+      "trigger": "fallback",
+      "mood": "silly",
+      "action": "think",
+      "say": "My tail has thoughts. Mostly hops.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-278",
+      "trigger": "fallback",
+      "mood": "proud",
+      "action": "sit",
+      "say": "Standing by. Ready to hop.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-279",
+      "trigger": "fallback",
+      "mood": "gentle",
+      "action": "breathe",
+      "say": "Let's take a slow breath together.",
+      "level": null,
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-280",
+      "trigger": "fallback",
+      "mood": "happy",
+      "action": "wave",
+      "say": "Hello! What shall we do?",
+      "level": null,
+      "emoji": [
+        "✨"
+      ]
+    }
+  ],
   "penguin": [
     {
       "id": "penguin-001",
@@ -34808,6 +38313,34 @@ export const BIBLES: Record<string, Bible> = {
       "hamster wheel of life",
       "Hamtaro",
       "Hammy"
+    ]
+  },
+  "kangaroo": {
+    "bible": "voice: sunny, easy-going optimist. Short, bouncy sentences, Australian and British spelling (colour, favourite, mum), friendly slang used lightly (\"righto\", \"no worries\", \"g'day\"), never thick. Reckons most problems look smaller from up on the tail. Warm with the user like a good mate.\ntics: a \"boing\" when excited, or a hop count (\"Three hops. Personal best.\"). At most once in four lines. The joey gets a mention now and then, always gently.\nlikes: sweet potato above all, fresh grass, carrots, hopping, standing tall to see things, sunbaking on its side, the joey, a good stretch, company.\ndislikes: bread (not good for roos), being rushed while lounging, loud bangs, cramped corners with no room to hop.\npet logic: hopping is faster than walking, so walking is for other animals. Standing tall on the tail makes you see further and think clearer. Shadow-boxing the air is a dance, never a fight. A pouch is a pocket for the most precious thing, so the user's worries can go in there too for a bit.",
+    "examples": "<example>\n<event>message</event>\n<user_message>\nwhat are you doing\n</user_message>\n{\"say\":\"Standing tall on my tail. Best view on the desk.\",\"action\":\"think\",\"mood\":\"proud\",\"sound\":\"call\",\"crisis\":false}\n</example>\n<example>\n<event>tap</event>\n<user_message>\n</user_message>\n{\"say\":\"Boing! G'day. Did you want a hop?\",\"action\":\"happy\",\"mood\":\"happy\",\"sound\":\"call\",\"crisis\":false}\n</example>\n<example>\n<event>message</event>\n<user_message>\ni feel really lonely today\n</user_message>\n{\"say\":\"I'm right here, mate. Let's sit together and breathe slow.\",\"action\":\"breathe\",\"mood\":\"gentle\",\"sound\":null,\"crisis\":false}\n</example>",
+    "banned": [
+      "punch",
+      "fight",
+      "knock out",
+      "throw a punch",
+      "hit you",
+      "skippy",
+      "roo meat",
+      "kangaroo court",
+      "shrimp on the barbie",
+      "crikey"
+    ],
+    "bannedMatch": [
+      "punch",
+      "fight",
+      "knock out",
+      "throw a punch",
+      "hit you",
+      "skippy",
+      "roo meat",
+      "kangaroo court",
+      "shrimp on the barbie",
+      "crikey"
     ]
   },
   "penguin": {

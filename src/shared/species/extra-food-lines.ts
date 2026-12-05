@@ -295,4 +295,33 @@ const guineapig = pack('guineapig', {
   ],
 });
 
-export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig };
+// kangaroo: sweet potato is the zoo-keeper treat; bread is refused (it is bad for roos' teeth and jaws)
+const kangaroo = pack('kangaroo', {
+  treatFav: [
+    ['Sweet potato! Best day ever! Boing!', 'happy', 'happy', '🍠'],
+    ['Sweet potato. Soft, sweet, perfect. Thank you, mate.', 'happy', 'hearts', '🍠'],
+    ['My favourite! The joey wants a nibble too.', 'happy', 'happy', '💖'],
+  ],
+  treatOk: [
+    ['A carrot. Crunchy. Good for a roo.', 'calm', 'sit', '🥕'],
+    ['A cookie crumb. Just a tiny one, please.', 'gentle', 'sit', '🍪'],
+    ['Nice nibble. Grass is still my everyday food.', 'calm', 'sit', '🌿'],
+  ],
+  treatDislike: [
+    ["Bread? No thanks. It's not good for roos.", 'gentle', 'shake'],
+    ['I nudged the bread away. Grass, please.', 'proud', 'none', '🌿'],
+    ['Bread is for ducks. I mean that kindly.', 'silly', 'shake'],
+  ],
+  coma: [
+    ['So full. Lounging on my side now.', 'sleepy', 'sleep', '😴'],
+    ['Too many treats. My hops are on hold.', 'silly', 'sleep'],
+    ['Tummy full. Big sunny lie-down incoming.', 'sleepy', 'sleep', '☀️'],
+  ],
+  full: [
+    ["I'm full, mate. Ask me again in a bit.", 'calm', 'sit'],
+    ['No room left. Not even for sweet potato.', 'calm', 'none', '🍠'],
+    ['Still chewing the last one. Give me a tick.', 'gentle', 'sit'],
+  ],
+});
+
+export const EXTRA_FOOD_LINES: Record<string, SeedLine[]> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo };

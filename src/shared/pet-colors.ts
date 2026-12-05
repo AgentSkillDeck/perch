@@ -77,6 +77,12 @@ export const PET_COLORS: Record<string, ColorPreset[]> = {
     { id: 'abyssinian', name: 'Abyssinian rosette' },
     { id: 'peruvian', name: 'Peruvian long-hair' },
   ],
+  kangaroo: [
+    { id: 'red', name: 'Red roo' },
+    { id: 'grey', name: 'Eastern grey' },
+    { id: 'sandy', name: 'Sandy wallaby' },
+    { id: 'albino', name: 'White roo' },
+  ],
 };
 
 /**

@@ -305,7 +305,35 @@ const guineapig = pack('guineapig', {
   ],
 });
 
+const kangaroo = pack('kangaroo', {
+  agentWorking: [
+    ["{agent} is working. I'm standing tall on lookout.", 'proud', 'listen', '👀'],
+    ['Busy window over there. Keeping my hops quiet.', 'gentle', 'listen'],
+    ["{agent} is typing away. I'm leaning on my tail, supervising.", 'calm', 'sit', '🦘'],
+    ['Somebody is hard at work. Good on {agent}.', 'happy', 'sit'],
+  ],
+  agentQuiet: [
+    ["{agent}'s waiting for you. My ears heard it go quiet.", 'calm', 'listen', '👀'],
+    ['The typing stopped. Might be a question for you, mate.', 'calm', 'think'],
+    ['{agent} is waiting. I stood tall to check. Yep, waiting.', 'dramatic', 'listen'],
+    ['Quiet window. Worth a peek, I reckon.', 'gentle', 'think', '🤔'],
+    ['{agent} paused. A quick look from you might help.', 'gentle', 'think'],
+  ],
+  agentLong: [
+    ['{agent} has been going ages. I had a lie-down.', 'calm', 'sit', '☀️'],
+    ['Still running. Good time for a stretch, up on your toes.', 'gentle', 'sit'],
+    ['Long job. The joey and I napped twice.', 'sleepy', 'sleep', '😴'],
+    ['{agent} is still at it. Steady as a roo on its tail.', 'proud', 'sit'],
+  ],
+  agentsDone: [
+    ['All done! Boing! Boing! Boing!', 'happy', 'confetti', '🦘'],
+    ['{agent} finished! That calls for sweet potato.', 'happy', 'happy', '🍠'],
+    ['Everything is quiet. Time for a sunny lounge.', 'calm', 'sit', '☀️'],
+    ['Job done. I did a little celebration hop.', 'happy', 'happy', '🎉'],
+  ],
+});
+
 /** Species id -> extra seed lines. Empty for species without a pack. */
-export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig };
+export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo };
 
 export const AGENT_TRIGGERS = ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const;
