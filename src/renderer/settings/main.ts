@@ -5,6 +5,7 @@
  */
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
 import { petMonogram } from '../../shared/monogram.js';
+import { accelLabel } from '../../shared/accel-label.js';
 import { OLLAMA_MAX_AUTO_BYTES, formatModelSize, providerUsable, type ProviderStatus } from '../../shared/brain-types.js';
 import {
   ATTENTION_LEVELS,
@@ -729,6 +730,8 @@ function render(next: SettingsSnapshot): void {
   snap = next;
   const s = next.settings;
   document.body.dataset.platform = next.platform;
+  // fixed shortcuts in the Den's text, as this OS writes them (⌃⌥T on macOS)
+  if (first) for (const k of document.querySelectorAll<HTMLElement>('kbd[data-accel]')) k.textContent = accelLabel(k.dataset.accel!, next.platform);
   $('version').textContent = `v${next.version}`;
   $('aboutVersion').textContent = `Version ${next.version}`;
   $('updates-version').textContent = next.version;
@@ -907,7 +910,7 @@ function render(next: SettingsSnapshot): void {
 
   // chat & voice
   $<HTMLInputElement>('micEnabled').checked = s.micEnabled;
-  $('micShortcut').textContent = s.micShortcut;
+  $('micShortcut').textContent = accelLabel(s.micShortcut, next.platform);
   const whisper = $<HTMLSelectElement>('whisperModel');
   whisper.replaceChildren(...WHISPER_MODELS.map((m) => new Option(WHISPER_LABELS[m] ?? m, m)));
   if (!WHISPER_MODELS.includes(s.whisperModel as (typeof WHISPER_MODELS)[number])) whisper.append(new Option(s.whisperModel, s.whisperModel));

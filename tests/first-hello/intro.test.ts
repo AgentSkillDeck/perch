@@ -11,7 +11,7 @@ describe('first hello: the introduction', () => {
     expect(introStep('hello', { ...open, now: T0 + INTRO_HELLO_DELAY_MS })).toEqual({ say: 'hello', stage: 'hint' });
     const hintAt = T0 + INTRO_HELLO_DELAY_MS + INTRO_HINT_DELAY_MS;
     expect(introStep('hint', { ...open, now: hintAt - 1, hintAt })).toEqual({ say: null, stage: 'hint' });
-    expect(introStep('hint', { ...open, now: hintAt, hintAt })).toEqual({ say: 'hint', stage: 'done' });
+    expect(introStep('hint', { ...open, now: hintAt, hintAt })).toEqual({ say: 'hint', stage: 'gestures' });
     expect(introStep('done', { ...open, now: hintAt * 2, hintAt })).toEqual({ say: null, stage: 'done' });
   });
 

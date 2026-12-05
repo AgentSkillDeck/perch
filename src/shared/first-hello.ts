@@ -39,13 +39,14 @@ export function fitsHour<T extends { say: string }>(lines: readonly T[], hour: n
 }
 
 /**
- * What is left of the introduction: `hello` (say hi and the name), `hint` (say where the toys live), `done`.
+ * What is left of the introduction: `hello` (say hi and the name), `hint` (say where the toys live), `gestures`
+ * (say once that the pet can be thrown, squished and petted; skipped if you already picked it up), `done`.
  * A behaviour file from before this existed has no stage, which reads as `done`: only a brand-new pet says hello.
  */
-export type IntroStage = 'hello' | 'hint' | 'done';
+export type IntroStage = 'hello' | 'hint' | 'gestures' | 'done';
 
 export function sanitizeIntroStage(v: unknown): IntroStage {
-  return v === 'hello' || v === 'hint' ? v : 'done';
+  return v === 'hello' || v === 'hint' || v === 'gestures' ? v : 'done';
 }
 
 /** The hello waits this long after launch, so it follows the pet appearing instead of landing on top of it. */
@@ -53,6 +54,8 @@ export const INTRO_HELLO_DELAY_MS = 4000;
 /** The toys hint comes this long after the hello, or a few seconds after the first tap, whichever is first. */
 export const INTRO_HINT_DELAY_MS = 60_000;
 export const INTRO_HINT_AFTER_TAP_MS = 5000;
+/** The gestures hint comes this long after the toys hint (never stacked on it). */
+export const INTRO_GESTURES_DELAY_MS = 90_000;
 
 export interface IntroCtx {
   now: number;
@@ -67,7 +70,7 @@ export interface IntroCtx {
 }
 
 export interface IntroStep {
-  say: 'hello' | 'hint' | null;
+  say: 'hello' | 'hint' | 'gestures' | null;
   stage: IntroStage;
 }
 
@@ -81,7 +84,20 @@ export function introStep(stage: IntroStage, ctx: IntroCtx): IntroStep {
     return { say: 'hello', stage: 'hint' };
   }
   if (ctx.hintAt === null || ctx.now < ctx.hintAt) return { say: null, stage };
-  return { say: 'hint', stage: 'done' };
+  return stage === 'hint' ? { say: 'hint', stage: 'gestures' } : { say: 'gestures', stage: 'done' };
+}
+
+/**
+ * The pet was picked up (a drag) before the gestures hint: it has been found, so the hint never comes.
+ * Any other stage is left alone.
+ */
+export function introAfterDrag(stage: IntroStage): IntroStage {
+  return stage === 'gestures' ? 'done' : stage;
+}
+
+/** The once-only gestures hint: the things a tap doesn't show. */
+export function gesturesHintLine(): string {
+  return 'Psst: drag me to throw me, hold to squish, rub for a pat.';
 }
 
 /** "Hi, I'm Mochi! Tap me to say hello." with the pet's current name. */

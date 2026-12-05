@@ -31,7 +31,7 @@ describe('Den › Gallery: after an install the new pet is on the desk, and the 
   it('the note is short and says where to swap back', () => {
     const n = galleryInstalledNote('Comet the Reindeer');
     expect(n.title).toBe('Comet the Reindeer is on your desk now');
-    expect(n.line).toBe('Swap pets any time in Pet.');
+    expect(n.line).toBe('Swap pets any time in Look & name.');
   });
 
   it('the card keeps Reinstall as its own button, and the note survives the re-render the install causes', () => {

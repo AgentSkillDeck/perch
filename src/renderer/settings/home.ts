@@ -5,7 +5,7 @@
  */
 import type { PackInfo, SettingsApi, SettingsSnapshot } from '../../shared/ipc.js';
 import type { HomeState, MenuAction } from '../../shared/popover.js';
-import { formatWatched } from '../../shared/day-stats.js';
+import { formatWatched, formatWatchedShort } from '../../shared/day-stats.js';
 import { Pet3D } from '../overlay/pet3d.js';
 import type { PetColorChoice } from '../../shared/pet-palette.js';
 import { renderSupportCard } from './support.js';
@@ -135,17 +135,19 @@ export function initHome(api: SettingsApi, isActive: () => boolean): HomeHandle 
     $('homeChip').textContent = m.status.chip;
     $('needs').replaceChildren(bar('energy', 'Energy', h.needs.energy), bar('affection', 'Affection', h.needs.affection), bar('curiosity', 'Curiosity', h.needs.curiosity));
     const s = h.stats;
-    const tiles: [string, string, string][] = [
+    // [emoji, big value, caption, tooltip]: the agents tile's value is the short form, its full wording the tooltip
+    const tiles: [string, string, string, string?][] = [
       ['👆', String(s.taps), s.taps === 1 ? 'tap' : 'taps'],
       ['🍖', String(s.treats), s.treats === 1 ? 'treat' : 'treats'],
       ['✨', String(s.tricks), s.tricks === 1 ? 'trick' : 'tricks'],
       ['🫧', String(s.breaths), s.breaths === 1 ? 'breath taken' : 'breaths taken'],
-      ['👀', formatWatched(s.agentMs), 'with agents'],
+      ['👀', formatWatchedShort(s.agentMs), 'with agents', `${formatWatched(s.agentMs)} with agents`],
     ];
     $('stats').replaceChildren(
-      ...tiles.map(([em, v, cap]) => {
+      ...tiles.map(([em, v, cap, tip]) => {
         const t = document.createElement('div');
         t.className = 'stat';
+        if (tip) t.title = tip;
         t.innerHTML = '<span class="em"></span><span class="v"></span><span class="c"></span>';
         t.querySelector('.em')!.textContent = em;
         t.querySelector('.v')!.textContent = v;

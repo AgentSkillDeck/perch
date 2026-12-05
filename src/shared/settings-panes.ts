@@ -12,7 +12,7 @@ export interface SettingsPane {
 export const SETTINGS_PANES: readonly SettingsPane[] = [
   { id: 'home', label: 'Home', blurb: 'How your pet is doing today.' },
   { id: 'scrapbook', label: 'Scrapbook', blurb: 'Photos, clips and milestones.' },
-  { id: 'pet', label: 'Pet', blurb: 'Pick your pet, its colour and name.' },
+  { id: 'pet', label: 'Look & name', blurb: 'Pick your pet, its colour and name.' },
   { id: 'gallery', label: 'Gallery', blurb: 'Pets made by the Perch community.' },
   { id: 'pets', label: 'Pets', blurb: 'Add, rename or send pets home.' },
   { id: 'wardrobe', label: 'Wardrobe', blurb: 'Hats and things your pets find.' },

@@ -42,7 +42,7 @@ import { chooseBehaviour, emptyMemory, recordPick, IDLE_BEHAVIOUR, type ChooserM
 import { can, defaultBudget, inQuietHours, refill, silence, spend, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { classifyActivity, defaultActivity, returnGreeting, WELCOME_BACK_GAP_MS, type ActivityState } from '../shared/behaviour/activity.js';
 import { fallGroundY } from '../shared/fall-shadow.js';
-import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
+import { ARRIVAL_AFTER_READY_MS, ARRIVAL_GIVE_UP_MS, arrivalStartY, fitsHour, gesturesHintLine, INTRO_GESTURES_DELAY_MS, INTRO_HINT_AFTER_TAP_MS, INTRO_HINT_DELAY_MS, introAfterDrag, introLine, introStep, isNameQuestion, launchGreeting, nameReply, toysHintLine, type IntroStage } from '../shared/first-hello.js';
 import { defaultInteractionState, route, tickInteractions, WALK_AWAY_PX, type InteractionState, type ReactionOut } from '../shared/behaviour/interactions.js';
 import { localDay, localMinutes } from '../shared/behaviour/clock.js';
 import { BEHAVIOUR_FX, flightScale, isBigMove, mergeScoreMul, temperScoreMul, type TemperCtx } from '../shared/behaviour/temperament.js';
@@ -952,12 +952,13 @@ export class PetController {
   /**
    * The first-run introduction (src/shared/first-hello.ts), checked about once a second: a wave and "Hi, I'm <name>!"
    * a few seconds after a brand-new pet appears, then once where the toys live (a minute later, or just after the
-   * first tap). Never during a meeting, Quiet, quiet hours, full screen, a pause or asleep: it waits instead.
+   * first tap), then once, 90 s later, that it can be thrown, squished and petted (skipped if it was already picked
+   * up). Never during a meeting, Quiet, quiet hours, full screen, a pause or asleep: it waits instead.
    */
   private introTick(now: number): void {
     this.introCheckAt = now + 1000;
     const s = this.store.get();
-    if (this.intro === 'hint' && this.introHintAt === null) this.introHintAt = now + INTRO_HINT_AFTER_TAP_MS * 4; // relaunched in between
+    if ((this.intro === 'hint' || this.intro === 'gestures') && this.introHintAt === null) this.introHintAt = now + INTRO_HINT_AFTER_TAP_MS * 4; // relaunched in between
     const gatesOpen =
       !this.dnd(now) && !this.quietHours(now) && !s.paused && !this.suspended && !(this.hh?.isFullscreen() ?? false) && !this.isRecording() && this.state.mode !== 'sleep' && this.state.mode !== 'drag';
     const r = introStep(this.intro, { now, startedAt: this.startedAt, hintAt: this.introHintAt, gatesOpen, bubbles: s.speechBubbles });
@@ -969,9 +970,12 @@ export class PetController {
       this.playReaction('greet', now);
       this.say({ text: introLine(this.petName()) });
     } else if (r.say === 'hint') {
+      this.introHintAt = now + INTRO_GESTURES_DELAY_MS;
       this.say({ text: toysHintLine(process.platform) });
+    } else if (r.say === 'gestures') {
+      this.say({ text: gesturesHintLine() });
     }
-    // written at once (twice ever): a quit before the next save must not bring the hello back
+    // written at once (three times ever): a quit before the next save must not bring the hello back
     this.persist(now, true);
   }
 
@@ -1376,6 +1380,11 @@ export class PetController {
       case 'dragStart':
         this.dragging = true;
         this.lastDragAt = now;
+        // picked up before the gestures hint: they found it, so it never comes
+        if (introAfterDrag(this.intro) !== this.intro) {
+          this.intro = introAfterDrag(this.intro);
+          this.persist(now, true);
+        }
         this.act({ type: 'dragStart' });
         this.currentReaction = null;
         break;

@@ -48,6 +48,18 @@ export function parseStats(raw: unknown, now: number): DayStats {
   return { day, taps: n(r.taps), treats: n(r.treats), tricks: n(r.tricks), breaths: n(r.breaths), agentMs: n(r.agentMs) };
 }
 
+/**
+ * The same, short enough for a Home stat tile's big number (about 7 characters fit): "<1m", "12m", "1h 5m",
+ * "12h 59m", "0m". The tile keeps formatWatched's wording as its tooltip.
+ */
+export function formatWatchedShort(ms: number): string {
+  const min = Math.floor(ms / 60_000);
+  if (min < 1) return ms > 0 ? '<1m' : '0m';
+  const h = Math.floor(min / 60);
+  if (!h) return `${min}m`;
+  return min % 60 ? `${h}h ${min % 60}m` : `${h}h`;
+}
+
 /** "1 h 5 min", "12 min", "under a minute" */
 export function formatWatched(ms: number): string {
   const min = Math.floor(ms / 60_000);
