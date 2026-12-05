@@ -3,7 +3,7 @@
  * one allow-listed action (src/shared/popover.ts) and main pushes the result back.
  */
 import { MENU_SECTIONS, type MenuSectionId } from '../../shared/menu-sections.js';
-import type { MenuAction, MenuState } from '../../shared/popover.js';
+import { showStatusChip, type MenuAction, type MenuState } from '../../shared/popover.js';
 import type { CustomColor } from '../../shared/pet-palette.js';
 import { petMonogram } from '../../shared/monogram.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
@@ -720,6 +720,7 @@ function render(): void {
   $('title').textContent = s.status.title;
   $('caption').textContent = s.status.caption;
   $('chip').textContent = s.status.chip;
+  $('chip').hidden = !showStatusChip(s.status.chip, s.sections);
   $('den-key').textContent = s.platform === 'darwin' ? '⌘,' : 'Ctrl+,';
   $('den').title = `Open the Den (${$('den-key').textContent})`;
   const pause = $('pause');

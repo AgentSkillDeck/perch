@@ -179,7 +179,7 @@
           <div class="row">
             <div class="text">
               <span class="label">Import a Codex pet</span>
-              <span class="help">Paste a link from awesome-codex-pet, or choose a Codex pet's folder or .zip. Only pets whose licence allows a copy.</span>
+              <span class="help">Paste a codexpet.top link or choose a pet's folder or .zip; only pets whose licence allows a copy.</span>
             </div>
             <div class="actions"><button id="codexFile" class="secondary">Choose file…</button></div>
           </div>
@@ -378,8 +378,8 @@
             <div class="text"><span class="label">Microphone</span><span class="help">Push-to-talk; nothing leaves this computer.</span></div>
             <input type="checkbox" class="switch" role="switch" id="micEnabled" />
           </label>
-          <div class="row" data-k="mic shortcut hold alt click">
-            <div class="text"><span class="label">To talk</span><span class="help">Hold the shortcut or Alt-click the pet.</span></div>
+          <div class="row" data-k="mic shortcut hold alt option click">
+            <div class="text"><span class="label">To talk</span><span class="help">Hold the shortcut or <span data-mac="Option-click">Alt-click</span> the pet.</span></div>
             <kbd id="micShortcut"></kbd>
           </div>
           <label class="row" data-k="conversation mode follow up listen again">
@@ -450,11 +450,11 @@
         <h2>Answer from Perch</h2>
         <div class="group">
           <label class="row" data-k="answer allow deny permission request hooks claude code bubble waiting">
-            <div class="text"><span class="label">Answer Claude Code from the bubble</span><span class="help">Allow or Deny its permission requests from your pet. Off by default.</span></div>
+            <div class="text"><span class="label">Answer Claude Code from the bubble</span><span class="help">Allow or Deny its permission requests right from your pet's bubble.</span></div>
             <input type="checkbox" class="switch" role="switch" id="agentHooks" />
           </label>
         </div>
-        <p class="hint" id="agentHooksAbout">Turning this on adds a few hooks to <span class="agent-hooks-file">~/.claude/settings.json</span>, after backing it up. They tell Perch the tool name, a short summary (like the command) and the folder, over a private socket on this computer. Never your prompts or the conversation. Perch never says yes on its own, and the terminal prompt still works. Turning it off removes them.</p>
+        <p class="hint" id="agentHooksAbout">Turning this on backs up <span class="agent-hooks-file">~/.claude/settings.json</span>, then adds a few hooks to it. Perch sees only the tool, a short summary (like the command) and the folder, never your prompts, and it all stays on this computer. Perch never says yes on its own, the terminal prompt still works, and turning this off removes the hooks.</p>
         <p class="hint" id="agentHooksStatus" aria-live="polite"></p>
         <div class="actions pad"><button id="agentHooksRemove" class="secondary" hidden>Remove Perch’s hooks</button></div>
       </section>

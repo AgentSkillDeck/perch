@@ -129,6 +129,15 @@ const MOOD_WORDS: Record<string, [string, string]> = {
 
 const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+/**
+ * Whether the popover header shows the status chip. The plain volume ("🔊 60%") only repeats the Sound & quiet
+ * slider, so it shows only when that section is hidden; muted (🔇) and quiet (🤫) always show, they are worth a glance.
+ */
+export function showStatusChip(chip: string, sections: readonly MenuSectionId[]): boolean {
+  if (!chip) return false;
+  return !chip.startsWith('🔊') || !sections.includes('sound');
+}
+
 export function statusText(i: StatusInput): StatusText {
   const fmt = i.time ?? hhmm;
   const quietManual = i.quietUntil !== null && i.quietUntil > i.now;
