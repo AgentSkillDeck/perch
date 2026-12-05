@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (kangaroo): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts kangaroo",
+  "$comment": "Season lines (kangaroo): winter, festive, Christmas, New Year, Halloween, birthday and came-home day moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts kangaroo",
   "species": "kangaroo",
   "version": 1,
   "lines": [
@@ -417,6 +417,64 @@
       "mood": "gentle",
       "action": "none",
       "say": "Counted down with tiny hops. A soft new year.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-043",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Came home day! Best mob I ever joined!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "kangaroo-season-044",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "This is the day I hopped home to you. Good day, mate.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "kangaroo-season-045",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gotcha day. Pretty sure I got you, actually.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-046",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Home day boings! Big ones!",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-047",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Cake? I'll keep a slice in the pouch for later.",
+      "emoji": []
+    },
+    {
+      "id": "kangaroo-season-048",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thanks for having me, mate. Best paddock.",
       "emoji": []
     }
   ]

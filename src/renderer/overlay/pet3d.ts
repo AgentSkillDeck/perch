@@ -333,7 +333,7 @@ export class Pet3D {
 
   /** True when the spring and any recent micro twitch have come to rest (safe to render at a low fps). */
   get settled(): boolean {
-    return !this.spring.active && performance.now() > this.microUntil;
+    return !this.spring.active && performance.now() > this.microUntil && !this.glowing;
   }
 
   /** Called after a lost WebGL context comes back (the render loop draws at once). */
@@ -352,6 +352,36 @@ export class Pet3D {
   /** Slime body tint after a treat (src/shared/food.ts); rigs without setTint ignore it. */
   setTint(hex: string | null): void {
     this.rig?.setTint?.(hex);
+  }
+
+  /**
+   * A memorial pet's remembrance day (tricks/seasonal.ts remembrance): a soft, warm light on the pet that swells and
+   * fades over `ms`. Lights only, so nothing is rebuilt; `settled` stays false meanwhile so the loop keeps drawing.
+   */
+  softGlow(ms = 4200): void {
+    this.warmFrom = performance.now();
+    this.warmMs = ms;
+  }
+  private warmFrom = 0;
+  private warmMs = 0;
+  private warmK = 0;
+  private static readonly WARM = new THREE.Color(0xffd9a0);
+  private static readonly WHITE = new THREE.Color(0xffffff);
+
+  /** 0..1 how warm the light is now (0 when no glow is running). */
+  private warmth(now: number): number {
+    if (!this.warmMs) return 0;
+    const u = (now - this.warmFrom) / this.warmMs;
+    if (u >= 1 || u < 0) {
+      this.warmMs = 0;
+      return 0;
+    }
+    return Math.sin(Math.PI * u) ** 2;
+  }
+
+  /** Is a soft glow still running (the render loop keeps drawing while it is)? */
+  get glowing(): boolean {
+    return this.warmMs > 0 && performance.now() - this.warmFrom < this.warmMs;
   }
 
   setDisco(on: boolean): void {
@@ -426,6 +456,12 @@ export class Pet3D {
     const bottom = visibleRegion(this.stage.fitH, this.stage.baseW, this.stage.baseH, this.stage.over).minY;
     this.shadow.visible = this.quality === 'high' && !this.airborne && 0.005 - off.y > bottom + 0.05;
 
+    const warm = this.disco ? 0 : this.warmth(now);
+    if (warm > 0 || this.warmK > 0) {
+      this.warmK = warm;
+      this.hemi.color.copy(Pet3D.WHITE).lerp(Pet3D.WARM, 0.85 * warm);
+      this.hemi.intensity = 0.85 * (1 + 0.45 * warm);
+    }
     if (this.disco) {
       const hue = (this.pose.time * 0.5) % 1;
       this.key.color.setHSL(hue, 0.9, 0.6);

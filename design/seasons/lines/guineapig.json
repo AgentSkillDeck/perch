@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (guineapig): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts guineapig",
+  "$comment": "Season lines (guineapig): winter, festive, Christmas, New Year, Halloween, birthday and came-home day moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts guineapig",
   "species": "guineapig",
   "version": 1,
   "lines": [
@@ -415,6 +415,66 @@
       "mood": "gentle",
       "action": "none",
       "say": "Counted down with tiny wheeks. A soft new year.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-043",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Came home day! Wheek wheek wheek!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "guineapig-season-044",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "This is the day I came home to you. Best hay ever.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "guineapig-season-045",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gotcha day! Celebrating with extra lettuce, please.",
+      "emoji": [
+        "🥬"
+      ]
+    },
+    {
+      "id": "guineapig-season-046",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Home day popcorn! Boing, boing!",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-047",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Confetti in my hidey. Keeping it.",
+      "emoji": []
+    },
+    {
+      "id": "guineapig-season-048",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my home. Soft little purr.",
       "emoji": []
     }
   ]

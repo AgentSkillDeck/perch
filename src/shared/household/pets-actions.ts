@@ -10,13 +10,21 @@ import { newPetId } from './ids.js';
 import { SOCIAL } from './social-generated.js';
 import { isWearable, sanitizeWear, WEAR_SLOTS, wearIsEmpty, type Wear } from '../wardrobe.js';
 import { sanitizePetProfile, type PetProfile } from '../my-pet/profile.js';
+import { localDay, sanitizePetDates, type PetDates } from '../pet-dates.js';
+
+/** A dates payload with no day in it at all (every field empty or missing): clearing, not a mistake. */
+function emptyDates(v: unknown): boolean {
+  if (!v || typeof v !== 'object') return true;
+  const r = v as Record<string, unknown>;
+  return ['birthday', 'cameHome', 'remembrance'].every((k) => r[k] === undefined || r[k] === null || r[k] === '');
+}
 import { isPetId } from './ids.js';
 
 export type PetsAction =
   | { type: 'add'; species: string }
   | { type: 'remove'; id: string }
   | { type: 'restore'; id: string }
-  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear; profile?: PetProfile | null }
+  | { type: 'update'; id: string; name?: string; color?: PetColorChoice | null; size?: PetSize | null; wear?: Wear; profile?: PetProfile | null; dates?: PetDates | null }
   | { type: 'swap'; id: string; species: string }
   | { type: 'reorder'; ids: string[] };
 
@@ -97,6 +105,13 @@ export function applyPetsAction(s: Settings, a: PetsAction, now: number, rng: Rn
         if (profile) p.profile = profile;
         else delete p.profile;
       }
+      if (a.dates !== undefined) {
+        // real days (src/shared/pet-dates.ts): null or nothing set goes back to the day it joined Perch
+        const dates = a.dates === null ? null : sanitizePetDates(a.dates, localDay(now));
+        if (a.dates !== null && !dates && !emptyDates(a.dates)) return { ok: false, reason: 'invalid' };
+        if (dates) p.dates = dates;
+        else delete p.dates;
+      }
       const pets = s.pets.map((x, n) => (n === i ? p : x));
       return { ok: true, settings: mirrorLead({ ...s, pets }) };
     }
@@ -147,6 +162,10 @@ export function parsePetsAction(type: unknown, payload: unknown): PetsAction | n
         if (p.profile !== null && (!p.profile || typeof p.profile !== 'object' || Array.isArray(p.profile))) return null;
         a.profile = p.profile as PetProfile | null;
       }
+      if ('dates' in p) {
+        if (p.dates !== null && (!p.dates || typeof p.dates !== 'object' || Array.isArray(p.dates))) return null;
+        a.dates = p.dates as PetDates | null;
+      }
       return a;
     }
     case 'pets:reorder':
@@ -182,6 +201,7 @@ export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, 
   let cur = s;
   let id: string;
   let replaced: string | undefined;
+  let carried: PetDates | undefined;
   if (req.target === 'new') {
     const r = applyPetsAction(cur, { type: 'add', species: req.species }, now, rng, speciesDefaultName);
     if (!r.ok) return r;
@@ -198,6 +218,8 @@ export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, 
       replaced = old.id;
       // editing a remembered pet into another kind: their profile moves to the new one, so the copy in Bring back
       // becomes a plain pet again (else the Scrapbook shows two Remember them cards for the same pet)
+      // their birthday and came-home day go with them too
+      carried = old.dates;
       if (old.profile) cur = { ...cur, petsAway: cur.petsAway.map((p) => (p.id === old.id ? withoutProfile(p) : p)) };
     } else id = old.id;
   }
@@ -205,7 +227,7 @@ export function adoptPet(s: Settings, req: AdoptRequest, now: number, rng: Rng, 
   const wear: Wear = { ...(inst.wear ?? {}) };
   if (req.halo) wear.head = 'halo';
   else if (wear.head === 'halo') delete wear.head;
-  const r = applyPetsAction(cur, { type: 'update', id, name: req.name, color: req.color, profile: req.profile, wear: sanitizeWear(wear) }, now, rng, speciesDefaultName);
+  const r = applyPetsAction(cur, { type: 'update', id, name: req.name, color: req.color, profile: req.profile, wear: sanitizeWear(wear), ...(carried ? { dates: carried } : {}) }, now, rng, speciesDefaultName);
   if (!r.ok) return r;
   return { ok: true, settings: r.settings, id, ...(replaced ? { replaced } : {}) };
 }

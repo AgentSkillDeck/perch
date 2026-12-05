@@ -3,6 +3,7 @@
  * one pane shows at a time, only the pane scrolls. Every control applies on change (no Save). The search
  * field filters rows across every pane; ↑/↓ move through the sidebar; Cmd/Ctrl+F focuses the search.
  */
+import { petDaysLine } from './pet-days.js';
 import type { PackInfo, SettingsSnapshot } from '../../shared/ipc.js';
 import { petMonogram } from '../../shared/monogram.js';
 import { accelLabel } from '../../shared/accel-label.js';
@@ -1194,12 +1195,12 @@ function renderHousehold(next: SettingsSnapshot): void {
       row.append(img, text, ctl);
       // "Make one like my pet": its own quiet line under the row, never a 4th control
       const story = myPet.rowButton(p);
-      if (story) {
-        const line = document.createElement('div');
-        line.className = 'hh-story';
-        line.append(story);
-        row.append(line);
-      }
+      const line = document.createElement('div');
+      line.className = 'hh-story';
+      if (story) line.append(story);
+      // their real days: birthday, came home day (and a remembrance day for a pet that has died)
+      line.append(petDaysLine(p, p.name || getSpecies(p.species)?.defaultName || pack?.manifest.name || 'them', (dates) => void petsAct('pets:update', { id: p.id, dates })));
+      row.append(line);
       return row;
     }),
   );

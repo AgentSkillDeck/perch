@@ -680,7 +680,7 @@ async function applyConfig(cfg: RuntimeConfig): Promise<void> {
       pet3dCanvas.hidden = true;
       return;
     }
-    pet3d.setWear(wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
+    pet3d.setWear(performance.now() < leadHatUntil ? { ...wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''), head: 'party-hat' } : wearOf(cfg, cfg.leadId ?? cfg.settings.pets[0]?.id ?? ''));
     applyGlow();
     is3d = true;
     petCanvas.hidden = true;
@@ -1638,10 +1638,35 @@ function companionInfo(c: CompanionView): PetRectInfo {
   return { x: r.x, y: r.y, width: r.width, height: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2, feetY: r.y + r.height, facing: c.snap?.facing ?? 1 };
 }
 
+/** How long the birthday party hat stays on (the trick, the line over it and a little after). */
+const PARTY_HAT_MS = 9000;
+let leadHatUntil = 0;
+function partyHat(who: CompanionView | undefined, ms: number): void {
+  if (who) return who.partyHat(ms);
+  if (!pet3d || !config) return;
+  leadHatUntil = performance.now() + ms;
+  pet3d.setWear({ ...leadWear(), head: 'party-hat' });
+  scheduleRender(true);
+  setTimeout(() => {
+    if (performance.now() < leadHatUntil - 5) return;
+    pet3d?.setWear(leadWear());
+    scheduleRender(true);
+  }, ms);
+}
+function leadWear(): Wear {
+  return config ? wearOf(config, config.leadId ?? config.settings.pets[0]?.id ?? '') : {};
+}
+
 function runTrick(id: string, seed: number, extra: { food?: TrickMessage['food']; dropX?: number } = {}, who?: CompanionView): void {
   const trick = getTrick(id);
   if (!trick || (who ? !who.visible : !petVisible)) return;
   if (id === 'breathe' && !who) breatheStart = performance.now();
+  // a pet's own day: a party hat for the party (never written to the wardrobe), a soft glow for a remembered pet
+  if (id === 'birthday' || id === 'gotcha') partyHat(who, PARTY_HAT_MS);
+  else if (id === 'remembrance') {
+    if (who) who.softGlow();
+    else pet3d?.softGlow();
+  }
   try {
     trick.run(makeContext(seed, extra, who));
   } catch (err) {

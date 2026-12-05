@@ -178,12 +178,33 @@ export class CompanionView {
   }
 
   private wear: Wear = {};
+  /** a party hat worn for the length of a birthday trick, over whatever it wears (never saved) */
+  private hatUntil = 0;
+
+  /** Birthday or came-home day: a party hat for `ms`, then its own outfit again. */
+  partyHat(ms: number): void {
+    if (!this.pet3d) return;
+    this.hatUntil = performance.now() + ms;
+    this.pet3d.setWear({ ...this.wear, head: 'party-hat' });
+    this.schedule(true, true);
+    setTimeout(() => {
+      if (performance.now() < this.hatUntil - 5) return; // a newer hat is on
+      this.pet3d?.setWear(this.wear);
+      this.schedule(true, true);
+    }, ms);
+  }
+
+  /** A memorial pet's day: the soft warm glow. */
+  softGlow(): void {
+    this.pet3d?.softGlow();
+    this.schedule(true, true);
+  }
 
   /** What this pet wears (wardrobe); applied now if the rig is up, else when it loads. */
   setWear(wear: Wear): void {
     if (sameWear(wear, this.wear)) return;
     this.wear = { ...wear };
-    if (this.pet3d) {
+    if (this.pet3d && performance.now() >= this.hatUntil) {
       this.pet3d.setWear(this.wear);
       this.schedule(true, true);
     }

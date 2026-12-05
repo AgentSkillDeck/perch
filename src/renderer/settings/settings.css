@@ -2073,3 +2073,49 @@ body.friends-drop #friends-group {
     grid-template-columns: 1fr;
   }
 }
+
+/* Den › Pets: a pet's real days (pet-days.ts), a quiet line under the row next to "Make it like my pet…" */
+.hh-story {
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.hh-days-wrap {
+  display: contents;
+}
+.hh-days {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 4px;
+}
+.hh-days[hidden] {
+  display: none;
+}
+.hh-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.hh-day-label,
+.hh-day > .hh-day-kind {
+  min-width: 150px;
+  font-size: 12px;
+}
+.hh-day input[type='date'] {
+  font: inherit;
+  font-size: 12px;
+}
+.hh-day-unsure {
+  font-size: 12px;
+  color: var(--muted, inherit);
+  white-space: nowrap;
+}
+.hh-days-note {
+  margin: 2px 0 0;
+  white-space: normal !important;
+}
+.hh-days-clear {
+  justify-self: start;
+  font-size: 12px;
+}

@@ -132,7 +132,7 @@ export const spooky: Trick = {
 export const birthday: Trick = {
   id: 'birthday',
   name: 'Birthday',
-  description: "The pet's birthday: a cake and confetti.",
+  description: "The pet's birthday: a party hat, a cake and confetti.",
   motion: 'hold',
   holdMs: 1600,
   anim: 'happy',
@@ -141,6 +141,48 @@ export const birthday: Trick = {
     const s = ctx.scale;
     ctx.sticker({ x: ctx.pet.cx + ctx.pet.facing * 0.7 * ctx.pet.width, y: ctx.pet.feetY - 16 * s, text: '🎂', size: 32 * s, ttlMs: 4000 });
     ctx.after(250, () => ctx.runTrick('confetti'));
+  },
+};
+
+/** Came home day (gotcha or adoption day): a little house, a slice of cake and confetti. */
+export const gotcha: Trick = {
+  id: 'gotcha',
+  name: 'Came home day',
+  description: 'The day they came home: a little house, a slice of cake and confetti.',
+  motion: 'hold',
+  holdMs: 1600,
+  anim: 'happy',
+  hidden: true,
+  run(ctx) {
+    const s = ctx.scale;
+    ctx.sticker({ x: ctx.pet.cx - ctx.pet.facing * 0.75 * ctx.pet.width, y: ctx.pet.feetY - 16 * s, text: '🏡', size: 30 * s, ttlMs: 4000 });
+    ctx.after(200, () => ctx.sticker({ x: ctx.pet.cx + ctx.pet.facing * 0.7 * ctx.pet.width, y: ctx.pet.feetY - 14 * s, text: '🍰', size: 24 * s, ttlMs: 3800 }));
+    ctx.after(350, () => ctx.runTrick('confetti'));
+  },
+};
+
+const GLOW = ['#fff3d6', '#ffe8b8', '#fde2a6'];
+
+/**
+ * A memorial pet's day (src/shared/pet-dates.ts): a soft, warm glow and a few slow motes drifting up. No confetti, no
+ * stickers, no sound, and the pet keeps still (its calm sit), so it never reads as a party.
+ */
+export const remembrance: Trick = {
+  id: 'remembrance',
+  name: 'Remembrance',
+  description: 'A quiet day for a pet that has died: a soft glow.',
+  motion: 'hold',
+  holdMs: 2600,
+  anim: 'sit',
+  hidden: true,
+  run(ctx) {
+    const s = ctx.scale;
+    const cy = ctx.pet.y + 0.5 * ctx.pet.height;
+    // the glow itself is on the pet (the overlay warms its colours for a few seconds: Pet3D.softGlow)
+    // motes: small, slow and few
+    for (let i = 0; i < 7; i++) {
+      ctx.spawn({ kind: 'spark', x: ctx.pet.cx + range(ctx, -0.45, 0.45) * ctx.pet.width, y: cy + range(ctx, -0.1, 0.3) * ctx.pet.height, vx: range(ctx, -6, 6) * s, vy: -range(ctx, 10, 22) * s, gravity: 0, drag: 0.2, ttlMs: range(ctx, 2600, 3600), size: range(ctx, 1.6, 2.6) * s, color: pick(ctx, GLOW), delayMs: 300 + i * 260 });
+    }
   },
 };
 
@@ -196,4 +238,4 @@ export const countdown: Trick = {
   },
 };
 
-export const SEASON_TRICKS: readonly Trick[] = [snowshake, present, spooky, birthday, jingle, countdown];
+export const SEASON_TRICKS: readonly Trick[] = [snowshake, present, spooky, birthday, gotcha, remembrance, jingle, countdown];

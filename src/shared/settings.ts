@@ -15,6 +15,7 @@ import { sanitizeChannel } from './stream/irc.js';
 import { HEMISPHERE_SETTINGS, type HemisphereSetting } from './seasons/events.js';
 import { defaultWardrobe, sanitizeWardrobe, sanitizeWear, wearIsEmpty, type WardrobeState, type Wear } from './wardrobe.js';
 import { sanitizePetProfile, type PetProfile } from './my-pet/profile.js';
+import { sanitizePetDates, type PetDates } from './pet-dates.js';
 import { sanitizePhraseList } from './lyrebird/phrases.js';
 import { LYRE_BIRDINESS_DEFAULT } from './lyrebird/birdsong.js';
 
@@ -92,6 +93,11 @@ export interface PetInstance {
    * this one is modelled on; absent = an ordinary Perch pet. The photo is never here (main keeps it on disk).
    */
   profile?: PetProfile;
+  /**
+   * Real days (src/shared/pet-dates.ts): birthday, came-home day, and a remembrance day for a memorial pet. Kept on
+   * this computer only: never in a pet card, link or `.perchpet` file. Absent = celebrate the day it joined Perch.
+   */
+  dates?: PetDates;
 }
 
 /** How often pets start something together (the Den's "How often"). */
@@ -663,6 +669,8 @@ export function sanitizePetInstance(v: unknown): PetInstance | null {
   if (!wearIsEmpty(wear)) out.wear = wear;
   const profile = sanitizePetProfile(v.profile);
   if (profile) out.profile = profile;
+  const dates = sanitizePetDates(v.dates);
+  if (dates) out.dates = dates;
   return out;
 }
 
