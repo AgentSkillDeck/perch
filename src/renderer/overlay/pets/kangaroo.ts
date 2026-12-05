@@ -550,6 +550,8 @@ export function createKangaroo(): PetRig {
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (thump || sq > 0.25 || anim === 'yawn') eyeState = 'squint';
     else if (lounge || anim === 'loaf' || anim === 'stretch') eyeState = 'half';
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, p.glance, eyeState, time);
 
     // --- facing: three-quarter while moving, near-frontal at rest; turns its back after a thump ---
@@ -588,6 +590,7 @@ export function createKangaroo(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.0,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

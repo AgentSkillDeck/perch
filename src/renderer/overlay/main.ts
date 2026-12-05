@@ -25,7 +25,7 @@ import { ClipPlayer } from '../voice/clips.js';
 import { cancelSpeech, speak } from '../voice/tts.js';
 import { Stt } from '../voice/stt.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
-import { boxZones, defaultStrokeState, endStroke, headZones, strokeStep, type StrokeState } from '../../shared/behaviour/touch.js';
+import { boxZones, defaultStrokeState, endStroke, headZones, sleepsThrough, strokeStep, type StrokeState } from '../../shared/behaviour/touch.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroCtx, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { approach } from './pets/rig-utils.js';
@@ -833,7 +833,7 @@ function leadPiggyback(now: number): void {
 }
 
 const glanceOut = { x: 0, y: 0 };
-const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0, cheeks: 0 };
+const poseOut: Parameters<Pet3D['setPose']>[0] = { anim: 'idle', facing: 1, glance: null, squish: 0, squishPoint: null, pet: 0, breath: 0, dizzy: 0, tempo: 1, micro: microFired, gait: 0, speed: 0, cheeks: 0, asleep: false };
 let gait = 0;
 let gaitShown = 0;
 let petSpeed = 0;
@@ -926,6 +926,7 @@ function frame3d(dt: number, now: number, draw = true): void {
   poseOut.squish = squish;
   poseOut.squishPoint = squishHeld ? squishPoint : null;
   poseOut.pet = petLevel;
+  poseOut.asleep = sleepsThrough(pet?.reaction);
   poseOut.breath = breath;
   poseOut.dizzy = pet.anim === 'dizzy' ? 1 : 0;
   poseOut.tempo = pet.tempo ?? 1;

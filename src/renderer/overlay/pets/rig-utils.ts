@@ -71,6 +71,8 @@ export type EyeState = 'open' | 'happy' | 'closed' | 'wide' | 'dizzy' | 'squint'
  * Eye = white sphere + dark pupil + small highlight. Scale Y to blink.
  */
 export class Eyes {
+  /** the state passed to the last update (tests and the debug probe read it) */
+  state: EyeState = 'open';
   readonly group = new THREE.Group();
   private whites: THREE.Mesh[] = [];
   private pupils: THREE.Mesh[] = [];
@@ -146,6 +148,7 @@ export class Eyes {
    * @param state 'open' | 'happy' | 'closed' | 'wide' | 'dizzy' | 'squint' | 'half'
    */
   update(dt: number, look: { x: number; y: number } | null, state: EyeState, time: number): void {
+    this.state = state;
     // blink timer (internal only until an external scheduler takes over)
     if (!this.external) {
       this.nextBlink -= dt;

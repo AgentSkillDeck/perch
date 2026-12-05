@@ -509,6 +509,8 @@ export function createDuck(): PetRig {
     if (stare) eyeState = 'open'; // lidless, only the pupils track the cursor
     let look = p.glance ? { x: p.glance.x * (1 + 0.5 * snap), y: p.glance.y * (1 + 0.5 * snap) } : null;
     if (flapGlance > 0) look = { x: lerp(look?.x ?? 0, 0, flapGlance), y: lerp(look?.y ?? 0, 0, flapGlance) };
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, look, eyeState, time);
     let openTarget = 0;
     let billRate = 14;
@@ -607,6 +609,7 @@ export function createDuck(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.08,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

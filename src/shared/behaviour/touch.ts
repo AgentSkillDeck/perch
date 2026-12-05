@@ -210,6 +210,14 @@ export const TOUCH_REACTIONS: Record<TouchReactionId, TouchReactionDef> = {
  */
 export const SLEEPY_RUB_DELAY_MS = 700;
 
+/** The touch reactions a pet plays without waking up: its eyes stay closed through them. */
+export const NAP_REACTIONS: readonly string[] = ['sleepyStretch', 'rollOver'];
+
+/** True while a snapshot's reaction is one the pet sleeps through (the overlay sets PetPose.asleep from it). */
+export function sleepsThrough(reaction: string | undefined): boolean {
+  return reaction !== undefined && NAP_REACTIONS.includes(reaction);
+}
+
 /** A pat on a napping pet gets at most one sleepy reaction this often (a long stroke never loops stretches). */
 export const SLEEPY_PAT_GAP_MS = 12_000;
 /** An awake headpat or belly flop at most this often per pet (the stroke detector's cooldown is per gesture). */

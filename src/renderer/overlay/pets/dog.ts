@@ -493,6 +493,8 @@ export function createDog(): PetRig {
     else if (anim === 'loaf') eyeState = 'half';
     else if (anim === 'bow') eyeState = 'happy';
     const look = anim === 'offended' ? (peek > 0 ? { x: p.facing * 0.8, y: 0 } : { x: -p.facing * 0.4, y: -0.2 }) : p.glance;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, look, eyeState, time);
     let mouthY = pleased ? 1.4 : anim === 'fall' ? 1.6 : 0.5;
     if (anim === 'bow') mouthY = 1.3;
@@ -554,6 +556,7 @@ export function createDog(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 1.05,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

@@ -453,6 +453,8 @@ export function createSlime(): PetRig {
     else if (anim === 'dizzy') eyeState = 'dizzy';
     else if (sq > 0.25) eyeState = 'squint';
     if (eyeOverride) eyeState = eyeOverride;
+    // napping through a sleepy stretch or roll-over (touch.ts): it never opens its eyes
+    if (p.asleep) eyeState = 'closed';
     eyes.update(dt, faceUser > 0 ? { x: 0, y: 0.1 } : p.glance, eyeState, time);
     const grin = anim === 'happy' || p.pet > 0.3 || anim === 'dance';
     if (mouthOverride) mouth.scale.set(mouthOverride.x, mouthOverride.y, 1);
@@ -462,6 +464,7 @@ export function createSlime(): PetRig {
 
   return {
     root,
+    eyeState: () => eyes.state,
     height: 0.95,
     colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
     setColor,

@@ -12,7 +12,7 @@ import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import type { CompanionInfo, PetSnapshot, Rect } from '../../shared/ipc.js';
 import { DEFAULT_MICROS, defaultMicroState, dueMicros, type MicroDef, type MicroState } from '../../shared/behaviour/micro.js';
 import { defaultRubState, rubStep, type RubState } from '../../shared/behaviour/rub.js';
-import { boxZones, defaultStrokeState, endStroke, headZones, strokeStep, type StrokeState } from '../../shared/behaviour/touch.js';
+import { boxZones, defaultStrokeState, endStroke, headZones, sleepsThrough, strokeStep, type StrokeState } from '../../shared/behaviour/touch.js';
 import { getSpecies } from '../../shared/species/index.js';
 import { capFps, type PowerProfile } from '../../shared/power.js';
 import { derivePalette } from '../../shared/pet-palette.js';
@@ -423,7 +423,7 @@ export class CompanionView {
       this.keyframes.sort((a, b) => a - b);
     }
     this.gaitShown = stepGaitShown(this.gaitShown, this.gait);
-    p.setPose({ anim: s.anim, facing: s.facing, glance, squish: this.squish, squishPoint: null, pet: this.petLevel, breath: 0, dizzy: s.anim === 'dizzy' ? 1 : 0, tempo: s.tempo ?? 1, micro: this.fired, gait: this.gaitShown, speed: this.speed, cheeks: s.cheeks ?? 0 });
+    p.setPose({ anim: s.anim, facing: s.facing, glance, squish: this.squish, squishPoint: null, pet: this.petLevel, breath: 0, dizzy: s.anim === 'dizzy' ? 1 : 0, tempo: s.tempo ?? 1, micro: this.fired, gait: this.gaitShown, speed: this.speed, cheeks: s.cheeks ?? 0, asleep: sleepsThrough(s.reaction) });
     const drew = p.frame(dt, draw);
     if (!drew) return false;
     this.applyWrap();
