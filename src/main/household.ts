@@ -967,6 +967,7 @@ export class Household {
     if (this.comps.size > 0 && !this.deps.demo && !this.visit && now - this.directorCheckAt > 2000) {
       this.directorCheckAt = now;
       this.welcomeNew(now);
+      this.unstick(now);
       if (!this.run && s.social.enabled) {
         const world = this.world(now);
         const intro = introductionDue(world, this.director, { blocked: this.directorCtx(now).blocked, social: s.social, now });
@@ -1012,6 +1013,25 @@ export class Household {
     this.publishPlay();
     if (now % 60_000 < 260) this.persist(now);
     return want;
+  }
+
+  /**
+   * No pets stuck overlapping: every 2 s (the director check, no timer of its own) a pet standing or sitting on top of
+   * another (a spawn, a landing, a walk that ended there) steps aside to the nearest free spot. Pets in a joint
+   * behaviour, a game, a script, held or asleep never move; an awake pet steps off a sleeping one.
+   */
+  private unstick(now: number): void {
+    const world = this.world(now);
+    const loose = world.pets.filter((p) => {
+      const pc = this.pet(p.id);
+      const m = pc?.stateView().mode;
+      return !!pc && !p.asleep && !this.holds(p.id) && this.dragged !== p.id && (m === 'idle' || m === 'sit');
+    });
+    if (loose.length === 0) return;
+    const ids = loose.map((p) => p.id);
+    const fixed = world.pets.filter((p) => !ids.includes(p.id)).map((p) => p.id);
+    const moves = spreadApart(ids, world.pets, world.floors, fixed);
+    for (const [id, x] of Object.entries(moves)) this.enqueue(id, [{ type: 'goTo', x, run: false }], true);
   }
 
   /** A pet was just added: once it has walked in, the others look over at it and say hello (the greet follows). */

@@ -427,7 +427,7 @@ function stepFollow(run: JointRun, w: World, now: number, rng: Rng): StepResult 
   const followTargets = () =>
     followers.map((id, rank) => {
       const f = pet(w, id);
-      const tx = clampToFloor(leader.x - leader.facing * 0.9 * Math.max(leader.width, f.width) * (rank + 1), f, w.floors);
+      const tx = clampToFloor(leader.x - leader.facing * 1.1 * Math.max(leader.width, f.width) * (rank + 1), f, w.floors);
       return out(id, { type: 'goTo', x: tx, speed: 'walk' });
     });
   switch (run.phase) {

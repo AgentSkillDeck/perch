@@ -439,7 +439,7 @@ export function stepHerd(run: JointRun, w: World, now: number, _rng: Rng): StepR
       const lastW = Math.max(...flock.map((p) => p.width));
       const dx = clampToFloor(last + side * (lastW / 2 + dog.width / 2 + 0.3 * dog.width), dog, w.floors);
       const actions: PetActionOut[] = [out(dogId, { type: 'face', toward: flockIds[0] }), say(dogId, 'call')];
-      for (const p of flock) actions.push(out(p.id, { type: 'goTo', x: row[p.id], speed: 'walk' }));
+      for (const p of flock) actions.push(out(p.id, { type: 'goTo', x: row[p.id], speed: Math.abs(row[p.id] - p.x) > 3 * p.width ? 'run' : 'walk' }));
       actions.push(out(dogId, { type: 'goTo', x: dx, speed: 'walk' }));
       return { run: to(run, 'push', now, { target: { ...row, [dogId]: dx } }), actions, banter: false, end: null };
     }
