@@ -29,6 +29,7 @@ import { hasScript, SCRIPTED, startJoint, stepJoint, type JointAction, type Join
 import { GROOM_MOVE, flockRow, hideX, lobVelocity, pickBallMode, runBall } from '../../src/shared/household/activities.js';
 import { chemistryMul, isSoundMimic, SOUND_MIMICS, temperOf } from '../../src/shared/household/chemistry.js';
 import { CUE_SOURCES, VOICE_CUES, cueSfx, mimicSfx } from '../../src/shared/household/joint-voice.js';
+import { clipFor } from '../../src/shared/sound-map.js';
 import { keepApart, OVERLAP_SHARE, spreadApart } from '../../src/shared/household/keep-apart.js';
 import { initialRelationship } from '../../src/shared/household/relationship.js';
 import { pairKey } from '../../src/shared/household/ids.js';
@@ -504,8 +505,17 @@ describe('sounds (each pet\'s own voice)', () => {
   it('every voice cue resolves to the species\' own sound for every built-in species', () => {
     for (const sp of SPECIES_IDS) {
       const d = getSpecies(sp)!;
-      for (const cue of VOICE_CUES) expect(cueSfx(sp, cue, (k) => d.reactions[k]?.sound?.id), `${sp} ${cue}`).not.toBeNull();
+      for (const cue of VOICE_CUES) {
+        const id = cueSfx(sp, cue, (k) => d.reactions[k]?.sound?.id);
+        expect(id, `${sp} ${cue}`).not.toBeNull();
+        // its own recording (cat/..., dog/...), or the kangaroo's own synth voice: never another pet's or a shared one
+        const clip = clipFor(sp, id!, () => 0);
+        if (sp === 'kangaroo') expect(id!.startsWith('roo-'), `${sp} ${cue} ${id}`).toBe(true);
+        else expect(clip?.startsWith(`${sp}/`), `${sp} ${cue} ${id} ${clip}`).toBe(true);
+      }
     }
+    // a gallery pet (no species) gets null, so the controller takes its pack / default voice path
+    expect(cueSfx('notaspecies', 'hello')).toBeNull();
     // the cue table only names species reactions and vocab sounds: no clip of its own
     for (const srcs of Object.values(CUE_SOURCES)) for (const s of srcs) expect(!!s.reaction !== !!s.sound).toBe(true);
   });

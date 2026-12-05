@@ -6,7 +6,7 @@
  */
 import type { ReactionKey } from '../species/types.js';
 import type { Sound } from '../behaviour/vocab.js';
-import { reactionSfxFor, sfxIdFor } from '../sound-map.js';
+import { clipFor, reactionSfxFor, sfxIdFor } from '../sound-map.js';
 
 export const VOICE_CUES = ['hello', 'excited', 'boop', 'content', 'whee', 'dizzy', 'proud', 'sleepy', 'call'] as const;
 export type VoiceCue = (typeof VOICE_CUES)[number];
@@ -37,16 +37,22 @@ export const CUE_REACTION: Record<VoiceCue, ReactionKey> = {
   call: 'greet',
 };
 
-/** The species' own sfx id for a cue, or null (then the controller takes the pack/default voice path). */
+/**
+ * The species' own sfx id for a cue, or null (then the controller takes the pack/default voice path). Only an id the
+ * species has a recording for (sound-map.ts CLIP_FOR) counts, or the kangaroo's own synth voice (roo-*), so a cue never
+ * falls back to a shared synth sound: the
+ * cue's sources are tried in order, then the species' call, then its hello.
+ */
 export function cueSfx(species: string, cue: VoiceCue, reactionSound: (key: ReactionKey) => Sound | undefined = () => undefined): string | null {
+  const own = (id: string | null | undefined) => (id && (clipFor(species, id, () => 0) || (species === 'kangaroo' && id.startsWith('roo-'))) ? id : null);
   for (const src of CUE_SOURCES[cue]) {
-    const id = src.reaction ? reactionSfxFor(species, src.reaction, reactionSound(src.reaction)) : src.sound ? sfxIdFor(species, src.sound) : null;
+    const id = own(src.reaction ? reactionSfxFor(species, src.reaction, reactionSound(src.reaction)) : src.sound ? sfxIdFor(species, src.sound) : null);
     if (id) return id;
   }
-  return null;
+  return own(sfxIdFor(species, 'call')) ?? own(reactionSfxFor(species, 'greet', reactionSound('greet')));
 }
 
 /** The call a sound mimic copies from another species (its own call, else its hello). */
 export function mimicSfx(species: string): string | null {
-  return sfxIdFor(species, 'call') ?? reactionSfxFor(species, 'greet', undefined);
+  return cueSfx(species, 'call');
 }
