@@ -145,7 +145,7 @@ describe('popover action allow-list', () => {
       { type: 'focusStart', minutes: 25 }, { type: 'focusStop' }, { type: 'focusTreat' },
       { type: 'todoSet', index: 2, text: 'Reply to Sam' }, { type: 'todoToggle', index: 0 }, { type: 'todoClear' },
       // the lyrebird (src/shared/lyrebird)
-      { type: 'lyreListen' }, { type: 'lyreTeach', text: 'good morning' }, { type: 'lyreForget', index: 0 }, { type: 'lyreSay', index: 1 },
+      { type: 'lyreListen' }, { type: 'lyreTeach', text: 'good morning' }, { type: 'lyreForget', index: 0 }, { type: 'lyreSay', index: 1 }, { type: 'lyreRate', rate: 'often' },
     ];
     for (const a of ok) expect(parseMenuAction(a), JSON.stringify(a)).not.toBeNull();
     const types = new Set(ok.map((a) => (a as { type: string }).type));

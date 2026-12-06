@@ -4,6 +4,7 @@
  */
 import { MENU_SECTIONS, type MenuSectionId } from '../../shared/menu-sections.js';
 import { showStatusChip, type MenuAction, type MenuState } from '../../shared/popover.js';
+import { PHRASE_RATES, PHRASE_RATE_LABELS, type PhraseRate } from '../../shared/lyrebird/mimic.js';
 import type { CustomColor } from '../../shared/pet-palette.js';
 import { petMonogram } from '../../shared/monogram.js';
 import { createColorPicker, customLabel, type ColorPicker } from '../shared/color-picker.js';
@@ -724,7 +725,7 @@ function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement
     act({ type: 'lyreTeach', text });
   });
   form.append(input, teach);
-  body.append(form);
+  body.append(form, lyreRateRow(v.rate, name));
   if (n) {
     const list = el('ul', 'lyre-phrases');
     list.setAttribute('aria-label', 'Phrases it knows');
@@ -749,6 +750,25 @@ function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement
   box.append(revealOnce(body, 'phrases'));
   return box;
 }
+
+/** "How often" in the Phrases sheet: Rarely (45-90 min), Sometimes (15-30), Often (5-10), with one line of copy. */
+function lyreRateRow(rate: PhraseRate, name: string): HTMLElement {
+  const box = el('div', 'lyre-rate');
+  const row = el('div', 'lyre-rate-row');
+  const seg = el('div', 'seg');
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', `How often ${name} says a phrase`);
+  seg.append(...PHRASE_RATES.map((r) => chip(PHRASE_RATE_LABELS[r], r === rate, () => r !== rate && act({ type: 'lyreRate', rate: r }), PHRASE_RATE_HINTS[r])));
+  row.append(el('span', 'dl', 'How often'), seg);
+  box.append(row, el('p', 'lyre-rate-help', `${name} pipes up now and then, and stays hushed in quiet hours.`));
+  return box;
+}
+
+const PHRASE_RATE_HINTS: Record<PhraseRate, string> = {
+  rarely: 'About every 45 to 90 minutes',
+  sometimes: 'About every 15 to 30 minutes',
+  often: 'About every 5 to 10 minutes',
+};
 
 /** Focus together (src/shared/focus.ts): start / stop, the sticky-note to-dos, focus treats and the gentle streak. */
 function focusSection(s: MenuState): HTMLElement[] {

@@ -11,8 +11,32 @@
 
 /** Gap between two mimicry bouts: 20 to 40 minutes. */
 export const MIMIC_GAP_MS: readonly [number, number] = [20 * 60_000, 40 * 60_000];
-/** Gap between two learned phrases said unprompted: 45 to 90 minutes. */
-export const PHRASE_GAP_MS: readonly [number, number] = [45 * 60_000, 90 * 60_000];
+/**
+ * How often a talking pet says a learned phrase unprompted (the menu's Phrases sheet and the Den; one choice per
+ * species, `lyrePhraseRate` / `cockatooPhraseRate`). Rarely is the default and the original rate.
+ */
+export const PHRASE_RATES = ['rarely', 'sometimes', 'often'] as const;
+export type PhraseRate = (typeof PHRASE_RATES)[number];
+export const PHRASE_RATE_DEFAULT: PhraseRate = 'rarely';
+/** The gap between two unprompted phrases at each rate: 45-90, 15-30 and 5-10 minutes. */
+export const PHRASE_RATE_GAP_MS: Readonly<Record<PhraseRate, readonly [number, number]>> = {
+  rarely: [45 * 60_000, 90 * 60_000],
+  sometimes: [15 * 60_000, 30 * 60_000],
+  often: [5 * 60_000, 10 * 60_000],
+};
+/** The labels, in the menu and the Den. */
+export const PHRASE_RATE_LABELS: Readonly<Record<PhraseRate, string>> = { rarely: 'Rarely', sometimes: 'Sometimes', often: 'Often' };
+/** Gap between two learned phrases said unprompted at the default rate: 45 to 90 minutes. */
+export const PHRASE_GAP_MS: readonly [number, number] = PHRASE_RATE_GAP_MS.rarely;
+
+export function isPhraseRate(v: unknown): v is PhraseRate {
+  return typeof v === 'string' && (PHRASE_RATES as readonly string[]).includes(v);
+}
+
+/** The phrase gap for a rate; anything unknown gets the default's. */
+export function phraseGap(rate: unknown): readonly [number, number] {
+  return PHRASE_RATE_GAP_MS[isPhraseRate(rate) ? rate : PHRASE_RATE_DEFAULT];
+}
 /** The first bout waits at least this long after launch (never straight away). */
 export const MIMIC_FIRST_MS = 6 * 60_000;
 /** Chance a break reminder (a refresh moment) is said with a learned phrase instead of a line. */

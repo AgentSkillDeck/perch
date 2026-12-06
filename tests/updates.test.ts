@@ -25,7 +25,7 @@ import { defaultSettings, migrate, pickIpcWritable, sanitizeSettings, SETTINGS_V
 describe('update settings and migration', () => {
   it('defaults: stable channel, auto check and download on, notification off', () => {
     const s = defaultSettings();
-    expect(SETTINGS_VERSION).toBe(10);
+    expect(SETTINGS_VERSION).toBe(11);
     expect(s.updateChannel).toBe('stable');
     expect(s.updateChannelTouched).toBe(false);
     expect(s.autoCheckUpdates).toBe(true);
@@ -36,7 +36,7 @@ describe('update settings and migration', () => {
 
   it('migrates a v6 file to v8 with the updater defaults and keeps the rest', () => {
     const s = migrate({ version: 6, petId: 'dog', sounds: false, soundsTouched: true, soundVolume: 0.3 });
-    expect(s.version).toBe(10);
+    expect(s.version).toBe(SETTINGS_VERSION);
     expect(s.petId).toBe('dog');
     expect(s.sounds).toBe(false);
     expect(s.soundVolume).toBe(0.3);
@@ -45,12 +45,12 @@ describe('update settings and migration', () => {
 
   it('migrates a v7 file and keeps explicit updater choices', () => {
     const s = migrate({ version: 7, petId: 'cat', updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
-    expect(s).toMatchObject({ version: 10, updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
+    expect(s).toMatchObject({ version: SETTINGS_VERSION, updateChannel: 'stable', autoCheckUpdates: false, autoDownloadUpdates: false, updateNotify: true });
   });
 
   it('migrates the oldest shape all the way', () => {
     const s = migrate({ pet: 'slime', size: 'large' });
-    expect(s.version).toBe(10);
+    expect(s.version).toBe(SETTINGS_VERSION);
     expect(s.petId).toBe('slime');
     expect(s.updateChannel).toBe('stable');
   });
@@ -77,12 +77,12 @@ describe('update settings and migration', () => {
 describe('settings v10: stable by default, an explicit beta stays beta', () => {
   it('a v7 file never saw a channel, so it gets stable (untouched)', () => {
     const s = migrate({ version: 7, petId: 'cat' });
-    expect(s).toMatchObject({ version: 10, updateChannel: 'stable', updateChannelTouched: false });
+    expect(s).toMatchObject({ version: SETTINGS_VERSION, updateChannel: 'stable', updateChannelTouched: false });
   });
 
   it('a v9 file on beta stays on beta (it may have been picked; v9 never recorded it)', () => {
     const s = migrate({ ...defaultSettings(), version: 9, updateChannel: 'beta', updateChannelTouched: undefined });
-    expect(s).toMatchObject({ version: 10, updateChannel: 'beta', updateChannelTouched: false });
+    expect(s).toMatchObject({ version: SETTINGS_VERSION, updateChannel: 'beta', updateChannelTouched: false });
   });
 
   it('a v9 file on stable picked it (beta was the default then) and is marked touched', () => {

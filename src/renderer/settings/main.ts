@@ -67,6 +67,7 @@ import { initMyPet } from './my-pet.js';
 import { initAgentHooks } from './agent-hooks.js';
 import { rowMatches } from '../../shared/den-search.js';
 import { screenFromValue, screenSelect } from '../../shared/screens.js';
+import { PHRASE_RATES, PHRASE_RATE_LABELS, type PhraseRate } from '../../shared/lyrebird/mimic.js';
 
 const api = window.perchSettings;
 
@@ -824,6 +825,8 @@ function render(next: SettingsSnapshot): void {
   renderSeg($('reducedMotion'), REDUCED_MOTION, (v) => REDUCED_MOTION_LABELS[v], s.reducedMotion, (v) => set({ reducedMotion: v as ReducedMotion }));
   renderSeg($('voiceMode'), VOICE_MODES, (v) => VOICE_MODE_LABELS[v], s.voiceMode, (v) => set({ voiceMode: v as VoiceMode }));
   renderSeg($('chatOpensWith'), CHAT_OPENS_WITH, (v) => CHAT_OPENS_WITH_LABELS[v], s.chatOpensWith, (v) => set({ chatOpensWith: v as ChatOpensWith }), () => !s.micEnabled);
+  renderSeg($('lyrePhraseRate'), PHRASE_RATES, (v) => PHRASE_RATE_LABELS[v], s.lyrePhraseRate, (v) => set({ lyrePhraseRate: v as PhraseRate }));
+  renderSeg($('cockatooPhraseRate'), PHRASE_RATES, (v) => PHRASE_RATE_LABELS[v], s.cockatooPhraseRate, (v) => set({ cockatooPhraseRate: v as PhraseRate }));
   renderSeg($('w-btwFrequency'), BTW_FREQUENCIES, (v) => BTW_FREQUENCY_LABELS[v], s.watch.btwFrequency, (v) => setWatch({ btwFrequency: v as BtwFrequency }));
 
   // quiet (DND) + quiet hours
