@@ -1325,6 +1325,60 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Counted down with soft little whistles.",
         "emoji": []
+      },
+      {
+        "id": "cockatoo-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Gotcha day! The day I came home. Crest all the way up!",
+        "emoji": []
+      },
+      {
+        "id": "cockatoo-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day you picked me. Best day. Hello, hello!",
+        "emoji": []
+      },
+      {
+        "id": "cockatoo-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Home day! Loud squawk of joy. Sorry, neighbours.",
+        "emoji": []
+      },
+      {
+        "id": "cockatoo-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day dance! Bob, bob, bob, and a spin!",
+        "emoji": []
+      },
+      {
+        "id": "cockatoo-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Hanging upside down for my gotcha day. Ta-da!",
+        "emoji": []
+      },
+      {
+        "id": "cockatoo-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Best flock a cockatoo could ask for. That's you.",
+        "emoji": []
       }
     ]
   },

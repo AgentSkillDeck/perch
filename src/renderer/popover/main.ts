@@ -425,7 +425,7 @@ function petSection(s: MenuState): HTMLElement[] {
     out.push(revealOnce(look, 'adding'));
     return out;
   }
-  // the twelve faces fold away behind their own row, with a peek at the face that is on now
+  // the fifteen faces fold away behind their own row, with a peek at the face that is on now
   const intoOpen = folds.isOpen('into');
   const into = disclosure(`Change ${s.name} into`, intoOpen ? '' : currentPet, intoOpen, () => {
     folds.toggle('into');

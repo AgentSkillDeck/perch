@@ -126,10 +126,10 @@ function phrase(spec: [on: number, off: number][]): Float32Array {
 // ---------------------------------------------------------------------------------------------- species and rig
 
 describe('Sunny the cockatoo: species and rig', () => {
-  it('is the 13th built-in pet, in every registry, with its own lines', () => {
+  it('is the 15th built-in pet, in every registry, with its own lines', () => {
     expect(PROCEDURAL_MODELS).toContain('cockatoo');
     expect(PET_ORDER[PET_ORDER.length - 1]).toBe('cockatoo');
-    expect(RIGS).toHaveLength(13);
+    expect(RIGS).toHaveLength(15);
     expect(SPECIES_IDS).toContain('cockatoo');
     const sp = getSpecies('cockatoo')!;
     expect(sp.defaultName).toBe('Sunny');
