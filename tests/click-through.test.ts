@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEAF_PROBE_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
 import { buildReport, issueLink, MAX_ISSUE_URL } from '../src/shared/bug-report.js';
-import { deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+import { AX_WATCH_MS, axWatchStrikes, DEAF_STRIKES, deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
   const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
@@ -1170,5 +1170,166 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     expect(text).toMatch(/- Clicks: accessibility on; deaf strikes 2/);
     expect(text).toMatch(/### Overlay log \(last 1 lines\)\n```\nx deaf: …\n```/);
     expect(buildReport(facts)).not.toMatch(/Clicks|Overlay log/);
+  });
+});
+
+describe('accessibility changes (an AX client switches Chromium accessibility on or off): re-arm and watch closely', () => {
+  it('pure: one strike makes the page deaf for AX_WATCH_MS after a change, two otherwise', () => {
+    expect(axWatchStrikes(1000, -Infinity)).toBe(DEAF_STRIKES);
+    expect(axWatchStrikes(1000, 1000)).toBe(1);
+    expect(axWatchStrikes(1000 + AX_WATCH_MS, 1000)).toBe(1);
+    expect(axWatchStrikes(1001 + AX_WATCH_MS, 1000)).toBe(DEAF_STRIKES);
+    expect(axWatchStrikes(500, 1000)).toBe(DEAF_STRIKES); // a clock that went back: no watch
+    // visitStep with need 1 fires on its first deaf visit, and never when the page heard the visit
+    const visit = (heardAt: number, need?: number) => {
+      let state = NEW_VISIT;
+      let fired = false;
+      const samples = [
+        { now: 0, onPet: false, moved: true },
+        { now: 250, onPet: true, moved: true },
+        ...Array.from({ length: 6 }, (_, k) => ({ now: 500 + k * 250, onPet: true, moved: false })),
+      ];
+      let prevAt: number | null = null;
+      for (const p of samples) {
+        const r = visitStep({ ...p, live: true, takingClicks: true, prevAt, heardAt, state, need });
+        state = r.state;
+        prevAt = p.now;
+        fired ||= r.fire;
+      }
+      return fired;
+    };
+    expect(visit(-Infinity)).toBe(false);
+    expect(visit(-Infinity, 1)).toBe(true);
+    expect(visit(300, 1)).toBe(false);
+  });
+});
+
+describe.skipIf(process.platform === 'linux')('OverlayManager.onAccessibilityChanged (mac/win)', () => {
+  const MAIN = { id: 1, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 923 }, scaleFactor: 2 };
+  const snap = { x: 700, y: 900, width: 80, height: 80, visible: true, paused: false, mode: 'idle', anim: 'idle' };
+  const core = { x: 676, y: 836, width: 48, height: 48 };
+  const realPlatform = process.platform;
+  let cursorAt = { x: 300, y: 300 };
+  let dir = '';
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    h.FakeWin.all = [];
+    h.state.displays = [MAIN];
+    dir = mkdtempSync(join(tmpdir(), 'perch-ax-log-'));
+    h.state.logs = dir;
+    h.state.ax = false;
+    Object.defineProperty(h.state, 'cursor', { configurable: true, get: () => cursorAt, set: (v) => (cursorAt = v) });
+    cursorAt = { x: 300, y: 300 };
+    Object.defineProperty(process, 'platform', { value: 'darwin' });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(process, 'platform', { value: realPlatform });
+    Object.defineProperty(h.state, 'cursor', { configurable: true, writable: true, value: { x: 5000, y: 5000 } });
+  });
+
+  async function setup(pet = snap) {
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => pet as never,
+      getPetGlobalRect: () => ({ x: pet.x - 40, y: pet.y - 80, width: 80, height: 80 }),
+      onDisplaysChanged: () => undefined,
+      onStillDeaf: () => undefined,
+    });
+    om.sync();
+    const win = h.FakeWin.all[0];
+    win.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(pet as never);
+    vi.advanceTimersByTime(1000);
+    return { om, win };
+  }
+  /** onto the pet with a jiggle, a rest (clicking), then away; `heard`: a healthy page reports what it hears */
+  function tryToClick(om: { pointerSeen(id: number): void }, heard = false) {
+    const at = (x: number, y: number, ms: number) => {
+      cursorAt = { x, y };
+      if (heard) om.pointerSeen(1);
+      vi.advanceTimersByTime(ms);
+    };
+    at(700, 860, 300);
+    at(704, 862, 250);
+    at(699, 857, 250);
+    at(702, 861, 250);
+    vi.advanceTimersByTime(2000);
+    at(300, 300, 1500);
+  }
+  const log = () => readFileSync(join(dir, 'overlay.log'), 'utf8');
+
+  it('puts every overlay back in a known-good input state at once, and logs the change with the window state', async () => {
+    const { om, win } = await setup();
+    om.setInteractive(1, true);
+    win.setAlwaysOnTop(false); // whatever the AX client did to the window
+    win.sent = [];
+    h.state.ax = true;
+    om.onAccessibilityChanged();
+    expect([win.level, win.ignore, win.forward]).toEqual(['screen-saver', true, true]);
+    expect(win.sent.some((m) => m[0] === 'overlay:force-ignore')).toBe(true); // the renderer hit-tests afresh
+    expect(om.isInteractive(1)).toBe(false);
+    expect(log()).toMatch(/accessibility on \(a screen reader, an automation or another accessibility client\); re-arming the overlays and watching the next visit to a pet closely \(display 1: /);
+    om.destroy();
+  });
+
+  it('a held pet keeps its input (re-arming would drop the drag); the level is still restored', async () => {
+    const held = { ...snap, mode: 'drag' };
+    const { om, win } = await setup(held);
+    om.setInteractive(1, true);
+    win.setAlwaysOnTop(false);
+    h.state.ax = true;
+    om.onAccessibilityChanged();
+    expect([win.level, win.ignore]).toEqual(['screen-saver', false]);
+    om.destroy();
+  });
+
+  it('within the watch, ONE deaf visit rebuilds the window; a healthy page never is; after the watch it takes two again', async () => {
+    const a = await setup();
+    h.state.ax = true;
+    a.om.onAccessibilityChanged();
+    tryToClick(a.om, true);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(a.om.rebuilds).toBe(0);
+    tryToClick(a.om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(a.om.rebuilds).toBe(1);
+    expect(log()).toMatch(/the page heard nothing on a visit to a pet just after an accessibility change/);
+    a.om.destroy();
+
+    h.FakeWin.all = [];
+    const b = await setup();
+    h.state.ax = false;
+    b.om.onAccessibilityChanged();
+    vi.advanceTimersByTime(AX_WATCH_MS + 1000);
+    tryToClick(b.om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(b.om.rebuilds).toBe(0);
+    tryToClick(b.om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(b.om.rebuilds).toBe(1);
+    b.om.destroy();
+  });
+
+  it('notices a change that came without an event (or with a stale flag) on its 2 s re-arm tick', async () => {
+    const { om, win } = await setup();
+    win.setAlwaysOnTop(false);
+    h.state.ax = true; // e.g. AXManualAccessibility: the event said "off", the mode turned on later
+    vi.advanceTimersByTime(REARM_FORWARDING_MS + 10);
+    expect(log()).toMatch(/accessibility on \(a screen reader/);
+    expect(win.level).toBe('screen-saver');
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1); // inside the watch: one deaf visit
+    const lines = log().split('\n').filter((l) => /accessibility on \(/.test(l));
+    vi.advanceTimersByTime(REARM_FORWARDING_MS * 3);
+    expect(log().split('\n').filter((l) => /accessibility on \(/.test(l))).toHaveLength(lines.length); // once per change
+    om.destroy();
   });
 });
