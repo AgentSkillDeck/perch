@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -19,13 +19,26 @@ interface Run {
   done: Promise<void>;
 }
 
+/**
+ * Writes the event to a hook's stdin the way Claude Code does. A hook may exit without reading it (the "no Node.js"
+ * path is `exit 0`), so the write can fail with EPIPE when the child is gone first; the caller ignores that, as Claude
+ * Code does. Without this listener the race showed up as an unhandled error that failed the run now and then.
+ * Perch itself never writes to a hook's stdin, and the hook script handles its own stdin errors.
+ */
+function feed(child: ChildProcess, text: string): void {
+  child.stdin!.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code !== 'EPIPE') throw err;
+  });
+  child.stdin!.end(text);
+}
+
 /** Runs a hook the way Claude Code does: a shell command, the event JSON on stdin. */
 function runHook(command: string, event: Record<string, unknown>, env: NodeJS.ProcessEnv = process.env): Run {
   const child = spawn('/bin/sh', ['-c', command], { stdio: ['pipe', 'pipe', 'pipe'], env });
   const run: Run = { stdout: '', code: null, kill: () => child.kill('SIGTERM'), done: Promise.resolve() };
   child.stdout.on('data', (d) => (run.stdout += d));
   run.done = new Promise((resolve) => child.on('close', (code) => ((run.code = code), resolve())));
-  child.stdin.end(JSON.stringify(event));
+  feed(child, JSON.stringify(event));
   return run;
 }
 
@@ -73,7 +86,7 @@ describe('hook script, run directly (every platform, incl. the Windows named pip
       let out = '';
       child.stdout.on('data', (d) => (out += d));
       const done = new Promise<string>((resolve) => child.on('close', () => resolve(out)));
-      child.stdin.end(JSON.stringify(event));
+      feed(child, JSON.stringify(event));
       return done;
     };
     let asked = next<PendingAsk>(server, 'ask');
@@ -175,6 +188,14 @@ describe.skipIf(!posix)('hook script + local socket', () => {
 
   it('no Node.js at all is a quiet no-op, not an error in every Claude Code session', async () => {
     const run = runHook(hookCommand('/nowhere/node', '/nowhere/perch-agent-hook.cjs'), permission(), { PATH: '/nonexistent' });
+    await run.done;
+    expect(run).toMatchObject({ stdout: '', code: 0 });
+  });
+
+  it('a hook that exits before reading its event (no Node.js) never fails the caller with EPIPE', async () => {
+    // 1 MB is far past the pipe buffer, so the write is still pending when `exit 0` closes the pipe: EPIPE every time
+    const big = permission({ tool_input: { command: 'x'.repeat(1 << 20) } });
+    const run = runHook(hookCommand('/nowhere/node', '/nowhere/perch-agent-hook.cjs'), big, { PATH: '/nonexistent' });
     await run.done;
     expect(run).toMatchObject({ stdout: '', code: 0 });
   });
