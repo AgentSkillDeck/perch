@@ -82,6 +82,7 @@ export function createFrog(): PetRig {
   const eyes = new Eyes({ spacing: 0.19, radius: 0.1, pupil: 0.065, y: 0.17, z: 0.1 });
   for (const s of [-1, 1]) {
     const socket = sphere(0.125, bodyM, 1, 1, 1, 14);
+    socket.name = 'eyeSocket';
     socket.position.set(s * 0.19, 0.16, 0.06);
     head.add(socket);
     const cheek = sphere(0.05, cheekM, 1.4, 0.9, 0.5, 8);
@@ -165,6 +166,9 @@ export function createFrog(): PetRig {
   let sleepK = 0;
   let stretchK = 0;
   let legExt = 0;
+  // wearing a head item: mid-hop it keeps its head level instead of throwing it back, so the hat stays in view above
+  // the eyes (thrown back, the hat dropped behind them)
+  let hatted = false;
   // §10 additions
   const tw = new MicroTwitch();
   const spring = new SquashSpring();
@@ -421,7 +425,8 @@ export function createFrog(): PetRig {
     if (anim === 'sleep') headPitch += 0.3;
     if (anim === 'happy') headPitch += -0.15;
     if (p.pet > 0.05) headPitch += -0.2 * p.pet;
-    if (moving || hopping) headPitch += -legExt * 0.35;
+    // in the air the body tips back (pitch below): bare, the head goes back further; hatted, it cancels the body's tip
+    if (moving || hopping) headPitch += hatted ? legExt * 0.15 + stretchK * 0.2 : -legExt * 0.35;
     // --- new anims ---
     if (anim === 'tongue') {
       headRoll = 0.2 * smooth(tl / 0.4) * (tl < 0.6 ? 1 : 1 - smooth((tl - 0.6) / 0.3)); // silent head-tilt anticipation
@@ -542,6 +547,9 @@ export function createFrog(): PetRig {
     update,
     mouth: mouthAnchor,
     head,
+    setHeadwear: (id: string | null) => {
+      hatted = !!id;
+    },
     dispose: () => disposeGroup(root),
   };
 }

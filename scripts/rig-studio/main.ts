@@ -70,11 +70,11 @@ function poseAndStep(pet: Pet3D, po: StudioPose): void {
   }
 }
 
-async function snapshot(div: HTMLElement, pet: Pet3D, canvas: HTMLCanvasElement, cell: number): Promise<void> {
+async function snapshot(div: HTMLElement, pet: Pet3D, canvas: HTMLCanvasElement, cell: number, ox = 0.19, oy = 0.24): Promise<void> {
   const img = new Image();
   img.src = canvas.toDataURL('image/png'); // same task as the last render: the buffer is still there
   const r = pet.canvasRect();
-  img.style.cssText = `position:absolute;left:${Math.round(cell * 0.19 + r.x)}px;top:${Math.round(cell * 0.24 + r.y)}px;width:${r.width}px;height:${r.height}px`;
+  img.style.cssText = `position:absolute;left:${Math.round(cell * ox + r.x)}px;top:${Math.round(cell * oy + r.y)}px;width:${r.width}px;height:${r.height}px`;
   div.append(img);
   await img.decode();
 }
@@ -178,5 +178,65 @@ function clipStep(dt: number): void {
   }
 }
 
-(window as unknown as { studio: unknown }).studio = { render, clipStart, clipStep, rigs: RIGS.map((r) => r.id) };
+/**
+ * The hats audit: one block per pet (rows = hats, columns = poses), the blocks `across` to a row, all on one page so
+ * a single Page.captureScreenshot holds every pet in every hat. `anims` swaps a pose's anim per pet (the frog's hop).
+ */
+interface HatSheet {
+  pets: string[];
+  hats: (string | null)[];
+  poses: (StudioPose & { anims?: Record<string, string> })[];
+  cell?: number;
+  across?: number;
+  title?: string;
+}
+
+async function hatSheet(job: HatSheet): Promise<{ w: number; h: number }> {
+  const grid = document.getElementById('grid')!;
+  grid.innerHTML = '';
+  document.getElementById('title')!.textContent = job.title ?? '';
+  const cell = job.cell ?? 88;
+  const lblW = 64;
+  grid.style.gridTemplateColumns = `repeat(${job.across ?? 5}, auto)`;
+  grid.style.gap = '10px';
+  for (const id of job.pets) {
+    const block = document.createElement('div');
+    block.style.cssText = `display:grid;grid-template-columns:${lblW}px repeat(${job.poses.length}, ${cell}px)`;
+    const name = document.createElement('div');
+    name.className = 'head';
+    name.style.gridColumn = `1 / span ${job.poses.length + 1}`;
+    name.textContent = RIGS.find((r) => r.id === id)?.name ?? id;
+    block.append(name);
+    block.append(document.createElement('div'));
+    for (const po of job.poses) {
+      const h = document.createElement('div');
+      h.style.cssText = 'font-size:10px;text-align:center';
+      h.textContent = po.anims?.[id] ?? po.label;
+      block.append(h);
+    }
+    grid.append(block);
+    for (const hat of job.hats) {
+      const rl = document.createElement('div');
+      rl.style.cssText = `font-size:10px;align-self:center;overflow:hidden;white-space:nowrap`;
+      rl.textContent = hat ?? 'no hat';
+      block.append(rl);
+      for (const po of job.poses) {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.style.width = div.style.height = cell + 'px';
+        block.append(div);
+        // a bigger pet than the other sheets: the hats are the point
+        const { pet, canvas } = await makePet(id, Math.round(cell * 0.8), hat);
+        poseAndStep(pet, { ...po, anim: po.anims?.[id] ?? po.anim });
+        await snapshot(div, pet, canvas, cell, 0.1, 0.17);
+        pet.dispose();
+        pet.renderer.forceContextLoss();
+      }
+    }
+  }
+  const r = grid.getBoundingClientRect();
+  return { w: Math.ceil(r.right + 8), h: Math.ceil(r.bottom + 8) };
+}
+
+(window as unknown as { studio: unknown }).studio = { render, hatSheet, clipStart, clipStep, rigs: RIGS.map((r) => r.id) };
 document.title = 'studio-ready';

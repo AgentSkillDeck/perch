@@ -13,7 +13,7 @@ const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const prof = mkdtempSync(join(tmpdir(), 'rig-studio-'));
 const chrome = spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${prof}`, '--headless=new', '--no-first-run', '--no-default-browser-check', '--mute-audio', `--force-device-scale-factor=${dpr}`, '--enable-webgl', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
-const kill = setTimeout(() => { chrome.kill('SIGKILL'); process.exit(3); }, 170000);
+const kill = setTimeout(() => { chrome.kill('SIGKILL'); process.exit(3); }, Number(process.env.SHOOT_TIMEOUT_MS ?? 170000));
 try {
   let ws;
   for (let i = 0; i < 80 && !ws; i++) {
@@ -48,6 +48,38 @@ try {
         writeFileSync(join(dir, String(k).padStart(4, '0') + '.png'), Buffer.from(shot.data, 'base64'));
       }
       console.log('clip', dir, n, 'frames');
+      continue;
+    }
+    if (job.hats) {
+      // one pass: size the viewport for the whole sheet first (the blocks don't reflow), then render and capture once
+      if (job.viewport) await send('Emulation.setDeviceMetricsOverride', { width: job.viewport.w, height: job.viewport.h, deviceScaleFactor: dpr, mobile: false });
+      const size = await ev(`studio.hatSheet(${JSON.stringify(job)})`);
+      // Chrome drops anything past ~4000 device px in one capture: take tiles and stitch them with ffmpeg
+      // (and leaves the off-screen part unpainted): scroll each tile into a tile-sized viewport first
+      const T = Math.floor(3600 / dpr);
+      await send('Emulation.setDeviceMetricsOverride', { width: T, height: T, deviceScaleFactor: dpr, mobile: false });
+      const tiles = [];
+      for (let y = 0; y < size.h; y += T) for (let x = 0; x < size.w; x += T) {
+        const w = Math.min(T, size.w - x), h = Math.min(T, size.h - y);
+        await ev(`window.scrollTo(${x}, ${y}); new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+        await sleep(150);
+        const shot = await send('Page.captureScreenshot', { format: 'png', clip: { x, y, width: w, height: h, scale: 1 } });
+        const f = join(prof, `tile-${tiles.length}.png`);
+        writeFileSync(f, Buffer.from(shot.data, 'base64'));
+        tiles.push({ f, x: Math.round(x * dpr), y: Math.round(y * dpr) });
+      }
+      const { copyFileSync } = await import('node:fs');
+      const { execFileSync } = await import('node:child_process');
+      if (tiles.length === 1) {
+        copyFileSync(tiles[0].f, job.out ?? out);
+        console.log('saved', job.out ?? out, size);
+        continue;
+      }
+      const args = ['-loglevel', 'error', '-y'];
+      for (const t of tiles) args.push('-i', t.f);
+      args.push('-filter_complex', `xstack=inputs=${tiles.length}:layout=${tiles.map((t) => `${t.x}_${t.y}`).join('|')}:fill=0x2b2d31`, '-frames:v', '1', job.out ?? out);
+      execFileSync('ffmpeg', args);
+      console.log('saved', job.out ?? out, size, tiles.length, 'tiles');
       continue;
     }
     const size = await ev(`studio.render(${JSON.stringify(job)})`);

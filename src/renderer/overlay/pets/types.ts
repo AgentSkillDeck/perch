@@ -82,6 +82,11 @@ export interface PetRig {
    * TODO(main.ts owner): call `rig.setTint?.(out.tint ?? null)` when routeFeed returns a tint.
    */
   setTint?(hex: string | null): void;
+  /**
+   * Told what the pet wears on its head (a wardrobe id, or null when bare) whenever it is dressed or undressed, so a
+   * rig can make room under it (the cockatoo folds its crest under a hat). Rigs without anything in the way leave it out.
+   */
+  setHeadwear?(id: string | null): void;
   /** leg joints, for the PERCH_DEBUG gait probe (rotation.x per leg) */
   legs?: readonly THREE.Object3D[];
   /** the eye state drawn last frame ('open', 'closed', 'happy'…), for tests; rigs without eyes leave it out */
