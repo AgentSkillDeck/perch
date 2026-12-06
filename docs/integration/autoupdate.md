@@ -200,7 +200,35 @@ shows the "disabled" reason. If the menu item isn't on that branch, add
   `before-quit` brain flush still runs once.
 - **The pet's bubble.** Once per version: "psst, I learned new tricks. restart me later? ✨". If the pet can't talk
   now (shy, Quiet, quiet hours, bubbles off, paused), it retries every 15 min.
-  `updateBubbleShownFor` records the version, so a relaunch doesn't repeat it.
+  `updateBubbleShownFor` records the version, so a relaunch doesn't repeat it. With the automatic restart on, this bubble is skipped:
+  the pet says its own line just before the restart instead.
+- **Automatic restart** (`autoRestartUpdates`, default on; src/main/auto-restart.ts, policy in src/shared/updates.ts
+  `autoRestartDecision`). Auto mode only (macOS signed, Windows NSIS, Linux AppImage; never .deb). Once the update is
+  `ready`, main polls every 30 s:
+  - **Good moment:** the system has had no keyboard or mouse input for 60 s (`powerMonitor.getSystemIdleTime`) and
+    nothing is going on that a restart would interrupt.
+  - **Blockers:** a pet held, dragged, squished, rubbed or thrown (`hold`); Perch's own mic open, or the lyrebird or
+    cockatoo copying or singing back (`mic`); the chat open or a reply on its way (`chat`); the Den with unsaved
+    input: a text field changed since it was focused, a bug report or Codex link typed, a sheet open (`den`); full
+    screen (`fullscreen`); shy or another app's mic or camera (`meeting`); a coding-agent Allow / Deny bubble
+    (`agent`). Page state is pulled from each overlay (`window.__perchBusy`) and the Den (`window.__perchDenBusy`)
+    with a 1 s timeout, so a crashed page can't leave a stale flag.
+  - **Deadlines** (awake time only; a poll gap from system sleep counts as one 60 s step): after 3 h idle is no longer
+    needed; after 8 h the other blockers are waived once you have been away for 60 s (`hold` and `mic` never are), so a
+    stuck full-screen guess or a forgotten Den can't keep it pending for ever, while a real presentation with you
+    at the keyboard still holds it back.
+  - **Sequence:** the pet says "Back in a tick, I'm getting an upgrade! ✨" (if it may talk), 3 s later the blockers
+    are checked again (anything new: wait again), `autoRestartTriedFor` is written and flushed, every pet saves its
+    spot (`savePositionNow`), the settings and behaviour files are flushed, then `quitAndInstall(true, true)`.
+  - **No loop:** `autoRestartTriedFor` (main-owned) stops a second automatic restart for the same version, across
+    launches, so a failed install that comes back on the old version and downloads the update again is left to
+    "Restart now" and install-on-quit. If Perch has not quit 60 s after the install was asked for, that is logged.
+  - **Off:** today's flow ("Restart now", installs on quit).
+  - Every step is one `automatic restart:` line in updater.log (a wait reason is logged when it changes, not per poll).
+- **"Updated to vX".** On the first launch after an upgrade (`lastRunVersion`, main-owned, older than this build; for
+  an install from before the field existed, any install that had run before) the pet says "Updated to vX! Tap me to
+  see what's new." about 20 s after launch, when it may talk (retried each minute, 30 tries). A tap opens the release
+  page main builds from its own version. Never on a fresh install or a downgrade.
 - **Notification.** Optional (`updateNotify`, default off), silent. Clicking it opens the Den's About pane.
 
 ## Security

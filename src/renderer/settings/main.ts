@@ -1017,7 +1017,7 @@ function renderMenuSections(s: Settings): void {
     : 'Nothing chosen: the popover shows only status and footer.';
 }
 
-const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'perchOnWindows', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
+const BOOL_KEYS = ['autoCheckUpdates', 'autoDownloadUpdates', 'autoRestartUpdates', 'updateNotify', 'walkAround', 'sleepWhenIdle', 'chaseCursor', 'perchOnWindows', 'speechBubbles', 'sounds', 'showOverFullscreen', 'paused', 'gentleMode', 'mischief', 'kidMode', 'agentsEnabled', 'agentsCelebrate', 'agentsNotify', 'keepDiary'] as const;
 const PERCH_HELP = 'Rides on top of windows; never reads their titles or contents.';
 
 /** "Perch on windows": off and greyed out where window positions cannot be read (Linux, or the helper failed). */
@@ -1346,6 +1346,22 @@ void api.get().then((r) => r && render(r));
 // capture harness hook (scripts/capture): switch panes from outside
 (window as unknown as { __perchShowPane?: (id: string) => void }).__perchShowPane = (id) => showPane(id);
 
+// Unsaved input, pulled by main before an automatic update restart (src/main/index.ts restartBlockers). Settings apply
+// as they change, so "unsaved" means: a text field changed since it was focused, a bug report or Codex link typed and
+// not sent, or a sheet open (Make one like my pet, the coat editor).
+const TEXTY = 'textarea, input[type="text"], input:not([type])';
+let focusValue: { el: Element; value: string } | null = null;
+document.addEventListener('focusin', (e) => {
+  const t = e.target as HTMLInputElement | null;
+  focusValue = t && t.matches?.(TEXTY) ? { el: t, value: t.value } : null;
+});
+(window as unknown as { __perchDenBusy: () => boolean }).__perchDenBusy = () => {
+  const a = document.activeElement as HTMLInputElement | null;
+  if (a && focusValue && focusValue.el === a && a.matches(TEXTY) && a.value !== focusValue.value) return true;
+  for (const id of ['report-desc', 'codexLink']) if ((document.getElementById(id) as HTMLInputElement | null)?.value.trim()) return true;
+  return [...document.querySelectorAll<HTMLElement>('.mp-sheet')].some((el) => !el.hidden && el.isConnected && el.getClientRects().length > 0);
+};
+
 // ============================================================================
 // Updates (About pane): window.perchUpdates, pushed by src/main/updater.ts
 // ============================================================================
@@ -1358,8 +1374,8 @@ function renderUpdates(u: UpdateState): void {
   $('updates-download').hidden = !(u.mode === 'notify' && u.status === 'available');
   $('updates-notes').hidden = !u.releaseUrl || !u.availableVersion;
   const off = u.mode === 'disabled';
-  for (const id of ['autoCheckUpdates', 'autoDownloadUpdates', 'updateNotify', 'updateChannel']) $<HTMLInputElement>(id).disabled = off;
-  if (u.mode === 'notify') $<HTMLInputElement>('autoDownloadUpdates').disabled = true;
+  for (const id of ['autoCheckUpdates', 'autoDownloadUpdates', 'autoRestartUpdates', 'updateNotify', 'updateChannel']) $<HTMLInputElement>(id).disabled = off;
+  if (u.mode === 'notify') for (const id of ['autoDownloadUpdates', 'autoRestartUpdates']) $<HTMLInputElement>(id).disabled = true;
 }
 if (window.perchUpdates) {
   void window.perchUpdates.state().then((u) => u && renderUpdates(u));

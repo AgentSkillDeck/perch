@@ -1,5 +1,6 @@
 import { app, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { micProblemFor } from '../shared/lyrebird/mic.js';
+import { UPDATED_BUBBLE_TAP } from '../shared/updates.js';
 import { phraseAudio } from './lyre-tts.js';
 import { copyVoiceOn, voiceProfile } from '../shared/voice-profiles.js';
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
@@ -47,6 +48,8 @@ export interface IpcDeps {
   answerAsk?(id: string, decision: 'allow' | 'deny'): void;
   /** the support hint's bubble was tapped (src/main/support.ts) */
   tapSupportHint?(): void;
+  /** The "Updated to vX" bubble was tapped: open what's new. */
+  tapUpdatedBubble?(): void;
 }
 
 function topFrame(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
@@ -220,8 +223,9 @@ export function registerIpc(deps: IpcDeps): void {
 
   // the support hint's bubble (src/main/support.ts): main checks it was said a moment ago, then opens the fixed page
   ipcMain.on('overlay:bubble-tap', (e, id: unknown) => {
-    if (displayOf(e) === null || id !== 'support') return;
-    deps.tapSupportHint?.();
+    if (displayOf(e) === null) return;
+    if (id === 'support') deps.tapSupportHint?.();
+    else if (id === UPDATED_BUBBLE_TAP) deps.tapUpdatedBubble?.();
   });
 
   ipcMain.on('overlay:ask-answer', (e, id: unknown, decision: unknown) => {

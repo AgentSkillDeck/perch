@@ -22,6 +22,7 @@ import type { AppUpdater, ProgressInfo, UpdateInfo } from 'electron-updater';
 import type { SettingsStore } from './settings-store.js';
 import { distribution } from './distribution.js';
 import { createUpdateLog, type UpdateLog } from './update-log.js';
+import { AutoRestarter } from './auto-restart.js';
 import type { Settings } from '../shared/settings.js';
 import {
   allowPrereleaseFor,
@@ -42,6 +43,7 @@ import {
   updateModeFor,
   UPDATES_CH,
   type MenuUpdate,
+  type RestartBlocker,
   type SkipContext,
   type UpdateMode,
   type UpdateState,
@@ -64,6 +66,14 @@ export interface UpdaterDeps {
   retainNotification(n: Notification): void;
   /** Called on every state change (the tray label, for example). */
   onState?(s: UpdateState): void;
+  /** Automatic restart (src/main/auto-restart.ts): seconds since the last keyboard or mouse input. */
+  idleSeconds?(): number;
+  /** Automatic restart: what a restart would interrupt right now. */
+  restartBlockers?(): Promise<RestartBlocker[]>;
+  /** Automatic restart: the pet's short line before Perch quits. False when it can't talk now. */
+  sayRestartLine?(): boolean;
+  /** Automatic restart: save every pet's position and flush the settings before quitting. */
+  prepareRestart?(): void;
 }
 
 function run(cmd: string, args: string[], timeoutMs = 4000): Promise<string> {
@@ -144,9 +154,31 @@ export class Updater {
   private state: UpdateState;
   /** "Later" on the popover banner hides it for this version, for this session (installs on quit anyway). */
   private dismissedVersion: string | null = null;
+  private readonly auto: AutoRestarter;
 
   constructor(private readonly deps: UpdaterDeps) {
     current = this;
+    this.auto = new AutoRestarter({
+      settings: () => {
+        const st = deps.store.get();
+        return { enabled: st.autoRestartUpdates, triedFor: st.autoRestartTriedFor };
+      },
+      markTried: (version) => {
+        deps.store.update({ autoRestartTriedFor: version });
+        deps.store.flushSync();
+      },
+      state: () => ({ mode: this.mode, status: this.state.status, version: this.state.availableVersion }),
+      idleSeconds: () => deps.idleSeconds?.() ?? 0,
+      blockers: () => deps.restartBlockers?.() ?? Promise.resolve([]),
+      sayLine: () => deps.sayRestartLine?.() ?? false,
+      prepare: () => deps.prepareRestart?.(),
+      install: () => {
+        this.install('automatic');
+        this.set({}); // the About pane drops "restarts when you take a break" (already tried for this version)
+      },
+      log: (level, text) => ulog(level, text),
+      watchdog: !this.testFeedOn(),
+    });
     const s = deps.store.get();
     this.state = {
       status: 'disabled',
@@ -238,11 +270,16 @@ export class Updater {
     this.deps.store.onChange((s, changed) => {
       if (changed.some((k) => k === 'updateChannel' || k === 'autoDownloadUpdates')) this.applySettings(s);
       if (changed.includes('autoCheckUpdates')) this.schedule(s.autoCheckUpdates ? FIRST_CHECK_DELAY_MS : null);
+      if (changed.includes('autoRestartUpdates')) {
+        ulog('info', `restart automatically after updates: ${s.autoRestartUpdates ? 'on' : 'off'}`);
+        this.set({});
+      }
     });
     this.schedule(this.deps.store.get().autoCheckUpdates ? FIRST_CHECK_DELAY_MS : null);
   }
 
   stop(): void {
+    this.auto.stop();
     if (this.timer) clearTimeout(this.timer);
     if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
     this.timer = this.bubbleTimer = null;
@@ -290,12 +327,21 @@ export class Updater {
 
   /** "Restart now". */
   restart(): void {
+    this.install('Restart now');
+  }
+
+  /** The dev fake-server test (decided in start(); read before it from the environment). */
+  private testFeedOn(): boolean {
+    return this.testFeed !== null || (!app.isPackaged && !!process.env[TEST_FEED_ENV]);
+  }
+
+  private install(source: 'Restart now' | 'automatic'): void {
     if (!this.updater || this.state.status !== 'ready') return;
     if (this.testFeed) {
-      ulog('info', 'fake-server test: restart requested; stopping before the install step');
+      ulog('info', `fake-server test: restart requested (${source}); stopping before the install step`);
       return;
     }
-    ulog('info', 'restarting to install', this.state.availableVersion);
+    ulog('info', `restarting to install (${source})`, this.state.availableVersion);
     // isSilent (NSIS without UI), isForceRunAfter (start Perch again). The before-quit handlers still run.
     setImmediate(() => this.updater?.quitAndInstall(true, true));
   }
@@ -389,10 +435,12 @@ export class Updater {
   /** The one-time bubble (retried every 15 min until the pet may talk) and the optional notification. */
   private announce(version: string, ready: boolean): void {
     const s = this.deps.store.get();
+    // with the automatic restart the pet says its own line just before; the "restart me later?" bubble would contradict it
+    const auto = ready && this.auto.willRestart();
     if (s.updateNotify && Notification.isSupported()) {
       const n = new Notification({
         title: ready ? `Perch ${version} is ready` : `Perch ${version} is available`,
-        body: ready ? 'It installs when Perch quits, or restart now from the menu.' : 'Download it from the release page.',
+        body: !ready ? 'Download it from the release page.' : auto ? 'Perch restarts to install it when you take a break.' : 'It installs when Perch quits, or restart now from the menu.',
         silent: true,
       });
       n.on('click', () => this.deps.openAbout());
@@ -411,15 +459,18 @@ export class Updater {
       this.deps.say(UPDATE_BUBBLE_TEXT);
     };
     if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
+    if (auto) return;
     tryBubble();
   }
 
   private set(patch: Partial<UpdateState>): void {
     const next = { ...this.state, ...patch };
-    next.message = updateMessage(next);
     this.state = next;
+    next.autoRestart = next.status === 'ready' && this.auto.willRestart();
+    next.message = updateMessage(next);
     for (const wc of this.windows) if (!wc.isDestroyed()) wc.send(UPDATES_CH.changed, this.snapshot());
     this.deps.onState?.(this.snapshot());
+    this.auto.sync();
   }
 
   /** Cancel every updater request that is not to GitHub (or loopback in the dev test). Redirects pass here too. */

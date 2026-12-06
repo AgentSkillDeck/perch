@@ -245,6 +245,12 @@ export interface Settings {
   updateNotify: boolean;
   /** The version the one-time "I learned new tricks" bubble was shown for, so it shows once per update. */
   updateBubbleShownFor: string | null;
+  /** "Restart automatically after updates": a ready update installs and Perch restarts at a quiet moment. Default on. */
+  autoRestartUpdates: boolean;
+  /** The version an automatic restart was started for, so a failed install never restarts again. Main-owned. */
+  autoRestartTriedFor: string | null;
+  /** The version that last ran, for the one "Updated to vX" bubble. Main-owned. */
+  lastRunVersion: string | null;
   /** First launch (ms epoch), set once by main; null until then. "30 days together" counts from here. Main-owned. */
   firstRunAt: number | null;
   /** The one milestone thank-you card (src/shared/support.ts). Off turns every support prompt off; the Den's pane stays. */
@@ -307,7 +313,7 @@ export interface Settings {
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5). `agentHooks` changes only
  * through the agent-hooks consent flow in main (it edits Claude Code's settings file).
  */
-export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'supportHintShown', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'autoRestartTriedFor', 'lastRunVersion', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'supportHintShown', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -386,6 +392,9 @@ export function defaultSettings(): Settings {
     autoDownloadUpdates: true,
     updateNotify: false,
     updateBubbleShownFor: null,
+    autoRestartUpdates: true,
+    autoRestartTriedFor: null,
+    lastRunVersion: null,
     firstRunAt: null,
     supportPrompts: true,
     supportCard: defaultSupportCard(),
@@ -604,6 +613,12 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.updateNotify = bool(r.updateNotify, out.updateNotify);
   if (r.updateBubbleShownFor === null) out.updateBubbleShownFor = null;
   else if (typeof r.updateBubbleShownFor === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(r.updateBubbleShownFor)) out.updateBubbleShownFor = r.updateBubbleShownFor;
+  out.autoRestartUpdates = bool(r.autoRestartUpdates, out.autoRestartUpdates);
+  for (const k of ['autoRestartTriedFor', 'lastRunVersion'] as const) {
+    const v = r[k];
+    if (v === null) out[k] = null;
+    else if (typeof v === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(v)) out[k] = v;
+  }
   if (r.firstRunAt !== undefined) out.firstRunAt = sanitizeFirstRunAt(r.firstRunAt, out.firstRunAt);
   out.supportPrompts = bool(r.supportPrompts, out.supportPrompts);
   if (r.supportCard !== undefined) out.supportCard = sanitizeSupportCard(r.supportCard, out.supportCard);
@@ -642,7 +657,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  *
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
  * the lyrebird's `lyreCopyVoice` (off), `lyrePhrases` (none) and `lyreBirdiness` (the default balance), the
- * cockatoo's `cockatooCopyVoice` and `cockatooPhrases`,
+ * cockatoo's `cockatooCopyVoice` and `cockatooPhrases`, the updater's `autoRestartUpdates` (on: the new default
+ * applies to existing installs too), `autoRestartTriedFor` and `lastRunVersion` (none),
  * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
  * The wardrobe migrates by shape instead: a v0.1.1 save (no album fields) gets its schedule and pity timer rebuilt in
  * sanitizeWardrobe (migrateLegacyWardrobe, src/shared/wardrobe.ts), keeping every found id.
