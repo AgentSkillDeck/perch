@@ -218,3 +218,29 @@ describe('nothing sinks through the floor (audit of every pet, 6 Dec 2026)', () 
     }, 30_000);
   }
 });
+
+describe('Barnaby the hamster: paws', () => {
+  /** the paw groups: the little capsule groups hung off the body (front at z 0.22, hind at z 0.05) */
+  const paws = (rig: PetRig) => {
+    const out: THREE.Object3D[] = [];
+    rig.root.traverse((o) => {
+      if ((o as THREE.Group).isGroup && o.children.length === 1 && ((o.children[0] as THREE.Mesh).geometry as THREE.BufferGeometry | undefined)?.type === 'CapsuleGeometry') out.push(o);
+    });
+    return out;
+  };
+
+  it('hide under the bedding while he naps (they used to poke out under the pile, through the floor)', () => {
+    const rig = getRig('hamster')!.create();
+    run(rig, 'sleep', 2.5);
+    expect(paws(rig).length).toBe(4);
+    for (const paw of paws(rig)) expect(paw.visible).toBe(false);
+    run(rig, 'idle', 2);
+    for (const paw of paws(rig)) expect(paw.visible).toBe(true);
+  });
+
+  it('stay hidden while he tumbles (the bedding fix must not show them on the rolling ball)', () => {
+    const rig = getRig('hamster')!.create();
+    run(rig, 'tumble', 1);
+    for (const paw of paws(rig)) expect(paw.visible).toBe(false);
+  });
+});
