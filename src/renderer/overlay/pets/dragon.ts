@@ -24,6 +24,7 @@ import {
   sphere,
   SquashSpring,
   squishScale,
+  tailChain,
   torus,
 } from './rig-utils.js';
 
@@ -168,26 +169,18 @@ export function createDragon(): PetRig {
     feet.push(foot);
   }
 
-  // ---- tail: chain + spade tip ----
+  // ---- tail: one smooth tapered tube on four bending joints (rig-utils tailChain), finished with the spade ----
   const tail = new THREE.Group();
-  tail.position.set(0, 0.3, -0.28);
-  const tailSegs: THREE.Group[] = [];
-  let parent: THREE.Object3D = tail;
-  for (let i = 0; i < 4; i++) {
-    const seg = new THREE.Group();
-    const s = sphere(0.09 - i * 0.015, bodyM, 1, 1, 1.2, 10);
-    s.position.z = -0.06;
-    seg.add(s);
-    seg.position.z = i === 0 ? 0 : -0.11;
-    parent.add(seg);
-    parent = seg;
-    tailSegs.push(seg);
-  }
+  tail.position.set(0, 0.3, -0.24);
+  const chain = tailChain({ segs: 4, segLen: 0.11, radius: (u) => 0.088 - 0.05 * u, material: () => bodyM });
+  const tailSegs: THREE.Group[] = chain.joints;
+  tail.add(chain.joints[0]);
+  const parent = chain.joints[3];
   const spade = cone(0.08, 0.14, bodyM, 4);
   spade.rotation.x = -Math.PI / 2;
   spade.rotation.y = Math.PI / 4;
   spade.scale.set(1, 1, 0.45);
-  spade.position.z = -0.14;
+  spade.position.z = -0.11 - 0.06;
   parent.add(spade);
   body.add(tail);
 
@@ -514,6 +507,8 @@ export function createDragon(): PetRig {
       if (sleepK > 0) {
         rx = lerp(rx, -1.3, sleepK);
         rz = lerp(rz, s * 0.3, sleepK);
+        // the body drops 0.12 and squashes as it curls up: the feet come up with it instead of sinking through the floor
+        fy = lerp(fy, 0.2, sleepK);
       }
       if (anim === 'dance') rx = Math.sin(time * 7 + i * Math.PI) * 0.6;
       if (flapAir > 0) rx = -0.8 * flapAir;

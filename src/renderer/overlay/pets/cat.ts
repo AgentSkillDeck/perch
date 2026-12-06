@@ -290,8 +290,8 @@ export function createCat(): PetRig {
     const stretchK = stretchA ? smooth(Math.min(1, t / 0.4)) * (t < 1.2 ? 1 : Math.max(0, 1 - (t - 1.2) / 0.4)) : 0;
     const yawnK = stretchA ? bump(phase(t, 1.2, 0.9)) : 0;
     if (stretchK > 0) {
-      body.rotation.x += -0.35 * stretchK;
-      body.position.y += -0.06 * stretchK;
+      // (gentler than it was: a -0.35 tip and a 0.06 drop pushed the hind legs 0.14 through the floor)
+      body.rotation.x += -0.15 * stretchK;
       head.position.y += -0.12 * stretchK;
       head.position.z += 0.14 * stretchK;
     }

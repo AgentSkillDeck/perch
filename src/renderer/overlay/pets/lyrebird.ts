@@ -518,7 +518,7 @@ export function createLyrebird(): PetRig {
     fan = approach(fan, fanTarget, display || dancing ? 4.5 : alarm ? 18 : landK > 0 ? 14 : 6, dt);
     spread = approach(spread, songC ? 0.22 : 1, 6, dt);
     // the train droops to the floor at rest and when settled, lifts level while walking, streams out in flight
-    const droopTarget = moving ? (running ? -0.05 : 0.05) : climbing ? 0.08 : flying ? -0.12 : sitK > 0.5 ? 0.28 : 0.16;
+    const droopTarget = moving ? (running ? -0.05 : 0.05) : climbing ? 0.08 : flying ? -0.12 : sitK > 0.5 ? 0.1 : 0.16;
     droop = approach(droop, droopTarget + 0.1 * flatK, 6, dt);
     const tailTw = tw.k('tailTwitch', 0.45);
     const quiverTarget = display ? (songD ? 0.3 : t > 0.45 ? 1 : 0.4) : dancing ? 0.45 : grooming ? 0.25 : gliding ? 0.18 : tailTw * 0.6;
@@ -764,6 +764,9 @@ export function createLyrebird(): PetRig {
     if (alarm) tailYaw = Math.sin(time * 9) * 0.25 * (t > 0.6 ? 1 : 0);
     if (climbing) tailPitch = 0.3; // trailing down behind as it climbs
     if (gliding) tailPitch = 0.12; // streaming out behind
+    // settled (sit, loaf, sleep): the body drops, so the train lifts at the base and lies along the floor behind it
+    // instead of sloping down through it
+    tailPitch += 0.3 * sitK;
     tail.rotation.y = approach(tail.rotation.y, tailYaw, 10, dt);
     tail.rotation.x = approach(tail.rotation.x, tailPitch, 10, dt);
 

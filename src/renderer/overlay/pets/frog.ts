@@ -343,6 +343,9 @@ export function createFrog(): PetRig {
       }
       if (hopping && hl >= 0.3 && hl < 0.8) thighRz = s * 0.3; // legs splayed in the air
       if (i === 1) thighRz += s * 0.35 * sideStretch;
+      // the stretched leg reaches straight back, level with the floor (it used to point down through it)
+      if (i === 1) thighRx += 1.0 * sideStretch;
+      if (i === 1) shinRx -= 1.2 * sideStretch;
       if (comaK > 0) {
         thighRx = lerp(thighRx, 1.2 + 0.2 * Math.sin(time * 1.5 + i), comaK); // legs in the air
         thighRz = lerp(thighRz, s * 0.5, comaK);

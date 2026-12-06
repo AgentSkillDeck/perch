@@ -13,6 +13,7 @@ import {
   capsule,
   chompDip,
   cone,
+  cylinder,
   disposeGroup,
   Eyes,
   glanceAtUser,
@@ -23,6 +24,8 @@ import {
   phase,
   smooth,
   sphere,
+  tailChain,
+  tailWave,
   squishScale,
   torus,
 } from './rig-utils.js';
@@ -109,6 +112,28 @@ export const DOODLE: DogShape = {
 
 export const DOG_SHAPES: readonly DogShape[] = [CORGI, RETRIEVER, DOODLE];
 
+/** One tail type: where it grows from and its shape (tailChain). */
+export interface DogTail {
+  /** base (y, z) in the rear group: inside the haunch, at the croup, so the tail grows out of the body */
+  base: readonly [number, number];
+  segs: number;
+  segLen: number;
+  /** radius along the tail, 0 = root .. 1 = tip (non-increasing) */
+  radius: (u: number) => number;
+  /** rest bend of each joint (rad, + = up): the tail's natural curve */
+  rest: readonly number[];
+}
+
+export const DOG_TAILS: Record<DogShape['tail'], DogTail> = {
+  // the corgi's short fluffy stump, pale at the end
+  nub: { base: [0.16, -0.2], segs: 2, segLen: 0.05, radius: (u) => 0.072 - 0.024 * u, rest: [0, 0.2] },
+  // a retriever's otter tail: thick at the root, tapering, hanging from the croup with an upward sweep to the tip
+  otter: { base: [0.18, -0.2], segs: 7, segLen: 0.058, radius: (u) => 0.026 + 0.046 * Math.pow(1 - u, 1.2), rest: [0, 0.05, 0.09, 0.13, 0.16, 0.17, 0.16] },
+  // a doodle's plume: carried up and curling forward over the back, a pom of curls at the end
+  plume: { base: [0.18, -0.19], segs: 6, segLen: 0.05, radius: (u) => 0.068 - 0.018 * u, rest: [0, 0.3, 0.36, 0.4, 0.38, 0.32] },
+};
+const TAIL = DOG_TAILS;
+
 const TAU = Math.PI * 2;
 const OWN_FOOD_ANIMS = ['chomp', 'coma', 'bury'] as const;
 
@@ -148,6 +173,7 @@ export function createDog(shape: DogShape = CORGI): PetRig {
   const rear = new THREE.Group();
   rear.position.set(0, 0.36, REAR_Z);
   const haunch = sphere(0.3, bodyM, 1.04, 0.92, 1);
+  haunch.name = 'haunch';
   const haunchBelly = sphere(0.24, whiteM, 0.9, 0.65, 0.9);
   haunchBelly.position.set(0, -0.1, 0.02);
   rear.add(haunch, haunchBelly);
@@ -237,8 +263,12 @@ export function createDog(shape: DogShape = CORGI): PetRig {
   mouthAnchor.position.set(0, -0.1, 0.38 + SN);
   head.add(mouthAnchor);
 
-  // ---- legs: stubby ----
+  // ---- legs: stubby (corgi) or long; a long hind leg gets a thigh and a hock that bends, so it is not a stilt ----
   const legs: THREE.Group[] = [];
+  /** the lower leg of each long leg (null on the corgi's stubby ones): bends at the knee / hock */
+  const shanks: (THREE.Group | null)[] = [];
+  /** the long hind legs' thighs: they flatten when the dog lies down (sploot), so they never sink through the floor */
+  const thighs: THREE.Mesh[] = [];
   const legPos: [number, number][] = [
     [-0.17, 0.26],
     [0.17, 0.26],
@@ -246,15 +276,51 @@ export function createDog(shape: DogShape = CORGI): PetRig {
     [0.17, -0.3],
   ];
   const legR = shape.coat === 'curly' ? 0.08 : 0.07;
+  const longLegs = LEG > 0;
+  /** knee (front) / stifle (hind) height below the hip, for long legs */
+  const KNEE = 0.1;
   legPos.forEach(([x, z], i) => {
     const leg = new THREE.Group();
     leg.position.set(x, 0.2, z * (i < 2 ? 1 : shape.body));
-    // longer legs reach further down from the same hip: the body is lifted by the same amount (LEG)
-    const upper = capsule(legR, 0.08 + LEG, i < 2 && shape.id === 'dog' ? whiteM : bodyM);
-    upper.position.y = -0.07 - LEG / 2;
-    const paw = sphere(0.08, shape.id === 'dog' ? whiteM : bodyM, 1, 0.65, 1.15, 10);
-    paw.position.set(0, -0.15 - LEG, 0.02);
-    leg.add(upper, paw);
+    const legM = i < 2 && shape.id === 'dog' ? whiteM : bodyM;
+    const pawM = shape.id === 'dog' ? whiteM : bodyM;
+    const paw = sphere(0.08, pawM, 1, 0.65, 1.15, 10);
+    if (!longLegs) {
+      // longer legs reach further down from the same hip: the body is lifted by the same amount (LEG)
+      const upper = capsule(legR, 0.08, legM);
+      upper.position.y = -0.07;
+      paw.position.set(0, -0.15, 0.02);
+      leg.add(upper, paw);
+      shanks.push(null);
+    } else {
+      // upper leg (thigh / forearm) from the hip to the knee, then a jointed lower leg that tapers to the paw. Matching
+      // radii where the parts meet (a sphere at each joint, the tail's construction), so the bend never shows a seam.
+      const hind = i >= 2;
+      const rHip = legR * (hind ? 1.08 : 1);
+      const rKnee = legR * 0.96;
+      const rAnkle = legR * 0.8;
+      const hip = sphere(rHip, legM, 1, 1, 1, 14);
+      const top = cylinder(rHip, rKnee, KNEE, legM, 16);
+      top.position.y = -KNEE / 2;
+      leg.add(hip, top);
+      if (hind) {
+        // the thigh: a muscled ellipsoid that grows out of the haunch and tapers into the leg
+        const thigh = sphere(0.1, bodyM, 0.86, 1.5, 1.22, 16);
+        thigh.position.set(0, -0.02, 0.012);
+        leg.add(thigh);
+        thighs.push(thigh);
+      }
+      const shank = new THREE.Group();
+      shank.position.y = -KNEE;
+      const lowLen = 0.15 + LEG - KNEE;
+      const knee = sphere(rKnee, legM, 1, 1, 1, 16);
+      const low = cylinder(rKnee, rAnkle, lowLen, legM, 16);
+      low.position.y = -lowLen / 2;
+      paw.position.set(0, -lowLen, 0.02);
+      shank.add(knee, low, paw);
+      leg.add(shank);
+      shanks.push(shank);
+    }
     legs.push(leg);
     if (i < 2) body.add(leg);
     else {
@@ -263,50 +329,33 @@ export function createDog(shape: DogShape = CORGI): PetRig {
     }
   });
 
-  // ---- tail: the corgi's nub (a pivot so it can wag and helicopter), or a long tail in two halves that wags ----
+  // ---- tail: one smooth tapered tube on a joint chain (rig-utils tailChain), grown out of the top of the haunch ----
+  // nub = the corgi's short fluffy stump (it helicopters), otter = a retriever's long tail, thick at the root and tapering,
+  // feathered underneath, hanging with an upward sweep at the end; plume = a doodle's curly tail carried up over the back.
   const tail = new THREE.Group();
-  tail.position.set(0, 0.2, -0.28);
-  const tailSpin = new THREE.Group();
-  /** the far half of a long tail: it follows the wag a beat late, so the tail swishes instead of swinging stiffly */
-  const tailTip = new THREE.Group();
-  if (shape.tail === 'nub') {
-    const nub = sphere(0.075, whiteM, 1, 1, 1.2, 10);
-    nub.position.set(0, 0.06, -0.06);
-    const nubBase = sphere(0.06, bodyM, 1, 1, 1, 10);
-    nubBase.position.set(0, 0.02, -0.01);
-    tailSpin.add(nub, nubBase);
-  } else if (shape.tail === 'otter') {
-    // a retriever's tail: thick at the root, tapering, carried level with a soft feathering underneath
-    for (let i = 0; i < 3; i++) {
-      const seg = sphere(0.07 - i * 0.008, bodyM, 1, 1, 1.7, 12);
-      seg.position.set(0, 0.02 + i * 0.012, -0.06 - i * 0.075);
-      tailSpin.add(seg);
+  const T = TAIL[shape.tail];
+  tail.position.set(0, T.base[0], T.base[1]);
+  const chain = tailChain({
+    segs: T.segs,
+    segLen: T.segLen,
+    radius: T.radius,
+    material: (i) => (shape.tail === 'nub' && i === T.segs - 1 ? whiteM : bodyM),
+  });
+  tail.add(chain.joints[0]);
+  if (shape.tail === 'otter') {
+    // the feathering: a soft fringe of longer hair along the underside, overlapping so it is one continuous fringe
+    for (let i = 1; i < T.segs - 1; i++) {
+      const r = chain.radii[i];
+      const fringe = sphere(1, whiteM, r * 0.78, r * (1.05 + 0.35 * Math.sin((i / T.segs) * Math.PI)), T.segLen * 1.0, 12);
+      fringe.position.set(0, -r * 0.55, -T.segLen / 2);
+      chain.joints[i].add(fringe);
     }
-    tailTip.position.set(0, 0.05, -0.27);
-    for (let i = 0; i < 3; i++) {
-      const seg = sphere(0.05 - i * 0.01, i === 2 ? whiteM : bodyM, 1, 1, 1.8, 12);
-      seg.position.set(0, -0.01 * i, -0.03 - i * 0.07);
-      tailTip.add(seg);
-    }
-    const feather = sphere(0.06, whiteM, 0.5, 0.8, 2.4, 10);
-    feather.position.set(0, -0.04, -0.17);
-    tailSpin.add(feather, tailTip);
-  } else {
-    // a doodle's tail: up and curling over, finished in a pom of curls
-    for (let i = 0; i < 4; i++) {
-      const seg = sphere(0.075 - i * 0.004, bodyM, 1, 1.25, 1, 12);
-      seg.position.set(0, 0.04 + i * 0.05, -0.05 - i * 0.03);
-      tailSpin.add(seg);
-    }
-    tailTip.position.set(0, 0.22, -0.15);
-    const pom = sphere(0.1, bodyM, 1, 1, 1, 14);
-    pom.position.set(0, 0.05, 0.01);
-    const pom2 = sphere(0.075, bodyM, 1, 1, 1, 12);
-    pom2.position.set(0, 0.1, 0.07);
-    tailTip.add(pom, pom2);
-    tailSpin.add(tailTip);
+  } else if (shape.tail === 'plume') {
+    // a pom of curls at the end of the curl
+    const pom = sphere(0.085, bodyM, 1, 1, 1.1, 16);
+    pom.position.z = -T.segLen * 0.9;
+    chain.joints[T.segs - 1].add(pom);
   }
-  tail.add(tailSpin);
   rear.add(tail);
 
   root.add(body);
@@ -432,8 +481,8 @@ export function createDog(shape: DogShape = CORGI): PetRig {
     // body pose: sit = front up, rear planted; sleep = flat pancake (corgi sploot); loaf = sploot, awake
     body.rotation.x = -0.45 * sitK;
     // long legs lift the body; lying down, sitting or bowing folds them, so the lift goes (most of it, or some)
-    const down = Math.min(1, Math.max(sleepK, loafK, comaK, faintRoll / (Math.PI / 2)) + 0.3 * sitK + 0.45 * bowK + 0.3 * stretchK);
-    body.position.y = LEG * (1 - down) + 0.08 * sitK - 0.14 * sleepK - 0.14 * loafK - 0.08 * bowK - 0.06 * stretchK;
+    const down = Math.min(1, Math.max(sleepK, loafK, comaK, faintRoll / (Math.PI / 2)) + 0.3 * sitK + 0.3 * bowK + 0.3 * stretchK);
+    body.position.y = LEG * (1 - down) + 0.08 * sitK - 0.14 * sleepK - 0.14 * loafK - 0.03 * bowK;
     body.position.z = 0.1 * sitK;
     body.scale.set(1 + 0.08 * sleepK + 0.06 * loafK, (1 - 0.28 * sleepK) * (1 - 0.25 * loafK), 1 + 0.06 * sleepK + 0.04 * loafK);
     rear.position.y = 0.36 - 0.02 * sitK - LEG * 0.75 * sitK * (1 - Math.max(sleepK, loafK));
@@ -480,14 +529,14 @@ export function createDog(shape: DogShape = CORGI): PetRig {
         rz = (i % 2 ? 1 : -1) * 0.6;
       }
       // pose weights blend over the gait (never replace it): a weight still fading out must not freeze the walk
-      if (sitK > 0) rx = lerp(rx, i >= 2 ? -1.4 : 0.45, sitK);
+      if (sitK > 0) rx = lerp(rx, i >= 2 ? (longLegs ? -1.3 : -1.4) : 0.45, sitK);
       if (sleepK > 0) {
-        rx = lerp(rx, i < 2 ? -1.2 : 1.3, sleepK);
+        rx = lerp(rx, i < 2 ? (longLegs ? -1.5 : -1.2) : longLegs ? 1.75 : 1.3, sleepK);
         rz = lerp(rz, (i % 2 ? 1 : -1) * 0.5, sleepK);
       }
       if (loafK > 0) {
         // sploot: hind legs point backwards, front paws forward
-        rx = lerp(rx, i < 2 ? -1.2 : 1.5, loafK);
+        rx = lerp(rx, i < 2 ? (longLegs ? -1.5 : -1.2) : longLegs ? 1.75 : 1.5, loafK);
         rz = lerp(rz, (i % 2 ? 1 : -1) * 0.35, loafK);
       }
       if (anim === 'wave' && i === 1) {
@@ -498,7 +547,7 @@ export function createDog(shape: DogShape = CORGI): PetRig {
       if (anim === 'happy') rx = Math.sin(t * 9 + legPhase) * 0.5;
       if (bowK > 0 || stretchK > 0) {
         const k = Math.max(bowK, stretchK);
-        rx = lerp(rx, i < 2 ? -1.1 : 0.15, k);
+        rx = lerp(rx, i < 2 ? -1.6 : 0.15, k);
       }
       if (scratching && i === 3) {
         // right hind leg scratching near the right ear at 9 Hz
@@ -514,55 +563,89 @@ export function createDog(shape: DogShape = CORGI): PetRig {
       }
       leg.rotation.x = approach(leg.rotation.x, rx, 18, dt);
       leg.rotation.z = approach(leg.rotation.z, rz, 18, dt);
+      const shank = shanks[i];
+      if (shank) {
+        // the knee / hock: a hind leg flexes as its paw comes forward and folds right under in a sit; a front paw tucks
+        // back as it lifts; lying down they stretch out straight
+        const hind = i >= 2;
+        let bend = hind ? 0.12 + 0.55 * Math.max(0, -leg.rotation.x) * (1 - sitK) : 0.04 * Math.max(0, leg.rotation.x);
+        if (moving) bend += (hind ? 3 : 5) * lift;
+        if (hind) bend = lerp(bend, 2.9, sitK);
+        bend *= 1 - Math.max(sleepK, loafK, comaK);
+        if (scratching && i === 3) bend = 0.9;
+        if (!hind && (bowK > 0 || stretchK > 0)) bend = lerp(bend, 0, Math.max(bowK, stretchK));
+        shank.rotation.x = approach(shank.rotation.x, bend, 18, dt);
+      }
       leg.position.y = approach(leg.position.y, (i < 2 ? 0.2 : -0.16) + lift, 24, dt);
     }
-
-    // tail: wag normally, helicopter when pleased
-    // a long tail never helicopters: a happy retriever or doodle wags wide and fast, the whole back end with it
-    const heli = (pleased || anim === 'dance') && shape.tail === 'nub' ? 1 : 0;
-    if (heli) {
-      tailSpinA += dt * 22;
-      tailSpin.rotation.z = tailSpinA;
-      tailSpin.rotation.y = 0;
-    } else {
-      tailSpin.rotation.z = approach(tailSpin.rotation.z, 0, 10, dt);
-      let wag = moving ? 9 : anim === 'tailchase' ? 12 : 2.5;
-      let amp = anim === 'sleep' || anim === 'faint' ? 0.05 : moving ? 0.45 : 0.25;
-      if (anim === 'bow') {
-        wag = 40;
-        amp = 0.5;
-      } else if (anim === 'sniff') {
-        wag = hardSniff >= 0 ? 24 : 5;
-        amp = 0.35;
-      } else if (anim === 'offended') {
-        wag = 3; // the tail betrays it
-        amp = 0.15;
-      } else if (anim === 'loaf') {
-        wag = 1.8;
-        amp = 0.3;
-      } else if (burying) {
-        wag = 14; // busy
-        amp = 0.4;
-      }
-      if (shape.tail !== 'nub' && (pleased || anim === 'dance')) {
-        wag = 15;
-        amp = 0.6;
-      }
-      wag += 12 * glanceK; // glance micro: a short wag burst
-      amp += 0.2 * glanceK;
-      let ty = Math.sin(time * wag) * amp;
-      if (tailTwitchRaw >= 0) ty += Math.sin(tailTwitchRaw * TAU * 2) * 0.5; // two quick wags
-      tailSpin.rotation.y = ty;
-      tailTip.rotation.y = Math.sin(time * wag - 0.9) * amp * 0.7;
+    for (const thigh of thighs) {
+      const flat = Math.max(sleepK, loafK, comaK);
+      thigh.scale.set(0.86, 1.5 - 0.5 * flat, 1.22 - 0.3 * flat);
     }
-    let tailPitch = anim === 'sleep' || anim === 'faint' ? -0.6 : anim === 'drag' || anim === 'fall' ? -0.9 : 0.2;
-    if (anim === 'tailchase') tailPitch = 0.9;
-    if (anim === 'bow') tailPitch = 0.7;
-    if (anim === 'offended') tailPitch = -0.3;
-    // a retriever carries its tail about level, lower when resting; a doodle's is up anyway (built curling up)
-    if (shape.tail === 'otter') tailPitch -= anim === 'sleep' || anim === 'faint' ? 0.5 : 0.3;
-    if (shape.tail === 'plume') tailPitch = Math.min(tailPitch, 0.4) - 0.1;
-    tail.rotation.x = approach(tail.rotation.x, tailPitch, 8, dt);
+
+    // tail: a travelling wag down the chain (the tip a beat behind the root); the corgi's nub helicopters when pleased
+    // (a long tail never does: a happy retriever or doodle wags wide and fast, the whole back end with it)
+    const heli = (pleased || anim === 'dance') && shape.tail === 'nub' ? 1 : 0;
+    let wag = moving ? 9 : anim === 'tailchase' ? 12 : 2.5;
+    let amp = anim === 'sleep' || anim === 'faint' ? 0.05 : moving ? 0.45 : 0.25;
+    if (anim === 'bow') {
+      wag = 40;
+      amp = 0.5;
+    } else if (anim === 'sniff') {
+      wag = hardSniff >= 0 ? 24 : 5;
+      amp = 0.35;
+    } else if (anim === 'offended') {
+      wag = 3; // the tail betrays it
+      amp = 0.15;
+    } else if (anim === 'loaf') {
+      wag = 1.8;
+      amp = 0.3;
+    } else if (burying) {
+      wag = 14; // busy
+      amp = 0.4;
+    }
+    if (shape.tail !== 'nub' && (pleased || anim === 'dance')) {
+      wag = 15;
+      amp = 0.6;
+    }
+    wag += 12 * glanceK; // glance micro: a short wag burst
+    amp += 0.2 * glanceK;
+    const twitch = tailTwitchRaw >= 0 ? Math.sin(tailTwitchRaw * TAU * 2) * 0.5 : 0; // two quick wags
+    // carriage (the base joint's pitch, rad, + = up): low and relaxed at rest, up when happy, low and still when annoyed,
+    // hanging when carried or asleep; then each breed's own set (a retriever's hangs, a doodle's is carried up)
+    const up = pleased || anim === 'dance' ? 1 : 0;
+    let carriage =
+      anim === 'sleep' || anim === 'faint' || anim === 'coma' ? -0.75 : anim === 'drag' || anim === 'fall' ? -0.95 : anim === 'offended' ? -0.85 : moving ? (anim === 'run' ? 0.05 : -0.1) : -0.3;
+    if (anim === 'tailchase') carriage = 0.45;
+    if (anim === 'bow' || burying) carriage = 0.55;
+    if (anim === 'sniff') carriage = 0.25;
+    carriage += 0.6 * up;
+    if (shape.tail === 'otter') carriage -= anim === 'offended' ? 0.15 : 0.25;
+    if (shape.tail === 'plume') carriage = anim === 'offended' || anim === 'drag' || anim === 'fall' ? -0.35 : anim === 'sleep' || anim === 'faint' ? -0.2 : 0.85 + 0.2 * up;
+    if (shape.tail === 'nub') carriage = Math.max(-0.35, carriage + 0.55);
+    // sitting: the tail lies back along the floor behind the sitting dog (the rear group is tipped back by the sit)
+    carriage = lerp(carriage, shape.tail === 'plume' ? 0.5 : shape.tail === 'nub' ? 0.1 : -0.1, sitK * (1 - up));
+    if (loafK > 0) carriage = lerp(carriage, shape.tail === 'plume' ? 0.2 : -0.05, loafK);
+    // the curl relaxes when the tail is lowered (annoyed, asleep), tightens a little when happy
+    const curlK = anim === 'offended' || anim === 'sleep' || anim === 'faint' ? 0.35 : 1 + (shape.tail === 'plume' ? 0 : 0.25) * up;
+    let baseYaw = 0;
+    let basePitch = carriage;
+    if (heli) {
+      // helicopter: the stump sweeps a cone, round and round
+      tailSpinA += dt * 22;
+      baseYaw = Math.sin(tailSpinA) * 0.55;
+      basePitch = carriage + 0.15 + Math.cos(tailSpinA) * 0.4;
+    }
+    tail.rotation.x = heli ? basePitch : approach(tail.rotation.x, basePitch, 8, dt);
+    tail.rotation.y = heli ? baseYaw : approach(tail.rotation.y, 0, 10, dt);
+    const nj = chain.joints.length;
+    for (let i = 0; i < nj; i++) {
+      const j = chain.joints[i];
+      // idle sway: a slow lift and fall along the tail on top of the wag
+      const sway = Math.sin(time * 1.3 - i * 0.6) * 0.025 * (moving ? 0.5 : 1);
+      j.rotation.x = T.rest[i] * curlK + (i > 0 ? sway : 0);
+      j.rotation.y = heli ? 0 : tailWave(time, wag, amp * 1.6, i, nj) + (twitch * (i + 1)) / nj;
+    }
 
     // tongue: out most of the time, in when sleeping / thinking / squished
     const tongueTarget =
@@ -709,7 +792,7 @@ export function createDog(shape: DogShape = CORGI): PetRig {
 
     // roll / pitch / faint
     let roll = shake;
-    let pitch = 0.4 * bowK + 0.4 * stretchK;
+    let pitch = 0.3 * bowK + 0.2 * stretchK;
     if (anim === 'dance') roll = Math.sin(time * 8) * 0.18;
     if (anim === 'dizzy') roll = Math.sin(time * 5) * 0.12;
     if (anim === 'run') pitch = -0.08;

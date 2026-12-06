@@ -316,17 +316,12 @@ export function createDuck(): PetRig {
       }
       if (stare) rx = 0.35;
       if (ninjaK > 0 && i === 0) rx = lerp(rx, -0.5, ninjaK); // stance
-      if (sitK > 0.01) {
-        rx = lerp(rx, 1.3, sitK);
-        ly = lerp(ly, 0.14, sitK);
-      }
-      if (sleepK > 0.01) {
-        rx = lerp(rx, 1.5, sleepK);
-        ly = lerp(ly, 0.14, sleepK);
-      }
-      if (loafK > 0.01) {
-        rx = lerp(rx, 1.5, loafK);
-        ly = lerp(ly, 0.12, loafK);
+      // settled (sit, sleep, loaf): the legs fold up into the body as it drops, so the webbed feet stay flat on the
+      // floor, peeking out under the belly (they used to swing back 1.3-1.5 rad and stab down through the floor)
+      const settle = Math.max(sitK, sleepK, loafK);
+      if (settle > 0.01) {
+        rx = lerp(rx, 0, settle);
+        ly = lerp(ly, 0.18 + 0.12 * sitK + 0.16 * sleepK + 0.2 * loafK, settle);
       }
       if (comaK > 0) {
         rx = lerp(rx, -0.6 + 0.25 * Math.sin(time * 1.5 + i), comaK); // feet in the air

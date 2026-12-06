@@ -39,6 +39,7 @@ import {
   sphere,
   SquashSpring,
   squishScale,
+  tailChain,
   torus,
 } from './rig-utils.js';
 
@@ -202,24 +203,17 @@ export function createKangaroo(): PetRig {
   }
   body.add(head);
 
-  // ---- tail: three tapering segments from the base of the back; the counterweight ----
+  // ---- tail: the counterweight, one smooth tube tapering from a thick root at the base of the back (rig-utils
+  // tailChain: three bending joints, no beads or steps between them) ----
   const tailSegs: THREE.Group[] = [];
   {
-    let parent: THREE.Object3D = body;
-    const radii = [0.085, 0.062, 0.04];
-    for (let i = 0; i < 3; i++) {
-      const seg = new THREE.Group();
-      if (i === 0) seg.position.set(0, 0.02, -0.17);
-      else seg.position.z = -TAIL_SEG;
-      const m = capsule(radii[i], TAIL_SEG * 0.85, i === 2 ? accentM : bodyM);
-      m.rotation.x = Math.PI / 2;
-      m.position.z = -TAIL_SEG / 2;
-      seg.add(m);
+    const chain = tailChain({ segs: 3, segLen: TAIL_SEG, radius: (u) => 0.088 - 0.056 * Math.pow(u, 0.85), material: (i) => (i === 2 ? accentM : bodyM) });
+    chain.joints[0].position.set(0, 0.02, -0.17);
+    chain.joints.forEach((seg, i) => {
       seg.rotation.x = TAIL_REST[i];
-      parent.add(seg);
-      parent = seg;
       tailSegs.push(seg);
-    }
+    });
+    body.add(chain.joints[0]);
   }
   root.add(body);
 
