@@ -156,6 +156,10 @@ export interface Trick {
   relief?: boolean;
   /** Offered in menus (and to "Tap does") but never picked by Random: a pose the user asks for. */
   menuOnly?: boolean;
+  /** Only these species do it (the birds' Fly); absent = every pet. Menus list a trick only for its species. */
+  species?: readonly string[];
+  /** A flight main plans and flies (src/shared/behaviour/fly-trick.ts): the species' show-off, or to the pointer. */
+  flight?: 'show' | 'toMe';
   run(ctx: TrickContext): void;
 }
 

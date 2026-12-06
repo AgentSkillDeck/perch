@@ -25,6 +25,7 @@ import { bellyUp, headpat, rollOver, sitPretty, sleepyStretch } from './touch.js
 import { SPAR_TRICKS } from './spar.js';
 import { boing, catchfly, dizzy, faint, firepuff, knock, lyredance, lyredisplay, offended, purr, scuffle, shadowbox, smokering, tailchase } from './reactions.js';
 import { cockydance, crestpop } from './cockatoo.js';
+import { FLY_TRICKS } from './fly.js';
 
 export type { Trick, TrickContext, ParticleSpec, StickerSpec, BallSpec, ConsumeMode, PetTransform, PetRectInfo } from './types.js';
 
@@ -34,6 +35,7 @@ export const ALL_TRICKS: readonly Trick[] = [
   breathe, bubblewrap, party, sitPretty,
   offended, dizzy, faint, purr, boing, tailchase, firepuff, catchfly, knock, scuffle, shadowbox, lyredisplay, lyredance, smokering, cockydance, crestpop,
   headpat, bellyUp, sleepyStretch, rollOver,
+  ...FLY_TRICKS,
   treat,
   reveal, revealCalm,
   ...SPAR_TRICKS,
@@ -54,10 +56,25 @@ export function trickIds(): string[] {
   return TRICKS.map((t) => t.id);
 }
 
-/** The Random pool: tap tricks not switched off, without the poses the user asks for from the menu. */
-export function enabledTricks(disabled: readonly string[]): Trick[] {
+/** Does this species do this trick? (Every pet does, unless the trick names its species: the birds' Fly.) */
+export function trickFits(t: Trick, species: string | undefined): boolean {
+  return !t.species || (species !== undefined && t.species.includes(species));
+}
+
+/**
+ * The tap tricks offered for these species (menus, the tray, the Den): every shared trick, plus the species' own.
+ * Several species (a household): a trick any of them does.
+ */
+export function tricksFor(species: string | readonly string[]): Trick[] {
+  const list = typeof species === 'string' ? [species] : species;
+  return TRICKS.filter((t) => !t.species || list.some((sp) => t.species!.includes(sp)));
+}
+
+/** The Random pool: tap tricks not switched off, without the poses the user asks for from the menu (and, given a
+ * species, without another species' own tricks). */
+export function enabledTricks(disabled: readonly string[], species?: string): Trick[] {
   const off = new Set(disabled);
-  return TRICKS.filter((t) => !off.has(t.id) && !t.menuOnly);
+  return TRICKS.filter((t) => !off.has(t.id) && !t.menuOnly && (species === undefined ? !t.species : trickFits(t, species)));
 }
 
 /**
@@ -72,9 +89,11 @@ export function pickTrick(
   rng: () => number = Math.random,
   /** the last trick, or the last few (most recent last): none of them comes again while others are left */
   avoid?: string | readonly string[],
+  /** the pet's species: Random then also picks its own tricks (a bird's Fly), never another species' */
+  species?: string,
 ): Trick | null {
   if (tapDoes !== 'random') return getTrick(tapDoes) ?? null;
-  let pool = enabledTricks(disabled);
+  let pool = enabledTricks(disabled, species);
   if (pool.length === 0) return null;
   const recent = avoid === undefined ? [] : typeof avoid === 'string' ? [avoid] : [...avoid];
   // skip as many recent tricks as the pool allows, always at least the very last one

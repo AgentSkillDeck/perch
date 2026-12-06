@@ -14,7 +14,7 @@ import { pickerPacks } from '../../shared/pet-picker.js';
 import { isCustomChoice } from '../../shared/pet-palette.js';
 import { lyreMenuView, needBars, statusText, type DayStats, type HomeState, type MenuState } from '../../shared/popover.js';
 import { getSpecies, defaultPetName } from '../../shared/species/index.js';
-import { TRICKS } from '../../shared/tricks/index.js';
+import { tricksFor } from '../../shared/tricks/index.js';
 import type { Settings } from '../../shared/settings.js';
 import type { LoadedPack, PackManager } from '../packs.js';
 import type { PetController } from '../pet-controller.js';
@@ -119,7 +119,8 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     play: {
       favourite: { id: fav.id, emoji: fav.emoji, name: fav.name },
       foods: foodsFor(species).map((f) => ({ id: f.id, emoji: f.emoji, name: f.name, kind: f.kind })),
-      tricks: TRICKS.map((t) => ({ id: t.id, name: t.name })),
+      // this pet's tricks: a bird's Fly shows only for the birds
+      tricks: tricksFor(species).map((t) => ({ id: t.id, name: t.name })),
     },
     // every built-in pet with a round portrait (the 2D sprite pets have none), in the registry order, no cap; the
     // current pet always shows (src/shared/pet-picker.ts)

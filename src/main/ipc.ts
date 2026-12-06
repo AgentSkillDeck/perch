@@ -4,7 +4,7 @@ import { phraseAudio } from './lyre-tts.js';
 import { copyVoiceOn, voiceProfile } from '../shared/voice-profiles.js';
 import { GESTURE_KINDS, type GestureMessage, type ImportResult, type SettingsSnapshot, type ShapeMessage } from '../shared/ipc.js';
 import { pickIpcWritable } from '../shared/settings.js';
-import { TRICKS } from '../shared/tricks/index.js';
+import { tricksFor } from '../shared/tricks/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { launchAtLoginSupported, isLaunchAtLoginEnabled, setLaunchAtLogin } from './login-item.js';
 import type { OverlayManager } from './overlay-manager.js';
@@ -68,11 +68,18 @@ function isRect(v: unknown): v is { x: number; y: number; width: number; height:
   );
 }
 
+/** Every pet's species in the household (just the one pet without one). */
+function householdSpecies(deps: IpcDeps): string[] {
+  const all = deps.household?.all() ?? [];
+  return all.length > 0 ? all.map((p) => p.species()) : [deps.pet.species()];
+}
+
 export function snapshotFor(deps: IpcDeps): SettingsSnapshot {
   return {
     settings: deps.store.get(),
     packs: deps.packs.list().map((p) => deps.packs.info(p)),
-    tricks: TRICKS.map((t) => ({ id: t.id, name: t.name, description: t.description, ...(t.menuOnly ? { menuOnly: true } : {}) })),
+    // the household's tricks: a bird's Fly is listed while a bird lives here
+    tricks: tricksFor(householdSpecies(deps)).map((t) => ({ id: t.id, name: t.name, description: t.description, ...(t.menuOnly ? { menuOnly: true } : {}) })),
     platform: process.platform,
     version: app.getVersion(),
     userPetsDir: deps.packs.userDir,

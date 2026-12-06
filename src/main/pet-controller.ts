@@ -18,6 +18,7 @@ import {
   floorY,
   isActive,
   isFlying,
+  perchable,
   planHop,
   reconcileDisplays,
   speedsFor,
@@ -28,7 +29,8 @@ import {
 } from '../shared/state-machine.js';
 import { ledgesFrom, type Ledge } from '../shared/perch-windows.js';
 import { POLL_MS, RIDE_FAST_MS, RIDE_POLL_MS, windowWatch, type WindowSnapshot } from './window-watch.js';
-import { ALL_TRICKS, getTrick, pickTrick } from '../shared/tricks/index.js';
+import { ALL_TRICKS, getTrick, pickTrick, trickFits, type Trick } from '../shared/tricks/index.js';
+import { canFly, cueTimes, flyDurationMs, FLY_LANDING_TRICK, FLY_SOUNDS, planFlyTo, planShowFlight, type FlyLedge, type FlyPlan, type FlyingSpecies } from '../shared/behaviour/fly-trick.js';
 import { describeIntent, type Intent } from '../shared/intents.js';
 import type { BrainTurn } from '../shared/brain-types.js';
 import type { Trigger, BodyMood, Sound } from '../shared/behaviour/vocab.js';
@@ -286,6 +288,8 @@ export class PetController {
   private windowFall = false;
   /** a lyrebird flight ended and the bird is coming down the last hair: its landing gets a plik */
   private lyreLanding = false;
+  /** a Fly trick is in the air (`ended`: it is coming down the last hair): its landing sound and crest pop */
+  private flyLanding: { id: string; species: FlyingSpecies; until: number; ended: boolean } | null = null;
   /** the last startled burst (a hard tap): at most one per LYRE_BURST_GAP_MS */
   private lyreBurstAt = 0;
   private rideMovedAt = 0;
@@ -805,7 +809,9 @@ export class PetController {
   private groundIfNeeded(now: number): void {
     if (!isFlying(this.state)) return;
     const ic = this.hh?.interruptState(now);
-    if (this.dnd(now) || this.quietHours(now) || this.shy || ic?.meeting || ic?.fullscreen || this.store.get().temperament === 'off') this.act({ type: 'cancelTrick' });
+    // a Fly trick the user asked for is not a personality move: "Personality: off" does not ground it
+    const asked = !!getTrick(this.state.trick?.id ?? '')?.flight;
+    if (this.dnd(now) || this.quietHours(now) || this.shy || ic?.meeting || ic?.fullscreen || (!asked && this.store.get().temperament === 'off')) this.act({ type: 'cancelTrick' });
   }
 
   /**
@@ -1331,6 +1337,7 @@ export class PetController {
     // a lyrebird flight just ended (it drops the last hair onto the floor or a window): it lands with a plik
     if (isFlying(before) && state.mode === 'fall' && this.species() === 'lyrebird') this.lyreLanding = true;
     if (state.mode === 'drag') this.lyreLanding = false;
+    this.flyLandingStep(before, state, now);
     this.fallGround = this.groundBelow(this.state, displays, env);
     if (before.perch && state.perch && (before.perch.winX !== state.perch.winX || before.perch.y !== state.perch.y)) this.rideMovedAt = now;
     if (before.mode !== 'sleep' && state.mode === 'sleep') this.hist('nap');
@@ -1356,6 +1363,7 @@ export class PetController {
           this.lyreLanding = false;
           if (this.soundsAllowed(now) && !this.shy) this.playSfxId('lyre-plik', 1);
         }
+        if (this.flyLanding?.ended) this.flyLanded(now);
         const landed = this.routeInteraction({ kind: 'landed', impact: ev.impact }, now);
         // a thrown pet lands with its body's sound (thump, splat, flap); the land animation is unchanged
         if (landed.reaction) {
@@ -1797,10 +1805,10 @@ export class PetController {
     const sp = this.speciesDef();
     if (out.reaction === 'tap' && out.runTapDoes) {
       const seasonal = settings.tapDoes === 'random' ? this.seasonTrickPick() : null;
-      const trick = seasonal ? getTrick(seasonal) : pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.recentTricks);
+      const trick = seasonal ? getTrick(seasonal) : pickTrick(settings.tapDoes, this.disabledForRandom(), Math.random, this.recentTricks, this.species());
       this.playSoundOf('tap', now);
-      if (trick) this.startTrick(trick.id);
-      else this.playReaction('tap', now, true); // the tap sound already played
+      // a trick this pet can't do (Tap does: a bird's Fly, then the pet changed) is the plain tap reaction
+      if (!trick || !this.startTrick(trick.id)) this.playReaction('tap', now, true); // the tap sound already played
     } else if (out.reaction === 'doubleTap') {
       // the species' own double-tap trick, unless it was one of the last few: then something else
       let id = sp?.doubleTapTrick ?? 'confetti';
@@ -1809,7 +1817,7 @@ export class PetController {
       // the lyrebird's display side-steps and shimmers: under reduced motion it is hearts too (the rig still fans slowly)
       if ((id === 'lyredisplay' || id === 'cockydance') && this.reducedMotion()) id = 'hearts';
       // (the cockatoo always dances when double-tapped)
-      if (id !== 'cockydance' && this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id ?? id;
+      if (id !== 'cockydance' && this.recentTricks.includes(id)) id = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks, this.species())?.id ?? id;
       this.playSoundOf('doubleTap', now);
       if (!this.startTrick(id)) this.playReaction('doubleTap', now, true);
     } else if (out.reaction) {
@@ -2011,7 +2019,7 @@ export class PetController {
   private disabledForRandom(): string[] {
     const s = this.store.get();
     const off = s.speechBubbles ? [...s.disabledTricks] : [...s.disabledTricks, 'bubble'];
-    if (this.reducedMotion()) off.push('zoomies', 'fireworks', 'petrain', 'shake', 'confetti', 'backflip');
+    if (this.reducedMotion()) off.push('zoomies', 'fireworks', 'petrain', 'shake', 'confetti', 'backflip', 'lyrefly', 'cockyfly', 'duckfly');
     return off;
   }
 
@@ -2019,7 +2027,7 @@ export class PetController {
   randomTrick(): boolean {
     const seasonal = this.seasonTrickPick();
     if (seasonal && this.startTrick(seasonal)) return true;
-    const t = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks);
+    const t = pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks, this.species());
     return t ? this.startTrick(t.id) : false;
   }
 
@@ -2030,12 +2038,18 @@ export class PetController {
     if (!trick) return false;
     if (this.state.mode === 'drag' || this.state.mode === 'fall') return false;
     if (this.state.mode === 'trick' && this.state.trick?.id === 'squish' && id !== 'boing') return false;
+    // another species' own trick (a bird's Fly asked of the cat by a saved "Tap does", a chat intent, Twitch)
+    if (!trickFits(trick, this.species())) return false;
+    if (trick.flight) {
+      if (!this.flyTrick(trick)) return false;
+    } else {
+      if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
+      this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: anim ?? trick.animFor?.(this.species()) ?? trick.anim });
+      this.sendTrick({ id, seed: Math.random() });
+    }
     if (!trick.hidden) {
       this.recentTricks = [...this.recentTricks.filter((t) => t !== id), id].slice(-RECENT_TRICKS);
     }
-    if (this.state.mode === 'trick' && this.state.trick && this.state.trick.id !== id) this.act({ type: 'cancelTrick' });
-    this.act({ type: 'startTrick', id, motion: trick.motion, holdMs: trick.holdMs, anim: anim ?? trick.animFor?.(this.species()) ?? trick.anim });
-    this.sendTrick({ id, seed: Math.random() });
     if (talk && SEASON_TRICK_IDS.has(id)) {
       // a line from the trick's own event (never a present line over the snow shake), on the bubble budget
       const now = Date.now();
@@ -2052,6 +2066,97 @@ export class PetController {
     else if (!trick.hidden) this.onStat?.('trick');
     if (!trick.hidden && id !== 'breathe' && id !== 'treat') this.hist('trick', id);
     return true;
+  }
+
+  /**
+   * A bird's Fly trick (src/shared/behaviour/fly-trick.ts): its show-off flight or "Fly to me", flown by the state
+   * machine's `fly` action (the temperament flights' own path follower, clamped to the display's work area). Reduced
+   * motion: a short hop instead. Quiet, quiet hours, a meeting or full screen (where a flight is grounded at once):
+   * the wings flap in place. Sounds come from here, so Sounds off, Quiet and quiet hours mute them.
+   */
+  private flyTrick(trick: Trick): boolean {
+    const species = this.species();
+    if (!canFly(species) || !trick.flight) return false;
+    const now = Date.now();
+    const s = this.store.get();
+    if (s.paused || this.suspended || this.shy) return false;
+    if (this.state.mode === 'sleep') this.wake();
+    const st = this.state;
+    if (st.mode === 'drag' || st.mode === 'fall' || st.mode === 'sleep' || isFlying(st)) return false;
+    if (st.mode === 'trick' && st.trick) this.act({ type: 'cancelTrick' });
+    const ic = this.hh?.interruptState(now);
+    if (this.dnd(now) || this.quietHours(now) || ic?.meeting || ic?.fullscreen) {
+      this.act({ type: 'startTrick', id: trick.id, motion: 'hold', holdMs: 1400, anim: 'flap' });
+      return true;
+    }
+    const displays = this.overlays.displays();
+    const env = this.env(displays, now);
+    const d = findDisplay(displays, this.state.displayId) ?? displays[0];
+    if (!d) return false;
+    const b = flightBounds(d, env.width, env.height);
+    const from = { x: this.state.x, y: this.state.y };
+    const opts = { petWidth: env.width, petHeight: env.height, reducedMotion: this.reducedMotion() };
+    let plan: FlyPlan | null;
+    if (trick.flight === 'toMe') {
+      const c = screen.getCursorScreenPoint();
+      plan = planFlyTo(species, from, c, b, Math.random, opts, this.ledgeUnder(c, env, d.id));
+    } else plan = planShowFlight(species, from, b, Math.random, opts);
+    if (!plan || plan.path.length === 0) return false;
+    this.act({ type: 'fly', id: trick.id, anim: plan.anim, path: plan.path, calm: 'flap', speedMul: plan.speedMul, endOnPath: plan.endOnPath, asked: true });
+    if (!isFlying(this.state)) return false;
+    const speed = Math.max(60, env.runSpeed * plan.speedMul);
+    this.flyLanding = { id: trick.id, species, until: now + flyDurationMs(from, plan, speed) + 4000, ended: false };
+    this.sendTrick({ id: trick.id, seed: Math.random() });
+    for (const cue of cueTimes(from, plan, speed)) {
+      const play = () => {
+        if (this.state.trick?.id !== trick.id || !isFlying(this.state)) return;
+        if (this.soundsAllowed(Date.now()) && !this.shy) this.playSfxId(cue.sound, 1);
+      };
+      if (cue.atMs <= 30) play();
+      else setTimeout(play, cue.atMs);
+    }
+    return true;
+  }
+
+  /** "Fly to me" with "Perch on windows" on: the nearest window top under the pointer (at most half a body above it). */
+  private ledgeUnder(c: { x: number; y: number }, env: PetEnv, displayId: number): FlyLedge | null {
+    if (!env.ledges) return null;
+    let best: FlyLedge | null = null;
+    for (const l of env.ledges) {
+      if (l.displayId !== displayId || !perchable(l, env) || c.x < l.left || c.x > l.right || l.y < c.y - env.height * 0.5) continue;
+      if (best && best.y <= l.y) continue;
+      best = { left: l.left + env.width / 2 + 4, right: l.right - env.width / 2 - 4, y: l.y };
+    }
+    return best;
+  }
+
+  /** Track a Fly trick to its landing: cancelled or picked up mid-air, the landing never comes. */
+  private flyLandingStep(before: PetState, after: PetState, now: number): void {
+    const f = this.flyLanding;
+    if (!f) return;
+    if (now > f.until || after.mode === 'drag') {
+      this.flyLanding = null;
+      return;
+    }
+    if (isFlying(before) && before.trick?.id === f.id && !isFlying(after)) {
+      if (after.mode === 'fall') f.ended = true;
+      else this.flyLanding = null; // cancelled (quiet, full screen): it drops without the show
+    }
+  }
+
+  /** A Fly trick touched down: the bird's landing sound, and Sunny's crest snaps up. */
+  private flyLanded(now: number): void {
+    const f = this.flyLanding;
+    this.flyLanding = null;
+    if (!f || f.species !== this.species()) return;
+    const land = FLY_SOUNDS[f.species].land;
+    if (land && this.soundsAllowed(now) && !this.shy) this.playSfxId(land, 1);
+    const fx = FLY_LANDING_TRICK[f.species];
+    if (fx && !this.shy) {
+      // the crest display pose (the rig's puff) with its sparks; a still pose, so reduced motion keeps it too
+      this.act({ type: 'react', id: `anim:puff`, anim: 'puff', holdMs: 1200 });
+      this.sendTrick({ id: fx, seed: Math.random() });
+    }
   }
 
   /** An overlay effect for this pet (the overlay draws it at this pet's box). */
@@ -3096,7 +3201,7 @@ export class PetController {
     const line = this.brain.quickLine(this.species(), 'fallback', { bodyMood: this.mood(), kidMode: this.store.get().kidMode, slots: this.slots() });
     const text = line?.say ?? this.config().quips[0] ?? 'hi!';
     this.pushHistory({ role: 'pet', text });
-    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks)?.id, null, line?.emoji);
+    this.perform(text, line?.action ?? pickTrick('random', this.disabledForRandom(), Math.random, this.recentTricks, this.species())?.id, null, line?.emoji);
   }
 
   /** Voice commands recognised locally (no brain). */
@@ -3168,7 +3273,7 @@ export class PetController {
 
   private demoStep(): void {
     if (this.state.mode === 'drag') return;
-    const visible = ALL_TRICKS.filter((t) => !t.hidden && !DEMO_SKIP.has(t.id));
+    const visible = ALL_TRICKS.filter((t) => !t.hidden && !DEMO_SKIP.has(t.id) && !t.species);
     const trick = visible[this.demoIndex % visible.length];
     // Cycle pets every 3 tricks so a screenshot shows several species.
     if (this.demoIndex % 3 === 0) {
