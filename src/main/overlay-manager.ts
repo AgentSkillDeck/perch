@@ -1119,7 +1119,8 @@ export class OverlayManager {
   /** macOS, "show over fullscreen" off and a fullscreen app in front: the overlay is not on this Space, nothing can hear */
   private offFullscreenSpace(): boolean {
     try {
-      return !this.deps.getConfig().settings.showOverFullscreen && !!this.deps.isFullscreen?.();
+      // the cheap flag first: getConfig() builds a whole RuntimeConfig, and this runs on every cursor sample
+      return !!this.deps.isFullscreen?.() && !this.deps.getConfig().settings.showOverFullscreen;
     } catch {
       return false;
     }
