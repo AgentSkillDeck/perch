@@ -17,7 +17,7 @@ export type TemperLevel = 'lively' | 'calm' | 'off';
 export const TEMPER_LEVELS: readonly TemperLevel[] = ['lively', 'calm', 'off'];
 
 /** How a flight behaviour moves. */
-export type FlightStyle = 'hop' | 'glide' | 'hover' | 'leaps' | 'roost' | 'glideDown' | 'burst' | 'flutter';
+export type FlightStyle = 'hop' | 'glide' | 'hover' | 'leaps' | 'roost' | 'glideDown' | 'burst' | 'flutter' | 'loop';
 
 export interface FlightSpec {
   style: FlightStyle;
@@ -295,6 +295,8 @@ export interface PlanOpts {
   ledge?: { left: number; right: number; y: number } | null;
   /** burst: the side to flee to (away from the hand that tapped it) */
   away?: 1 | -1;
+  /** roost: the show-off version (the lyrebird's Fly trick): a higher climb and a flatter, longer glide across */
+  long?: boolean;
 }
 
 /**
@@ -374,10 +376,10 @@ export function planFlight(style: FlightStyle, from: { x: number; y: number }, b
       // the lyrebird's climb: from up on a window it glides down instead; otherwise flutter-hops up branch by branch
       // onto a window top in reach, or up the side of the screen and then the long glide down across it
       if (b.floor - start.y > Math.max(60, 1.2 * h)) {
-        pts.push(...lyreGlideDown(start, b, rng, h, k));
+        pts.push(...lyreGlideDown(start, b, rng, h, k, opts.long));
         break;
       }
-      pts.push(...lyreRoost(start, b, rng, h, k, opts.ledge ?? null));
+      pts.push(...lyreRoost(start, b, rng, h, k, opts.ledge ?? null, opts.long));
       break;
     case 'glideDown':
       pts.push(...lyreGlideDown(start, b, rng, h, k));
@@ -409,6 +411,9 @@ export function planFlight(style: FlightStyle, from: { x: number; y: number }, b
       pts.push(...arcPts.map((q, i) => ({ ...q, anim: i < 5 ? 'fly' : 'glide', speedMul: i < 5 ? 0.8 : 0.9 })));
       break;
     }
+    case 'loop':
+      pts.push(...loopFlight(start, b, rng, h, k));
+      break;
   }
   return pts.map((q) => clampToBounds(q, b)).map(tidy);
 }
@@ -447,11 +452,12 @@ function lyreGlide(a: FlightPoint, end: FlightPoint, h: number): FlightPoint[] {
  * The long glide down from up high (a window top, the top of a climb): one step off with a beat of the wings, then a
  * steep glide (about 0.5-0.85 down per 1 across) towards the side with more room, a flare and the landing.
  */
-function lyreGlideDown(from: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number): FlightPoint[] {
+function lyreGlideDown(from: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number, long = false): FlightPoint[] {
   const drop = b.floor - from.y;
   const mid = (b.left + b.right) / 2;
   const dir = from.x < mid ? 1 : -1;
-  const slope = between(rng, 0.5, 0.85);
+  // the show-off glide is flatter, so it carries further across the screen
+  const slope = long ? between(rng, 0.32, 0.45) : between(rng, 0.5, 0.85);
   const room = dir > 0 ? b.right - from.x : from.x - b.left;
   const across = Math.max(40, Math.min(room, (drop / slope) * (0.6 + 0.4 * k)));
   const off: FlightPoint = { x: from.x + dir * Math.min(across * 0.12, 0.6 * h + 10), y: from.y - Math.min(16, 0.15 * h) };
@@ -464,7 +470,7 @@ function lyreGlideDown(from: FlightPoint, b: FlightBounds, rng: Rng, h: number, 
  * short beating rise and a small sag with the wings held out as it gathers itself. With a ledge the last burst comes
  * down onto it (the normal landing then perches); without one the bird turns at the top and glides down across.
  */
-function lyreRoost(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number, ledge: { left: number; right: number; y: number } | null): FlightPoint[] {
+function lyreRoost(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number, ledge: { left: number; right: number; y: number } | null, long = false): FlightPoint[] {
   const pts: FlightPoint[] = [];
   const onLedge = !!ledge && ledge.y >= b.top && ledge.y < b.floor - 20 && ledge.right >= ledge.left;
   let topX: number;
@@ -475,7 +481,7 @@ function lyreRoost(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: 
   } else {
     // up the side of the screen nearer the bird: a third to a half of the way up (a calm personality: lower)
     const span = b.floor - b.top;
-    topY = Math.max(b.top, start.y - Math.max(2.2 * h, span * between(rng, 0.3, 0.5) * k));
+    topY = Math.max(b.top, start.y - Math.max(2.2 * h, span * (long ? between(rng, 0.5, 0.62) : between(rng, 0.3, 0.5)) * k));
     const mid = (b.left + b.right) / 2;
     const toward = start.x < mid ? -1 : 1;
     topX = start.x + toward * between(rng, 40, 120);
@@ -499,8 +505,59 @@ function lyreRoost(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: 
     }
     p = clampToBounds(q, b);
   }
-  if (!onLedge) pts.push(...lyreGlideDown(p, b, rng, h, k));
+  if (!onLedge) pts.push(...lyreGlideDown(p, b, rng, h, k, long));
   return pts;
+}
+
+/** The loop's lap: this many points around the ellipse. */
+export const LOOP_POINTS = 24;
+
+/**
+ * The cockatoo's show-off loop (the Fly trick): a climbing take-off, one full lap of an ellipse over part of the
+ * screen (flapping hard, as cockatoos do), a swoop down past the floor line's height and a short flare onto the
+ * floor. The ellipse sits on the side with more room and always fits inside the bounds; a screen too small for one
+ * gets a plain hop instead. The lap's highest point is where the bird screeches (loopTopIndex).
+ */
+function loopFlight(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k: number): FlightPoint[] {
+  const span = b.floor - b.top;
+  const width = b.right - b.left;
+  const rx = Math.min(width * 0.22, 380) * (0.75 + 0.25 * k);
+  // room for the ellipse with a little over half a body clear of the floor below it (a big pet: a flatter loop)
+  const ry = Math.min(span * 0.28, 240, (span - 0.6 * h) / 2) * (0.75 + 0.25 * k);
+  if (rx < 50 || ry < 40) {
+    const dist = between(rng, 220, 420) * k;
+    const end = { x: landingX(start.x, dist, b, rng), y: b.floor };
+    return hump(start, end, Math.min(span * 0.4, 2 * h + 30), 16);
+  }
+  const mid = (b.left + b.right) / 2;
+  const dir = start.x < mid ? 1 : -1;
+  const cx = Math.min(b.right - rx, Math.max(b.left + rx, start.x + dir * (rx + between(rng, 40, 120))));
+  const cy = Math.min(b.floor - ry - 0.6 * h, Math.max(b.top + ry, b.top + span * between(rng, 0.32, 0.42)));
+  const a0 = dir > 0 ? Math.PI : 0;
+  // the lap's direction: from the near side up and over the top first (screen y grows downwards)
+  const turn = dir > 0 ? 1 : -1;
+  const at = (a: number): FlightPoint => ({ x: cx + rx * Math.cos(a), y: cy - ry * Math.sin(a) });
+  const entry = at(a0);
+  const pts: FlightPoint[] = [];
+  pts.push(...hump(start, entry, Math.min(30, Math.max(0, entry.y - b.top)), 10).map((q) => ({ ...q, speedMul: 0.85 })));
+  // one full lap and a quarter more, so it leaves the loop from the top, heading on the way it came
+  const n = Math.round(LOOP_POINTS * 1.25);
+  for (let i = 1; i <= n; i++) pts.push(at(a0 - turn * (i / LOOP_POINTS) * 2 * Math.PI));
+  const top = pts[pts.length - 1]!;
+  // the swoop: a steep dive from the top that flattens out low over the floor, a flare up a touch and onto the floor
+  const lowX = Math.min(b.right, Math.max(b.left, top.x + dir * (rx * 0.9 + between(rng, 30, 90))));
+  const low: FlightPoint = { x: lowX, y: b.floor - Math.max(0.5 * h, 18) };
+  pts.push(...arc(top, { x: top.x + dir * rx * 0.3, y: low.y }, low, 8).map((q) => ({ ...q, speedMul: 1.3 })));
+  const endX = Math.min(b.right, Math.max(b.left, lowX + dir * (between(rng, 0.8, 1.4) * h + 20)));
+  pts.push({ x: (lowX + endX) / 2, y: low.y - Math.min(14, 0.15 * h), speedMul: 0.7 }, { x: endX, y: b.floor, speedMul: 0.55 });
+  return pts;
+}
+
+/** Index of the highest point of a path (smallest y): where a loop's screech goes. */
+export function topIndex(pts: readonly FlightPoint[]): number {
+  let best = 0;
+  for (let i = 1; i < pts.length; i++) if (pts[i]!.y < pts[best]!.y) best = i;
+  return best;
 }
 
 /** Total path length (px), for a duration estimate. */

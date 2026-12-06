@@ -180,9 +180,10 @@ export type PetAction =
   | { type: 'hopDown' }
   /**
    * fly a given path (a household show-off loop); clamped to the work area. Without travel (reduced motion, quiet):
-   * `calm` held in place instead.
+   * `calm` held in place instead. `asked`: the user asked for it (a bird's Fly trick): it flies even with "Walk
+   * around" off or the cursor by the pet (the caller already chose the reduced-motion hop and checked quiet).
    */
-  | { type: 'fly'; id: string; anim: string; path: FlightPoint[]; calm: string; speedMul?: number; endOnPath?: boolean };
+  | { type: 'fly'; id: string; anim: string; path: FlightPoint[]; calm: string; speedMul?: number; endOnPath?: boolean; asked?: boolean };
 
 /** Longest patrol leg (§2). */
 export const PATROL_MAX_PX = 600;
@@ -731,7 +732,7 @@ export function apply(state: PetState, action: PetAction, env0: PetEnv, rng: Rng
       break;
     case 'fly': {
       if (s.mode === 'drag' || s.mode === 'fall' || s.mode === 'sleep' || isFlying(s)) break;
-      if (!travelAllowed(env0) || action.path.length === 0) {
+      if ((!action.asked && !travelAllowed(env0)) || action.path.length === 0) {
         const trick: TrickState = { id: action.id, motion: 'hold', holdMs: 1500, phase: 0, targetX: null, homeX: s.x, elapsedMs: 0, anim: action.calm };
         s = setMode({ ...s, vx: 0, vy: 0, trick }, 'trick');
         break;

@@ -9,6 +9,7 @@
  *   den:act         Den → main       a MenuAction (play subset only: HOME_ACTION_TYPES)
  *   den:home        Den → main       invoke → HomeState
  */
+import { FLY_TO_ME } from '../../shared/behaviour/fly-trick.js';
 import { forgetPhrase, sanitizePhrase, teachPhrase, teachRefusal } from '../../shared/lyrebird/phrases.js';
 import { voiceProfile } from '../../shared/voice-profiles.js';
 import type { MenuUpdate } from '../../shared/updates.js';
@@ -193,7 +194,11 @@ export function installMenu(d: MenuDeps): MenuHandle {
         pet.feed(a.food);
         break;
       case 'trick':
-        if (a.id) pet.startTrick(a.id);
+        if (a.id === FLY_TO_ME) {
+          // the pointer is on the menu: close it first, so the bird comes to the pointer, not under the menu
+          popover.hide();
+          setTimeout(() => pet.startTrick(FLY_TO_ME), 250);
+        } else if (a.id) pet.startTrick(a.id);
         else pet.randomTrick(); // honours reduced motion and the speech-bubble switch
         break;
       case 'openPrivacy': {
