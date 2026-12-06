@@ -21,8 +21,19 @@ export const FIRST_CHECK_DELAY_MS = 30_000;
 /** Then every 6 h, plus or minus up to 30 min of jitter so many installs don't hit GitHub at the same second. */
 export const CHECK_INTERVAL_MS = 6 * 60 * 60_000;
 export const CHECK_JITTER_MS = 30 * 60_000;
-/** A check skipped for battery / Low Power / quiet / shy is retried this much later instead of waiting 6 h. */
+/**
+ * A skipped automatic check looks again this much later instead of waiting 6 h. Looking costs no network: it only
+ * reads the power state and compares wall-clock times (a long timer would stall while the Mac sleeps).
+ */
 export const SKIPPED_RETRY_MS = 30 * 60_000;
+/**
+ * Low Power Mode or a low battery (Windows turns battery saver on at 20 %) skips the frequent checks, but never for
+ * longer than this: once the last successful check is this old, the automatic check runs anyway. Many laptops stay in
+ * Low Power Mode for weeks, and they still need fixes.
+ */
+export const POWER_SKIP_MAX_AGE_MS = 24 * 60 * 60_000;
+/** A once-a-day check that failed (offline, GitHub down) is not tried again in a power-saving state for this long. */
+export const POWER_FLOOR_RETRY_MS = 6 * 60 * 60_000;
 /** Battery below this percentage (while on battery power) skips automatic checks. */
 export const LOW_BATTERY_PERCENT = 20;
 
@@ -122,7 +133,7 @@ export interface SkipContext {
   onBattery: boolean;
   /** 0..100 or null when unknown (desktop, or the query failed). */
   batteryPercent: number | null;
-  /** macOS Low Power Mode. */
+  /** macOS Low Power Mode (Windows battery saver is not read; the low-battery rule covers its default 20 %). */
   lowPowerMode: boolean;
   /** Manual Quiet (DND). */
   dnd: boolean;
@@ -139,6 +150,56 @@ export function checkSkipReason(c: SkipContext): SkipReason | null {
   if (c.lowPowerMode) return 'low-power-mode';
   if (c.onBattery && c.batteryPercent !== null && c.batteryPercent < LOW_BATTERY_PERCENT) return 'low-battery';
   return null;
+}
+
+/** Skip reasons that only save power: they hold back the frequent checks, not the once-a-day one. */
+export const POWER_SKIP_REASONS: readonly SkipReason[] = ['low-power-mode', 'low-battery'];
+
+export interface AutoCheckInput {
+  /** checkSkipReason for the current context. */
+  reason: SkipReason | null;
+  /** Wall clock (ms epoch). */
+  now: number;
+  /** The last check that reached GitHub and got an answer (settings `lastUpdateCheckOkAt`), or null for never. */
+  lastOkAt: number | null;
+  /** When a once-a-day check last started in a power-saving state (this session), or null. */
+  lastFloorTryAt: number | null;
+}
+
+export type AutoCheckPlan =
+  | { run: true; why: 'normal' }
+  /** A power-saving state is on, but the last successful check is POWER_SKIP_MAX_AGE_MS old (or there was none). */
+  | { run: true; why: 'daily'; reason: SkipReason; ageMs: number | null }
+  /** `dueInMs`: until the once-a-day check (power reasons only); null for quiet and shy, which always skip. */
+  | { run: false; reason: SkipReason; dueInMs: number | null };
+
+/** A time from the past (ms ago), or null when unknown or in the future (the clock moved back: treat it as stale). */
+function ageOf(at: number | null, now: number): number | null {
+  if (at === null || !Number.isFinite(at) || !Number.isFinite(now) || at > now) return null;
+  return now - at;
+}
+
+/**
+ * Run an automatic check now? Quiet (DND) and shy always skip. Low Power Mode and a low battery skip only the
+ * frequent checks: the check runs once the last successful one is a day old (at launch too), and a failed daily
+ * check waits POWER_FLOOR_RETRY_MS before the next try, so an offline laptop never retries in a loop.
+ */
+export function autoCheckPlan(i: AutoCheckInput): AutoCheckPlan {
+  if (i.reason === null) return { run: true, why: 'normal' };
+  if (!POWER_SKIP_REASONS.includes(i.reason)) return { run: false, reason: i.reason, dueInMs: null };
+  const okAge = ageOf(i.lastOkAt, i.now);
+  const tryAge = ageOf(i.lastFloorTryAt, i.now);
+  const dueByOk = okAge === null ? 0 : Math.max(0, POWER_SKIP_MAX_AGE_MS - okAge);
+  const dueByTry = tryAge === null ? 0 : Math.max(0, POWER_FLOOR_RETRY_MS - tryAge);
+  const dueInMs = Math.max(dueByOk, dueByTry);
+  if (dueInMs === 0) return { run: true, why: 'daily', reason: i.reason, ageMs: okAge };
+  return { run: false, reason: i.reason, dueInMs };
+}
+
+/** "26 h" / "45 min" for the log. */
+export function roughDuration(ms: number): string {
+  const min = Math.max(0, Math.round(ms / 60_000));
+  return min < 90 ? `${min} min` : `${Math.round(min / 60)} h`;
 }
 
 /** Delay until the next periodic check: 6 h ± 30 min. `rand` is in [0, 1). */

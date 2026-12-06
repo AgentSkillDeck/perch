@@ -10,8 +10,10 @@
  * - Every request goes through the `electron-updater` session partition, where `webRequest` cancels anything not on
  *   github.com / *.githubusercontent.com (loopback only for the dev fake-server test). electron-updater checks the
  *   sha512 from latest*.yml before it hands a file to the installer.
- * - Automatic checks: 30 s after launch, then ~6 h with jitter; skipped (and retried in 30 min) on battery under
- *   20%, in Low Power Mode, in Quiet (DND) or while shy. "Check for updates" from the UI ignores those rules.
+ * - Automatic checks: 30 s after launch, then ~6 h with jitter; skipped (and looked at again in 30 min) in Quiet
+ *   (DND) or while shy. On battery under 20% or in Low Power Mode only the frequent checks are skipped: once the last
+ *   successful check is 24 h old (at launch too) it runs anyway, and a failed one waits 6 h before the next try.
+ *   "Check for updates" from the UI ignores those rules. The automatic restart has no power rule.
  */
 import { app, Notification, powerMonitor, session, shell, type BrowserWindow, type IpcMainInvokeEvent, type IpcMainEvent, type WebContents } from 'electron';
 import { execFile } from 'node:child_process';
@@ -26,6 +28,7 @@ import { AutoRestarter } from './auto-restart.js';
 import type { Settings } from '../shared/settings.js';
 import {
   allowPrereleaseFor,
+  autoCheckPlan,
   checkSkipReason,
   FIRST_CHECK_DELAY_MS,
   friendlyUpdateError,
@@ -36,12 +39,14 @@ import {
   parsePmsetBatt,
   parsePmsetLowPower,
   releasePageUrl,
+  roughDuration,
   sanitizeReleaseNotes,
   SKIPPED_RETRY_MS,
   UPDATE_BUBBLE_TEXT,
   updateMessage,
   updateModeFor,
   UPDATES_CH,
+  type AutoCheckPlan,
   type MenuUpdate,
   type RestartBlocker,
   type SkipContext,
@@ -155,6 +160,10 @@ export class Updater {
   /** "Later" on the popover banner hides it for this version, for this session (installs on quit anyway). */
   private dismissedVersion: string | null = null;
   private readonly auto: AutoRestarter;
+  /** When a once-a-day check last started in Low Power Mode or on a low battery (autoCheckPlan's backoff). */
+  private lastFloorTryAt: number | null = null;
+  /** The last skip line written, so a 30 min look in the same state doesn't log again (only every 6 h). */
+  private lastSkipLog: { reason: string; at: number } | null = null;
 
   constructor(private readonly deps: UpdaterDeps) {
     current = this;
@@ -255,7 +264,10 @@ export class Updater {
     this.applySettings(this.deps.store.get());
     u.on('checking-for-update', () => this.set({ status: 'checking', error: null, progress: null }));
     u.on('update-available', (info: UpdateInfo) => this.onAvailable(info));
-    u.on('update-not-available', () => this.set({ status: 'up-to-date', availableVersion: null, releaseNotes: null, releaseUrl: null, lastCheckedAt: Date.now() }));
+    u.on('update-not-available', () => {
+      this.noteCheckOk();
+      this.set({ status: 'up-to-date', availableVersion: null, releaseNotes: null, releaseUrl: null, lastCheckedAt: Date.now() });
+    });
     u.on('download-progress', (p: ProgressInfo) => this.set({ status: 'downloading', progress: Math.max(0, Math.min(100, p.percent)) }));
     u.on('update-downloaded', (info: UpdateInfo) => this.onDownloaded(info));
     u.on('error', (err: Error) => {
@@ -376,12 +388,41 @@ export class Updater {
     if (this.state.status === 'ready') return this.schedule(nextCheckDelay(Math.random()));
     const power = await powerContext(powerMonitor.isOnBatteryPower());
     const reason = checkSkipReason({ ...power, ...this.deps.quiet() });
-    if (reason) {
-      ulog('info', `automatic check skipped (${reason}); retrying in 30 min`);
+    const now = Date.now();
+    const lastOkAt = this.deps.store.get().lastUpdateCheckOkAt;
+    const plan = autoCheckPlan({ reason, now, lastOkAt, lastFloorTryAt: this.lastFloorTryAt });
+    if (!plan.run) {
+      this.logSkip(plan, lastOkAt, now);
       return this.schedule(SKIPPED_RETRY_MS);
     }
+    this.lastSkipLog = null;
+    if (plan.why === 'daily') {
+      this.lastFloorTryAt = now;
+      const age = plan.ageMs === null ? 'no successful check on record' : `last successful check ${roughDuration(plan.ageMs)} ago`;
+      ulog('info', `automatic check runs in spite of ${plan.reason} (${age}): the once-a-day check; a failure waits 6 h`);
+    }
     await this.runCheck();
-    this.schedule(nextCheckDelay(Math.random()));
+    // after a daily check the next look is a 30 min power read again: timers count awake time only, so a 6 h timer
+    // on a laptop that mostly sleeps would come days later; autoCheckPlan's wall-clock gates keep it to once a day
+    this.schedule(plan.why === 'daily' ? SKIPPED_RETRY_MS : nextCheckDelay(Math.random()));
+  }
+
+  /** One line per skip state, repeated at most every 6 h while it lasts. */
+  private logSkip(plan: Extract<AutoCheckPlan, { run: false }>, lastOkAt: number | null, now: number): void {
+    const prev = this.lastSkipLog;
+    if (prev && prev.reason === plan.reason && now - prev.at >= 0 && now - prev.at < 6 * 60 * 60_000) return;
+    this.lastSkipLog = { reason: plan.reason, at: now };
+    if (plan.dueInMs === null) {
+      ulog('info', `automatic check skipped (${plan.reason}); looking again every 30 min`);
+      return;
+    }
+    const last = lastOkAt !== null && lastOkAt <= now ? `last successful check ${roughDuration(now - lastOkAt)} ago` : 'no successful check on record';
+    ulog('info', `automatic check skipped (${plan.reason}; ${last}); only the once-a-day check runs, due in about ${roughDuration(plan.dueInMs)}`);
+  }
+
+  /** The check reached GitHub and got an answer (an update or none): the once-a-day clock restarts. */
+  private noteCheckOk(): void {
+    this.deps.store.update({ lastUpdateCheckOkAt: Date.now() });
   }
 
   private runCheck(): Promise<void> {
@@ -406,6 +447,7 @@ export class Updater {
 
   private onAvailable(info: UpdateInfo): void {
     const version = String(info.version);
+    this.noteCheckOk();
     this.set({
       status: this.mode === 'auto' && this.updater?.autoDownload ? 'downloading' : 'available',
       availableVersion: version,

@@ -251,6 +251,8 @@ export interface Settings {
   autoRestartTriedFor: string | null;
   /** The version that last ran, for the one "Updated to vX" bubble. Main-owned. */
   lastRunVersion: string | null;
+  /** When an update check last got an answer from GitHub (ms epoch), for the once-a-day check in Low Power Mode. Main-owned. */
+  lastUpdateCheckOkAt: number | null;
   /** First launch (ms epoch), set once by main; null until then. "30 days together" counts from here. Main-owned. */
   firstRunAt: number | null;
   /** The one milestone thank-you card (src/shared/support.ts). Off turns every support prompt off; the Den's pane stays. */
@@ -313,7 +315,7 @@ export interface Settings {
  * `kidMode: false` is accepted only after the main-process grown-up check (review M5). `agentHooks` changes only
  * through the agent-hooks consent flow in main (it edits Claude Code's settings file).
  */
-export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'autoRestartTriedFor', 'lastRunVersion', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'supportHintShown', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
+export const IPC_READONLY_KEYS = ['agentHooks', 'version', 'petPosition', 'brainConsentShown', 'soundsTouched', 'soundHintShown', 'updateBubbleShownFor', 'autoRestartTriedFor', 'lastRunVersion', 'lastUpdateCheckOkAt', 'updateChannelTouched', 'pets', 'petsAway', 'firstRunAt', 'supportCard', 'supportHintShown', 'wardrobe'] as const satisfies readonly (keyof Settings)[];
 
 /** The subset of `partial` a renderer is allowed to write: known keys only, read-only keys dropped. */
 export function pickIpcWritable(partial: Record<string, unknown>): Partial<Settings> {
@@ -395,6 +397,7 @@ export function defaultSettings(): Settings {
     autoRestartUpdates: true,
     autoRestartTriedFor: null,
     lastRunVersion: null,
+    lastUpdateCheckOkAt: null,
     firstRunAt: null,
     supportPrompts: true,
     supportCard: defaultSupportCard(),
@@ -619,6 +622,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
     if (v === null) out[k] = null;
     else if (typeof v === 'string' && /^\d+\.\d+\.\d+(-[0-9A-Za-z.]{1,32})?$/.test(v)) out[k] = v;
   }
+  if (r.lastUpdateCheckOkAt !== undefined) out.lastUpdateCheckOkAt = sanitizeFirstRunAt(r.lastUpdateCheckOkAt, out.lastUpdateCheckOkAt);
   if (r.firstRunAt !== undefined) out.firstRunAt = sanitizeFirstRunAt(r.firstRunAt, out.firstRunAt);
   out.supportPrompts = bool(r.supportPrompts, out.supportPrompts);
   if (r.supportCard !== undefined) out.supportCard = sanitizeSupportCard(r.supportCard, out.supportCard);
@@ -658,7 +662,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
  * the lyrebird's `lyreCopyVoice` (off), `lyrePhrases` (none) and `lyreBirdiness` (the default balance), the
  * cockatoo's `cockatooCopyVoice` and `cockatooPhrases`, the updater's `autoRestartUpdates` (on: the new default
- * applies to existing installs too), `autoRestartTriedFor` and `lastRunVersion` (none),
+ * applies to existing installs too), `autoRestartTriedFor`, `lastRunVersion` and `lastUpdateCheckOkAt` (none),
  * and a pet's `profile` ("Make one like my pet", src/shared/my-pet/profile.ts; sanitised in sanitizePetInstance).
  * The wardrobe migrates by shape instead: a v0.1.1 save (no album fields) gets its schedule and pity timer rebuilt in
  * sanitizeWardrobe (migrateLegacyWardrobe, src/shared/wardrobe.ts), keeping every found id.
