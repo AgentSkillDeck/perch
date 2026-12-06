@@ -886,7 +886,7 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     Object.defineProperty(h.state, 'cursor', { configurable: true, writable: true, value: { x: 5000, y: 5000 } });
   });
 
-  async function setup(platform: NodeJS.Platform) {
+  async function setup(platform: NodeJS.Platform, opts: { showOverFullscreen?: boolean; isFullscreen?: () => boolean } = {}) {
     Object.defineProperty(process, 'platform', { value: platform });
     const { OverlayManager } = await import('../src/main/overlay-manager.js');
     const still: string[] = [];
@@ -894,7 +894,8 @@ describe('regression: deaf pages are caught on every platform, from main alone (
       preloadPath: '',
       htmlPath: '',
       demo: false,
-      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getConfig: () => ({ settings: { showOverFullscreen: opts.showOverFullscreen ?? true } }) as never,
+      isFullscreen: opts.isFullscreen,
       getSnapshot: () => snap as never,
       getPetGlobalRect: () => ({ x: snap.x - 40, y: snap.y - 80, width: 80, height: 80 }),
       onDisplaysChanged: () => undefined,
@@ -1022,7 +1023,7 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     });
   }
 
-  it('a rebuilt window that goes deaf again within minutes asks for a relaunch (once), even if it heard the pointer at first', async () => {
+  it('a rebuilt window whose page never hears the pointer and goes deaf again within minutes asks for a relaunch (once)', async () => {
     const { om, still } = await setup('darwin');
     tryToClick(om);
     tryToClick(om);
@@ -1030,13 +1031,89 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     expect(om.rebuilds).toBe(1);
     h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
     om.setShape(1, { full: false, rects: [core], hits: [core] });
-    tryToClick(om, true); // the fresh page hears…
     vi.advanceTimersByTime(DEAF_REBUILD_COOLDOWN_MS);
-    tryToClick(om); // …then goes deaf again
+    tryToClick(om); // the fresh page hears nothing either
     tryToClick(om);
     vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
     expect(still).toHaveLength(1);
     expect(om.rebuilds).toBe(2); // rebuilt anyway, in case the relaunch is refused (once per 10 minutes)
+    om.destroy();
+  });
+
+  it('a rebuilt page that heard the pointer and later goes quiet (Mission Control, Notification Centre over the pet) is rebuilt again, never relaunched', async () => {
+    const { om, still } = await setup('darwin');
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    tryToClick(om, true); // the fresh page hears: the rebuild worked
+    vi.advanceTimersByTime(DEAF_REBUILD_COOLDOWN_MS);
+    tryToClick(om); // …then something covers the pet, twice
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(still).toHaveLength(0);
+    expect(om.rebuilds).toBe(2);
+    om.destroy();
+  });
+
+  it('a display unplugged while the probe runs is not rebuilt (no window for a display that is gone)', async () => {
+    const { om } = await setup('darwin');
+    tryToClick(om);
+    cursorAt = { x: 700, y: 860 };
+    for (let i = 0; i < 40 && om.deafDetections === 0; i++) {
+      cursorAt = { x: 700 + (i % 2) * 4, y: 860 };
+      vi.advanceTimersByTime(50);
+    }
+    expect(om.deafDetections).toBe(1); // detected: the probe is running
+    const before = h.FakeWin.all.length;
+    h.state.displays = [];
+    om.sync();
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(0);
+    expect(h.FakeWin.all.length).toBe(before);
+    om.destroy();
+  });
+
+  it('macOS with "show over fullscreen" off: a fullscreen app over the pet is not a deaf page (the overlay is not on that Space)', async () => {
+    let fullscreen = true;
+    const { om, still } = await setup('darwin', { showOverFullscreen: false, isFullscreen: () => fullscreen });
+    for (let i = 0; i < 6; i++) tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect([om.rebuilds, still.length]).toEqual([0, 0]);
+    fullscreen = false;
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    om.destroy();
+  });
+
+  it('linux: strikes are never firm (no lock-screen event there, a fullscreen window can stack above the overlay): rebuilds, never a relaunch', async () => {
+    const { om, still } = await setup('linux');
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    vi.advanceTimersByTime(DEAF_REBUILD_COOLDOWN_MS);
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(still).toHaveLength(0);
+    expect(om.rebuilds).toBe(2);
+    om.destroy();
+  });
+
+  it('linux: no strike where the page cannot hear (outside its input shape, or a click-through whole-window shape)', async () => {
+    const { om } = await setup('linux');
+    om.setShape(1, { full: false, rects: [{ x: 0, y: 0, width: 10, height: 10 }], hits: [core] });
+    for (let i = 0; i < 4; i++) tryToClick(om);
+    om.setShape(1, { full: true });
+    for (let i = 0; i < 4; i++) tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(0);
     om.destroy();
   });
 

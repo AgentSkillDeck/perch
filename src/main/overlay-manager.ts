@@ -127,10 +127,10 @@ export function overlayLog(line: string): void {
       // keep the previous file and start a new one (never stop logging: a missing line must never mean "unknown")
       try {
         renameSync(file, path.join(dir, 'overlay.old.log'));
+        overlayLogHeaderFile = '';
       } catch {
-        return;
+        // the file is held (an antivirus scan on Windows): keep appending past the cap rather than go silent
       }
-      overlayLogHeaderFile = '';
     }
     let text = '';
     if (overlayLogHeaderFile !== file) {
@@ -168,6 +168,8 @@ export interface OverlayManagerDeps {
   onRepeatedCrash?(): void;
   /** a rebuilt overlay went deaf again within DEAF_REBUILD_COOLDOWN_MS: only a relaunch is known to cure that */
   onStillDeaf?(why: string): void;
+  /** a fullscreen app is frontmost (FullscreenWatch, macOS only): with "show over fullscreen" off the overlay isn't on that Space */
+  isFullscreen?(): boolean;
 }
 
 /** A second view of the lead pet (the streamer window, src/main/stream/window.ts): fed what the overlays get. */
@@ -1012,7 +1014,7 @@ export class OverlayManager {
     const held = hold.held || this.companionDragging();
     // the pets' cores from main's own snapshots: the deaf check never depends on what the renderer reports
     const cores = petCores([lead ?? this.safeSnapshot(), ...this.companionSnaps.values()]);
-    const away = this.systemAway || now < this.awayGraceUntil;
+    const away = this.systemAway || now < this.awayGraceUntil || this.offFullscreenSpace();
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
       if (!under && o.shown && o.ready && o.frame && pointInRegions(cursor, regionsToGlobal([{ ...o.frame, x: 0, y: 0 }], o.frame, o.display.bounds), 0)) under = o;
@@ -1053,9 +1055,12 @@ export class OverlayManager {
       o.deafMoves = d.moves;
       o.deafLast = d.last;
       // v2: visits to a pet (click-through.ts visitStep), from main's cursor and main's pet boxes, every platform
-      const onPet = inFrame && pointInRegions(cursor, cores, 0);
+      // Linux: no forwarding, so the page can hear the cursor only inside the window's input shape, and not at all while
+      // the shape is the whole window (effects: click-through, main's 30 Hz poll toggles the lead only)
+      const linuxHears = process.platform !== 'linux' || (!o.effectsActive && !o.shape.full && !!o.frame && pointInRegions(cursor, regionsToGlobal(o.shape.rects, o.frame, o.display.bounds), 0));
+      const onPet = inFrame && linuxHears && pointInRegions(cursor, cores, 0);
       // every move counts, the arrival too; moves while the window took the clicks make a strike firm (visitStep)
-      const v = visitStep({ now, live: live && !held, onPet, moved, takingClicks: process.platform === 'linux' || wasInteractive, prevAt: this.rescuePrev?.at ?? null, heardAt: o.heardAt, state: o.visit });
+      const v = visitStep({ now, live: live && !held, onPet, moved, takingClicks: process.platform !== 'linux' && wasInteractive, prevAt: this.rescuePrev?.at ?? null, heardAt: o.heardAt, state: o.visit });
       o.visit = v.state;
       if (v.strike) {
         this.deafStrikes++;
@@ -1108,6 +1113,15 @@ export class OverlayManager {
       o.deafSince = null;
       o.deafMoves = 0;
       o.deafLast = null;
+    }
+  }
+
+  /** macOS, "show over fullscreen" off and a fullscreen app in front: the overlay is not on this Space, nothing can hear */
+  private offFullscreenSpace(): boolean {
+    try {
+      return !this.deps.getConfig().settings.showOverFullscreen && !!this.deps.isFullscreen?.();
+    } catch {
+      return false;
     }
   }
 
@@ -1197,10 +1211,13 @@ export class OverlayManager {
     // without firm evidence (no move while the window took the clicks: perhaps only macOS's forwarding was lost) a
     // fresh window is the cure, never a relaunch
     if (!firm && sinceRebuild < DEAF_REBUILD_COOLDOWN_MS) return;
-    if (firm && sinceRebuild < DEAF_RECUR_MS) {
-      // the fresh window's page heard the pointer and went quiet again within the cooldown: macOS was just not sending
-      // moves for a while (a window or file dragged across the pet, a context menu, Mission Control). Not a relaunch.
-      if (sinceRebuild < DEAF_REBUILD_COOLDOWN_MS && Number.isFinite(o.heardAt)) return;
+    // the fresh window's page heard the pointer at some point: the rebuild worked, and this is a new episode (or macOS
+    // was just not sending moves for a while: a window or file dragged across the pet, Mission Control, Notification
+    // Centre). Rebuild again after the cooldown, never relaunch. Only a page that has heard nothing since its rebuild
+    // means the cure did not hold.
+    if (firm && sinceRebuild < DEAF_RECUR_MS && Number.isFinite(o.heardAt)) {
+      if (sinceRebuild < DEAF_REBUILD_COOLDOWN_MS) return;
+    } else if (firm && sinceRebuild < DEAF_RECUR_MS) {
       overlayLog(`display ${o.display.id}: ${why}, again, ${Math.round(sinceRebuild / 1000)} s after its window was rebuilt (${this.describe(o)})`);
       if (!this.stillDeafReported) {
         this.stillDeafReported = true;
@@ -1226,7 +1243,8 @@ export class OverlayManager {
     }
     const t = setTimeout(() => {
       o.diagnosing = false;
-      if (this.destroyed) return;
+      // the display went away, or its window was replaced (crash reload, sync) while the probe ran: nothing to rebuild
+      if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
       if (injected) {
         overlayLog(
           o.heardAt > heardBefore

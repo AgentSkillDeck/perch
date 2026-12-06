@@ -238,6 +238,7 @@ function main(): void {
           pushDen(); // the Den's screen list
         },
         getScreenChoice: () => s.get().screen,
+        isFullscreen: () => household?.isFullscreen() ?? false,
         onStillDeaf: (why) => {
           // the overlay page heard no pointer even in a fresh window (overlay-manager.ts rebuild): relaunch, at most
           // once every 10 minutes (the time of the last one is kept in userData)
