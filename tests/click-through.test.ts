@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEAF_PROBE_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
-import { buildReport } from '../src/shared/bug-report.js';
+import { buildReport, issueLink, MAX_ISSUE_URL } from '../src/shared/bug-report.js';
 import { deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
@@ -563,6 +563,7 @@ describe.skipIf(process.platform !== 'darwin')('pointer rescue while the overlay
     om.setInteractive(1, false); // the renderer: a see-through gap, hand the clicks back
     vi.advanceTimersByTime(5000);
     expect(rehits()).toBe(1); // one check, not one a second
+    om.pointerSeen(1); // the re-armed forwarding works again: the page hears the pointer
     cursorAt = { x: 900, y: 700 }; // leave, and come back
     vi.advanceTimersByTime(500);
     cursorAt = { x: 700, y: 850 };
@@ -805,21 +806,24 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
 // ---- deaf overlay v2 (v0.1.10 missed it on a second Mac: overlay.log was never even written) ----------------------
 
 describe('deaf visits (pure, click-through.ts visitStep)', () => {
-  const run = (samples: { now: number; onPet: boolean; moved: boolean; heardAt?: number; live?: boolean }[]) => {
+  const run = (samples: { now: number; onPet: boolean; moved: boolean; heardAt?: number; live?: boolean; clicks?: boolean }[]) => {
     let state = NEW_VISIT;
     let prevAt: number | null = null;
-    const out = { strikes: 0, fired: -1 };
+    const out = { strikes: 0, fired: -1, firm: false };
     samples.forEach((p, i) => {
-      const r = visitStep({ now: p.now, live: p.live ?? true, onPet: p.onPet, moved: p.moved, prevAt, heardAt: p.heardAt ?? -Infinity, state });
+      const r = visitStep({ now: p.now, live: p.live ?? true, onPet: p.onPet, moved: p.moved, takingClicks: p.clicks ?? false, prevAt, heardAt: p.heardAt ?? -Infinity, state });
       state = r.state;
       prevAt = p.now;
       if (r.strike) out.strikes++;
-      if (r.fire && out.fired < 0) out.fired = i;
+      if (r.fire && out.fired < 0) {
+        out.fired = i;
+        out.firm = r.firm;
+      }
     });
     return out;
   };
   /** cursor far away, then onto a pet (moving), resting there for `rest` ms, sampled every 250 ms */
-  const visit = (t0: number, rest: number, extra: { heardAt?: number; live?: boolean } = {}) => [
+  const visit = (t0: number, rest: number, extra: { heardAt?: number; live?: boolean; clicks?: boolean } = {}) => [
     { now: t0, onPet: false, moved: true, ...extra },
     { now: t0 + 250, onPet: true, moved: true, ...extra },
     ...Array.from({ length: Math.ceil(rest / 250) }, (_, k) => ({ now: t0 + 500 + k * 250, onPet: true, moved: false, ...extra })),
@@ -829,6 +833,11 @@ describe('deaf visits (pure, click-through.ts visitStep)', () => {
     const r = run([...visit(0, 2000), ...visit(4000, 2000)]);
     expect(r.strikes).toBe(2);
     expect(r.fired).toBeGreaterThan(0);
+  });
+  it('a detection is firm only when every strike saw the cursor move while the window took the clicks', () => {
+    expect(run([...visit(0, 2000), ...visit(4000, 2000)]).firm).toBe(false); // maybe only macOS's forwarding was lost
+    expect(run([...visit(0, 2000, { clicks: true }), ...visit(4000, 2000, { clicks: true })]).firm).toBe(true);
+    expect(run([...visit(0, 2000, { clicks: true }), ...visit(4000, 2000)]).firm).toBe(false);
   });
   it('one visit is not enough (a file dragged across the pet, a look through Mission Control)', () => {
     expect(run(visit(0, 5000)).fired).toBe(-1);
@@ -934,15 +943,64 @@ describe('regression: deaf pages are caught on every platform, from main alone (
   it('macOS: the same with a healthy page, or with the screen locked, rebuilds nothing', async () => {
     const { om } = await setup('darwin');
     for (let i = 0; i < 4; i++) tryToClick(om, true);
-    om.setSystemAway(true);
+    om.setSystemAway('locked', true);
     for (let i = 0; i < 4; i++) tryToClick(om);
     expect(om.rebuilds).toBe(0);
-    om.setSystemAway(false);
+    om.setSystemAway('locked', false);
     vi.advanceTimersByTime(3500);
     tryToClick(om);
     tryToClick(om);
     vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
     expect(om.rebuilds).toBe(1);
+    om.destroy();
+  });
+
+  it('waking a Mac that locks on sleep (resume before unlock) is still away: the lock screen is never deaf', async () => {
+    const { om } = await setup('darwin');
+    om.setSystemAway('locked', true);
+    om.setSystemAway('asleep', true);
+    om.setSystemAway('asleep', false); // resume: the screen is still locked
+    vi.advanceTimersByTime(3500);
+    for (let i = 0; i < 4; i++) tryToClick(om);
+    expect(om.rebuilds).toBe(0);
+    om.setSystemAway('locked', false);
+    vi.advanceTimersByTime(3500);
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    om.destroy();
+  });
+
+  it("macOS: a deaf page whose renderer hands the clicks back after every force is still rebuilt (main's own samples), but never relaunched", async () => {
+    const { om, still } = await setup('darwin');
+    const win = h.FakeWin.all[0];
+    const send = win.webContents.send;
+    // the page hears nothing, but its JS still runs: each force-interactive is answered "not over the pet"
+    win.webContents.send = (...a: unknown[]) => {
+      const n = send(...a);
+      if (a[0] === 'overlay:force-interactive') om.setInteractive(1, false);
+      return n;
+    };
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    const fresh = h.FakeWin.all.at(-1)!;
+    fresh.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    fresh.webContents.send = (...a: unknown[]) => {
+      const n = fresh.sent.push(a);
+      if (a[0] === 'overlay:force-interactive') om.setInteractive(1, false);
+      return n;
+    };
+    for (let i = 0; i < 6; i++) tryToClick(om);
+    vi.advanceTimersByTime(DEAF_REBUILD_COOLDOWN_MS);
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(still).toHaveLength(0); // no firm evidence: rebuilds only
+    expect(om.rebuilds).toBe(2);
     om.destroy();
   });
 
@@ -984,10 +1042,19 @@ describe('regression: deaf pages are caught on every platform, from main alone (
 
   it('macOS: an overlay that lost its always-on-top level gets it back (Chromium drops moves to an inactive window at the normal level)', async () => {
     const { om, win } = await setup('darwin');
+    const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
+    h.state.logs = dir;
     win.setAlwaysOnTop(false);
     expect(win.isAlwaysOnTop()).toBe(false);
     vi.advanceTimersByTime(REARM_FORWARDING_MS + 10);
     expect([win.isAlwaysOnTop(), win.level]).toEqual([true, 'screen-saver']);
+    for (let i = 0; i < 5; i++) {
+      win.setAlwaysOnTop(false); // something keeps lowering it: restored every time, logged once a minute
+      vi.advanceTimersByTime(REARM_FORWARDING_MS);
+      expect(win.isAlwaysOnTop()).toBe(true);
+    }
+    const lines = readFileSync(join(dir, 'overlay.log'), 'utf8').split('\n').filter((l) => /lost its always-on-top level/.test(l));
+    expect(lines).toHaveLength(1);
     om.destroy();
   });
 
@@ -1007,6 +1074,17 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     expect(log.some((l) => /rebuilding its window/.test(l))).toBe(true);
     expect(om.clickHealth()).toMatch(/^accessibility on; display 1 heard the pointer never since it loaded; deaf strikes 2, detections 1, rebuilds 1$/);
     om.destroy();
+  });
+
+  it('a long overlay log is trimmed to its newest lines so the report still fits the issue link', () => {
+    const facts = { version: '9.9.9', os: 'macOS 26.5', arch: 'arm64', electron: '45', locale: 'en', displays: [], pets: ['cat'], uptimeMin: 3, settings: {}, log: Array.from({ length: 50 }, (_, i) => `log line ${i} ${'x'.repeat(80)}`) };
+    const overlay = Array.from({ length: 40 }, (_, i) => `2026-12-06T05:00:${String(i).padStart(2, '0')}Z [123] display 1: strike ${i}: ${'y'.repeat(260)}`);
+    const link = issueLink({ ...facts, clicks: 'accessibility off', overlayLog: overlay }, 'pets stop taking clicks');
+    expect(link.clipboard).toBe(false);
+    expect(link.url.length).toBeLessThanOrEqual(MAX_ISSUE_URL);
+    const body = new URL(link.url).searchParams.get('body')!;
+    expect(body).toMatch(/strike 39:/); // the newest overlay lines stay
+    expect(body).not.toMatch(/strike 0:/);
   });
 
   it('the bug report carries the click health and the overlay log', () => {

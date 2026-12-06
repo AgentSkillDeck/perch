@@ -293,14 +293,22 @@ export function shouldRelaunchForDeafness(lastRelaunchAt: number | null, now: nu
  * the strikes. Two visits are needed so one file dragged across a pet (the drag source app gets those moves) or a
  * glance through Mission Control never rebuilds anything.
  *
- * macOS: main's pointer rescue makes the window take the clicks when the cursor arrives on a pet, and only moves made
- * after that count (OverlayManager). macOS sometimes stops forwarding moves to a click-through window (the rescue's
- * reason to exist): such a page misses the arrival but hears every move once the window takes the clicks, so it is
- * not deaf. Windows and Linux count the arrival too (forwarded moves, or the window's input shape over the pet).
+ * The moves that count are main's own samples, on every platform: the arrival on the pet counts too, so the check
+ * never depends on what the renderer decides (its hit regions, its per-pixel "is this the pet?"). Each strike also
+ * records whether the cursor moved while the window took the clicks (`firm`). macOS sometimes stops forwarding moves
+ * to a click-through window (the pointer rescue's reason to exist): such a page misses the arrival but hears moves
+ * once the window takes the clicks. A detection made only of strikes without that firm evidence still rebuilds the
+ * window (a fresh window cures lost forwarding too), but never escalates to a relaunch (OverlayManager).
  */
 export const STRIKE_DWELL_MS = 600;
 export const DEAF_STRIKES = 2;
 export const DEAF_STRIKE_WINDOW_MS = 60_000;
+
+export interface Strike {
+  at: number;
+  /** the cursor moved on the pet while the window took the clicks, and the page still heard nothing */
+  firm: boolean;
+}
 
 export interface VisitState {
   /** when the current visit began (null: the cursor is not on a pet) */
@@ -309,22 +317,26 @@ export interface VisitState {
   before: number | null;
   /** the cursor moved during the visit (the arrival counts) */
   moved: boolean;
+  /** the cursor moved during the visit while the window took the clicks */
+  firm: boolean;
   /** this visit already struck */
   struck: boolean;
-  /** strike times, oldest first */
-  strikes: number[];
+  /** strikes, oldest first */
+  strikes: Strike[];
 }
 
-export const NEW_VISIT: VisitState = { since: null, before: null, moved: false, struck: false, strikes: [] };
+export const NEW_VISIT: VisitState = { since: null, before: null, moved: false, firm: false, struck: false, strikes: [] };
 
 export interface VisitInput {
   now: number;
   /** the overlay is shown and ready, nothing is held, no dialog, the screen is not locked or asleep */
   live: boolean;
-  /** the cursor is on a pet's core */
+  /** the cursor is on a pet's core (main's own boxes) */
   onPet: boolean;
   /** the cursor moved (≥ MOVE_EPS_PX) since the previous sample */
   moved: boolean;
+  /** the window took the clicks before this move (mac/win: not click-through; Linux: its input shape covers the pet) */
+  takingClicks: boolean;
   /** when the previous sample was taken (null: none) */
   prevAt: number | null;
   /** when the page last reported a pointer move (-Infinity: never) */
@@ -332,22 +344,32 @@ export interface VisitInput {
   state: VisitState;
 }
 
-export function visitStep(i: VisitInput): { state: VisitState; strike: boolean; fire: boolean } {
+export interface VisitResult {
+  state: VisitState;
+  strike: boolean;
+  /** the page is deaf */
+  fire: boolean;
+  /** every strike behind `fire` was firm */
+  firm: boolean;
+}
+
+export function visitStep(i: VisitInput): VisitResult {
   const s = i.state;
-  // anything heard after the last strike: the page listens, start over
-  let strikes = s.strikes.filter((t) => i.now - t <= DEAF_STRIKE_WINDOW_MS && i.heardAt < t);
-  if (!i.live || !i.onPet) return { state: { ...NEW_VISIT, strikes }, strike: false, fire: false };
+  // anything heard after a strike: the page listens, start over
+  let strikes = s.strikes.filter((k) => i.now - k.at <= DEAF_STRIKE_WINDOW_MS && i.heardAt < k.at);
+  if (!i.live || !i.onPet) return { state: { ...NEW_VISIT, strikes }, strike: false, fire: false, firm: false };
   const fresh = s.since === null;
   const since = fresh ? i.now : s.since!;
   const before = fresh ? (i.prevAt ?? i.now) : s.before!;
   const moved = s.moved || i.moved;
-  const state: VisitState = { since, before, moved, struck: s.struck, strikes };
+  const firm = s.firm || (i.moved && i.takingClicks);
+  const state: VisitState = { since, before, moved, firm, struck: s.struck, strikes };
   // heard since just before the cursor set off for the pet (the renderer reports at most every POINTER_SEEN_MS)
   const heard = i.heardAt >= before - POINTER_SEEN_MS;
-  if (s.struck || !moved || heard || i.now - since < STRIKE_DWELL_MS) return { state, strike: false, fire: false };
-  strikes = [...strikes, i.now];
-  if (strikes.length >= DEAF_STRIKES) return { state: { ...state, struck: true, strikes: [] }, strike: true, fire: true };
-  return { state: { ...state, struck: true, strikes }, strike: true, fire: false };
+  if (s.struck || !moved || heard || i.now - since < STRIKE_DWELL_MS) return { state, strike: false, fire: false, firm: false };
+  strikes = [...strikes, { at: i.now, firm }];
+  if (strikes.length >= DEAF_STRIKES) return { state: { ...state, struck: true, strikes: [] }, strike: true, fire: true, firm: strikes.every((k) => k.firm) };
+  return { state: { ...state, struck: true, strikes }, strike: true, fire: false, firm: false };
 }
 
 /** The pets' hit cores from main's snapshots (feet-centre x, feet y, box size; global DIP), inset by `inset`. */

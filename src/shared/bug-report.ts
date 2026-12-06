@@ -12,6 +12,8 @@ export const REPORT_REPO_NEW_ISSUE = 'https://github.com/AgentSkillDeck/perch/is
 export const MAX_ISSUE_URL = 7500;
 export const MAX_LOG_LINES = 300;
 export const MAX_DESCRIPTION = 4000;
+/** the issue link keeps at least this many overlay.log lines before it gives up and uses the clipboard */
+export const MIN_OVERLAY_LINES = 8;
 
 export interface ReportFacts {
   version: string;
@@ -124,11 +126,14 @@ function linkFor(title: string, body: string): string {
 export function issueLink(f: ReportFacts, description: string): { url: string; clipboard: boolean } {
   const title = issueTitle(description);
   let log = f.log.slice(-MAX_LOG_LINES);
+  // the overlay log is trimmed too, down to its newest lines (the deaf-overlay history is what a click bug needs)
+  let overlayLog = f.overlayLog;
   for (;;) {
-    const url = linkFor(title, buildReport({ ...f, log }, description));
+    const url = linkFor(title, buildReport({ ...f, log, overlayLog }, description));
     if (url.length <= MAX_ISSUE_URL) return { url, clipboard: false };
-    if (log.length <= 10) break;
-    log = log.slice(Math.ceil(log.length / 4));
+    if (log.length <= 10 && (overlayLog?.length ?? 0) <= MIN_OVERLAY_LINES) break;
+    if (log.length > 10) log = log.slice(Math.ceil(log.length / 4));
+    if (overlayLog && overlayLog.length > MIN_OVERLAY_LINES) overlayLog = overlayLog.slice(Math.max(1, Math.ceil(overlayLog.length / 4)));
   }
   const desc = description.trim().slice(0, 1500);
   const body = [

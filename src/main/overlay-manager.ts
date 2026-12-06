@@ -12,6 +12,12 @@ export const REARM_FORWARDING_MS = 2000;
 export const HEALTH_MS = 30 * 60_000;
 /** how long the deaf diagnosis waits for the page to hear the move main injected */
 export const DEAF_PROBE_MS = 400;
+/** why no app is getting pointer events right now (OverlayManager.setSystemAway) */
+export type SystemAway = 'locked' | 'asleep' | 'session';
+/** Windows / Linux: the deaf check's cursor sample while no overlay is shown */
+export const IDLE_SAMPLE_MS = 1000;
+/** a repeated "lost its level" line at most this often */
+export const LEVEL_LOG_MS = 60_000;
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
 import { overlayFrame, type Extents } from './overlay-frame.js';
@@ -103,7 +109,8 @@ export function overlayLogHeader(): string {
   return `Perch ${version} started: ${p} ${osv} ${process.arch}, Electron ${process.versions.electron ?? '?'}, Chromium ${process.versions.chrome ?? '?'}, pid ${process.pid}, accessibility ${accessibilityState()}, displays ${displays}`;
 }
 
-let overlayLogHeaderDone = false;
+/** the log file this run's first line went to (a new file, after a rotation or a new logs folder, gets one too) */
+let overlayLogHeaderFile = '';
 export function overlayLog(line: string): void {
   console.warn(`[perch overlay] ${line}`);
   try {
@@ -123,11 +130,11 @@ export function overlayLog(line: string): void {
       } catch {
         return;
       }
-      overlayLogHeaderDone = false;
+      overlayLogHeaderFile = '';
     }
     let text = '';
-    if (!overlayLogHeaderDone) {
-      overlayLogHeaderDone = true;
+    if (overlayLogHeaderFile !== file) {
+      overlayLogHeaderFile = file;
       text += `${new Date().toISOString()} [${process.pid}] ${overlayLogHeader()}\n`;
     }
     appendFileSync(file, `${text}${new Date().toISOString()} [${process.pid}] ${line}\n`, 'utf8');
@@ -929,7 +936,9 @@ export class OverlayManager {
         // Windows / Linux: no rescue, only the deaf check, which needs the backstop rate (4 samples a second)
         const forwarding = process.platform !== 'darwin' || !this.forwardingLost || !this.cursorMoved;
         this.rescueAsleep = !forwarding && this.petsAsleep();
-        const ms = rescueDelayMs(near, this.rescueAsleep, forwarding);
+        // Windows / Linux with nothing shown: no pet to check, a slow sample is enough
+        const idle = process.platform !== 'darwin' && ![...this.overlays.values()].some((o) => o.shown);
+        const ms = idle ? IDLE_SAMPLE_MS : rescueDelayMs(near, this.rescueAsleep, forwarding);
         // the 250 ms backstop shares the pets' quiet-tick grid (shared/tick-grid.ts): one main wakeup, never later than 250 ms
         this.rescueTimer = setTimeout(() => this.rescueTick(), ms === RESCUE_MAX_MS ? gridDelay(Date.now(), RESCUE_MAX_MS) : ms);
       }
@@ -994,7 +1003,7 @@ export class OverlayManager {
     let near = Infinity;
     let under: Overlay | null = null;
     const moved = !!this.rescuePrev && Math.hypot(cursor.x - this.rescuePrev.x, cursor.y - this.rescuePrev.y) >= MOVE_EPS_PX;
-    const deaf: { o: Overlay; why: string }[] = [];
+    const deaf: { o: Overlay; why: string; firm: boolean }[] = [];
     // a drag or squish captures the pointer in its own window: no deaf check while anything is held (a lost release
     // still ends that after MAX_HOLD_MS, as for the watchdog)
     const lead = this.lastPet;
@@ -1045,18 +1054,17 @@ export class OverlayManager {
       o.deafLast = d.last;
       // v2: visits to a pet (click-through.ts visitStep), from main's cursor and main's pet boxes, every platform
       const onPet = inFrame && pointInRegions(cursor, cores, 0);
-      // macOS: only moves made while the window already took the clicks count. A page whose forwarding macOS dropped
-      // (the rescue's case) misses the arrival but hears those; a deaf page hears neither
-      const v = visitStep({ now, live: live && !held, onPet, moved: moved && (!mac || wasInteractive), prevAt: this.rescuePrev?.at ?? null, heardAt: o.heardAt, state: o.visit });
+      // every move counts, the arrival too; moves while the window took the clicks make a strike firm (visitStep)
+      const v = visitStep({ now, live: live && !held, onPet, moved, takingClicks: process.platform === 'linux' || wasInteractive, prevAt: this.rescuePrev?.at ?? null, heardAt: o.heardAt, state: o.visit });
       o.visit = v.state;
       if (v.strike) {
         this.deafStrikes++;
         overlayLog(`display ${o.display.id}: strike: the cursor came onto a pet at ${Math.round(cursor.x)},${Math.round(cursor.y)} and moved there, and the page heard nothing (last heard ${this.heardAgo(o, now)})`);
       }
-      if (d.fire) deaf.push({ o, why: `the page has heard no pointer (last heard ${this.heardAgo(o, now)}) while the cursor moved ${o.interactive ? 'over the window taking clicks' : 'over a pet'}` });
-      else if (v.fire) deaf.push({ o, why: `the page heard nothing on two visits to a pet in a row (last heard ${this.heardAgo(o, now)})` });
+      if (d.fire) deaf.push({ o, firm: true, why: `the page has heard no pointer (last heard ${this.heardAgo(o, now)}) while the cursor moved ${o.interactive ? 'over the window taking clicks' : 'over a pet'}` });
+      else if (v.fire) deaf.push({ o, firm: v.firm, why: `the page heard nothing on two visits to a pet in a row${v.firm ? ', while the window took the clicks' : ''} (last heard ${this.heardAgo(o, now)})` });
     }
-    for (const { o, why } of deaf) this.onDeaf(o, why);
+    for (const { o, why, firm } of deaf) this.onDeaf(o, why, firm);
     const missed = missedMove({ prev: this.rescuePrev, cursor, covered: !!under && !dialog, heardAt: under?.heardAt ?? -Infinity });
     this.cursorMoved = moved;
     this.rescuePrev = { x: cursor.x, y: cursor.y, at: now };
@@ -1075,16 +1083,26 @@ export class OverlayManager {
   private stillDeafReported = false;
   /** the deaf check's own hold tracker (click-through.ts holdStep) */
   private deafHeldSince: number | null = null;
-  /** the screen is locked, the Mac asleep or the user switched away: no app gets pointer events, nothing is deaf */
-  private systemAway = false;
+  /**
+   * The screen is locked, the computer asleep or another user's session is in front: no app gets pointer events, so
+   * nothing is deaf. One flag per reason: waking a Mac that locks on sleep sends resume while the screen is still
+   * locked, and only unlock-screen clears the lock.
+   */
+  private readonly away = new Set<SystemAway>();
   private awayGraceUntil = 0;
+  private get systemAway(): boolean {
+    return this.away.size > 0;
+  }
 
-  /** powerMonitor: lock-screen / suspend (true), unlock-screen / resume (false). */
-  setSystemAway(away: boolean): void {
-    if (this.systemAway === away) return;
-    this.systemAway = away;
+  /** powerMonitor: lock-screen / unlock-screen ('locked'), suspend / resume ('asleep'), user-did-resign / become-active ('session'). */
+  setSystemAway(reason: SystemAway, away: boolean): void {
+    if (this.away.has(reason) === away) return;
+    const was = this.systemAway;
+    if (away) this.away.add(reason);
+    else this.away.delete(reason);
+    if (was === this.systemAway) return;
     // the first moves after an unlock can land before the window server routes them to apps again
-    if (!away) this.awayGraceUntil = Date.now() + 3000;
+    if (!this.systemAway) this.awayGraceUntil = Date.now() + 3000;
     for (const o of this.overlays.values()) {
       o.visit = NEW_VISIT;
       o.deafSince = null;
@@ -1171,12 +1189,15 @@ export class OverlayManager {
    * window (a fresh window and renderer). (3) If a rebuilt window goes deaf again within DEAF_RECUR_MS, ask for a
    * relaunch (index.ts: at most once per 10 minutes), and rebuild anyway in case the relaunch is not allowed.
    */
-  private onDeaf(o: Overlay, why: string): void {
+  private onDeaf(o: Overlay, why: string, firm = true): void {
     const now = Date.now();
     if (this.destroyed || o.diagnosing) return;
     const sinceRebuild = now - o.rebuiltAt;
     this.deafDetections++;
-    if (sinceRebuild < DEAF_RECUR_MS) {
+    // without firm evidence (no move while the window took the clicks: perhaps only macOS's forwarding was lost) a
+    // fresh window is the cure, never a relaunch
+    if (!firm && sinceRebuild < DEAF_REBUILD_COOLDOWN_MS) return;
+    if (firm && sinceRebuild < DEAF_RECUR_MS) {
       // the fresh window's page heard the pointer and went quiet again within the cooldown: macOS was just not sending
       // moves for a while (a window or file dragged across the pet, a context menu, Mission Control). Not a relaunch.
       if (sinceRebuild < DEAF_REBUILD_COOLDOWN_MS && Number.isFinite(o.heardAt)) return;
@@ -1237,6 +1258,10 @@ export class OverlayManager {
   }
 
   /** mac/win: re-apply click-through-with-forwarding to every overlay that is not taking clicks (see the constructor). */
+  /** how often an overlay was found without its level, and when that was last logged */
+  private levelLost = 0;
+  private levelLoggedAt = -Infinity;
+
   rearmForwarding(): void {
     if (this.destroyed || process.platform === 'linux' || dialogActive()) return;
     for (const o of this.overlays.values()) {
@@ -1244,7 +1269,12 @@ export class OverlayManager {
       // Chromium ignores pointer moves sent to an inactive app's window unless it floats above the normal level
       // (RenderWidgetHostViewCocoa acceptsMouseEventsWhenInactive): a lost level makes the page deaf, so put it back
       if (!this.levelOk(o)) {
-        overlayLog(`display ${o.display.id}: the overlay lost its always-on-top level; restoring it (${this.describe(o)})`);
+        this.levelLost++;
+        const now = Date.now();
+        if (now - this.levelLoggedAt >= LEVEL_LOG_MS) {
+          this.levelLoggedAt = now;
+          overlayLog(`display ${o.display.id}: the overlay lost its always-on-top level (${this.levelLost} time${this.levelLost === 1 ? '' : 's'} so far); restoring it (${this.describe(o)})`);
+        }
         o.win.setAlwaysOnTop(true, OVERLAY_LEVEL);
       }
       if (o.interactive || !o.shown) continue;

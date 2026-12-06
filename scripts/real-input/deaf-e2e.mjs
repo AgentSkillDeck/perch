@@ -9,9 +9,10 @@
  * real cursor sits at the target point. Main's cursor (screen.getCursorScreenPoint) follows the posted moves.
  *
  * 1. Healthy: the page hears posted moves on the pet, and an injected tap reaches the pet.
- * 2. A real deafness, reproduced: the overlay loses its always-on-top level. Chromium then drops every pointer move
- *    sent to the window of an app that isn't active (Perch never is), so the page hears nothing. The fix restores the
- *    level within REARM_FORWARDING_MS and logs it; the page hears posted moves again.
+ * 2. A real deafness: the overlay loses its always-on-top level. While the window takes the clicks, Chromium then
+ *    drops the pointer moves sent to the window of an app that isn't active (Perch never is), so the page hears
+ *    nothing (reproduced when the hidden window happens to take clicks; it does so only for moments, so this part is
+ *    informational). The fix restores the level within REARM_FORWARDING_MS and logs it; the page hears posted moves.
  * 3. A stuck page input path (simulated with Input.setIgnoreInputEvents, the trigger on users' Macs is unknown): the
  *    check moves onto the pet, rests, moves away and comes back, as someone trying to click would. Main's deaf check
  *    (main's own cursor samples, no renderer events) catches it, logs strikes, the diagnosis and the probe, and
@@ -130,28 +131,50 @@ try {
    * the healthy page: the pet shows the grab cursor there, and at the wiggle's corners.
    */
   const grabAt = async (x, y) => {
-    post(x, y);
+    if (post(x, y, false) === false) return false; // the real cursor is there: try another point
     await sleep(70);
     return page.ev(`document.getElementById('pet-wrap').classList.contains('grab')`);
   };
   const petAt = async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const found = await petScan();
+      if (found) return found;
+      await sleep(1000); // mid-animation: look again
+    }
+    throw new Error('no opaque point on the pet');
+  };
+  const petScan = async () => {
     const r = await page.ev(`(() => { const b = document.getElementById('pet-wrap').getBoundingClientRect(); return [b.x, b.y, b.width, b.height, screenX, screenY]; })()`);
-    for (let fy = 0.45; fy <= 0.85; fy += 0.08) {
-      for (let fx = 0.3; fx <= 0.7; fx += 0.08) {
+    for (let fy = 0.35; fy <= 0.85; fy += 0.08) {
+      for (let fx = 0.25; fx <= 0.75; fx += 0.08) {
         const lx = Math.round(r[0] + r[2] * fx);
         const ly = Math.round(r[1] + r[3] * fy);
         const X = lx + r[4];
         const Y = ly + r[5];
-        if ((await grabAt(X, Y)) && (await grabAt(X - 6, Y - 3)) && (await grabAt(X + 6, Y + 3))) return { X, Y, lx, ly };
+        // also the box's middle at 60 % height, wherever the pet's pixels are: main's deaf check must not care
+        const mid = { X: Math.round(r[0] + r[2] / 2 + r[4]), Y: Math.round(r[1] + r[3] * 0.6 + r[5]) };
+        if ((await grabAt(X, Y)) && (await grabAt(X - 6, Y - 3)) && (await grabAt(X + 6, Y + 3))) return { X, Y, lx, ly, mid };
       }
     }
-    throw new Error('no opaque point on the pet');
+    return null;
   };
   const heard = async () => (await timed(page.ev('window.__h ? window.__h.move : -1'))) ?? -1;
-  const post = (x, y) => {
+  /** one posted move; while the real cursor sits at that point the poster refuses, and this waits for it to leave */
+  const post = (x, y, patient = true) => {
     const wid = execFileSync(bin('wlpid'), [owner]).toString().trim();
-    const res = execFileSync(bin('post1'), [owner, wid, String(x), String(y), 'move']).toString().trim();
-    if (res !== 'ok') throw new Error(`poster refused: ${res}`);
+    for (let i = 0; i < (patient ? 40 : 1); i++) {
+      let res;
+      try {
+        res = execFileSync(bin('post1'), [owner, wid, String(x), String(y), 'move']).toString().trim();
+      } catch (e) {
+        res = String(e.stdout ?? '').trim();
+      }
+      if (res === 'ok') return;
+      if (!res.startsWith('ABORT cursor at point')) throw new Error(`poster refused: ${res}`);
+      if (patient) execFileSync('sleep', ['0.5']);
+    }
+    if (!patient) return false;
+    throw new Error('the real cursor stayed at the test point for 20 s');
   };
   /** posted moves around a point for `ms`; main's cursor follows them */
   async function wiggle(X, Y, ms) {
@@ -180,7 +203,7 @@ try {
 
   // 1. healthy
   let p = await petAt();
-  console.log(`     test copy pid ${owner}, pet at (${p.X}, ${p.Y})`);
+  console.log(`     test copy pid ${owner}, pet body at (${p.X}, ${p.Y}), box middle at (${p.mid.X}, ${p.mid.Y})`);
   let h0 = await heard();
   await wiggle(p.X, p.Y, 1000);
   check((await heard()) - h0 > 5, 'healthy: the page hears posted moves on the pet');
@@ -199,9 +222,12 @@ try {
     const got = (await heard()) - h0;
     if ((await onTop()) === false) deafTries = got === 0 ? 1 : -1;
   }
-  check(deafTries === 1, 'reproduced: at the normal window level the page hears no posted moves (deaf)');
+  // the moves are dropped while the window takes the clicks (Electron's forwarding path still delivers them to a
+  // click-through window); a hidden copy takes clicks only for moments (wrap.js), so this step is informational
+  console.log(`info ${deafTries === 1 ? 'reproduced: at the normal level the page heard none of the posted moves' : 'not reproduced this run (the hidden window was click-through with forwarding at the time)'}`);
   await sleep(2600); // REARM_FORWARDING_MS
-  check(/lost its always-on-top level; restoring it/.test(overlayLog()), 'main noticed the lost level and logged it');
+  check(/lost its always-on-top level \(\d+ times? so far\); restoring it/.test(overlayLog()), 'main noticed the lost level and logged it');
+  check((await onTop()) === true, 'main restored the level');
   h0 = await heard();
   await wiggle(p.X, p.Y, 1000);
   check((await heard()) - h0 > 5, 'fixed: the level is back and the page hears posted moves again');
@@ -213,12 +239,15 @@ try {
   post(5, 5);
   await sleep(1200);
   await page.send('Input.setIgnoreInputEvents', { ignore: true });
-  await tryToClick(p.X, p.Y);
-  await tryToClick(p.X, p.Y);
+  // aimed at the pet box's middle, which may be a see-through pixel: the renderer (deaf, but its code still runs) then
+  // hands the forced clicks back, and main's check still counts its own samples
+  await tryToClick(p.mid.X, p.mid.Y);
+  await tryToClick(p.mid.X, p.mid.Y);
   await sleep(1500);
   const log = overlayLog();
-  check((log.match(/ strike: /g) || []).length >= 2, 'main struck twice from its own cursor samples (no renderer events needed)');
-  check(/deaf: the page heard nothing on two visits/.test(log), 'main detected the deaf page and logged the window state');
+  // either check may get there first: two deaf visits (visitStep), or unbroken movement while taking clicks (deafStep)
+  check(/ strike: /.test(log), "main struck from its own cursor samples and pet boxes (no renderer events needed)");
+  check(/deaf: the page (heard nothing on two visits|has heard no pointer)[^\n]*\(interactive \w+, frame .*on top .*renderer pid \d+, accessibility (on|off)\)/.test(log), 'main detected the deaf page and logged the window state');
   check(/probe: the page does not hear a move injected into Chromium either/.test(log), "the probe placed the break inside the page's input path");
   check(/rebuilding its window/.test(log), 'the window was rebuilt');
   t = await overlayTarget(t.id);

@@ -833,8 +833,15 @@ function main(): void {
       });
       if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
       // the deaf-page check pauses while no app can get pointer events (locked, asleep, another user's session)
-      for (const [ev, away] of [['lock-screen', true], ['suspend', true], ['unlock-screen', false], ['resume', false], ['user-did-resign-active', true], ['user-did-become-active', false]] as const) {
-        (powerMonitor.on as (e: string, fn: () => void) => void).call(powerMonitor, ev, () => overlays?.setSystemAway(away));
+      for (const [ev, reason, away] of [
+        ['lock-screen', 'locked', true],
+        ['unlock-screen', 'locked', false],
+        ['suspend', 'asleep', true],
+        ['resume', 'asleep', false],
+        ['user-did-resign-active', 'session', true],
+        ['user-did-become-active', 'session', false],
+      ] as const) {
+        (powerMonitor.on as (e: string, fn: () => void) => void).call(powerMonitor, ev, () => overlays?.setSystemAway(reason, away));
       }
       // what the other Mac would need to tell us: Chromium's accessibility mode switching on or off (an AX client)
       app.on('accessibility-support-changed', (_e, on) => overlayLog(`accessibility ${on ? 'on' : 'off'} (a screen reader, an automation or another accessibility client)`));
