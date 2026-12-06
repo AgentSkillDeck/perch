@@ -1,7 +1,7 @@
 {
   "name": "perch",
   "productName": "Perch",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "A small animated pet that lives on top of your desktop.",
   "main": "out/main/index.js",
   "private": true,
