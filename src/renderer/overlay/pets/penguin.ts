@@ -270,7 +270,7 @@ export function createPenguin(): PetRig {
         rx = -0.4;
       }
       rx = lerp(rx, 1.2, slideK);
-      rx = lerp(rx, 0.9, sitK);
+      rx = lerp(rx, -0.4, sitK); // sat back on its heels: toes tip up (they used to point down through the floor)
       if (comaK > 0) {
         rx = lerp(rx, -0.7 + 0.25 * Math.sin(time * 1.5 + i), comaK); // feet in the air
         rz = lerp(rz, (i === 0 ? -1 : 1) * 0.4, comaK);

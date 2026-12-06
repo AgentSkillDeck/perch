@@ -581,6 +581,9 @@ export function createHamster(): PetRig {
     stripe.visible = !buried && stripeOn;
     band.visible = !buried && pandaOn;
     tailNub.visible = !buried;
+    // the paws too: the body sinks into the bedding, and paws left visible poked out under the pile, through the floor
+    // (only hides: a tumble hides them too, above)
+    if (buried) for (const paw of [...frontPaws, ...hindPaws]) paw.visible = false;
     for (const c of face.children) c.visible = !buried || earGroups.includes(c as THREE.Group);
     for (const patch of eyePatches) patch.visible = !buried && pandaOn;
     body.position.y -= 0.2 * bedK;

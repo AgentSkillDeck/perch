@@ -440,3 +440,70 @@ export function applyComa(root: THREE.Object3D, comaK: number, height: number): 
   root.rotation.y *= 1 - 0.7 * comaK; // belly turned to the camera
   root.position.y = lerp(root.position.y, height * 0.92, comaK);
 }
+
+/** Options for tailChain: a tapered tail grown back along -z from its base. */
+export interface TailChainOptions {
+  /** joints (each one a pivot that can bend); the tail has this many sleeves */
+  segs: number;
+  /** length of each sleeve, rig units */
+  segLen: number;
+  /** radius at 0..1 along the tail (0 = root, 1 = tip); keep it non-increasing for a taper */
+  radius: (u: number) => number;
+  /** material of sleeve i (a darker or paler tip) */
+  material: (i: number) => THREE.Material;
+  /** radial segments of the tube (smoothness) */
+  sides?: number;
+}
+
+/** A tail built by tailChain: `joints[0]` is the base pivot, each next joint is a child at the end of the previous sleeve. */
+export interface TailChain {
+  joints: THREE.Group[];
+  /** radius at each joint, root first, plus the tip (segs + 1 values) */
+  radii: number[];
+  segLen: number;
+}
+
+/**
+ * One smooth, tapered tail on a joint chain (the cat's construction, shared): every joint holds a sphere of the tail's
+ * radius there and a cone-sleeve from that radius to the next joint's. Where a joint bends, its sphere fills the crease,
+ * so the tail reads as one bending tube with no beads, gaps or visible joints, and every mesh keeps its rest geometry
+ * (coat patterns are baked once, coat.ts bakeRest). Bend a joint with rotation.x (+ = up) and wag with rotation.y.
+ */
+export function tailChain(o: TailChainOptions): TailChain {
+  const sides = o.sides ?? 16;
+  const radii: number[] = [];
+  for (let i = 0; i <= o.segs; i++) radii.push(o.radius(i / o.segs));
+  const joints: THREE.Group[] = [];
+  let parent: THREE.Group | null = null;
+  for (let i = 0; i < o.segs; i++) {
+    const j = new THREE.Group();
+    j.name = `tail${i}`;
+    if (parent) {
+      j.position.z = -o.segLen;
+      parent.add(j);
+    }
+    const m = o.material(i);
+    const ball = sphere(radii[i], m, 1, 1, 1, sides);
+    const sleeve = cylinder(radii[i], radii[i + 1], o.segLen, m, sides);
+    sleeve.rotation.x = Math.PI / 2; // +y (the radius at this joint) points at the joint, -y at the next one
+    sleeve.position.z = -o.segLen / 2;
+    j.add(ball, sleeve);
+    if (i === o.segs - 1) {
+      const tip = sphere(radii[i + 1], m, 1, 1, 1, sides);
+      tip.position.z = -o.segLen;
+      j.add(tip);
+    }
+    joints.push(j);
+    parent = j;
+  }
+  return { joints, radii, segLen: o.segLen };
+}
+
+/**
+ * A travelling wag for a tail chain: joint i swings `amp` (rad, spread over the chain) `lag` rad behind the joint before
+ * it, so the tip follows the root a beat late and the tail swishes like a whip instead of swinging as a stiff stick.
+ */
+export function tailWave(time: number, rate: number, amp: number, i: number, n: number, lag = 0.55): number {
+  const share = i === 0 ? 0.45 : 1; // the root moves least; the rest share the swing
+  return (Math.sin(time * rate - i * lag) * amp * share) / Math.max(1, n * 0.55);
+}
