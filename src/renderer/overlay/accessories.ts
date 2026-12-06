@@ -580,6 +580,7 @@ export function wearAnchor(rig: PetRig): THREE.Object3D | null {
 
 /** Remove and free whatever the rig wears. */
 export function undress(rig: PetRig): void {
+  rig.setHeadwear?.(null);
   const anchors = new Set<THREE.Object3D>();
   const head = wearAnchor(rig);
   if (head) anchors.add(head);
@@ -617,6 +618,7 @@ export function dress(rig: PetRig, species: string, wear: Wear): void {
     mesh.scale.set(fit.s * (fit.sx ?? 1), fit.s, fit.s);
     mesh.rotation.x = fit.rx ?? 0;
     g.add(mesh);
+    if (slot === 'head') rig.setHeadwear?.(id);
   }
   if (g.children.length) anchor.add(g);
 }

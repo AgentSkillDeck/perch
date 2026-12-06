@@ -83,6 +83,14 @@ export function danceMove(t: number, seed = 0): DanceMove {
   return DANCE_MOVES[prev]!;
 }
 
+/**
+ * Head items that leave the crest free: a bow or clip at one side, and the ring of a crown, tiara or flower crown (the
+ * crest rises out of the middle). Every other head item covers the crown (the floating halo too: a raised crest went
+ * straight through it): under it the crest folds flat and tucks in under the brim, whatever the mood, and rises again
+ * once the hat comes off.
+ */
+export const CREST_FREE_HATS: ReadonlySet<string> = new Set(['bow', 'golden-bow', 'gum-leaf', 'flower-crown', 'tiny-crown', 'opal-tiara']);
+
 /** Hover-scratch: how close the cursor's glance must be (0 = right on the head) for it to bow its head. */
 export const SCRATCH_GLANCE = 0.38;
 
@@ -304,6 +312,7 @@ export function createCockatoo(): PetRig {
   // the crest: seven recurved feathers rooted along the crown, longest in the middle
   const crestG = new THREE.Group();
   crestG.position.set(0, 0.095, 0.03);
+  crestG.name = 'crest';
   const feathers: Feather[] = [];
   for (let i = 0; i < CREST_N; i++) {
     const f = -1 + (2 * i) / (CREST_N - 1);
@@ -322,6 +331,9 @@ export function createCockatoo(): PetRig {
   let sitK = 0;
   let sleepK = 0;
   let crest = 0.1;
+  // under a covering hat: 1 = the crest folded and tucked under the brim
+  let covered = false;
+  let tuck = 0;
   let flyK = 0;
   let hangK = 0;
   let scratchK = 0;
@@ -357,6 +369,23 @@ export function createCockatoo(): PetRig {
     beakM.color.set(p.beak ?? '#2a2b2e');
     legM.color.set(p.feet ?? '#55575c');
     eyes.setColors(p.eye);
+  }
+
+  /** Folded under a hat the crest also shortens and drops a little, so not even its tips show past the brim. */
+  function tuckCrest() {
+    crestG.scale.setScalar(1 - 0.65 * tuck);
+    crestG.position.y = 0.095 - 0.025 * tuck;
+  }
+
+  /** Dressing is instant: a covering hat folds the crest at once (no frame of crest through the hat). */
+  function setHeadwear(id: string | null) {
+    covered = !!id && !CREST_FREE_HATS.has(id);
+    if (covered) {
+      crest = 0;
+      tuck = 1;
+    }
+    tuckCrest();
+    writeCrest(0);
   }
 
   function writeCrest(flick: number) {
@@ -419,16 +448,20 @@ export function createCockatoo(): PetRig {
     if (anim === 'fly') crestTarget = 0.05; // sleeked back in flight
     if (sq > 0.2) crestTarget = Math.max(crestTarget, 0.8);
     crestTarget = Math.max(crestTarget, 0.55 * hoverK, scratchK);
+    if (covered) crestTarget = 0; // a hat on: the crest stays folded under it whatever the mood
     // up fast, down slowly
-    crest = approach(crest, crestTarget, crestTarget > crest ? 14 : 2.5, dt);
-    const flick = tw.k('earFlick', 0.35);
+    crest = approach(crest, crestTarget, crestTarget > crest ? 14 : covered ? 14 : 2.5, dt);
+    tuck = approach(tuck, covered ? 1 : 0, 10, dt);
+    tuckCrest();
+    const flick = tw.k('earFlick', 0.35) * (1 - tuck);
     writeCrest(flick);
     root.userData.crest = crest;
     root.userData.scratch = scratchK;
     root.userData.hang = hangK;
     // still easing towards a hover or scratch pose: the overlay keeps drawing until it settles (at rest it draws only on
     // keyframes, which would freeze the bow half-way)
-    root.userData.settling = Math.abs(crest - crestTarget) > 0.02 || Math.abs(scratchK - scratchTarget) > 0.02 || (near ? hoverK < 0.98 : hoverK > 0.02);
+    root.userData.tuck = tuck;
+    root.userData.settling = Math.abs(crest - crestTarget) > 0.02 || Math.abs(tuck - (covered ? 1 : 0)) > 0.02 || Math.abs(scratchK - scratchTarget) > 0.02 || (near ? hoverK < 0.98 : hoverK > 0.02);
 
     // --- breathing and fluff ---
     const breath = anim === 'breathe' ? p.breath : Math.sin(time * (sleeping ? 1.3 : 2.4));
@@ -719,6 +752,7 @@ export function createCockatoo(): PetRig {
     update,
     mouth: mouthAnchor,
     head,
+    setHeadwear,
     legs,
     dispose: () => disposeGroup(root),
   };

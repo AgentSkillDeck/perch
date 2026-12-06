@@ -58,8 +58,9 @@ export const SLOT_ANCHORS: Readonly<Record<string, Readonly<Record<WearSlot, Fit
     face: { x: 0, y: 0.025, z: 0.262, s: 0.85 },
     neck: { x: 0, y: -0.2, z: 0, s: 1.05, rx: 0.1 },
   },
+  // hats sit up on the crown between and just behind the bulging eyes (lower, they hid behind them)
   frog: {
-    head: { x: 0, y: 0.19, z: -0.1, s: 0.85 },
+    head: { x: 0, y: 0.245, z: -0.03, s: 0.78, rx: -0.2 },
     face: { x: 0, y: 0.17, z: 0.2, s: 1.3, sx: 1.25 },
     neck: { x: 0, y: -0.15, z: -0.02, s: 1.2, rx: 0.1 },
   },
@@ -94,7 +95,8 @@ export const SLOT_ANCHORS: Readonly<Record<string, Readonly<Record<WearSlot, Fit
     face: { x: 0, y: 0.02, z: 0.072, s: 0.42 },
     neck: { x: 0, y: -0.08, z: -0.01, s: 0.42, rx: 0.3 },
   },
-  // a round head (r 0.115) with the crest rooted on the crown: hats sit behind the crest, the neck slot on the chest
+  // a round head (r 0.115) with the crest rooted on the crown: a covering hat folds the crest under it (cockatoo.ts
+  // CREST_FREE_HATS), a bow or crown leaves it free; the neck slot sits on the chest
   cockatoo: {
     head: { x: 0, y: 0.1, z: -0.035, s: 0.58 },
     face: { x: 0, y: 0.022, z: 0.1, s: 0.55 },
@@ -118,10 +120,11 @@ export const FIT_OVERRIDES: Readonly<Record<string, Readonly<Record<string, Part
     'tiny-crown': { s: 0.85 },
     headphones: { s: 1.02, y: 0.2 },
   },
-  // the eyes sit on top of the head: hats go behind them
+  // the eyes bulge above the head line: hats sit up on the crown just behind the eye bumps, tipped back a little; the
+  // beanie and the headphones are wider than the gap between the bumps, so they sit further back
   frog: {
-    beanie: { y: 0.15, z: -0.12 },
-    headphones: { y: 0.1, z: -0.06, s: 1.05 },
+    beanie: { y: 0.2, z: -0.1, rx: -0.3 },
+    headphones: { y: 0.21, z: -0.07, s: 1.05 },
   },
   slime: {
     headphones: { y: 0.72, s: 1.6 },
