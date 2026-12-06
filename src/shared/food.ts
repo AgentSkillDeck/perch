@@ -29,6 +29,14 @@ export interface FoodDef {
 
 const COOKIE: FoodDef = { id: 'cookie', name: 'cookie', emoji: '🍪', kind: 'ok', color: '#c98a4b' };
 
+/** The dog family's food: a bone is the favourite, a carrot will do, broccoli gets buried. */
+const DOG_FOOD: FoodDef[] = [
+  { id: 'bone', name: 'bone', emoji: '🦴', kind: 'fav', color: '#efe6d6' },
+  { id: 'carrot', name: 'carrot', emoji: '🥕', kind: 'ok', color: '#f28c28' },
+  { id: 'broccoli', name: 'broccoli', emoji: '🥦', kind: 'dislike', refuse: 'bury', color: '#5aa04a' },
+  COOKIE,
+];
+
 export const FOODS: Record<string, FoodDef[]> = {
   cat: [
     { id: 'fish', name: 'fish', emoji: '🐟', kind: 'fav', color: '#7fb3d5' },
@@ -36,12 +44,9 @@ export const FOODS: Record<string, FoodDef[]> = {
     { id: 'kibble', name: 'dog kibble', emoji: '🦴', kind: 'dislike', refuse: 'push', color: '#e8dcc8' },
     COOKIE,
   ],
-  dog: [
-    { id: 'bone', name: 'bone', emoji: '🦴', kind: 'fav', color: '#efe6d6' },
-    { id: 'carrot', name: 'carrot', emoji: '🥕', kind: 'ok', color: '#f28c28' },
-    { id: 'broccoli', name: 'broccoli', emoji: '🥦', kind: 'dislike', refuse: 'bury', color: '#5aa04a' },
-    COOKIE,
-  ],
+  dog: DOG_FOOD,
+  retriever: DOG_FOOD,
+  doodle: DOG_FOOD,
   dragon: [
     { id: 'gem', name: 'gem', emoji: '💎', kind: 'fav', color: '#7fd4ff' },
     { id: 'chilli', name: 'chilli', emoji: '🌶️', kind: 'ok', after: 'firepuff', color: '#e03a2f' },

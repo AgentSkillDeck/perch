@@ -36,6 +36,8 @@
   "invites": {
     "cat": { "desc": "headbutt toward the cursor, then a chirp", "anim": "reach", "then": "happy", "sound": "chirp" },
     "dog": { "desc": "play bow and tail wag", "anim": "bow", "then": "happy", "sound": "call" },
+    "retriever": { "desc": "brings a toy over, drops it at the cursor and sits, tail sweeping", "anim": "bow", "then": "sit", "sound": "call" },
+    "doodle": { "desc": "a bouncy prance on the spot, then a big head tilt", "anim": "dance", "then": "think", "sound": "call" },
     "bunny": { "desc": "binky", "anim": "binky", "then": "happy", "sound": null },
     "hamster": { "desc": "cheek-stuff show", "anim": "gulp", "then": "happy", "sound": "squeak" },
     "duck": { "desc": "strut past the cursor and back", "anim": "strut", "then": "idle", "sound": "call" },
@@ -74,7 +76,7 @@
       "pickupMs": 500,
       "dropMs": 400,
       "tongueReachPx": 300,
-      "styles": { "dog": "retrieve", "cat": "bat", "bunny": "bat", "frog": "tongue", "slime": "absorb", "hamster": "absorb", "penguin": "slide", "dragon": "hoard", "duck": "peck", "guineapig": "bat" }
+      "styles": { "dog": "retrieve", "retriever": "retrieve", "doodle": "retrieve", "cat": "bat", "bunny": "bat", "frog": "tongue", "slime": "absorb", "hamster": "absorb", "penguin": "slide", "dragon": "hoard", "duck": "peck", "guineapig": "bat" }
     },
     "laser": {
       "species": ["cat"],
@@ -88,7 +90,7 @@
       "pounceRangeWidths": 5
     },
     "tug": {
-      "species": ["dog"],
+      "species": ["dog", "retriever", "doodle"],
       "grabRangeWidths": 1.5,
       "maxMs": 15000,
       "dogLetsGoMs": 12000,

@@ -1,3 +1,4 @@
+import { isDog } from '../sound-map.js';
 import type { Trick } from './types.js';
 
 export const wave: Trick = {
@@ -8,8 +9,8 @@ export const wave: Trick = {
   holdMs: 1600,
   anim: 'wave',
   run(ctx) {
-    ctx.after(200, () => ctx.bubble(ctx.species === 'duck' ? 'quack!' : ctx.species === 'dog' ? 'hi hi hi' : 'hi!', 1400));
+    ctx.after(200, () => ctx.bubble(ctx.species === 'duck' ? 'quack!' : isDog(ctx.species) ? 'hi hi hi' : 'hi!', 1400));
     if (ctx.species === 'duck') ctx.sound('quack');
-    else if (ctx.species === 'dog') ctx.sound('woof');
+    else if (isDog(ctx.species)) ctx.sound('woof');
   },
 };

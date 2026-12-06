@@ -1,0 +1,461 @@
+{
+  "$comment": "Season lines (doodle): winter, festive, Christmas, New Year, Halloween, birthday and came-home day moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts doodle",
+  "species": "doodle",
+  "version": 1,
+  "lines": [
+    {
+      "id": "doodle-season-001",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Snow! My curls will catch all of it!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-002",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Morning! It's white outside! I'm going to bounce in it!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-003",
+      "set": "winter",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Chilly day. Good thing I'm mostly fluff.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-004",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Got snowballs stuck in my curls. Wearing them proudly.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-005",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Curled up on your feet. Teddy bear heater.",
+      "emoji": [
+        "🐾"
+      ]
+    },
+    {
+      "id": "doodle-season-006",
+      "set": "winter",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Lying by the heater. Curls going extra fluffy.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-007",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Shake! Shake! Curls are snow-free! Nearly!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-008",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Bounced in a snow drift. Came out a snow doodle.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-009",
+      "set": "winter",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Snow prance! Front paws high! Very elegant!",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-season-010",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Festive season! Shiny things! Visitors! Bouncing!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-season-011",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Fairy lights! I'll follow you while you hang them.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-012",
+      "set": "festive",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Everyone's home! I can follow everyone at once!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-013",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "silly",
+      "action": "none",
+      "say": "Something smells baked. Prancing near the oven. Hopefully.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-014",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "happy",
+      "action": "none",
+      "say": "Lights went on. Did a happy twirl. Felt festive.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-015",
+      "set": "festive",
+      "trigger": "idle",
+      "mood": "calm",
+      "action": "sit",
+      "say": "Sitting under the tree like a fluffy present.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-016",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Presents! A squeaky one? Please be a squeaky one!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-017",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Paper everywhere! Some in my curls! Festive look!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-018",
+      "set": "festive",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "A new toy! Victory lap of the lounge room!",
+      "emoji": [
+        "🎾"
+      ]
+    },
+    {
+      "id": "doodle-season-019",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Merry Christmas! I'm wearing a bow! Well, a curl.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-020",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Right beside you this Christmas. Where else would I be?",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-season-021",
+      "set": "christmas",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Christmas! I followed the turkey smell. Twice.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-022",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Unwrapping help! I'm extremely good at it!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-023",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Found the ribbon. It's mine now. Merry me.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-024",
+      "set": "christmas",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "A cosy day. You, me and a squeaky reindeer.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-025",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "New year! New squeaky toys! Same favourite human!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-season-026",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "calm",
+      "action": "none",
+      "say": "Brand new year. I'll still be right behind you.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-027",
+      "set": "newyear",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "My resolution: follow you even more closely.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-028",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Countdown! Prance! Prance! Prance! Happy new year!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-029",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Loud bangs! Hiding under your arm. Bravely.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-030",
+      "set": "newyear",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year of being your shadow. Lovely.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-031",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Pumpkins! I'll dress up as a sheep! Oh wait.",
+      "emoji": [
+        "👀"
+      ]
+    },
+    {
+      "id": "doodle-season-032",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Costumes at the door! I want to meet everyone!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-033",
+      "set": "halloween",
+      "trigger": "greet",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "A spooky shadow! It followed me! Oh. It's mine.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-034",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Boo! I'm a sheet with curls! Very spooky!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-035",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Trick or treat? Prancing for treats. Works every time.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-036",
+      "set": "halloween",
+      "trigger": "trick",
+      "mood": "dramatic",
+      "action": "none",
+      "say": "Growled at a pumpkin. Then licked it. We're fine.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-037",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "My birthday! Bouncing! Bouncing all day!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-season-038",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Another year as your shadow. Best job ever.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-season-039",
+      "set": "birthday",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Birthday teddy bear! Cake, please. Doodle sized.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-040",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Party prance! Confetti in my curls! Keeping it!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-041",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Is there a cake? I did my best head tilt.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-042",
+      "set": "birthday",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my party. Following you to bed later.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-043",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "happy",
+      "say": "Came home day! The day I got my favourite person!",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "doodle-season-044",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "This is the day you brought me home. Still glad.",
+      "emoji": [
+        "💛"
+      ]
+    },
+    {
+      "id": "doodle-season-045",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "silly",
+      "action": "none",
+      "say": "Gotcha day! I've followed you every day since.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-046",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Home day bounce! The bounciest one this year!",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-047",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "A slice of cake? I'll prance for it. Watch.",
+      "emoji": []
+    },
+    {
+      "id": "doodle-season-048",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Best home for a curly dog. Thank you.",
+      "emoji": []
+    }
+  ]
+}

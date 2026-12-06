@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (hamster): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts hamster",
+  "$comment": "Season lines (hamster): winter, festive, Christmas, New Year, Halloween, birthday and came-home day moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts hamster",
   "species": "hamster",
   "version": 1,
   "lines": [
@@ -418,6 +418,66 @@
       "emoji": [
         "🐹"
       ]
+    },
+    {
+      "id": "hamster-season-043",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Came home day! Moved in with one seed. Look at me now.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "hamster-season-044",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "This is the day I came home. Best burrow ever.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "hamster-season-045",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "Gotcha day. Marked in my diary. In crumbs.",
+      "emoji": [
+        "💼"
+      ]
+    },
+    {
+      "id": "hamster-season-046",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "happy",
+      "action": "none",
+      "say": "Home day zoomies! Round the wheel twice!",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-047",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "Stashing cake for next year's home day.",
+      "emoji": []
+    },
+    {
+      "id": "hamster-season-048",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Thank you for my cosy home. Tiny squeak.",
+      "emoji": []
     }
   ]
 }

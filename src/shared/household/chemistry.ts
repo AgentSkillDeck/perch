@@ -37,6 +37,9 @@ export interface Temper {
 export const TEMPERS: Record<string, Temper> = {
   cat: { rough: 1.2, gentle: false, chaser: 0.9, showoff: 0.6, pouncer: 1.6, aloof: true, groomer: 1.4 },
   dog: { rough: 1.3, gentle: false, chaser: 1.3, showoff: 0.9, pouncer: 0.8, aloof: false, herder: 1.4, baller: 1.6 },
+  // a retriever: soft and gentle with everyone, mad about a ball game; a doodle: a bouncy show-off and a chaser
+  retriever: { rough: 0.8, gentle: true, chaser: 1.2, showoff: 0.8, pouncer: 0.5, aloof: false, baller: 2.0, groomer: 1.3 },
+  doodle: { rough: 1.0, gentle: false, chaser: 1.4, showoff: 1.4, pouncer: 0.7, aloof: false, baller: 1.5 },
   dragon: { rough: 1.0, gentle: false, chaser: 0.8, showoff: 1.6, pouncer: 0.5, aloof: false },
   duck: { rough: 0.7, gentle: false, chaser: 1.6, showoff: 1.3, pouncer: 0.3, aloof: false },
   penguin: { rough: 0.6, gentle: false, chaser: 1.0, showoff: 1.2, pouncer: 0.2, aloof: false },
@@ -176,6 +179,8 @@ export const SHOW_OFF_MOVE: Record<string, string> = {
   slime: 'split',
   cat: 'stretch',
   dog: 'spin',
+  retriever: 'spin',
+  doodle: 'dance',
 };
 
 /** Species that show off with a real flight over the other pet. */

@@ -73,6 +73,9 @@ export const SIGNATURES: Record<string, readonly string[]> = {
   duck: ['shortFlight', 'flapHop', 'panicRun'],
   dragon: ['skyGlide', 'hover', 'sneezeFire', 'flightAttempt'],
   dog: ['restlessPatrol', 'seekAttention', 'zoomies', 'tailChase'],
+  // a retriever brings you things and leans on you; a doodle prances and follows you about (research: breed behaviour)
+  retriever: ['bringGift', 'leanIn', 'seekAttention', 'zoomies'],
+  doodle: ['happyPrance', 'velcroFollow', 'seekAttention', 'zoomies'],
   cat: ['zoomies', 'knockOff', 'pointerSit'],
   penguin: ['bellySlide', 'flipperFlap'],
   frog: ['bigLeap', 'tongueSnap'],
@@ -89,6 +92,8 @@ export const BIG_MOVES: Record<string, readonly string[]> = {
   duck: ['shortFlight', 'panicRun'],
   dragon: ['skyGlide'],
   dog: ['zoomies'],
+  retriever: ['zoomies'],
+  doodle: ['zoomies'],
   cat: ['zoomies'],
   penguin: ['bellySlide'],
   bunny: ['zoomies'],
@@ -103,6 +108,8 @@ export const BIG_MOVES: Record<string, readonly string[]> = {
 /** Signatures that try to get the user's attention (the dog's visit, the cat's pointer sit, the wheek for food). */
 export const ATTENTION_SEEKING: Record<string, readonly string[]> = {
   dog: ['seekAttention'],
+  retriever: ['seekAttention', 'bringGift', 'leanIn'],
+  doodle: ['seekAttention', 'velcroFollow'],
   cat: ['pointerSit'],
   guineapig: ['wheek'],
 };

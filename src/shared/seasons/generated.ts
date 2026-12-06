@@ -417,6 +417,64 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "🐰"
         ]
+      },
+      {
+        "id": "bunny-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! The day I picked you. Binkies all round.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "bunny-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I hopped into your life. Still glad.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "bunny-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day. Technically I got you. Carrot please.",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Party binky for my home day!",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Cake on home day? Nibbling the edge. Politely.",
+        "emoji": []
+      },
+      {
+        "id": "bunny-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Best burrow I ever found. Thank you.",
+        "emoji": []
       }
     ]
   },
@@ -825,6 +883,64 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "😼"
         ]
+      },
+      {
+        "id": "cat-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "The anniversary of my arrival. You chose well.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Came home day. I'd pick this house again. Probably.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "cat-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Gotcha day. I'll permit one extra chin scratch.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "cat-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "A party for my arrival? I'll sit on the cake box.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Confetti for the day I moved in. Deserved.",
+        "emoji": []
+      },
+      {
+        "id": "cat-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Home is wherever you leave a warm jumper.",
+        "emoji": []
       }
     ]
   },
@@ -1243,6 +1359,524 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "🐾"
         ]
+      },
+      {
+        "id": "dog-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! The best day! I remember the car ride!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "dog-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day you brought me home. Best day ever.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "dog-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day! You got me! I got you! We both win!",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day party! Tail going full speed!",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Is the cake for me? It smells like it's for me.",
+        "emoji": []
+      },
+      {
+        "id": "dog-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Thanks for picking me. I'd pick you every time.",
+        "emoji": []
+      }
+    ]
+  },
+  "doodle": {
+    "species": "doodle",
+    "version": 1,
+    "lines": [
+      {
+        "id": "doodle-season-001",
+        "set": "winter",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Snow! My curls will catch all of it!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-002",
+        "set": "winter",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Morning! It's white outside! I'm going to bounce in it!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-003",
+        "set": "winter",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "Chilly day. Good thing I'm mostly fluff.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-004",
+        "set": "winter",
+        "trigger": "idle",
+        "mood": "silly",
+        "action": "none",
+        "say": "Got snowballs stuck in my curls. Wearing them proudly.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-005",
+        "set": "winter",
+        "trigger": "idle",
+        "mood": "happy",
+        "action": "none",
+        "say": "Curled up on your feet. Teddy bear heater.",
+        "emoji": [
+          "🐾"
+        ]
+      },
+      {
+        "id": "doodle-season-006",
+        "set": "winter",
+        "trigger": "idle",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Lying by the heater. Curls going extra fluffy.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-007",
+        "set": "winter",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Shake! Shake! Curls are snow-free! Nearly!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-008",
+        "set": "winter",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Bounced in a snow drift. Came out a snow doodle.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-009",
+        "set": "winter",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Snow prance! Front paws high! Very elegant!",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "doodle-season-010",
+        "set": "festive",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Festive season! Shiny things! Visitors! Bouncing!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "doodle-season-011",
+        "set": "festive",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Fairy lights! I'll follow you while you hang them.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-012",
+        "set": "festive",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Everyone's home! I can follow everyone at once!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-013",
+        "set": "festive",
+        "trigger": "idle",
+        "mood": "silly",
+        "action": "none",
+        "say": "Something smells baked. Prancing near the oven. Hopefully.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-014",
+        "set": "festive",
+        "trigger": "idle",
+        "mood": "happy",
+        "action": "none",
+        "say": "Lights went on. Did a happy twirl. Felt festive.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-015",
+        "set": "festive",
+        "trigger": "idle",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Sitting under the tree like a fluffy present.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-016",
+        "set": "festive",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Presents! A squeaky one? Please be a squeaky one!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-017",
+        "set": "festive",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Paper everywhere! Some in my curls! Festive look!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-018",
+        "set": "festive",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "A new toy! Victory lap of the lounge room!",
+        "emoji": [
+          "🎾"
+        ]
+      },
+      {
+        "id": "doodle-season-019",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Merry Christmas! I'm wearing a bow! Well, a curl.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-020",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Right beside you this Christmas. Where else would I be?",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "doodle-season-021",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Christmas! I followed the turkey smell. Twice.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-022",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Unwrapping help! I'm extremely good at it!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-023",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Found the ribbon. It's mine now. Merry me.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-024",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A cosy day. You, me and a squeaky reindeer.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-025",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New year! New squeaky toys! Same favourite human!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "doodle-season-026",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "Brand new year. I'll still be right behind you.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-027",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "My resolution: follow you even more closely.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-028",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Countdown! Prance! Prance! Prance! Happy new year!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-029",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Loud bangs! Hiding under your arm. Bravely.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-030",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Another year of being your shadow. Lovely.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-031",
+        "set": "halloween",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Pumpkins! I'll dress up as a sheep! Oh wait.",
+        "emoji": [
+          "👀"
+        ]
+      },
+      {
+        "id": "doodle-season-032",
+        "set": "halloween",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Costumes at the door! I want to meet everyone!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-033",
+        "set": "halloween",
+        "trigger": "greet",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "A spooky shadow! It followed me! Oh. It's mine.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-034",
+        "set": "halloween",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Boo! I'm a sheet with curls! Very spooky!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-035",
+        "set": "halloween",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Trick or treat? Prancing for treats. Works every time.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-036",
+        "set": "halloween",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Growled at a pumpkin. Then licked it. We're fine.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-037",
+        "set": "birthday",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "My birthday! Bouncing! Bouncing all day!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "doodle-season-038",
+        "set": "birthday",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Another year as your shadow. Best job ever.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "doodle-season-039",
+        "set": "birthday",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Birthday teddy bear! Cake, please. Doodle sized.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-040",
+        "set": "birthday",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Party prance! Confetti in my curls! Keeping it!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-041",
+        "set": "birthday",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Is there a cake? I did my best head tilt.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-042",
+        "set": "birthday",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Thank you for my party. Following you to bed later.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Came home day! The day I got my favourite person!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "doodle-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day you brought me home. Still glad.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "doodle-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day! I've followed you every day since.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day bounce! The bounciest one this year!",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "A slice of cake? I'll prance for it. Watch.",
+        "emoji": []
+      },
+      {
+        "id": "doodle-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Best home for a curly dog. Thank you.",
+        "emoji": []
       }
     ]
   },
@@ -1665,6 +2299,64 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Counted down with a small puff each. Smoky but fun.",
         "emoji": []
+      },
+      {
+        "id": "dragon-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Today I claimed this house as my lair. A fine day.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "dragon-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Came home day. Of all the hoards, I chose you.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "dragon-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Gotcha day! The day my treasure got a keeper.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Smoke rings for my home day. Admire them.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Warmed the cake candles early. Out of joy.",
+        "emoji": []
+      },
+      {
+        "id": "dragon-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Warmest lair I've ever had. Thank you.",
+        "emoji": []
       }
     ]
   },
@@ -2081,6 +2773,66 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "🦆"
         ]
+      },
+      {
+        "id": "duck-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! Best pond I ever waddled into!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "duck-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I paddled home to you. Quack.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "duck-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Gotcha day. You got the finest duck available.",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day flap! Feathers everywhere!",
+        "emoji": []
+      },
+      {
+        "id": "duck-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Is there a bread cake? For the occasion?",
+        "emoji": [
+          "🍞"
+        ]
+      },
+      {
+        "id": "duck-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Confetti! A parade! For me! I'm moved.",
+        "emoji": []
       }
     ]
   },
@@ -2498,6 +3250,66 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "mood": "silly",
         "action": "none",
         "say": "Counting down by hops. Ran out of hops at two.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "Came home day. Found my lily pad that day.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day you brought me home. Good pond.",
+        "emoji": [
+          "💚"
+        ]
+      },
+      {
+        "id": "frog-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Gotcha day. A small, damp celebration.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "frog-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day hop. A big one, for once.",
+        "emoji": []
+      },
+      {
+        "id": "frog-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Is the cake fly flavour this time? Hopeful.",
+        "emoji": [
+          "🪰"
+        ]
+      },
+      {
+        "id": "frog-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "calm",
+        "action": "none",
+        "say": "Sitting in the confetti. Very content.",
         "emoji": []
       }
     ]
@@ -2918,6 +3730,66 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "mood": "gentle",
         "action": "none",
         "say": "Counted down with tiny wheeks. A soft new year.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! Wheek wheek wheek!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "guineapig-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I came home to you. Best hay ever.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "guineapig-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day! Celebrating with extra lettuce, please.",
+        "emoji": [
+          "🥬"
+        ]
+      },
+      {
+        "id": "guineapig-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day popcorn! Boing, boing!",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Confetti in my hidey. Keeping it.",
+        "emoji": []
+      },
+      {
+        "id": "guineapig-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Thank you for my home. Soft little purr.",
         "emoji": []
       }
     ]
@@ -3341,6 +4213,66 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "emoji": [
           "🐹"
         ]
+      },
+      {
+        "id": "hamster-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! Moved in with one seed. Look at me now.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "hamster-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I came home. Best burrow ever.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "hamster-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Gotcha day. Marked in my diary. In crumbs.",
+        "emoji": [
+          "💼"
+        ]
+      },
+      {
+        "id": "hamster-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day zoomies! Round the wheel twice!",
+        "emoji": []
+      },
+      {
+        "id": "hamster-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Stashing cake for next year's home day.",
+        "emoji": []
+      },
+      {
+        "id": "hamster-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Thank you for my cosy home. Tiny squeak.",
+        "emoji": []
       }
     ]
   },
@@ -3763,6 +4695,64 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Counted down with tiny hops. A soft new year.",
         "emoji": []
+      },
+      {
+        "id": "kangaroo-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! Best mob I ever joined!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "kangaroo-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I hopped home to you. Good day, mate.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "kangaroo-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day. Pretty sure I got you, actually.",
+        "emoji": []
+      },
+      {
+        "id": "kangaroo-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day boings! Big ones!",
+        "emoji": []
+      },
+      {
+        "id": "kangaroo-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Cake? I'll keep a slice in the pouch for later.",
+        "emoji": []
+      },
+      {
+        "id": "kangaroo-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Thanks for having me, mate. Best paddock.",
+        "emoji": []
       }
     ]
   },
@@ -4146,6 +5136,60 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "mood": "gentle",
         "action": "none",
         "say": "Counted down with soft trills. A gentle new year.",
+        "emoji": []
+      },
+      {
+        "id": "lyrebird-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! I'll sing every song I've learnt here!",
+        "emoji": []
+      },
+      {
+        "id": "lyrebird-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I found my patch of forest. Here.",
+        "emoji": []
+      },
+      {
+        "id": "lyrebird-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day. I can do the sound of the front door.",
+        "emoji": []
+      },
+      {
+        "id": "lyrebird-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day display! Tail all the way up!",
+        "emoji": []
+      },
+      {
+        "id": "lyrebird-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Copying the party popper. Pop! Nailed it.",
+        "emoji": []
+      },
+      {
+        "id": "lyrebird-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Best home a songbird could ask for.",
         "emoji": []
       }
     ]
@@ -4560,6 +5604,526 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "mood": "silly",
         "action": "none",
         "say": "Counted down, then did a tiny flipper dance.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "proud",
+        "action": "none",
+        "say": "Came home day. A dignified anniversary.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day I waddled in. Most agreeable home.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "penguin-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Gotcha day. I'll permit a small cheer.",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "penguin-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day shuffle! Short but sincere.",
+        "emoji": []
+      },
+      {
+        "id": "penguin-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "proud",
+        "action": "none",
+        "say": "Celebratory fish would be most fitting.",
+        "emoji": [
+          "🐟"
+        ]
+      },
+      {
+        "id": "penguin-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "A fine colony of two. Thank you.",
+        "emoji": []
+      }
+    ]
+  },
+  "retriever": {
+    "species": "retriever",
+    "version": 1,
+    "lines": [
+      {
+        "id": "retriever-season-001",
+        "set": "winter",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Snow day! Can we go out? Can we roll in it?",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-002",
+        "set": "winter",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Morning! Outside's gone all crunchy. I approve.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-003",
+        "set": "winter",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "Chilly morning. Perfect for a long walk, I reckon.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-004",
+        "set": "winter",
+        "trigger": "idle",
+        "mood": "silly",
+        "action": "none",
+        "say": "Brought in a snowball. It's gone now. Sorry about the floor.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-005",
+        "set": "winter",
+        "trigger": "idle",
+        "mood": "happy",
+        "action": "none",
+        "say": "Warm paws on cold floors. Leaning on you for heat.",
+        "emoji": [
+          "🐾"
+        ]
+      },
+      {
+        "id": "retriever-season-006",
+        "set": "winter",
+        "trigger": "idle",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Lying by the heater like a big rug.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-007",
+        "set": "winter",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Shake! Snow everywhere! Retriever-sized shake!",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-008",
+        "set": "winter",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Fetched a snowball. It melted in my mouth. Again?",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-009",
+        "set": "winter",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Rolled in the snow. Golden on top, white underneath.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "retriever-season-010",
+        "set": "festive",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Festive season! So many visitors to love!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "retriever-season-011",
+        "set": "festive",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "The tree came inside! Is it a stick? Biggest stick?",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-012",
+        "set": "festive",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Everyone's home! Leaning on all of them in turn.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-013",
+        "set": "festive",
+        "trigger": "idle",
+        "mood": "silly",
+        "action": "none",
+        "say": "Something baked smells amazing. Sitting very nicely.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-014",
+        "set": "festive",
+        "trigger": "idle",
+        "mood": "happy",
+        "action": "none",
+        "say": "Carried a bauble around. Gently. Gave it back.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-015",
+        "set": "festive",
+        "trigger": "idle",
+        "mood": "calm",
+        "action": "sit",
+        "say": "Tail sweeping the floor by the lights. Content.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-016",
+        "set": "festive",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "A present! I'll carry it for you! Soft mouth!",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-017",
+        "set": "festive",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Unwrapped it. Then brought you the paper as well.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-018",
+        "set": "festive",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Tennis balls! A whole tin! Best gift in the world!",
+        "emoji": [
+          "🎾"
+        ]
+      },
+      {
+        "id": "retriever-season-019",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Merry Christmas! I brought you a slipper. And love.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-020",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Just you this Christmas. That's all I wanted, really.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "retriever-season-021",
+        "set": "christmas",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Christmas! Is lunch soon? Asking for me.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-022",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Fetched the ribbon. Fetched the bow. Fetching joy.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-023",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Waiting by the table. Just in case. Sitting perfectly.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-024",
+        "set": "christmas",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Best day. You, me, a full tummy and a nap.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-025",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "New year! More walks, more swims, more you!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "retriever-season-026",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "calm",
+        "action": "none",
+        "say": "A brand new year. Same good dog. Same good human.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-027",
+        "set": "newyear",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "My resolution: carry more things. Gently.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-028",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Countdown! Three, two, one, ball!",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-029",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Loud bangs outside! Leaning on you. Very close.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-030",
+        "set": "newyear",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Another year of leaning on you. Lucky me.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-031",
+        "set": "halloween",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Pumpkins everywhere! Can I carry one? A small one?",
+        "emoji": [
+          "👀"
+        ]
+      },
+      {
+        "id": "retriever-season-032",
+        "set": "halloween",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Visitors in costumes! New friends at the door!",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-033",
+        "set": "halloween",
+        "trigger": "greet",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "A spooky mask? Wagged at it. Friends now.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-034",
+        "set": "halloween",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Boo! Did that work? My tail gave it away.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-035",
+        "set": "halloween",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Treats for the trick-or-treaters? I'll hand them out.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-036",
+        "set": "halloween",
+        "trigger": "trick",
+        "mood": "dramatic",
+        "action": "none",
+        "say": "Spooky noise. Investigated. It was me. I'm fine.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-037",
+        "set": "birthday",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Birthday! Is it a cake day? It smells like a cake day!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "retriever-season-038",
+        "set": "birthday",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "My birthday. Another year of leaning on you.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "retriever-season-039",
+        "set": "birthday",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Tennis ball, please. One per year. Birthday rules.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-040",
+        "set": "birthday",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Party! Confetti! I'll fetch every bit of it!",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-041",
+        "set": "birthday",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Is the cake for me? I'm sitting very, very nicely.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-042",
+        "set": "birthday",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Thanks for my party. Best friend, best day.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "happy",
+        "say": "Came home day! The day I found my person!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "retriever-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day you picked me. I'd pick you too.",
+        "emoji": [
+          "💛"
+        ]
+      },
+      {
+        "id": "retriever-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day! I carried my lead to the car that day.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day party! Tail sweeping the whole floor!",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Cake on home day? Sitting so nicely you won't believe it.",
+        "emoji": []
+      },
+      {
+        "id": "retriever-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "gentle",
+        "action": "none",
+        "say": "Best home a retriever could ask for. Thank you.",
         "emoji": []
       }
     ]
@@ -4985,6 +6549,66 @@ export const SEASON_LINES: Record<string, SeasonLineFile> = {
         "action": "none",
         "say": "Counted down by wobbling. One wobble per number.",
         "emoji": []
+      },
+      {
+        "id": "slime-season-043",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "happy",
+        "action": "none",
+        "say": "Came home day! The day I blobbed in for good!",
+        "emoji": [
+          "🎉"
+        ]
+      },
+      {
+        "id": "slime-season-044",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "gentle",
+        "action": "none",
+        "say": "This is the day you took me home. Squishy thanks.",
+        "emoji": [
+          "💖"
+        ]
+      },
+      {
+        "id": "slime-season-045",
+        "set": "gotcha",
+        "trigger": "greet",
+        "mood": "silly",
+        "action": "none",
+        "say": "Gotcha day! Technically I got stuck to you.",
+        "emoji": []
+      },
+      {
+        "id": "slime-season-046",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "happy",
+        "action": "none",
+        "say": "Home day wobble! Extra jiggly!",
+        "emoji": []
+      },
+      {
+        "id": "slime-season-047",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "silly",
+        "action": "none",
+        "say": "Absorbed a bit of cake. Home flavour.",
+        "emoji": []
+      },
+      {
+        "id": "slime-season-048",
+        "set": "gotcha",
+        "trigger": "trick",
+        "mood": "calm",
+        "action": "none",
+        "say": "Comfiest puddle spot in the world. Thank you.",
+        "emoji": [
+          "💧"
+        ]
       }
     ]
   }

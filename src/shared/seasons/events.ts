@@ -4,7 +4,9 @@
  *
  * An event is data: a yearly date window (local time, may wrap the new year) limited to some hemispheres, the line
  * sets it opens (design/seasons/lines/<species>.json), the trick it offers and the small static decoration drawn
- * along the bottom of the overlay. The pet's birthday is the yearly return of the day it joined (PetInstance.addedAt).
+ * along the bottom of the overlay. A pet's own days come from src/shared/pet-dates.ts: its real birthday and came-home
+ * (gotcha) day when the owner has set them, else the yearly return of the day it joined (PetInstance.addedAt). A pet
+ * that has died has a quiet remembrance day instead: a soft glow and one gentle line, no confetti and no sounds.
  *
  * - North: Winter runs 1 December to the end of February (snow, winter and festive lines in December).
  * - South: December is summer, so there is no snow; the Festive season (1 December to 1 January) has fairy lights,
@@ -15,6 +17,8 @@
  * - Halloween (25 to 31 October, both hemispheres) and the birthday (that one day) are small: lines and a visual.
  */
 
+import { specialDay, type PetDayInput, type SpecialDay } from '../pet-dates.js';
+
 export const HEMISPHERE_SETTINGS = ['auto', 'north', 'south'] as const;
 export type HemisphereSetting = (typeof HEMISPHERE_SETTINGS)[number];
 export type Hemisphere = 'north' | 'south';
@@ -22,7 +26,7 @@ export type Hemisphere = 'north' | 'south';
 export const HEMISPHERE_LABELS: Record<HemisphereSetting, string> = { auto: 'Auto', north: 'North', south: 'South' };
 
 /** Line sets in design/seasons/lines: one per event. */
-export const SEASON_SETS = ['winter', 'festive', 'christmas', 'newyear', 'halloween', 'birthday'] as const;
+export const SEASON_SETS = ['winter', 'festive', 'christmas', 'newyear', 'halloween', 'birthday', 'gotcha', 'remembrance'] as const;
 export type SeasonSet = (typeof SEASON_SETS)[number];
 
 export type EventId = SeasonSet;
@@ -63,14 +67,34 @@ export interface EventDef {
 
 export const EVENTS: readonly EventDef[] = [
   {
+    id: 'remembrance',
+    label: 'Remembrance days',
+    blurb: 'For a pet that has died: a soft glow and a gentle line on their days. No party, no sounds.',
+    window: null,
+    hemispheres: ['north', 'south'],
+    priority: 45,
+    edge: null,
+    trick: 'remembrance',
+  },
+  {
     id: 'birthday',
     label: 'Pet birthday',
-    blurb: 'Cake and confetti on the day your pet moved in.',
+    blurb: 'A party hat, cake and confetti on their birthday (set it in Pets), or the day they joined Perch.',
     window: null,
     hemispheres: ['north', 'south'],
     priority: 40,
     edge: null,
     trick: 'birthday',
+  },
+  {
+    id: 'gotcha',
+    label: 'Came home day',
+    blurb: 'Their gotcha or adoption day: a hat, a slice of cake and a little party.',
+    window: null,
+    hemispheres: ['north', 'south'],
+    priority: 39,
+    edge: null,
+    trick: 'gotcha',
   },
   {
     id: 'newyear',
@@ -197,15 +221,32 @@ export interface SeasonInput {
   hemisphere: Hemisphere;
   /** the pet's PetInstance.addedAt (ms epoch, 0 = unknown); omit for "no pet in particular" */
   addedAt?: number;
+  /** the pet's own days (src/shared/pet-dates.ts); `addedAt` above is used when this is absent */
+  pet?: PetDayInput;
+}
+
+/** The pet's day today (birthday, came home, joined, remembrance), or null; none without a pet. */
+export function petDayOf(date: Date, input: SeasonInput): SpecialDay | null {
+  const pet = input.pet ?? (input.addedAt ? { addedAt: input.addedAt } : null);
+  if (!pet) return null;
+  return specialDay(pet, { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() });
+}
+
+/** The event a pet's own day opens. */
+function eventForDay(day: SpecialDay | null): EventId | null {
+  if (!day) return null;
+  if (day.kind === 'remembrance') return 'remembrance';
+  return day.kind === 'cameHome' ? 'gotcha' : 'birthday';
 }
 
 /** Active events on a local date, highest priority first. Empty when events are off. */
 export function activeEvents(date: Date, input: SeasonInput): EventDef[] {
   if (!input.enabled) return [];
+  const own = eventForDay(petDayOf(date, input));
   const out = EVENTS.filter((e) => {
     if (!e.hemispheres.includes(input.hemisphere)) return false;
     if (e.window) return inWindow(date, e.window);
-    return e.id === 'birthday' && birthdayYears(input.addedAt ?? 0, date) > 0;
+    return e.id === own;
   });
   return out.sort((a, b) => b.priority - a.priority);
 }
@@ -220,8 +261,10 @@ export interface SeasonView {
   trick: string;
   /** line sets to draw from, in event order */
   sets: SeasonSet[];
-  /** birthday: whole years together, else 0 */
+  /** birthday or came-home day: whole years (0 when the year isn't known, or no such day) */
   years: number;
+  /** the pet's own day, when it is one */
+  day: SpecialDay | null;
   /** a stable key for "did today's season change" (local day + events) */
   key: string;
 }
@@ -230,6 +273,7 @@ export interface SeasonView {
 export function seasonView(date: Date, input: SeasonInput): SeasonView | null {
   const ev = activeEvents(date, input);
   if (ev.length === 0) return null;
+  const own = petDayOf(date, input);
   const top = ev.find((e) => e.edge);
   const edge = top ? (top.edgeWith && ev.some((e) => e.id === top.edgeWith!.with) ? top.edgeWith.edge : top.edge) : null;
   const day = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
@@ -238,20 +282,24 @@ export function seasonView(date: Date, input: SeasonInput): SeasonView | null {
     edge,
     trick: ev[0].trick,
     sets: ev.map((e) => e.id),
-    years: birthdayYears(input.addedAt ?? 0, date),
+    years: own && own.kind !== 'remembrance' ? (own.years ?? 0) : 0,
+    day: own,
     key: `${day}|${ev.map((e) => e.id).join(',')}`,
   };
 }
 
+/** The sets of a pet's own days. */
+export const PET_DAY_SETS: ReadonlySet<SeasonSet> = new Set(['birthday', 'gotcha', 'remembrance']);
+
 /** Sets whose day is about them alone: when one leads, the hello comes from it only. */
-const SINGLE_TOPIC: ReadonlySet<SeasonSet> = new Set(['birthday', 'christmas', 'newyear']);
+const SINGLE_TOPIC: ReadonlySet<SeasonSet> = new Set(['remembrance', 'birthday', 'gotcha', 'christmas', 'newyear']);
 
 /**
  * The greeting's sets: a birthday, Christmas or New Year hello is about that day only; otherwise every active season
  * (a December hello in the north may be wintry or festive).
  */
 export function primarySets(view: Pick<SeasonView, 'sets'>): SeasonSet[] {
-  return SINGLE_TOPIC.has(view.sets[0]) ? [view.sets[0]] : view.sets.filter((x) => x !== 'birthday');
+  return SINGLE_TOPIC.has(view.sets[0]) ? [view.sets[0]] : view.sets.filter((x) => !PET_DAY_SETS.has(x));
 }
 
 /**

@@ -11,6 +11,8 @@ import { disposeGroup, SquashSpring, squishScale, substeps } from './pets/rig-ut
 
 const NO_MICRO: string[] = [];
 import { fitHeightFor } from './pets/fit.js';
+import { restPointOf } from './pets/coat.js';
+import type { PetCoat } from '../../shared/coat.js';
 import { PetStage, visibleRegion } from './pets/stage.js';
 import { dress } from './accessories.js';
 import { sameWear, wearIsEmpty, type Wear } from '../../shared/wardrobe.js';
@@ -157,6 +159,34 @@ export class Pet3D {
   /** glTF `glow*` materials: 1 by day, brighter at night or in dark mode (setGlow) */
   private glowLevel = 1;
 
+  private coat: PetCoat | null = null;
+
+  /** Coat & markings (src/shared/coat.ts): kept across rig reloads; rigs without coats ignore it. */
+  setCoat(coat: PetCoat | null | undefined): void {
+    this.coat = coat ?? null;
+    this.rig?.setCoat?.(this.coat);
+  }
+
+  /**
+   * The markings painter: the point on the pet under canvas pixel (x, y) (CSS px from the canvas's top-left), as a
+   * point on its body at rest (src/shared/coat.ts CoatPatch.p), or null when that pixel is not fur.
+   */
+  pickRest(x: number, y: number): [number, number, number] | null {
+    if (!this.rig) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2((x / r.width) * 2 - 1, -(y / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    this.rig.root.updateMatrixWorld(true);
+    for (const hit of ray.intersectObject(this.rig.root, true)) {
+      const mesh = hit.object as THREE.Mesh;
+      if (!mesh.visible || !mesh.userData.restMatrix) continue;
+      const p = restPointOf(mesh, hit.point);
+      if (p) return [p.x, p.y, p.z];
+    }
+    return null;
+  }
+
   /** What the pet wears (src/shared/wardrobe.ts). Kept across rig reloads; glTF pets have no head anchor and stay bare. */
   setWear(wear: Wear): void {
     if (sameWear(wear, this.wear)) return;
@@ -222,6 +252,7 @@ export class Pet3D {
     this.rig = rig;
     this.rigId = id;
     if (rig instanceof GltfRig) rig.setGlow(this.glowLevel);
+    if (this.coat) rig.setCoat?.(this.coat);
     this.shadow.visible = this.quality === 'high';
     // camera fit height: the rig's nominal height, or more when its rest-pose box reaches higher (bunny ears, gallery issue 1)
     this.stage.attach(rig, fitHeightFor(rig, this.box));
@@ -333,7 +364,7 @@ export class Pet3D {
 
   /** True when the spring and any recent micro twitch have come to rest (safe to render at a low fps). */
   get settled(): boolean {
-    return !this.spring.active && performance.now() > this.microUntil;
+    return !this.spring.active && performance.now() > this.microUntil && !this.glowing;
   }
 
   /** Called after a lost WebGL context comes back (the render loop draws at once). */
@@ -352,6 +383,36 @@ export class Pet3D {
   /** Slime body tint after a treat (src/shared/food.ts); rigs without setTint ignore it. */
   setTint(hex: string | null): void {
     this.rig?.setTint?.(hex);
+  }
+
+  /**
+   * A memorial pet's remembrance day (tricks/seasonal.ts remembrance): a soft, warm light on the pet that swells and
+   * fades over `ms`. Lights only, so nothing is rebuilt; `settled` stays false meanwhile so the loop keeps drawing.
+   */
+  softGlow(ms = 4200): void {
+    this.warmFrom = performance.now();
+    this.warmMs = ms;
+  }
+  private warmFrom = 0;
+  private warmMs = 0;
+  private warmK = 0;
+  private static readonly WARM = new THREE.Color(0xffd9a0);
+  private static readonly WHITE = new THREE.Color(0xffffff);
+
+  /** 0..1 how warm the light is now (0 when no glow is running). */
+  private warmth(now: number): number {
+    if (!this.warmMs) return 0;
+    const u = (now - this.warmFrom) / this.warmMs;
+    if (u >= 1 || u < 0) {
+      this.warmMs = 0;
+      return 0;
+    }
+    return Math.sin(Math.PI * u) ** 2;
+  }
+
+  /** Is a soft glow still running (the render loop keeps drawing while it is)? */
+  get glowing(): boolean {
+    return this.warmMs > 0 && performance.now() - this.warmFrom < this.warmMs;
   }
 
   setDisco(on: boolean): void {
@@ -426,6 +487,12 @@ export class Pet3D {
     const bottom = visibleRegion(this.stage.fitH, this.stage.baseW, this.stage.baseH, this.stage.over).minY;
     this.shadow.visible = this.quality === 'high' && !this.airborne && 0.005 - off.y > bottom + 0.05;
 
+    const warm = this.disco ? 0 : this.warmth(now);
+    if (warm > 0 || this.warmK > 0) {
+      this.warmK = warm;
+      this.hemi.color.copy(Pet3D.WHITE).lerp(Pet3D.WARM, 0.85 * warm);
+      this.hemi.intensity = 0.85 * (1 + 0.45 * warm);
+    }
     if (this.disco) {
       const hue = (this.pose.time * 0.5) % 1;
       this.key.color.setHSL(hue, 0.9, 0.6);

@@ -264,7 +264,7 @@ function rollStart(run: JointRun, w: World, now: number, holder: string): StepRe
 // ---------------------------------------------------------------------------
 
 /** How each species grooms a friend (social.json groomEachOther beats); anything else grooms with a paw. */
-export const GROOM_MOVE: Record<string, string> = { dog: 'tongue', slime: 'reach', penguin: 'peck', duck: 'peck', hamster: 'groom', kangaroo: 'groom', dragon: 'sniff', frog: 'sniff' };
+export const GROOM_MOVE: Record<string, string> = { dog: 'tongue', retriever: 'tongue', doodle: 'tongue', slime: 'reach', penguin: 'peck', duck: 'peck', hamster: 'groom', kangaroo: 'groom', dragon: 'sniff', frog: 'sniff' };
 
 export function groomMove(species: string): string {
   return GROOM_MOVE[species] ?? 'groom';

@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { legSwing } from '../../../shared/gait.js';
 import type { PetPose, PetRig, RigDefinition } from './types.js';
 import type { EyeState } from './rig-utils.js';
+import { bakeRest, Coat, PART } from './coat.js';
+import type { PetCoat } from '../../../shared/coat.js';
 import {
   aliasAnim,
   applyComa,
@@ -25,36 +27,126 @@ import {
   torus,
 } from './rig-utils.js';
 
-const COLORS = [
+interface DogColor {
+  id: string;
+  name: string;
+  body: number;
+  white: number;
+  marking: number;
+  ear: number;
+}
+
+const COLORS: readonly DogColor[] = [
   { id: 'corgi', name: 'Corgi', body: 0xe8923a, white: 0xfff6ea, marking: 0xd3782a, ear: 0xf4b4a4 },
   { id: 'tricolor', name: 'Tricolour', body: 0x4a2f26, white: 0xfbf5ec, marking: 0xd3904a, ear: 0xd3904a },
   { id: 'cream', name: 'Cream', body: 0xf3dfb9, white: 0xfffaf0, marking: 0xdcc091, ear: 0xf4b4a4 },
   { id: 'black', name: 'Black', body: 0x2b2728, white: 0xf4efe8, marking: 0x4a4345, ear: 0xc48f93 },
 ];
 
+/**
+ * A dog shape: the same rig and the same moves, with its own ears, legs, snout, tail and coat (research
+ * pet-lover-next-level.md #3: about eight shapes cover most real dogs; these are the first three).
+ */
+export interface DogShape {
+  id: string;
+  /** prick (the corgi's big triangles), drop (a retriever's soft hanging ears) or fluffy (a doodle's curly ones) */
+  ears: 'prick' | 'drop' | 'fluffy';
+  /** extra leg length, rig units (the corgi's are 0: long and low) */
+  leg: number;
+  /** muzzle length × */
+  snout: number;
+  /** body length × (the corgi is the long one) */
+  body: number;
+  /** nub (corgi), otter (a retriever's thick, long tail) or plume (a doodle's curly tail held up) */
+  tail: 'nub' | 'otter' | 'plume';
+  /** smooth, soft (a short double coat) or curly (a doodle's fleece) */
+  coat: 'smooth' | 'soft' | 'curly';
+  /** muzzle in the coat colour (a doodle's teddy face) instead of white */
+  plainFace?: boolean;
+  colors: readonly DogColor[];
+}
+
+export const CORGI: DogShape = { id: 'dog', ears: 'prick', leg: 0, snout: 1, body: 1, tail: 'nub', coat: 'smooth', colors: COLORS };
+
+/** A Labrador or golden retriever, or a mixed-breed dog of that build: the most common dog shape there is. */
+export const RETRIEVER: DogShape = {
+  id: 'retriever',
+  ears: 'drop',
+  leg: 0.17,
+  snout: 1.35,
+  body: 0.9,
+  tail: 'otter',
+  coat: 'soft',
+  colors: [
+    { id: 'golden', name: 'Golden', body: 0xd9a24e, white: 0xf3d9a8, marking: 0xb8822f, ear: 0xc98d4a },
+    { id: 'yellow', name: 'Yellow Lab', body: 0xe8cf9c, white: 0xf6e8c8, marking: 0xd0b27a, ear: 0xd7b886 },
+    { id: 'black', name: 'Black Lab', body: 0x2a2627, white: 0x3a3436, marking: 0x1f1c1d, ear: 0x2a2627 },
+    { id: 'chocolate', name: 'Chocolate', body: 0x6b4130, white: 0x7d4f3b, marking: 0x55331f, ear: 0x6b4130 },
+    { id: 'red', name: 'Fox red', body: 0xb9652e, white: 0xd99a62, marking: 0x9a4f22, ear: 0xb9652e },
+    { id: 'mixed', name: 'Tan and white', body: 0xa87849, white: 0xf7f0e4, marking: 0x6e4a2c, ear: 0x8c623b },
+  ],
+};
+
+/** A Cavoodle, Labradoodle or other poodle cross: curly fleece, teddy-bear face, fluffy ears. */
+export const DOODLE: DogShape = {
+  id: 'doodle',
+  ears: 'fluffy',
+  leg: 0.12,
+  snout: 0.88,
+  body: 0.88,
+  tail: 'plume',
+  coat: 'curly',
+  plainFace: true,
+  colors: [
+    { id: 'apricot', name: 'Apricot', body: 0xe0a66e, white: 0xebba88, marking: 0xc98a52, ear: 0xd99a60 },
+    { id: 'cream', name: 'Cream', body: 0xf1e1c4, white: 0xf7ecd8, marking: 0xdcc6a0, ear: 0xe9d6b2 },
+    { id: 'red', name: 'Red', body: 0xae5a2c, white: 0xbf6b3a, marking: 0x8f4620, ear: 0xa35228 },
+    { id: 'chocolate', name: 'Chocolate', body: 0x5e3b2a, white: 0x6e4633, marking: 0x4a2d20, ear: 0x5a3828 },
+    { id: 'black', name: 'Black', body: 0x2b2729, white: 0x353033, marking: 0x211e20, ear: 0x2b2729 },
+    { id: 'caramel', name: 'Caramel', body: 0xc7894f, white: 0xd8a06a, marking: 0xa86e3a, ear: 0xbe7f47 },
+  ],
+};
+
+export const DOG_SHAPES: readonly DogShape[] = [CORGI, RETRIEVER, DOODLE];
+
 const TAU = Math.PI * 2;
 const OWN_FOOD_ANIMS = ['chomp', 'coma', 'bury'] as const;
 
-export function createDog(): PetRig {
+export function createDog(shape: DogShape = CORGI): PetRig {
   const root = new THREE.Group();
-  const bodyM = mat(COLORS[0].body);
-  const whiteM = mat(COLORS[0].white);
-  const markM = mat(COLORS[0].marking);
-  const earM = mat(COLORS[0].ear);
+  const C = shape.colors;
+  const bodyM = mat(C[0].body);
+  const whiteM = mat(C[0].white);
+  const markM = mat(C[0].marking);
+  const earM = mat(C[0].ear);
+  // coats: painted markings for every dog; the doodle's curls and the retriever's soft coat are shading on the fur
+  const coat = new Coat({ mark: markM.color, white: whiteM.color });
+  coat.attach(bodyM, 'fur');
+  coat.attach(whiteM, 'belly');
+  coat.attach(markM, 'fur');
+  coat.setCurl(shape.coat === 'curly' ? 1 : 0);
+  coat.setFluff(shape.coat === 'soft' ? 0.3 : shape.coat === 'curly' ? 0.4 : 0);
+  /** a face in the coat colour (doodle) uses the body material where the corgi has white */
+  const faceM = shape.plainFace ? bodyM : whiteM;
+  const LEG = shape.leg;
+  /** how far the snout reaches past the corgi's */
+  const SN = (shape.snout - 1) * 0.15;
   const darkM = mat(0x2a2320, { roughness: 0.4 });
   const tongueM = mat(0xf27a92, { roughness: 0.45 });
   const cheekM = mat(0xf7a6a0, { transparent: true, opacity: 0.55 });
 
   // ---- body: long loaf, front + wiggling rear ----
   const body = new THREE.Group();
-  const torso = sphere(0.3, bodyM, 1, 0.85, 1.3);
+  const TORSO_Z = 1.3 * shape.body;
+  const torso = sphere(0.3, bodyM, 1, 0.85, TORSO_Z);
   torso.position.set(0, 0.36, 0.06);
-  const chest = sphere(0.26, whiteM, 0.92, 0.62, 1.25);
+  const chest = sphere(0.26, shape.plainFace ? bodyM : whiteM, 0.92, 0.62, 1.25 * shape.body);
   chest.position.set(0, 0.26, 0.12);
   body.add(torso, chest);
 
+  const REAR_Z = -0.26 * shape.body;
   const rear = new THREE.Group();
-  rear.position.set(0, 0.36, -0.26);
+  rear.position.set(0, 0.36, REAR_Z);
   const haunch = sphere(0.3, bodyM, 1.04, 0.92, 1);
   const haunchBelly = sphere(0.24, whiteM, 0.9, 0.65, 0.9);
   haunchBelly.position.set(0, -0.1, 0.02);
@@ -65,15 +157,16 @@ export function createDog(): PetRig {
   const head = new THREE.Group();
   head.position.set(0, 0.74, 0.34);
   const skull = sphere(0.28, bodyM, 1.08, 0.96, 0.96);
-  const muzzle = sphere(0.15, whiteM, 1.25, 0.8, 0.95);
-  muzzle.position.set(0, -0.09, 0.2);
+  const muzzle = sphere(0.15, faceM, shape.snout > 1 ? 1.1 : 1.25, 0.8, 0.95 * shape.snout);
+  muzzle.position.set(0, -0.09, 0.2 + SN * 0.6);
   const blaze = sphere(0.07, whiteM, 0.75, 2.1, 0.5);
   blaze.position.set(0, 0.07, 0.235);
+  blaze.visible = shape.id === 'dog'; // the corgi's white stripe up the face
   const nose = sphere(0.045, darkM, 1.25, 0.85, 0.8, 10);
-  nose.position.set(0, -0.04, 0.345);
+  nose.position.set(0, -0.04, 0.345 + SN);
   const mouthLine = torus(0.05, 0.011, darkM, Math.PI);
   mouthLine.rotation.z = Math.PI;
-  mouthLine.position.set(0, -0.105, 0.33);
+  mouthLine.position.set(0, -0.105, 0.33 + SN);
   mouthLine.scale.y = 0.5;
   const eyes = new Eyes({ spacing: 0.12, radius: 0.064, pupil: 0.042, y: 0.04, z: 0.225 });
   // brow dots
@@ -85,27 +178,55 @@ export function createDog(): PetRig {
     cheek.position.set(s * 0.2, -0.06, 0.18);
     head.add(cheek);
   }
-  // ears: big triangles, slightly floppy
+  // ears: the corgi's big triangles (slightly floppy), or soft drop ears that hang by the cheeks
   const ears: THREE.Group[] = [];
+  const prick = shape.ears === 'prick';
   for (const s of [-1, 1]) {
     const ear = new THREE.Group();
-    ear.position.set(s * 0.2, 0.2, -0.04);
-    const outer = cone(0.11, 0.3, bodyM, 4);
-    outer.rotation.y = Math.PI / 4;
-    outer.scale.z = 0.55;
-    outer.position.y = 0.12;
-    const inner = cone(0.065, 0.2, earM, 4);
-    inner.rotation.y = Math.PI / 4;
-    inner.scale.z = 0.5;
-    inner.position.set(0, 0.1, 0.035);
-    ear.add(outer, inner);
-    ear.rotation.z = -s * 0.4;
+    if (prick) {
+      ear.position.set(s * 0.2, 0.2, -0.04);
+      const outer = cone(0.11, 0.3, bodyM, 4);
+      outer.rotation.y = Math.PI / 4;
+      outer.scale.z = 0.55;
+      outer.position.y = 0.12;
+      const inner = cone(0.065, 0.2, earM, 4);
+      inner.rotation.y = Math.PI / 4;
+      inner.scale.z = 0.5;
+      inner.position.set(0, 0.1, 0.035);
+      ear.add(outer, inner);
+      ear.rotation.z = -s * 0.4;
+    } else if (shape.ears === 'drop') {
+      // a soft flap hinged at the top of the head, hanging down past the eye
+      ear.position.set(s * 0.25, 0.13, -0.03);
+      const flap = sphere(0.1, earM, 0.42, 1.35, 0.95, 14);
+      flap.position.set(s * 0.02, -0.11, 0);
+      ear.add(flap);
+    } else {
+      // fluffy: a bigger, rounder flap of curls, a few puffs on top of each other
+      ear.position.set(s * 0.25, 0.14, -0.03);
+      const flap = sphere(0.11, earM, 0.55, 1.4, 1, 14);
+      flap.position.set(s * 0.03, -0.12, 0);
+      const puff = sphere(0.08, earM, 0.8, 0.9, 0.9, 12);
+      puff.position.set(s * 0.04, -0.22, 0.01);
+      ear.add(flap, puff);
+    }
     head.add(ear);
     ears.push(ear);
   }
+  if (shape.ears === 'fluffy') {
+    // the doodle's topknot and cheek fluff: a teddy-bear head
+    const topknot = sphere(0.17, bodyM, 1.15, 0.7, 1, 16);
+    topknot.position.set(0, 0.2, 0.02);
+    head.add(topknot);
+    for (const s of [-1, 1]) {
+      const cheekFluff = sphere(0.1, faceM, 0.9, 0.85, 0.9, 12);
+      cheekFluff.position.set(s * 0.12, -0.12, 0.17);
+      head.add(cheekFluff);
+    }
+  }
   // tongue: hinged under the muzzle
   const tongue = new THREE.Group();
-  tongue.position.set(0, -0.14, 0.28);
+  tongue.position.set(0, -0.14, 0.28 + SN);
   const tongueMesh = sphere(0.045, tongueM, 0.85, 0.35, 1.5, 10);
   tongueMesh.position.set(0, -0.015, 0.05);
   tongue.add(tongueMesh);
@@ -113,7 +234,7 @@ export function createDog(): PetRig {
   body.add(head);
 
   const mouthAnchor = new THREE.Object3D();
-  mouthAnchor.position.set(0, -0.1, 0.38);
+  mouthAnchor.position.set(0, -0.1, 0.38 + SN);
   head.add(mouthAnchor);
 
   // ---- legs: stubby ----
@@ -124,31 +245,67 @@ export function createDog(): PetRig {
     [-0.17, -0.3],
     [0.17, -0.3],
   ];
+  const legR = shape.coat === 'curly' ? 0.08 : 0.07;
   legPos.forEach(([x, z], i) => {
     const leg = new THREE.Group();
-    leg.position.set(x, 0.2, z);
-    const upper = capsule(0.07, 0.08, i < 2 ? whiteM : bodyM);
-    upper.position.y = -0.07;
-    const paw = sphere(0.08, whiteM, 1, 0.65, 1.15, 10);
-    paw.position.set(0, -0.15, 0.02);
+    leg.position.set(x, 0.2, z * (i < 2 ? 1 : shape.body));
+    // longer legs reach further down from the same hip: the body is lifted by the same amount (LEG)
+    const upper = capsule(legR, 0.08 + LEG, i < 2 && shape.id === 'dog' ? whiteM : bodyM);
+    upper.position.y = -0.07 - LEG / 2;
+    const paw = sphere(0.08, shape.id === 'dog' ? whiteM : bodyM, 1, 0.65, 1.15, 10);
+    paw.position.set(0, -0.15 - LEG, 0.02);
     leg.add(upper, paw);
     legs.push(leg);
     if (i < 2) body.add(leg);
     else {
-      leg.position.set(x, -0.16, -0.04);
+      leg.position.set(x, -0.16, -0.04 * shape.body);
       rear.add(leg);
     }
   });
 
-  // ---- tail nub: pivot so it can wag and helicopter ----
+  // ---- tail: the corgi's nub (a pivot so it can wag and helicopter), or a long tail in two halves that wags ----
   const tail = new THREE.Group();
   tail.position.set(0, 0.2, -0.28);
   const tailSpin = new THREE.Group();
-  const nub = sphere(0.075, whiteM, 1, 1, 1.2, 10);
-  nub.position.set(0, 0.06, -0.06);
-  const nubBase = sphere(0.06, bodyM, 1, 1, 1, 10);
-  nubBase.position.set(0, 0.02, -0.01);
-  tailSpin.add(nub, nubBase);
+  /** the far half of a long tail: it follows the wag a beat late, so the tail swishes instead of swinging stiffly */
+  const tailTip = new THREE.Group();
+  if (shape.tail === 'nub') {
+    const nub = sphere(0.075, whiteM, 1, 1, 1.2, 10);
+    nub.position.set(0, 0.06, -0.06);
+    const nubBase = sphere(0.06, bodyM, 1, 1, 1, 10);
+    nubBase.position.set(0, 0.02, -0.01);
+    tailSpin.add(nub, nubBase);
+  } else if (shape.tail === 'otter') {
+    // a retriever's tail: thick at the root, tapering, carried level with a soft feathering underneath
+    for (let i = 0; i < 3; i++) {
+      const seg = sphere(0.07 - i * 0.008, bodyM, 1, 1, 1.7, 12);
+      seg.position.set(0, 0.02 + i * 0.012, -0.06 - i * 0.075);
+      tailSpin.add(seg);
+    }
+    tailTip.position.set(0, 0.05, -0.27);
+    for (let i = 0; i < 3; i++) {
+      const seg = sphere(0.05 - i * 0.01, i === 2 ? whiteM : bodyM, 1, 1, 1.8, 12);
+      seg.position.set(0, -0.01 * i, -0.03 - i * 0.07);
+      tailTip.add(seg);
+    }
+    const feather = sphere(0.06, whiteM, 0.5, 0.8, 2.4, 10);
+    feather.position.set(0, -0.04, -0.17);
+    tailSpin.add(feather, tailTip);
+  } else {
+    // a doodle's tail: up and curling over, finished in a pom of curls
+    for (let i = 0; i < 4; i++) {
+      const seg = sphere(0.075 - i * 0.004, bodyM, 1, 1.25, 1, 12);
+      seg.position.set(0, 0.04 + i * 0.05, -0.05 - i * 0.03);
+      tailSpin.add(seg);
+    }
+    tailTip.position.set(0, 0.22, -0.15);
+    const pom = sphere(0.1, bodyM, 1, 1, 1, 14);
+    pom.position.set(0, 0.05, 0.01);
+    const pom2 = sphere(0.075, bodyM, 1, 1, 1, 12);
+    pom2.position.set(0, 0.1, 0.07);
+    tailTip.add(pom, pom2);
+    tailSpin.add(tailTip);
+  }
   tail.add(tailSpin);
   rear.add(tail);
 
@@ -170,7 +327,7 @@ export function createDog(): PetRig {
   const tw = new MicroTwitch();
 
   function setColor(id: string) {
-    const c = COLORS.find((x) => x.id === id) ?? COLORS[0];
+    const c = C.find((x) => x.id === id) ?? C[0];
     bodyM.color.setHex(c.body);
     whiteM.color.setHex(c.white);
     markM.color.setHex(c.marking);
@@ -274,10 +431,12 @@ export function createDog(): PetRig {
 
     // body pose: sit = front up, rear planted; sleep = flat pancake (corgi sploot); loaf = sploot, awake
     body.rotation.x = -0.45 * sitK;
-    body.position.y = 0.08 * sitK - 0.14 * sleepK - 0.14 * loafK - 0.08 * bowK - 0.06 * stretchK;
+    // long legs lift the body; lying down, sitting or bowing folds them, so the lift goes (most of it, or some)
+    const down = Math.min(1, Math.max(sleepK, loafK, comaK, faintRoll / (Math.PI / 2)) + 0.3 * sitK + 0.45 * bowK + 0.3 * stretchK);
+    body.position.y = LEG * (1 - down) + 0.08 * sitK - 0.14 * sleepK - 0.14 * loafK - 0.08 * bowK - 0.06 * stretchK;
     body.position.z = 0.1 * sitK;
     body.scale.set(1 + 0.08 * sleepK + 0.06 * loafK, (1 - 0.28 * sleepK) * (1 - 0.25 * loafK), 1 + 0.06 * sleepK + 0.04 * loafK);
-    rear.position.y = 0.36 - 0.02 * sitK;
+    rear.position.y = 0.36 - 0.02 * sitK - LEG * 0.75 * sitK * (1 - Math.max(sleepK, loafK));
     rear.scale.set(1 + 0.12 * sitK, 1 - 0.1 * sitK, 1);
 
     // breathing
@@ -359,7 +518,8 @@ export function createDog(): PetRig {
     }
 
     // tail: wag normally, helicopter when pleased
-    const heli = pleased || anim === 'dance' ? 1 : 0;
+    // a long tail never helicopters: a happy retriever or doodle wags wide and fast, the whole back end with it
+    const heli = (pleased || anim === 'dance') && shape.tail === 'nub' ? 1 : 0;
     if (heli) {
       tailSpinA += dt * 22;
       tailSpin.rotation.z = tailSpinA;
@@ -384,16 +544,24 @@ export function createDog(): PetRig {
         wag = 14; // busy
         amp = 0.4;
       }
+      if (shape.tail !== 'nub' && (pleased || anim === 'dance')) {
+        wag = 15;
+        amp = 0.6;
+      }
       wag += 12 * glanceK; // glance micro: a short wag burst
       amp += 0.2 * glanceK;
       let ty = Math.sin(time * wag) * amp;
       if (tailTwitchRaw >= 0) ty += Math.sin(tailTwitchRaw * TAU * 2) * 0.5; // two quick wags
       tailSpin.rotation.y = ty;
+      tailTip.rotation.y = Math.sin(time * wag - 0.9) * amp * 0.7;
     }
     let tailPitch = anim === 'sleep' || anim === 'faint' ? -0.6 : anim === 'drag' || anim === 'fall' ? -0.9 : 0.2;
     if (anim === 'tailchase') tailPitch = 0.9;
     if (anim === 'bow') tailPitch = 0.7;
     if (anim === 'offended') tailPitch = -0.3;
+    // a retriever carries its tail about level, lower when resting; a doodle's is up anyway (built curling up)
+    if (shape.tail === 'otter') tailPitch -= anim === 'sleep' || anim === 'faint' ? 0.5 : 0.3;
+    if (shape.tail === 'plume') tailPitch = Math.min(tailPitch, 0.4) - 0.1;
     tail.rotation.x = approach(tail.rotation.x, tailPitch, 8, dt);
 
     // tongue: out most of the time, in when sleeping / thinking / squished
@@ -413,7 +581,22 @@ export function createDog(): PetRig {
     const flop = anim === 'run' || anim === 'fall' || anim === 'drag' ? 1 : 0;
     const droop = anim === 'sleep' || anim === 'faint' || anim === 'dizzy' || p.squish > 0.3 ? 1 : 0;
     const earsBack = anim === 'offended' ? 1 : Math.max(yawnK, loafK * 0.5);
-    for (let i = 0; i < 2; i++) {
+    if (!prick) {
+      // drop ears: hang by the cheeks, lift at the base when alert, fly back at a run, bounce when happy
+      for (let i = 0; i < 2; i++) {
+        const s = i === 0 ? -1 : 1;
+        let rz = s * (0.1 + 0.35 * flop + 0.05 * earsBack) - s * 0.12 * perk;
+        let rx = -0.3 * perk + 0.7 * flop + 0.35 * earsBack - 0.1 * droop;
+        if (moving && !flop) rx += Math.sin(p.gait + i) * 0.18;
+        if (anim === 'happy' || anim === 'dance') rz += s * Math.abs(Math.sin(time * 9 + i * Math.PI)) * 0.25;
+        if (scratching && i === 1) rz += Math.sin(groomC * TAU * 9) * 0.2;
+        ears[i].rotation.z = approach(ears[i].rotation.z, rz, 10, dt);
+        ears[i].rotation.x = approach(ears[i].rotation.x, rx, 10, dt);
+        ears[i].rotation.z += shakeLag(0.17) * 1.6;
+        if (i === flickEar) ears[i].rotation.z += s * 0.35 * earFlickK;
+      }
+    }
+    for (let i = 0; i < (prick ? 2 : 0); i++) {
       const s = i === 0 ? -1 : 1;
       let rz = -s * (0.4 - 0.2 * perk + 0.5 * droop - 0.25 * earsBack);
       let rx = -0.1 * perk + 0.9 * flop * -1 + 0.3 * droop + 0.55 * earsBack;
@@ -554,13 +737,21 @@ export function createDog(): PetRig {
     }
   }
 
+  /** Coat & markings (src/shared/coat.ts): painted patches (dogs have no cat patterns). */
+  function setCoat(c: PetCoat | null) {
+    coat.setPatches(c?.patches);
+  }
+
+  bakeRest(root, new Map<THREE.Object3D, number>([[tail, PART.tail], ...ears.map((e) => [e, PART.ear] as [THREE.Object3D, number]), [head, PART.head], ...legs.map((l) => [l, PART.leg] as [THREE.Object3D, number])]));
+
   return {
     root,
     eyeState: () => eyes.state,
-    height: 1.05,
-    colors: COLORS.map((c) => ({ id: c.id, name: c.name })),
+    height: 1.05 + LEG,
+    colors: C.map((c) => ({ id: c.id, name: c.name })),
     setColor,
     applyPalette,
+    setCoat,
     update,
     mouth: mouthAnchor,
     head,
@@ -575,5 +766,25 @@ export const dogRig: RigDefinition = {
   species: 'dog',
   personality: 'enthusiastic, loyal, thinks every noise is a visitor, would do anything for a sock',
   defaultColor: 'corgi',
-  create: createDog,
+  create: () => createDog(CORGI),
+};
+
+/** The retriever (or mixed breed of that build): the dog rig with drop ears, long legs, a long snout and an otter tail. */
+export const retrieverRig: RigDefinition = {
+  id: 'retriever',
+  name: 'Goldie the retriever',
+  species: 'retriever',
+  personality: 'soft-mouthed, food-motivated, brings you things, leans on you, never met a stranger',
+  defaultColor: 'golden',
+  create: () => createDog(RETRIEVER),
+};
+
+/** The doodle (a Cavoodle or other poodle cross): the dog rig with fluffy ears, a teddy face and a curly coat. */
+export const doodleRig: RigDefinition = {
+  id: 'doodle',
+  name: 'Teddy the doodle',
+  species: 'doodle',
+  personality: 'bouncy velcro dog, follows you room to room, prances, head tilts, a clown with curls',
+  defaultColor: 'apricot',
+  create: () => createDog(DOODLE),
 };

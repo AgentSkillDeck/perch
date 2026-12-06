@@ -14,7 +14,7 @@ export const NEAR_WIDTHS = 4;
 type FoodId = string;
 
 /** Foods a species takes from a friend although its own menu doesn't list them. */
-const ALSO_LIKES: Record<string, readonly string[]> = { dog: ['kibble'], slime: ['*'] };
+const ALSO_LIKES: Record<string, readonly string[]> = { dog: ['kibble'], retriever: ['kibble'], doodle: ['kibble'], slime: ['*'] };
 
 /** 'fav' | 'ok' | 'dislike' | null (not on its menu and not accepted from a friend). */
 export function foodReaction(species: string, food: FoodId): 'fav' | 'ok' | 'dislike' | null {

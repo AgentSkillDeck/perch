@@ -61,6 +61,8 @@
   "greetStyles": {
     "cat": { "anim": "sniff", "then": "reach", "recipe": "Nose touch, then a slow cheek-rub toward the other pet's side (headbutt). Tail up with a hooked tip." },
     "dog": { "anim": "bow", "then": "happy", "recipe": "Play-bow, rear wiggle, one hop back, sniff." },
+    "retriever": { "anim": "bow", "then": "happy", "recipe": "A big friendly play-bow, the whole back end wagging, then a gentle sniff: everyone is a friend." },
+    "doodle": { "anim": "dance", "then": "think", "recipe": "Bounces on the spot (the poodle prance), then a curious head tilt and a sniff." },
     "dragon": { "anim": "flap", "then": "bow", "recipe": "Formal half wing-spread, chin up, then a small bow. A tiny puff from the nostrils at the end." },
     "duck": { "anim": "peck", "then": "stare", "recipe": "One single nod (a peck at the air), then a long assessing look, one foot raised." },
     "penguin": { "anim": "bow", "then": "idle", "recipe": "Formal bow from the waist, flippers back. Holds it 0.6 s." },
@@ -76,6 +78,8 @@
   "defaultNames": {
     "cat": ["Mochi", "Miso", "Pudding"],
     "dog": ["Biscuit", "Waffles", "Pickle"],
+    "retriever": ["Goldie", "Bailey", "Honey"],
+    "doodle": ["Teddy", "Milo", "Coco"],
     "dragon": ["Pip", "Ember", "Toasty"],
     "duck": ["Gerald", "Doris", "Nigel"],
     "penguin": ["Pascal", "Winston", "Mabel"],

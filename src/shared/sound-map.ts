@@ -18,7 +18,55 @@ export const SPECIES_CALL: Record<string, string> = {
   penguin: 'squeak', slime: 'boing', bunny: 'snuffle', hamster: 'squeak', guineapig: 'wheek',
   kangaroo: 'roo-click',
   lyrebird: 'lyre-whistle',
+  // the new dog shapes bark with the dog's clips in their own voice (CLIP_VOICE): a retriever's deep woof, a doodle's yap
+  retriever: 'woof',
+  doodle: 'woof',
 };
+
+/**
+ * Dogs other than the corgi speak with the dog's recorded clips in a voice of their own (Laxman's rule: every pet has
+ * its own sounds), applied by the overlay to every clip, loop and synth sound the pet makes:
+ * - retriever: a big dog, so lower and warmer (-3.5 semitones, the top end rolled off): a chesty "boof";
+ * - doodle: a small-to-medium poodle cross, so higher and brighter (+3 semitones, the low end thinned): a yappier,
+ *   whinier voice. Each play still gets its usual small jitter on top.
+ */
+export interface ClipVoice {
+  /** whose recordings it speaks (CLIP_FOR lists that species' clips for it) */
+  base: string;
+  /** pitch shift in semitones (the playback rate changes with it, so a lower voice is also a slower, bigger one) */
+  semitones: number;
+  lowpassHz?: number;
+  highpassHz?: number;
+  /** loudness × (a big dog is a little louder) */
+  gain?: number;
+}
+export const CLIP_VOICE: Readonly<Record<string, ClipVoice>> = {
+  retriever: { base: 'dog', semitones: -3.5, lowpassHz: 2600, gain: 1.1 },
+  doodle: { base: 'dog', semitones: 3, highpassHz: 320, gain: 0.95 },
+};
+
+/** The species whose recordings a species' clips are (its CLIP_VOICE base, else itself). */
+export function clipOwner(species: string): string {
+  return CLIP_VOICE[species]?.base ?? species;
+}
+
+/** The dog family: species that share the corgi's clips (in their own CLIP_VOICE) and dog-only moments. */
+export const DOG_FAMILY: ReadonlySet<string> = new Set(['dog', 'retriever', 'doodle']);
+export function isDog(species: string): boolean {
+  return DOG_FAMILY.has(species);
+}
+
+/** Tag a sound message with the pet's voice (`clip:dog/bark1~retriever`); species with no CLIP_VOICE send it as is. */
+export function voiced(msg: string, species: string): string {
+  return CLIP_VOICE[species] ? `${msg}~${species}` : msg;
+}
+
+/** Split a sound message into the message and its voice (null when it has none, or an unknown one). */
+export function splitVoice(msg: string): { msg: string; voice: ClipVoice | null } {
+  const i = msg.lastIndexOf('~');
+  if (i < 0) return { msg, voice: null };
+  return { msg: msg.slice(0, i), voice: CLIP_VOICE[msg.slice(i + 1)] ?? null };
+}
 
 export const SOUND_SFX: Record<Sound, string | null> = {
   call: null, chirp: 'chime', purr: 'purr', squeak: 'squeak', boop: 'pop', yawn: null, sigh: null, pop: 'pop',
@@ -56,6 +104,18 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
   dog: {
     doubleTap: 'woofwoof', squish: 'grumble', squishRelease: 'purr', petting: 'purr',
     bonk1: 'yelp', bonk2: 'grumble', bonk3: 'whine', bonk4: 'sneeze', bonk5: 'sigh', throwAir: 'yelp', throwLand: 'land',
+  },
+  // retriever (CLIP_VOICE: deep and warm): a big soft "boof" on a double tap, a happy grunt when squeezed and let go, a
+  // patient grumble, and a heavier landing; sweet-natured, so the ladder stays mild (a whine, not a growl)
+  retriever: {
+    doubleTap: 'boof', squish: 'purr', squishRelease: 'playpant', petting: 'purr', recover: 'playpant',
+    bonk1: 'yelp', bonk2: 'whine', bonk3: 'grumble', bonk4: 'sneeze', bonk5: 'sigh', throwAir: 'yelp', throwLand: 'land',
+  },
+  // doodle (CLIP_VOICE: high and bright): excited double barks and whines (poodle crosses are talkers), a squeaky
+  // squeeze, a playful pant on release, a dramatic little sigh when it faints
+  doodle: {
+    doubleTap: 'woofwoof', squish: 'whine', squishRelease: 'playpant', petting: 'purr', recover: 'woof',
+    bonk1: 'yelp', bonk2: 'whine', bonk3: 'playgrowl', bonk4: 'sneeze', bonk5: 'sigh', throwAir: 'yelp', throwLand: 'land',
   },
   dragon: {
     doubleTap: 'puff', squish: 'puff', squishRelease: 'snort', recover: 'sneeze', petting: 'purr',
@@ -107,7 +167,7 @@ export const REACTION_SFX: Record<string, Partial<Record<ReactionKey, string>>> 
 };
 
 /** The sfx id for the "offended" animation outside the bonk ladder (a refused treat, a camera stare). */
-export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', dragon: 'growl', bunny: 'thump', guineapig: 'chatter', kangaroo: 'thump', lyrebird: 'lyre-cackle' };
+export const OFFENDED_SFX: Record<string, string> = { cat: 'hiss', dog: 'whine', retriever: 'whine', doodle: 'grumble', dragon: 'growl', bunny: 'thump', guineapig: 'chatter', kangaroo: 'thump', lyrebird: 'lyre-cackle' };
 
 /** A one-shot sfx id when a behaviour starts, instead of the behaviour's own generic sound. */
 export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
@@ -133,6 +193,16 @@ export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
   dog: {
     seekAttention: 'woofwoof', playBow: 'playpant', tailChase: 'snort', zoomies: 'patter',
     herdCursor: 'playpant', circleSettle: 'sigh', backWiggle: 'playgrowl', watchBoof: 'boof', littleAroo: 'aroo',
+  },
+  // retriever: a gift brought over with a happy pant, a lean that ends in a contented sigh, a hopeful little whine
+  retriever: {
+    seekAttention: 'woofwoof', playBow: 'playpant', tailChase: 'snort', zoomies: 'patter', circleSettle: 'sigh',
+    backWiggle: 'playgrowl', watchBoof: 'boof', bringGift: 'playpant', leanIn: 'sigh', hopefulStare: 'whine',
+  },
+  // doodle: a prance with a yip, a questioning whine on the double head tilt, a velcro dog's quiet follow (no sound)
+  doodle: {
+    seekAttention: 'woofwoof', playBow: 'playpant', tailChase: 'snort', zoomies: 'patter', circleSettle: 'sigh',
+    backWiggle: 'playgrowl', watchBoof: 'boof', littleAroo: 'aroo', happyPrance: 'woof', teddyTilt: 'whine',
   },
   penguin: {
     bellySlide: 'slide',
@@ -169,7 +239,7 @@ export const BEHAVIOUR_SFX: Record<string, Record<string, string>> = {
  * greeting's usual sound: a cat's trill, a guinea pig's run of wheeks, a penguin's contact "haw".
  */
 export const WELCOME_SFX: Record<string, string> = {
-  cat: 'trill', dog: 'playpant', dragon: 'krrr', duck: 'kwek', penguin: 'haw', frog: 'chirrup', slime: 'hum',
+  cat: 'trill', dog: 'playpant', retriever: 'boof', doodle: 'whine', dragon: 'krrr', duck: 'kwek', penguin: 'haw', frog: 'chirrup', slime: 'hum',
   bunny: 'honk', hamster: 'chime', guineapig: 'wheekbout', kangaroo: 'roo-click', lyrebird: 'lyre-whistle',
 };
 
@@ -204,6 +274,18 @@ const THUMP = ['land/thump1', 'land/thump2'];
 const SPLAT = ['land/splat1', 'land/splat2'];
 const FLAP = ['land/flap1', 'land/flap2'];
 
+function withoutKeys<T>(o: Record<string, T>, keys: readonly string[]): Record<string, T> {
+  return Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
+}
+
+/** The corgi's recordings; the retriever and the doodle speak them in their own voice (CLIP_VOICE). */
+const DOG_CLIPS: Record<string, string[]> = {
+  woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'], whine: ['dog/whine'],
+  woofwoof: ['dog/woofwoof'], grumble: ['dog/grumble1', 'dog/grumble2'], yelp: ['dog/yelp'], sigh: ['dog/sigh'], land: THUMP,
+  playpant: ['dog/playpant1', 'dog/playpant2'], snort: ['dog/snort1', 'dog/snort2'], playgrowl: ['dog/playgrowl'], boof: ['dog/boof'],
+  aroo: ['dog/aroo'], patter: ['dog/patter'],
+};
+
 /** Recorded clips (resources/sounds/manifest.json, credits in CREDITS.md) per species and sfx id. */
 export const CLIP_FOR: Record<string, Record<string, string[]>> = {
   cat: {
@@ -212,12 +294,10 @@ export const CLIP_FOR: Record<string, Record<string, string[]>> = {
     chatter: ['cat/chatter1', 'cat/chatter2'], trill: ['cat/trill1', 'cat/trill2'], purrlet: ['cat/purrlet'], patter: ['cat/patter'],
     knead: ['cat/knead'],
   },
-  dog: {
-    woof: ['dog/bark1', 'dog/bark2', 'dog/bark3'], sneeze: ['dog/sneeze'], purr: ['dog/happy_grunt'], whine: ['dog/whine'],
-    woofwoof: ['dog/woofwoof'], grumble: ['dog/grumble1', 'dog/grumble2'], yelp: ['dog/yelp'], sigh: ['dog/sigh'], land: THUMP,
-    playpant: ['dog/playpant1', 'dog/playpant2'], snort: ['dog/snort1', 'dog/snort2'], playgrowl: ['dog/playgrowl'], boof: ['dog/boof'],
-    aroo: ['dog/aroo'], patter: ['dog/patter'],
-  },
+  dog: DOG_CLIPS,
+  // the same recordings in each breed's own voice (CLIP_VOICE)
+  retriever: withoutKeys(DOG_CLIPS, ['aroo']), // a retriever doesn't aroo (the corgi and the doodle do)
+  doodle: DOG_CLIPS,
   duck: {
     quack: ['duck/quack1', 'duck/quack2', 'duck/quack3'], panic: ['duck/panic_series'], quackquack: ['duck/quackquack'],
     squeaktoy: ['duck/squeak1', 'duck/squeak2'], squeakout: ['duck/squeak_release'], chatter: ['duck/chatter'], dizzy: ['duck/dizzy'],
@@ -274,7 +354,7 @@ export const BEHAVIOUR_LOOP: Record<string, Record<string, string>> = { hamster:
  * The kangaroo has none: petting him plays his cluck once (playSoundOf 'petting').
  */
 export const PETTING_LOOP: Record<string, string> = {
-  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', dog: 'dog/pant', dragon: 'dragon/purr',
+  cat: 'cat/purr', bunny: 'bunny/tooth_purr', guineapig: 'guineapig/purr', dog: 'dog/pant', retriever: 'dog/pant', doodle: 'dog/pant', dragon: 'dragon/purr',
   duck: 'duck/chatter', penguin: 'penguin/coo', frog: 'frog/trill', hamster: 'hamster/brux', slime: 'slime/wobble',
 };
 

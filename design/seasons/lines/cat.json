@@ -1,5 +1,5 @@
 {
-  "$comment": "Season lines (cat): winter, festive, Christmas, New Year, Halloween and birthday moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cat",
+  "$comment": "Season lines (cat): winter, festive, Christmas, New Year, Halloween, birthday and came-home day moments, src/shared/seasons/lines.ts. Seed-line voice, kid-safe in both modes, {name} = the pet. Validate: npx tsx scripts/check-lines.ts cat",
   "species": "cat",
   "version": 1,
   "lines": [
@@ -404,6 +404,64 @@
       "emoji": [
         "😼"
       ]
+    },
+    {
+      "id": "cat-season-043",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "proud",
+      "action": "none",
+      "say": "The anniversary of my arrival. You chose well.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-044",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Came home day. I'd pick this house again. Probably.",
+      "emoji": [
+        "💖"
+      ]
+    },
+    {
+      "id": "cat-season-045",
+      "set": "gotcha",
+      "trigger": "greet",
+      "mood": "happy",
+      "action": "none",
+      "say": "Gotcha day. I'll permit one extra chin scratch.",
+      "emoji": [
+        "🎉"
+      ]
+    },
+    {
+      "id": "cat-season-046",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "silly",
+      "action": "none",
+      "say": "A party for my arrival? I'll sit on the cake box.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-047",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "proud",
+      "action": "none",
+      "say": "Confetti for the day I moved in. Deserved.",
+      "emoji": []
+    },
+    {
+      "id": "cat-season-048",
+      "set": "gotcha",
+      "trigger": "trick",
+      "mood": "gentle",
+      "action": "none",
+      "say": "Home is wherever you leave a warm jumper.",
+      "emoji": []
     }
   ]
 }

@@ -20,6 +20,8 @@ const HOUR = 60 * MIN;
 export const FLAVOUR: Readonly<Record<string, readonly string[]>> = {
   cat: ['pounceWiggle', 'bellyTrap', 'edgeScratch', 'trillChat'],
   dog: ['herdCursor', 'circleSettle', 'backWiggle', 'watchBoof', 'littleAroo'],
+  retriever: ['circleSettle', 'backWiggle', 'watchBoof', 'bringGift', 'leanIn', 'hopefulStare'],
+  doodle: ['circleSettle', 'backWiggle', 'watchBoof', 'littleAroo', 'happyPrance', 'teddyTilt'],
   dragon: ['hoardCount', 'wingStretch', 'bask', 'curiousKrrr', 'smokyYawn'],
   duck: ['waddleRun', 'wingRouse', 'decrescendoCall', 'headPump'],
   penguin: ['ecstaticDisplay', 'featherShake', 'pebbleGift', 'hurryWaddle'],

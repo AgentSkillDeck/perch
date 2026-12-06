@@ -52,7 +52,7 @@ const cat = pack('cat', {
   ],
 });
 
-const dog = pack('dog', {
+const DOG_ROWS = {
   agentWorking: [
     ['{agent} is working. I am also working. We are a team now.', 'happy', 'sit', '🐾'],
     ["The terminal is busy. I'm guarding it. Nothing gets past me.", 'proud', 'sit'],
@@ -78,7 +78,11 @@ const dog = pack('dog', {
     ['Everyone finished. Nobody was a visitor. Good day.', 'calm', 'sit'],
     ["Work's done. Ranking: top three days. Let's celebrate.", 'happy', 'dance', '🎉'],
   ],
-});
+} satisfies Parameters<typeof pack>[1];
+const dog = pack('dog', DOG_ROWS);
+// the retriever and the doodle share the dog's lines here (their own voice is in their seed lines and bible)
+const retriever = pack('retriever', DOG_ROWS);
+const doodle = pack('doodle', DOG_ROWS);
 
 const dragon = pack('dragon', {
   agentWorking: [
@@ -363,6 +367,6 @@ const lyrebird = pack('lyrebird', {
 });
 
 /** Species id -> extra seed lines. Empty for species without a pack. */
-export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };
+export const EXTRA_LINES: Readonly<Record<string, readonly SeedLine[]>> = { cat, dog, retriever, doodle, dragon, duck, penguin, frog, slime, bunny, hamster, guineapig, kangaroo, lyrebird };
 
 export const AGENT_TRIGGERS = ['agentWorking', 'agentQuiet', 'agentLong', 'agentsDone'] as const;

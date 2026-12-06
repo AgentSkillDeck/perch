@@ -23,7 +23,7 @@ export type TrickId =
   | 'party'
   | 'sitPretty';
 
-export type PetId = 'cat' | 'slime' | 'dog' | 'dragon' | 'duck' | 'penguin' | 'frog';
+export type PetId = 'cat' | 'slime' | 'dog' | 'retriever' | 'doodle' | 'dragon' | 'duck' | 'penguin' | 'frog';
 
 export type Intent =
   | { kind: 'trick'; id: string }
@@ -146,6 +146,16 @@ const PET_ALIASES: Record<string, PetId> = {
   doggo: 'dog',
   puppy: 'dog',
   pup: 'dog',
+  corgi: 'dog',
+  retriever: 'retriever',
+  labrador: 'retriever',
+  lab: 'retriever',
+  golden: 'retriever',
+  doodle: 'doodle',
+  cavoodle: 'doodle',
+  labradoodle: 'doodle',
+  groodle: 'doodle',
+  poodle: 'doodle',
   dragon: 'dragon',
   duck: 'duck',
   ducky: 'duck',

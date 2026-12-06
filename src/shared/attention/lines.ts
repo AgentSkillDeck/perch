@@ -28,8 +28,8 @@ export type PlayTrigger = (typeof PLAY_TRIGGERS)[number];
 /** Triggers only some species use. */
 export const PLAY_TRIGGER_SPECIES: Partial<Record<PlayTrigger, readonly string[]>> = {
   laserDone: ['cat'],
-  tugWin: ['dog'],
-  tugLose: ['dog'],
+  tugWin: ['dog', 'retriever', 'doodle'],
+  tugLose: ['dog', 'retriever', 'doodle'],
 };
 export const MIN_PER_TRIGGER = 3;
 export const PLAY_RECENT_EXCLUDE = 3;
