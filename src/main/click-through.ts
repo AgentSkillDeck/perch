@@ -279,3 +279,87 @@ export const DEAF_RELAUNCH_MIN_GAP_MS = 10 * 60_000;
 export function shouldRelaunchForDeafness(lastRelaunchAt: number | null, now: number): boolean {
   return lastRelaunchAt === null || !(now - lastRelaunchAt < DEAF_RELAUNCH_MIN_GAP_MS && now >= lastRelaunchAt);
 }
+
+/**
+ * Deaf overlay, v2: the "visit" check (every platform). v0.1.10's deafStep needs about 4 s of unbroken movement over
+ * a pet, but someone whose pet has stopped responding moves onto it and clicks, waits, and clicks again; a pause of
+ * DEAF_GAP_MS restarts deafStep's count, so on a real Mac it never fired (v0.1.10, Laxman's second laptop).
+ *
+ * visitStep works from main's own cursor samples and the pets' boxes (from main's snapshots, not from the renderer):
+ * a visit starts when the cursor arrives on a pet. The overlay covers the pet, so a healthy page hears that arrival
+ * (a forwarded or real move, reported as pointer-seen within POINTER_SEEN_MS). A visit with movement that lasts
+ * STRIKE_DWELL_MS while the page reports nothing at all since before the cursor set off is a strike. DEAF_STRIKES
+ * strikes within DEAF_STRIKE_WINDOW_MS, with nothing heard in between, mean the page is deaf. Anything heard clears
+ * the strikes. Two visits are needed so one file dragged across a pet (the drag source app gets those moves) or a
+ * glance through Mission Control never rebuilds anything.
+ *
+ * macOS: main's pointer rescue makes the window take the clicks when the cursor arrives on a pet, and only moves made
+ * after that count (OverlayManager). macOS sometimes stops forwarding moves to a click-through window (the rescue's
+ * reason to exist): such a page misses the arrival but hears every move once the window takes the clicks, so it is
+ * not deaf. Windows and Linux count the arrival too (forwarded moves, or the window's input shape over the pet).
+ */
+export const STRIKE_DWELL_MS = 600;
+export const DEAF_STRIKES = 2;
+export const DEAF_STRIKE_WINDOW_MS = 60_000;
+
+export interface VisitState {
+  /** when the current visit began (null: the cursor is not on a pet) */
+  since: number | null;
+  /** the last sample before the visit, when the cursor was still elsewhere (or the visit's first sample) */
+  before: number | null;
+  /** the cursor moved during the visit (the arrival counts) */
+  moved: boolean;
+  /** this visit already struck */
+  struck: boolean;
+  /** strike times, oldest first */
+  strikes: number[];
+}
+
+export const NEW_VISIT: VisitState = { since: null, before: null, moved: false, struck: false, strikes: [] };
+
+export interface VisitInput {
+  now: number;
+  /** the overlay is shown and ready, nothing is held, no dialog, the screen is not locked or asleep */
+  live: boolean;
+  /** the cursor is on a pet's core */
+  onPet: boolean;
+  /** the cursor moved (≥ MOVE_EPS_PX) since the previous sample */
+  moved: boolean;
+  /** when the previous sample was taken (null: none) */
+  prevAt: number | null;
+  /** when the page last reported a pointer move (-Infinity: never) */
+  heardAt: number;
+  state: VisitState;
+}
+
+export function visitStep(i: VisitInput): { state: VisitState; strike: boolean; fire: boolean } {
+  const s = i.state;
+  // anything heard after the last strike: the page listens, start over
+  let strikes = s.strikes.filter((t) => i.now - t <= DEAF_STRIKE_WINDOW_MS && i.heardAt < t);
+  if (!i.live || !i.onPet) return { state: { ...NEW_VISIT, strikes }, strike: false, fire: false };
+  const fresh = s.since === null;
+  const since = fresh ? i.now : s.since!;
+  const before = fresh ? (i.prevAt ?? i.now) : s.before!;
+  const moved = s.moved || i.moved;
+  const state: VisitState = { since, before, moved, struck: s.struck, strikes };
+  // heard since just before the cursor set off for the pet (the renderer reports at most every POINTER_SEEN_MS)
+  const heard = i.heardAt >= before - POINTER_SEEN_MS;
+  if (s.struck || !moved || heard || i.now - since < STRIKE_DWELL_MS) return { state, strike: false, fire: false };
+  strikes = [...strikes, i.now];
+  if (strikes.length >= DEAF_STRIKES) return { state: { ...state, struck: true, strikes: [] }, strike: true, fire: true };
+  return { state: { ...state, struck: true, strikes }, strike: true, fire: false };
+}
+
+/** The pets' hit cores from main's snapshots (feet-centre x, feet y, box size; global DIP), inset by `inset`. */
+export const PET_CORE_INSET = 0.2;
+export function petCores(snaps: Iterable<{ x: number; y: number; width: number; height: number; visible: boolean; paused: boolean } | null | undefined>, inset = PET_CORE_INSET): Rect[] {
+  const out: Rect[] = [];
+  for (const s of snaps) {
+    if (!s || !s.visible || s.paused || !(s.width > 0) || !(s.height > 0)) continue;
+    out.push({ x: s.x - s.width / 2 + s.width * inset, y: s.y - s.height + s.height * inset, width: s.width * (1 - 2 * inset), height: s.height * (1 - 2 * inset) });
+  }
+  return out;
+}
+
+/** A rebuilt window that goes deaf again this soon after its rebuild means the cure did not hold: relaunch. */
+export const DEAF_RECUR_MS = 5 * 60_000;

@@ -2,10 +2,13 @@
  * Beta.1 bug: "sometimes the cursor is not working while the message input is open". The compose made the overlay
  * take mouse input for its whole display, so every click on that screen landed on an invisible window.
  */
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deafStep, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+import { DEAF_PROBE_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
+import { buildReport } from '../src/shared/bug-report.js';
+import { deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
   const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
@@ -69,7 +72,7 @@ describe('renderer: the compose never makes the whole display interactive', () =
 // ---- OverlayManager with a fake electron ------------------------------------------------------------------------
 
 const h = vi.hoisted(() => {
-  const state = { cursor: { x: 5000, y: 5000 }, displays: [] as unknown[] };
+  const state = { cursor: { x: 5000, y: 5000 }, displays: [] as unknown[], ax: false, logs: '' };
   class FakeWin {
     static all: FakeWin[] = [];
     ignore = true;
@@ -89,6 +92,8 @@ const h = vi.hoisted(() => {
       },
       reload() {},
       openDevTools() {},
+      sendInputEvent: (e: unknown) => this.sent.push(['input', e]),
+      getOSProcessId: () => 4242,
     };
     constructor(o: { x: number; y: number; width: number; height: number }) {
       this.bounds = { x: o.x, y: o.y, width: o.width, height: o.height };
@@ -96,9 +101,10 @@ const h = vi.hoisted(() => {
     }
     isDestroyed = () => this.destroyed;
     setMenu() {}
-    setAlwaysOnTop(_f: boolean, l?: string) {
-      this.level = l ?? 'floating';
+    setAlwaysOnTop(f: boolean, l?: string) {
+      this.level = f ? (l ?? 'floating') : 'normal';
     }
+    isAlwaysOnTop = () => this.level !== 'normal';
     setVisibleOnAllWorkspaces() {}
     setHiddenInMissionControl() {}
     setIgnoreMouseEvents(i: boolean, o?: { forward?: boolean }) {
@@ -134,7 +140,7 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('electron', () => ({
-  app: { isPackaged: false, focus: () => undefined },
+  app: { isPackaged: false, focus: () => undefined, getVersion: () => '9.9.9', getPath: () => h.state.logs, isAccessibilitySupportEnabled: () => h.state.ax },
   BrowserWindow: h.FakeWin,
   nativeTheme: { on: () => undefined, shouldUseDarkColors: false, themeSource: 'system' },
   screen: {
@@ -793,5 +799,221 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
     wiggle(om, DEAF_REBUILD_COOLDOWN_MS, false);
     expect(om.rebuilds).toBe(2);
     om.destroy();
+  });
+});
+
+// ---- deaf overlay v2 (v0.1.10 missed it on a second Mac: overlay.log was never even written) ----------------------
+
+describe('deaf visits (pure, click-through.ts visitStep)', () => {
+  const run = (samples: { now: number; onPet: boolean; moved: boolean; heardAt?: number; live?: boolean }[]) => {
+    let state = NEW_VISIT;
+    let prevAt: number | null = null;
+    const out = { strikes: 0, fired: -1 };
+    samples.forEach((p, i) => {
+      const r = visitStep({ now: p.now, live: p.live ?? true, onPet: p.onPet, moved: p.moved, prevAt, heardAt: p.heardAt ?? -Infinity, state });
+      state = r.state;
+      prevAt = p.now;
+      if (r.strike) out.strikes++;
+      if (r.fire && out.fired < 0) out.fired = i;
+    });
+    return out;
+  };
+  /** cursor far away, then onto a pet (moving), resting there for `rest` ms, sampled every 250 ms */
+  const visit = (t0: number, rest: number, extra: { heardAt?: number; live?: boolean } = {}) => [
+    { now: t0, onPet: false, moved: true, ...extra },
+    { now: t0 + 250, onPet: true, moved: true, ...extra },
+    ...Array.from({ length: Math.ceil(rest / 250) }, (_, k) => ({ now: t0 + 500 + k * 250, onPet: true, moved: false, ...extra })),
+  ];
+
+  it('two visits to a pet with nothing heard: deaf (someone moving onto the pet, resting and clicking, twice)', () => {
+    const r = run([...visit(0, 2000), ...visit(4000, 2000)]);
+    expect(r.strikes).toBe(2);
+    expect(r.fired).toBeGreaterThan(0);
+  });
+  it('one visit is not enough (a file dragged across the pet, a look through Mission Control)', () => {
+    expect(run(visit(0, 5000)).fired).toBe(-1);
+    expect(run(visit(0, 5000)).strikes).toBe(1);
+  });
+  it('a page that heard the arrival, or anything after a strike, is not deaf', () => {
+    expect(run([...visit(0, 2000, { heardAt: 200 }), ...visit(4000, 2000, { heardAt: 4200 })]).strikes).toBe(0);
+    const healed = run([...visit(0, 2000), { now: 3000, onPet: false, moved: true, heardAt: 2900 }, ...visit(4000, 2000, { heardAt: 2900 })]);
+    expect([healed.strikes, healed.fired]).toEqual([2, -1]); // the second strike starts a new count
+  });
+  it('a dwell shorter than STRIKE_DWELL_MS, a cursor that never moved there, or a locked screen never strikes', () => {
+    expect(run([...visit(0, STRIKE_DWELL_MS - 400), ...visit(4000, STRIKE_DWELL_MS - 400)]).strikes).toBe(0);
+    const still = (t0: number) => [{ now: t0, onPet: true, moved: false }, { now: t0 + 250, onPet: true, moved: false }, { now: t0 + 2000, onPet: true, moved: false }];
+    expect(run([...still(0), { now: 2500, onPet: false, moved: false }, ...still(3000)]).strikes).toBe(0);
+    expect(run([...visit(0, 2000, { live: false }), ...visit(4000, 2000, { live: false })]).strikes).toBe(0);
+  });
+  it('strikes older than DEAF_STRIKE_WINDOW_MS are forgotten', () => {
+    expect(run([...visit(0, 2000), ...visit(DEAF_STRIKE_WINDOW_MS + 5000, 2000)]).fired).toBe(-1);
+  });
+  it("the pets' cores come from main's snapshots: visible, not paused, inset from the box", () => {
+    const cores = petCores([{ x: 700, y: 900, width: 80, height: 80, visible: true, paused: false }, { x: 100, y: 100, width: 50, height: 50, visible: false, paused: false }, null]);
+    expect(cores).toEqual([{ x: 676, y: 836, width: 48, height: 48 }]);
+  });
+});
+
+describe('regression: deaf pages are caught on every platform, from main alone (v0.1.10 never fired on a second Mac)', () => {
+  const MAIN = { id: 1, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 923 }, scaleFactor: 2 };
+  // the pet's feet at (700, 900), 80 px: main's core is 676..724 × 836..884; the renderer reports the same core
+  const snap = { x: 700, y: 900, width: 80, height: 80, visible: true, paused: false, mode: 'idle', anim: 'idle' };
+  const core = { x: 676, y: 836, width: 48, height: 48 };
+  const realPlatform = process.platform;
+  let cursorAt = { x: 0, y: 0 };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    h.FakeWin.all = [];
+    h.state.displays = [MAIN];
+    h.state.ax = false;
+    h.state.logs = '';
+    Object.defineProperty(h.state, 'cursor', { configurable: true, get: () => cursorAt, set: (v) => (cursorAt = v) });
+    cursorAt = { x: 300, y: 300 };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(process, 'platform', { value: realPlatform });
+    Object.defineProperty(h.state, 'cursor', { configurable: true, writable: true, value: { x: 5000, y: 5000 } });
+  });
+
+  async function setup(platform: NodeJS.Platform) {
+    Object.defineProperty(process, 'platform', { value: platform });
+    const { OverlayManager } = await import('../src/main/overlay-manager.js');
+    const still: string[] = [];
+    const om = new OverlayManager({
+      preloadPath: '',
+      htmlPath: '',
+      demo: false,
+      getConfig: () => ({ settings: { showOverFullscreen: true } }) as never,
+      getSnapshot: () => snap as never,
+      getPetGlobalRect: () => ({ x: snap.x - 40, y: snap.y - 80, width: 80, height: 80 }),
+      onDisplaysChanged: () => undefined,
+      onStillDeaf: (why) => still.push(why),
+    });
+    om.sync();
+    const win = h.FakeWin.all[0];
+    win.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    om.broadcastPet(snap as never);
+    vi.advanceTimersByTime(1000);
+    return { om, win, still };
+  }
+
+  /**
+   * Someone whose pet stopped responding: moves onto it (a little jiggle), rests and clicks for two seconds, moves
+   * away, and tries again. `heard`: a healthy page reports the moves it hears.
+   */
+  function tryToClick(om: { pointerSeen(id: number): void }, heard = false) {
+    const at = (x: number, y: number, ms: number) => {
+      cursorAt = { x, y };
+      if (heard) om.pointerSeen(1);
+      vi.advanceTimersByTime(ms);
+    };
+    at(700, 860, 300);
+    at(704, 862, 250);
+    at(699, 857, 250);
+    at(702, 861, 250);
+    vi.advanceTimersByTime(2000); // resting, clicking: nothing happens
+    at(300, 300, 1500); // away
+  }
+
+  it('macOS: moving onto the pet, resting and clicking, twice, with nothing heard: the window is rebuilt (deafStep never fired)', async () => {
+    const { om, win } = await setup('darwin');
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    expect(win.destroyed).toBe(true);
+    expect(win.sent.some((m) => m[0] === 'input')).toBe(true); // the probe: a move injected into Chromium first
+    const fresh = h.FakeWin.all.at(-1)!;
+    expect([fresh.destroyed, fresh.ignore, fresh.forward]).toEqual([false, true, true]);
+    om.destroy();
+  });
+
+  it('macOS: the same with a healthy page, or with the screen locked, rebuilds nothing', async () => {
+    const { om } = await setup('darwin');
+    for (let i = 0; i < 4; i++) tryToClick(om, true);
+    om.setSystemAway(true);
+    for (let i = 0; i < 4; i++) tryToClick(om);
+    expect(om.rebuilds).toBe(0);
+    om.setSystemAway(false);
+    vi.advanceTimersByTime(3500);
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    om.destroy();
+  });
+
+  for (const platform of ['win32', 'linux'] as const) {
+    it(`${platform}: a deaf page is caught and rebuilt too (v0.1.10 had no check there)`, async () => {
+      const { om, win } = await setup(platform);
+      tryToClick(om);
+      tryToClick(om);
+      vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+      expect(om.rebuilds).toBe(1);
+      expect(win.destroyed).toBe(true);
+      om.destroy();
+    });
+    it(`${platform}: a page that hears the pointer is never rebuilt`, async () => {
+      const { om } = await setup(platform);
+      for (let i = 0; i < 6; i++) tryToClick(om, true);
+      expect(om.rebuilds).toBe(0);
+      om.destroy();
+    });
+  }
+
+  it('a rebuilt window that goes deaf again within minutes asks for a relaunch (once), even if it heard the pointer at first', async () => {
+    const { om, still } = await setup('darwin');
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    h.FakeWin.all.at(-1)!.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    tryToClick(om, true); // the fresh page hears…
+    vi.advanceTimersByTime(DEAF_REBUILD_COOLDOWN_MS);
+    tryToClick(om); // …then goes deaf again
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect(still).toHaveLength(1);
+    expect(om.rebuilds).toBe(2); // rebuilt anyway, in case the relaunch is refused (once per 10 minutes)
+    om.destroy();
+  });
+
+  it('macOS: an overlay that lost its always-on-top level gets it back (Chromium drops moves to an inactive window at the normal level)', async () => {
+    const { om, win } = await setup('darwin');
+    win.setAlwaysOnTop(false);
+    expect(win.isAlwaysOnTop()).toBe(false);
+    vi.advanceTimersByTime(REARM_FORWARDING_MS + 10);
+    expect([win.isAlwaysOnTop(), win.level]).toEqual([true, 'screen-saver']);
+    om.destroy();
+  });
+
+  it('overlay.log: a first line with the version, OS and accessibility, then each strike, the diagnosis, the probe and the rebuild', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
+    h.state.logs = dir;
+    h.state.ax = true;
+    const { om } = await setup('darwin');
+    tryToClick(om);
+    tryToClick(om);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    const log = readFileSync(join(dir, 'overlay.log'), 'utf8').split('\n').filter(Boolean);
+    expect(log[0]).toMatch(/Perch 9\.9\.9 started: macOS .*Electron .*pid \d+, accessibility on, displays 1:0,0 1470x956@2x/);
+    expect(log.filter((l) => / strike: /.test(l))).toHaveLength(2);
+    expect(log.some((l) => /deaf: the page heard nothing on two visits .*interactive true.*on top true.*renderer pid 4242.*accessibility on/.test(l))).toBe(true);
+    expect(log.some((l) => /probe: the page does not hear a move injected into Chromium either/.test(l))).toBe(true);
+    expect(log.some((l) => /rebuilding its window/.test(l))).toBe(true);
+    expect(om.clickHealth()).toMatch(/^accessibility on; display 1 heard the pointer never since it loaded; deaf strikes 2, detections 1, rebuilds 1$/);
+    om.destroy();
+  });
+
+  it('the bug report carries the click health and the overlay log', () => {
+    const facts = { version: '9.9.9', os: 'macOS 26.5', arch: 'arm64', electron: '45', locale: 'en', displays: [], pets: ['cat'], uptimeMin: 3, settings: {}, log: [] };
+    const text = buildReport({ ...facts, clicks: 'accessibility on; deaf strikes 2', overlayLog: ['x deaf: …'] });
+    expect(text).toMatch(/- Clicks: accessibility on; deaf strikes 2/);
+    expect(text).toMatch(/### Overlay log \(last 1 lines\)\n```\nx deaf: …\n```/);
+    expect(buildReport(facts)).not.toMatch(/Clicks|Overlay log/);
   });
 });

@@ -26,6 +26,10 @@ export interface ReportFacts {
   settings: Record<string, string | number | boolean>;
   /** newest last */
   log: string[];
+  /** the overlay's pointer health in one line: accessibility, when the page last heard the pointer, deaf detections */
+  clicks?: string;
+  /** the newest lines of overlay.log, cleaned (it outlives a relaunch, unlike `log`) */
+  overlayLog?: string[];
 }
 
 export interface BugReportApi {
@@ -78,6 +82,7 @@ function systemBlock(f: ReportFacts): string {
     `- Displays: ${d}`,
     `- Pets: ${f.pets.join(', ') || 'none'}`,
     `- Running for: ${f.uptimeMin} min`,
+    ...(f.clicks ? [`- Clicks: ${f.clicks}`] : []),
     `- Settings: ${settings || 'none'}`,
   ].join('\n');
 }
@@ -98,6 +103,7 @@ export function buildReport(f: ReportFacts, description = ''): string {
     '',
     `### Perch log (last ${f.log.length} lines)`,
     logBlock(f.log),
+    ...(f.overlayLog?.length ? ['', `### Overlay log (last ${f.overlayLog.length} lines)`, logBlock(f.overlayLog)] : []),
   ].join('\n');
 }
 

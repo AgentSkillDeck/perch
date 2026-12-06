@@ -2055,11 +2055,12 @@ const gestures = new GestureTracker({
   },
 });
 
-// main's pointer rescue polls slowly while it knows the overlay hears the pointer (click-through.ts missedMove)
+// main compares these with its own cursor samples: the macOS pointer rescue polls slowly while the overlay hears the
+// pointer (click-through.ts missedMove), and on every platform a page that stops hearing it is rebuilt (visitStep)
 let pointerSeenAt = -Infinity;
 window.addEventListener('mousemove', (e) => {
   const now = performance.now();
-  if (init?.platform === 'darwin' && shouldReportPointer(now, pointerSeenAt)) {
+  if (shouldReportPointer(now, pointerSeenAt)) {
     pointerSeenAt = now;
     perch.pointerSeen();
   }

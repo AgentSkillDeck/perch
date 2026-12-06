@@ -72,6 +72,10 @@ export interface BugReportDeps {
   settings(): Record<string, unknown>;
   pets(): string[];
   fromSettings(e: IpcMainInvokeEvent): boolean;
+  /** the overlay's pointer health in one line (OverlayManager.clickHealth) */
+  clicks?(): string;
+  /** the newest lines of overlay.log */
+  overlayLog?(): string[];
 }
 
 function osName(): string {
@@ -98,6 +102,8 @@ export function collectFacts(d: BugReportDeps): ReportFacts {
     uptimeMin: Math.round((Date.now() - startedAt) / 60000),
     settings: safeSettings(d.settings()),
     log: [...lines],
+    clicks: d.clicks?.(),
+    overlayLog: d.overlayLog?.().map((l) => redact(l, os.homedir())),
   };
 }
 

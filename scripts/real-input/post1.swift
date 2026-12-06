@@ -12,4 +12,6 @@ e.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent,
 if t != .mouseMoved { e.setIntegerValueField(.mouseEventClickState, value: 1) }
 e.postToPid(pid)
 let c2 = CGEvent(source: nil)!.location
-print(c2 == c ? "ok" : "CURSOR CHANGED \(c) \(c2)")
+// the person using this Mac may move the mouse meanwhile; only a real cursor that jumped to the posted point means
+// the event reached the HID stream (it never should)
+print(c2 != c && abs(c2.x - x) < 2 && abs(c2.y - y) < 2 ? "CURSOR MOVED TO THE POSTED POINT \(c) \(c2)" : "ok")
