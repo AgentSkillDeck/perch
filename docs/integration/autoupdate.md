@@ -192,10 +192,18 @@ shows the "disabled" reason. If the menu item isn't on that branch, add
   cleaned by the bug report's `redact` (home folder, emails, long ids, URL queries). It rotates to `updater.old.log`
   at 512 KB, so the pair stays under 1 MB (src/main/update-log.ts). Squirrel.Mac's own install steps are in
   `~/Library/Caches/dev.jkl404.perch.ShipIt/ShipIt_stderr.log`.
-- **Schedule.** First check 30 s after launch, then 6 h ± 30 min. An automatic check is skipped on battery below
-  20 % (`pmset -g batt`, `/sys/class/power_supply/BAT*/capacity`, or `Win32_Battery`), in macOS Low Power Mode
-  (`pmset -g`), in manual Quiet (DND) or while shy. A skipped check is retried in 30 min. A user check ignores all of
-  these. All timers are `unref`'d and stopped on `before-quit`.
+- **Schedule.** First check 30 s after launch, then 6 h ± 30 min. An automatic check is skipped in manual Quiet
+  (DND) or while shy; Perch looks again in 30 min (a look reads the power state only, no network).
+- **Low Power Mode and a low battery** (`pmset -g`; battery below 20 % from `pmset -g batt`,
+  `/sys/class/power_supply/BAT*/capacity` or `Win32_Battery`) skip only the frequent checks (`autoCheckPlan`). Once
+  the last successful check (`lastUpdateCheckOkAt`, main-owned: an answer from GitHub, update or not) is 24 h old,
+  or there is none, the check runs anyway, at launch too. A daily check that fails waits 6 h before the next try, so
+  an offline laptop never loops; a found update downloads once, as usual. updater.log says which: "automatic check
+  skipped (low-power-mode; last successful check 3 h ago); only the once-a-day check runs, due in about 21 h" (once
+  per state, then every 6 h) or "automatic check runs in spite of low-power-mode (…): the once-a-day check". Windows
+  battery saver is not read: the low-battery rule matches its default 20 % threshold. The automatic restart has no
+  power rule, so it also happens in Low Power Mode. A user check ignores all of these. All timers are `unref`'d and
+  stopped on `before-quit`.
 - **Install on quit.** `autoInstallOnAppQuit = true`. "Restart now" calls `quitAndInstall(true, true)`; the existing
   `before-quit` brain flush still runs once.
 - **The pet's bubble.** Once per version: "psst, I learned new tricks. restart me later? ✨". If the pet can't talk
