@@ -768,6 +768,16 @@ function interactingNow(): boolean {
   );
 }
 
+/**
+ * What this page is in the middle of, pulled by main (OverlayManager.busyFlags) before an automatic update restart:
+ * a hand on the pet, Perch's own mic (voice chat, the lyrebird or cockatoo copying, then singing it back) and the chat.
+ */
+(window as unknown as { __perchBusy: () => { hold: boolean; mic: boolean; chat: boolean } }).__perchBusy = () => ({
+  hold: squishHeld || rub.active,
+  mic: listening || lyreListening || lyreHoldActive || nowMs() < Math.max(lyreThinkingUntil, lyreSingingUntil),
+  chat: chatOpen || thinking,
+});
+
 function drawable(): boolean {
   return !!pet && petVisible && is3d && !document.hidden && !pet.paused;
 }

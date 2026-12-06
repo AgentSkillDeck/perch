@@ -60,6 +60,7 @@ import { installSupport } from './support.js';
 import { Share } from './share/index.js';
 import { privacyNote } from '../shared/popover.js';
 import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
+import { AUTO_RESTART_LINE, releasePageUrl, UPDATED_BUBBLE_DELAY_MS, UPDATED_BUBBLE_RETRY_MS, UPDATED_BUBBLE_TAP, UPDATED_BUBBLE_TRIES, updatedLine, updatedSinceLastRun, type RestartBlocker } from '../shared/updates.js';
 import { StreamMode } from './stream/index.js';
 import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 import { installSmokeTest, type SmokeHandle } from './smoke.js';
@@ -188,6 +189,9 @@ function main(): void {
 
       store = new SettingsStore(path.join(app.getPath('userData'), 'settings.json'));
       const s = store;
+      // read before anything sets it this launch (src/main/support.ts): has Perch run here before? ("Updated to vX")
+      const ranBefore = s.get().firstRunAt !== null;
+      let tapUpdatedBubble: () => void = () => undefined;
       const packs = new PackManager();
       packs.registerProtocol();
       registerSoundProtocol();
@@ -588,20 +592,77 @@ function main(): void {
       const openSettings = (pane?: string) => void openSettingsWin(pane);
 
       // Auto-update (src/main/updater.ts). Off in dev and unsigned mac builds, with one log line.
+      const canBubble = () => {
+        const now = Date.now();
+        return !pet0.isShy() && !pet0.dnd(now) && !pet0.quietHours(now) && s.get().speechBubbles && !s.get().paused;
+      };
       updater = new Updater({
         store: s,
         quiet: () => ({ dnd: pet0.dnd() && !pet0.isShy(), shy: pet0.isShy() }),
-        canBubble: () => {
-          const now = Date.now();
-          return !pet0.isShy() && !pet0.dnd(now) && !pet0.quietHours(now) && s.get().speechBubbles && !s.get().paused;
-        },
+        canBubble,
         say: (text) => pet0.say({ text }),
+        // "Restart automatically after updates" (src/main/auto-restart.ts): what a restart would interrupt now
+        idleSeconds: () => powerMonitor.getSystemIdleTime(),
+        restartBlockers: async () => {
+          const out: RestartBlocker[] = [];
+          const pets = hh.all();
+          const page = await ov.busyFlags();
+          if (page.hold || pets.some((p) => p.stateView().mode === 'drag' || p.stateView().mode === 'fall')) out.push('hold');
+          if (page.mic) out.push('mic');
+          if (page.chat || pets.some((p) => p.isChatting())) out.push('chat');
+          const den = settingsWindow();
+          if (den && !den.isDestroyed()) {
+            const busy = await Promise.race([
+              den.webContents.executeJavaScript('typeof window.__perchDenBusy === "function" ? window.__perchDenBusy() : false', false).catch(() => false),
+              new Promise((r) => setTimeout(() => r(false), 1000)),
+            ]);
+            if (busy === true) out.push('den');
+          }
+          if (hh.isFullscreen()) out.push('fullscreen');
+          if (pet0.isShy() || pet0.isRecording()) out.push('meeting');
+          if (pet0.askShowing()) out.push('agent');
+          return out;
+        },
+        sayRestartLine: () => {
+          if (!canBubble()) return false;
+          pet0.say({ text: AUTO_RESTART_LINE });
+          return true;
+        },
+        prepareRestart: () => {
+          for (const p of hh.all()) p.savePositionNow();
+          s.flushSync();
+          bstore.flushSync();
+        },
         openAbout: () => openSettings('about'),
         retainNotification,
         // the popover banner is fed through MenuState; refresh() is a no-op while the popover is closed
         onState: () => menu?.refresh(),
       });
       registerUpdatesIpc(updater, ipcMain);
+      // The one "Updated to vX" bubble on the first launch after an update; a tap opens what's new. It waits for the
+      // launch lines, then for a moment the pet may talk (bounded retries), and is never shown on a fresh install.
+      const thisVersion = app.getVersion();
+      const updatedNow = updatedSinceLastRun(s.get().lastRunVersion, thisVersion, ranBefore);
+      if (s.get().lastRunVersion !== thisVersion) s.update({ lastRunVersion: thisVersion });
+      let updatedBubbleAt = 0;
+      if (updatedNow && !smoke && !DEMO) {
+        console.log(`[perch updates] updated to ${thisVersion}`);
+        let tries = 0;
+        const tryUpdated = () => {
+          if (canBubble() && !pet0.introducing() && pet0.stateView().mode !== 'sleep') {
+            updatedBubbleAt = Date.now();
+            pet0.say({ text: updatedLine(thisVersion), tap: UPDATED_BUBBLE_TAP });
+            return;
+          }
+          if (++tries < UPDATED_BUBBLE_TRIES) setTimeout(tryUpdated, UPDATED_BUBBLE_RETRY_MS).unref?.();
+        };
+        setTimeout(tryUpdated, UPDATED_BUBBLE_DELAY_MS).unref?.();
+      }
+      tapUpdatedBubble = () => {
+        // only a bubble said in the last 10 minutes; the URL is built here from this build's version
+        if (!updatedBubbleAt || Date.now() - updatedBubbleAt > 10 * 60_000) return;
+        void shell.openExternal(releasePageUrl(thisVersion));
+      };
 
       // The wardrobe (src/main/wardrobe.ts): a found accessory about every 3 days of use; local, never bought.
       wardrobe = new WardrobeKeeper({
@@ -704,6 +765,7 @@ function main(): void {
         enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
         answerAsk: (id: string, decision: 'allow' | 'deny') => void agentHooks.answer(id, decision),
         tapSupportHint: () => void supportHandle?.tapHint(),
+        tapUpdatedBubble: () => tapUpdatedBubble(),
       };
       pushStream = () => pushSettingsChanged(deps);
       registerIpc(deps);

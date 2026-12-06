@@ -2300,6 +2300,29 @@ export class PetController {
     return this.recording;
   }
 
+  /** A chat reply is on its way (the automatic update restart waits for it). */
+  isChatting(): boolean {
+    return this.chatBusy;
+  }
+
+  /** A coding agent's Allow / Deny bubble is showing (the automatic update restart waits for it). */
+  askShowing(): boolean {
+    return this.askShownId !== null;
+  }
+
+  /**
+   * Save where the pet stands now, before an automatic update restart (the tick saves only every 10 s while it is
+   * still). Mid-air (thrown, held, mid-trick) the last saved spot is kept: it comes back on the floor.
+   */
+  savePositionNow(): void {
+    const m = this.state.mode;
+    if (m === 'fall' || m === 'drag' || m === 'trick') return;
+    const pos = { x: this.state.x, y: this.state.y, displayId: this.state.displayId };
+    this.positionSavedAt = Date.now();
+    if (this.hh) this.hh.savePosition(this.petId, pos);
+    else this.store.update({ petPosition: pos });
+  }
+
   setRecordingLight(on: boolean): void {
     if (this.recording === on) return;
     this.recording = on;

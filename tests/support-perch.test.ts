@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { UPDATED_BUBBLE_TAP } from '../src/shared/updates.js';
 
 const { openExternal, built } = vi.hoisted(() => ({
   openExternal: vi.fn(async (_url: string) => undefined),
@@ -323,11 +324,13 @@ describe('the one-time hint: in the app', () => {
     expect(openExternal).not.toHaveBeenCalled();
   });
 
-  it('the overlay marks the bubble and reports a tap on it before the chat would open; main accepts only "support"', () => {
+  it('the overlay marks the bubble and reports a tap on it before the chat would open; main accepts only "support" and "whatsnew"', () => {
     const ov = src('src/renderer/overlay/main.ts');
     expect(ov).toMatch(/if \(msg\.tap\) bubbleEl\.dataset\.tap = msg\.tap;/);
     expect(ov.indexOf('perch.bubbleTap(')).toBeGreaterThan(0);
     expect(ov.indexOf('perch.bubbleTap(')).toBeLessThan(ov.indexOf('// the bubble is a message: tap to dismiss and answer'));
-    expect(src('src/main/ipc.ts')).toMatch(/'overlay:bubble-tap'[\s\S]{0,120}id !== 'support'/);
+    const ipc = src('src/main/ipc.ts');
+    expect(ipc).toMatch(/'overlay:bubble-tap'[\s\S]{0,120}if \(id === 'support'\) deps\.tapSupportHint\?\.\(\);\s*else if \(id === UPDATED_BUBBLE_TAP\) deps\.tapUpdatedBubble\?\.\(\);\s*\}\);/);
+    expect(UPDATED_BUBBLE_TAP).toBe('whatsnew');
   });
 });

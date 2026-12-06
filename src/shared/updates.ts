@@ -68,6 +68,8 @@ export interface UpdateState {
   lastCheckedAt: number | null;
   /** One human-readable line for the About pane ("Checking…", "Perch 0.1.1 is ready.", …). */
   message: string;
+  /** A ready update installs by itself at the next good moment ("Restart automatically after updates"). */
+  autoRestart?: boolean;
 }
 
 /** Preload API (window.perchUpdates) for any window main allows: the Den and the popover. */
@@ -296,7 +298,7 @@ export function updateModeFor(i: ModeInput): { mode: UpdateMode; reason: string 
 }
 
 /** The About pane's status line for a state. */
-export function updateMessage(s: Pick<UpdateState, 'status' | 'availableVersion' | 'progress' | 'error' | 'disabledReason' | 'currentVersion' | 'mode'>): string {
+export function updateMessage(s: Pick<UpdateState, 'status' | 'availableVersion' | 'progress' | 'error' | 'disabledReason' | 'currentVersion' | 'mode' | 'autoRestart'>): string {
   const v = s.availableVersion ?? '';
   switch (s.status) {
     case 'disabled':
@@ -312,7 +314,7 @@ export function updateMessage(s: Pick<UpdateState, 'status' | 'availableVersion'
     case 'downloading':
       return `Downloading Perch ${v}… ${s.progress === null ? '' : `${Math.round(s.progress)}%`}`.trim();
     case 'ready':
-      return `Perch ${v} is ready. It installs when Perch quits.`;
+      return s.autoRestart ? `Perch ${v} is ready. Perch restarts to install it when you take a break.` : `Perch ${v} is ready. It installs when Perch quits.`;
     case 'error':
       return s.error ? `Couldn't update: ${s.error}` : "Couldn't reach GitHub. Try again later.";
   }
@@ -330,3 +332,138 @@ export function friendlyUpdateError(err: unknown): string {
   if (/code signature|not signed|signature/i.test(msg)) return 'The new version is not signed by Perch\'s developer.';
   return "Couldn't reach GitHub. Try again later.";
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Restart automatically after updates (setting `autoRestartUpdates`, default on). The decision is pure: main gathers
+// the inputs every AUTO_RESTART_POLL_MS while an update is ready and acts on the answer (src/main/updater.ts).
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** How often main looks for a good moment while an update is ready. */
+export const AUTO_RESTART_POLL_MS = 30_000;
+/** The user has been away from the keyboard and mouse this long: a good moment. */
+export const AUTO_RESTART_IDLE_SEC = 60;
+/** After this much awake waiting, idle is no longer required (the blockers still are). */
+export const AUTO_RESTART_SOFT_DEADLINE_MS = 3 * 60 * 60_000;
+/**
+ * After this much awake waiting, blockers that can get stuck (a full-screen guess, a meeting light, a Den left open
+ * with text, an unanswered agent ask, an open chat) no longer hold the restart back, so it never stays pending for
+ * ever. A hand on a pet and Perch's own mic always do: neither can last long.
+ */
+export const AUTO_RESTART_HARD_DEADLINE_MS = 8 * 60 * 60_000;
+/** A poll gap longer than this was system sleep: it counts as this much waiting, not the wall-clock gap. */
+export const AUTO_RESTART_MAX_STEP_MS = 2 * AUTO_RESTART_POLL_MS;
+/** The pet's line before the restart, and how long it shows before Perch quits. */
+export const AUTO_RESTART_LINE = "Back in a tick, I'm getting an upgrade! ✨";
+export const AUTO_RESTART_LINE_MS = 3000;
+/** quitAndInstall did not quit Perch within this long: log it and leave the update to "Restart now" or the next quit. */
+export const AUTO_RESTART_QUIT_WATCHDOG_MS = 60_000;
+
+/**
+ * Why now is not a good moment.
+ * - hold: a pet is being dragged, held, squished or thrown.
+ * - mic: Perch's own mic is open (the lyrebird or cockatoo copying, voice chat).
+ * - chat: the chat is open or a reply is on its way.
+ * - den: the Den is open with something typed and not yet sent (a bug report, a link, a focused field, a sheet).
+ * - fullscreen: a full-screen app or presentation.
+ * - meeting: camera, screen share or another app's mic (the pet is shy).
+ * - agent: a coding-agent Allow / Deny bubble is showing.
+ */
+export const RESTART_BLOCKERS = ['hold', 'mic', 'chat', 'den', 'fullscreen', 'meeting', 'agent'] as const;
+export type RestartBlocker = (typeof RESTART_BLOCKERS)[number];
+/** Blockers that hold the restart back even after the hard deadline. */
+export const LIVE_BLOCKERS: readonly RestartBlocker[] = ['hold', 'mic'];
+
+export interface AutoRestartInput {
+  /** The setting. */
+  enabled: boolean;
+  mode: UpdateMode;
+  status: UpdateStatus;
+  /** The downloaded version (state.availableVersion). */
+  version: string | null;
+  /** The version an automatic restart was already started for (persisted, so a failed install never loops). */
+  triedFor: string | null;
+  /** Awake time spent waiting since the update became ready. */
+  waitedMs: number;
+  /** Seconds since the last keyboard or mouse input (powerMonitor.getSystemIdleTime). */
+  idleSec: number;
+  blockers: readonly RestartBlocker[];
+}
+
+export type AutoRestartDecision =
+  | { action: 'off'; reason: 'setting' | 'mode' | 'not-ready' | 'tried' }
+  | { action: 'wait'; reason: RestartBlocker | 'active' }
+  | { action: 'restart'; why: 'idle' | 'deadline' | 'overdue' };
+
+/** Is now a good moment to install a ready update and restart? */
+export function autoRestartDecision(i: AutoRestartInput): AutoRestartDecision {
+  if (!i.enabled) return { action: 'off', reason: 'setting' };
+  if (i.mode !== 'auto') return { action: 'off', reason: 'mode' };
+  if (i.status !== 'ready' || !i.version) return { action: 'off', reason: 'not-ready' };
+  if (i.triedFor === i.version) return { action: 'off', reason: 'tried' };
+  const waited = Number.isFinite(i.waitedMs) ? Math.max(0, i.waitedMs) : 0;
+  const overdue = waited >= AUTO_RESTART_HARD_DEADLINE_MS;
+  const blocking = i.blockers.find((b) => !overdue || LIVE_BLOCKERS.includes(b));
+  if (blocking) return { action: 'wait', reason: blocking };
+  if (overdue) return { action: 'restart', why: 'overdue' };
+  if (waited >= AUTO_RESTART_SOFT_DEADLINE_MS) return { action: 'restart', why: 'deadline' };
+  const idle = Number.isFinite(i.idleSec) ? i.idleSec : 0;
+  if (idle >= AUTO_RESTART_IDLE_SEC) return { action: 'restart', why: 'idle' };
+  return { action: 'wait', reason: 'active' };
+}
+
+/** Awake waiting after one poll: a gap longer than AUTO_RESTART_MAX_STEP_MS (system sleep, a stalled timer) is capped. */
+export function addWaited(waitedMs: number, lastAt: number, now: number): number {
+  const step = Math.max(0, Math.min(AUTO_RESTART_MAX_STEP_MS, now - lastAt));
+  return waitedMs + (Number.isFinite(step) ? step : 0);
+}
+
+/** "1.2.3" / "1.2.3-beta.4" → comparable parts, or null for anything else. */
+function parseVersion(v: string): { nums: [number, number, number]; pre: string | null } | null {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?$/.exec(v);
+  return m ? { nums: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ?? null } : null;
+}
+
+/** Semver order for the shapes Perch releases (no build metadata). NaN when either side is not a version. */
+export function compareVersions(a: string, b: string): number {
+  const x = parseVersion(a);
+  const y = parseVersion(b);
+  if (!x || !y) return NaN;
+  for (let k = 0; k < 3; k++) if (x.nums[k] !== y.nums[k]) return x.nums[k] < y.nums[k] ? -1 : 1;
+  if (x.pre === y.pre) return 0;
+  if (x.pre === null) return 1;
+  if (y.pre === null) return -1;
+  const xp = x.pre.split('.');
+  const yp = y.pre.split('.');
+  for (let k = 0; k < Math.max(xp.length, yp.length); k++) {
+    if (xp[k] === undefined) return -1;
+    if (yp[k] === undefined) return 1;
+    const xn = /^\d+$/.test(xp[k]) ? Number(xp[k]) : NaN;
+    const yn = /^\d+$/.test(yp[k]) ? Number(yp[k]) : NaN;
+    if (xp[k] === yp[k]) continue;
+    if (Number.isFinite(xn) && Number.isFinite(yn)) return xn < yn ? -1 : 1;
+    if (Number.isFinite(xn)) return -1;
+    if (Number.isFinite(yn)) return 1;
+    return xp[k] < yp[k] ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
+ * Show the one "Updated to vX" bubble on this launch? Yes when the last version that ran is older than this one. A
+ * copy from before `lastRunVersion` existed has none: it counts as an update when Perch had run before (`firstRunAt`
+ * was already set), and as a fresh install otherwise.
+ */
+export function updatedSinceLastRun(lastRunVersion: string | null, current: string, ranBefore: boolean): boolean {
+  if (lastRunVersion === null) return ranBefore && parseVersion(current) !== null;
+  return compareVersions(lastRunVersion, current) < 0;
+}
+
+export function updatedLine(version: string): string {
+  return `Updated to v${version}! Tap me to see what's new.`;
+}
+/** The bubble's tap id (overlay:bubble-tap): main opens this version's release page. */
+export const UPDATED_BUBBLE_TAP = 'whatsnew';
+/** The "Updated" bubble waits for the launch lines, then retries this often (at most UPDATED_BUBBLE_TRIES times). */
+export const UPDATED_BUBBLE_DELAY_MS = 20_000;
+export const UPDATED_BUBBLE_RETRY_MS = 60_000;
+export const UPDATED_BUBBLE_TRIES = 30;

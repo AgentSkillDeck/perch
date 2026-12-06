@@ -502,6 +502,31 @@ export class OverlayManager {
   }
 
   /** A non-lead pet: every overlay gets it (each draws it only while its box is on that display). */
+  /**
+   * What the overlay pages are in the middle of (the automatic update restart waits for these): a hand on a pet (a
+   * squish or a rub), Perch's own mic (voice chat, the lyrebird or cockatoo copying) and the chat. Pulled from each
+   * page with a short timeout, so a crashed or reloaded page never leaves a stale "busy" behind.
+   */
+  async busyFlags(timeoutMs = 1000): Promise<{ hold: boolean; mic: boolean; chat: boolean }> {
+    const out = { hold: false, mic: false, chat: false };
+    const asks = [...this.overlays.values()]
+      .filter((o) => o.ready && !o.win.isDestroyed() && !o.win.webContents.isDestroyed())
+      .map((o) =>
+        Promise.race([
+          o.win.webContents.executeJavaScript('typeof window.__perchBusy === "function" ? window.__perchBusy() : null', false).catch(() => null),
+          new Promise((r) => setTimeout(() => r(null), timeoutMs)),
+        ]),
+      );
+    for (const r of await Promise.all(asks)) {
+      if (!r || typeof r !== 'object') continue;
+      const b = r as Record<string, unknown>;
+      out.hold ||= b.hold === true;
+      out.mic ||= b.mic === true;
+      out.chat ||= b.chat === true;
+    }
+    return out;
+  }
+
   /** Another household pet is being held (rare: only then is the companion list walked). */
   private companionDragging(): boolean {
     for (const c of this.companionSnaps.values()) if (c.mode === 'drag') return true;
