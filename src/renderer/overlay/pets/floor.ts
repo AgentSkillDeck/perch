@@ -35,16 +35,27 @@ const DIRS: THREE.Vector3[] = (() => {
 interface Support {
   version: number;
   count: number;
-  pts: Float32Array;
+  /** null while the positions keep changing (scanned directly instead) */
+  pts: Float32Array | null;
 }
 const SUPPORT = new WeakMap<THREE.BufferGeometry, Support>();
 
-/** The geometry's support points (local xyz triples), cached until its positions change. */
-export function supportPoints(g: THREE.BufferGeometry): Float32Array {
+/**
+ * The geometry's support points (local xyz triples), cached until its positions change. Returns null for a geometry
+ * whose positions changed since the last call (a crest or train being rewritten every frame): a direct scan of its
+ * vertices is cheaper than rebuilding the set (66 dot products a vertex), which waits until it holds still.
+ */
+export function supportPoints(g: THREE.BufferGeometry): Float32Array | null {
   const pos = g.getAttribute('position') as THREE.BufferAttribute | undefined;
   if (!pos) return new Float32Array(0);
   const hit = SUPPORT.get(g);
-  if (hit && hit.version === pos.version && hit.count === pos.count) return hit.pts;
+  if (hit && (hit.version !== pos.version || hit.count !== pos.count)) {
+    hit.version = pos.version;
+    hit.count = pos.count;
+    hit.pts = null;
+    return null;
+  }
+  if (hit?.pts) return hit.pts;
   const best = new Int32Array(DIRS.length).fill(-1);
   const bestD = new Float64Array(DIRS.length).fill(-Infinity);
   for (let i = 0; i < pos.count; i++) {
@@ -98,9 +109,17 @@ export function lowestPoint(root: THREE.Object3D): number {
       const e = m.elements;
       // only y is needed: row 1 of the matrix
       let lo = Infinity;
-      for (let i = 0; i < pts.length; i += 3) {
-        const y = e[1] * pts[i] + e[5] * pts[i + 1] + e[9] * pts[i + 2] + e[13];
-        if (y < lo) lo = y;
+      if (pts) {
+        for (let i = 0; i < pts.length; i += 3) {
+          const y = e[1] * pts[i] + e[5] * pts[i + 1] + e[9] * pts[i + 2] + e[13];
+          if (y < lo) lo = y;
+        }
+      } else {
+        const pos = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+        for (let i = 0; i < pos.count; i++) {
+          const y = e[1] * pos.getX(i) + e[5] * pos.getY(i) + e[9] * pos.getZ(i) + e[13];
+          if (y < lo) lo = y;
+        }
       }
       const c = (_cand[n++] ??= { g: mesh.geometry, min: 0, a: 0, b: 0, c: 0, d: 0 });
       c.g = mesh.geometry;
