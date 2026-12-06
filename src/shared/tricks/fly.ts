@@ -30,7 +30,7 @@ function feathers(ctx: TrickContext, n: number): void {
 
 export const lyrefly: Trick = {
   id: 'lyrefly',
-  name: 'Flutter and glide',
+  name: 'Fly and glide',
   description: 'Flutters up the side of the screen, then glides all the way down with the tail streaming behind.',
   motion: 'flight',
   holdMs: 0,

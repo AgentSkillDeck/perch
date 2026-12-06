@@ -269,11 +269,9 @@ describe('Fly tricks: every flight stays inside the work area', () => {
           if (c.x > b.left && c.x < b.right) {
             // beside it: the pointer is not over the landed pet's body
             const core = petCores([{ x: r.s.x, y: r.s.y, width: W, height: H, visible: true, paused: false }], 0);
-            const onScreen = { x: c.x, y: Math.min(c.y, b.floor - 1) };
             if (Math.abs(c.x - r.s.x) < W / 2) expect.fail(`${sp} from ${x0} landed on the pointer at ${c.x}`);
             expect(pointInRegions({ x: c.x, y: r.s.y - H / 2 }, core, 0)).toBe(false);
             expect(Math.abs(r.s.x - c.x)).toBeLessThanOrEqual(besideGap(W) + 40);
-            void onScreen;
           }
         }
       }
