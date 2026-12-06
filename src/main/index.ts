@@ -30,7 +30,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { registerFriends } from './friends.js';
 import { readPhoto, registerMyPet } from './my-pet.js';
-import { OverlayManager, overlayLog } from './overlay-manager.js';
+import { OverlayManager, overlayLog, overlayLogTail } from './overlay-manager.js';
 import { shouldRelaunchForDeafness } from './click-through.js';
 import { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
@@ -238,6 +238,7 @@ function main(): void {
           pushDen(); // the Den's screen list
         },
         getScreenChoice: () => s.get().screen,
+        isFullscreen: () => household?.isFullscreen() ?? false,
         onStillDeaf: (why) => {
           // the overlay page heard no pointer even in a fresh window (overlay-manager.ts rebuild): relaunch, at most
           // once every 10 minutes (the time of the last one is kept in userData)
@@ -271,6 +272,9 @@ function main(): void {
           }
         },
       });
+      // overlay.log always starts with a line about this run (version, OS, accessibility), so a log without a deaf
+      // line means "it never went deaf", never "unknown"
+      overlayLog('overlay started');
       // the household (design/multi-pet/SPEC.md §2.1): one budget, director, ladder and voice lane; one controller
       // per pet. The lead (pets[0]) is the controller the rest of main talks to.
       const bstore = new BehaviourStore(DEMO ? '' : path.join(app.getPath('userData'), 'behaviour-state.json'), s.get().pets[0]?.id);
@@ -615,6 +619,8 @@ function main(): void {
         settings: () => ({ ...s.get() }) as Record<string, unknown>,
         pets: () => hh.all().map((p) => p.species()),
         fromSettings: (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender,
+        clicks: () => overlays?.clickHealth() ?? '',
+        overlayLog: () => overlayLogTail(40),
       });
       registerWardrobeIpc(ipcMain, {
         store: s,
@@ -827,6 +833,19 @@ function main(): void {
         controller?.onSystemEvent('unlock');
       });
       if (process.platform === 'darwin') powerMonitor.on('user-did-become-active', () => controller?.onSystemEvent('active'));
+      // the deaf-page check pauses while no app can get pointer events (locked, asleep, another user's session)
+      for (const [ev, reason, away] of [
+        ['lock-screen', 'locked', true],
+        ['unlock-screen', 'locked', false],
+        ['suspend', 'asleep', true],
+        ['resume', 'asleep', false],
+        ['user-did-resign-active', 'session', true],
+        ['user-did-become-active', 'session', false],
+      ] as const) {
+        (powerMonitor.on as (e: string, fn: () => void) => void).call(powerMonitor, ev, () => overlays?.setSystemAway(reason, away));
+      }
+      // what the other Mac would need to tell us: Chromium's accessibility mode switching on or off (an AX client)
+      app.on('accessibility-support-changed', (_e, on) => overlayLog(`accessibility ${on ? 'on' : 'off'} (a screen reader, an automation or another accessibility client)`));
 
       // Power awareness (perf fix 7): battery / thermal / speed limit from powerMonitor, macOS Low Power Mode from
       // the shared `keepwatch status` (no extra spawn while the privacy poll keeps it fresh; a 60 s refresh otherwise).

@@ -1,12 +1,23 @@
-import { cancelOpenDialogs, dialogActive, yieldForDialog } from './dialog-yield.js';
-import { allPetsAsleep, deafStep, distanceToRegions, healStep, holdStep, missedMove, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, watchdogStep, DEAF_REBUILD_COOLDOWN_MS, MOVE_EPS_PX, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS } from './click-through.js';
+import { cancelOpenDialogs, dialogActive, yieldForDialog, OVERLAY_LEVEL } from './dialog-yield.js';
+import { allPetsAsleep, deafStep, distanceToRegions, healStep, holdStep, missedMove, petCores, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, visitStep, watchdogStep, DEAF_RECUR_MS, DEAF_REBUILD_COOLDOWN_MS, MOVE_EPS_PX, NEW_VISIT, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS, type VisitState } from './click-through.js';
 import { gridDelay } from '../shared/tick-grid.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
-import { appendFileSync, mkdirSync, statSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 /** how often a non-interactive overlay's mouse-move forwarding is re-armed (mac/win) */
 export const REARM_FORWARDING_MS = 2000;
+/** a health line in overlay.log this often */
+export const HEALTH_MS = 30 * 60_000;
+/** how long the deaf diagnosis waits for the page to hear the move main injected */
+export const DEAF_PROBE_MS = 400;
+/** why no app is getting pointer events right now (OverlayManager.setSystemAway) */
+export type SystemAway = 'locked' | 'asleep' | 'session';
+/** Windows / Linux: the deaf check's cursor sample while no overlay is shown */
+export const IDLE_SAMPLE_MS = 1000;
+/** a repeated "lost its level" line at most this often */
+export const LEVEL_LOG_MS = 60_000;
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, ShapeMessage, TrickMessage } from '../shared/ipc.js';
 import type { DisplayInfo } from '../shared/state-machine.js';
 import { overlayFrame, type Extents } from './overlay-frame.js';
@@ -47,6 +58,10 @@ interface Overlay {
   deafLast: number | null;
   /** when this display's overlay window was last rebuilt because its page went deaf (Date.now(); -Infinity: never) */
   rebuiltAt: number;
+  /** deaf check v2 (click-through.ts visitStep): the cursor's current visit to a pet and the strikes so far */
+  visit: VisitState;
+  /** a deaf page is being diagnosed before its window is rebuilt */
+  diagnosing: boolean;
 }
 
 /**
@@ -62,6 +77,40 @@ function rendererPid(win: BrowserWindow): string {
     return '?';
   }
 }
+/** Is Chromium's accessibility mode on (a screen reader, an automation or AX client switched it on)? '?' if unknown. */
+export function accessibilityState(): string {
+  try {
+    const on = (app as { isAccessibilitySupportEnabled?: () => boolean }).isAccessibilitySupportEnabled?.();
+    return on === undefined ? '?' : on ? 'on' : 'off';
+  } catch {
+    return '?';
+  }
+}
+
+/** One line about this Perch: version, OS, Electron, pid and the accessibility state (the log's first line per run). */
+export function overlayLogHeader(): string {
+  let version = '?';
+  try {
+    version = app.getVersion();
+  } catch {
+    /* tests */
+  }
+  const osv = typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : os.release();
+  const p = process.platform === 'darwin' ? 'macOS' : process.platform === 'win32' ? 'Windows' : process.platform;
+  let displays = '?';
+  try {
+    displays = screen
+      .getAllDisplays()
+      .map((d) => `${d.id}:${d.bounds.x},${d.bounds.y} ${d.bounds.width}x${d.bounds.height}@${d.scaleFactor}x`)
+      .join(' ');
+  } catch {
+    /* no screen yet */
+  }
+  return `Perch ${version} started: ${p} ${osv} ${process.arch}, Electron ${process.versions.electron ?? '?'}, Chromium ${process.versions.chrome ?? '?'}, pid ${process.pid}, accessibility ${accessibilityState()}, displays ${displays}`;
+}
+
+/** the log file this run's first line went to (a new file, after a rotation or a new logs folder, gets one too) */
+let overlayLogHeaderFile = '';
 export function overlayLog(line: string): void {
   console.warn(`[perch overlay] ${line}`);
   try {
@@ -74,9 +123,33 @@ export function overlayLog(line: string): void {
     } catch {
       /* new file */
     }
-    if (size < OVERLAY_LOG_MAX) appendFileSync(file, `${new Date().toISOString()} ${line}\n`, 'utf8');
+    if (size >= OVERLAY_LOG_MAX) {
+      // keep the previous file and start a new one (never stop logging: a missing line must never mean "unknown")
+      try {
+        renameSync(file, path.join(dir, 'overlay.old.log'));
+        overlayLogHeaderFile = '';
+      } catch {
+        // the file is held (an antivirus scan on Windows): keep appending past the cap rather than go silent
+      }
+    }
+    let text = '';
+    if (overlayLogHeaderFile !== file) {
+      overlayLogHeaderFile = file;
+      text += `${new Date().toISOString()} [${process.pid}] ${overlayLogHeader()}\n`;
+    }
+    appendFileSync(file, `${text}${new Date().toISOString()} [${process.pid}] ${line}\n`, 'utf8');
   } catch {
     /* best effort (tests, no logs dir) */
+  }
+}
+
+/** The newest lines of overlay.log (the bug report: it outlives a relaunch), or [] */
+export function overlayLogTail(n = 30): string[] {
+  try {
+    const lines = readFileSync(path.join(app.getPath('logs'), 'overlay.log'), 'utf8').split('\n').filter(Boolean);
+    return lines.slice(-n);
+  } catch {
+    return [];
   }
 }
 
@@ -95,6 +168,8 @@ export interface OverlayManagerDeps {
   onRepeatedCrash?(): void;
   /** a rebuilt overlay went deaf again within DEAF_REBUILD_COOLDOWN_MS: only a relaunch is known to cure that */
   onStillDeaf?(why: string): void;
+  /** a fullscreen app is frontmost (FullscreenWatch, macOS only): with "show over fullscreen" off the overlay isn't on that Space */
+  isFullscreen?(): boolean;
 }
 
 /** A second view of the lead pet (the streamer window, src/main/stream/window.ts): fed what the overlays get. */
@@ -149,9 +224,10 @@ export class OverlayManager {
     // mac/win self-heal: macOS can drop a click-through window's mouse-move forwarding (seen in the packaged app after
     // the app's state changed), and then the renderer never hears the pointer reach a pet: the pets stop responding.
     // Re-arming is cheap and harmless, so do it every couple of seconds and whenever the app is (de)activated.
+    // the cursor sampling loop: the macOS pointer rescue, and the deaf-page check on every platform
+    this.startRescue();
     if (process.platform !== 'linux') {
       this.rearmTimer = setInterval(() => this.rearmForwarding(), REARM_FORWARDING_MS);
-      this.startRescue();
       this.rearmTimer.unref?.();
       for (const ev of ['did-become-active', 'did-resign-active', 'browser-window-blur', 'browser-window-focus'] as const) {
         (app.on as ((e: string, fn: () => void) => void) | undefined)?.call(app, ev, () => {
@@ -301,7 +377,7 @@ export class OverlayManager {
     // Windows, mixed DPI: a window created on a monitor whose scale differs from the primary's can come up sized with
     // the primary's scale; setting the bounds again once it exists lands it on the display's real DIP rect
     if (process.platform === 'win32') win.setBounds({ ...d.bounds });
-    win.setAlwaysOnTop(true, 'screen-saver');
+    win.setAlwaysOnTop(true, OVERLAY_LEVEL);
     if (isMac) {
       win.setVisibleOnAllWorkspaces(true, {
         visibleOnFullScreen: this.deps.getConfig().settings.showOverFullscreen,
@@ -335,6 +411,8 @@ export class OverlayManager {
       deafMoves: 0,
       deafLast: null,
       rebuiltAt: -Infinity,
+      visit: NEW_VISIT,
+      diagnosing: false,
     };
     this.overlays.set(d.id, overlay);
 
@@ -841,7 +919,7 @@ export class OverlayManager {
 
   /** macOS: watch the real cursor so a pet stays clickable even when AppKit stops reporting pointer moves (click-through.ts). */
   private startRescue(): void {
-    if (process.platform !== 'darwin' || this.rescueTimer) return;
+    if (this.rescueTimer) return;
     this.rescueTimer = setTimeout(() => this.rescueTick(), RESCUE_INTERVAL_MS);
   }
 
@@ -857,9 +935,12 @@ export class OverlayManager {
     } finally {
       if (!this.destroyed) {
         // a still cursor needs only the backstop even after a missed move: fast polls are for a cursor on its way
-        const forwarding = !this.forwardingLost || !this.cursorMoved;
+        // Windows / Linux: no rescue, only the deaf check, which needs the backstop rate (4 samples a second)
+        const forwarding = process.platform !== 'darwin' || !this.forwardingLost || !this.cursorMoved;
         this.rescueAsleep = !forwarding && this.petsAsleep();
-        const ms = rescueDelayMs(near, this.rescueAsleep, forwarding);
+        // Windows / Linux with nothing shown: no pet to check, a slow sample is enough
+        const idle = process.platform !== 'darwin' && ![...this.overlays.values()].some((o) => o.shown);
+        const ms = idle ? IDLE_SAMPLE_MS : rescueDelayMs(near, this.rescueAsleep, forwarding);
         // the 250 ms backstop shares the pets' quiet-tick grid (shared/tick-grid.ts): one main wakeup, never later than 250 ms
         this.rescueTimer = setTimeout(() => this.rescueTick(), ms === RESCUE_MAX_MS ? gridDelay(Date.now(), RESCUE_MAX_MS) : ms);
       }
@@ -919,30 +1000,36 @@ export class OverlayManager {
     }
     const dialog = dialogActive();
     const now = Date.now();
+    const mac = process.platform === 'darwin';
+    this.healthTick(now, cursor);
     let near = Infinity;
     let under: Overlay | null = null;
     const moved = !!this.rescuePrev && Math.hypot(cursor.x - this.rescuePrev.x, cursor.y - this.rescuePrev.y) >= MOVE_EPS_PX;
-    const deaf: Overlay[] = [];
+    const deaf: { o: Overlay; why: string; firm: boolean }[] = [];
     // a drag or squish captures the pointer in its own window: no deaf check while anything is held (a lost release
     // still ends that after MAX_HOLD_MS, as for the watchdog)
     const lead = this.lastPet;
     const hold = holdStep(!!lead && (lead.mode === 'drag' || lead.anim === 'squish'), this.deafHeldSince, now);
     this.deafHeldSince = hold.since;
     const held = hold.held || this.companionDragging();
+    // the pets' cores from main's own snapshots: the deaf check never depends on what the renderer reports
+    const cores = petCores([lead ?? this.safeSnapshot(), ...this.companionSnaps.values()]);
+    const away = this.systemAway || now < this.awayGraceUntil || this.offFullscreenSpace();
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
       if (!under && o.shown && o.ready && o.frame && pointInRegions(cursor, regionsToGlobal([{ ...o.frame, x: 0, y: 0 }], o.frame, o.display.bounds), 0)) under = o;
       const hits = regionsToGlobal(o.hits, o.frame, o.display.bounds);
       near = Math.min(near, distanceToRegions(cursor, hits));
+      const wasInteractive = o.interactive; // before this sample's rescue
       const r = rescueStep({
         cursor,
         hits,
         interactive: o.interactive,
         latched: o.rescueLatched,
-        live: o.shown && o.ready && !dialog,
+        live: mac && o.shown && o.ready && !dialog,
       });
       o.rescueLatched = r.latched;
-      const live = o.shown && o.ready && !dialog;
+      const live = o.shown && o.ready && !dialog && !away && !o.diagnosing;
       if (r.force) {
         o.interactive = true;
         o.outsideSince = null;
@@ -952,7 +1039,7 @@ export class OverlayManager {
         o.win.webContents.send('overlay:force-interactive', { x: cursor.x, y: cursor.y });
         this.updateWatchdog();
       }
-      const heal = healStep({ now, cursor, hits, interactive: o.interactive, live, since: o.healSince, healed: o.healed });
+      const heal = healStep({ now, cursor, hits, interactive: o.interactive, live: mac && live, since: o.healSince, healed: o.healed });
       o.healSince = heal.since;
       o.healed = heal.healed;
       if (heal.fire) {
@@ -963,16 +1050,26 @@ export class OverlayManager {
       // a page that hears nothing where it must (the window takes the clicks, or the cursor is on a pet or a bubble)
       const inFrame = !!o.frame && pointInRegions(cursor, regionsToGlobal([{ ...o.frame, x: 0, y: 0 }], o.frame, o.display.bounds), 0);
       const mustHear = inFrame && (o.interactive || pointInRegions(cursor, hits, 0) || pointInRegions(cursor, regionsToGlobal(o.regions, o.frame, o.display.bounds), 0));
-      const d = deafStep({ now, live: live && inFrame && !held, moved, mustHear, heardAt: o.heardAt, since: o.deafSince, moves: o.deafMoves, last: o.deafLast });
+      const d = deafStep({ now, live: mac && live && inFrame && !held, moved, mustHear, heardAt: o.heardAt, since: o.deafSince, moves: o.deafMoves, last: o.deafLast });
       o.deafSince = d.since;
       o.deafMoves = d.moves;
       o.deafLast = d.last;
-      if (d.fire) deaf.push(o);
+      // v2: visits to a pet (click-through.ts visitStep), from main's cursor and main's pet boxes, every platform
+      // Linux: no forwarding, so the page can hear the cursor only inside the window's input shape, and not at all while
+      // the shape is the whole window (effects: click-through, main's 30 Hz poll toggles the lead only)
+      const linuxHears = process.platform !== 'linux' || (!o.effectsActive && !o.shape.full && !!o.frame && pointInRegions(cursor, regionsToGlobal(o.shape.rects, o.frame, o.display.bounds), 0));
+      const onPet = inFrame && linuxHears && pointInRegions(cursor, cores, 0);
+      // every move counts, the arrival too; moves while the window took the clicks make a strike firm (visitStep)
+      const v = visitStep({ now, live: live && !held, onPet, moved, takingClicks: process.platform !== 'linux' && wasInteractive, prevAt: this.rescuePrev?.at ?? null, heardAt: o.heardAt, state: o.visit });
+      o.visit = v.state;
+      if (v.strike) {
+        this.deafStrikes++;
+        overlayLog(`display ${o.display.id}: strike: the cursor came onto a pet at ${Math.round(cursor.x)},${Math.round(cursor.y)} and moved there, and the page heard nothing (last heard ${this.heardAgo(o, now)})`);
+      }
+      if (d.fire) deaf.push({ o, firm: true, why: `the page has heard no pointer (last heard ${this.heardAgo(o, now)}) while the cursor moved ${o.interactive ? 'over the window taking clicks' : 'over a pet'}` });
+      else if (v.fire) deaf.push({ o, firm: v.firm, why: `the page heard nothing on two visits to a pet in a row${v.firm ? ', while the window took the clicks' : ''} (last heard ${this.heardAgo(o, now)})` });
     }
-    for (const o of deaf) {
-      const heard = Number.isFinite(o.heardAt) ? `for ${Math.round((now - o.heardAt) / 1000)} s` : 'since it loaded';
-      this.rebuild(o, `the page has heard no pointer ${heard} while the cursor moved ${o.interactive ? 'over the window taking clicks' : 'over a pet'}`);
-    }
+    for (const { o, why, firm } of deaf) this.onDeaf(o, why, firm);
     const missed = missedMove({ prev: this.rescuePrev, cursor, covered: !!under && !dialog, heardAt: under?.heardAt ?? -Infinity });
     this.cursorMoved = moved;
     this.rescuePrev = { x: cursor.x, y: cursor.y, at: now };
@@ -985,31 +1082,191 @@ export class OverlayManager {
 
   /** How many overlay windows were rebuilt because their page went deaf (tests, the bug report). */
   rebuilds = 0;
+  /** deaf-check strikes and detections since launch (the health line, the bug report) */
+  deafStrikes = 0;
+  deafDetections = 0;
   private stillDeafReported = false;
   /** the deaf check's own hold tracker (click-through.ts holdStep) */
   private deafHeldSince: number | null = null;
+  /**
+   * The screen is locked, the computer asleep or another user's session is in front: no app gets pointer events, so
+   * nothing is deaf. One flag per reason: waking a Mac that locks on sleep sends resume while the screen is still
+   * locked, and only unlock-screen clears the lock.
+   */
+  private readonly away = new Set<SystemAway>();
+  private awayGraceUntil = 0;
+  private get systemAway(): boolean {
+    return this.away.size > 0;
+  }
+
+  /** powerMonitor: lock-screen / unlock-screen ('locked'), suspend / resume ('asleep'), user-did-resign / become-active ('session'). */
+  setSystemAway(reason: SystemAway, away: boolean): void {
+    if (this.away.has(reason) === away) return;
+    const was = this.systemAway;
+    if (away) this.away.add(reason);
+    else this.away.delete(reason);
+    if (was === this.systemAway) return;
+    // the first moves after an unlock can land before the window server routes them to apps again
+    if (!this.systemAway) this.awayGraceUntil = Date.now() + 3000;
+    for (const o of this.overlays.values()) {
+      o.visit = NEW_VISIT;
+      o.deafSince = null;
+      o.deafMoves = 0;
+      o.deafLast = null;
+    }
+  }
+
+  /** macOS, "show over fullscreen" off and a fullscreen app in front: the overlay is not on this Space, nothing can hear */
+  private offFullscreenSpace(): boolean {
+    try {
+      // the cheap flag first: getConfig() builds a whole RuntimeConfig, and this runs on every cursor sample
+      return !!this.deps.isFullscreen?.() && !this.deps.getConfig().settings.showOverFullscreen;
+    } catch {
+      return false;
+    }
+  }
+
+  private safeSnapshot(): PetSnapshot | null {
+    try {
+      return this.deps.getSnapshot();
+    } catch {
+      return null;
+    }
+  }
+
+  private heardAgo(o: Overlay, now: number): string {
+    return Number.isFinite(o.heardAt) ? `${Math.round((now - o.heardAt) / 1000)} s ago` : 'never since it loaded';
+  }
+
+  /** when the last health line was written (Date.now(); 0: none yet) */
+  private healthAt = 0;
+  private healthMoves = 0;
+  private healthCursor: { x: number; y: number } | null = null;
+  /** A health line every HEALTH_MS in overlay.log: a missing detection line then means "it was fine", never "unknown". */
+  private healthTick(now: number, cursor: { x: number; y: number }): void {
+    if (this.healthCursor && Math.hypot(cursor.x - this.healthCursor.x, cursor.y - this.healthCursor.y) >= MOVE_EPS_PX) this.healthMoves++;
+    this.healthCursor = cursor;
+    if (this.healthAt === 0) this.healthAt = now; // the startup line is written by index.ts
+    if (now - this.healthAt < HEALTH_MS) return;
+    this.healthAt = now;
+    const parts = [...this.overlays.values()]
+      .filter((o) => !o.win.isDestroyed())
+      .map((o) => `display ${o.display.id} ${o.shown ? 'shown' : 'hidden'}${o.interactive ? ' taking clicks' : ''}${this.levelOk(o) ? '' : ' LEVEL LOST'}, heard ${this.heardAgo(o, now)}`);
+    overlayLog(`health: ${parts.join('; ') || 'no overlay'}; cursor moved in ${this.healthMoves} samples; strikes ${this.deafStrikes}, detections ${this.deafDetections}, rebuilds ${this.rebuilds}; accessibility ${accessibilityState()}${this.systemAway ? '; screen locked or asleep' : ''}`);
+    this.healthMoves = 0;
+  }
+
+  /** mac/win: is the overlay still floating above other windows? (Chromium drops pointer moves to an inactive app's window at the normal level) */
+  private levelOk(o: Overlay): boolean {
+    if (process.platform === 'linux') return true;
+    try {
+      return (o.win as { isAlwaysOnTop?: () => boolean }).isAlwaysOnTop?.() ?? true;
+    } catch {
+      return true;
+    }
+  }
+
+  /** The bug report's "Clicks" line: accessibility, when each page last heard the pointer, strikes, detections, rebuilds. */
+  clickHealth(): string {
+    const now = Date.now();
+    const pages = [...this.overlays.values()]
+      .filter((o) => !o.win.isDestroyed())
+      .map((o) => `display ${o.display.id} heard the pointer ${this.heardAgo(o, now)}${o.interactive ? ' (taking clicks)' : ''}${this.levelOk(o) ? '' : ' (level lost)'}`);
+    return `accessibility ${accessibilityState()}; ${pages.join('; ') || 'no overlay'}; deaf strikes ${this.deafStrikes}, detections ${this.deafDetections}, rebuilds ${this.rebuilds}`;
+  }
+
+  /** A one-line picture of an overlay and its window, for the log. */
+  private describe(o: Overlay): string {
+    const w = o.win as BrowserWindow & { getMediaSourceId?: () => string; isAlwaysOnTop?: () => boolean };
+    const v = (f: () => unknown) => {
+      try {
+        return String(f());
+      } catch {
+        return '?';
+      }
+    };
+    return [
+      `interactive ${o.interactive}`,
+      `frame ${JSON.stringify(o.frame)}`,
+      `on top ${v(() => w.isAlwaysOnTop?.() ?? '?')}`,
+      `visible ${v(() => (w as { isVisible?: () => boolean }).isVisible?.() ?? '?')}`,
+      `focused ${v(() => w.isFocused())}`,
+      `window ${v(() => w.getMediaSourceId?.() ?? '?')}`,
+      `renderer pid ${rendererPid(o.win)}`,
+      `accessibility ${accessibilityState()}`,
+    ].join(', ');
+  }
 
   /**
-   * The overlay's page stopped hearing the pointer (click-through.ts deafStep): replace its window. The new window goes
-   * through the normal create path (click-through, placed at the pet, init and the extras replayed on load), so the
-   * pets come back on a fresh input path. At most once per DEAF_REBUILD_COOLDOWN_MS per display.
+   * A page went deaf. Escalation: (1) log what the window looks like, then check where the input stops: main injects a
+   * pointer move straight into Chromium (webContents.sendInputEvent, below AppKit / Win32 / X11). If the page hears
+   * that, the OS window is no longer handing it events; if not, the page's own input path is stuck. (2) Rebuild the
+   * window (a fresh window and renderer). (3) If a rebuilt window goes deaf again within DEAF_RECUR_MS, ask for a
+   * relaunch (index.ts: at most once per 10 minutes), and rebuild anyway in case the relaunch is not allowed.
    */
-  private rebuild(o: Overlay, why: string): void {
+  private onDeaf(o: Overlay, why: string, firm = true): void {
     const now = Date.now();
-    if (this.destroyed) return;
-    if (now - o.rebuiltAt < DEAF_REBUILD_COOLDOWN_MS) {
-      // the fresh window's page heard the pointer at some point: it works, and macOS was just not sending moves for a
-      // while (a window or file dragged across the pet, a context menu, Mission Control). Not a reason to relaunch.
-      if (Number.isFinite(o.heardAt)) return;
-      // it never heard anything: the input path is broken for the whole app, not one window
-      if (this.stillDeafReported) return;
-      this.stillDeafReported = true;
-      overlayLog(`display ${o.display.id}: ${why}, again, ${Math.round((now - o.rebuiltAt) / 1000)} s after its window was rebuilt`);
-      this.deps.onStillDeaf?.(why);
-      return;
+    if (this.destroyed || o.diagnosing) return;
+    const sinceRebuild = now - o.rebuiltAt;
+    this.deafDetections++;
+    // without firm evidence (no move while the window took the clicks: perhaps only macOS's forwarding was lost) a
+    // fresh window is the cure, never a relaunch
+    if (!firm && sinceRebuild < DEAF_REBUILD_COOLDOWN_MS) return;
+    // the fresh window's page heard the pointer at some point: the rebuild worked, and this is a new episode (or macOS
+    // was just not sending moves for a while: a window or file dragged across the pet, Mission Control, Notification
+    // Centre). Rebuild again after the cooldown, never relaunch. Only a page that has heard nothing since its rebuild
+    // means the cure did not hold.
+    if (firm && sinceRebuild < DEAF_RECUR_MS && Number.isFinite(o.heardAt)) {
+      if (sinceRebuild < DEAF_REBUILD_COOLDOWN_MS) return;
+    } else if (firm && sinceRebuild < DEAF_RECUR_MS) {
+      overlayLog(`display ${o.display.id}: ${why}, again, ${Math.round(sinceRebuild / 1000)} s after its window was rebuilt (${this.describe(o)})`);
+      if (!this.stillDeafReported) {
+        this.stillDeafReported = true;
+        this.deps.onStillDeaf?.(why);
+      }
+      if (sinceRebuild < DEAF_REBUILD_COOLDOWN_MS) return;
     }
+    overlayLog(`display ${o.display.id}: deaf: ${why} (${this.describe(o)})`);
+    o.diagnosing = true;
+    const heardBefore = o.heardAt;
+    let injected = false;
+    try {
+      const cur = screen.getCursorScreenPoint();
+      const b = o.display.bounds;
+      const f = o.frame ?? { x: 0, y: 0 };
+      const wc = o.win.webContents as { sendInputEvent?: (e: { type: 'mouseMove'; x: number; y: number }) => void };
+      if (wc.sendInputEvent) {
+        wc.sendInputEvent({ type: 'mouseMove', x: Math.round(cur.x - b.x - f.x), y: Math.round(cur.y - b.y - f.y) });
+        injected = true;
+      }
+    } catch {
+      /* no probe */
+    }
+    const t = setTimeout(() => {
+      o.diagnosing = false;
+      // the display went away, or its window was replaced (crash reload, sync) while the probe ran: nothing to rebuild
+      if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
+      if (injected) {
+        overlayLog(
+          o.heardAt > heardBefore
+            ? `display ${o.display.id}: probe: the page hears a move injected into Chromium, so the OS window stopped handing it pointer events`
+            : `display ${o.display.id}: probe: the page does not hear a move injected into Chromium either, so its own input path is stuck`,
+        );
+      }
+      this.rebuild(o);
+    }, DEAF_PROBE_MS);
+    (t as { unref?: () => void }).unref?.();
+  }
+
+  /**
+   * Replace a deaf page's window. The new window goes through the normal create path (click-through, placed at the
+   * pet, init and the extras replayed on load), so the pets come back on a fresh window and renderer.
+   */
+  private rebuild(o: Overlay): void {
+    if (this.destroyed) return;
+    const now = Date.now();
     const d = o.display;
-    overlayLog(`display ${d.id}: ${why}; rebuilding its window (interactive ${o.interactive}, frame ${JSON.stringify(o.frame)}, renderer pid ${rendererPid(o.win)})`);
+    overlayLog(`display ${d.id}: rebuilding its window (renderer pid ${rendererPid(o.win)})`);
     this.rebuilds++;
     if (this.overlays.get(d.id) === o) this.overlays.delete(d.id);
     if (!o.win.isDestroyed()) o.win.destroy();
@@ -1020,10 +1277,26 @@ export class OverlayManager {
   }
 
   /** mac/win: re-apply click-through-with-forwarding to every overlay that is not taking clicks (see the constructor). */
+  /** how often an overlay was found without its level, and when that was last logged */
+  private levelLost = 0;
+  private levelLoggedAt = -Infinity;
+
   rearmForwarding(): void {
     if (this.destroyed || process.platform === 'linux' || dialogActive()) return;
     for (const o of this.overlays.values()) {
-      if (o.win.isDestroyed() || o.interactive || !o.shown) continue;
+      if (o.win.isDestroyed()) continue;
+      // Chromium ignores pointer moves sent to an inactive app's window unless it floats above the normal level
+      // (RenderWidgetHostViewCocoa acceptsMouseEventsWhenInactive): a lost level makes the page deaf, so put it back
+      if (!this.levelOk(o)) {
+        this.levelLost++;
+        const now = Date.now();
+        if (now - this.levelLoggedAt >= LEVEL_LOG_MS) {
+          this.levelLoggedAt = now;
+          overlayLog(`display ${o.display.id}: the overlay lost its always-on-top level (${this.levelLost} time${this.levelLost === 1 ? '' : 's'} so far); restoring it (${this.describe(o)})`);
+        }
+        o.win.setAlwaysOnTop(true, OVERLAY_LEVEL);
+      }
+      if (o.interactive || !o.shown) continue;
       o.win.setIgnoreMouseEvents(true, { forward: true });
     }
   }
