@@ -33,6 +33,7 @@ import {
   autoCheckPlan,
   checkSkipReason,
   FIRST_CHECK_DELAY_MS,
+  downloadedLogLine,
   friendlyUpdateError,
   isQuiet,
   promptHeldBack,
@@ -485,7 +486,7 @@ export class Updater {
       releaseUrl: releasePageUrl(version),
       error: null,
     });
-    ulog('info', `${version} downloaded and verified; installs on quit`);
+    ulog('info', downloadedLogLine(version, !!this.state.autoRestart));
     this.announce(version, true);
   }
 

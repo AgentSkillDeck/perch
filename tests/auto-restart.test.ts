@@ -25,6 +25,7 @@ import {
   RESTART_BLOCKERS,
   updatedLine,
   updatedSinceLastRun,
+  downloadedLogLine,
   updateMessage,
   type AutoRestartInput,
   type RestartBlocker,
@@ -385,6 +386,14 @@ describe('the setting and the bookkeeping', () => {
     const s = { status: 'ready' as const, availableVersion: '0.1.14', progress: null, error: null, disabledReason: null, currentVersion: '0.1.13', mode: 'auto' as const };
     expect(updateMessage({ ...s, autoRestart: true })).toBe('Perch 0.1.14 is ready. Perch restarts to install it when you take a break.');
     expect(updateMessage({ ...s, autoRestart: false })).toBe('Perch 0.1.14 is ready. It installs when Perch quits.');
+  });
+  it('updater.log says only what will happen once an update is verified (no "installs on quit" with the restart on)', () => {
+    expect(downloadedLogLine('0.1.16', true)).toBe('0.1.16 downloaded and verified; restarts to install it at a quiet moment');
+    expect(downloadedLogLine('0.1.16', true)).not.toContain('installs on quit');
+    expect(downloadedLogLine('0.1.16', false)).toBe('0.1.16 downloaded and verified; installs on quit');
+    const updater = src('src/main/updater.ts');
+    expect(updater).toContain("ulog('info', downloadedLogLine(version, !!this.state.autoRestart));");
+    expect(updater).not.toContain('downloaded and verified; installs on quit');
   });
 });
 

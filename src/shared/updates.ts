@@ -383,6 +383,16 @@ export function updateModeFor(i: ModeInput): { mode: UpdateMode; reason: string 
   return { mode: 'disabled', reason: 'Updates are not supported on this system.' };
 }
 
+/**
+ * updater.log's line when an update is downloaded and verified: only what will happen next. With the automatic
+ * restart on it restarts at a quiet moment (src/main/auto-restart.ts logs the wait), so "installs on quit" would be wrong.
+ */
+export function downloadedLogLine(version: string, autoRestart: boolean): string {
+  return autoRestart
+    ? `${version} downloaded and verified; restarts to install it at a quiet moment`
+    : `${version} downloaded and verified; installs on quit`;
+}
+
 /** The About pane's status line for a state. */
 export function updateMessage(s: Pick<UpdateState, 'status' | 'availableVersion' | 'progress' | 'error' | 'disabledReason' | 'currentVersion' | 'mode' | 'autoRestart'>): string {
   const v = s.availableVersion ?? '';
