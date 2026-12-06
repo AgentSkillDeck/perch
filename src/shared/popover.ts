@@ -3,6 +3,9 @@
  * Pure (no Electron), shared by main, the popover renderer and the Den's Home pane.
  */
 import { PHRASE_MAX_CHARS, PHRASES_MAX } from './lyrebird/phrases.js';
+import { isPhraseRate, type PhraseRate } from './lyrebird/mimic.js';
+import { copyVoiceOn, phraseRateOf, phrasesOf, voiceProfile } from './voice-profiles.js';
+import type { Settings } from './settings.js';
 import type { MenuUpdate } from './updates.js';
 import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
@@ -261,11 +264,28 @@ export interface LyreView {
   /** "Let the lyrebird copy your voice" is on (the Den): "Copy me" can listen */
   copyVoice: boolean;
   phrases: string[];
+  /** how often it says them on its own (the Phrases sheet's "How often"; per species) */
+  rate: PhraseRate;
   max: number;
   maxChars: number;
   /** the pet's own Den switch label and "Copy me" hint (src/shared/voice-profiles.ts); the lyrebird's when absent */
   denLabel?: string;
   copyHint?: string;
+}
+
+/** The menu's block for a talking pet (voice copy, the Phrases sheet and its "How often"); null for other pets. */
+export function lyreMenuView(species: string | null | undefined, s: Pick<Settings, 'lyreCopyVoice' | 'cockatooCopyVoice' | 'lyrePhrases' | 'cockatooPhrases' | 'lyrePhraseRate' | 'cockatooPhraseRate'>): LyreView | null {
+  const vp = voiceProfile(species);
+  if (!vp) return null;
+  return {
+    copyVoice: copyVoiceOn(species, s),
+    phrases: phrasesOf(species, s),
+    rate: phraseRateOf(species, s),
+    max: PHRASES_MAX,
+    maxChars: PHRASE_MAX_CHARS,
+    denLabel: vp.denLabel,
+    copyHint: vp.copyHint,
+  };
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;
@@ -370,7 +390,9 @@ export type MenuAction =
   | { type: 'lyreListen' }
   | { type: 'lyreTeach'; text: string }
   | { type: 'lyreForget'; index: number }
-  | { type: 'lyreSay'; index: number };
+  | { type: 'lyreSay'; index: number }
+  /** "How often" in the Phrases sheet: how often this pet's species says its phrases unprompted */
+  | { type: 'lyreRate'; rate: PhraseRate };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
@@ -379,7 +401,7 @@ export const MENU_ACTION_TYPES = [
   'supportLink', 'supportCopy', 'supportCard',
   'snap', 'clip', 'meetClip', 'yearCardOpen', 'yearCardDismiss',
   'focusStart', 'focusStop', 'focusTreat', 'todoSet', 'todoToggle', 'todoClear',
-  'lyreListen', 'lyreTeach', 'lyreForget', 'lyreSay',
+  'lyreListen', 'lyreTeach', 'lyreForget', 'lyreSay', 'lyreRate',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset, the privacy links, the Support pane and captures (no quit, no settings writes). */
@@ -427,6 +449,8 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
       const text = r.text.replace(/\s+/g, ' ').trim().slice(0, PHRASE_MAX_CHARS);
       return text ? { type: 'lyreTeach', text } : null;
     }
+    case 'lyreRate':
+      return isPhraseRate(r.rate) ? { type: 'lyreRate', rate: r.rate } : null;
     case 'lyreForget':
     case 'lyreSay': {
       const i = r.index;

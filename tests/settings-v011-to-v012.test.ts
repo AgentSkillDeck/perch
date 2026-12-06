@@ -22,13 +22,13 @@ function v011File(channel: 'beta' | 'stable', found: string[], activeDays: numbe
 describe('a v0.1.1 settings file migrates through both v0.1.2 changes at once', () => {
   const OLD13 = FOUND_ACCESSORIES.slice(0, 13).map((a) => a.id);
 
-  it('there is exactly one version bump: 9 → 10', () => {
-    expect(SETTINGS_VERSION).toBe(10);
+  it('there was exactly one version bump in v0.1.2: 9 → 10 (v11 came later, for the phrase rate)', () => {
+    expect(SETTINGS_VERSION).toBe(11);
   });
 
   it('default beta stays beta (untouched), and all 13 finds are kept with the album schedule rebuilt', () => {
     const s = migrate(v011File('beta', OLD13, 60));
-    expect(s.version).toBe(10);
+    expect(s.version).toBe(SETTINGS_VERSION);
     expect(s).toMatchObject({ updateChannel: 'beta', updateChannelTouched: false });
     expect(s.wardrobe.found).toEqual(OLD13);
     expect(s.wardrobe.lastFindDay).toBe(37); // the 13th came on day 1 + 12 × 3
@@ -38,7 +38,7 @@ describe('a v0.1.1 settings file migrates through both v0.1.2 changes at once', 
 
   it('a picked stable is marked touched, and a part-way wardrobe keeps its schedule and pity count', () => {
     const s = migrate(v011File('stable', OLD13.slice(0, 5), 14));
-    expect(s).toMatchObject({ version: 10, updateChannel: 'stable', updateChannelTouched: true });
+    expect(s).toMatchObject({ version: SETTINGS_VERSION, updateChannel: 'stable', updateChannelTouched: true });
     expect(s.wardrobe.found).toEqual(OLD13.slice(0, 5));
     expect(s.wardrobe.lastFindDay).toBe(13);
     expect(s.wardrobe.sinceRare).toBe(PITY_FINDS - 1);

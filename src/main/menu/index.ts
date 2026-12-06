@@ -369,6 +369,12 @@ export function installMenu(d: MenuDeps): MenuHandle {
         d.store.update({ [key]: forgetPhrase(s[key], a.index) });
         break;
       }
+      case 'lyreRate': {
+        // the controller sees the change and schedules the next phrase within the new range from now
+        const vp = voiceProfile(pet.species());
+        if (vp && s[vp.rateKey] !== a.rate) d.store.update({ [vp.rateKey]: a.rate });
+        break;
+      }
       case 'lyreSay': {
         const phrase = s[voiceProfile(pet.species())?.phrasesKey ?? 'lyrePhrases'][a.index];
         if (phrase) pet.sayLearnedPhrase(phrase);

@@ -11,6 +11,7 @@
  * 5 s), the recording stays in the overlay's memory and is dropped once it has spoken; never saved or sent. Pure.
  */
 import type { Settings } from './settings.js';
+import { PHRASE_RATE_DEFAULT, isPhraseRate, type PhraseRate } from './lyrebird/mimic.js';
 
 export type MimicAccent = 'lyre' | 'parrot';
 
@@ -21,6 +22,8 @@ export interface VoiceProfile {
   copyKey: 'lyreCopyVoice' | 'cockatooCopyVoice';
   /** the phrases taught from its menu */
   phrasesKey: 'lyrePhrases' | 'cockatooPhrases';
+  /** how often it says them unprompted (src/shared/lyrebird/mimic.ts PHRASE_RATES) */
+  rateKey: 'lyrePhraseRate' | 'cockatooPhraseRate';
   /** the Den row's label, also quoted in its bubble when the switch is off */
   denLabel: string;
   /** the menu's "Copy me" hint, after the pet's name */
@@ -35,6 +38,7 @@ export const VOICE_PROFILES: Readonly<Record<string, VoiceProfile>> = {
     accent: 'lyre',
     copyKey: 'lyreCopyVoice',
     phrasesKey: 'lyrePhrases',
+    rateKey: 'lyrePhraseRate',
     denLabel: 'Let the lyrebird copy your voice',
     copyHint: 'listens for up to 5 seconds, then sings it back in a bird accent.',
     bubble: (p) => `♪ ${p} ♪`,
@@ -44,6 +48,7 @@ export const VOICE_PROFILES: Readonly<Record<string, VoiceProfile>> = {
     accent: 'parrot',
     copyKey: 'cockatooCopyVoice',
     phrasesKey: 'cockatooPhrases',
+    rateKey: 'cockatooPhraseRate',
     denLabel: 'Let the cockatoo copy your voice',
     copyHint: 'listens for up to 5 seconds, then says it back in a raspy parrot voice.',
     bubble: (p) => `“${p}”`,
@@ -65,4 +70,11 @@ export function copyVoiceOn(species: string | null | undefined, s: Pick<Settings
 export function phrasesOf(species: string | null | undefined, s: Pick<Settings, 'lyrePhrases' | 'cockatooPhrases'>): string[] {
   const vp = voiceProfile(species);
   return vp ? s[vp.phrasesKey] : [];
+}
+
+/** How often this species says its learned phrases unprompted; the default for a pet that has none. */
+export function phraseRateOf(species: string | null | undefined, s: Pick<Settings, 'lyrePhraseRate' | 'cockatooPhraseRate'>): PhraseRate {
+  const vp = voiceProfile(species);
+  const v = vp ? s[vp.rateKey] : undefined;
+  return isPhraseRate(v) ? v : PHRASE_RATE_DEFAULT;
 }

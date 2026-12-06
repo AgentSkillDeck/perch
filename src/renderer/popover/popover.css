@@ -1428,6 +1428,28 @@ input:focus-visible {
 .lyre-teach .chip:disabled {
   opacity: 0.55;
 }
+/* "How often" in the Phrases sheet: a label, the three-way choice, one line of copy */
+.lyre-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lyre-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lyre-rate-row .dl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.lyre-rate-help {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
 .lyre-phrases {
   list-style: none;
   margin: 0;

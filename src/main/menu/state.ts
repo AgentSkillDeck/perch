@@ -11,10 +11,8 @@ import { favouriteFor, foodsFor } from '../../shared/food.js';
 import { menuSelection } from '../../shared/menu-sections.js';
 import { PET_COLORS } from '../../shared/pet-colors.js';
 import { pickerPacks } from '../../shared/pet-picker.js';
-import { PHRASE_MAX_CHARS, PHRASES_MAX } from '../../shared/lyrebird/phrases.js';
-import { copyVoiceOn, phrasesOf, voiceProfile } from '../../shared/voice-profiles.js';
 import { isCustomChoice } from '../../shared/pet-palette.js';
-import { needBars, statusText, type DayStats, type HomeState, type MenuState } from '../../shared/popover.js';
+import { lyreMenuView, needBars, statusText, type DayStats, type HomeState, type MenuState } from '../../shared/popover.js';
 import { getSpecies, defaultPetName } from '../../shared/species/index.js';
 import { TRICKS } from '../../shared/tricks/index.js';
 import type { Settings } from '../../shared/settings.js';
@@ -108,6 +106,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
   const privacy = d.privacy();
   const quietOn = s.dndUntil !== null && s.dndUntil > now;
   const support = d.supportCard?.();
+  const lyreV = lyreMenuView(species, s);
   return {
     platform: process.platform,
     name,
@@ -151,9 +150,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     ...householdState(d, pet, s),
     ...yearCardState(d),
     ...(focusV ? { focus: focusV } : {}),
-    ...(voiceProfile(species)
-      ? { lyre: { copyVoice: copyVoiceOn(species, s), phrases: phrasesOf(species, s), max: PHRASES_MAX, maxChars: PHRASE_MAX_CHARS, denLabel: voiceProfile(species)!.denLabel, copyHint: voiceProfile(species)!.copyHint } }
-      : {}),
+    ...(lyreV ? { lyre: lyreV } : {}),
   };
 }
 

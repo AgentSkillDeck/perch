@@ -18,9 +18,10 @@ import { sanitizePetProfile, type PetProfile } from './my-pet/profile.js';
 import { sanitizePetDates, type PetDates } from './pet-dates.js';
 import { sanitizeCoat, type PetCoat } from './coat.js';
 import { sanitizePhraseList } from './lyrebird/phrases.js';
+import { PHRASE_RATE_DEFAULT, isPhraseRate, type PhraseRate } from './lyrebird/mimic.js';
 import { LYRE_BIRDINESS_DEFAULT } from './lyrebird/birdsong.js';
 
-export const SETTINGS_VERSION = 10;
+export const SETTINGS_VERSION = 11;
 /** Sounds are on by default at a gentle level; the slider and the tray's Volume submenu change it. */
 export const DEFAULT_SOUND_VOLUME = 0.6;
 export const VOLUME_STEPS = [0.25, 0.5, 0.75, 1] as const;
@@ -280,6 +281,8 @@ export interface Settings {
   lyreCopyVoice: boolean;
   /** Short phrases the lyrebird has learned from its menu (src/shared/lyrebird/phrases.ts). Local only. */
   lyrePhrases: string[];
+  /** How often the lyrebird says a learned phrase on its own: rarely (45-90 min, the default), sometimes, often. */
+  lyrePhraseRate: PhraseRate;
   /**
    * How much the lyrebird's copy is bird and how much your words (0..1, src/shared/lyrebird/birdsong.ts birdMix): at 1
    * nearly all whistle, at 0 the words come through clearly. No Den control yet; the default is LYRE_BIRDINESS_DEFAULT.
@@ -292,6 +295,8 @@ export interface Settings {
   cockatooCopyVoice: boolean;
   /** Short phrases the cockatoo has learned from its menu (the same rules as the lyrebird's). Local only. */
   cockatooPhrases: string[];
+  /** How often the cockatoo says a learned phrase on its own (its own choice; the same three rates). */
+  cockatooPhraseRate: PhraseRate;
 }
 
 /**
@@ -397,9 +402,11 @@ export function defaultSettings(): Settings {
     wardrobe: defaultWardrobe(),
     lyreCopyVoice: false,
     lyrePhrases: [],
+    lyrePhraseRate: PHRASE_RATE_DEFAULT,
     lyreBirdiness: LYRE_BIRDINESS_DEFAULT,
     cockatooCopyVoice: false,
     cockatooPhrases: [],
+    cockatooPhraseRate: PHRASE_RATE_DEFAULT,
   };
 }
 
@@ -569,6 +576,8 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   if (typeof r.lyreBirdiness === 'number' && Number.isFinite(r.lyreBirdiness)) out.lyreBirdiness = Math.round(Math.min(1, Math.max(0, r.lyreBirdiness)) * 100) / 100;
   out.cockatooCopyVoice = bool(r.cockatooCopyVoice, out.cockatooCopyVoice);
   if (r.cockatooPhrases !== undefined) out.cockatooPhrases = sanitizePhraseList(r.cockatooPhrases);
+  if (isPhraseRate(r.lyrePhraseRate)) out.lyrePhraseRate = r.lyrePhraseRate;
+  if (isPhraseRate(r.cockatooPhraseRate)) out.cockatooPhraseRate = r.cockatooPhraseRate;
   if (isRecord(r.petNames)) {
     const names: Record<string, string> = {};
     for (const [k, v] of Object.entries(r.petNames)) {
@@ -624,8 +633,11 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
  * - version 7: `menuSections` (the popover's sections; missing means the defaults), custom pet colours
  *   (`petColors` values may be `{ custom }`) and `savedColors`. Old preset ids stay valid as they are.
  * - version 8: auto-update settings (channel, auto check, auto download, notification, bubble bookkeeping).
- * - version 9: current. The popover's Coding agents section is off by default (it listed every session and its
+ * - version 9: the popover's Coding agents section is off by default (it listed every session and its
  *   folder); v8 choices lose it once. Users can turn it back on in the Den's Menu bar pane.
+ * - version 10: records whether the update channel was picked (`updateChannelTouched`).
+ * - version 11: current. How often the talking pets say their learned phrases (`lyrePhraseRate`,
+ *   `cockatooPhraseRate`); older files get Rarely, the rate they had.
  * - newer than current: keep what we understand, reset the version (downgrade-safe).
  *
  * Optional additions that need no step (absent = the old behaviour, so no version bump): `wardrobe`, a pet's `wear`,
@@ -650,6 +662,7 @@ export function migrate(raw: unknown): Settings {
   if (version <= 7) data = migrateV7toV8(data);
   if (version <= 8) data = migrateV8toV9(data);
   if (version <= 9) data = migrateV9toV10(data);
+  if (version <= 10) data = migrateV10toV11(data);
 
   // Shape-keyed steps (any version, idempotent): beta.4's household and break reminders.
   data = foldStretchReminders(data);
@@ -911,6 +924,17 @@ function migrateV8toV9(d: Record<string, unknown>): Record<string, unknown> {
 function migrateV9toV10(d: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...d, version: 10 };
   if (typeof out.updateChannelTouched !== 'boolean') out.updateChannelTouched = out.updateChannel === 'stable';
+  return out;
+}
+
+/**
+ * Version 11 adds how often the lyrebird and the cockatoo say their learned phrases unprompted. Before, both said one
+ * every 45-90 minutes, which is Rarely, so that is what an older file gets (a stray valid value is kept).
+ */
+function migrateV10toV11(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, version: 11 };
+  if (!isPhraseRate(out.lyrePhraseRate)) out.lyrePhraseRate = PHRASE_RATE_DEFAULT;
+  if (!isPhraseRate(out.cockatooPhraseRate)) out.cockatooPhraseRate = PHRASE_RATE_DEFAULT;
   return out;
 }
 

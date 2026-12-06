@@ -68,10 +68,10 @@ import {
   mutedHint, resolveReactionSfx, sfxGapOk, sfxIdFor, synthVoiceKind, treatClipFor, SPECIES_CALL, WELCOME_SFX, isDog, voiced,
 } from '../shared/sound-map.js';
 import { emptyFlavour, flavourScoreMul, isFlavour, recordFlavour, type FlavourMemory } from '../shared/behaviour/flavour.js';
-import { MIMIC_DETUNE, MIMIC_FIRST_MS, MIMIC_GAP_MS, PHRASE_GAP_MS, BREAK_PHRASE_CHANCE, copyable, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic, type MimicPick } from '../shared/lyrebird/mimic.js';
+import { MIMIC_DETUNE, MIMIC_FIRST_MS, MIMIC_GAP_MS, BREAK_PHRASE_CHANCE, phraseGap, copyable, mimicDue, mimicMessage, mimicPetClips, nextAt, pickMimic, type MimicPick } from '../shared/lyrebird/mimic.js';
 import { pickPhrase } from '../shared/lyrebird/phrases.js';
 import { micProblemBubble, micProblemDisables, type MicProblem } from '../shared/lyrebird/mic.js';
-import { copyVoiceOn, phrasesOf, voiceProfile } from '../shared/voice-profiles.js';
+import { copyVoiceOn, phraseRateOf, phrasesOf, voiceProfile } from '../shared/voice-profiles.js';
 import { cockatooAnim, CockatooTimers, HANG_SPEED_MUL, HANG_TRICK_ID, musicDanceDue, musicPlaying, planHang } from '../shared/cockatoo/behaviour.js';
 import { senseAudio } from './cockatoo-music.js';
 import { SPECIES_IDS } from '../shared/species/index.js';
@@ -2529,9 +2529,11 @@ export class PetController {
       this.reconcileLayout(this.overlays.displays());
       this.schedule(fastTickMs(this.powerProfile));
     }
+    let speciesChanged = false;
     if (keys.includes('petId') || keys.includes('pets')) {
       const next = this.packs.resolve(this.inst().species);
       if (next !== this.pack) {
+        speciesChanged = true;
         this.pack = next;
         this.history = [];
         this.recentSaid = [];
@@ -2540,6 +2542,7 @@ export class PetController {
         if (this.state.behaviour) this.act({ type: 'cancelTrick' });
       }
     }
+    this.lyreRescheduleOnRate(keys, speciesChanged);
     if (keys.includes('paused') && !settings.paused) {
       this.lastTick = Date.now();
       this.schedule(fastTickMs(this.powerProfile));
@@ -2561,7 +2564,8 @@ export class PetController {
 
   /** When the lyrebird may next copy a sound / say a learned phrase unprompted (src/shared/lyrebird/mimic.ts). */
   private lyreMimicAt = Date.now() + MIMIC_FIRST_MS + Math.random() * MIMIC_FIRST_MS;
-  private lyrePhraseAt = nextAt(Date.now(), Math.random, PHRASE_GAP_MS);
+  /** null until the first tick (the store and the species are known then), so the first phrase follows the chosen rate too */
+  private lyrePhraseAt: number | null = null;
   private lyreLastMimic: string | null = null;
   private lyreLastPhrase: string | null = null;
 
@@ -2573,10 +2577,24 @@ export class PetController {
     if (this.species() === 'lyrebird' && mimicDue(now, this.lyreMimicAt, gate)) {
       this.lyreMimicAt = nextAt(now, Math.random, MIMIC_GAP_MS);
       this.lyreMimic(now);
-    } else if (phrasesOf(this.species(), this.store.get()).length && mimicDue(now, this.lyrePhraseAt, gate)) {
-      this.lyrePhraseAt = nextAt(now, Math.random, PHRASE_GAP_MS);
-      this.sayLearnedPhrase();
+    } else {
+      this.lyrePhraseAt ??= this.nextPhraseAt(now);
+      if (phrasesOf(this.species(), this.store.get()).length && mimicDue(now, this.lyrePhraseAt, gate)) {
+        this.lyrePhraseAt = this.nextPhraseAt(now);
+        this.sayLearnedPhrase();
+      }
     }
+  }
+
+  /** When the next unprompted phrase may come: `now` plus a gap at this species' "How often" (Rarely, Sometimes, Often). */
+  private nextPhraseAt(now: number): number {
+    return nextAt(now, Math.random, phraseGap(phraseRateOf(this.species(), this.store.get())));
+  }
+
+  /** "How often" changed (or the pet became another species): the next phrase comes within the new range from now. */
+  private lyreRescheduleOnRate(keys: readonly (keyof Settings)[], speciesChanged: boolean): void {
+    const vp = voiceProfile(this.species());
+    if (vp && (speciesChanged || keys.includes(vp.rateKey))) this.lyrePhraseAt = this.nextPhraseAt(Date.now());
   }
 
   /** One mimicry bout: it stands tall and sings the copy. */

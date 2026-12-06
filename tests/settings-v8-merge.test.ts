@@ -4,14 +4,14 @@ import { DEFAULT_MENU_SECTIONS } from '../src/shared/menu-sections.js';
 
 // The integrated chain: menu-den's v6→v7 (menuSections, custom petColors, savedColors), then autoupdate's v7→v8.
 describe('settings v6 → v7 → v8 (menu-den + autoupdate)', () => {
-  it('is at version 8', () => {
-    expect(SETTINGS_VERSION).toBe(10);
-    expect(defaultSettings().version).toBe(10);
+  it('is at the current version', () => {
+    expect(SETTINGS_VERSION).toBe(11);
+    expect(defaultSettings().version).toBe(11);
   });
 
   it('a v6 file gets the popover sections, empty saved colours and the updater defaults', () => {
     const s = migrate({ version: 6, petId: 'dog', sounds: false, soundsTouched: true, soundVolume: 0.3, petColors: { dog: 'brown' } });
-    expect(s.version).toBe(10);
+    expect(s.version).toBe(11);
     expect(s.petId).toBe('dog');
     expect(s.sounds).toBe(false);
     expect(s.soundVolume).toBe(0.3);
@@ -34,7 +34,7 @@ describe('settings v6 → v7 → v8 (menu-den + autoupdate)', () => {
       petColors: { cat: custom },
       savedColors: { cat: [{ body: '#112233' }] },
     });
-    expect(s.version).toBe(10);
+    expect(s.version).toBe(11);
     expect(s.menuSections).toEqual(['play']);
     expect(s.petColors.cat).toEqual(custom);
     expect(s.savedColors.cat).toEqual([{ body: '#112233' }]);
