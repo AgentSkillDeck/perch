@@ -38,6 +38,8 @@ export interface AutoRestartDeps {
   idleSeconds(): number;
   /** What is going on right now that a restart would interrupt. */
   blockers(): Promise<RestartBlocker[]>;
+  /** Quiet is on (manual or quiet hours): the restart waits until it ends or the user is away. */
+  quiet?(): boolean;
   /** The pet's line before the restart. False when it can't talk now (bubbles off, hidden, paused). */
   sayLine(): boolean;
   /** Save every pet's position and flush the settings and behaviour files. */
@@ -132,7 +134,16 @@ export class AutoRestarter {
       waitedMs: this.waitedMs,
       idleSec: this.d.idleSeconds(),
       blockers,
+      quiet: this.readQuiet(),
     });
+  }
+
+  private readQuiet(): boolean {
+    try {
+      return this.d.quiet?.() === true;
+    } catch {
+      return false;
+    }
   }
 
   /** One poll. Public for tests. */
@@ -153,7 +164,7 @@ export class AutoRestarter {
         // one line per change of reason, not one per poll
         if (d.reason !== this.lastReason) {
           this.lastReason = d.reason;
-          this.d.log('info', `automatic restart: waiting (${d.reason === 'active' ? 'you are using the computer' : d.reason})`);
+          this.d.log('info', `automatic restart: waiting (${d.reason === 'active' ? 'you are using the computer' : d.reason === 'quiet' ? 'Quiet is on and you are at the computer; it restarts when Quiet ends or you step away' : d.reason})`);
         }
         return;
       }

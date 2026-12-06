@@ -95,11 +95,9 @@ describe('autoCheckPlan: power-saving states skip only the frequent checks', () 
     expect(plan({ reason: 'low-battery', lastOkAt: T0 - 25 * H })).toMatchObject({ run: true, why: 'daily' });
   });
 
-  it('Quiet (DND) and shy still always skip: they are not about power', () => {
-    for (const reason of ['quiet', 'shy'] as const) {
-      expect(plan({ reason, lastOkAt: null })).toEqual({ run: false, reason, dueInMs: null });
-      expect(plan({ reason, lastOkAt: T0 - 30 * DAY })).toEqual({ run: false, reason, dueInMs: null });
-    }
+  it('shy still always skips (Quiet gets the same daily floor: tests/update-quiet.test.ts)', () => {
+    expect(plan({ reason: 'shy', lastOkAt: null })).toEqual({ run: false, reason: 'shy', dueInMs: null });
+    expect(plan({ reason: 'shy', lastOkAt: T0 - 30 * DAY })).toEqual({ run: false, reason: 'shy', dueInMs: null });
   });
 
   it('a failed daily check waits 6 h before the next try, even though the last success stays stale', () => {

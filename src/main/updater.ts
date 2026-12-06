@@ -10,10 +10,12 @@
  * - Every request goes through the `electron-updater` session partition, where `webRequest` cancels anything not on
  *   github.com / *.githubusercontent.com (loopback only for the dev fake-server test). electron-updater checks the
  *   sha512 from latest*.yml before it hands a file to the installer.
- * - Automatic checks: 30 s after launch, then ~6 h with jitter; skipped (and looked at again in 30 min) in Quiet
- *   (DND) or while shy. On battery under 20% or in Low Power Mode only the frequent checks are skipped: once the last
- *   successful check is 24 h old (at launch too) it runs anyway, and a failed one waits 6 h before the next try.
- *   "Check for updates" from the UI ignores those rules. The automatic restart has no power rule.
+ * - Automatic checks: 30 s after launch, then ~6 h with jitter; skipped (and looked at again in 30 min) while shy.
+ *   In Quiet (manual or quiet hours), on battery under 20% or in Low Power Mode only the frequent checks are skipped:
+ *   once the last successful check is 24 h old (at launch too) it runs anyway, silently, and a failed one waits 6 h
+ *   before the next try. "Check for updates" from the UI ignores those rules. The automatic restart has no power rule.
+ * - Quiet: no update notification or bubble while it is on (they wait, looking again every 15 min), and the automatic
+ *   restart waits until Quiet ends or the user has been away for 60 s.
  */
 import { app, Notification, powerMonitor, session, shell, type BrowserWindow, type IpcMainInvokeEvent, type IpcMainEvent, type WebContents } from 'electron';
 import { execFile } from 'node:child_process';
@@ -32,6 +34,9 @@ import {
   checkSkipReason,
   FIRST_CHECK_DELAY_MS,
   friendlyUpdateError,
+  isQuiet,
+  promptHeldBack,
+  PROMPT_RETRY_MS,
   isAllowedUpdateUrl,
   menuUpdateFrom,
   nextCheckDelay,
@@ -48,6 +53,7 @@ import {
   UPDATES_CH,
   type AutoCheckPlan,
   type MenuUpdate,
+  type QuietContext,
   type RestartBlocker,
   type SkipContext,
   type UpdateMode,
@@ -60,8 +66,8 @@ const UPDATER_PARTITION = 'electron-updater'; // electron-updater's NET_SESSION_
 
 export interface UpdaterDeps {
   store: SettingsStore;
-  /** Manual Quiet (DND) and shy state from the pet controller. */
-  quiet(): { dnd: boolean; shy: boolean };
+  /** Manual Quiet (DND), quiet hours and shy state from the pet controller. */
+  quiet(): QuietContext;
   /** May the pet show an unprompted bubble now (not shy, bubbles on, not in quiet hours)? */
   canBubble(): boolean;
   say(text: string): void;
@@ -152,6 +158,7 @@ export class Updater {
   private mode: UpdateMode = 'disabled';
   private timer: NodeJS.Timeout | null = null;
   private bubbleTimer: NodeJS.Timeout | null = null;
+  private notifyTimer: NodeJS.Timeout | null = null;
   private checking: Promise<void> | null = null;
   private userAsked = false;
   private testFeed: string | null = null;
@@ -179,6 +186,7 @@ export class Updater {
       state: () => ({ mode: this.mode, status: this.state.status, version: this.state.availableVersion }),
       idleSeconds: () => deps.idleSeconds?.() ?? 0,
       blockers: () => deps.restartBlockers?.() ?? Promise.resolve([]),
+      quiet: () => isQuiet(deps.quiet()),
       sayLine: () => deps.sayRestartLine?.() ?? false,
       prepare: () => deps.prepareRestart?.(),
       install: () => {
@@ -294,7 +302,8 @@ export class Updater {
     this.auto.stop();
     if (this.timer) clearTimeout(this.timer);
     if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
-    this.timer = this.bubbleTimer = null;
+    if (this.notifyTimer) clearTimeout(this.notifyTimer);
+    this.timer = this.bubbleTimer = this.notifyTimer = null;
   }
 
   /** Windows that receive `updates:changed` and may call the updates:* handlers (the Den, the popover). */
@@ -399,7 +408,8 @@ export class Updater {
     if (plan.why === 'daily') {
       this.lastFloorTryAt = now;
       const age = plan.ageMs === null ? 'no successful check on record' : `last successful check ${roughDuration(plan.ageMs)} ago`;
-      ulog('info', `automatic check runs in spite of ${plan.reason} (${age}): the once-a-day check; a failure waits 6 h`);
+      const quietNote = plan.reason === 'quiet' ? '; silent: any prompt waits for Quiet to end' : '';
+      ulog('info', `automatic check runs in spite of ${plan.reason} (${age}): the once-a-day check; a failure waits 6 h${quietNote}`);
     }
     await this.runCheck();
     // after a daily check the next look is a 30 min power read again: timers count awake time only, so a 6 h timer
@@ -479,7 +489,19 @@ export class Updater {
     const s = this.deps.store.get();
     // with the automatic restart the pet says its own line just before; the "restart me later?" bubble would contradict it
     const auto = ready && this.auto.willRestart();
-    if (s.updateNotify && Notification.isSupported()) {
+    // the version this prompt is about is still the one on offer (a newer one or an install replaces it)
+    const current = () => this.state.availableVersion === version && (ready ? this.state.status === 'ready' : this.state.status === 'available');
+    const tryNotify = (first: boolean) => {
+      this.notifyTimer = null;
+      if (!current()) return;
+      const held = promptHeldBack(this.deps.quiet());
+      if (held) {
+        if (first) ulog('info', `update notification for ${version} held back (${held}); shown when it ends`);
+        this.notifyTimer = setTimeout(() => tryNotify(false), PROMPT_RETRY_MS);
+        this.notifyTimer.unref?.();
+        return;
+      }
+      if (!first) ulog('info', `update notification for ${version} shown (no longer held back)`);
       const n = new Notification({
         title: ready ? `Perch ${version} is ready` : `Perch ${version} is available`,
         body: !ready ? 'Download it from the release page.' : auto ? 'Perch restarts to install it when you take a break.' : 'It installs when Perch quits, or restart now from the menu.',
@@ -488,12 +510,15 @@ export class Updater {
       n.on('click', () => this.deps.openAbout());
       this.deps.retainNotification(n);
       n.show();
-    }
+    };
+    if (this.notifyTimer) clearTimeout(this.notifyTimer);
+    this.notifyTimer = null;
+    if (s.updateNotify && Notification.isSupported()) tryNotify(true);
     const tryBubble = () => {
       this.bubbleTimer = null;
       if (this.deps.store.get().updateBubbleShownFor === version) return;
-      if (!this.deps.canBubble()) {
-        this.bubbleTimer = setTimeout(tryBubble, 15 * 60_000);
+      if (!this.deps.canBubble() || promptHeldBack(this.deps.quiet())) {
+        this.bubbleTimer = setTimeout(tryBubble, PROMPT_RETRY_MS);
         this.bubbleTimer.unref?.();
         return;
       }

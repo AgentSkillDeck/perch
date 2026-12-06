@@ -135,8 +135,10 @@ export interface SkipContext {
   batteryPercent: number | null;
   /** macOS Low Power Mode (Windows battery saver is not read; the low-battery rule covers its default 20 %). */
   lowPowerMode: boolean;
-  /** Manual Quiet (DND). */
+  /** Manual Quiet (DND, the tray's Quiet). */
   dnd: boolean;
+  /** Inside the user's quiet hours. Optional: absent counts as not. */
+  quietHours?: boolean;
   /** Shy mode (camera or screen share). */
   shy: boolean;
 }
@@ -146,14 +148,18 @@ export type SkipReason = 'low-battery' | 'low-power-mode' | 'quiet' | 'shy';
 /** Why an automatic check should not run right now, or null to go ahead. User-initiated checks never skip. */
 export function checkSkipReason(c: SkipContext): SkipReason | null {
   if (c.shy) return 'shy';
-  if (c.dnd) return 'quiet';
+  if (c.dnd || c.quietHours === true) return 'quiet';
   if (c.lowPowerMode) return 'low-power-mode';
   if (c.onBattery && c.batteryPercent !== null && c.batteryPercent < LOW_BATTERY_PERCENT) return 'low-battery';
   return null;
 }
 
-/** Skip reasons that only save power: they hold back the frequent checks, not the once-a-day one. */
-export const POWER_SKIP_REASONS: readonly SkipReason[] = ['low-power-mode', 'low-battery'];
+/**
+ * Skip reasons that hold back only the frequent checks, not the once-a-day one: the power-saving states, and Quiet
+ * (manual or quiet hours), where the daily check and its download run silently and every prompt waits for Quiet to
+ * end. Shy (a camera or screen share) always skips: it never lasts a day.
+ */
+export const DAILY_FLOOR_REASONS: readonly SkipReason[] = ['quiet', 'low-power-mode', 'low-battery'];
 
 export interface AutoCheckInput {
   /** checkSkipReason for the current context. */
@@ -162,15 +168,15 @@ export interface AutoCheckInput {
   now: number;
   /** The last check that reached GitHub and got an answer (settings `lastUpdateCheckOkAt`), or null for never. */
   lastOkAt: number | null;
-  /** When a once-a-day check last started in a power-saving state (this session), or null. */
+  /** When a once-a-day check last started in Quiet or a power-saving state (this session), or null. */
   lastFloorTryAt: number | null;
 }
 
 export type AutoCheckPlan =
   | { run: true; why: 'normal' }
-  /** A power-saving state is on, but the last successful check is POWER_SKIP_MAX_AGE_MS old (or there was none). */
+  /** Quiet or a power-saving state is on, but the last successful check is POWER_SKIP_MAX_AGE_MS old (or none). */
   | { run: true; why: 'daily'; reason: SkipReason; ageMs: number | null }
-  /** `dueInMs`: until the once-a-day check (power reasons only); null for quiet and shy, which always skip. */
+  /** `dueInMs`: until the once-a-day check (DAILY_FLOOR_REASONS only); null for shy, which always skips. */
   | { run: false; reason: SkipReason; dueInMs: number | null };
 
 /** A time from the past (ms ago), or null when unknown or in the future (the clock moved back: treat it as stale). */
@@ -180,13 +186,12 @@ function ageOf(at: number | null, now: number): number | null {
 }
 
 /**
- * Run an automatic check now? Quiet (DND) and shy always skip. Low Power Mode and a low battery skip only the
- * frequent checks: the check runs once the last successful one is a day old (at launch too), and a failed daily
+ * Run an automatic check now? Shy always skips. Quiet, Low Power Mode and a low battery skip only the frequent checks: the check runs once the last successful one is a day old (at launch too), and a failed daily
  * check waits POWER_FLOOR_RETRY_MS before the next try, so an offline laptop never retries in a loop.
  */
 export function autoCheckPlan(i: AutoCheckInput): AutoCheckPlan {
   if (i.reason === null) return { run: true, why: 'normal' };
-  if (!POWER_SKIP_REASONS.includes(i.reason)) return { run: false, reason: i.reason, dueInMs: null };
+  if (!DAILY_FLOOR_REASONS.includes(i.reason)) return { run: false, reason: i.reason, dueInMs: null };
   const okAge = ageOf(i.lastOkAt, i.now);
   const tryAge = ageOf(i.lastFloorTryAt, i.now);
   const dueByOk = okAge === null ? 0 : Math.max(0, POWER_SKIP_MAX_AGE_MS - okAge);
@@ -201,6 +206,26 @@ export function roughDuration(ms: number): string {
   const min = Math.max(0, Math.round(ms / 60_000));
   return min < 90 ? `${min} min` : `${Math.round(min / 60)} h`;
 }
+
+/** What main's `quiet()` reports for the updater: manual Quiet, quiet hours and shy (camera or screen share). */
+export interface QuietContext {
+  dnd: boolean;
+  quietHours?: boolean;
+  shy: boolean;
+}
+
+/** Quiet for the automatic restart and the check rules: manual Quiet or quiet hours. */
+export function isQuiet(q: QuietContext): boolean {
+  return q.dnd === true || q.quietHours === true;
+}
+
+/** An unprompted update prompt (the notification, the pet's bubble) waits while this is non-null; retried every 15 min. */
+export function promptHeldBack(q: QuietContext): 'quiet' | 'shy' | null {
+  if (q.shy === true) return 'shy';
+  return isQuiet(q) ? 'quiet' : null;
+}
+/** How often a held-back update prompt looks again. */
+export const PROMPT_RETRY_MS = 15 * 60_000;
 
 /** Delay until the next periodic check: 6 h ± 30 min. `rand` is in [0, 1). */
 export function nextCheckDelay(rand: number): number {
@@ -449,11 +474,13 @@ export interface AutoRestartInput {
   /** Seconds since the last keyboard or mouse input (powerMonitor.getSystemIdleTime). */
   idleSec: number;
   blockers: readonly RestartBlocker[];
+  /** Quiet is on (manual or quiet hours): the restart waits until it ends or the user is away. Absent counts as off. */
+  quiet?: boolean;
 }
 
 export type AutoRestartDecision =
   | { action: 'off'; reason: 'setting' | 'mode' | 'not-ready' | 'tried' }
-  | { action: 'wait'; reason: RestartBlocker | 'active' }
+  | { action: 'wait'; reason: RestartBlocker | 'active' | 'quiet' }
   | { action: 'restart'; why: 'idle' | 'deadline' | 'overdue' };
 
 /** Is now a good moment to install a ready update and restart? */
@@ -468,6 +495,8 @@ export function autoRestartDecision(i: AutoRestartInput): AutoRestartDecision {
   const away = idle >= AUTO_RESTART_IDLE_SEC;
   const blocking = i.blockers.find((b) => !overdue || LIVE_BLOCKERS.includes(b));
   if (blocking) return { action: 'wait', reason: blocking };
+  // Quiet: never restart under the user's hands, at any deadline; once they are away it is a good moment
+  if (i.quiet === true && !away) return { action: 'wait', reason: 'quiet' };
   // overdue with a blocker still on: only while you are away (a stuck flag), never in the middle of a real presentation
   if (overdue && i.blockers.length > 0) return away ? { action: 'restart', why: 'overdue' } : { action: 'wait', reason: i.blockers[0] };
   if (waited >= AUTO_RESTART_SOFT_DEADLINE_MS) return { action: 'restart', why: 'deadline' };
