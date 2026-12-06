@@ -30,7 +30,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { registerIpc, importPetInteractive, pushSettingsChanged } from './ipc.js';
 import { registerFriends } from './friends.js';
 import { readPhoto, registerMyPet } from './my-pet.js';
-import { OverlayManager, overlayLog, overlayLogTail } from './overlay-manager.js';
+import { accessibilityState, OverlayManager, overlayLog, overlayLogTail } from './overlay-manager.js';
 import { shouldRelaunchForDeafness } from './click-through.js';
 import { PackManager } from './packs.js';
 import { PetController } from './pet-controller.js';
@@ -844,8 +844,14 @@ function main(): void {
       ] as const) {
         (powerMonitor.on as (e: string, fn: () => void) => void).call(powerMonitor, ev, () => overlays?.setSystemAway(reason, away));
       }
-      // what the other Mac would need to tell us: Chromium's accessibility mode switching on or off (an AX client)
-      app.on('accessibility-support-changed', (_e, on) => overlayLog(`accessibility ${on ? 'on' : 'off'} (a screen reader, an automation or another accessibility client)`));
+      // Chromium's accessibility mode switching on or off (an AX client): logged, the overlays re-armed and watched
+      // Chromium's accessibility mode switching (an AX client): logged, the overlays re-armed and watched. The event's own
+      // flag can be stale (AXManualAccessibility fires it with `false` and the mode turns on later, Electron 45), so the
+      // manager reads the state itself, and also notices a change that came without an event on its 2 s re-arm tick.
+      app.on('accessibility-support-changed', () => {
+        if (overlays) overlays.onAccessibilityChanged();
+        else overlayLog(`accessibility ${accessibilityState()} (a screen reader, an automation or another accessibility client)`);
+      });
 
       // Power awareness (perf fix 7): battery / thermal / speed limit from powerMonitor, macOS Low Power Mode from
       // the shared `keepwatch status` (no extra spawn while the privacy poll keeps it fresh; a 60 s refresh otherwise).

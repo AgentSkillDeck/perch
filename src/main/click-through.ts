@@ -342,6 +342,8 @@ export interface VisitInput {
   /** when the page last reported a pointer move (-Infinity: never) */
   heardAt: number;
   state: VisitState;
+  /** strikes that make the page deaf (default DEAF_STRIKES; one right after an accessibility change, axWatchStrikes) */
+  need?: number;
 }
 
 export interface VisitResult {
@@ -368,8 +370,21 @@ export function visitStep(i: VisitInput): VisitResult {
   const heard = i.heardAt >= before - POINTER_SEEN_MS;
   if (s.struck || !moved || heard || i.now - since < STRIKE_DWELL_MS) return { state, strike: false, fire: false, firm: false };
   strikes = [...strikes, { at: i.now, firm }];
-  if (strikes.length >= DEAF_STRIKES) return { state: { ...state, struck: true, strikes: [] }, strike: true, fire: true, firm: strikes.every((k) => k.firm) };
+  if (strikes.length >= (i.need ?? DEAF_STRIKES)) return { state: { ...state, struck: true, strikes: [] }, strike: true, fire: true, firm: strikes.every((k) => k.firm) };
   return { state: { ...state, struck: true, strikes }, strike: true, fire: false, firm: false };
+}
+
+/**
+ * An accessibility client switched Chromium's accessibility mode on or off (VoiceOver, a window manager such as
+ * Rectangle, a password manager, Grammarly, an automation reading the screen: AXEnhancedUserInterface or
+ * AXManualAccessibility on the app). Laxman's overlay went deaf once while AX automations ran (6 Dec 2026); a guarded
+ * test found no break in the forwarding path, so it is not proven to be the trigger. Main still treats the next minute
+ * as suspect: the overlays are re-armed at once (OverlayManager.onAccessibilityChanged) and ONE deaf visit to a pet,
+ * not two, rebuilds the window. A healthy page is never affected: a visit only strikes when the page heard nothing.
+ */
+export const AX_WATCH_MS = 60_000;
+export function axWatchStrikes(now: number, axChangedAt: number): number {
+  return now - axChangedAt >= 0 && now - axChangedAt <= AX_WATCH_MS ? 1 : DEAF_STRIKES;
 }
 
 /** The pets' hit cores from main's snapshots (feet-centre x, feet y, box size; global DIP), inset by `inset`. */
