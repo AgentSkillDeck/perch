@@ -408,7 +408,8 @@ describe('"Updated to vX" on the first launch after an update', () => {
   it('the line names the version; a tap opens the release page main builds', () => {
     expect(updatedLine('0.1.14')).toBe("Updated to v0.1.14! Tap me to see what's new.");
     const idx = src('src/main/index.ts');
-    expect(idx).toMatch(/pet0\.say\(\{ text: updatedLine\(thisVersion\), tap: UPDATED_BUBBLE_TAP \}\)/);
+    expect(idx).toMatch(/say: \(text\) => pet0\.say\(\{ text, tap: UPDATED_BUBBLE_TAP \}\)/);
+    expect(src('src/main/updated-bubble.ts')).toContain('this.d.say(updatedLine(this.d.current))');
     expect(idx).toMatch(/shell\.openExternal\(releasePageUrl\(thisVersion\)\)/);
     // read before support.ts sets firstRunAt on this launch
     expect(idx.indexOf('const ranBefore = s.get().firstRunAt !== null')).toBeLessThan(idx.indexOf('installSupport({'));

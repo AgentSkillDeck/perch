@@ -556,7 +556,55 @@ export function updatedLine(version: string): string {
 }
 /** The bubble's tap id (overlay:bubble-tap): main opens this version's release page. */
 export const UPDATED_BUBBLE_TAP = 'whatsnew';
-/** The "Updated" bubble waits for the launch lines, then retries this often (at most UPDATED_BUBBLE_TRIES times). */
+/**
+ * The "Updated" bubble waits for the launch lines, then looks every UPDATED_BUBBLE_POLL_MS for a good moment. It has
+ * no try limit: after an overnight restart it waits (across relaunches, `updatedBubblePendingFor`) for Quiet and quiet
+ * hours to end and for the user to be at the computer.
+ */
 export const UPDATED_BUBBLE_DELAY_MS = 20_000;
-export const UPDATED_BUBBLE_RETRY_MS = 60_000;
-export const UPDATED_BUBBLE_TRIES = 30;
+export const UPDATED_BUBBLE_POLL_MS = 10_000;
+/** Keyboard or mouse input within this many seconds: the user is at the computer (one poll catches the first touch). */
+export const UPDATED_BUBBLE_ACTIVE_SEC = 10;
+
+/**
+ * The pending "Updated" bubble at launch: this version after an update; kept if it is still this version's and was
+ * never shown; dropped (null) when a newer version has installed since, after a downgrade, or with nothing pending.
+ */
+export function updatedBubblePendingAtLaunch(stored: string | null, lastRunVersion: string | null, current: string, ranBefore: boolean): string | null {
+  if (updatedSinceLastRun(lastRunVersion, current, ranBefore)) return current;
+  return stored !== null && stored === current ? current : null;
+}
+
+export interface UpdatedBubbleInput {
+  /** The pending version (settings `updatedBubblePendingFor`), or null. */
+  pending: string | null;
+  /** The running version. */
+  current: string;
+  /** Manual Quiet (the tray's Quiet, a focus session). */
+  dnd: boolean;
+  quietHours: boolean;
+  shy: boolean;
+  /** The pet may talk now (bubbles on, not paused, not introducing itself, not asleep). */
+  canTalk: boolean;
+  /** Seconds since the last keyboard or mouse input. */
+  idleSec: number;
+}
+
+export type UpdatedBubbleDecision =
+  | { action: 'none' }
+  | { action: 'drop' }
+  | { action: 'wait'; reason: 'quiet' | 'quiet-hours' | 'shy' | 'cannot-talk' | 'away' }
+  | { action: 'show' };
+
+/** Show the pending "Updated to vX" bubble now? Only once Quiet and quiet hours are over and the user is active. */
+export function updatedBubbleDecision(i: UpdatedBubbleInput): UpdatedBubbleDecision {
+  if (i.pending === null) return { action: 'none' };
+  if (i.pending !== i.current) return { action: 'drop' };
+  if (i.shy) return { action: 'wait', reason: 'shy' };
+  if (i.dnd) return { action: 'wait', reason: 'quiet' };
+  if (i.quietHours) return { action: 'wait', reason: 'quiet-hours' };
+  if (!i.canTalk) return { action: 'wait', reason: 'cannot-talk' };
+  const idle = Number.isFinite(i.idleSec) ? i.idleSec : Infinity;
+  if (idle > UPDATED_BUBBLE_ACTIVE_SEC) return { action: 'wait', reason: 'away' };
+  return { action: 'show' };
+}
