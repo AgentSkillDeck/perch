@@ -1282,12 +1282,13 @@ export class OverlayManager {
   private axChangedAt = -Infinity;
   /** the accessibility state last logged ('on' / 'off' / '?'), to notice a change that came without an event */
   private axKnown = accessibilityState();
+  private axLoggedAt = -Infinity;
 
   /**
    * app 'accessibility-support-changed': an accessibility client (VoiceOver, Rectangle, a password manager, Grammarly,
    * an automation) switched Chromium's accessibility mode. Log it with each overlay's state, put every overlay back in
-   * a known-good input state at once (always-on-top level, click-through with forwarding re-armed, the renderer told to
-   * hit-test afresh on its next move), and for AX_WATCH_MS let one deaf visit rebuild a window (click-through.ts
+   * a known-good input state at once (always-on-top level; click-through with forwarding re-armed and the renderer told
+   * to hit-test afresh, or, with the cursor resting on a pet, still taking the clicks and hit-tested at the cursor), and for AX_WATCH_MS let one deaf visit rebuild a window (click-through.ts
    * axWatchStrikes). A held pet (drag, squish) keeps its input: re-arming would drop the hold. Called on the event
    * (whose flag can be stale, so the state is read here) and by rearmForwarding when the state changed silently.
    */
@@ -1295,18 +1296,34 @@ export class OverlayManager {
     if (this.destroyed) return;
     this.axChangedAt = now;
     const state = accessibilityState();
+    // a line per real change; clients that keep firing the event with no change get one line a minute
+    if (state !== this.axKnown || now - this.axLoggedAt >= LEVEL_LOG_MS) {
+      this.axLoggedAt = now;
+      const parts = [...this.overlays.values()].filter((o) => !o.win.isDestroyed()).map((o) => `display ${o.display.id}: ${this.describe(o)}`);
+      overlayLog(`accessibility ${state} (a screen reader, an automation or another accessibility client); re-arming the overlays and watching the next visit to a pet closely${parts.length ? ` (${parts.join('; ')})` : ''}`);
+    }
     this.axKnown = state;
-    const parts = [...this.overlays.values()].filter((o) => !o.win.isDestroyed()).map((o) => `display ${o.display.id}: ${this.describe(o)}`);
-    overlayLog(`accessibility ${state} (a screen reader, an automation or another accessibility client); re-arming the overlays and watching the next visit to a pet closely${parts.length ? ` (${parts.join('; ')})` : ''}`);
     const lead = this.lastPet;
     const held = (!!lead && (lead.mode === 'drag' || lead.anim === 'squish')) || this.companionDragging();
+    let cursor: { x: number; y: number } | null = null;
+    try {
+      cursor = screen.getCursorScreenPoint();
+    } catch {
+      /* no cursor: plain re-arm */
+    }
     for (const o of this.overlays.values()) {
       if (o.win.isDestroyed()) continue;
       o.visit = { ...NEW_VISIT, strikes: o.visit.strikes };
       // Linux has no forwarding to re-arm; while a native dialog is up, dialog-yield.ts owns the level and input
       if (process.platform === 'linux' || dialogActive()) continue;
       o.win.setAlwaysOnTop(true, OVERLAY_LEVEL);
-      if (!held) this.forceIgnore(o, true);
+      if (held) continue;
+      // the cursor resting on a pet: keep taking the clicks (going click-through would hand the next click to the app
+      // behind) and have the renderer hit-test afresh where the cursor is
+      if (o.interactive && cursor && pointInRegions(cursor, regionsToGlobal(o.hits, o.frame, o.display.bounds))) {
+        o.win.setIgnoreMouseEvents(false);
+        if (o.ready) o.win.webContents.send('overlay:rehit', { x: cursor.x, y: cursor.y });
+      } else this.forceIgnore(o, true);
     }
   }
 

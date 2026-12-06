@@ -1279,6 +1279,33 @@ describe.skipIf(process.platform === 'linux')('OverlayManager.onAccessibilityCha
     om.destroy();
   });
 
+  it('the cursor resting on a pet: the window keeps taking the clicks across a change, and the renderer re-hit-tests there', async () => {
+    const { om, win } = await setup();
+    cursorAt = { x: 700, y: 860 };
+    om.setInteractive(1, true);
+    win.sent = [];
+    h.state.ax = true;
+    om.onAccessibilityChanged();
+    expect([win.ignore, om.isInteractive(1)]).toEqual([false, true]);
+    expect(win.sent.find((m) => m[0] === 'overlay:rehit')?.[1]).toEqual({ x: 700, y: 860 });
+    expect(win.sent.some((m) => m[0] === 'overlay:force-ignore')).toBe(false);
+    om.destroy();
+  });
+
+  it('a client firing the event again and again with no change: re-armed every time, logged once a minute', async () => {
+    const { om } = await setup();
+    h.state.ax = true;
+    for (let i = 0; i < 5; i++) {
+      om.onAccessibilityChanged();
+      vi.advanceTimersByTime(500);
+    }
+    expect(log().split('\n').filter((l) => /accessibility on \(/.test(l))).toHaveLength(1);
+    h.state.ax = false;
+    om.onAccessibilityChanged(); // a real change is always logged
+    expect(log().split('\n').filter((l) => /accessibility (on|off) \(/.test(l))).toHaveLength(2);
+    om.destroy();
+  });
+
   it('a held pet keeps its input (re-arming would drop the drag); the level is still restored', async () => {
     const held = { ...snap, mode: 'drag' };
     const { om, win } = await setup(held);

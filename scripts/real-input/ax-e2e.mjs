@@ -230,7 +230,7 @@ try {
   await tryToClick(p.mid.X, p.mid.Y);
   await sleep(1500);
   const log = overlayLog();
-  check(/deaf: the page heard nothing on a visit to a pet just after an accessibility change/.test(log) || /deaf: the page has heard no pointer/.test(log), 'one deaf visit after the change was enough');
+  check(/deaf: the page heard nothing on a visit to a pet just after an accessibility change/.test(log), 'one deaf visit after the change was enough');
   check(/rebuilding its window/.test(log), 'the window was rebuilt');
   t = await overlayTarget(t.id);
   page.close();
