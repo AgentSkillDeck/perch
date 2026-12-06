@@ -598,7 +598,7 @@ function main(): void {
       };
       updater = new Updater({
         store: s,
-        quiet: () => ({ dnd: pet0.dnd() && !pet0.isShy(), shy: pet0.isShy() }),
+        quiet: () => ({ dnd: pet0.dnd(), quietHours: pet0.quietHours(), shy: pet0.isShy() }),
         canBubble,
         say: (text) => pet0.say({ text }),
         // "Restart automatically after updates" (src/main/auto-restart.ts): what a restart would interrupt now

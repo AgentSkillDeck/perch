@@ -192,8 +192,15 @@ shows the "disabled" reason. If the menu item isn't on that branch, add
   cleaned by the bug report's `redact` (home folder, emails, long ids, URL queries). It rotates to `updater.old.log`
   at 512 KB, so the pair stays under 1 MB (src/main/update-log.ts). Squirrel.Mac's own install steps are in
   `~/Library/Caches/dev.jkl404.perch.ShipIt/ShipIt_stderr.log`.
-- **Schedule.** First check 30 s after launch, then 6 h ± 30 min. An automatic check is skipped in manual Quiet
-  (DND) or while shy; Perch looks again in 30 min (a look reads the power state only, no network).
+- **Schedule.** First check 30 s after launch, then 6 h ± 30 min. An automatic check is skipped while shy; Perch
+  looks again in 30 min (a look reads the power and Quiet state only, no network).
+- **Quiet** (manual Do Not Disturb, the tray's Quiet, quiet hours) follows the Low Power Mode rule below: only the
+  frequent checks are skipped, and the daily check and its download still run, silently. While Quiet is on, no update
+  notification or bubble shows; each looks again every 15 min and shows once Quiet ends (updater.log: "update
+  notification for X held back (quiet)"). The automatic restart waits while Quiet is on and you are at the computer,
+  at any deadline, and goes ahead once Quiet ends or you have been away for 60 s (updater.log: "automatic restart:
+  waiting (Quiet is on and you are at the computer…)"). The pet's line before the restart needs it to be allowed to
+  talk, so in Quiet the restart is silent.
 - **Low Power Mode and a low battery** (`pmset -g`; battery below 20 % from `pmset -g batt`,
   `/sys/class/power_supply/BAT*/capacity` or `Win32_Battery`) skip only the frequent checks (`autoCheckPlan`). Once
   the last successful check (`lastUpdateCheckOkAt`, main-owned: an answer from GitHub, update or not) is 24 h old,
