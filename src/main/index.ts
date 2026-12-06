@@ -59,8 +59,9 @@ import { installMenu, type MenuHandle } from './menu/index.js';
 import { installSupport } from './support.js';
 import { Share } from './share/index.js';
 import { privacyNote } from '../shared/popover.js';
-import { checkForUpdatesFromMenu, registerUpdatesIpc, Updater } from './updater.js';
-import { AUTO_RESTART_LINE, releasePageUrl, UPDATED_BUBBLE_DELAY_MS, UPDATED_BUBBLE_RETRY_MS, UPDATED_BUBBLE_TAP, UPDATED_BUBBLE_TRIES, updatedLine, updatedSinceLastRun, type RestartBlocker } from '../shared/updates.js';
+import { checkForUpdatesFromMenu, registerUpdatesIpc, updateLogLine, Updater } from './updater.js';
+import { AUTO_RESTART_LINE, releasePageUrl, UPDATED_BUBBLE_TAP, updatedBubblePendingAtLaunch, updatedSinceLastRun, type RestartBlocker } from '../shared/updates.js';
+import { UpdatedBubble } from './updated-bubble.js';
 import { StreamMode } from './stream/index.js';
 import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 import { installSmokeTest, type SmokeHandle } from './smoke.js';
@@ -639,27 +640,32 @@ function main(): void {
         onState: () => menu?.refresh(),
       });
       registerUpdatesIpc(updater, ipcMain);
-      // The one "Updated to vX" bubble on the first launch after an update; a tap opens what's new. It waits for the
-      // launch lines, then for a moment the pet may talk (bounded retries), and is never shown on a fresh install.
+      // The one "Updated to vX" bubble after an update; a tap opens what's new. Never on a fresh install. It stays
+      // pending (across relaunches) until Quiet and quiet hours are over and you are at the computer, then shows once;
+      // a newer install drops it (src/main/updated-bubble.ts).
       const thisVersion = app.getVersion();
-      const updatedNow = updatedSinceLastRun(s.get().lastRunVersion, thisVersion, ranBefore);
-      if (s.get().lastRunVersion !== thisVersion) s.update({ lastRunVersion: thisVersion });
-      let updatedBubbleAt = 0;
-      if (updatedNow && !smoke && !DEMO) {
-        console.log(`[perch updates] updated to ${thisVersion}`);
-        let tries = 0;
-        const tryUpdated = () => {
-          if (canBubble() && !pet0.introducing() && pet0.stateView().mode !== 'sleep') {
-            updatedBubbleAt = Date.now();
-            pet0.say({ text: updatedLine(thisVersion), tap: UPDATED_BUBBLE_TAP });
-            return;
-          }
-          if (++tries < UPDATED_BUBBLE_TRIES) setTimeout(tryUpdated, UPDATED_BUBBLE_RETRY_MS).unref?.();
-        };
-        setTimeout(tryUpdated, UPDATED_BUBBLE_DELAY_MS).unref?.();
-      }
+      const lastRun = s.get().lastRunVersion;
+      const pendingNow = updatedBubblePendingAtLaunch(s.get().updatedBubblePendingFor, lastRun, thisVersion, ranBefore);
+      if (updatedSinceLastRun(lastRun, thisVersion, ranBefore)) console.log(`[perch updates] updated to ${thisVersion}`);
+      if (lastRun !== thisVersion || s.get().updatedBubblePendingFor !== pendingNow) s.update({ lastRunVersion: thisVersion, updatedBubblePendingFor: pendingNow });
+      const updatedBubble = new UpdatedBubble({
+        current: thisVersion,
+        pending: () => s.get().updatedBubblePendingFor,
+        setPending: (v) => {
+          s.update({ updatedBubblePendingFor: v });
+          s.flushSync();
+        },
+        quiet: () => ({ dnd: pet0.dnd(), quietHours: pet0.quietHours(), shy: pet0.isShy() }),
+        canTalk: () => canBubble() && !pet0.introducing() && pet0.stateView().mode !== 'sleep',
+        idleSeconds: () => powerMonitor.getSystemIdleTime(),
+        say: (text) => pet0.say({ text, tap: UPDATED_BUBBLE_TAP }),
+        log: updateLogLine,
+      });
+      if (!smoke && !DEMO) updatedBubble.start();
+      app.on('before-quit', () => updatedBubble.stop());
       tapUpdatedBubble = () => {
         // only a bubble said in the last 10 minutes; the URL is built here from this build's version
+        const updatedBubbleAt = updatedBubble.shownAt;
         if (!updatedBubbleAt || Date.now() - updatedBubbleAt > 10 * 60_000) return;
         void shell.openExternal(releasePageUrl(thisVersion));
       };

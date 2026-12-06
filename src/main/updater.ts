@@ -144,6 +144,11 @@ function ulog(level: 'info' | 'warn' | 'error', ...parts: unknown[]): void {
   diskLog?.write(level, text);
 }
 
+/** An updater.log line from elsewhere in main (the "Updated" bubble, src/main/updated-bubble.ts). */
+export function updateLogLine(text: string): void {
+  ulog('info', text);
+}
+
 let current: Updater | null = null;
 
 /** The tray's "Check for updates…": opens the Den's About pane and starts a user check. No-op before startup. */

@@ -242,8 +242,13 @@ shows the "disabled" reason. If the menu item isn't on that branch, add
   - Every step is one `automatic restart:` line in updater.log (a wait reason is logged when it changes, not per poll).
 - **"Updated to vX".** On the first launch after an upgrade (`lastRunVersion`, main-owned, older than this build; for
   an install from before the field existed, any install that had run before) the pet says "Updated to vX! Tap me to
-  see what's new." about 20 s after launch, when it may talk (retried each minute, 30 tries). A tap opens the release
-  page main builds from its own version. Never on a fresh install or a downgrade.
+  see what's new." once (src/main/updated-bubble.ts). The version waits in `updatedBubblePendingFor` (main-owned, so a
+  relaunch keeps it) and is looked at every 10 s from 20 s after launch, with no try limit. It shows once Quiet,
+  quiet hours and shy are over, the pet may talk, and there was keyboard or mouse input in the last 10 s, so after an
+  overnight restart it shows at the first touch in the morning. It is cleared when shown and dropped only when a newer
+  version has installed since. updater.log: `"Updated" bubble … pending / waiting (quiet-hours | quiet | shy |
+  cannot-talk | away) / shown / dropped`. A tap opens the release page main builds from its own version. Never on a
+  fresh install or a downgrade.
 - **Notification.** Optional (`updateNotify`, default off), silent. Clicking it opens the Den's About pane.
 
 ## Security
