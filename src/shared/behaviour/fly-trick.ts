@@ -39,6 +39,9 @@ export const FLY_SOUNDS: Record<FlyingSpecies, { takeoff?: string; top?: string;
   duck: { takeoff: 'quackquack', land: 'land' },
 };
 
+/** The take-off call comes this long after the tap (or menu click), never on top of the tap's own sound. */
+export const FLY_TAKEOFF_CUE_MS = 250;
+
 /** The trick the overlay runs on landing (Sunny's crest snaps up). */
 export const FLY_LANDING_TRICK: Partial<Record<FlyingSpecies, string>> = { cockatoo: 'crestpop' };
 

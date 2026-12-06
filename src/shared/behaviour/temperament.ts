@@ -522,9 +522,9 @@ function loopFlight(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k:
   const span = b.floor - b.top;
   const width = b.right - b.left;
   const rx = Math.min(width * 0.22, 380) * (0.75 + 0.25 * k);
-  const ry = Math.min(span * 0.28, 240) * (0.75 + 0.25 * k);
-  // room for the ellipse, with the swoop below it still clear of the floor
-  if (rx < 50 || ry < 40 || span < 2 * ry + 2 * h) {
+  // room for the ellipse with a little over half a body clear of the floor below it (a big pet: a flatter loop)
+  const ry = Math.min(span * 0.28, 240, (span - 0.6 * h) / 2) * (0.75 + 0.25 * k);
+  if (rx < 50 || ry < 40) {
     const dist = between(rng, 220, 420) * k;
     const end = { x: landingX(start.x, dist, b, rng), y: b.floor };
     return hump(start, end, Math.min(span * 0.4, 2 * h + 30), 16);
@@ -532,7 +532,7 @@ function loopFlight(start: FlightPoint, b: FlightBounds, rng: Rng, h: number, k:
   const mid = (b.left + b.right) / 2;
   const dir = start.x < mid ? 1 : -1;
   const cx = Math.min(b.right - rx, Math.max(b.left + rx, start.x + dir * (rx + between(rng, 40, 120))));
-  const cy = Math.min(b.floor - ry - 1.5 * h, Math.max(b.top + ry, b.top + span * between(rng, 0.32, 0.42)));
+  const cy = Math.min(b.floor - ry - 0.6 * h, Math.max(b.top + ry, b.top + span * between(rng, 0.32, 0.42)));
   const a0 = dir > 0 ? Math.PI : 0;
   // the lap's direction: from the near side up and over the top first (screen y grows downwards)
   const turn = dir > 0 ? 1 : -1;

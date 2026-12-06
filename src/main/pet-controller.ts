@@ -30,7 +30,7 @@ import {
 import { ledgesFrom, type Ledge } from '../shared/perch-windows.js';
 import { POLL_MS, RIDE_FAST_MS, RIDE_POLL_MS, windowWatch, type WindowSnapshot } from './window-watch.js';
 import { ALL_TRICKS, getTrick, pickTrick, trickFits, type Trick } from '../shared/tricks/index.js';
-import { canFly, cueTimes, flyDurationMs, FLY_LANDING_TRICK, FLY_SOUNDS, planFlyTo, planShowFlight, type FlyLedge, type FlyPlan, type FlyingSpecies } from '../shared/behaviour/fly-trick.js';
+import { canFly, cueTimes, FLY_TAKEOFF_CUE_MS, flyDurationMs, FLY_LANDING_TRICK, FLY_SOUNDS, planFlyTo, planShowFlight, type FlyLedge, type FlyPlan, type FlyingSpecies } from '../shared/behaviour/fly-trick.js';
 import { describeIntent, type Intent } from '../shared/intents.js';
 import type { BrainTurn } from '../shared/brain-types.js';
 import type { Trigger, BodyMood, Sound } from '../shared/behaviour/vocab.js';
@@ -2107,13 +2107,13 @@ export class PetController {
     const speed = Math.max(60, env.runSpeed * plan.speedMul);
     this.flyLanding = { id: trick.id, species, until: now + flyDurationMs(from, plan, speed) + 4000, ended: false };
     this.sendTrick({ id: trick.id, seed: Math.random() });
+    // asked for, so its sounds are a direct interaction's (priority 0: the tap's own sound never drowns them); the
+    // take-off call waits a moment after the tap's sound (playSfxId keeps one-shots MIN_SFX_GAP_MS apart)
     for (const cue of cueTimes(from, plan, speed)) {
-      const play = () => {
+      setTimeout(() => {
         if (this.state.trick?.id !== trick.id || !isFlying(this.state)) return;
-        if (this.soundsAllowed(Date.now()) && !this.shy) this.playSfxId(cue.sound, 1);
-      };
-      if (cue.atMs <= 30) play();
-      else setTimeout(play, cue.atMs);
+        if (this.soundsAllowed(Date.now()) && !this.shy) this.playSfxId(cue.sound, 0);
+      }, Math.max(FLY_TAKEOFF_CUE_MS, cue.atMs));
     }
     return true;
   }
@@ -2150,7 +2150,7 @@ export class PetController {
     this.flyLanding = null;
     if (!f || f.species !== this.species()) return;
     const land = FLY_SOUNDS[f.species].land;
-    if (land && this.soundsAllowed(now) && !this.shy) this.playSfxId(land, 1);
+    if (land && this.soundsAllowed(now) && !this.shy) this.playSfxId(land, 0);
     const fx = FLY_LANDING_TRICK[f.species];
     if (fx && !this.shy) {
       // the crest display pose (the rig's puff) with its sparks; a still pose, so reduced motion keeps it too

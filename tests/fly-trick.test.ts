@@ -226,6 +226,18 @@ describe('Fly tricks: every flight stays inside the work area', () => {
     }
   });
 
+  it('a big Sunny (size 2, 220 px) on a laptop screen still loops the loop', () => {
+    const laptop: DisplayInfo = { id: 8, bounds: { x: 0, y: 0, width: 1470, height: 956 }, workArea: { x: 0, y: 33, width: 1470, height: 923 } };
+    const b = flightBounds(laptop, 220, 220);
+    for (let seed = 1; seed <= 10; seed++) {
+      const plan = planShowFlight('cockatoo', { x: 735, y: b.floor }, b, seededRng(seed), { petWidth: 220, petHeight: 220, reducedMotion: false })!;
+      inside(plan.path, b);
+      expect(plan.path.length).toBeGreaterThan(30); // the lap, not the plain-flight fallback
+      const dx = plan.path.slice(1).map((q, i) => q.x - plan.path[i]!.x);
+      expect(dx.some((v) => v > 5) && dx.some((v) => v < -5)).toBe(true);
+    }
+  });
+
   it('a screen too small for a loop gets a plain flight, still inside', () => {
     const tiny: DisplayInfo = { id: 9, bounds: { x: 0, y: 0, width: 400, height: 300 }, workArea: { x: 0, y: 24, width: 400, height: 260 } };
     const b = flightBounds(tiny, W, H);
