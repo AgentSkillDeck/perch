@@ -4,6 +4,8 @@
  */
 import { PHRASE_MAX_CHARS, PHRASES_MAX } from './lyrebird/phrases.js';
 import { isPhraseRate, type PhraseRate } from './lyrebird/mimic.js';
+import { copyVoiceOn, phraseRateOf, phrasesOf, voiceProfile } from './voice-profiles.js';
+import type { Settings } from './settings.js';
 import type { MenuUpdate } from './updates.js';
 import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
@@ -269,6 +271,21 @@ export interface LyreView {
   /** the pet's own Den switch label and "Copy me" hint (src/shared/voice-profiles.ts); the lyrebird's when absent */
   denLabel?: string;
   copyHint?: string;
+}
+
+/** The menu's block for a talking pet (voice copy, the Phrases sheet and its "How often"); null for other pets. */
+export function lyreMenuView(species: string | null | undefined, s: Pick<Settings, 'lyreCopyVoice' | 'cockatooCopyVoice' | 'lyrePhrases' | 'cockatooPhrases' | 'lyrePhraseRate' | 'cockatooPhraseRate'>): LyreView | null {
+  const vp = voiceProfile(species);
+  if (!vp) return null;
+  return {
+    copyVoice: copyVoiceOn(species, s),
+    phrases: phrasesOf(species, s),
+    rate: phraseRateOf(species, s),
+    max: PHRASES_MAX,
+    maxChars: PHRASE_MAX_CHARS,
+    denLabel: vp.denLabel,
+    copyHint: vp.copyHint,
+  };
 }
 
 export const GAME_IDS = ['fetch', 'hide', 'laser', 'tug'] as const;

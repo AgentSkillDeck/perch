@@ -12,8 +12,6 @@
  */
 import type { Settings } from './settings.js';
 import { PHRASE_RATE_DEFAULT, isPhraseRate, type PhraseRate } from './lyrebird/mimic.js';
-import { PHRASE_MAX_CHARS, PHRASES_MAX } from './lyrebird/phrases.js';
-import type { LyreView } from './popover.js';
 
 export type MimicAccent = 'lyre' | 'parrot';
 
@@ -79,19 +77,4 @@ export function phraseRateOf(species: string | null | undefined, s: Pick<Setting
   const vp = voiceProfile(species);
   const v = vp ? s[vp.rateKey] : undefined;
   return isPhraseRate(v) ? v : PHRASE_RATE_DEFAULT;
-}
-
-/** The menu's block for a talking pet (voice copy, the Phrases sheet and its "How often"); null for other pets. */
-export function lyreMenuView(species: string | null | undefined, s: Pick<Settings, 'lyreCopyVoice' | 'cockatooCopyVoice' | 'lyrePhrases' | 'cockatooPhrases' | 'lyrePhraseRate' | 'cockatooPhraseRate'>): LyreView | null {
-  const vp = voiceProfile(species);
-  if (!vp) return null;
-  return {
-    copyVoice: copyVoiceOn(species, s),
-    phrases: phrasesOf(species, s),
-    rate: phraseRateOf(species, s),
-    max: PHRASES_MAX,
-    maxChars: PHRASE_MAX_CHARS,
-    denLabel: vp.denLabel,
-    copyHint: vp.copyHint,
-  };
 }

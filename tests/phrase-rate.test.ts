@@ -8,8 +8,8 @@ import {
   MIMIC_GAP_MS, PHRASE_GAP_MS, PHRASE_RATES, PHRASE_RATE_DEFAULT, PHRASE_RATE_GAP_MS, PHRASE_RATE_LABELS, isPhraseRate, nextAt, phraseGap,
 } from '../src/shared/lyrebird/mimic.js';
 import { defaultSettings, migrate, pickIpcWritable, sanitizeSettings, SETTINGS_VERSION } from '../src/shared/settings.js';
-import { lyreMenuView, phraseRateOf, VOICE_PROFILES } from '../src/shared/voice-profiles.js';
-import { MENU_ACTION_TYPES, parseMenuAction } from '../src/shared/popover.js';
+import { phraseRateOf, VOICE_PROFILES } from '../src/shared/voice-profiles.js';
+import { MENU_ACTION_TYPES, lyreMenuView, parseMenuAction } from '../src/shared/popover.js';
 import { PetController } from '../src/main/pet-controller.js';
 
 const MIN = 60_000;
