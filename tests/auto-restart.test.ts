@@ -73,16 +73,21 @@ describe('autoRestartDecision: the deadlines, so it never stays pending for ever
     expect(decide({ idleSec: 0, waitedMs: AUTO_RESTART_SOFT_DEADLINE_MS })).toEqual({ action: 'restart', why: 'deadline' });
   });
 
-  it('after the hard deadline the blockers that can get stuck are waived; a hand on a pet and the mic are not', () => {
+  it('after the hard deadline the blockers that can get stuck are waived once you are away; a hand on a pet and the mic are not', () => {
     const overdue = AUTO_RESTART_HARD_DEADLINE_MS;
     expect(LIVE_BLOCKERS).toEqual(['hold', 'mic']);
     for (const b of RESTART_BLOCKERS) {
-      const d = decide({ idleSec: 0, waitedMs: overdue, blockers: [b] });
+      const d = decide({ idleSec: 120, waitedMs: overdue, blockers: [b] });
       if (LIVE_BLOCKERS.includes(b)) expect(d).toEqual({ action: 'wait', reason: b });
       else expect(d).toEqual({ action: 'restart', why: 'overdue' });
     }
     expect(decide({ waitedMs: overdue, blockers: ['fullscreen', 'mic'] })).toEqual({ action: 'wait', reason: 'mic' });
-    expect(decide({ waitedMs: overdue - 1, blockers: ['fullscreen'] })).toEqual({ action: 'wait', reason: 'fullscreen' });
+    expect(decide({ idleSec: 120, waitedMs: overdue - 1, blockers: ['fullscreen'] })).toEqual({ action: 'wait', reason: 'fullscreen' });
+  });
+
+  it('past the hard deadline a real presentation with you at the keyboard still holds it back', () => {
+    expect(decide({ idleSec: 0, waitedMs: AUTO_RESTART_HARD_DEADLINE_MS * 3, blockers: ['fullscreen'] })).toEqual({ action: 'wait', reason: 'fullscreen' });
+    expect(decide({ idleSec: 0, waitedMs: AUTO_RESTART_HARD_DEADLINE_MS * 3, blockers: ['meeting'] })).toEqual({ action: 'wait', reason: 'meeting' });
   });
 
   it('awake waiting only: a poll gap from system sleep counts as one capped step', () => {
@@ -231,8 +236,9 @@ describe('AutoRestarter: the restart flow', () => {
     expect(h.calls).toContain('install');
   });
 
-  it('restarts by the hard deadline through a stuck full-screen guess', async () => {
+  it('restarts by the hard deadline through a stuck full-screen guess once you step away', async () => {
     const h = harness();
+    h.env.idle = 120;
     h.env.blockers = ['fullscreen'];
     h.r.sync();
     await poll(AUTO_RESTART_HARD_DEADLINE_MS / AUTO_RESTART_POLL_MS - 1);

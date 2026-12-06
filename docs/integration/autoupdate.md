@@ -214,8 +214,9 @@ shows the "disabled" reason. If the menu item isn't on that branch, add
     (`agent`). Page state is pulled from each overlay (`window.__perchBusy`) and the Den (`window.__perchDenBusy`)
     with a 1 s timeout, so a crashed page can't leave a stale flag.
   - **Deadlines** (awake time only; a poll gap from system sleep counts as one 60 s step): after 3 h idle is no longer
-    needed; after 8 h only `hold` and `mic` still hold it back, so a stuck full-screen guess or a forgotten Den can't
-    keep it pending for ever.
+    needed; after 8 h the other blockers are waived once you have been away for 60 s (`hold` and `mic` never are), so a
+    stuck full-screen guess or a forgotten Den can't keep it pending for ever, while a real presentation with you
+    at the keyboard still holds it back.
   - **Sequence:** the pet says "Back in a tick, I'm getting an upgrade! ✨" (if it may talk), 3 s later the blockers
     are checked again (anything new: wait again), `autoRestartTriedFor` is written and flushed, every pet saves its
     spot (`savePositionNow`), the settings and behaviour files are flushed, then `quitAndInstall(true, true)`.

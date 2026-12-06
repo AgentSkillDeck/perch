@@ -346,8 +346,9 @@ export const AUTO_RESTART_IDLE_SEC = 60;
 export const AUTO_RESTART_SOFT_DEADLINE_MS = 3 * 60 * 60_000;
 /**
  * After this much awake waiting, blockers that can get stuck (a full-screen guess, a meeting light, a Den left open
- * with text, an unanswered agent ask, an open chat) no longer hold the restart back, so it never stays pending for
- * ever. A hand on a pet and Perch's own mic always do: neither can last long.
+ * with text, an unanswered agent ask, an open chat) no longer hold the restart back once you have been away for
+ * AUTO_RESTART_IDLE_SEC, so a stuck flag never keeps it pending for ever while a real presentation with you at the
+ * keyboard still does. A hand on a pet and Perch's own mic always do: neither can last long.
  */
 export const AUTO_RESTART_HARD_DEADLINE_MS = 8 * 60 * 60_000;
 /** A poll gap longer than this was system sleep: it counts as this much waiting, not the wall-clock gap. */
@@ -402,12 +403,14 @@ export function autoRestartDecision(i: AutoRestartInput): AutoRestartDecision {
   if (i.triedFor === i.version) return { action: 'off', reason: 'tried' };
   const waited = Number.isFinite(i.waitedMs) ? Math.max(0, i.waitedMs) : 0;
   const overdue = waited >= AUTO_RESTART_HARD_DEADLINE_MS;
+  const idle = Number.isFinite(i.idleSec) ? i.idleSec : 0;
+  const away = idle >= AUTO_RESTART_IDLE_SEC;
   const blocking = i.blockers.find((b) => !overdue || LIVE_BLOCKERS.includes(b));
   if (blocking) return { action: 'wait', reason: blocking };
-  if (overdue) return { action: 'restart', why: 'overdue' };
+  // overdue with a blocker still on: only while you are away (a stuck flag), never in the middle of a real presentation
+  if (overdue && i.blockers.length > 0) return away ? { action: 'restart', why: 'overdue' } : { action: 'wait', reason: i.blockers[0] };
   if (waited >= AUTO_RESTART_SOFT_DEADLINE_MS) return { action: 'restart', why: 'deadline' };
-  const idle = Number.isFinite(i.idleSec) ? i.idleSec : 0;
-  if (idle >= AUTO_RESTART_IDLE_SEC) return { action: 'restart', why: 'idle' };
+  if (away) return { action: 'restart', why: 'idle' };
   return { action: 'wait', reason: 'active' };
 }
 
