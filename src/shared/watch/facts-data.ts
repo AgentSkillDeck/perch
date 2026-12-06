@@ -223,6 +223,22 @@ export const FACTS: Fact[] = [
   F('lyrebird', 13, 'female lyrebirds sing and copy sounds too, not only the males.', W('Lyrebird')),
   F('lyrebird', 14, 'superb lyrebirds sing most in winter, which is their breeding season.', W('Superb_lyrebird')),
   F('lyrebird', 15, 'the superb lyrebird has been on the Australian ten-cent coin since 1966.', W('Superb_lyrebird')),
+  // cockatoo
+  F('cockatoo', 1, 'sulphur-crested cockatoos are white all over, with a yellow crest and a pale yellow wash under the wings and tail.', W('Sulphur-crested_cockatoo')),
+  F('cockatoo', 2, 'a cockatoo\'s crest goes up when it is excited, surprised or showing off, and lies flat when it is calm.', W('Cockatoo')),
+  F('cockatoo', 3, 'Snowball, a sulphur-crested cockatoo, was the first animal shown in an experiment to move to a musical beat (2009).', W('Snowball_(cockatoo)')),
+  F('cockatoo', 4, 'a 2019 study counted at least 14 different dance moves from Snowball, from head-bobs to body rolls.', W('Snowball_(cockatoo)')),
+  F('cockatoo', 5, 'in Sydney, cockatoos learned to flip open wheelie bins, and the trick spread from suburb to suburb by copying.', W('Sulphur-crested_cockatoo')),
+  F('cockatoo', 6, 'people in Sydney have come up with more than 50 ways to keep cockatoos out of their bins. the birds keep up.', W('Sulphur-crested_cockatoo')),
+  F('cockatoo', 7, 'parrots shape the sounds of words with their tongues, a bit like people do.', W('Talking_bird')),
+  F('cockatoo', 8, 'a sulphur-crested cockatoo\'s best-known call is a loud screech with a little upward flick at the end.', W('Sulphur-crested_cockatoo')),
+  F('cockatoo', 9, 'while a flock feeds on the ground, a few cockatoos keep watch from the trees and screech if danger comes.', W('Sulphur-crested_cockatoo')),
+  F('cockatoo', 10, 'parrots have two toes pointing forward and two back, which is why they can hang upside down.', W('Zygodactyly')),
+  F('cockatoo', 11, 'cockatoos hold food up to their beak with one foot, and sulphur-crested cockatoos usually use the left one.', 'https://phys.org/news/2011-02-polly-parrots-reveal-link-eye.html'),
+  F('cockatoo', 12, 'sulphur-crested cockatoos have lived to about 80 years old in captivity.', W('Sulphur-crested_cockatoo')),
+  F('cockatoo', 13, 'cockatoos love to chew. a cockatoo\'s beak never stops growing, and chewing keeps it in shape.', W('Cockatoo')),
+  F('cockatoo', 14, 'flying cockatoos flap their broad wings and glide for a moment between the flaps.', 'https://ebird.org/species/succoc'),
+  F('cockatoo', 15, 'sulphur-crested cockatoos live in Australia, New Guinea and nearby islands, and stay in the same area all year.', W('Sulphur-crested_cockatoo')),
 
   // Perch tips
   F('perch', 1, "you can squish me. it's allowed. encouraged, even. press and hold.", 'https://github.com/AgentSkillDeck/perch'),
@@ -237,7 +253,7 @@ export const FACTS: Fact[] = [
   F('perch', 10, 'Gentle mode turns off the dizzy and faint reactions if the bonk ladder is too much.', 'https://github.com/AgentSkillDeck/perch'),
 ];
 
-export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird'] as const;
+export const FACT_SPECIES = ['cat', 'dog', 'dragon', 'duck', 'penguin', 'frog', 'slime', 'bunny', 'hamster', 'guineapig', 'kangaroo', 'lyrebird', 'cockatoo'] as const;
 export const FACTS_PER_SPECIES = 15;
 export const PERCH_TIPS = 10;
 

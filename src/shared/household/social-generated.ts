@@ -213,6 +213,11 @@ export const SOCIAL: SocialData = {
       "anim": "reach",
       "then": "puff",
       "recipe": "Stretches its neck up, listens to the new arrival, then copies its call back as a friendly hello and gives a small half-fan of the tail."
+    },
+    "cockatoo": {
+      "anim": "reach",
+      "then": "happy",
+      "recipe": "Crest snaps up, a loud-ish \"hello!\" at the new arrival, a head bob, then waddles over to have a look."
     }
   },
   "defaultNames": {
@@ -285,6 +290,11 @@ export const SOCIAL: SocialData = {
       "Echo",
       "Lyra",
       "Menura"
+    ],
+    "cockatoo": [
+      "Sunny",
+      "Cocky",
+      "Snowy"
     ]
   },
   "behaviours": [
@@ -2017,6 +2027,44 @@ export const SOCIAL: SocialData = {
         "the corgi rounds everyone up into a tidy row, then sits, very proud"
       ],
       "banter": "play"
+    },
+    {
+      "id": "cockyLyreSquabble",
+      "phase": 1,
+      "species": [
+        "cockatoo",
+        "lyrebird"
+      ],
+      "base": "scuffle",
+      "chance": 0.85,
+      "roles": {
+        "cockatoo": "instigator"
+      },
+      "beats": [
+        "cockatoo: crest up, a squawk, a flap at the lyrebird",
+        "lyrebird: tail snaps up, copies the squawk back, note for note",
+        "both: a flappy, feathery squabble; a bow; nobody is hurt"
+      ],
+      "banter": "special"
+    },
+    {
+      "id": "cockyBallThief",
+      "phase": 1,
+      "species": [
+        "cockatoo",
+        "*"
+      ],
+      "base": "ballGame",
+      "chance": 0.8,
+      "roles": {
+        "cockatoo": "catcher"
+      },
+      "beats": [
+        "partner: brings the ball out",
+        "cockatoo: crest up, swoops in and steals it, carries it off in one foot",
+        "partner: gives chase; the cockatoo gives it back, eventually"
+      ],
+      "banter": "play"
     }
   ],
   "userTriggered": {
@@ -2161,7 +2209,8 @@ export const SOCIAL: SocialData = {
     "dog-guineapig",
     "bunny-kangaroo",
     "cat-kangaroo",
-    "dog-kangaroo"
+    "dog-kangaroo",
+    "cockatoo-lyrebird"
   ]
 } as unknown as SocialData;
 
@@ -6197,6 +6246,209 @@ export const PAIR_LINES: Record<string, PairFile> = {
             "say": "Sitting between you and it. Guard cat.",
             "action": "sit",
             "mood": "proud"
+          }
+        ]
+      }
+    ]
+  },
+  "cockatoo-lyrebird": {
+    "a": "cockatoo",
+    "b": "lyrebird",
+    "version": 1,
+    "exchanges": [
+      {
+        "id": "cockatoo-lyrebird-01",
+        "context": "greet",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Hello! Hello! Who's the fancy tail?",
+            "action": "wave",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "Oh, that's you, copied! Lovely.",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-02",
+        "context": "special",
+        "special": "cockyLyreSquabble",
+        "turns": [
+          {
+            "by": "a",
+            "say": "Rawk! That's my squawk. Give it back.",
+            "action": "happy",
+            "mood": "dramatic"
+          },
+          {
+            "by": "b",
+            "say": "Rawk! Mine now. I copy beautifully.",
+            "action": "happy",
+            "mood": "proud"
+          },
+          {
+            "by": "a",
+            "say": "Crest up! Wings out! Squabble on!",
+            "action": "dance",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-03",
+        "context": "special",
+        "special": "cockyLyreSquabble",
+        "turns": [
+          {
+            "by": "b",
+            "say": "I've learned your screech. Want to hear?",
+            "action": "think",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "Not indoors! Keep it soft, show-off.",
+            "action": "shake",
+            "mood": "dramatic"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-04",
+        "context": "play",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Race you to the window top. I'll fly.",
+            "action": "happy",
+            "mood": "silly"
+          },
+          {
+            "by": "b",
+            "say": "I'll glide down to meet you. Eventually.",
+            "action": "happy",
+            "mood": "calm"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-05",
+        "context": "rest",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Quiet spot here. Tail spread, nice and cosy.",
+            "action": "sit",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "I'll fluff up on one foot beside you.",
+            "action": "sleep",
+            "mood": "sleepy"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-06",
+        "context": "contest",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Dance-off. I've got fourteen moves.",
+            "action": "dance",
+            "mood": "proud"
+          },
+          {
+            "by": "b",
+            "say": "I've got a whole tail display. Beat that.",
+            "action": "happy",
+            "mood": "proud"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-07",
+        "context": "mimic",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "Say something. I'll copy it.",
+            "action": "listen",
+            "mood": "silly"
+          },
+          {
+            "by": "a",
+            "say": "G'day, g'day. Now you say it twice.",
+            "action": "happy",
+            "mood": "happy"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-08",
+        "context": "jealous",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "They scratched your head. Mine's itchier.",
+            "action": "sit",
+            "mood": "dramatic"
+          },
+          {
+            "by": "b",
+            "say": "Fine. I'll sing while you get yours.",
+            "action": "sit",
+            "mood": "gentle"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-09",
+        "context": "idle",
+        "special": null,
+        "turns": [
+          {
+            "by": "b",
+            "say": "I heard a whipbird outside. Did you?",
+            "action": "listen",
+            "mood": "calm"
+          },
+          {
+            "by": "a",
+            "say": "I heard a bin lid. Much more exciting.",
+            "action": "think",
+            "mood": "silly"
+          }
+        ]
+      },
+      {
+        "id": "cockatoo-lyrebird-10",
+        "context": "treat",
+        "special": null,
+        "turns": [
+          {
+            "by": "a",
+            "say": "Sunflower seeds! Left foot, held up nicely.",
+            "action": "happy",
+            "mood": "happy"
+          },
+          {
+            "by": "b",
+            "say": "A worm for me. We both win.",
+            "action": "happy",
+            "mood": "happy"
           }
         ]
       }

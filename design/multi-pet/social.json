@@ -72,7 +72,8 @@
     "hamster": { "anim": "shiver", "then": "sniff", "recipe": "Freezes 0.5 s (invisible, obviously), then a careful sniff with whiskers going." },
     "guineapig": { "anim": "reach", "then": "sniff", "recipe": "Stretches up and wheeks at the new arrival (is it carrying food?), then a careful nose-to-nose sniff and a small chut." },
     "kangaroo": { "anim": "reach", "then": "hop", "recipe": "Stands tall on its tail to get a proper look at the new arrival, ears swivelling, then one friendly boing toward it and a nose touch. The joey peeks out too." },
-    "lyrebird": { "anim": "reach", "then": "puff", "recipe": "Stretches its neck up, listens to the new arrival, then copies its call back as a friendly hello and gives a small half-fan of the tail." }
+    "lyrebird": { "anim": "reach", "then": "puff", "recipe": "Stretches its neck up, listens to the new arrival, then copies its call back as a friendly hello and gives a small half-fan of the tail." },
+    "cockatoo": { "anim": "reach", "then": "happy", "recipe": "Crest snaps up, a loud-ish \"hello!\" at the new arrival, a head bob, then waddles over to have a look." }
   },
 
   "defaultNames": {
@@ -89,7 +90,8 @@
     "hamster": ["Barnaby", "Peanut", "Hazel"],
     "guineapig": ["Nugget", "Sprout", "Bean"],
     "kangaroo": ["Banjo", "Matilda", "Wattle"],
-    "lyrebird": ["Echo", "Lyra", "Menura"]
+    "lyrebird": ["Echo", "Lyra", "Menura"],
+    "cockatoo": ["Sunny", "Cocky", "Snowy"]
   },
 
   "behaviours": [
@@ -861,6 +863,26 @@
       "roles": { "dog": "herder" },
       "beats": ["the corgi rounds everyone up into a tidy row, then sits, very proud"],
       "banter": "play"
+    },
+    {
+      "id": "cockyLyreSquabble",
+      "phase": 1,
+      "species": ["cockatoo", "lyrebird"],
+      "base": "scuffle",
+      "chance": 0.85,
+      "roles": { "cockatoo": "instigator" },
+      "beats": ["cockatoo: crest up, a squawk, a flap at the lyrebird", "lyrebird: tail snaps up, copies the squawk back, note for note", "both: a flappy, feathery squabble; a bow; nobody is hurt"],
+      "banter": "special"
+    },
+    {
+      "id": "cockyBallThief",
+      "phase": 1,
+      "species": ["cockatoo", "*"],
+      "base": "ballGame",
+      "chance": 0.8,
+      "roles": { "cockatoo": "catcher" },
+      "beats": ["partner: brings the ball out", "cockatoo: crest up, swoops in and steals it, carries it off in one foot", "partner: gives chase; the cockatoo gives it back, eventually"],
+      "banter": "play"
     }
   ],
 
@@ -947,6 +969,7 @@
     "bunny-dog", "dog-dog", "dog-dragon", "dog-duck", "dog-frog", "dog-hamster", "dog-penguin", "dog-slime",
     "dragon-penguin", "duck-penguin", "duck-frog", "duck-duck", "bunny-bunny", "bunny-hamster", "dragon-hamster", "frog-slime", "penguin-slime", "dragon-slime",
     "bunny-guineapig", "guineapig-hamster", "cat-guineapig", "dog-guineapig",
-    "bunny-kangaroo", "cat-kangaroo", "dog-kangaroo"
+    "bunny-kangaroo", "cat-kangaroo", "dog-kangaroo",
+    "cockatoo-lyrebird"
   ]
 }

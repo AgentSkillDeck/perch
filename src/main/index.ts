@@ -430,13 +430,13 @@ function main(): void {
        * turns the setting back off with a friendly bubble from the lyrebird. Then the overlay checks there is a
        * microphone at all (Windows, Linux and macOS alike) and reports 'no-mic' otherwise (overlay:lyre-mic).
        */
-      const enableLyreMic = async (): Promise<void> => {
-        const bird = (): PetController => hh.all().find((p) => p.species() === 'lyrebird') ?? hh.lead;
+      const enableLyreMic = async (species: 'lyrebird' | 'cockatoo' = 'lyrebird'): Promise<void> => {
+        const bird = (): PetController => hh.all().find((p) => p.species() === species) ?? hh.lead;
         await enableLyreMicFlow({
           platform: process.platform,
           status: () => systemPreferences.getMediaAccessStatus('microphone'),
           ask: () => yieldDialog(() => systemPreferences.askForMediaAccess('microphone')),
-          setOn: () => s.update({ lyreCopyVoice: true }),
+          setOn: () => s.update(species === 'cockatoo' ? { cockatooCopyVoice: true } : { lyreCopyVoice: true }),
           problem: (p) => bird().lyreMicProblem(p),
           checkMic: () => bird().lyreCheckMic(),
         });

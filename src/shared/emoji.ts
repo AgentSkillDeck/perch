@@ -27,6 +27,8 @@ export const SPECIES_EMOJI: Record<string, readonly string[]> = {
   // the new dog shapes: 🎾 the ball a retriever lives for, 🍂 the leaf it brings you; 🧸 the doodle's teddy-bear look
   retriever: ['🦴', '🎾', '🐾', '💛', '🥕', '🥦', '🍂'],
   doodle: ['🦴', '🎾', '🐾', '💛', '🥕', '🥦', '🧸'],
+  // 🦜 the bird, 🎵💃 the dancing, 🥜🌻 its food, 🗑️ bin day. 🥑 is the food it refuses (poisonous to parrots): a food glyph only.
+  cockatoo: ['🦜', '🎵', '💃', '🥜', '🌻', '🗑️', '🥑'],
 };
 
 /** Most emoji a reply may carry, in `emoji` and inside `say` each. */

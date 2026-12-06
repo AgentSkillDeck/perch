@@ -94,6 +94,12 @@ export const SLOT_ANCHORS: Readonly<Record<string, Readonly<Record<WearSlot, Fit
     face: { x: 0, y: 0.02, z: 0.072, s: 0.42 },
     neck: { x: 0, y: -0.08, z: -0.01, s: 0.42, rx: 0.3 },
   },
+  // a round head (r 0.115) with the crest rooted on the crown: hats sit behind the crest, the neck slot on the chest
+  cockatoo: {
+    head: { x: 0, y: 0.1, z: -0.035, s: 0.58 },
+    face: { x: 0, y: 0.022, z: 0.1, s: 0.55 },
+    neck: { x: 0, y: -0.09, z: 0.0, s: 0.62, rx: 0.3 },
+  },
 };
 
 /** Per species × accessory nudges on top of the slot anchor (only the fields that change). */
