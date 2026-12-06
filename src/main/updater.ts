@@ -402,7 +402,9 @@ export class Updater {
       ulog('info', `automatic check runs in spite of ${plan.reason} (${age}): the once-a-day check; a failure waits 6 h`);
     }
     await this.runCheck();
-    this.schedule(nextCheckDelay(Math.random()));
+    // after a daily check the next look is a 30 min power read again: timers count awake time only, so a 6 h timer
+    // on a laptop that mostly sleeps would come days later; autoCheckPlan's wall-clock gates keep it to once a day
+    this.schedule(plan.why === 'daily' ? SKIPPED_RETRY_MS : nextCheckDelay(Math.random()));
   }
 
   /** One line per skip state, repeated at most every 6 h while it lasts. */

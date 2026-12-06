@@ -30,10 +30,18 @@ const T0 = Date.UTC(2026, 11, 6, 12, 0, 0);
 const plan = (p: Partial<AutoCheckInput>) => autoCheckPlan({ reason: 'low-power-mode', now: T0, lastOkAt: null, lastFloorTryAt: null, ...p });
 
 /**
- * The updater's autoCheck loop (src/main/updater.ts) over wall-clock time: a skip looks again in 30 min, a check
- * (successful or not) waits the regular ~6 h. `ok(at)` says whether a check at that time reaches GitHub.
+ * The updater's autoCheck loop (src/main/updater.ts) over wall-clock time: a skip and a daily check look again in
+ * 30 min, a normal check waits the regular ~6 h. `ok(at)` says whether a check at that time reaches GitHub. Timers
+ * count awake time only: `asleep(at)` gives the wall-clock time the machine wakes again, or null when awake.
  */
-function simulate(opts: { days: number; reason: (at: number) => SkipReason | null; ok: (at: number) => boolean; lastOkAt?: number | null; rand?: () => number }) {
+function simulate(opts: {
+  days: number;
+  reason: (at: number) => SkipReason | null;
+  ok: (at: number) => boolean;
+  lastOkAt?: number | null;
+  rand?: () => number;
+  asleep?: (at: number) => number | null;
+}) {
   let lastOkAt = opts.lastOkAt ?? null;
   let lastFloorTryAt: number | null = null;
   let at = T0 + FIRST_CHECK_DELAY_MS; // launch
@@ -41,6 +49,11 @@ function simulate(opts: { days: number; reason: (at: number) => SkipReason | nul
   const end = T0 + opts.days * DAY;
   let ticks = 0;
   while (at < end) {
+    const wake = opts.asleep?.(at) ?? null;
+    if (wake !== null) {
+      at = wake;
+      continue;
+    }
     ticks++;
     const p = autoCheckPlan({ reason: opts.reason(at), now: at, lastOkAt, lastFloorTryAt });
     if (!p.run) {
@@ -51,7 +64,7 @@ function simulate(opts: { days: number; reason: (at: number) => SkipReason | nul
     const ok = opts.ok(at);
     if (ok) lastOkAt = at;
     checks.push({ at, ok, why: p.why });
-    at += nextCheckDelay(opts.rand ? opts.rand() : 0.5);
+    at += p.why === 'daily' ? SKIPPED_RETRY_MS : nextCheckDelay(opts.rand ? opts.rand() : 0.5);
   }
   return { checks, ticks };
 }
@@ -144,12 +157,23 @@ describe('Low Power Mode on for days', () => {
     for (let k = 1; k < after.length; k++) expect(after[k].at - after[k - 1].at).toBeGreaterThanOrEqual(DAY);
   });
 
-  it('when Low Power Mode turns off the regular ~6 h checks come back (30 min later, or at the scheduled time)', () => {
+  it('a laptop awake only 2 h a day (asleep from 11:00 to 09:00) still checks on each of those days', () => {
+    // awake 09:00-11:00 UTC; T0 is 12:00, so the first look after launch already finds it asleep
+    const asleep = (at: number) => {
+      const t = ((at % DAY) + DAY) % DAY;
+      if (t >= 9 * H && t < 11 * H) return null;
+      return at - t + (t < 9 * H ? 9 * H : DAY + 9 * H);
+    };
+    const { checks } = simulate({ days: 7, reason: () => 'low-power-mode', ok: () => true, lastOkAt: T0 - 2 * H, asleep });
+    expect(checks.length).toBeGreaterThanOrEqual(6);
+    for (let k = 1; k < checks.length; k++) expect(checks[k].at - checks[k - 1].at).toBeLessThanOrEqual(DAY + 2 * H);
+  });
+
+  it('when Low Power Mode turns off the regular ~6 h checks come back within 30 min', () => {
     const off = T0 + 2 * DAY + 3 * H;
     const { checks } = simulate({ days: 3, reason: (at) => (at < off ? 'low-power-mode' : null), ok: () => true, lastOkAt: T0 - H });
     const firstNormal = checks.find((c) => c.why === 'normal')!;
-    const lastDaily = checks.filter((c) => c.at < off).pop()!;
-    expect(firstNormal.at).toBeLessThanOrEqual(Math.max(off + SKIPPED_RETRY_MS, lastDaily.at + nextCheckDelay(0.5) + SKIPPED_RETRY_MS));
+    expect(firstNormal.at - off).toBeLessThanOrEqual(SKIPPED_RETRY_MS);
     const later = checks.filter((c) => c.at > firstNormal.at);
     expect(later.length).toBeGreaterThanOrEqual(3);
   });
