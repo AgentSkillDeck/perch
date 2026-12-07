@@ -56,7 +56,7 @@ const bin = (n) => path.join(work, n);
 for (const n of ['post1', 'wlpid']) execFileSync('swiftc', ['-O', '-o', bin(n), path.join(here, `${n}.swift`)]);
 
 const profile = path.join(work, 'profile');
-const logs = path.join(work, 'logs');
+const logs = path.join(profile, 'logs'); // where a copy with its own profile keeps its logs (src/main/logs-dir.ts)
 fs.mkdirSync(profile);
 const pet = { id: 'p_check', species: process.env.PERCH_CHECK_SPECIES || 'cat', color: null, name: '', size: null, position: { x: 700, y: 99999, displayId: 0 }, addedAt: 0 };
 fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ version: 10, petId: pet.species, pets: [pet], walkAround: false, chaseCursor: false, sounds: false, agentsEnabled: false, autoCheckUpdates: false, autoDownloadUpdates: false, launchAtLogin: false, watch: { btwFrequency: 'off' }, social: { enabled: false } }));
