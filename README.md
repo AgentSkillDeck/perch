@@ -253,8 +253,9 @@ By default, one thing: the update check. Everything else below is off until you 
 
 Spell checking is off, and Perch downloads no dictionary. Electron's built-in spell checker can fetch a dictionary for
 your language from the Chromium CDN, which Google runs, on Windows and Linux. Perch turns that spell checker off and
-gives it no languages each time it starts, so it has nothing to fetch (macOS never downloads one). That comes from
-reading Electron's code; on Windows and Linux it has not been watched on a real computer yet.
+gives it no languages each time it starts, so it has nothing to fetch (macOS never downloads one). The start-up test
+in CI fails on Windows and Linux if a dictionary download begins; nobody has watched the network on a real Windows or
+Linux computer yet.
 
 ## Guest pets on stream
 
