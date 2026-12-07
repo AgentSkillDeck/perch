@@ -246,7 +246,8 @@ By default, one thing: the update check (plus a spell-check dictionary on Window
   Perch sends nothing itself: a bug report opens as a GitHub issue you can read and edit before you post it.
 - **Twitch chat commands** (off by default; Den ▸ Streaming). The main process opens one WebSocket to
   `irc-ws.chat.twitch.tv` and reads one channel's chat anonymously (`justinfan` login, no account, no token). It
-  never writes to the chat. Only `!treat`, `!pet`, `!trick` and `!dance` do anything; other chat text is dropped.
+  never writes to the chat. Only `!treat`, `!pet`, `!trick` and `!dance` do anything (and `!perch`, if you turn on
+  [Guest pets](#guest-pets-on-stream), which uses the same connection and opens no other); other chat text is dropped.
   In kid-safe mode a grown-up confirms before it turns on. Streamer mode itself (the "Perch for OBS" window) stays on
   this computer. See [docs/STREAMING.md](docs/STREAMING.md).
 

@@ -158,7 +158,7 @@ the top of `src/shared/stream/guests.ts`.
 
 - **From chat:** you and your moderators can type `!perch off` to send every guest away and stop new ones, and
   `!perch on` to let them back. `!perch off` lasts until `!perch on`, until you turn **Guest pets** off and on in
-  the Den, or until Perch restarts.
+  the Den or change the channel, or until Perch restarts.
 - **From the Den:** **Clear guests** sends everyone in the window away now. Their two minutes still count, so the same
   viewers can't pile straight back in.
 - **Moderators only** applies to `!perch` too.
