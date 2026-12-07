@@ -66,9 +66,15 @@ import { StreamMode } from './stream/index.js';
 import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 import { installSmokeTest, type SmokeHandle } from './smoke.js';
 import { installLogCapture, registerBugReportIpc } from './bug-report.js';
+import { logsDirForProfile } from './logs-dir.js';
 import { smokeSecondsFrom, SMOKE_EXIT } from '../shared/smoke.js';
 import { FocusKeeper } from './focus.js';
 import { cheerLine } from '../shared/focus.js';
+
+// A copy started with its own profile (--user-data-dir, a test copy) keeps its logs in that profile, so it never
+// writes into the installed app's ~/Library/Logs/Perch (src/main/logs-dir.ts). Before anything reads or writes a log.
+const profileLogs = logsDirForProfile(process.argv, app.getPath('userData'));
+if (profileLogs) app.setAppLogsPath(profileLogs);
 
 // "Report a bug" (src/main/bug-report.ts): a memory-only copy of Perch's recent log lines, shown before any report
 installLogCapture();
