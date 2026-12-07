@@ -210,7 +210,7 @@ export interface Settings {
   gentleMode: boolean;
   /** Unlocks behaviours gated `mischief` (knock-off, growls). */
   mischief: boolean;
-  /** Kid-safe replies and copy. Default on. */
+  /** Kid-safe replies and copy. Default off. */
   kidMode: boolean;
   /** User-given pet names per species id. */
   petNames: Record<string, string>;

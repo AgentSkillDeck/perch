@@ -6,7 +6,7 @@
 
 **Perch is a free, open-source 3D desktop pet for Mac, Windows and Linux.** A little virtual pet that walks along your screen, lives in your menu bar, and lets you know when your coding agent is done.
 
-- **Downloads (v0.1.16, sizes as the releases page lists them):** Mac dmg 138 MB (Apple silicon) or 147 MB (Intel), Windows installer 119 MB (x64) or 113 MB (Arm), Linux AppImage 132 MB or deb 106 MB. About 290 MB once installed on a Mac. It is an Electron app.
+- **Downloads (v0.1.16, sizes as the releases page lists them):** Mac dmg 138 MB (Apple silicon) or 147 MB (Intel), Windows installer 119 MB (x64) or 113 MB (Arm), Linux AppImage 132 MB or deb 106 MB (x86_64; the arm64 files are 133 MB and 101 MB). About 290 MB once installed on a Mac. It is an Electron app.
 - **Signing:** the Mac build is signed and notarised. The Windows installer is unsigned, so SmartScreen will warn (More info, then Run anyway). Every release has a `SHA256SUMS` file.
 - **Tested on macOS only.** The Windows and Linux builds are started by a smoke test in CI and that is all: nobody has run them on a real machine yet. If you do, please [tell me how it went](https://github.com/AgentSkillDeck/perch/issues/new/choose).
 - **Network:** nothing by default except an update check with GitHub, which you can switch off (on Windows and Linux, Chromium's spell checker can also fetch a dictionary). See [What Perch connects to](#what-perch-connects-to).
@@ -39,7 +39,7 @@
 
 Everything is set from a menu-bar / system-tray icon.
 
-Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check (and, on Windows and Linux, a spell-check dictionary), unless you turn on smart replies, voice or Twitch chat, or browse the pet gallery (see [What Perch connects to](#what-perch-connects-to)). No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice.
+Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check (and, on Windows and Linux, a spell-check dictionary), unless you turn on smart replies, voice or Twitch chat, or browse the pet gallery (see [What Perch connects to](#what-perch-connects-to)). No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice. (macOS also asks whether Perch may show notifications the first time it sends one, such as after you save a photo.)
 
 > Status: developed and verified on macOS only. The Windows and Linux builds compile and pass a start-up smoke test in CI, but have not been run on real hardware yet. See "What is untested" before trusting them.
 
@@ -144,7 +144,7 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 - **Quiet** (tray, or `Ctrl+Alt+Q`): 30 min, 1 h or until tomorrow. No set pieces, sounds, bubbles or approaches; taps still react, silently. **Quiet hours** (22:00–08:00 by default) hard-sleep the pet; a tap opens one eye.
 - An interruption budget caps unprompted things (one set piece per 15 min, one bubble per 30 min, two sounds an hour), and nothing unprompted happens while you are actively typing (`powerMonitor` idle time).
 - **Reduced motion** follows the system setting (or force it): no travel beyond a slow wander, no spins or flashes, particles capped at 3.
-- **Kid-safe replies** (on by default): simpler, never sarcastic, extra output filter, no questions about the child, 4-turn chat memory only, and turning on smart replies asks a grown-up to confirm.
+- **Kid-safe replies** (off by default; a switch in the Den): simpler, never sarcastic, extra output filter, no questions about the child, 4-turn chat memory only, and turning on smart replies asks a grown-up to confirm.
 
 **Chat**
 - Talk in the popover (or the right-click menu), or double-tap-and-hold, opens a compose field under the pet. Your message shows as a sent bubble, the pet types three dots, then answers in a received bubble with its name on top, iMessage style, in the system light or dark theme (`PERCH_THEME=light|dark` pins it inside Perch for screenshots; Perch never changes the OS appearance). The bubble stays inside the screen and its tail points at the pet's head.
@@ -250,10 +250,10 @@ By default, one thing: the update check (plus a spell-check dictionary on Window
   In kid-safe mode a grown-up confirms before it turns on. Streamer mode itself (the "Perch for OBS" window) stays on
   this computer. See [docs/STREAMING.md](docs/STREAMING.md).
 
-One more on Windows and Linux only: Electron's built-in spell checker is on (the Talk box in the menu-bar popover
-uses it), and there it downloads a dictionary for your language from the Chromium CDN, which Google runs. macOS uses
-the system spell checker and downloads nothing. When exactly the download happens has not been observed, because
-Perch has not been run on those systems yet.
+One more on Windows and Linux only: Perch turns spell checking off in each of its windows, but Electron's built-in
+spell checker is still part of the app, and on those systems it can download a dictionary for your language from the
+Chromium CDN, which Google runs. macOS uses the system spell checker and downloads nothing. Whether and when the
+download happens has not been observed, because Perch has not been run on those systems yet.
 
 ## Build
 
@@ -282,7 +282,7 @@ Local package check: `CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --m
 - `src/renderer/overlay`: Three.js pet (`pet3d.ts`, `pets/` rigs, `effects3d.ts`), gestures, chat bubbles, micro-idles, voice (`../voice`). `src/renderer/settings`: the Den (Home with a live 3D pet, every settings pane). `src/renderer/popover`: the menu-bar popover.
 - `assets/brand`: logo, mark and icons (source). `resources/`: pets, icons, helplines, sounds (+ CREDITS.md). `scripts/`: generators and checks. `tests/`: vitest suites.
 
-Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` on every window; every IPC payload is type-checked in main; settings are sanitized field by field; model output is schema-validated, whitelisted and filtered before anything acts on it; helpline links open only from the bundled data file.
+Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` on every window; every IPC payload is type-checked in main; settings are sanitised field by field; model output is schema-validated, whitelisted and filtered before anything acts on it; helpline links open only from the bundled data file.
 
 ## What is untested
 

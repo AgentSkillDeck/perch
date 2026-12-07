@@ -82,7 +82,7 @@ body:
     id: broken
     attributes:
       label: What did not work
-      description: What you did, what you expected and what happened instead. If you started Perch from a terminal, paste what it printed.
+      description: What you did, what you expected and what happened instead. If you started Perch from a terminal, paste what it printed (take out your user name or home folder if they show up in it).
     validations:
       required: false
   - type: textarea
