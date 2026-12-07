@@ -2,6 +2,7 @@
 // so keep this file self-contained (type-only imports are erased).
 import { contextBridge, ipcRenderer } from 'electron';
 import type { AskView } from '../shared/agent-hooks.js';
+import type { GuestsMessage } from '../shared/stream/guests.js';
 import type { GestureMessage, ListenMessage, LyreCommand, OverlayApi, OverlayExtents, OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, ShapeMessage, SttProgress, ToyMessage, TrickMessage } from '../shared/ipc.js';
 
 const api: OverlayApi = {
@@ -22,6 +23,9 @@ const api: OverlayApi = {
   },
   onTrick(cb) {
     ipcRenderer.on('overlay:trick', (_e, msg: TrickMessage) => cb(msg));
+  },
+  onGuests(cb) {
+    ipcRenderer.on('overlay:guests', (_e, msg: GuestsMessage) => cb(msg));
   },
   onClearEffects(cb) {
     ipcRenderer.on('overlay:clear-effects', () => cb());

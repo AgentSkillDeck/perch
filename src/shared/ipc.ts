@@ -14,6 +14,7 @@ import type { AskView } from './agent-hooks.js';
 import type { Wear } from './wardrobe.js';
 import type { StreamBackground } from './stream/view.js';
 import type { TwitchStatus } from './stream/irc.js';
+import type { GuestsMessage } from './stream/guests.js';
 
 export type { Rect };
 
@@ -275,6 +276,8 @@ export interface OverlayApi {
   setExtents(ext: OverlayExtents | null): void;
   onTrick(cb: (msg: TrickMessage) => void): void;
   onClearEffects(cb: () => void): void;
+  /** the stream window only: the viewers' guest pets now in it (src/shared/stream/guests.ts) */
+  onGuests(cb: (msg: GuestsMessage) => void): void;
   setInteractive(interactive: boolean): void;
   /** the overlay heard a pointer move (sent at most once per shared/pointer-seen.ts POINTER_SEEN_MS): forwarding works */
   pointerSeen(): void;
@@ -357,7 +360,7 @@ export interface SettingsSnapshot {
   /** "Perch on windows" can read window positions here (false: Linux, or the helper failed) */
   windowPerchAvailable?: boolean;
   /** streamer mode and the Twitch chat link, for the Den's indicator (absent before main wires it) */
-  stream?: { twitch: TwitchStatus; window: boolean };
+  stream?: { twitch: TwitchStatus; window: boolean; /** guest pets in the window now */ guests?: number; /** a moderator typed `!perch off` */ guestsOff?: boolean };
   /** a pet card's visitor on the desk now (design/desk-friends.md), else null */
   visitor?: { name: string; species: string; bio: string; leaving: boolean } | null;
   /** every connected display, main first, for Den › On screen › Screen */
@@ -393,6 +396,8 @@ export interface SettingsApi {
   petsAction(type: string, payload: Record<string, unknown>): Promise<{ ok: boolean; reason?: string } | null>;
   /** streamer mode: bring the "Perch for OBS" window to the front */
   showStreamWindow(): void;
+  /** guest pets: send every guest in the stream window away now */
+  clearStreamGuests(): void;
   /** desk friends: save a pet card (grown-up check in kid-safe mode), open one, a dropped card's text, goodbye */
   exportCard(petId: string, bio: string, includePhoto?: boolean): Promise<FriendResult | null>;
   /** "Copy link": the pet card as a web link (no photo, no portrait) on the clipboard */

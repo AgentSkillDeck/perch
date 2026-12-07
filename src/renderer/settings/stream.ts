@@ -5,7 +5,8 @@
 import type { SettingsApi, SettingsSnapshot } from '../../shared/ipc.js';
 import type { Settings } from '../../shared/settings.js';
 import { sanitizeChannel } from '../../shared/stream/irc.js';
-import { SHY_OVERRIDDEN, twitchStatusLabel } from '../../shared/stream/status.js';
+import { guestsStatusLabel, SHY_OVERRIDDEN, twitchStatusLabel } from '../../shared/stream/status.js';
+import { GUEST_MAX_ON_SCREEN } from '../../shared/stream/guests.js';
 import { STREAM_BACKGROUNDS, type StreamBackground } from '../../shared/stream/view.js';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -22,6 +23,10 @@ export function renderStream(next: SettingsSnapshot): void {
   $<HTMLInputElement>('streamerMode').checked = s.streamerMode;
   $<HTMLInputElement>('twitchChat').checked = s.twitchChat;
   $<HTMLInputElement>('twitchModsOnly').checked = s.twitchModsOnly;
+  $<HTMLInputElement>('twitchGuests').checked = s.twitchGuests;
+  const guests = next.stream?.guests ?? 0;
+  $('twitchGuestsStatus').textContent = guestsStatusLabel({ enabled: s.twitchGuests, chat: s.twitchChat, streamerMode: s.streamerMode, count: guests, chatOff: !!next.stream?.guestsOff, max: GUEST_MAX_ON_SCREEN });
+  $<HTMLButtonElement>('streamClearGuests').disabled = guests === 0;
   $<HTMLButtonElement>('streamShow').disabled = !s.streamerMode;
 
   const seg = $('streamBackground');
@@ -54,7 +59,7 @@ let setter: ((p: Partial<Settings>) => void) | null = null;
 
 export function wireStream(api: SettingsApi, set: (p: Partial<Settings>) => void, showPane: (id: string) => void): void {
   setter = set;
-  for (const key of ['streamerMode', 'twitchChat', 'twitchModsOnly'] as const) {
+  for (const key of ['streamerMode', 'twitchChat', 'twitchModsOnly', 'twitchGuests'] as const) {
     $<HTMLInputElement>(key).addEventListener('change', (e) => set({ [key]: (e.target as HTMLInputElement).checked }));
   }
   const ch = $<HTMLInputElement>('twitchChannel');
@@ -78,6 +83,7 @@ export function wireStream(api: SettingsApi, set: (p: Partial<Settings>) => void
     }
   });
   $('streamShow').addEventListener('click', () => api.showStreamWindow());
+  $('streamClearGuests').addEventListener('click', () => api.clearStreamGuests());
   $('streamDocs').addEventListener('click', () => api.openDocs('streaming'));
   $('streamPill').addEventListener('click', () => showPane('stream'));
 }

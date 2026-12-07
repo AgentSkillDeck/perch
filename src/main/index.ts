@@ -63,6 +63,7 @@ import { checkForUpdatesFromMenu, registerUpdatesIpc, updateLogLine, Updater } f
 import { AUTO_RESTART_LINE, releasePageUrl, UPDATED_BUBBLE_TAP, updatedBubblePendingAtLaunch, updatedSinceLastRun, type RestartBlocker } from '../shared/updates.js';
 import { UpdatedBubble } from './updated-bubble.js';
 import { StreamMode } from './stream/index.js';
+import { debugGuestLines, parseDebugGuests } from './stream/debug-guests.js';
 import { registerPetGalleryIpc } from './pet-gallery-ipc.js';
 import { installSmokeTest, type SmokeHandle } from './smoke.js';
 import { installLogCapture, registerBugReportIpc } from './bug-report.js';
@@ -725,6 +726,8 @@ function main(): void {
         s.update({ twitchChat: on });
       };
       let pushStream: () => void = () => undefined;
+      // dev aid (unpackaged builds only, src/main/stream/debug-guests.ts): PERCH_DEBUG_GUESTS=<n>[,<delay ms>[,<stay ms>]]
+      const debugGuests = !app.isPackaged ? parseDebugGuests(process.env.PERCH_DEBUG_GUESTS) : null;
       const stream = new StreamMode({
         store: s,
         overlays: ov,
@@ -733,8 +736,15 @@ function main(): void {
         htmlPath: paths.overlayHtml,
         demo: DEMO,
         onStatus: () => pushStream(),
+        guestLimits: debugGuests?.stayMs ? { stayMs: debugGuests.stayMs } : undefined,
       });
       app.on('before-quit', () => stream.stop());
+      if (debugGuests) {
+        // the same path a chat line takes (StreamMode.onChat), so the switches, the limits and the name rules all apply
+        setTimeout(() => {
+          for (const m of debugGuestLines(debugGuests.count)) stream.onChat(m);
+        }, debugGuests.delayMs);
+      }
       s.onChange((_next, changed) => {
         if (!changed.includes('streamerMode')) return;
         watch.reevaluateShy();
@@ -774,7 +784,7 @@ function main(): void {
       registerAgentHooksIpc(ipcMain, agentHooks, (e) => !!e.senderFrame && e.senderFrame === e.sender.mainFrame && settingsWindow()?.webContents === e.sender);
       const deps = {
         store: s, packs, overlays: ov, pet: controller, household: hh, brain: theBrain, enableSmartReplies, enableMic, enableLyreMic, setKidMode, onBrainsChanged: () => tray?.rebuild(), openSettings,
-        enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(),
+        enableTwitchChat, streamStatus: () => stream.status(), showStreamWindow: () => stream.showWindow(), clearStreamGuests: () => stream.clearGuests(),
         answerAsk: (id: string, decision: 'allow' | 'deny') => void agentHooks.answer(id, decision),
         tapSupportHint: () => void supportHandle?.tapHint(),
         tapUpdatedBubble: () => tapUpdatedBubble(),

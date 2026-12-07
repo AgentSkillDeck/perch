@@ -8,6 +8,7 @@ import { shouldReportPointer } from '../../shared/pointer-seen.js';
 import type { OverlayInit, PetSnapshot, PlayView, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import { askClick, ASK_ARM_MS, type AskPress, type AskView } from '../../shared/agent-hooks.js';
 import { CompanionView, COALESCE_MS } from './companion.js';
+import { GuestLayer } from './guests.js';
 import { breathAt, PATTERNS } from '../../shared/breathing.js';
 import { getTrick } from '../../shared/tricks/index.js';
 import { BREATHE_PATTERN } from '../../shared/tricks/breathe.js';
@@ -2685,6 +2686,8 @@ function cancelListening(): void {
 
 // ---------- IPC ----------
 
+/** Viewers' guest pets (guests.ts): made only in the stream window, the first time a guest arrives. */
+let guestLayer: GuestLayer | null = null;
 let streamInputBlocked = false;
 perch.onInit((i, cfg, snap) => {
   init = i;
@@ -2714,13 +2717,15 @@ perch.onInit((i, cfg, snap) => {
     });
   }
   effects.resize();
+  guestLayer?.resize();
+  if (i.debug && i.stream) (window as unknown as { __perchGuests: () => unknown }).__perchGuests = () => guestLayer?.debug() ?? { frames: 0, renderer: false, guests: [] };
   pet3d?.setPixelRatio(window.devicePixelRatio || 1);
   for (const c of companions.values()) c.setPixelRatio(window.devicePixelRatio || 1);
   void applyConfig(cfg).then(() => applyPet(snap));
   applyPet(snap);
   if (i.demo) perch.log(`overlay ready on display ${i.displayId} (${i.bounds.width}x${i.bounds.height})`);
 });
-perch.onConfig((cfg) => void applyConfig(cfg));
+perch.onConfig((cfg) => void applyConfig(cfg).then(() => guestLayer?.resize())); // a new size for the pet moves the guests' ground
 // the frame first, in the same task: the window and the pet move in the same paint
 perch.onPet((snap, f) => {
   applyFrame(f);
@@ -2746,6 +2751,15 @@ perch.onCompanion((snap) => {
   else if (snap.petId) pendingCompanion.set(snap.petId, snap);
   if (interactive && !gestures.isDown) updateHover(lastPointer.x, lastPointer.y);
   scheduleShape();
+});
+perch.onGuests((msg) => {
+  // the stream window only: a desktop overlay never draws a guest, whatever it is sent
+  if (!init?.stream) return;
+  if (!guestLayer) {
+    if (!msg?.guests?.length) return;
+    guestLayer = new GuestLayer({ stage, before: petWrap, view: () => ({ width: viewW(), height: viewH() }), leadBoxHeight: () => petRect.height, low: () => isLow(), reducedMotion: () => reducedMotion() });
+  }
+  guestLayer.apply(msg);
 });
 perch.onPlay((v) => applyPlay(v));
 perch.onTint((hex) => pet3d?.setTint(hex));

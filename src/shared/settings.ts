@@ -275,6 +275,8 @@ export interface Settings {
   twitchChannel: string;
   /** Only the broadcaster and moderators may use the commands. */
   twitchModsOnly: boolean;
+  /** Guest pets (`!perch`, src/shared/stream/guests.ts): viewers' pets visit the Perch for OBS window. Default off. */
+  twitchGuests: boolean;
   /** Seasonal events (winter snow, festive season, Christmas, New Year, Halloween, the pet's birthday): free, yearly, local. Default on. */
   seasonalEvents: boolean;
   /** Which seasons apply: 'auto' follows the time zone (src/shared/seasons/events.ts). */
@@ -411,6 +413,7 @@ export function defaultSettings(): Settings {
     twitchChat: false,
     twitchChannel: '',
     twitchModsOnly: false,
+    twitchGuests: false,
     seasonalEvents: true,
     hemisphere: 'auto',
     keepDiary: true,
@@ -636,6 +639,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = defaultSettings(
   out.twitchChat = bool(r.twitchChat, out.twitchChat);
   if (typeof r.twitchChannel === 'string') out.twitchChannel = r.twitchChannel.trim() === '' ? '' : sanitizeChannel(r.twitchChannel) || out.twitchChannel;
   out.twitchModsOnly = bool(r.twitchModsOnly, out.twitchModsOnly);
+  out.twitchGuests = bool(r.twitchGuests, out.twitchGuests);
   out.seasonalEvents = bool(r.seasonalEvents, out.seasonalEvents);
   if (typeof r.hemisphere === 'string' && (HEMISPHERE_SETTINGS as readonly string[]).includes(r.hemisphere)) out.hemisphere = r.hemisphere as HemisphereSetting;
   if (r.wardrobe !== undefined) out.wardrobe = sanitizeWardrobe(r.wardrobe);
