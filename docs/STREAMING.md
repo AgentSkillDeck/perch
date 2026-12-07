@@ -98,7 +98,7 @@ When it can, the pet credits the viewer in a bubble: "A treat from @name!". A na
 ### Turning it on
 
 1. Den ▸ Streaming ▸ Twitch chat: type your channel name in **Channel**. You can also paste the link to your channel. Press Enter.
-2. Turn on **Chat commands**. If kid-safe mode is on (it is by default), Perch asks a grown-up to confirm first.
+2. Turn on **Chat commands**. If kid-safe mode is on, Perch asks a grown-up to confirm first.
 3. **Status** shows **Connected to #yourname** once Perch is reading the chat. If the connection drops, it shows **Reconnecting…** and keeps trying quietly in the background. You don't need to do anything.
 
 ### Limits

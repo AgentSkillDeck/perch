@@ -35,7 +35,7 @@
 - **Focus together** (opt-in): a 25 or 50 minute session where your pet sits quietly beside you, a three-line sticky note, and a treat when you finish. Missing a day never costs you anything.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
 - **Taps you on the shoulder** when the mic or camera turns on.
-- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates, which you can switch off.
+- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates, which you can switch off (on Windows and Linux, Chromium's spell checker can also fetch a dictionary).
 
 Everything is set from a menu-bar / system-tray icon.
 
@@ -180,7 +180,7 @@ Measured on 7 December 2026 with v0.1.16, one cat and the default settings, nobo
 
 Off by default. When on, chat replies come from an AI you already have, using your existing login, and the pet performs the action the model picks. Everything is validated against a strict JSON schema and a whitelist; the model can never run anything.
 
-- **Taps never call a model.** Every tap, squish, bonk, throw, greeting and agent reaction is served instantly from a per-species pool: 280 hand-written seed lines (`design/prompts/seed-lines/`) plus lines pre-generated in the background. The background refill has its own lane: only when smart replies are on, the app has run 5 min, you are away or idle, not on battery, at most one every 10 min, 4 an hour and **20 a day**. Live calls happen only when you type or speak to the pet: one in flight, 3 s apart, at most N per hour (default 30).
+- **Taps never call a model.** Every tap, squish, bonk, throw, greeting and agent reaction is served instantly from a per-species pool: about 280 hand-written seed lines for most pets, 168 for the lyrebird and the cockatoo (`design/prompts/seed-lines/`) plus lines pre-generated in the background. The background refill has its own lane: only when smart replies are on, the app has run 5 min, you are away or idle, not on battery, at most one every 10 min, 4 an hour and **20 a day**. Live calls happen only when you type or speak to the pet: one in flight, 3 s apart, at most N per hour (default 30).
 - **Providers**: Claude Code (`claude -p --output-format json --json-schema … --system-prompt … --tools "" --setting-sources "" --disable-slash-commands --strict-mcp-config --no-session-persistence`, never `--bare`), Codex CLI (`codex exec --output-schema … -s read-only --ephemeral --ignore-user-config --ignore-rules`, reasoning effort chosen per model from `~/.codex/models_cache.json`, `minimal` only when the model supports it, with a one-time retry at `low`), Gemini CLI (`-p … -o json --approval-mode plan`), Ollama (local HTTP, schema as `format`, `think: false`), Local only. All CLIs run in an empty temporary folder with stdin closed, argument arrays only, 12–25 s timeouts, 64 KB output cap.
 - **Prompts** are the design pack's: a byte-stable system prompt per pet (character bible, three few-shot examples plus one with emoji, banned lines, guardrails, kid or adult tone) so the provider's prompt cache hits, and a per-call user part with the time, mood, tap count, recent lines to avoid, a random "angle", a length hint and the last four turns. User text is sanitised (240 chars, `<`/`>` replaced, backticks removed) and always fenced as data.
 - **Safety, honestly**: before any model call a local, offline distress check runs on the raw text (typed or transcribed). On a hit, or when the model sets `crisis: true`, the pet goes gentle, everything unprompted is silenced for ten minutes, and a fixed message with a Resources panel appears (US: 988 call/text; everywhere: findahelpline.com; "your local emergency number"). Nothing is stored or logged. The model's output is filtered too (AI talk, links, phone-number-like digits, guilt or dependence lines, insults, each pet's banned list, kid-mode words).
@@ -311,7 +311,7 @@ Perch is free, with no ads and no tracking. If it makes your desk a little happi
 
 <sub>Scan to support on Ko-fi</sub>
 
-## License
+## Licence
 
 GPL-3.0-or-later (versions up to 0.1.5 were Apache-2.0). Perch is free and open source. Sound credits in resources/sounds/CREDITS.md.
 
