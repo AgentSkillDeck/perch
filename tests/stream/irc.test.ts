@@ -51,7 +51,7 @@ describe('IRC line parsing', () => {
 
 describe('chat messages', () => {
   it('turns a PRIVMSG into a chat message keyed by user-id', () => {
-    expect(toChatMessage(parseIrcLine(PRIVMSG)!)).toEqual({ channel: 'somestreamer', userKey: 'id:123456', login: 'coolviewer', text: '!treat please', mod: true });
+    expect(toChatMessage(parseIrcLine(PRIVMSG)!)).toMatchObject({ channel: 'somestreamer', userKey: 'id:123456', login: 'coolviewer', text: '!treat please', mod: true });
   });
 
   it('falls back to the login when user-id is missing (no tags capability)', () => {

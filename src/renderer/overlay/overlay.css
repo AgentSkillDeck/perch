@@ -894,6 +894,47 @@ html.perch-stream #stage {
 html.perch-stream[data-stream-bg='transparent'] body {
   -webkit-app-region: drag;
 }
+/* Guest pets (guests.ts): viewers' small pets in the stream window, behind the streamer's own pet. No pointer input. */
+#guests {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#guests .guest-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* a solid pill: a see-through one would pick up the chroma green and be keyed out with it */
+#guests .guest-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 168px;
+  padding: 1px 6px 2px;
+  border-radius: 8px;
+  background: #20222b;
+  color: #fff;
+  font: 600 10px/1.3 ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  pointer-events: none;
+  user-select: none;
+}
+#guests .guest-name.show {
+  opacity: 1;
+}
+body.rm #guests .guest-name {
+  transition: none;
+}
 /* seasonal decoration along the bottom of the work area (season-edge.ts): static, drawn once, takes no clicks */
 #season-edge {
   position: absolute;

@@ -2,9 +2,10 @@
 
 Perch can put your pet on stream. **Streamer mode** opens a small window called **Perch for OBS** that shows your
 pet on chroma green, or on a transparent background. Add that window to OBS or Streamlabs as a Window Capture. If
-you like, viewers can also give the pet a treat from **Twitch chat**.
+you like, viewers can also give the pet a treat from **Twitch chat**, or send their own little
+[guest pet](#guest-pets-perch) to visit.
 
-Both are off by default. Find them in the Den ▸ **Streaming**.
+All of it is off by default. Find it in the Den ▸ **Streaming**.
 
 ![The Streaming pane in the Den](screenshots/streaming/den-streaming-light.png)
 
@@ -113,10 +114,64 @@ When it can, the pet credits the viewer in a bubble: "A treat from @name!". A na
 - One WebSocket to Twitch's chat server (`irc-ws.chat.twitch.tv`), opened by Perch's main process.
 - Perch logs in **anonymously**, as a read-only guest (a `justinfan` name). No Twitch account, no password and no token.
 - Perch **never writes** to your chat.
-- Only the four commands do anything. Every other chat message is dropped. Chat text never reaches the pet's lines, a speech bubble or the AI brain.
+- Only the four commands (and `!perch`, if you turn guest pets on) do anything. Every other chat message is dropped. Chat text never reaches the pet's lines, a speech bubble or the AI brain.
 - Nothing about you or your pet is sent to Twitch.
 
 Turn off **Chat commands** and the connection closes.
+
+## Guest pets (`!perch`)
+
+Turn on **Guest pets** and a viewer who types `!perch` gets their own small pet in the Perch for OBS window. It drops
+in with their name over its head, stays for about a minute, then waves and pops away.
+
+![Five guest pets in the Perch for OBS window](screenshots/streaming/guests-green.png)
+
+### Turning it on
+
+1. Turn on **Streamer mode** and **Chat commands** (above). Guests only ever appear in the Perch for OBS window, so
+   they need both.
+2. Den ▸ Streaming ▸ Twitch chat: turn on **Guest pets**.
+
+![Guest pets in the Den's Streaming pane](screenshots/streaming/den-guests.png)
+
+### What viewers get
+
+- **The same pet every time.** The pet and its colour are worked out from the viewer's name, so a regular always
+  turns up as the same one. It is one of Perch's built-in pets, not yours.
+- **Never green on green.** On the green background a guest never gets a green coat (a green frog, say), because the
+  Chroma Key would cut holes in it. On Transparent every colour is used.
+- **A party hat for subscribers.** Twitch already marks subscribers in the chat Perch reads, so this needs no login.
+- **Their name on a label.** A name with a rude word in it gets a guest with no label.
+
+### Limits
+
+| Limit | Default |
+|---|---|
+| Guests in the window at once | 5 |
+| How long a guest stays | 1 minute |
+| How often one viewer can send a guest | Once every 2 minutes, and never two at once |
+
+A request over a limit is dropped without a word: nothing is ever written to your chat. The numbers are constants at
+the top of `src/shared/stream/guests.ts`.
+
+### Keeping it friendly
+
+- **From chat:** you and your moderators can type `!perch off` to send every guest away and stop new ones, and
+  `!perch on` to let them back. `!perch off` lasts until `!perch on`, until you turn **Guest pets** off and on in
+  the Den or change the channel, or until Perch restarts.
+- **From the Den:** **Clear guests** sends everyone in the window away now. Their two minutes still count, so the same
+  viewers can't pile straight back in.
+- **Moderators only** applies to `!perch` too.
+- Guests stay away while Perch is paused or in Quiet, and leave when either starts.
+- Guests make no sound, never leave the Perch for OBS window, and can't be clicked: they never get between you and
+  your own pets.
+
+### What a guest is made of
+
+A guest is the viewer's name, whether they are a subscriber, and nothing else. Both come from the chat line itself,
+over the connection described above. Perch doesn't look anyone up, doesn't download avatars, and opens no other
+connection. The name is cut to 25 characters, stripped of control and text-direction characters, and shown as plain
+text.
 
 ## Troubleshooting
 
@@ -128,10 +183,16 @@ Turn off **Chat commands** and the connection closes.
 - **Status stays on Reconnecting.**
   - Check your internet connection and the channel name.
   - A firewall must allow `irc-ws.chat.twitch.tv` on port 443.
-- **Only one pet shows in the window.** That's expected for now. The Perch for OBS window shows your first pet.
+- **Only one of my pets shows in the window.** That's expected for now. The Perch for OBS window shows your first pet (and any guest pets).
+- **Nobody arrives on `!perch`.** Check, in order:
+  - Streamer mode, Chat commands and Guest pets are all on, and Status says Connected.
+  - Perch isn't paused or in Quiet.
+  - A moderator hasn't typed `!perch off` (the Den says so under **Guests on stream**).
+  - The window isn't already full, and that viewer hasn't sent a guest in the last two minutes.
 
 ## Known limits
 
-- The stream window shows the household's first pet only.
+- The stream window shows the household's first pet only, plus up to five guest pets.
+- Guest pets stand where they land. They don't walk, talk or react to your pet.
 - Effects that fly across your whole desktop (confetti, fireworks) are cut off at the window's edges.
 - Treats and balls land roughly where they would on your desktop.

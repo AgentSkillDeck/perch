@@ -44,6 +44,8 @@ export interface IpcDeps {
   /** streamer mode and the chat link, for the Den's indicator */
   streamStatus?(): NonNullable<SettingsSnapshot['stream']>;
   showStreamWindow?(): void;
+  /** guest pets: the Den's "Clear guests" button */
+  clearStreamGuests?(): void;
   /** Allow / Deny on the agent permission bubble (src/main/agents/hooks-feature.ts); only a click gets here */
   answerAsk?(id: string, decision: 'allow' | 'deny'): void;
   /** the support hint's bubble was tapped (src/main/support.ts) */
@@ -357,6 +359,9 @@ export function registerIpc(deps: IpcDeps): void {
     return snap;
   });
 
+  ipcMain.on('stream:clear-guests', (e) => {
+    if (fromSettings(e)) deps.clearStreamGuests?.();
+  });
   ipcMain.on('stream:show-window', (e) => {
     if (fromSettings(e)) deps.showStreamWindow?.();
   });

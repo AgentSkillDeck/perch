@@ -246,7 +246,8 @@ By default, one thing: the update check (plus a spell-check dictionary on Window
   Perch sends nothing itself: a bug report opens as a GitHub issue you can read and edit before you post it.
 - **Twitch chat commands** (off by default; Den ▸ Streaming). The main process opens one WebSocket to
   `irc-ws.chat.twitch.tv` and reads one channel's chat anonymously (`justinfan` login, no account, no token). It
-  never writes to the chat. Only `!treat`, `!pet`, `!trick` and `!dance` do anything; other chat text is dropped.
+  never writes to the chat. Only `!treat`, `!pet`, `!trick` and `!dance` do anything (and `!perch`, if you turn on
+  [Guest pets](#guest-pets-on-stream), which uses the same connection and opens no other); other chat text is dropped.
   In kid-safe mode a grown-up confirms before it turns on. Streamer mode itself (the "Perch for OBS" window) stays on
   this computer. See [docs/STREAMING.md](docs/STREAMING.md).
 
@@ -254,6 +255,25 @@ One more on Windows and Linux only: Perch turns spell checking off in each of it
 spell checker is still part of the app, and on those systems it can download a dictionary for your language from the
 Chromium CDN, which Google runs. macOS uses the system spell checker and downloads nothing. Whether and when the
 download happens has not been observed, because Perch has not been run on those systems yet.
+
+## Guest pets on stream
+
+Streaming on Twitch? Turn on **Guest pets** (Den ▸ Streaming, off by default) and a viewer who types `!perch` in your
+chat gets their own small pet in the "Perch for OBS" window, with their name over its head. It stays for about a
+minute, then waves and pops away.
+
+- **Turning it on:** Streamer mode, Chat commands and Guest pets, all in Den ▸ Streaming.
+- **Same viewer, same pet.** The pet and its colour come from the viewer's name. Subscribers get a party hat.
+- **Limits:** five guests at once, a minute each, and one guest per viewer every two minutes. Extra requests are
+  dropped quietly.
+- **Off switches:** you and your moderators can type `!perch off` and `!perch on` in chat, and **Clear guests** in the
+  Den sends everyone away at once.
+- **Kept to itself:** guests only ever appear in the stream window, make no sound, can't be clicked, and stay away
+  while Perch is paused or in Quiet.
+- **Nothing new on the network.** It uses the read-only chat connection described above. A viewer's name is cut to
+  25 characters and shown as plain text.
+
+More in [docs/STREAMING.md](docs/STREAMING.md#guest-pets-perch).
 
 ## Build
 

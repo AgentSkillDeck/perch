@@ -93,6 +93,10 @@ export interface ChatMessage {
   text: string;
   /** broadcaster or moderator (from the badges / mod tags) */
   mod: boolean;
+  /** a subscriber or founder (from the badges / subscriber tags); absent = not one */
+  subscriber?: boolean;
+  /** Twitch's display-name tag as sent: untrusted text, only ever used through guestLabel (stream/guests.ts) */
+  displayName?: string;
 }
 
 /** A PRIVMSG as a ChatMessage, or null for anything else. */
@@ -107,7 +111,16 @@ export function toChatMessage(m: IrcMessage): ChatMessage | null {
     login,
     text: m.params[m.params.length - 1],
     mod: isModerator(m.tags, login, channel),
+    subscriber: isSubscriber(m.tags),
+    displayName: m.tags['display-name'] || undefined,
   };
+}
+
+/** A subscriber or founder. The anonymous login already gets these badges with the tags capability: no new scope. */
+export function isSubscriber(tags: Record<string, string>): boolean {
+  if (tags.subscriber === '1') return true;
+  const badges = (tags.badges ?? '').split(',').map((b) => b.split('/')[0]);
+  return badges.includes('subscriber') || badges.includes('founder');
 }
 
 /** Broadcaster or moderator. Read from the badges tag (and the `mod` tag); the channel owner always counts. */

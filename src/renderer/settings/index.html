@@ -569,6 +569,16 @@
             <div class="text"><span class="label">Moderators only</span><span class="help">Only you and your mods can use commands.</span></div>
             <input type="checkbox" class="switch" role="switch" id="twitchModsOnly" />
           </label>
+          <label class="row" data-k="guest pets viewers perch join stream visitors names">
+            <div class="text"><span class="label">Guest pets</span><span class="help" id="twitchGuestsHelp">Viewers type !perch and their own little pet pops in to say hello for a minute.</span></div>
+            <input type="checkbox" class="switch" role="switch" id="twitchGuests" />
+          </label>
+          <div class="row" data-k="guest pets clear remove viewers">
+            <div class="text"><span class="label">Guests on stream</span><span class="help" id="twitchGuestsStatus">None right now.</span></div>
+            <div class="actions">
+              <button class="secondary small" id="streamClearGuests" type="button">Clear guests</button>
+            </div>
+          </div>
           <div class="row" data-k="twitch status connected reconnecting">
             <div class="text"><span class="label">Status</span><span class="help" id="twitchStatus">Off</span></div>
           </div>

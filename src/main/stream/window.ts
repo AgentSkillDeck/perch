@@ -9,6 +9,7 @@ import { app, BrowserWindow } from 'electron';
 import type { OverlayMirror } from '../overlay-manager.js';
 import type { OverlayInit, PetSnapshot, Rect, RuntimeConfig, SayMessage, TrickMessage } from '../../shared/ipc.js';
 import type { DisplayInfo } from '../../shared/state-machine.js';
+import type { GuestsMessage } from '../../shared/stream/guests.js';
 import { CHROMA_GREEN, STREAM_WINDOW_DEFAULT, STREAM_WINDOW_MIN, streamPlacement, streamX, type StreamBackground } from '../../shared/stream/view.js';
 
 /** The virtual display id the stream renderer lays out on (no real display has it). */
@@ -23,6 +24,8 @@ export interface StreamWindowDeps {
   getConfig(): RuntimeConfig;
   getSnapshot(): PetSnapshot;
   displays(): DisplayInfo[];
+  /** the guest pets in the window now (re-sent whenever the page re-inits: a resize, a reload) */
+  getGuests?(): GuestsMessage;
   /** the user closed the window (its close button): streamer mode goes off */
   onUserClose(): void;
 }
@@ -163,6 +166,13 @@ export class StreamWindow implements OverlayMirror {
     if (w) w.webContents.send('overlay:clear-effects');
   }
 
+  // ---- guest pets (src/shared/stream/guests.ts): this window only, never the desktop overlays ----
+
+  guests(msg: GuestsMessage): void {
+    const w = this.live();
+    if (w) w.webContents.send('overlay:guests', msg);
+  }
+
   // ---- mapping ----
 
   private live(): BrowserWindow | null {
@@ -218,8 +228,12 @@ export class StreamWindow implements OverlayMirror {
       demo: this.deps.demo,
       frame,
       stream: { background: this.deps.background },
+      debug: process.env.PERCH_DEBUG === '1' || undefined,
     };
     const snap = this.lastSnap ?? this.deps.getSnapshot();
     w.webContents.send('overlay:init', init, this.mapConfig(this.deps.getConfig()), this.mapPet(snap));
+    // after the init: the page lays guests out on the size it was just given; `instant` so a resize replays no exits
+    const guests = this.deps.getGuests?.();
+    if (guests) w.webContents.send('overlay:guests', { ...guests, instant: true });
   }
 }
