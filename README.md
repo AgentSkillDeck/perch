@@ -9,7 +9,7 @@
 - **Downloads (v0.1.16, sizes as the releases page lists them):** Mac dmg 138 MB (Apple silicon) or 147 MB (Intel), Windows installer 119 MB (x64) or 113 MB (Arm), Linux AppImage 132 MB or deb 106 MB. About 290 MB once installed on a Mac. It is an Electron app.
 - **Signing:** the Mac build is signed and notarised. The Windows installer is unsigned, so SmartScreen will warn (More info, then Run anyway). Every release has a `SHA256SUMS` file.
 - **Tested on macOS only.** The Windows and Linux builds are started by a smoke test in CI and that is all: nobody has run them on a real machine yet. If you do, please [tell me how it went](https://github.com/AgentSkillDeck/perch/issues/new/choose).
-- **Network:** nothing by default except an update check with GitHub, which you can switch off (on Windows and Linux, Chromium's spell checker also fetches a dictionary). See [What Perch connects to](#what-perch-connects-to).
+- **Network:** nothing by default except an update check with GitHub, which you can switch off (on Windows and Linux, Chromium's spell checker can also fetch a dictionary). See [What Perch connects to](#what-perch-connects-to).
 - **Your coding agents:** it reads the list of running processes, including their arguments. See [Agent watching and privacy](#agent-watching-and-privacy).
 
 <p align="center">
@@ -39,7 +39,7 @@
 
 Everything is set from a menu-bar / system-tray icon.
 
-Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on smart replies, voice or Twitch chat, or browse the pet gallery (see [What Perch connects to](#what-perch-connects-to)). No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice.
+Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check (and, on Windows and Linux, a spell-check dictionary), unless you turn on smart replies, voice or Twitch chat, or browse the pet gallery (see [What Perch connects to](#what-perch-connects-to)). No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice.
 
 > Status: developed and verified on macOS only. The Windows and Linux builds compile and pass a start-up smoke test in CI, but have not been run on real hardware yet. See "What is untested" before trusting them.
 
@@ -126,7 +126,7 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 
 **Feeding** (tray › Feed, `Ctrl+Alt+T` drops the favourite at the cursor, or say "give him a fish")
 - Each species has a favourite, an okay snack and something it dislikes (the cat pushes dog kibble off the ledge, the dog buries broccoli, the dragon sneezes fire after chilli, the duck adores bread, the slime absorbs anything and takes its colour). Everyone likes cookies.
-- Treats fall from above, bounce once, the pet runs over and chomps with crumbs (a real crunch or, for the cat, lapping). Treats nudge affection up a little. There is **no hunger**. The fourth treat in **30 minutes** is a food coma ("I regret nothing 😵‍💫", a 60 s nap: the bunny flops, the hamster burrows and empties its cheeks, everyone else lies on its back) and then it politely declines for ten minutes. (The bunny/hamster design note says ten minutes for the window; the shipped rule is 30 for every species.)
+- Treats fall from above, bounce once, the pet runs over and chomps with crumbs (a real crunch or, for the cat, lapping). Treats nudge affection up a little. There is **no hunger**. The fourth treat in **30 minutes** is a food coma ("I regret nothing 😵‍💫", a 60 s nap: the bunny flops, the hamster burrows and empties its cheeks, everyone else lies on its back) and then it politely declines for ten minutes.
 - Bunny: 🥕 favourite, 🥬 and 🍪 fine, 🧅 nose-pushed away with a kind explanation. Hamster: 🌻 goes in a cheek, 🥦 and 🍪 fine, 🍋 refused. A favourite treat gives the bunny a binky.
 
 **It watches your coding agents** (tray › Agents; on by default)
