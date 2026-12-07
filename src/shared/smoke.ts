@@ -16,6 +16,7 @@ export const SMOKE_EXIT = {
   overlayCrashed: 3, // an overlay renderer died
   startupFailed: 4, // the startup chain threw (Perch would have shown "Perch could not start")
   quitHung: 5, // Perch was asked to quit but was still running 30 s later
+  spellChecker: 6, // a session still had the spell checker on, or a dictionary download began (src/main/spellcheck.ts)
 } as const;
 
 /**
@@ -38,4 +39,25 @@ export function smokeSecondsFrom(argv: readonly string[], env: Record<string, st
 /** Is this the overlay page? (The smoke test waits for it to finish loading.) */
 export function isOverlayUrl(url: string): boolean {
   return /[\\/]renderer[\\/]overlay[\\/]index\.html(?:[?#].*)?$/.test(url.replace(/%5C/gi, '/'));
+}
+
+/** What the smoke run saw of one session's spell checker when it was about to quit. */
+export interface SmokeSpellSession {
+  languages: string[];
+  enabled: boolean;
+}
+
+/**
+ * Perch downloads no spell-check dictionary (src/main/spellcheck.ts). Null when the run agrees, else what is wrong.
+ * On macOS the language list is the system's and cannot be emptied (nothing is downloaded there), so only the
+ * switch is checked.
+ */
+export function spellCheckerProblem(platform: string, sessions: readonly SmokeSpellSession[], downloads: readonly string[]): string | null {
+  if (downloads.length) return `a spell-check dictionary download began (${downloads.join(', ')})`;
+  if (!sessions.length) return 'no session was seen, so the spell checker could not be checked';
+  for (const s of sessions) {
+    if (s.enabled) return 'the spell checker is on in a session';
+    if (platform !== 'darwin' && s.languages.length) return `a session still lists spell-check languages (${s.languages.join(', ')})`;
+  }
+  return null;
 }
