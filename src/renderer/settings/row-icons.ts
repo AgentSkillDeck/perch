@@ -57,7 +57,7 @@ export const ROW_ICONS: Readonly<Record<string, string>> = {
   Microphone: '🎤',
   Mischief: '😼',
   'Moderators only': '🛡️',
-  'Guest pets': '🐾',
+  'Guest pets': '🐣',
   'Guests on stream': '👋',
   Motion: '🌀',
   Name: '🏷️',

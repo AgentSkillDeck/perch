@@ -28,9 +28,24 @@ canvas and one WebGL context for all of them, made with the first guest and free
 | this branch | Guest pets on, nobody in the window | 4.28 (45, 0), 8.17 (137, 0), 3.98 (47, 0), 4.04 (42, 0) | 5.12 |
 | this branch | **5 guests at rest** | 4.38 (99, 8), 4.02 (58, 6), 5.97 (121, 8), 3.66 (50, 8) | 4.51 |
 
+An earlier round, on the first working build of the branch (before guests stepped their rigs by real elapsed time;
+the frame counts were the same), with no pet-frame count recorded:
+
+| Build | State | CPU % total (guest frames) per run |
+|---|---|---|
+| `main` `4d3489f` | Streamer mode, no guests | 4.88, 3.75 |
+| first build | Guest pets on, nobody in the window | 4.42, 4.00 |
+| first build | 5 guests at rest | **8.63** (6), 3.83 (8) |
+
+The 8.63 % sample (renderer 3.41, GPU 2.89) drew 6 guest frames in its 50 s, like the others. A typecheck and a test
+run were started on the same machine during that sample, and the pet's own frames were not counted in that round, so
+its cause is not known. It is the reason the later rounds count pet frames and ran with nothing else started.
+
 What the numbers say:
 - **Five guests at rest cost nothing that can be measured here.** The mean with five guests (4.51) is below the mean
-  with none (5.12) and below `main` (4.96): the difference is noise.
+  with none (5.12) and below `main` (4.96): the difference is noise. Counting the earlier round too, the means are
+  5.08 with five guests (6 runs), 4.82 with none (6 runs) and 4.70 on `main` (5 runs): 0.4 of a point apart, where two
+  runs of the same state differ by up to 4.5.
 - **The spread follows the streamer's own pet,** not the guests: the runs with 42-58 pet frames are at 3.66-4.28 %, the
   runs with 99-137 at 4.38-8.17 %. The guest layer added 6-8 frames in 50 s.
 - The last run of each branch row is the final build (40 px guests on the pet's ground line); the first three had

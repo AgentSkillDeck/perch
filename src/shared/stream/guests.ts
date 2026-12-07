@@ -92,6 +92,29 @@ export function guestPetFor(login: string): { pet: GuestPet; seed: number } {
   return { pet: GUEST_PETS[h % GUEST_PETS.length], seed: (h >>> 8) & 0xffff };
 }
 
+/**
+ * Colour presets that are green enough for OBS's Chroma Key to cut holes in them. A streamer can change their own
+ * green pet's colour (docs/STREAMING.md), but a guest's colour comes from the viewer's name, so on the green
+ * background a guest never gets one of these. Every pet here has other presets left.
+ */
+export const GUEST_GREEN_COLOURS: Readonly<Partial<Record<GuestPet, readonly string[]>>> = {
+  dragon: ['jade'],
+  frog: ['leaf', 'moss'],
+  slime: ['green'],
+  duck: ['mallard'], // the green head
+};
+
+/**
+ * The colour preset for a guest: the seed's pick among the pet's presets (`presetIds`, in the rig's order). On the
+ * green background the green presets are left out first. Null when the pet has no presets.
+ */
+export function guestColour(pet: GuestPet, seed: number, presetIds: readonly string[], onGreen: boolean): string | null {
+  const avoid = onGreen ? GUEST_GREEN_COLOURS[pet] ?? [] : [];
+  const safe = presetIds.filter((id) => !avoid.includes(id));
+  const from = safe.length ? safe : presetIds;
+  return from.length ? from[Math.abs(Math.trunc(seed)) % from.length] : null;
+}
+
 // ---- the roster ----
 
 /** One guest as the stream window draws it. Nothing in it but what the label and the rig need. */

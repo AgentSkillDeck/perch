@@ -138,6 +138,8 @@ in with their name over its head, stays for about a minute, then waves and pops 
 
 - **The same pet every time.** The pet and its colour are worked out from the viewer's name, so a regular always
   turns up as the same one. It is one of Perch's built-in pets, not yours.
+- **Never green on green.** On the green background a guest never gets a green coat (a green frog, say), because the
+  Chroma Key would cut holes in it. On Transparent every colour is used.
 - **A party hat for subscribers.** Twitch already marks subscribers in the chat Perch reads, so this needs no login.
 - **Their name on a label.** A name with a rude word in it gets a guest with no label.
 
@@ -155,7 +157,8 @@ the top of `src/shared/stream/guests.ts`.
 ### Keeping it friendly
 
 - **From chat:** you and your moderators can type `!perch off` to send every guest away and stop new ones, and
-  `!perch on` to let them back. Turning **Guest pets** off and on in the Den also lets them back.
+  `!perch on` to let them back. `!perch off` lasts until `!perch on`, until you turn **Guest pets** off and on in
+  the Den, or until Perch restarts.
 - **From the Den:** **Clear guests** sends everyone in the window away now. Their two minutes still count, so the same
   viewers can't pile straight back in.
 - **Moderators only** applies to `!perch` too.

@@ -2757,7 +2757,7 @@ perch.onGuests((msg) => {
   if (!init?.stream) return;
   if (!guestLayer) {
     if (!msg?.guests?.length) return;
-    guestLayer = new GuestLayer({ stage, before: petWrap, view: () => ({ width: viewW(), height: viewH() }), leadBoxHeight: () => petRect.height, low: () => isLow(), reducedMotion: () => reducedMotion() });
+    guestLayer = new GuestLayer({ stage, before: petWrap, view: () => ({ width: viewW(), height: viewH() }), leadBoxHeight: () => petRect.height, onGreen: () => init?.stream?.background !== 'transparent', low: () => isLow(), reducedMotion: () => reducedMotion() });
   }
   guestLayer.apply(msg);
 });

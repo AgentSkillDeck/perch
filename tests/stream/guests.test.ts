@@ -6,6 +6,8 @@ import {
   defaultGuestRoster,
   expireGuests,
   GUEST_COOLDOWN_MS,
+  GUEST_GREEN_COLOURS,
+  guestColour,
   GUEST_MAX_ON_SCREEN,
   GUEST_NAME_MAX,
   GUEST_PETS,
@@ -129,6 +131,28 @@ describe('which pet a guest is', () => {
 
   it('only uses the pets Perch already has', () => {
     expect([...GUEST_PETS].sort()).toEqual(RIGS.map((r) => r.id).sort());
+  });
+
+  it('never gives a guest a green coat on the green background (the chroma key would cut holes in it)', () => {
+    for (const def of RIGS) {
+      const rig = def.create();
+      const ids = rig.colors.map((c) => c.id);
+      rig.dispose();
+      const pet = def.id as (typeof GUEST_PETS)[number];
+      const green = GUEST_GREEN_COLOURS[pet] ?? [];
+      for (const g of green) expect(ids, `${pet} has ${g}`).toContain(g);
+      expect(ids.filter((id) => !green.includes(id)).length, pet).toBeGreaterThan(0);
+      for (let seed = 0; seed < 40; seed++) {
+        const onGreen = guestColour(pet, seed, ids, true);
+        expect(ids).toContain(onGreen);
+        expect(green, `${pet} seed ${seed}`).not.toContain(onGreen);
+        // on the transparent background every preset is fair game, and the pick is the seed's
+        expect(guestColour(pet, seed, ids, false)).toBe(ids[seed % ids.length]);
+      }
+    }
+    expect(guestColour('cat', 3, [], true)).toBeNull();
+    // the pets with a green preset today; a new green coat needs adding to the list
+    expect(Object.keys(GUEST_GREEN_COLOURS).sort()).toEqual(['dragon', 'duck', 'frog', 'slime']);
   });
 
   it('gives a subscriber a hat every pet can wear', () => {

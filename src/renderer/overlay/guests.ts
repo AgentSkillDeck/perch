@@ -13,7 +13,7 @@
  * Names are untrusted text: sanitised again here (sanitizeGuestsMessage) and only ever set with `textContent`.
  */
 import * as THREE from 'three';
-import { GUEST_MAX_ON_SCREEN, GUEST_SIZE_PX, guestSlotX, pickGuestSlot, sanitizeGuestsMessage, type GuestView } from '../../shared/stream/guests.js';
+import { GUEST_MAX_ON_SCREEN, GUEST_SIZE_PX, guestColour, guestSlotX, pickGuestSlot, sanitizeGuestsMessage, type GuestView } from '../../shared/stream/guests.js';
 import { STREAM_FLOOR_MARGIN } from '../../shared/stream/view.js';
 import { dress, undress } from './accessories.js';
 import { fitHeightFor } from './pets/fit.js';
@@ -32,6 +32,8 @@ export interface GuestEnv {
   view(): { width: number; height: number };
   /** the height of the streamer's pet's box, CSS px (0 = not known yet): guests stand on the line its feet are on */
   leadBoxHeight(): number;
+  /** the window is on chroma green (not transparent): guests avoid green colours, which the key would cut out */
+  onGreen(): boolean;
   /** power saving or the Low quality setting: fewer frames */
   low(): boolean;
   reducedMotion(): boolean;
@@ -169,7 +171,7 @@ export class GuestLayer {
     const slot = pickGuestSlot(view.seed, taken);
     if (slot < 0) return null;
     const rig = def.create();
-    rig.setColor(rig.colors.length ? rig.colors[view.seed % rig.colors.length].id : def.defaultColor);
+    rig.setColor(guestColour(view.pet, view.seed, rig.colors.map((c) => c.id), this.env.onGreen()) ?? def.defaultColor);
     // the size comes from the bare pet: a hat never shrinks it
     const scale = GUEST_SIZE_PX / fitHeightFor(rig, this.box);
     if (view.hat) dress(rig, def.id, { head: view.hat });
