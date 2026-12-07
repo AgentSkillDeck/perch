@@ -13,6 +13,7 @@ import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 import { distribution } from './distribution.js';
+import { PROFILE_LOGS_FOLDER } from './logs-dir.js';
 import { isOverlayUrl, SMOKE_EXIT, SMOKE_LOAD_DEADLINE_SECONDS } from '../shared/smoke.js';
 
 /** PERCH_SMOKE_RESULT=<file>: also write the outcome there as JSON (a GUI .exe's stdout is not always captured). */
@@ -29,6 +30,8 @@ export function installSmokeTest(seconds: number): SmokeHandle {
   const profile = mkdtempSync(path.join(os.tmpdir(), 'perch-smoke-'));
   app.setPath('userData', profile);
   app.setPath('sessionData', profile);
+  // macOS keeps logs in ~/Library/Logs/Perch whatever the profile is: move them into the temp profile too
+  app.setAppLogsPath(path.join(profile, PROFILE_LOGS_FOLDER));
   log(`starting; profile ${profile}; quitting ${seconds} s after the overlay loads`);
 
   let done = false;
