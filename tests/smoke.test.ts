@@ -1,6 +1,6 @@
 /** The --smoke-test launch flag (src/shared/smoke.ts). */
 import { describe, expect, it } from 'vitest';
-import { isOverlayUrl, SMOKE_DEFAULT_SECONDS, SMOKE_EXIT, SMOKE_MAX_SECONDS, smokeSecondsFrom } from '../src/shared/smoke.js';
+import { isOverlayUrl, SMOKE_DEFAULT_SECONDS, SMOKE_EXIT, SMOKE_MAX_SECONDS, smokeSecondsFrom, spellCheckerProblem } from '../src/shared/smoke.js';
 
 describe('smokeSecondsFrom', () => {
   it('is off without the flag', () => {
@@ -46,5 +46,25 @@ describe('isOverlayUrl', () => {
     const codes = Object.values(SMOKE_EXIT);
     expect(SMOKE_EXIT.ok).toBe(0);
     expect(new Set(codes).size).toBe(codes.length);
+  });
+});
+
+describe('spellCheckerProblem (no dictionary download)', () => {
+  const off = { languages: [], enabled: false };
+  it('passes when every session is off with no languages and nothing was downloaded', () => {
+    expect(spellCheckerProblem('linux', [off], [])).toBeNull();
+    expect(spellCheckerProblem('win32', [off, off], [])).toBeNull();
+  });
+  it('fails on a download, on a session left on, and on a language left in the list', () => {
+    expect(spellCheckerProblem('linux', [off], ['en-US'])).toMatch(/download began \(en-US\)/);
+    expect(spellCheckerProblem('win32', [off, { languages: [], enabled: true }], [])).toMatch(/is on/);
+    expect(spellCheckerProblem('linux', [{ languages: ['en-US'], enabled: false }], [])).toMatch(/still lists .*en-US/);
+  });
+  it('fails when no session was seen: the check must have looked at something', () => {
+    expect(spellCheckerProblem('linux', [], [])).toMatch(/no session/);
+  });
+  it('on macOS the language list belongs to the system, so only the switch counts', () => {
+    expect(spellCheckerProblem('darwin', [{ languages: ['en-US'], enabled: false }], [])).toBeNull();
+    expect(spellCheckerProblem('darwin', [{ languages: ['en-US'], enabled: true }], [])).toMatch(/is on/);
   });
 });

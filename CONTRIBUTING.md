@@ -12,7 +12,7 @@ Please only send work you have the right to share, and keep any third-party cred
 
 - Run `npm run typecheck` and `npx vitest run`.
 - Keep Perch light: no extra per-frame work, and idle CPU unchanged.
-- Nothing about the user leaves the computer. No telemetry and no analytics. The only network call Perch makes by default is the update check (on Windows and Linux, Chromium's spell checker can also fetch a dictionary); anything new that touches the network is off by default and goes in the README's "What Perch connects to".
+- Nothing about the user leaves the computer. No telemetry and no analytics. The only network call Perch makes by default is the update check (the spell checker is off and no dictionary is downloaded: src/main/spellcheck.ts); anything new that touches the network is off by default and goes in the README's "What Perch connects to".
 - Copy is short and warm, with Australian/British spelling.
 
 The Perch name, logo and pet names are covered by [TRADEMARKS.md](TRADEMARKS.md).

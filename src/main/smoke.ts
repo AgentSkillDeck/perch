@@ -7,14 +7,18 @@
  *
  * In smoke mode Perch does not check for updates and does not start the privacy watch (see src/main/index.ts), so it
  * touches no network and nothing outside its temp profile.
+ *
+ * It also checks that no spell-check dictionary download began and that every session ends with the spell checker
+ * off and no languages (src/main/spellcheck.ts). The profile is new, so no dictionary is on disk: this is the run
+ * where Windows or Linux would fetch one.
  */
-import { app, dialog, type BrowserWindow } from 'electron';
+import { app, dialog, type BrowserWindow, type Session } from 'electron';
 import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { distribution } from './distribution.js';
 import { PROFILE_LOGS_FOLDER } from './logs-dir.js';
-import { isOverlayUrl, SMOKE_EXIT, SMOKE_LOAD_DEADLINE_SECONDS } from '../shared/smoke.js';
+import { isOverlayUrl, SMOKE_EXIT, SMOKE_LOAD_DEADLINE_SECONDS, spellCheckerProblem, type SmokeSpellSession } from '../shared/smoke.js';
 
 /** PERCH_SMOKE_RESULT=<file>: also write the outcome there as JSON (a GUI .exe's stdout is not always captured). */
 const RESULT_ENV = 'PERCH_SMOKE_RESULT';
@@ -34,13 +38,22 @@ export function installSmokeTest(seconds: number): SmokeHandle {
   app.setAppLogsPath(path.join(profile, PROFILE_LOGS_FOLDER));
   log(`starting; profile ${profile}; quitting ${seconds} s after the overlay loads`);
 
+  // every session of this run, and any dictionary download that begins in one
+  const sessions: Session[] = [];
+  const dictionaryDownloads: string[] = [];
+  app.on('session-created', (ses) => {
+    sessions.push(ses);
+    ses.on('spellcheck-dictionary-download-begin', (_e, language) => dictionaryDownloads.push(language));
+  });
+  const spellSessions = (): SmokeSpellSession[] => sessions.map((ses) => ({ languages: ses.getSpellCheckerLanguages(), enabled: ses.isSpellCheckerEnabled() }));
+
   let done = false;
   const result = (ok: boolean, code: number, why: string) => {
     const file = process.env[RESULT_ENV];
     if (!file) return;
     try {
       const d = distribution();
-      writeFileSync(file, JSON.stringify({ ok, code, why, ms: Date.now() - started, platform: process.platform, arch: process.arch, version: app.getVersion(), distribution: d.distribution, steamSignal: d.signal }) + '\n');
+      writeFileSync(file, JSON.stringify({ ok, code, why, ms: Date.now() - started, platform: process.platform, arch: process.arch, version: app.getVersion(), distribution: d.distribution, steamSignal: d.signal, spellChecker: { sessions: spellSessions(), downloads: dictionaryDownloads } }) + '\n');
     } catch (err) {
       console.error('[perch smoke] could not write the result file:', err);
     }
@@ -69,6 +82,10 @@ export function installSmokeTest(seconds: number): SmokeHandle {
     log(`overlay loaded after ${Date.now() - started} ms; ${distribution().distribution} build; staying up ${secs} s`);
     setTimeout(() => {
       if (done) return;
+      const spell = spellSessions();
+      log(`spell checker: ${JSON.stringify(spell)}; dictionary downloads begun: ${dictionaryDownloads.length ? dictionaryDownloads.join(', ') : 'none'}`);
+      const problem = spellCheckerProblem(process.platform, spell, dictionaryDownloads);
+      if (problem) return fail(SMOKE_EXIT.spellChecker, problem);
       done = true;
       log('ok; quitting');
       result(true, SMOKE_EXIT.ok, 'overlay loaded and Perch quit cleanly');

@@ -712,7 +712,7 @@ function lyreBlock(v: NonNullable<MenuState['lyre']>, name: string): HTMLElement
   input.disabled = n >= v.max;
   input.setAttribute('aria-label', `Teach ${name} a phrase`);
   input.autocomplete = 'off';
-  input.spellcheck = true;
+  input.spellcheck = false;
   holdWhileEditing(input);
   const teach = el('button', 'chip', 'Teach');
   teach.type = 'submit';
