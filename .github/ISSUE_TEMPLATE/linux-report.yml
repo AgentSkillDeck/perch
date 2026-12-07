@@ -1,0 +1,94 @@
+name: Linux report
+description: You ran Perch on Linux. Tell me what worked and what didn't.
+title: "Linux report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying Perch on Linux. Nobody has run it on a real Linux machine yet, so every report helps, including "it all worked".
+
+        Two things to know first: Perch runs through XWayland (it starts itself with `--ozone-platform=x11`), and the AppImage needs FUSE (`libfuse2`). On GNOME the tray icon needs the AppIndicator extension.
+
+        Please leave out anything private. A report needs no names, file paths or screenshots of your work.
+  - type: input
+    id: version
+    attributes:
+      label: Perch version
+      description: Den › About, or the name of the file you downloaded.
+      placeholder: "0.1.16"
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Which download
+      options:
+        - AppImage (x86_64)
+        - AppImage (arm64)
+        - .deb (amd64)
+        - .deb (arm64)
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and version
+      placeholder: "Ubuntu 24.04, Fedora 41, Arch"
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop and session
+      description: The desktop (GNOME, KDE Plasma, Sway and so on) and whether the session is Wayland or X11 (`echo $XDG_SESSION_TYPE`).
+      placeholder: "GNOME 47, Wayland"
+    validations:
+      required: true
+  - type: input
+    id: displays
+    attributes:
+      label: Displays and graphics
+      description: How many screens, their scaling, and the graphics card or driver if you know it.
+      placeholder: "Two monitors at 100 %, Intel graphics"
+  - type: dropdown
+    id: start
+    attributes:
+      label: Did it start?
+      options:
+        - "Yes"
+        - "Yes, after I installed something or changed a setting (say what below)"
+        - "No"
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked
+      description: Tick what you tried and saw working. Leave the rest empty.
+      options:
+        - label: The pet shows on the desktop with a transparent background
+        - label: The pet walks along the bottom of the screen
+        - label: Clicks pass through the empty space around the pet to the windows underneath
+        - label: Tapping, dragging and throwing the pet
+        - label: The tray icon and its menu
+        - label: The Den (the settings window) opens
+        - label: Sounds
+        - label: It noticed a coding agent (Claude Code, Codex and so on)
+        - label: Start at login
+        - label: Voice (the microphone)
+        - label: It updated itself to a newer version (AppImage)
+  - type: textarea
+    id: broken
+    attributes:
+      label: What did not work
+      description: What you did, what you expected and what happened instead. If you started Perch from a terminal, paste what it printed.
+    validations:
+      required: false
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A compositor or window manager detail, a virtual machine, a tiling setup, anything unusual.
+    validations:
+      required: false

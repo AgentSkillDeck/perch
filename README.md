@@ -1,8 +1,16 @@
 <p align="center"><img src="assets/brand/logo.svg#gh-light-mode-only" alt="Perch" height="72"><img src="assets/brand/logo-dark.svg#gh-dark-mode-only" alt="Perch" height="72"></p>
 
+<h1 align="center">Perch: a 3D desktop pet</h1>
+
 <p align="center"><img src="docs/screenshots/readme-hero.gif" alt="Perch: a corgi and a cat on the desktop play-fight in a dust cloud, then make up with hearts" width="640"></p>
 
-<p align="center"><b>A free 3D desktop pet for Mac, Windows and Linux.</b> A little virtual pet that walks along your screen, lives in your menu bar, and lets you know when your coding agent is done.</p>
+**Perch is a free, open-source 3D desktop pet for Mac, Windows and Linux.** A little virtual pet that walks along your screen, lives in your menu bar, and lets you know when your coding agent is done.
+
+- **Downloads (v0.1.16, sizes as the releases page lists them):** Mac dmg 138 MB (Apple silicon) or 147 MB (Intel), Windows installer 119 MB (x64) or 113 MB (Arm), Linux AppImage 132 MB or deb 106 MB. About 290 MB once installed on a Mac. It is an Electron app.
+- **Signing:** the Mac build is signed and notarised. The Windows installer is unsigned, so SmartScreen will warn (More info, then Run anyway). Every release has a `SHA256SUMS` file.
+- **Tested on macOS only.** The Windows and Linux builds are started by a smoke test in CI and that is all: nobody has run them on a real machine yet. If you do, please [tell me how it went](https://github.com/AgentSkillDeck/perch/issues/new/choose).
+- **Network:** nothing by default except an update check with GitHub, which you can switch off (on Windows and Linux, Chromium's spell checker also fetches a dictionary). See [What Perch connects to](#what-perch-connects-to).
+- **Your coding agents:** it reads the list of running processes, including their arguments. See [Agent watching and privacy](#agent-watching-and-privacy).
 
 <p align="center">
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/github/v/release/AgentSkillDeck/perch?label=download&color=f59e0b" alt="Latest release"></a>
@@ -20,20 +28,32 @@
 
 - **Fifteen 3D pets** with their own walks, voices and moods: a cat, corgi, retriever, doodle, baby dragon, duck, penguin, frog, slime, bunny, hamster, guinea pig, kangaroo, lyrebird and cockatoo.
 - **Tap it, squish it, throw it.** Tricks, petting, bonks and a pet that tumbles and lands on its feet.
-- **Two pets at once** that chase, play-fight and make up.
+- **Up to three pets at once** that chase, play-fight and make up.
 - **Make one like your own pet:** colours from a photo, their ways and the little things they did. Cats come in nine coats (tabby, tortie, tuxedo, calico and more) with a long-hair switch, and you can paint on their own markings: the white sock, the patch over one eye.
 - **Their real birthday and gotcha day:** a party hat, confetti and a happy sound on the day. A pet who has died gets a quiet day instead, with a soft glow and a gentle line.
 - **Feed it** its favourite. No hunger, no sickness, no guilt.
 - **Focus together** (opt-in): a 25 or 50 minute session where your pet sits quietly beside you, a three-line sticky note, and a treat when you finish. Missing a day never costs you anything.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
 - **Taps you on the shoulder** when the mic or camera turns on.
-- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates.
+- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates, which you can switch off.
 
 Everything is set from a menu-bar / system-tray icon.
 
-Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on an AI brain or the voice model download. No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice.
+Built with Electron, TypeScript and Three.js, packaged with electron-builder for macOS (dmg), Windows (nsis) and Linux (AppImage, deb). No native modules. No network access except the update check, unless you turn on smart replies, voice or Twitch chat, or browse the pet gallery (see [What Perch connects to](#what-perch-connects-to)). No OS permissions except the microphone, and only if you enable voice commands or let the lyrebird or the cockatoo copy your voice.
 
-> Status: developed and verified on macOS only. Windows and Linux builds compile in CI but have not been run on real hardware yet. See "What is untested" before trusting them.
+> Status: developed and verified on macOS only. The Windows and Linux builds compile and pass a start-up smoke test in CI, but have not been run on real hardware yet. See "What is untested" before trusting them.
+
+## Agent watching and privacy
+
+Perch notices coding agents by looking at the list of running processes. It is on by default, and tray › Agents turns it off. This is exactly what it reads:
+
+- **The process list.** Every 5 seconds while an agent is working and every 30 seconds otherwise (two to three times slower on battery or in Low Power Mode), [src/main/agents/poller.ts](src/main/agents/poller.ts) lists every process with its id, parent, CPU and executable name.
+- **Process arguments, in memory only.** On macOS it then asks for the arguments of only the processes whose executable is named like one of the ten agents (`ps -o pid=,args= -p <pids>`). On Linux and Windows the arguments of every process come with the list (`/proc/<pid>/cmdline`, `Get-CimInstance Win32_Process`). So if you start an agent as `claude -p "<your prompt>"`, that prompt passes through Perch's memory. Perch uses the arguments to tell a real session from a helper or a desktop app ([src/shared/agents.ts](src/shared/agents.ts)). It never writes them to disk, logs them or sends them anywhere.
+- **The working folder's path**, where the system allows it (`lsof` on macOS, `/proc/<pid>/cwd` on Linux, not on Windows). Only the path: Perch does not open the folder, your files, your terminal or your windows.
+- **What it keeps:** a daily total of working time per agent name and a count of sessions, in `watch-agents.json` and `day-stats.json` in Perch's own data folder. No arguments, no folders, no prompts.
+- **What it sends:** nothing.
+
+**Answering Claude Code from the bubble** is a separate switch and is off by default. Turning it on shows a dialog first, then backs up `~/.claude/settings.json` and adds one hook command to it ([src/main/agents/hooks-install.ts](src/main/agents/hooks-install.ts)). That hook ([src/main/agents/hook-script.ts](src/main/agents/hook-script.ts)) passes Perch the session id, the folder, the tool name and up to nine short fields of the tool call (`command`, `description`, `file_path`, `notebook_path`, `path`, `pattern`, `url`, `query`, `subagent_type`, 400 characters each), never your prompts or the conversation. It goes over a local socket that only your user account can open ([src/main/agents/hook-server.ts](src/main/agents/hook-server.ts)), never the network. Another program already running under your account could read that socket's token; Perch does not guard against that. Turning the switch off removes only Perch's entries.
 
 ## Gallery
 
@@ -101,7 +121,7 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 
 **Tricks and stress relief** (tray › Tap does, Tricks, Stress relief)
 - Hearts, Confetti, Backflip, Speech bubble, Fireworks, Zoomies, Fetch (species style: the dog retrieves, the cat bats it off-screen, the duck ignores it), Pet rain, Stickers, Screen shake, Spin, Dance, Wave.
-- Breathe with me (4-7-8 for a minute), Bubble wrap, Party mode, stretch reminders (off by default), sounds (off by default).
+- Breathe with me (4-7-8 for a minute), Bubble wrap, Party mode, stretch reminders (off by default), sounds (on by default).
 - **Sounds**: real recorded clips per species (cat purr and chirp, dog barks, grunt, sneeze and a panting loop after zoomies, duck quacks, penguin squawks, frog croaks, dragon squeak-roars, slime bloops, bunny snuffles, thumps and tooth-purr, hamster squeaks, chitter and a wheel loop, guinea pig wheeks, a bubbling purr loop and purr bursts, a rumble and teeth chatter (public-domain recordings), treat crunches) served over a private `perch-sound://` scheme, with the old WebAudio synthesis as the fallback for anything not recorded. Sources, licences and the ElevenLabs-generated takes (dog sneeze and pant, hamster squeaks and wheel, bunny thumps, cat lapping) are credited in [resources/sounds/CREDITS.md](resources/sounds/CREDITS.md); unpicked candidates stay out of the bundle.
 
 **Feeding** (tray › Feed, `Ctrl+Alt+T` drops the favourite at the cursor, or say "give him a fish")
@@ -110,8 +130,8 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 - Bunny: 🥕 favourite, 🥬 and 🍪 fine, 🧅 nose-pushed away with a kind explanation. Hamster: 🌻 goes in a cheek, 🥦 and 🍪 fine, 🍋 refused. A favourite treat gives the bunny a binky.
 
 **It watches your coding agents** (tray › Agents; on by default)
-- Perch reads the local process list every 5 s and recognises Claude Code, Codex, Gemini CLI, Aider, OpenCode, Goose, Amp, Cursor Agent, Qwen Code and Crush (the same list as [Keepwatch](https://github.com/AgentSkillDeck/keepwatch)). It uses process names, CPU and, where readable, the working folder. Nothing is sent anywhere. Claude Code's idle helpers (`--bg-spare`, `claude daemon`) and Perch's own brain calls are ignored.
-- Plainly: **Perch runs `ps -axo pid,ppid,pcpu,comm,args` (macOS/Linux) or a PowerShell `Get-CimInstance Win32_Process` query (Windows) every 5 seconds and looks at process names, arguments and CPU.** It reads no files, windows or terminal output, keeps nothing on disk, and sends nothing anywhere. Perch's own brain calls (`claude -p`, `codex exec`) are excluded by PID.
+- Perch reads the local process list (every 5 s while an agent is working, every 30 s otherwise) and recognises Claude Code, Codex, Gemini CLI, Aider, OpenCode, Goose, Amp, Cursor Agent, Qwen Code and Crush (the same list as [Keepwatch](https://github.com/AgentSkillDeck/keepwatch)). It uses process names, arguments, CPU and, where readable, the working folder's path. Nothing is sent anywhere. Claude Code's idle helpers (`--bg-spare`, `claude daemon`) and Perch's own brain calls are ignored.
+- Plainly: **Perch runs `ps -axo pid=,ppid=,pcpu=,comm=` and then `ps -o pid=,args=` for the agent-named processes (macOS), reads `/proc/<pid>/stat` and `/proc/<pid>/cmdline` (Linux), or runs a PowerShell `Get-CimInstance Win32_Process` query (Windows), and looks at process names, arguments and CPU.** It reads none of your files, windows or terminal output, keeps only a daily total of working time per agent, and sends nothing anywhere. The full list is in [Agent watching and privacy](#agent-watching-and-privacy). Perch's own brain calls (`claude -p`, `codex exec`) are excluded by PID.
 - **Answer from Perch (opt-in, off by default).** Den › Coding agents › *Answer Claude Code from the bubble*. After a dialog that says exactly what changes, Perch backs up `~/.claude/settings.json` and adds one hook command (its small `perch-agent-hook.cjs`, run by your own Node.js; macOS and Linux for now) on PermissionRequest, Notification, Stop, UserPromptSubmit and SessionEnd. When Claude Code asks permission, the pet's bubble shows the tool, a short summary (the command, file or site) and the folder, with **Allow** and **Deny**. Perch never answers on its own: only a click does, and Claude Code's own prompt in the terminal still works (whichever you answer first wins). Perch's own smart-reply calls are skipped. The hook passes Perch only the session id, folder, tool name and a few short fields over a private local socket (0600, never the network); not your prompts or the conversation. Paused, Quiet, quiet hours, speech bubbles off or Perch closed: the hook steps aside at once and the terminal decides. The menu bar's Coding agents section then shows each session as working, waiting or done, with the time. Turning it off backs the file up again and removes only Perch's entries. With it off (the default), everything below still holds: Perch only reads the process list.
 - While an agent works the pet supervises: sits facing the terminal, does a 👀 micro, or naps. When an agent goes quiet after working (probably finished or waiting for you) the pet hops up: "Claude Code's waiting for you 👀". Long runs get a "still cooking" now and then (one agent line per 10 min at most, all through the bubble budget, DND and quiet hours); when the last agent exits it celebrates once. The tray's Agents ▸ shows the live list and the toggles (React to coding agents, Celebrate when done, Notify when waiting on me; the notification is off by default).
 
@@ -140,10 +160,21 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 - A folder with `pet.json` and a rigged **glTF/GLB** model (`"type": "gltf"`), or the 2D sprite-sheet format (`"type": "sprite"`). `Import pet…` validates the pack and names the key that is wrong. Served over a private `perch-pet://` scheme. See [docs/PET_FORMAT.md](docs/PET_FORMAT.md), [examples/gltf-pet](examples/gltf-pet) and [examples/my-first-pet](examples/my-first-pet).
 
 **Light on the CPU**
-- The pet renders into a small WebGL canvas: 30 fps while it moves or you touch it, 12 fps for a stationary animation (grooming, kneading) or a blink, 5 fps at rest, 2 fps asleep (6 for a sleepy ear flick), nothing when paused or hidden. Jumps and flips move the canvas instead of the model, so nothing is cut off. No `preserveDrawingBuffer`; the hit test re-renders once before reading a pixel.
+- The pet renders into a small WebGL canvas: up to 30 fps while it runs, plays or you touch it, up to 15 fps for a stroll, 10 fps for a stationary animation (grooming, kneading), and while it rests or sleeps only the few frames a blink or an ear flick needs. Nothing when paused or hidden. On battery the top rate is 20 fps, and 10 fps in Low Power Mode. Jumps and flips move the canvas instead of the model, so nothing is cut off. No `preserveDrawingBuffer`; the hit test re-renders once before reading a pixel.
 - The overlay window is hidden while the pet is paused, shy or on another screen. The full-screen effects canvas is only a layer while an effect runs, renders at up to 1.25x without MSAA, and gives its GPU context back 10 s after the last effect.
-- Measured with `sh scripts/measure-cpu.sh 60` (`ps -o %cpu`, every 5 s) on an M-series Mac at rest (loafing cat, nobody touching it): renderer 1–3 %, GPU process 2–4 %, main under 1 %. A stationary animation such as grooming costs 6–10 % for its few seconds; walking 10–15 %.
-- Main ticks the state machine at 30 Hz only while the pet is moving, 4 Hz when it is awake and still, 1 Hz while it sleeps, is paused or is shy, and pauses on lock screen and sleep.
+- Main ticks the state machine at 30 Hz only while the pet is moving, 4 Hz when it is awake and still, 1 Hz while it sleeps, every 5 s while it is paused or shy, and pauses on lock screen and sleep.
+
+Measured on 7 December 2026 with v0.1.16, one cat and the default settings, nobody touching it, on a MacBook Air (M3, 8 cores, 16 GB, macOS 26.5). CPU is each process's CPU time over a 100 s window divided by the wall time, as a percentage of one core, added up over every Perch process:
+
+| One cat | Main | Renderer | GPU | Audio | **Total CPU** |
+|---|---|---|---|---|---|
+| At rest: loafing, with walks, cursor chasing and naps switched off | 1.3 % | 1.1 % | 1.2 % | 0.1 % | **3.7 %** |
+| Living normally: loafing, grooming, a short walk | 1.5 % | 2.6 % | 2.3 % | 0.5 % | **7.0 %** |
+| Living normally, with Perch's battery and Low Power Mode savings | 1.5 % | 2.1 % | 1.9 % | 0.7 % | **6.2 %** |
+
+- **Memory:** 135 to 190 MB of memory footprint (the Memory column in Activity Monitor) across those runs, added up over every Perch process. Adding up resident size (RSS) instead gives about 500 MB, because it counts the pages the processes share once per process.
+- The installed app on the same Mac, after a day of use with the maximum of three pets, read 8.4 % CPU over 60 s, 193 MB of footprint and 319 MB RSS.
+- How it was measured, and what that leaves out: the Mac was on battery with macOS Low Power Mode on for every run, which slows the processor, so the same work on mains power should read lower. For the first two rows Perch was told it was on mains power, so it drew at its normal rates; the third row is Perch as it found the Mac. The test copies ran from a development build with a hidden window (the frame rates were checked against the list above in an earlier run), next to the installed Perch and the usual desktop apps. Each row is one run. Intel Macs, Windows and Linux are not measured. `sh scripts/measure-cpu.sh 60` prints live per-process CPU for a running Perch.
 
 ## Smart replies (AI brains)
 
@@ -191,11 +222,11 @@ The overlay windows are transparent, frameless, non-focusable and always on top 
 
 ## What Perch connects to
 
-Nothing, unless one of these is on:
+By default, one thing: the update check (plus a spell-check dictionary on Windows and Linux, at the end of this list). Everything else below is off until you turn it on or click it.
 
 - **Update checks** (on by default; Den ▸ About ▸ "Check for updates automatically"). 30 s after launch and then about
-  every 6 hours, skipped on battery under 20 %, in Low Power Mode, in Quiet and while shy, the main process asks
-  GitHub for the newest release of `AgentSkillDeck/perch`: `github.com` (the releases feed, `latest*.yml` and the
+  every 6 hours (once a day in Quiet, in Low Power Mode or on battery under 20 %, and not while the pet is shy), the
+  main process asks GitHub for the newest release of `AgentSkillDeck/perch`: `github.com` (the releases feed, `latest*.yml` and the
   download redirect), then `objects.githubusercontent.com` or `release-assets.githubusercontent.com` (where GitHub
   serves release files). Any other host is refused, and so are the renderer windows: only main talks to GitHub.
   Downloads are checked against the sha512 in the release's `latest*.yml` before electron-updater installs them, and
@@ -205,11 +236,24 @@ Nothing, unless one of these is on:
 - **Smart replies** (off by default) run your own AI CLI (Claude Code, Codex, Gemini) or a local Ollama; those tools
   talk to their own services with your login. See above.
 - **Voice commands** (off by default) download the Whisper model from Hugging Face once, then run offline.
+- **The pet gallery** (only when you click "Browse pets" in Den ▸ Gallery, preview a pet or install one). The main
+  process fetches the list, the previews and the pet packs of `AgentSkillDeck/perch-gallery` from
+  `raw.githubusercontent.com`, or from `github.com` and its two release-file hosts when a pack is a release file. Any
+  other host is refused. A pack is checked against the sha256 in the list and is data only: nothing in it is run.
+- **A Codex pet from a link** (only when you paste a link in the Den and import it) is fetched from
+  `raw.githubusercontent.com` (the `legeling/awesome-codex-pet` repo), through the same guarded session.
+- **Links you click** (the website, release notes, Ko-fi, a helpline, "Report a bug") open in your own browser.
+  Perch sends nothing itself: a bug report opens as a GitHub issue you can read and edit before you post it.
 - **Twitch chat commands** (off by default; Den ▸ Streaming). The main process opens one WebSocket to
   `irc-ws.chat.twitch.tv` and reads one channel's chat anonymously (`justinfan` login, no account, no token). It
   never writes to the chat. Only `!treat`, `!pet`, `!trick` and `!dance` do anything; other chat text is dropped.
   In kid-safe mode a grown-up confirms before it turns on. Streamer mode itself (the "Perch for OBS" window) stays on
   this computer. See [docs/STREAMING.md](docs/STREAMING.md).
+
+One more on Windows and Linux only: Electron's built-in spell checker is on (the Talk box in the menu-bar popover
+uses it), and there it downloads a dictionary for your language from the Chromium CDN, which Google runs. macOS uses
+the system spell checker and downloads nothing. When exactly the download happens has not been observed, because
+Perch has not been run on those systems yet.
 
 ## Build
 
@@ -228,7 +272,7 @@ npx tsx scripts/stt-check.ts               # Whisper end-to-end check with macOS
 sh scripts/measure-cpu.sh 60               # idle CPU of a running Perch, every 5 s
 ```
 
-Unsigned local package check: `CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --dir`. Nothing is signed or notarized.
+Local package check: `CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --dir`. Local builds are unsigned. The Mac builds on the releases page are signed and notarised.
 
 ## Layout
 
@@ -242,22 +286,22 @@ Security: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` on
 
 ## What is untested
 
-Honest list. Everything below compiles and is covered by unit tests where the logic is pure, but has not been exercised on the real platform.
+Honest list. Everything below compiles and is covered by unit tests where the logic is pure, but has not been tried on the real platform.
 
-- **Windows:** nothing has been run on Windows: click-through forwarding, `.ico` tray icons, NSIS, login items, the PowerShell process poller (`Get-CimInstance`/`Get-Process` argument building is unit-tested only), the mic flow.
-- **Linux:** nothing has been run on Linux: `setShape` click-through, AppIndicator tray, XDG autostart, packaging, `/proc` cwd reading, the ozone switch. Native Wayland is unsupported by design.
+- **Windows:** not yet run on a real Windows machine. CI starts the packaged app, waits for the overlay to load and quits (a smoke test); nothing else has been tried: click-through forwarding, `.ico` tray icons, NSIS, login items, the PowerShell process poller (`Get-CimInstance`/`Get-Process` argument building is unit-tested only), the mic flow.
+- **Linux:** not yet run on a real Linux machine. CI starts the packaged app under Xvfb, waits for the overlay to load and quits (a smoke test); nothing else has been tried: `setShape` click-through, AppIndicator tray, XDG autostart, packaging, `/proc` cwd reading, the ozone switch. Native Wayland is unsupported by design.
 - **Multi-monitor:** hand-off is unit-tested with synthetic displays; only run on a single-display Mac.
-- **Long sessions:** the 30-minute silent run, the 31-minute lock/unlock greeting and the 24-hour batch cap were not waited out in this session; the pure parts (chooser rhythm, budgets, activity, batch preconditions) are unit-tested with simulated clocks.
-- **Mouse interaction:** tricks, reactions, gait and bubbles were verified via `--demo`, a debug wander and screenshots; taps, squish, drag, hover-rub petting, bubble wrap, treats and the chat box were not driven by a real mouse in this session.
-- **Brains:** Claude Code and Codex were smoke-tested live. Gemini CLI and Ollama were not installed here; their flag sets come from documentation and mocked tests.
+- **Long sessions:** the 30-minute silent run, the 31-minute lock/unlock greeting and the 24-hour batch cap have not been watched in real time; the pure parts (chooser rhythm, budgets, activity, batch preconditions) are unit-tested with simulated clocks.
+- **Mouse interaction:** tricks, reactions, gait and bubbles were verified via `--demo`, a debug wander and screenshots; taps, squish, drag, hover-rub petting, bubble wrap, treats and the chat box have no automated test with a real mouse.
+- **Brains:** Claude Code and Codex are tested with live calls. Gemini CLI and Ollama are not yet tested live; their flag sets come from documentation and mocked tests.
 - **Crisis copy and helplines:** not reviewed by a human with crisis-support background (see the warning above).
-- **Bunny and hamster:** the rigs were checked by screenshots of the idle pose and the hop gait; the binky, flop, thump, dig, wheel, ball roll, burrow nap, cheek morph and the Dutch / panda markings were not each viewed frame by frame. The stash pile is bookkeeping only (count persisted, nothing drawn yet); the chin sparkle and dig dust are simple sprites.
-- **Privacy watch:** the parsers are fixture-tested per platform and the Watch has an integration test with a fake provider, but no real meeting was held: micOn/cameraOn bubbles, the recording dot and shy mode were not seen live (Keepwatch's own status output was). Shy mode teleports the pet past the screen edge rather than walking there. Battery btw on Windows/Linux has no renderer battery source yet (main's `powerMonitor` only).
-- **Agents:** the poller was exercised against this machine's real process list (Claude Code sessions were detected); the quiet/long-run/celebrate reactions ran only in unit tests with a simulated clock.
-- **Mic UI:** the voice-first compose field was driven by screenshots; real capture and the OS permission prompt were not exercised in this session.
-- **glTF packs:** loader and crossfade are implemented but no real `.glb` was imported in this session.
-- **Perch on windows:** the macOS helper was run from Electron on one Mac (first snapshot in about 250 ms, about 2 ms per snapshot after that); the hop, ride and fall logic is unit-tested with synthetic windows. The Windows helper (PowerShell + C#) has not been run on Windows. The no-Screen-Recording claim rests on Apple's documented rule (only `kCGWindowName` is gated); the test Mac already had that permission for the terminal, so it was not checked on a Mac without it.
-- Not yet: more than two pets at once, GIF/Aseprite import, Windows and Linux code signing, always-on listening.
+- **Bunny and hamster:** the rigs are checked by screenshots of the idle pose and the hop gait; the binky, flop, thump, dig, wheel, ball roll, burrow nap, cheek morph and the Dutch / panda markings have not each been checked frame by frame. The stash pile is bookkeeping only (count persisted, nothing drawn yet); the chin sparkle and dig dust are simple sprites.
+- **Privacy watch:** the parsers are fixture-tested per platform and the Watch has an integration test with a fake provider, but not yet in a real meeting: the micOn/cameraOn bubbles, the recording dot and shy mode have not been seen live (Keepwatch's own status output has). Shy mode teleports the pet past the screen edge rather than walking there. Battery btw on Windows/Linux has no renderer battery source yet (main's `powerMonitor` only).
+- **Agents:** the poller is tested against a real process list on a Mac (it detects Claude Code sessions); the quiet, long-run and celebrate reactions are tested only in unit tests with a simulated clock.
+- **Mic UI:** the voice-first compose field is checked by screenshots; real capture and the OS permission prompt are not yet tested.
+- **glTF packs:** the loader and crossfade are implemented, but not yet tested with a real `.glb`.
+- **Perch on windows:** the macOS helper is tested from Electron on one Mac (first snapshot in about 250 ms, about 2 ms per snapshot after that); the hop, ride and fall logic is unit-tested with synthetic windows. The Windows helper (PowerShell + C#) has not been run on Windows. The no-Screen-Recording claim rests on Apple's documented rule (only `kCGWindowName` is gated); it is not yet checked on a Mac that has never granted that permission.
+- Not yet: more than three pets at once, GIF/Aseprite import, Windows and Linux code signing, always-on listening.
 
 ## Support
 
@@ -275,4 +319,4 @@ Perch also carries a small [linking exception](LICENSE-EXCEPTION.md) under GPL s
 
 You're welcome to fork Perch. Please give your fork its own name and icon, keep the copyright notices, the [LICENSE](LICENSE) and the [NOTICE](NOTICE) file, and share the source of your changes when you distribute them. The details are in [TRADEMARKS.md](TRADEMARKS.md).
 
-**Official downloads:** only the [releases on github.com/AgentSkillDeck/perch](https://github.com/AgentSkillDeck/perch/releases) and [agentskilldeck.github.io/perch](https://agentskilldeck.github.io/perch/) are official. Mac builds are signed and notarised with our Developer ID.
+**Official downloads:** only the [releases on github.com/AgentSkillDeck/perch](https://github.com/AgentSkillDeck/perch/releases) and [agentskilldeck.github.io/perch](https://agentskilldeck.github.io/perch/) are official. Mac builds are signed and notarised with our Developer ID. Windows and Linux builds are not code-signed yet.

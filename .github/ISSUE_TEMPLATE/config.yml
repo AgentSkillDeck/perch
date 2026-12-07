@@ -1,0 +1,2 @@
+# Blank issues stay on: Den › About › "Report a bug" opens a pre-filled blank issue (src/shared/bug-report.ts).
+blank_issues_enabled: true

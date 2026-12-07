@@ -1,0 +1,72 @@
+name: Windows report
+description: You ran Perch on Windows. Tell me what worked and what didn't.
+title: "Windows report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying Perch on Windows. Nobody has run it on a real Windows machine yet, so every report helps, including "it all worked".
+
+        Please leave out anything private. A report needs no names, file paths or screenshots of your work.
+  - type: input
+    id: version
+    attributes:
+      label: Perch version
+      description: Den › About, or the name of the installer you downloaded.
+      placeholder: "0.1.16"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and processor
+      description: For example "Windows 11 24H2, x64" or "Windows 11 on Arm".
+    validations:
+      required: true
+  - type: input
+    id: displays
+    attributes:
+      label: Displays
+      description: How many screens, and their scaling if you know it (100 %, 150 % and so on).
+      placeholder: "One laptop screen at 150 %, one monitor at 100 %"
+  - type: dropdown
+    id: install
+    attributes:
+      label: Did it install and start?
+      options:
+        - "Yes"
+        - "Yes, after the SmartScreen warning (More info, then Run anyway)"
+        - "It installed but did not start"
+        - "It did not install"
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked
+      description: Tick what you tried and saw working. Leave the rest empty.
+      options:
+        - label: The pet shows on the desktop and walks along the bottom of the screen
+        - label: Clicks pass through the empty space around the pet to the windows underneath
+        - label: Tapping, dragging and throwing the pet
+        - label: The tray icon and its panel
+        - label: The Den (the settings window) opens
+        - label: Sounds
+        - label: It noticed a coding agent (Claude Code, Codex and so on)
+        - label: Start at login
+        - label: Voice (the microphone)
+        - label: It updated itself to a newer version
+  - type: textarea
+    id: broken
+    attributes:
+      label: What did not work
+      description: What you did, what you expected and what happened instead. One problem per paragraph is easiest to follow.
+    validations:
+      required: false
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Antivirus or security software, a remote desktop, a virtual machine, a tablet or touch screen, anything unusual about the setup.
+    validations:
+      required: false
