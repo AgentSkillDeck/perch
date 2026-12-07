@@ -5,7 +5,7 @@
  * gallery-fixes via RIGS.)
  */
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { chooseBehaviour, emptyMemory, type ChooserCtx } from '../../src/shared/behaviour/chooser.js';
 import { DEFAULT_NEEDS, type Needs } from '../../src/shared/behaviour/needs.js';
 import { deriveMood } from '../../src/shared/behaviour/mood.js';
@@ -245,6 +245,10 @@ describe('kangaroo rig', () => {
   });
 
   it('the joey is hidden at rest (nothing drawn), peeks out during the pouch check, and tucks back in', () => {
+    // the eyes blink on a Math.random timer, and a blink hides the two eye highlights for a frame: they are small
+    // spheres too, so a blink landing on a counted frame made this fail about 1 run in 250. Fixed timing: one blink
+    // at 3.5 s (or when the eyes next open), the next 4.5 s later, both clear of the frames counted (2 s and 6.5 s).
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const rig = getRig('kangaroo')!.create();
     const visibleSmall = () => {
       let n = 0;
@@ -262,6 +266,7 @@ describe('kangaroo rig', () => {
     play(rig, 'idle', 60, {}, undefined, 5);
     expect(visibleSmall()).toBe(atRest);
     rig.dispose();
+    random.mockRestore();
   });
 
   it('the boxing gloves appear only for the shadow-box', () => {
