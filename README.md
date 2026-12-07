@@ -9,7 +9,7 @@
 - **Downloads (v0.1.16, sizes as the releases page lists them):** Mac dmg 138 MB (Apple silicon) or 147 MB (Intel), Windows installer 119 MB (x64) or 113 MB (Arm), Linux AppImage 132 MB or deb 106 MB (x86_64; the arm64 files are 133 MB and 101 MB). About 290 MB once installed on a Mac. It is an Electron app.
 - **Signing:** the Mac build is signed and notarised. The Windows installer is unsigned, so SmartScreen will warn (More info, then Run anyway). Every release has a `SHA256SUMS` file.
 - **Tested on macOS only.** The Windows and Linux builds are started by a smoke test in CI and that is all: nobody has run them on a real machine yet. If you do, please [tell me how it went](https://github.com/AgentSkillDeck/perch/issues/new/choose).
-- **Network:** nothing by default except an update check with GitHub, which you can switch off (on Windows and Linux, Chromium's spell checker can also fetch a dictionary). See [What Perch connects to](#what-perch-connects-to).
+- **Network:** nothing by default except an update check with GitHub, which you can switch off. See [What Perch connects to](#what-perch-connects-to).
 - **Your coding agents:** it reads the list of running processes, including their arguments. See [Agent watching and privacy](#agent-watching-and-privacy).
 
 <p align="center">
@@ -35,7 +35,7 @@
 - **Focus together** (opt-in): a 25 or 50 minute session where your pet sits quietly beside you, a three-line sticky note, and a treat when you finish. Missing a day never costs you anything.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
 - **Taps you on the shoulder** when the mic or camera turns on.
-- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates, which you can switch off (on Windows and Linux, Chromium's spell checker can also fetch a dictionary).
+- **Private by default:** no account, no tracking, nothing sent anywhere except a check for updates, which you can switch off.
 
 Everything is set from a menu-bar / system-tray icon.
 
@@ -222,7 +222,7 @@ The overlay windows are transparent, frameless, non-focusable and always on top 
 
 ## What Perch connects to
 
-By default, one thing: the update check (plus a spell-check dictionary on Windows and Linux, at the end of this list). Everything else below is off until you turn it on or click it.
+By default, one thing: the update check. Everything else below is off until you turn it on or click it.
 
 - **Update checks** (on by default; Den ▸ About ▸ "Check for updates automatically"). 30 s after launch and then about
   every 6 hours (once a day in Quiet, in Low Power Mode or on battery under 20 %, and not while the pet is shy), the
@@ -251,10 +251,10 @@ By default, one thing: the update check (plus a spell-check dictionary on Window
   In kid-safe mode a grown-up confirms before it turns on. Streamer mode itself (the "Perch for OBS" window) stays on
   this computer. See [docs/STREAMING.md](docs/STREAMING.md).
 
-One more on Windows and Linux only: Perch turns spell checking off in each of its windows, but Electron's built-in
-spell checker is still part of the app, and on those systems it can download a dictionary for your language from the
-Chromium CDN, which Google runs. macOS uses the system spell checker and downloads nothing. Whether and when the
-download happens has not been observed, because Perch has not been run on those systems yet.
+Spell checking is off, and Perch downloads no dictionary. Electron's built-in spell checker can fetch a dictionary for
+your language from the Chromium CDN, which Google runs, on Windows and Linux. Perch turns that spell checker off and
+gives it no languages each time it starts, so it has nothing to fetch (macOS never downloads one). That comes from
+reading Electron's code; on Windows and Linux it has not been watched on a real computer yet.
 
 ## Guest pets on stream
 

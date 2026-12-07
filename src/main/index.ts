@@ -52,6 +52,7 @@ import { PET_SCHEME, SOUND_SCHEME } from '../shared/ipc.js';
 import { Watch } from './watch/index.js';
 import { isAllowedExternalUrl } from '../shared/watch/settings-urls.js';
 import { installWebContentsGuards } from './web-security.js';
+import { installSpellCheckerOff } from './spellcheck.js';
 import { pickWatchLine } from '../shared/watch/lines.js';
 import { PowerWatcher } from './power.js';
 import { POWER_LIMITS } from '../shared/power.js';
@@ -155,6 +156,8 @@ function main(): void {
   };
 
   installWebContentsGuards();
+  // no spell-check dictionary download: before the app is ready, so every session is covered (src/main/spellcheck.ts)
+  installSpellCheckerOff();
   // Windows toasts need the AppUserModelId (the appId in electron-builder.yml) (review L23)
   app.setAppUserModelId('dev.jkl404.perch');
   // a second launch during startup must not open Settings before the IPC handlers exist (review L26)
