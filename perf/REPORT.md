@@ -1,5 +1,43 @@
 # Perch performance report (macOS, Apple M3)
 
+## Guest pets in the stream window (2026-12-07, branch `JKL404/twitch-guest-pets`)
+
+Viewers' guest pets (`!perch`, `src/renderer/overlay/guests.ts`) are drawn only in the "Perch for OBS" window: one
+canvas and one WebGL context for all of them, made with the first guest and freed after the last.
+
+- **At rest a guest draws nothing.** Every 5-9 s (10-18 s under power saving) one guest blinks: two keyframes.
+- **Arriving and leaving draw frames:** about 1.7 s on the way in and 1 s on the way out, at 30 fps (20 under power
+  saving). Five guests arriving together drew 37-38 frames, and leaving together 21-23.
+
+### Measured
+
+- **Method:** the harness's own (`scripts/perf/driver.mjs sample`): cputime deltas of every process of the app tree,
+  once a second, as % of one core. The driver itself was not used, because it launches a visible copy; the same
+  sampling ran against a hidden test copy (every window at opacity 0), one at a time.
+- **State:** streamer mode on (green window, 480x360), one cat awake and idle, pollers and sounds off. 50 s per
+  sample after a 14 s settle. Guests came from `PERCH_DEBUG_GUESTS` (unpackaged builds only), through the same path
+  as a chat line.
+- **Power:** battery with Low Power Mode on (profile `low`).
+- **Machine state:** other agents were working; the 1-minute load average was 2-29 during the runs.
+- **Frames:** "pet frames" are frames the streamer's own pet drew in the desktop overlay in the sample (`__perchDebug`),
+  "guest frames" are frames the guest layer drew.
+
+| Build | State | CPU % total (pet frames, guest frames) per run | Mean |
+|---|---|---|---|
+| `main` `4d3489f` | Streamer mode, no guests | 7.13 (111, -), 5.09 (81, -), 2.66 (49, -) | 4.96 |
+| this branch | Guest pets on, nobody in the window | 4.28 (45, 0), 8.17 (137, 0), 3.98 (47, 0), 4.04 (42, 0) | 5.12 |
+| this branch | **5 guests at rest** | 4.38 (99, 8), 4.02 (58, 6), 5.97 (121, 8), 3.66 (50, 8) | 4.51 |
+
+What the numbers say:
+- **Five guests at rest cost nothing that can be measured here.** The mean with five guests (4.51) is below the mean
+  with none (5.12) and below `main` (4.96): the difference is noise.
+- **The spread follows the streamer's own pet,** not the guests: the runs with 42-58 pet frames are at 3.66-4.28 %, the
+  runs with 99-137 at 4.38-8.17 %. The guest layer added 6-8 frames in 50 s.
+- The last run of each branch row is the final build (40 px guests on the pet's ground line); the first three had
+  54 px guests. Size does not change how many frames are drawn.
+- Not measured: a busy chat that keeps the window full for minutes (each arrival and exit is the frame burst above),
+  Windows and Linux, and AC power.
+
 ## v0.1.2 pass, "lighter while idle and asleep" (2026-12-04/05 night, for v0.1.3)
 
 Branch `JKL404/lighter-012`, rebased onto `origin/main` `8ddf016` (v0.1.2) with no conflicts. Measured before the
