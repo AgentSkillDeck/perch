@@ -34,10 +34,11 @@ export function userDataDirSwitch(argv: readonly string[]): string {
 /**
  * The logs folder for this run, or null to keep Electron's default.
  * `argv` is `process.argv`; `userData` is `app.getPath('userData')`, which Electron has already resolved from the
- * switch (a relative folder becomes absolute).
+ * switch (a relative folder becomes absolute; the result here is absolute either way).
  */
 export function logsDirForProfile(argv: readonly string[], userData: string): string | null {
   if (userDataDirSwitch(argv) === '') return null;
   if (typeof userData !== 'string' || userData === '') return null;
-  return path.join(userData, PROFILE_LOGS_FOLDER);
+  // resolve, not join: app.setAppLogsPath throws on a path that is not absolute
+  return path.resolve(userData, PROFILE_LOGS_FOLDER);
 }

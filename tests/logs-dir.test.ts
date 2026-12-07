@@ -33,11 +33,17 @@ describe('logsDirForProfile', () => {
   });
 
   it('puts the logs inside the profile when --user-data-dir was passed', () => {
-    expect(logsDirForProfile(TEST_COPY, '/tmp/demo-prof')).toBe(path.join('/tmp/demo-prof', PROFILE_LOGS_FOLDER));
+    expect(logsDirForProfile(TEST_COPY, '/tmp/demo-prof')).toBe(path.resolve('/tmp/demo-prof', PROFILE_LOGS_FOLDER));
   });
 
   it('uses the profile Electron resolved, not the raw switch (a relative --user-data-dir)', () => {
-    expect(logsDirForProfile(['electron', '.', '--user-data-dir=demo-prof'], '/private/tmp/demo-prof')).toBe(path.join('/private/tmp/demo-prof', 'logs'));
+    expect(logsDirForProfile(['electron', '.', '--user-data-dir=demo-prof'], '/private/tmp/demo-prof')).toBe(path.resolve('/private/tmp/demo-prof', 'logs'));
+  });
+
+  it('is always absolute, which app.setAppLogsPath needs', () => {
+    const dir = logsDirForProfile(['electron', '.', '--user-data-dir=demo-prof'], 'demo-prof');
+    expect(path.isAbsolute(dir as string)).toBe(true);
+    expect(dir).toBe(path.resolve('demo-prof', 'logs'));
   });
 
   it('never points outside the profile', () => {
