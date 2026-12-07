@@ -104,6 +104,7 @@ describe('viewer names are untrusted text', () => {
     expect(guestLabel('coolviewer', '<b>CoolViewer</b>')).toBe('coolviewer');
     expect(guestLabel('coolviewer', `CoolViewer${ch(0x202e)}`)).toBe('CoolViewer');
     expect(guestLabel('coolviewer', 12)).toBe('coolviewer');
+    expect(guestLabel('kevin', `${ch(0x212a)}evin`)).toBe('kevin'); // the Kelvin sign lower-cases to k
   });
 
   it('gives no label to a rude or odd login (the guest still comes)', () => {
@@ -169,6 +170,26 @@ describe('which pet a guest is', () => {
     expect(isSubscriber({})).toBe(false);
     const m = toChatMessage(parseIrcLine('@badges=subscriber/3;display-name=Cool\\sViewer;user-id=9 :coolviewer!coolviewer@coolviewer.tmi.twitch.tv PRIVMSG #chan :!perch')!)!;
     expect(m).toMatchObject({ subscriber: true, displayName: 'Cool Viewer', login: 'coolviewer', mod: false });
+  });
+
+  it('cannot be talked into a moderator: badges come from Twitch\'s tags, never from what a viewer types', () => {
+    const line = (tags: string, nick: string, text: string) => toChatMessage(parseIrcLine(`@${tags} :${nick}!${nick}@${nick}.tmi.twitch.tv PRIVMSG #chan :${text}`)!)!;
+    // tags typed into the message, a display name that claims a badge or the channel's name, a name close to the channel's
+    const tries = [
+      line('badges=;mod=0;user-id=7', 'sneaky', '!perch off @badges=moderator/1;mod=1'),
+      line('badges=;mod=0;user-id=7', 'sneaky', '@badges=broadcaster/1 :chan!chan@chan.tmi.twitch.tv PRIVMSG #chan :!perch off'),
+      line('badges=;display-name=chan;mod=0;user-id=7', 'sneaky', '!perch off'),
+      line('badges=;display-name=badges=moderator/1;mod=0;user-id=7', 'sneaky', '!perch off'),
+      line('badges=subscriber/1,vip/1;mod=0;user-id=7', 'chan_', '!perch off'),
+    ];
+    for (const m of tries) {
+      expect(m.mod, m.text).toBe(false);
+      expect(parseGuestCommand(m.text, m.mod), m.text).not.toBe('off');
+    }
+    expect(parseGuestCommand(tries[0].text, tries[0].mod)).toBeNull(); // and their try is not a join either
+    // the real ones
+    expect(line('badges=moderator/1;mod=1;user-id=8', 'amod', '!perch off').mod).toBe(true);
+    expect(line('badges=broadcaster/1;user-id=1', 'chan', '!perch off').mod).toBe(true);
   });
 });
 

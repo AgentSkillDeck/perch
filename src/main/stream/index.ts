@@ -87,8 +87,14 @@ export class StreamMode {
         this.roster.chatOff = false;
         deps.onStatus();
       }
-      // another channel's viewers do not stay on
-      if (changed.includes('twitchChannel')) this.dismissGuests(false);
+      // another channel's viewers do not stay on, and neither does its moderator's `!perch off`
+      if (changed.includes('twitchChannel')) {
+        this.dismissGuests(false);
+        if (this.roster.chatOff) {
+          this.roster.chatOff = false;
+          deps.onStatus();
+        }
+      }
       if (changed.some((k) => k === 'streamerMode' || k === 'twitchChat' || k === 'twitchGuests' || k === 'paused' || k === 'dndUntil')) this.syncGuests(s);
     });
     this.sync(deps.store.get());

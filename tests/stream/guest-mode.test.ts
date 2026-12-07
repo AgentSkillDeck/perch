@@ -347,6 +347,18 @@ describe('guest pets: the moderator switch', () => {
     expect(off.count()).toBe(0);
   });
 
+  it("another channel starts fresh: its guests go, and so does the last channel's !perch off", () => {
+    const h = setup();
+    h.mode.onChat(h.msg('!perch', 'alice'));
+    h.store.update({ twitchChannel: 'otherchan' });
+    expect(h.count()).toBe(0);
+    h.mode.onChat(h.msg('!perch off', 'amod', { mod: true }));
+    h.store.update({ twitchChannel: 'chan' });
+    expect(h.mode.status().guestsOff).toBe(false);
+    h.mode.onChat(h.msg('!perch', 'bob'));
+    expect(h.names()).toEqual(['bob']);
+  });
+
   it("the streamer's own switch starts fresh", () => {
     const h = setup();
     h.mode.onChat(h.msg('!perch off', 'amod', { mod: true }));

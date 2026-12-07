@@ -71,7 +71,8 @@ export function sanitizeGuestName(raw: unknown): string {
 export function guestLabel(login: string, displayName?: unknown): string | null {
   if (viewerCredit(login) === null) return null;
   const shown = sanitizeGuestName(displayName);
-  return shown && shown.toLowerCase() === login ? shown : login;
+  // plain letters only: a few look-alikes (the Kelvin sign for K) lower-case to a plain letter too
+  return /^[A-Za-z0-9_]+$/.test(shown) && shown.toLowerCase() === login ? shown : login;
 }
 
 // ---- which pet: the same viewer always gets the same one ----

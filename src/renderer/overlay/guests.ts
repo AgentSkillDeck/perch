@@ -7,7 +7,7 @@
  *
  * Cost (perf/REPORT.md "Platform floor": what costs is presenting a frame):
  * - one canvas and one WebGL context for every guest, created with the first guest and freed with the last;
- * - frames are drawn only while a guest arrives or leaves (about 1.5 s and 1 s), at 30 fps (20 under power saving);
+ * - frames are drawn only while a guest arrives or leaves (about 1.7 s and 1 s), at 30 fps (20 under power saving);
  * - a guest standing there draws nothing. Every few seconds ONE guest blinks: two keyframes, as the lead pet does.
  *
  * Names are untrusted text: sanitised again here (sanitizeGuestsMessage) and only ever set with `textContent`.
