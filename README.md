@@ -94,6 +94,21 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 ## On YouTube
 
 - **How to install:** [Get a Free Desktop Pet That Lives on Your Screen](https://youtu.be/wsAYhCMOGQA) (8:41 guide): download and install Perch on Mac, Windows and Linux, then every feature: the menu bar and the Den, the pets, the Gallery, coding-agent watching, a pet from your photo and privacy.
+- [3 Notes From a Dragon](https://youtube.com/shorts/bDeCfqnvR9Q) (26 s Short): three notes from a desktop dragon in one day: fully charged, a hot laptop, and at half past five, time to wrap up.
+- [He Leaves Before Every Meeting](https://youtube.com/shorts/s5cHZ0gRR4A) (27 s Short): a desktop frog who leaves the moment the camera turns on (the Shy in meetings setting) and strolls back after the call.
+- [The Slow One on My Team Is Me](https://youtube.com/shorts/M0kCspH0V3w) (30 s Short): Claude Code finishes the ticket and the lyrebird hops up to say it is waiting for you.
+- [Don't Close the Window He's On](https://youtube.com/shorts/IhJ8_I7kQ3U) (28 s Short): a desktop guinea pig sits on top of the open window, and that was the tab being closed.
+- [Timesheet Says 10 Hours. The Bunny Says 2.](https://youtube.com/shorts/024GXQ4O6Uw) (26 s Short): the bunny reports how long you and Claude Code really worked today.
+- [A Cockatoo Audited My Mac](https://youtube.com/shorts/38PApxRxlNQ) (26 s Short): the cockatoo's weekly Mac check finds the firewall turned off.
+- [A Cat Just Saved My Job](https://youtube.com/shorts/2IdsMLj56fM) (30 s Short): after the call, a red dot by the cat's head shows an app still has the mic.
+- [20% Battery. The Hamster Had an Idea.](https://youtube.com/shorts/L4XSO6ftPnE) (25 s Short): low battery, no charger, and a desktop hamster offering to run the wheel.
+- [I Told My Laptop to Sit](https://youtube.com/shorts/dN9ltpjFiJQ) (25 s Short): a voice command in an open office; the desktop doodle sits (so does Dave).
+- [My Dog Reviews My Reports](https://youtube.com/shorts/ZgjJhnNjDoU) (28 s Short): a report read aloud to the desktop retriever, who turns around twice and goes to sleep.
+- [My Penguin Likes Mondays](https://youtube.com/shorts/WOZITEZhWiU) (24 s Short): Monday morning, 47 unread emails, one tap on the desktop penguin and he dances.
+- [Is This a Cartoon or an App?](https://youtube.com/shorts/44o1xdtdFQg) (22 s Short): a desktop kangaroo takes a trick request from the menu bar and spins, live, on a Mac.
+- [I Explain My Bugs to a Duck (He's an App)](https://youtube.com/shorts/z3u0WrtJzYA) (25 s Short): a test that has failed all morning, explained to the duck line by line; the duck takes the credit.
+- [It's 35°C. He Refused the Ice.](https://youtube.com/shorts/eZG0HtmGUlU) (24 s Short): a 35-degree day, a desktop dragon who turns his back on an ice cube, then takes a gem, his favourite.
+- [What I Actually Do in Long Meetings](https://youtube.com/shorts/SPmH4EJSI04) (24 s Short): a meeting that could have been an email, and a game of fetch with a desktop corgi from the menu bar.
 - [Day 1 With a Desktop Duck](https://youtube.com/shorts/lU01yrwdulE) (22 s Short): day 1 with a desktop duck: thrown, bounced off the screen edge, squeezed and tapped.
 - [Don't Tap Your Desktop Pet 10 Times](https://youtube.com/shorts/Hs7sEoltBtg) (21 s Short): ten taps on a desktop cat: annoyed, offended, dizzy, then it faints.
 - [My Cat Supervises Claude Code](https://youtube.com/shorts/x6bft1GgNC0) (21 s Short): Claude Code works, the cat takes the credit.
