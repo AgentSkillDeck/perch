@@ -7,6 +7,7 @@
 **Perch is a free, open-source 3D desktop pet for Mac, Windows and Linux.** A little virtual pet that walks along your screen, lives in your menu bar, and lets you know when your coding agent is done.
 
 - **Downloads (v0.1.16, sizes as the releases page lists them):** Mac dmg 138 MB (Apple silicon) or 147 MB (Intel), Windows installer 119 MB (x64) or 113 MB (Arm), Linux AppImage 132 MB or deb 106 MB (x86_64; the arm64 files are 133 MB and 101 MB). About 290 MB once installed on a Mac. It is an Electron app.
+- **Homebrew (Mac):** `brew install --cask agentskilldeck/tap/perch` installs the same notarised dmg for Apple silicon or Intel. Perch then updates itself.
 - **Signing:** the Mac build is signed and notarised. The Windows installer is unsigned, so SmartScreen will warn (More info, then Run anyway). Every release has a `SHA256SUMS` file.
 - **Tested on macOS only.** The Windows and Linux builds are started by a smoke test in CI and that is all: nobody has run them on a real machine yet. If you do, please [tell me how it went](https://github.com/AgentSkillDeck/perch/issues/new/choose).
 - **Network:** nothing by default except an update check with GitHub, which you can switch off. See [What Perch connects to](#what-perch-connects-to).
