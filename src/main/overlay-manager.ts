@@ -66,6 +66,9 @@ interface Overlay {
   quietSince: number | null;
   quietMoves: number;
   quietProbeAt: number;
+  /** a quiet probe is in flight: a pointer-seen now answers it, and is not the cursor (heardAt stays) */
+  quietProbing: boolean;
+  quietHeard: boolean;
   /** a deaf page is being diagnosed before its window is rebuilt */
   diagnosing: boolean;
 }
@@ -420,7 +423,11 @@ export class OverlayManager {
       visit: NEW_VISIT,
       quietSince: null,
       quietMoves: 0,
-      quietProbeAt: -Infinity,
+      // no quiet probe in a window's first QUIET_PROBE_GAP_MS: a fresh page (just launched, or just rebuilt) may still
+      // be busy loading, and its failure would ask for a relaunch seconds after a rebuild; the other checks cover it
+      quietProbeAt: Date.now(),
+      quietProbing: false,
+      quietHeard: false,
       diagnosing: false,
     };
     this.overlays.set(d.id, overlay);
@@ -992,6 +999,12 @@ export class OverlayManager {
   pointerSeen(displayId: number): void {
     const o = this.overlays.get(displayId);
     if (!o || this.destroyed) return;
+    if (o.quietProbing) {
+      // the answer to the move main injected (click-through.ts quietStep): it proves the page listens, but must not
+      // wipe the other checks' evidence that the cursor's own moves go unheard
+      o.quietHeard = true;
+      return;
+    }
     o.heardAt = Date.now();
     this.forwardingLost = false;
   }
@@ -1310,21 +1323,32 @@ export class OverlayManager {
    * broke: a page that answers with frames has only lost its input; no answer means its main thread is stuck.
    */
   private pagePing(o: Overlay): () => string {
-    let answer = `the page's JS did not answer within ${DEAF_PROBE_MS} ms`;
+    const t0 = Date.now();
+    let vis: string | null = null;
+    let visMs = 0;
+    let frameMs: number | null = null;
     try {
       const wc = o.win.webContents as { executeJavaScript?: (code: string) => Promise<unknown> };
-      const t0 = Date.now();
-      wc.executeJavaScript?.(
-        `new Promise((r) => { const t = performance.now(); requestAnimationFrame(() => r('an animation frame in ' + Math.round(performance.now() - t) + ' ms')); setTimeout(() => r('no animation frame in 300 ms'), 300); }).then((f) => document.visibilityState + ', ' + f)`,
-      )
+      // two questions: a hidden page answers the first at once but gets no animation frame (and clamps its timers)
+      wc.executeJavaScript?.('document.visibilityState')
         .then((v) => {
-          answer = `the page answered in ${Date.now() - t0} ms: ${String(v)}`;
+          vis = String(v);
+          visMs = Date.now() - t0;
+        })
+        .catch(() => undefined);
+      wc.executeJavaScript?.('new Promise((r) => requestAnimationFrame(() => r(1)))')
+        .then(() => {
+          frameMs = Date.now() - t0;
         })
         .catch(() => undefined);
     } catch {
       /* no ping */
     }
-    return () => answer;
+    return () => {
+      if (vis === null) return `the page's JS did not answer within ${DEAF_PROBE_MS} ms`;
+      const frame = frameMs === null ? `no animation frame within ${DEAF_PROBE_MS} ms` : `an animation frame in ${frameMs} ms`;
+      return `the page answered in ${visMs} ms: ${vis}, ${frame}`;
+    };
   }
 
   /**
@@ -1339,10 +1363,16 @@ export class OverlayManager {
     const heardBefore = o.heardAt;
     const quietFor = Number.isFinite(heardBefore) ? `${Math.round((now - heardBefore) / 1000)} s` : 'since it loaded';
     // the other checks keep running meanwhile: this is one injected move, not a diagnosis
-    if (!this.injectMove(o)) return;
+    o.quietProbing = true;
+    o.quietHeard = false;
+    if (!this.injectMove(o)) {
+      o.quietProbing = false;
+      return;
+    }
     const t = setTimeout(() => {
+      o.quietProbing = false;
       if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
-      if (o.heardAt > heardBefore) {
+      if (o.quietHeard) {
         // listening, only unfed: the re-arm is the cure; say so at most every QUIET_HEARD_LOG_MS
         if (Date.now() - this.quietHeardLoggedAt >= QUIET_HEARD_LOG_MS) {
           this.quietHeardLoggedAt = Date.now();

@@ -705,6 +705,7 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
       om.pointerSeen(1);
       return n;
     };
+    vi.advanceTimersByTime(30_000); // no quiet probe in a window's first 30 s
     for (let t = 0; t < 10_000; t += 50) {
       cursorAt = { x: 200 + (t % 400), y: 300 }; // moving far from every pet: forwarding loss here is the rescue's business
       vi.advanceTimersByTime(50);
@@ -1175,7 +1176,8 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
     h.state.logs = dir;
     const { om, win } = await setup('darwin');
-    (win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> }).executeJavaScript = () => Promise.resolve('visible, an animation frame in 16 ms');
+    (win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> }).executeJavaScript = (c) => Promise.resolve(c.includes('requestAnimationFrame') ? 1 : 'visible');
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS); // no quiet probe in a window's first 30 s
     await wander(om, 5000, true); // healthy for a while
     expect(om.rebuilds).toBe(0);
     // deaf from here: the cursor keeps moving over the overlay, nowhere near the pet
@@ -1185,7 +1187,7 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     expect(probes(win)).toBe(2); // the quiet probe, then the diagnosis's
     const log = readFileSync(join(dir, 'overlay.log'), 'utf8').split('\n').filter(Boolean);
     expect(log.some((l) => /deaf: the page heard none of the cursor's moves over its window \(last heard \d+ s ago\) and does not hear a move injected into Chromium/.test(l))).toBe(true);
-    expect(log.some((l) => /probe: the page does not hear a move injected into Chromium either, so its own input path is stuck; the page answered in \d+ ms: visible, an animation frame in 16 ms/.test(l))).toBe(true);
+    expect(log.some((l) => /probe: the page does not hear a move injected into Chromium either, so its own input path is stuck; the page answered in \d+ ms: visible, an animation frame in \d+ ms/.test(l))).toBe(true);
     expect(log.some((l) => / strike: /.test(l))).toBe(false);
     om.destroy();
   });
@@ -1194,11 +1196,41 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
     h.state.logs = dir;
     const { om, win } = await setup('darwin');
-    (win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> }).executeJavaScript = () => new Promise(() => undefined);
+    const js = win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> };
+    js.executeJavaScript = () => new Promise(() => undefined);
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
     await wander(om, QUIET_MS + 3000);
     vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
-    const log = readFileSync(join(dir, 'overlay.log'), 'utf8');
-    expect(log).toMatch(/its own input path is stuck; the page's JS did not answer within 400 ms/);
+    expect(readFileSync(join(dir, 'overlay.log'), 'utf8')).toMatch(/its own input path is stuck; the page's JS did not answer within 400 ms/);
+    om.destroy();
+  });
+
+  it('macOS: a hidden page answers, but gets no animation frame: the probe line says hidden, not "no answer"', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
+    h.state.logs = dir;
+    const { om, win } = await setup('darwin');
+    const js = win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> };
+    js.executeJavaScript = (c) => (c.includes('requestAnimationFrame') ? new Promise(() => undefined) : Promise.resolve('hidden'));
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
+    await wander(om, QUIET_MS + 3000);
+    vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
+    expect(readFileSync(join(dir, 'overlay.log'), 'utf8')).toMatch(/its own input path is stuck; the page answered in \d+ ms: hidden, no animation frame within 400 ms/);
+    om.destroy();
+  });
+
+  it('macOS: no quiet probe in a fresh window\'s first 30 s, so a page still loading after a rebuild never asks for a relaunch', async () => {
+    const { om, win, still } = await setup('darwin');
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
+    await wander(om, QUIET_MS + 3000);
+    vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    const fresh = h.FakeWin.all.at(-1)!;
+    expect(fresh).not.toBe(win);
+    fresh.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    await wander(om, 10_000); // the fresh page hears nothing yet, far from the pet
+    vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
+    expect([probes(fresh), om.rebuilds, still.length]).toEqual([0, 1, 0]);
     om.destroy();
   });
 
@@ -1207,6 +1239,7 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     h.state.logs = dir;
     const { om, win } = await setup('darwin');
     hearsInjected(om, win);
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
     await wander(om, QUIET_PROBE_GAP_MS - 1000);
     expect(probes(win)).toBe(1);
     await wander(om, 2 * QUIET_PROBE_GAP_MS);
