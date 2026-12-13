@@ -14,6 +14,12 @@ export const HEALTH_MS = 30 * 60_000;
 export const DEAF_PROBE_MS = 400;
 /** a quiet probe that the page heard (only macOS's forwarding was lost) is logged at most this often */
 export const QUIET_HEARD_LOG_MS = 10 * 60_000;
+/** how long a quiet probe waits for the page to hear its move (nobody is waiting on it, so longer than DEAF_PROBE_MS:
+ * a healthy page that is only busy, throttled or in Low Power Mode must not look deaf) */
+export const QUIET_PROBE_MS = 1000;
+/** at most one window rebuild started by the quiet check this often (across all displays): a Mac where the probe keeps
+ * missing for some other reason must never see its pets reloaded every 30 s; the visit checks still cover it meanwhile */
+export const QUIET_REBUILD_GAP_MS = 10 * 60_000;
 /** why no app is getting pointer events right now (OverlayManager.setSystemAway) */
 export type SystemAway = 'locked' | 'asleep' | 'session';
 /** Windows / Linux: the deaf check's cursor sample while no overlay is shown */
@@ -1259,9 +1265,11 @@ export class OverlayManager {
    * window (a fresh window and renderer). (3) If a rebuilt window goes deaf again within DEAF_RECUR_MS, ask for a
    * relaunch (index.ts: at most once per 10 minutes), and rebuild anyway in case the relaunch is not allowed.
    */
-  private onDeaf(o: Overlay, why: string, firm = true): void {
+  private onDeaf(o: Overlay, why: string, firm = true, quiet = false): void {
     const now = Date.now();
     if (this.destroyed || o.diagnosing) return;
+    // a quiet probe still in flight: from here a pointer-seen answers this diagnosis (heardAt), not the quiet probe
+    o.quietProbing = false;
     const sinceRebuild = now - o.rebuiltAt;
     this.deafDetections++;
     // without firm evidence (no move while the window took the clicks: perhaps only macOS's forwarding was lost) a
@@ -1290,13 +1298,21 @@ export class OverlayManager {
       o.diagnosing = false;
       // the display went away, or its window was replaced (crash reload, sync) while the probe ran: nothing to rebuild
       if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
+      const heard = o.heardAt > heardBefore;
       if (injected) {
         overlayLog(
-          (o.heardAt > heardBefore
+          (heard
             ? `display ${o.display.id}: probe: the page hears a move injected into Chromium, so the OS window stopped handing it pointer events`
-            : `display ${o.display.id}: probe: the page does not hear a move injected into Chromium either, so its own input path is stuck`) + `; ${page()}`,
+            : `display ${o.display.id}: probe: the page does not hear a move injected into Chromium either, so its own input path is stuck`) + `; ${page.text()}`,
         );
       }
+      // the quiet check's evidence was one missed probe: a page that hears this one was only slow (busy, throttled),
+      // and the cursor never came to a pet, so there is nothing to rebuild; re-arm macOS's forwarding instead
+      if (quiet && heard) {
+        this.rearmForwarding();
+        return;
+      }
+      if (quiet) this.quietRebuiltAt = Date.now();
       this.rebuild(o);
     }, DEAF_PROBE_MS);
     (t as { unref?: () => void }).unref?.();
@@ -1322,7 +1338,7 @@ export class OverlayManager {
    * still gets animation frames. The answer goes on the probe's log line, so the next real event says which layer
    * broke: a page that answers with frames has only lost its input; no answer means its main thread is stuck.
    */
-  private pagePing(o: Overlay): () => string {
+  private pagePing(o: Overlay): { text(): string; visibility(): string | null } {
     const t0 = Date.now();
     let vis: string | null = null;
     let visMs = 0;
@@ -1344,10 +1360,14 @@ export class OverlayManager {
     } catch {
       /* no ping */
     }
-    return () => {
-      if (vis === null) return `the page's JS did not answer within ${DEAF_PROBE_MS} ms`;
-      const frame = frameMs === null ? `no animation frame within ${DEAF_PROBE_MS} ms` : `an animation frame in ${frameMs} ms`;
-      return `the page answered in ${visMs} ms: ${vis}, ${frame}`;
+    return {
+      text: () => {
+        const ms = Date.now() - t0;
+        if (vis === null) return `the page's JS did not answer within ${ms} ms`;
+        const frame = frameMs === null ? `no animation frame within ${ms} ms` : `an animation frame in ${frameMs} ms`;
+        return `the page answered in ${visMs} ms: ${vis}, ${frame}`;
+      },
+      visibility: () => vis,
     };
   }
 
@@ -1365,13 +1385,16 @@ export class OverlayManager {
     // the other checks keep running meanwhile: this is one injected move, not a diagnosis
     o.quietProbing = true;
     o.quietHeard = false;
+    const page = this.pagePing(o);
     if (!this.injectMove(o)) {
       o.quietProbing = false;
       return;
     }
     const t = setTimeout(() => {
+      // a diagnosis started meanwhile (onDeaf clears quietProbing): it owns this page now
+      if (!o.quietProbing) return;
       o.quietProbing = false;
-      if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
+      if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed() || o.diagnosing) return;
       if (o.quietHeard) {
         // listening, only unfed: the re-arm is the cure; say so at most every QUIET_HEARD_LOG_MS
         if (Date.now() - this.quietHeardLoggedAt >= QUIET_HEARD_LOG_MS) {
@@ -1381,15 +1404,29 @@ export class OverlayManager {
         this.rearmForwarding();
         return;
       }
-      // two moves injected into Chromium go unheard (this one and the diagnosis's): the page's own input path is stuck,
-      // which is firm evidence (a page that only lost macOS's forwarding hears them)
-      this.onDeaf(o, `the page heard none of the cursor's moves over its window (last heard ${this.heardAgo(o, Date.now())}) and does not hear a move injected into Chromium`, true);
-    }, DEAF_PROBE_MS);
+      // a page that says it is hidden is not on screen (a fullscreen app's Space on another display, the display asleep,
+      // a screen saver): macOS hands it nothing and Chromium holds its moves for the next frame, which never comes.
+      // Nobody can see or click its pets, and a fresh window would be hidden too: not deaf
+      const vis = page.visibility();
+      if (vis !== null && vis !== 'visible') {
+        if (Date.now() - this.quietHeardLoggedAt >= QUIET_HEARD_LOG_MS) {
+          this.quietHeardLoggedAt = Date.now();
+          overlayLog(`display ${o.display.id}: quiet: the page heard none of the cursor's moves over it for ${quietFor}, nor a move injected into Chromium, but it is ${vis} (not on screen): left alone; ${page.text()}`);
+        }
+        return;
+      }
+      if (Date.now() - this.quietRebuiltAt < QUIET_REBUILD_GAP_MS) return; // the visit checks cover it meanwhile
+      // the diagnosis injects a second move: only a page that misses both is rebuilt. Never firm: one check that never
+      // saw the cursor on a pet must not ask for a relaunch (the visit checks still can)
+      this.onDeaf(o, `the page heard none of the cursor's moves over its window (last heard ${this.heardAgo(o, Date.now())}) and does not hear a move injected into Chromium (${page.text()})`, false, true);
+    }, QUIET_PROBE_MS);
     (t as { unref?: () => void }).unref?.();
   }
 
-  /** when the last "quiet, but the page hears an injected move" line was written */
+  /** when the last "quiet, but the page hears an injected move" (or "is hidden") line was written */
   private quietHeardLoggedAt = -Infinity;
+  /** when the quiet check last had a window rebuilt (QUIET_REBUILD_GAP_MS) */
+  private quietRebuiltAt = -Infinity;
 
   /**
    * Replace a deaf page's window. The new window goes through the normal create path (click-through, placed at the

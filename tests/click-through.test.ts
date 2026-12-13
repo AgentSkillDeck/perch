@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEAF_PROBE_MS, QUIET_HEARD_LOG_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
+import { DEAF_PROBE_MS, QUIET_HEARD_LOG_MS, QUIET_PROBE_MS, QUIET_REBUILD_GAP_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
 import { buildReport, issueLink, MAX_ISSUE_URL } from '../src/shared/bug-report.js';
 import { AX_WATCH_MS, axWatchStrikes, DEAF_STRIKES, deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, quietStep, QUIET_MIN_MOVES, QUIET_MS, QUIET_PROBE_GAP_MS, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
@@ -1205,16 +1205,54 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     om.destroy();
   });
 
-  it('macOS: a hidden page answers, but gets no animation frame: the probe line says hidden, not "no answer"', async () => {
+  it('macOS: a hidden page (not on screen: a fullscreen Space on another display, the display asleep) is left alone, never rebuilt', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
     h.state.logs = dir;
-    const { om, win } = await setup('darwin');
+    const { om, win, still } = await setup('darwin');
     const js = win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> };
     js.executeJavaScript = (c) => (c.includes('requestAnimationFrame') ? new Promise(() => undefined) : Promise.resolve('hidden'));
     vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
+    await wander(om, 5 * QUIET_PROBE_GAP_MS); // minutes of motion over a hidden page: probed every 30 s, nothing more
+    vi.advanceTimersByTime(QUIET_PROBE_MS + DEAF_PROBE_MS + 50);
+    expect([om.rebuilds, om.deafDetections, still.length]).toEqual([0, 0, 0]);
+    expect(probes(win)).toBe(5);
+    const lines = readFileSync(join(dir, 'overlay.log'), 'utf8').split('\n').filter((l) => / quiet: /.test(l));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/but it is hidden \(not on screen\): left alone; the page answered in \d+ ms: hidden, no animation frame within \d+ ms/);
+    om.destroy();
+  });
+
+  it('macOS: a busy page that misses the quiet probe but hears the diagnosis\'s move is not rebuilt (it was only slow)', async () => {
+    const { om, win } = await setup('darwin');
+    let n = 0;
+    win.webContents.sendInputEvent = (e: unknown) => {
+      const k = win.sent.push(['input', e]);
+      if (++n >= 2) om.pointerSeen(1); // the first injected move goes unanswered in time, the second is heard
+      return k;
+    };
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
     await wander(om, QUIET_MS + 3000);
-    vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
-    expect(readFileSync(join(dir, 'overlay.log'), 'utf8')).toMatch(/its own input path is stuck; the page answered in \d+ ms: hidden, no animation frame within 400 ms/);
+    vi.advanceTimersByTime(QUIET_PROBE_MS + DEAF_PROBE_MS + 50);
+    expect(probes(win)).toBe(2);
+    expect(om.rebuilds).toBe(0);
+    expect(win.forward).toBe(true);
+    om.destroy();
+  });
+
+  it('macOS: the quiet check never asks for a relaunch, and rebuilds at most once every 10 minutes', async () => {
+    const { om, still } = await setup('darwin');
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
+    await wander(om, QUIET_MS + 3000);
+    vi.advanceTimersByTime(QUIET_PROBE_MS + DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    // the fresh page never hears anything either (whatever the cause): the cursor wanders for minutes, far from the pet
+    const fresh = h.FakeWin.all.at(-1)!;
+    fresh.handlers['did-finish-load']();
+    om.setShape(1, { full: false, rects: [core], hits: [core] });
+    await wander(om, QUIET_REBUILD_GAP_MS - 60_000);
+    vi.advanceTimersByTime(QUIET_PROBE_MS + DEAF_PROBE_MS + 50);
+    expect([om.rebuilds, still.length]).toEqual([1, 0]);
+    expect(probes(fresh)).toBeGreaterThan(1); // still probing (and re-arming), only not rebuilding
     om.destroy();
   });
 
