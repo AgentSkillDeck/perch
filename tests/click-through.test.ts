@@ -6,9 +6,9 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEAF_PROBE_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
+import { DEAF_PROBE_MS, QUIET_HEARD_LOG_MS, REARM_FORWARDING_MS } from '../src/main/overlay-manager.js';
 import { buildReport, issueLink, MAX_ISSUE_URL } from '../src/shared/bug-report.js';
-import { AX_WATCH_MS, axWatchStrikes, DEAF_STRIKES, deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
+import { AX_WATCH_MS, axWatchStrikes, DEAF_STRIKES, deafStep, petCores, visitStep, NEW_VISIT, DEAF_STRIKE_WINDOW_MS, STRIKE_DWELL_MS, healStep, shouldRelaunchForDeafness, DEAF_RELAUNCH_MIN_GAP_MS, DEAF_GAP_MS, DEAF_MS, DEAF_REBUILD_COOLDOWN_MS, HEAL_DWELL_MS, holdStep, MAX_HOLD_MS, pointInRegions, quietStep, QUIET_MIN_MOVES, QUIET_MS, QUIET_PROBE_GAP_MS, regionsToGlobal, watchdogStep, WATCHDOG_GRACE_MS } from '../src/main/click-through.js';
 
 describe('click-through watchdog (pure)', () => {
   const regions = [{ x: 100, y: 100, width: 50, height: 40 }];
@@ -697,12 +697,19 @@ describe.skipIf(process.platform !== 'darwin')('regression: a deaf overlay page 
   });
 
   it('a page that hears the pointer is never rebuilt, nor one far from the cursor, nor under a native dialog', async () => {
-    const { om } = await setup();
+    const { om, win } = await setup();
     wiggle(om, 10_000, true);
+    // macOS stopped forwarding moves, but the page hears a move injected into Chromium (the quiet probe): not deaf
+    win.webContents.sendInputEvent = (e: unknown) => {
+      const n = win.sent.push(['input', e]);
+      om.pointerSeen(1);
+      return n;
+    };
     for (let t = 0; t < 10_000; t += 50) {
       cursorAt = { x: 200 + (t % 400), y: 300 }; // moving far from every pet: forwarding loss here is the rescue's business
       vi.advanceTimersByTime(50);
     }
+    expect(win.sent.some((m) => m[0] === 'input')).toBe(true); // probed once
     let checked = false;
     await om.yieldForDialog(async () => {
       wiggle(om, 5000, false);
@@ -976,6 +983,15 @@ describe('regression: deaf pages are caught on every platform, from main alone (
   it("macOS: a deaf page whose renderer hands the clicks back after every force is still rebuilt (main's own samples), but never relaunched", async () => {
     const { om, still } = await setup('darwin');
     const win = h.FakeWin.all[0];
+    // the OS stopped handing it pointer events, but it hears a move injected into Chromium (probes): never firm
+    const hearsInjected = (w: InstanceType<typeof h.FakeWin>) => {
+      w.webContents.sendInputEvent = (e: unknown) => {
+        const n = w.sent.push(['input', e]);
+        om.pointerSeen(1);
+        return n;
+      };
+    };
+    hearsInjected(win);
     const send = win.webContents.send;
     // the page hears nothing, but its JS still runs: each force-interactive is answered "not over the pet"
     win.webContents.send = (...a: unknown[]) => {
@@ -988,6 +1004,7 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
     expect(om.rebuilds).toBe(1);
     const fresh = h.FakeWin.all.at(-1)!;
+    hearsInjected(fresh);
     fresh.handlers['did-finish-load']();
     om.setShape(1, { full: false, rects: [core], hits: [core] });
     fresh.webContents.send = (...a: unknown[]) => {
@@ -1134,6 +1151,103 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     expect(lines).toHaveLength(1);
     om.destroy();
   });
+
+  // ---- v3, the quiet check (Laxman's v0.1.16, 8 Dec 2026: deaf at 21:20:54Z, caught at 21:27:08Z, 374 s later) ----
+
+  /** The cursor wanders over the display, never near the pet (typing, reading, using other apps): `ms` of motion. */
+  async function wander(om: { pointerSeen(id: number): void }, ms: number, heard = false) {
+    for (let t = 0; t < ms; t += 100) {
+      cursorAt = { x: 200 + ((t / 100) % 20) * 30, y: 200 + ((t / 100) % 7) * 25 };
+      if (heard && t % 200 === 0) om.pointerSeen(1);
+      await vi.advanceTimersByTimeAsync(100); // the page ping's answer is a promise
+    }
+  }
+  const hearsInjected = (om: { pointerSeen(id: number): void }, w: InstanceType<typeof h.FakeWin>) => {
+    w.webContents.sendInputEvent = (e: unknown) => {
+      const n = w.sent.push(['input', e]);
+      om.pointerSeen(1);
+      return n;
+    };
+  };
+  const probes = (w: InstanceType<typeof h.FakeWin>) => w.sent.filter((m) => m[0] === 'input').length;
+
+  it('macOS: a page that stops hearing is rebuilt within seconds while the cursor wanders far from the pet (no visit needed)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
+    h.state.logs = dir;
+    const { om, win } = await setup('darwin');
+    (win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> }).executeJavaScript = () => Promise.resolve('visible, an animation frame in 16 ms');
+    await wander(om, 5000, true); // healthy for a while
+    expect(om.rebuilds).toBe(0);
+    // deaf from here: the cursor keeps moving over the overlay, nowhere near the pet
+    await wander(om, QUIET_MS + 3000);
+    vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(1);
+    expect(probes(win)).toBe(2); // the quiet probe, then the diagnosis's
+    const log = readFileSync(join(dir, 'overlay.log'), 'utf8').split('\n').filter(Boolean);
+    expect(log.some((l) => /deaf: the page heard none of the cursor's moves over its window \(last heard \d+ s ago\) and does not hear a move injected into Chromium/.test(l))).toBe(true);
+    expect(log.some((l) => /probe: the page does not hear a move injected into Chromium either, so its own input path is stuck; the page answered in \d+ ms: visible, an animation frame in 16 ms/.test(l))).toBe(true);
+    expect(log.some((l) => / strike: /.test(l))).toBe(false);
+    om.destroy();
+  });
+
+  it('macOS: the probe line says so when the page\'s JS does not answer either', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
+    h.state.logs = dir;
+    const { om, win } = await setup('darwin');
+    (win.webContents as unknown as { executeJavaScript: (c: string) => Promise<unknown> }).executeJavaScript = () => new Promise(() => undefined);
+    await wander(om, QUIET_MS + 3000);
+    vi.advanceTimersByTime(2 * DEAF_PROBE_MS + 50);
+    const log = readFileSync(join(dir, 'overlay.log'), 'utf8');
+    expect(log).toMatch(/its own input path is stuck; the page's JS did not answer within 400 ms/);
+    om.destroy();
+  });
+
+  it('macOS: a page that only lost macOS\'s forwarding hears the injected move: re-armed, never rebuilt, probed at most every 30 s, logged once', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
+    h.state.logs = dir;
+    const { om, win } = await setup('darwin');
+    hearsInjected(om, win);
+    await wander(om, QUIET_PROBE_GAP_MS - 1000);
+    expect(probes(win)).toBe(1);
+    await wander(om, 2 * QUIET_PROBE_GAP_MS);
+    expect(probes(win)).toBe(3);
+    vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+    expect([om.rebuilds, om.deafDetections]).toEqual([0, 0]);
+    expect(win.forward).toBe(true);
+    const lines = readFileSync(join(dir, 'overlay.log'), 'utf8').split('\n').filter((l) => / quiet: /.test(l));
+    expect(lines).toHaveLength(1); // at most every QUIET_HEARD_LOG_MS
+    expect(QUIET_HEARD_LOG_MS).toBeGreaterThan(3 * QUIET_PROBE_GAP_MS);
+    expect(lines[0]).toMatch(/hears a move injected into Chromium: macOS stopped forwarding moves \(re-armed\)/);
+    om.destroy();
+  });
+
+  it('macOS: no quiet probe with the screen locked, under a native dialog, while a pet is held, or with the cursor still', async () => {
+    const { om, win } = await setup('darwin');
+    om.setSystemAway('locked', true);
+    await wander(om, 3 * QUIET_MS);
+    om.setSystemAway('locked', false);
+    vi.advanceTimersByTime(3500);
+    await om.yieldForDialog(async () => {
+      await wander(om, 3 * QUIET_MS);
+    });
+    om.broadcastPet({ ...snap, mode: 'drag' } as never);
+    await wander(om, 3 * QUIET_MS);
+    om.broadcastPet(snap as never);
+    vi.advanceTimersByTime(4 * QUIET_MS); // still
+    expect(probes(win)).toBe(0);
+    expect(om.rebuilds).toBe(0);
+    om.destroy();
+  });
+
+  for (const platform of ['win32', 'linux'] as const) {
+    it(`${platform}: no quiet check (Linux has no forwarding; Windows keeps the visit check)`, async () => {
+      const { om, win } = await setup(platform);
+      await wander(om, 4 * QUIET_MS);
+      vi.advanceTimersByTime(DEAF_PROBE_MS + 50);
+      expect([probes(win), om.rebuilds]).toEqual([0, 0]);
+      om.destroy();
+    });
+  }
 
   it('overlay.log: a first line with the version, OS and accessibility, then each strike, the diagnosis, the probe and the rebuild', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'perch-overlay-log-'));
@@ -1358,5 +1472,37 @@ describe.skipIf(process.platform === 'linux')('OverlayManager.onAccessibilityCha
     vi.advanceTimersByTime(REARM_FORWARDING_MS * 3);
     expect(log().split('\n').filter((l) => /accessibility on \(/.test(l))).toHaveLength(lines.length); // once per change
     om.destroy();
+  });
+});
+
+describe('quiet check (pure, click-through.ts quietStep)', () => {
+  const run = (samples: { at: number; moved: boolean; heardAt?: number; live?: boolean }[]) => {
+    let st = { since: null as number | null, moves: 0 };
+    const fired: number[] = [];
+    for (const x of samples) {
+      const r = quietStep({ now: x.at, live: x.live ?? true, moved: x.moved, heardAt: x.heardAt ?? -Infinity, since: st.since, moves: st.moves });
+      st = { since: r.since, moves: r.moves };
+      if (r.fire) fired.push(x.at);
+    }
+    return fired;
+  };
+  const moving = (from: number, n: number, every = 250) => Array.from({ length: n }, (_, i) => ({ at: from + i * every, moved: true }));
+
+  it('fires after QUIET_MS and QUIET_MIN_MOVES of unheard motion, once, then counts again', () => {
+    const f = run(moving(0, 2 * QUIET_MIN_MOVES + 2));
+    expect(f[0]).toBe(Math.max((QUIET_MIN_MOVES - 1) * 250, QUIET_MS));
+    expect(f).toHaveLength(2);
+  });
+
+  it('pauses do not reset the count (a deaf page stays deaf), but too few moves never fire', () => {
+    expect(run([...moving(0, 6), ...moving(20_000, 6)])).toEqual([20_000 + 5 * 250]);
+    expect(run(moving(0, QUIET_MIN_MOVES - 1, 1000))).toEqual([]);
+  });
+
+  it('anything heard since the run began, or not live, starts over', () => {
+    const heard = moving(0, 20).map((x) => ({ ...x, heardAt: x.at >= 2000 ? 2000 : -Infinity }));
+    expect(run(heard)).toEqual([]);
+    const away = moving(0, 30).map((x) => ({ ...x, live: x.at !== 2000 }));
+    expect(run(away)).toEqual([2250 + Math.max((QUIET_MIN_MOVES - 1) * 250, QUIET_MS)]);
   });
 });

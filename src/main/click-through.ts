@@ -272,6 +272,59 @@ export function deafStep(i: DeafInput, deafMs = DEAF_MS): DeafResult {
 }
 
 /**
+ * Deaf overlay, v3: the quiet check (macOS). The overlay covers the whole display and, while click-through, macOS
+ * forwards it every pointer move, so a healthy page hears the cursor wherever it goes, not only on a pet. Laxman's
+ * v0.1.16 page went deaf at 21:20:54Z on 8 Dec 2026, and deafStep caught it only at 21:27:08Z, 374 s later, when the
+ * cursor finally stayed on the pet's window long enough: the visit and deafStep checks wait for someone to come to a
+ * pet. missedMove saw the very first unheard move, but only re-arms forwarding.
+ *
+ * quietStep counts main's own moving samples over a live overlay that its page did not hear. After QUIET_MS and
+ * QUIET_MIN_MOVES with nothing heard (the 2 s re-arm has had its chance), main injects one move into Chromium
+ * (OverlayManager.quietProbe): a page that hears it only lost macOS's forwarding, and is left alone; a page that does
+ * not hear it either has a stuck input path (what the 8 Dec probe found), and goes to the deaf diagnosis (a second
+ * probe, then a rebuild) before anyone has to try clicking the pet. Linux has no forwarding, so the check is macOS only.
+ */
+export const QUIET_MS = 3000;
+/** at least this many moving samples over the overlay, with nothing heard (the rescue samples 4–20 times a second
+ * while the cursor moves, so about 3 s of motion) */
+export const QUIET_MIN_MOVES = 12;
+/** at most one quiet probe per overlay this often (a Mac whose forwarding stays lost must not be probed nonstop) */
+export const QUIET_PROBE_GAP_MS = 30_000;
+
+export interface QuietInput {
+  now: number;
+  /** the overlay is shown and ready, nothing is held, no dialog, the screen is not locked or asleep */
+  live: boolean;
+  /** the cursor moved (≥ MOVE_EPS_PX) over this overlay since the previous sample */
+  moved: boolean;
+  /** when the page last reported a pointer move (-Infinity: never) */
+  heardAt: number;
+  /** first moving sample of the current unheard run (null: none) */
+  since: number | null;
+  /** moving samples counted in the run */
+  moves: number;
+}
+
+export interface QuietResult {
+  since: number | null;
+  moves: number;
+  /** probe the page: it heard none of the cursor's moves for QUIET_MS */
+  fire: boolean;
+}
+
+export function quietStep(i: QuietInput): QuietResult {
+  const reset: QuietResult = { since: null, moves: 0, fire: false };
+  if (!i.live) return reset;
+  // anything heard since the run began proves the page is listening (pauses don't: a deaf page stays deaf)
+  if (i.since !== null && i.heardAt >= i.since - POINTER_SEEN_MS) return reset;
+  if (!i.moved) return { since: i.since, moves: i.moves, fire: false };
+  const since = i.since ?? i.now;
+  const moves = i.moves + 1;
+  if (moves >= QUIET_MIN_MOVES && i.now - since >= QUIET_MS && i.now - i.heardAt >= QUIET_MS) return { ...reset, fire: true };
+  return { since, moves, fire: false };
+}
+
+/**
  * Last resort for a deaf overlay: a rebuilt window went deaf again, so Perch relaunches (the one cure seen to work on
  * the user's Mac). Never twice within DEAF_RELAUNCH_MIN_GAP_MS, so a Mac where it keeps happening cannot loop.
  */

@@ -1,5 +1,5 @@
 import { cancelOpenDialogs, dialogActive, yieldForDialog, OVERLAY_LEVEL } from './dialog-yield.js';
-import { allPetsAsleep, axWatchStrikes, deafStep, distanceToRegions, healStep, holdStep, missedMove, petCores, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, visitStep, watchdogStep, DEAF_RECUR_MS, DEAF_REBUILD_COOLDOWN_MS, MOVE_EPS_PX, NEW_VISIT, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS, type VisitState } from './click-through.js';
+import { allPetsAsleep, axWatchStrikes, deafStep, quietStep, distanceToRegions, healStep, holdStep, missedMove, petCores, pointInRegions, regionsToGlobal, rescueDelayMs, rescueStep, visitStep, watchdogStep, DEAF_RECUR_MS, DEAF_REBUILD_COOLDOWN_MS, MOVE_EPS_PX, NEW_VISIT, QUIET_PROBE_GAP_MS, RESCUE_INTERVAL_MS, RESCUE_MAX_MS, WATCHDOG_INTERVAL_MS, type VisitState } from './click-through.js';
 import { gridDelay } from '../shared/tick-grid.js';
 import { app, BrowserWindow, nativeTheme, screen, type Display } from 'electron';
 import { appendFileSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
@@ -12,6 +12,8 @@ export const REARM_FORWARDING_MS = 2000;
 export const HEALTH_MS = 30 * 60_000;
 /** how long the deaf diagnosis waits for the page to hear the move main injected */
 export const DEAF_PROBE_MS = 400;
+/** a quiet probe that the page heard (only macOS's forwarding was lost) is logged at most this often */
+export const QUIET_HEARD_LOG_MS = 10 * 60_000;
 /** why no app is getting pointer events right now (OverlayManager.setSystemAway) */
 export type SystemAway = 'locked' | 'asleep' | 'session';
 /** Windows / Linux: the deaf check's cursor sample while no overlay is shown */
@@ -60,6 +62,10 @@ interface Overlay {
   rebuiltAt: number;
   /** deaf check v2 (click-through.ts visitStep): the cursor's current visit to a pet and the strikes so far */
   visit: VisitState;
+  /** deaf check v3 (click-through.ts quietStep): the cursor's unheard moves over this overlay, and the last quiet probe */
+  quietSince: number | null;
+  quietMoves: number;
+  quietProbeAt: number;
   /** a deaf page is being diagnosed before its window is rebuilt */
   diagnosing: boolean;
 }
@@ -412,6 +418,9 @@ export class OverlayManager {
       deafLast: null,
       rebuiltAt: -Infinity,
       visit: NEW_VISIT,
+      quietSince: null,
+      quietMoves: 0,
+      quietProbeAt: -Infinity,
       diagnosing: false,
     };
     this.overlays.set(d.id, overlay);
@@ -1031,6 +1040,7 @@ export class OverlayManager {
     let under: Overlay | null = null;
     const moved = !!this.rescuePrev && Math.hypot(cursor.x - this.rescuePrev.x, cursor.y - this.rescuePrev.y) >= MOVE_EPS_PX;
     const deaf: { o: Overlay; why: string; firm: boolean }[] = [];
+    const quiet: Overlay[] = [];
     // a drag or squish captures the pointer in its own window: no deaf check while anything is held (a lost release
     // still ends that after MAX_HOLD_MS, as for the watchdog)
     const lead = this.lastPet;
@@ -1092,10 +1102,16 @@ export class OverlayManager {
         this.deafStrikes++;
         overlayLog(`display ${o.display.id}: strike: the cursor came onto a pet at ${Math.round(cursor.x)},${Math.round(cursor.y)} and moved there, and the page heard nothing (last heard ${this.heardAgo(o, now)})`);
       }
+      // v3: the cursor moves anywhere over the overlay and the page hears none of it (click-through.ts quietStep)
+      const q = quietStep({ now, live: mac && live && !held, moved: moved && inFrame, heardAt: o.heardAt, since: o.quietSince, moves: o.quietMoves });
+      o.quietSince = q.since;
+      o.quietMoves = q.moves;
+      if (q.fire && !d.fire && !v.fire && now - o.quietProbeAt >= QUIET_PROBE_GAP_MS) quiet.push(o);
       if (d.fire) deaf.push({ o, firm: true, why: `the page has heard no pointer (last heard ${this.heardAgo(o, now)}) while the cursor moved ${o.interactive ? 'over the window taking clicks' : 'over a pet'}` });
       else if (v.fire) deaf.push({ o, firm: v.firm, why: `the page heard nothing on ${need === 1 ? 'a visit to a pet just after an accessibility change' : 'two visits to a pet in a row'}${v.firm ? ', while the window took the clicks' : ''} (last heard ${this.heardAgo(o, now)})` });
     }
     for (const { o, why, firm } of deaf) this.onDeaf(o, why, firm);
+    for (const o of quiet) this.quietProbe(o, now);
     const missed = missedMove({ prev: this.rescuePrev, cursor, covered: !!under && !dialog, heardAt: under?.heardAt ?? -Infinity });
     this.cursorMoved = moved;
     this.rescuePrev = { x: cursor.x, y: cursor.y, at: now };
@@ -1255,34 +1271,95 @@ export class OverlayManager {
     overlayLog(`display ${o.display.id}: deaf: ${why} (${this.describe(o)})`);
     o.diagnosing = true;
     const heardBefore = o.heardAt;
-    let injected = false;
-    try {
-      const cur = screen.getCursorScreenPoint();
-      const b = o.display.bounds;
-      const f = o.frame ?? { x: 0, y: 0 };
-      const wc = o.win.webContents as { sendInputEvent?: (e: { type: 'mouseMove'; x: number; y: number }) => void };
-      if (wc.sendInputEvent) {
-        wc.sendInputEvent({ type: 'mouseMove', x: Math.round(cur.x - b.x - f.x), y: Math.round(cur.y - b.y - f.y) });
-        injected = true;
-      }
-    } catch {
-      /* no probe */
-    }
+    const page = this.pagePing(o);
+    const injected = this.injectMove(o);
     const t = setTimeout(() => {
       o.diagnosing = false;
       // the display went away, or its window was replaced (crash reload, sync) while the probe ran: nothing to rebuild
       if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
       if (injected) {
         overlayLog(
-          o.heardAt > heardBefore
+          (o.heardAt > heardBefore
             ? `display ${o.display.id}: probe: the page hears a move injected into Chromium, so the OS window stopped handing it pointer events`
-            : `display ${o.display.id}: probe: the page does not hear a move injected into Chromium either, so its own input path is stuck`,
+            : `display ${o.display.id}: probe: the page does not hear a move injected into Chromium either, so its own input path is stuck`) + `; ${page()}`,
         );
       }
       this.rebuild(o);
     }, DEAF_PROBE_MS);
     (t as { unref?: () => void }).unref?.();
   }
+
+  /** Inject one pointer move at the cursor straight into the page's Chromium (below AppKit / Win32 / X11). */
+  private injectMove(o: Overlay): boolean {
+    try {
+      const cur = screen.getCursorScreenPoint();
+      const b = o.display.bounds;
+      const f = o.frame ?? { x: 0, y: 0 };
+      const wc = o.win.webContents as { sendInputEvent?: (e: { type: 'mouseMove'; x: number; y: number }) => void };
+      if (!wc.sendInputEvent) return false;
+      wc.sendInputEvent({ type: 'mouseMove', x: Math.round(cur.x - b.x - f.x), y: Math.round(cur.y - b.y - f.y) });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Ask the page, while a probe runs, whether its JS still answers, whether it thinks it is visible and whether it
+   * still gets animation frames. The answer goes on the probe's log line, so the next real event says which layer
+   * broke: a page that answers with frames has only lost its input; no answer means its main thread is stuck.
+   */
+  private pagePing(o: Overlay): () => string {
+    let answer = `the page's JS did not answer within ${DEAF_PROBE_MS} ms`;
+    try {
+      const wc = o.win.webContents as { executeJavaScript?: (code: string) => Promise<unknown> };
+      const t0 = Date.now();
+      wc.executeJavaScript?.(
+        `new Promise((r) => { const t = performance.now(); requestAnimationFrame(() => r('an animation frame in ' + Math.round(performance.now() - t) + ' ms')); setTimeout(() => r('no animation frame in 300 ms'), 300); }).then((f) => document.visibilityState + ', ' + f)`,
+      )
+        .then((v) => {
+          answer = `the page answered in ${Date.now() - t0} ms: ${String(v)}`;
+        })
+        .catch(() => undefined);
+    } catch {
+      /* no ping */
+    }
+    return () => answer;
+  }
+
+  /**
+   * The quiet check (click-through.ts quietStep): the cursor has moved over this overlay for a few seconds and its
+   * page heard none of it. Inject one move into Chromium: a page that hears it only lost macOS's forwarding (re-armed;
+   * nothing to rebuild), one that does not is deaf, and goes to the diagnosis (a second probe, then the rebuild) now,
+   * not when someone next tries to click a pet.
+   */
+  private quietProbe(o: Overlay, now: number): void {
+    if (this.destroyed || o.diagnosing) return;
+    o.quietProbeAt = now;
+    const heardBefore = o.heardAt;
+    const quietFor = Number.isFinite(heardBefore) ? `${Math.round((now - heardBefore) / 1000)} s` : 'since it loaded';
+    // the other checks keep running meanwhile: this is one injected move, not a diagnosis
+    if (!this.injectMove(o)) return;
+    const t = setTimeout(() => {
+      if (this.destroyed || this.overlays.get(o.display.id) !== o || o.win.isDestroyed()) return;
+      if (o.heardAt > heardBefore) {
+        // listening, only unfed: the re-arm is the cure; say so at most every QUIET_HEARD_LOG_MS
+        if (Date.now() - this.quietHeardLoggedAt >= QUIET_HEARD_LOG_MS) {
+          this.quietHeardLoggedAt = Date.now();
+          overlayLog(`display ${o.display.id}: quiet: the page heard none of the cursor's moves over it for ${quietFor}, but hears a move injected into Chromium: macOS stopped forwarding moves (re-armed)`);
+        }
+        this.rearmForwarding();
+        return;
+      }
+      // two moves injected into Chromium go unheard (this one and the diagnosis's): the page's own input path is stuck,
+      // which is firm evidence (a page that only lost macOS's forwarding hears them)
+      this.onDeaf(o, `the page heard none of the cursor's moves over its window (last heard ${this.heardAgo(o, Date.now())}) and does not hear a move injected into Chromium`, true);
+    }, DEAF_PROBE_MS);
+    (t as { unref?: () => void }).unref?.();
+  }
+
+  /** when the last "quiet, but the page hears an injected move" line was written */
+  private quietHeardLoggedAt = -Infinity;
 
   /**
    * Replace a deaf page's window. The new window goes through the normal create path (click-through, placed at the
