@@ -1256,6 +1256,26 @@ describe('regression: deaf pages are caught on every platform, from main alone (
     om.destroy();
   });
 
+  it('macOS: a deaf check that stops on its cooldown leaves an in-flight quiet probe alone (its answer is not the cursor)', async () => {
+    const { om, win } = await setup('darwin');
+    win.webContents.sendInputEvent = (e: unknown) => win.sent.push(['input', e]); // answered later, by hand
+    vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);
+    for (let t = 0; probes(win) === 0 && t < 20_000; t += 100) {
+      cursorAt = { x: 200 + ((t / 100) % 20) * 30, y: 200 + ((t / 100) % 7) * 25 };
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(probes(win)).toBe(1);
+    const o = (om as unknown as { overlays: Map<number, { rebuiltAt: number; heardAt: number; quietHeard: boolean }> }).overlays.get(1)!;
+    o.rebuiltAt = Date.now(); // inside the rebuild cooldown: a non-firm detection returns without a diagnosis
+    (om as unknown as { onDeaf(o: unknown, why: string, firm: boolean): void }).onDeaf(o, 'test', false);
+    const heardBefore = o.heardAt;
+    om.pointerSeen(1); // the quiet probe's answer
+    expect([o.heardAt, o.quietHeard]).toEqual([heardBefore, true]);
+    vi.advanceTimersByTime(QUIET_PROBE_MS + 50);
+    expect(om.rebuilds).toBe(0);
+    om.destroy();
+  });
+
   it('macOS: no quiet probe in a fresh window\'s first 30 s, so a page still loading after a rebuild never asks for a relaunch', async () => {
     const { om, win, still } = await setup('darwin');
     vi.advanceTimersByTime(QUIET_PROBE_GAP_MS);

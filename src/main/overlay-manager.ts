@@ -1268,8 +1268,6 @@ export class OverlayManager {
   private onDeaf(o: Overlay, why: string, firm = true, quiet = false): void {
     const now = Date.now();
     if (this.destroyed || o.diagnosing) return;
-    // a quiet probe still in flight: from here a pointer-seen answers this diagnosis (heardAt), not the quiet probe
-    o.quietProbing = false;
     const sinceRebuild = now - o.rebuiltAt;
     this.deafDetections++;
     // without firm evidence (no move while the window took the clicks: perhaps only macOS's forwarding was lost) a
@@ -1291,6 +1289,8 @@ export class OverlayManager {
     }
     overlayLog(`display ${o.display.id}: deaf: ${why} (${this.describe(o)})`);
     o.diagnosing = true;
+    // a quiet probe still in flight: from here a pointer-seen answers this diagnosis (heardAt), not the quiet probe
+    o.quietProbing = false;
     const heardBefore = o.heardAt;
     const page = this.pagePing(o);
     const injected = this.injectMove(o);
