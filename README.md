@@ -96,6 +96,9 @@ Fifteen pets, each with its own moves, colours and quirks. Full gallery with eve
 ## On YouTube
 
 - **How to install:** [Get a Free Desktop Pet That Lives on Your Screen](https://youtu.be/wsAYhCMOGQA) (8:41 guide): download and install Perch on Mac, Windows and Linux, then every feature: the menu bar and the Den, the pets, the Gallery, coding-agent watching, a pet from your photo and privacy.
+- [4 Chargers on My Desk. I Bought 1.](https://youtube.com/shorts/l8F0YBzwWUs) (29 s Short): four chargers on the desk and only one was bought, then the penguin drops an animal fact with its source (one of the btw infos): Adélie penguins sometimes steal their neighbours' pebbles.
+- [Blub Is Flat. Honestly, Same.](https://youtube.com/shorts/XnS0Cs7S5AQ) (30 s Short): after a bad review, a bonk on the desktop slime, who squashes flat, says Blub needs a minute, and pops back.
+- [I Pressed "Not Now" Four Times](https://youtube.com/shorts/jRCqsOMwKNA) (29 s Short): the duck offers a stretch (stretch reminders, off by default), each "Not now" makes him wait longer before asking again, and after the fourth it was time to stand up.
 - [3 Notes From a Dragon](https://youtube.com/shorts/bDeCfqnvR9Q) (26 s Short): three notes from a desktop dragon in one day: fully charged, a hot laptop, and at half past five, time to wrap up.
 - [He Leaves Before Every Meeting](https://youtube.com/shorts/s5cHZ0gRR4A) (27 s Short): a desktop frog who leaves the moment the camera turns on (the Shy in meetings setting) and strolls back after the call.
 - [The Slow One on My Team Is Me](https://youtube.com/shorts/M0kCspH0V3w) (30 s Short): Claude Code finishes the ticket and the lyrebird hops up to say it is waiting for you.
