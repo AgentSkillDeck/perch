@@ -81,7 +81,7 @@ describe('classifyCodesign', () => {
 });
 
 describe('Updater.start on macOS', () => {
-  const req = createRequire(import.meta.url);
+  const req = createRequire(__filename);
   const id = req.resolve('electron-updater');
   const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!;
   const realModule = req.cache[id];
