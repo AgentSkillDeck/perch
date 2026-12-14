@@ -323,7 +323,10 @@ was also checked. It had `Contents/Resources/app-update.yml`
 electron-updater inside `app.asar`, and locales pruned to `en`/`en_GB` `.lproj`. electron-builder wrote its own
 `latest-mac.yml` and zip blockmap, and `update-info.mjs mac` produced a byte-identical blockmap and the same sha512
 from that zip. Ad-hoc signed and launched, it logged
-`[perch updates] disabled: This copy of Perch is not signed by its developer…`. The real-release test for beta.1 →
+`[perch updates] disabled: This copy of Perch is not signed by its developer…`. (When `codesign` times out or gives no
+clear answer the log says `signature check timed out…` or `signature check gave no answer…` instead; the updater stays
+off, tries again after 15 s, 1 min and 5 min, then every 30 min, and starts in the same session once the signature is
+confirmed.) The real-release test for beta.1 →
 beta.2 is in `docs/RELEASING.md` ▸ Auto-update.
 
 Not exercised: the Squirrel.Mac install itself (needs a signed build and a real release), NSIS and AppImage installs

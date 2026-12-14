@@ -3,7 +3,8 @@
  * describes the IPC surface; src/shared/updates.ts holds the pure policy and the typed state.
  *
  * - macOS: Squirrel.Mac via electron-updater, signed builds with Perch's Team ID only. Unsigned and dev builds log
- *   one line and stay off.
+ *   one line and stay off. When `codesign` gives no answer (a very busy Mac) the signature is unknown, not unsigned: the
+ *   updater stays off, the check is tried again, and the updater starts in the same session once it succeeds.
  * - Windows: NSIS, unsigned. Linux: the AppImage replaces itself; .deb and anything else only notify (the UI's
  *   "Download" opens the release page).
  * - Steam builds (src/shared/distribution.ts) never load electron-updater: Steam updates them.
@@ -32,6 +33,8 @@ import {
   allowPrereleaseFor,
   autoCheckPlan,
   checkSkipReason,
+  classifyCodesign,
+  CODESIGN_TIMEOUT_MS,
   FIRST_CHECK_DELAY_MS,
   downloadedLogLine,
   friendlyUpdateError,
@@ -41,13 +44,15 @@ import {
   isAllowedUpdateUrl,
   menuUpdateFrom,
   nextCheckDelay,
-  parseCodesignTeam,
   parsePmsetBatt,
   parsePmsetLowPower,
   releasePageUrl,
   roughDuration,
   sanitizeReleaseNotes,
+  SIGNATURE_CHECKING_TEXT,
+  SIGNATURE_RETRY_MS,
   SKIPPED_RETRY_MS,
+  TEAM_UNKNOWN,
   UPDATE_BUBBLE_TEXT,
   updateMessage,
   updateModeFor,
@@ -103,10 +108,18 @@ function macAppBundle(): string | null {
   return i > 0 ? exe.slice(0, i + 4) : null;
 }
 
-async function macTeamId(): Promise<string | null> {
+/** The running app's team id, null when unsigned or ad-hoc, TEAM_UNKNOWN (and why) when codesign gave no answer. */
+function macTeamId(): Promise<{ team: string | null; timedOut: boolean }> {
   const bundle = macAppBundle();
-  if (!bundle) return null;
-  return parseCodesignTeam(await run('/usr/bin/codesign', ['-dv', '--verbose=2', bundle]));
+  if (!bundle) return Promise.resolve({ team: null, timedOut: false });
+  return new Promise((resolve) => {
+    const done = (err: unknown, text: string) => resolve({ team: classifyCodesign(err, text), timedOut: (err as { killed?: boolean } | null)?.killed === true });
+    try {
+      execFile('/usr/bin/codesign', ['-dv', '--verbose=2', bundle], { timeout: CODESIGN_TIMEOUT_MS, maxBuffer: 256 * 1024 }, (err, stdout, stderr) => done(err, `${stdout}${stderr}`));
+    } catch (err) {
+      done(err, ''); // some spawn errors (no memory) throw
+    }
+  });
 }
 
 /** Battery and Low Power Mode, read-only. Unknown values never block a check. */
@@ -165,6 +178,8 @@ export class Updater {
   private timer: NodeJS.Timeout | null = null;
   private bubbleTimer: NodeJS.Timeout | null = null;
   private notifyTimer: NodeJS.Timeout | null = null;
+  private signatureTimer: NodeJS.Timeout | null = null;
+  private stopped = false;
   private checking: Promise<void> | null = null;
   private userAsked = false;
   private testFeed: string | null = null;
@@ -223,7 +238,7 @@ export class Updater {
     return { ...this.state };
   }
 
-  /** Decide the mode, load electron-updater if it can run, and schedule the first check. */
+  /** Open the log, then decide the mode (which starts electron-updater if it can run here). */
   async start(): Promise<void> {
     if (app.isPackaged && !diskLog) {
       try {
@@ -237,20 +252,53 @@ export class Updater {
     this.testFeed = !app.isPackaged && feed ? path.resolve(feed) : null;
     const dist = distribution();
     if (dist.signal) ulog('info', `Steam build (${dist.signal}); electron-updater stays off`);
+    await this.decideMode(dist.distribution === 'steam', 0);
+  }
+
+  /** Decide the mode and start the updater if it may run. An unknown mac signature keeps it off and tries again later. */
+  private async decideMode(steam: boolean, unknownBefore: number): Promise<void> {
+    let macTeam: string | null = null;
+    let timedOut = false;
+    if (process.platform === 'darwin' && app.isPackaged && !steam) {
+      if (unknownBefore === 0) this.set({ disabledReason: SIGNATURE_CHECKING_TEXT });
+      ({ team: macTeam, timedOut } = await macTeamId());
+      if (this.stopped) return;
+    }
     const { mode, reason } = updateModeFor({
-      steam: dist.distribution === 'steam',
+      steam,
       platform: process.platform,
       packaged: app.isPackaged,
       appImage: !!process.env.APPIMAGE,
-      macTeamId: process.platform === 'darwin' && app.isPackaged ? await macTeamId() : null,
+      macTeamId: macTeam,
       testFeed: !!this.testFeed,
     });
     this.mode = mode;
     if (mode === 'disabled') {
-      ulog('info', `disabled: ${reason}`);
       this.set({ status: 'disabled', mode, disabledReason: reason });
+      if (macTeam !== TEAM_UNKNOWN) {
+        ulog('info', `disabled: ${reason}`);
+        return;
+      }
+      const delay = SIGNATURE_RETRY_MS[unknownBefore] ?? SKIPPED_RETRY_MS;
+      // the 30 min tries repeat in silence, so a Mac that never answers doesn't fill the log
+      if (unknownBefore <= SIGNATURE_RETRY_MS.length) {
+        const what = timedOut ? `timed out after ${CODESIGN_TIMEOUT_MS / 1000} s` : 'gave no answer';
+        const next = unknownBefore < SIGNATURE_RETRY_MS.length ? `in ${delay / 1000} s` : `every ${delay / 60_000} min`;
+        ulog('warn', `signature check ${what}; updates stay off, trying again ${next}`);
+      }
+      this.signatureTimer = setTimeout(() => {
+        this.decideMode(steam, unknownBefore + 1).catch((err) => ulog('error', 'could not start:', err));
+      }, delay);
+      this.signatureTimer.unref?.();
       return;
     }
+    if (unknownBefore > 0) ulog('info', `signature confirmed on try ${unknownBefore + 1}; starting the updater`);
+    this.begin(mode);
+  }
+
+  /** Load electron-updater and schedule the first check. Once per session: its autoUpdater is a singleton. */
+  private begin(mode: UpdateMode): void {
+    if (this.updater) return;
     this.guardNetwork();
     // Loaded lazily so dev and unsigned builds never touch it. (require: the package defines its exports with getters,
     // which a dynamic import() of CommonJS does not always see.)
@@ -305,11 +353,13 @@ export class Updater {
   }
 
   stop(): void {
+    this.stopped = true;
     this.auto.stop();
+    if (this.signatureTimer) clearTimeout(this.signatureTimer);
     if (this.timer) clearTimeout(this.timer);
     if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
     if (this.notifyTimer) clearTimeout(this.notifyTimer);
-    this.timer = this.bubbleTimer = this.notifyTimer = null;
+    this.timer = this.bubbleTimer = this.notifyTimer = this.signatureTimer = null;
   }
 
   /** Windows that receive `updates:changed` and may call the updates:* handlers (the Den, the popover). */

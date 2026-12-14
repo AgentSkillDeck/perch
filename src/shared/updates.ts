@@ -338,6 +338,26 @@ export function parseCodesignTeam(text: string): string | null {
   return /^[A-Z0-9]{10}$/.test(m[1]) ? m[1] : null;
 }
 
+/** `ModeInput.macTeamId` when the signature check gave no answer. Not a possible team id, so it never matches one. */
+export const TEAM_UNKNOWN = 'unknown';
+/** Longest wait for `codesign`: it normally answers in under 0.1 s, but a Mac busy at login took over 4 s. */
+export const CODESIGN_TIMEOUT_MS = 20_000;
+/** After an unknown signature, try again after these waits, then every SKIPPED_RETRY_MS until there is an answer. */
+export const SIGNATURE_RETRY_MS = [15_000, 60_000, 5 * 60_000] as const;
+export const SIGNATURE_CHECKING_TEXT = 'Perch is checking its own signature before it looks for updates.';
+export const SIGNATURE_UNKNOWN_TEXT = 'Perch could not finish checking its own signature, so updates are paused. It tries again by itself.';
+
+/**
+ * A `codesign -dv` run → the team id, null for really unsigned or ad-hoc, or TEAM_UNKNOWN when it gave no clear
+ * answer. Output of a failed run (a timeout, a spawn error) never counts, except codesign's own "not signed at all",
+ * which it reports with exit code 1.
+ */
+export function classifyCodesign(err: unknown, text: string): string | null {
+  if (err) return (err as { code?: unknown }).code === 1 && /: code object is not signed at all\s*$/m.test(text) ? null : TEAM_UNKNOWN;
+  if (/^(?:TeamIdentifier=not set|Signature=adhoc)\s*$/m.test(text)) return null;
+  return parseCodesignTeam(text) ?? TEAM_UNKNOWN;
+}
+
 /** `pmset -g batt` → percent and whether it runs on battery. Desktops (no battery line) give percent null. */
 export function parsePmsetBatt(text: string): { onBattery: boolean; percent: number | null } {
   const onBattery = /drawing from 'Battery Power'/.test(text);
@@ -359,7 +379,7 @@ export interface ModeInput {
   packaged: boolean;
   /** process.env.APPIMAGE is set (running from an AppImage). */
   appImage: boolean;
-  /** macOS: the running app's TeamIdentifier (null when unsigned or ad-hoc). */
+  /** macOS: the running app's TeamIdentifier (null when unsigned or ad-hoc, TEAM_UNKNOWN when the check gave no answer). */
   macTeamId: string | null;
   /** The local fake-server test (dev builds only). */
   testFeed: boolean;
@@ -375,6 +395,7 @@ export function updateModeFor(i: ModeInput): { mode: UpdateMode; reason: string 
   if (!i.packaged && !i.testFeed) return { mode: 'disabled', reason: 'Updates are off in development builds.' };
   if (i.platform === 'darwin') {
     if (i.testFeed) return { mode: 'auto', reason: null };
+    if (i.macTeamId === TEAM_UNKNOWN) return { mode: 'disabled', reason: SIGNATURE_UNKNOWN_TEXT };
     if (i.macTeamId !== PERCH_TEAM_ID) return { mode: 'disabled', reason: 'This copy of Perch is not signed by its developer, so it cannot update itself. Download new versions from GitHub.' };
     return { mode: 'auto', reason: null };
   }
