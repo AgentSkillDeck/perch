@@ -37,6 +37,7 @@ export default defineConfig({
         overlay: resolve(__dirname, 'src/renderer/overlay/index.html'),
         settings: resolve(__dirname, 'src/renderer/settings/index.html'),
         popover: resolve(__dirname, 'src/renderer/popover/index.html'),
+        note: resolve(__dirname, 'src/renderer/note/index.html'),
       },
     },
   },

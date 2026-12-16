@@ -15,7 +15,10 @@ const $ = (id: string) => document.getElementById(id)!;
 
 let state: MenuState | null = null;
 const infoOpen = new Set<MenuSectionId>();
-let picker: 'feed' | 'trick' | 'feedAll' | null = null;
+let picker: 'feed' | 'trick' | 'feedAll' | 'note' | null = null;
+/** "Deliver a note": what is typed so far and the paper picked (kept across pushes and closes, cleared on Deliver) */
+let noteDraft = '';
+let notePaper = 'sun';
 /** "+" on the household row: the species row below picks a pet to ADD instead of swapping the focus pet */
 let adding = false;
 let draggingVolume = false;
@@ -223,17 +226,23 @@ function playSection(s: MenuState): HTMLElement[] {
       reveal = 'picker';
       render();
     });
+  if (s.notes)
+    tile(extra, '📝', 'Note', `${s.name} brings a sticky note to your desktop`, () => {
+      picker = picker === 'note' ? null : 'note';
+      reveal = 'picker';
+      render();
+    });
   if (g?.hide) tile(extra, '🙈', 'Hide', `Hide and seek: ${s.name} hides, tap to find`, () => act({ type: 'game', game: 'hide' }));
   if (g?.laser) tile(extra, '🔴', 'Laser', 'Laser dot for the cat: move the pointer, hold still to make it pounce', () => act({ type: 'game', game: 'laser' }));
   if (g?.tug) tile(extra, '🪢', 'Tug', 'Tug of war: press and hold the toy by the dog', () => act({ type: 'game', game: 'tug' }));
 
-  // "Feed all" lives in the extra grid: its picker keeps that grid open
-  const showExtra = moreOpen || picker === 'feedAll';
+  // "Feed all" and "Note" live in the extra grid: their pickers keep that grid open
+  const showExtra = moreOpen || picker === 'feedAll' || picker === 'note';
   const names = [...extra.children].map((t) => (t as HTMLElement).dataset.tile);
   const toggle = disclosure(showExtra ? 'Less' : 'More', showExtra ? '' : String(names.length), showExtra, () => {
     moreOpen = !showExtra;
     setPref(PREF_MORE, moreOpen);
-    if (!moreOpen && picker === 'feedAll') picker = null;
+    if (!moreOpen && (picker === 'feedAll' || picker === 'note')) picker = null;
     reveal = 'more';
     render();
   }, 'more-toggle');
@@ -266,8 +275,84 @@ function playSection(s: MenuState): HTMLElement[] {
     const p = el('div', 'picker');
     for (const t of s.play.tricks) p.append(chip(t.name, false, () => ((picker = null), act({ type: 'trick', id: t.id }))));
     place(p, 'Trick', 'Pick a trick');
+  } else if (picker === 'note' && s.notes) {
+    place(noteForm(s, s.notes), 'Note', `A note from ${s.name}`);
   }
   return out;
+}
+
+/**
+ * "Deliver a note" (src/shared/notes.ts): a few words, a paper colour, Deliver. The pet fetches the note from the edge
+ * of its screen and drops it on the desktop; ✕ on the note puts it away. Never on its own, only from here.
+ */
+function noteForm(s: MenuState, v: NonNullable<MenuState['notes']>): HTMLElement {
+  const p = el('div', 'picker note-form');
+  const form = el('form', 'note-compose');
+  const input = el('textarea', 'note-input');
+  input.rows = 2;
+  input.maxLength = v.maxChars;
+  input.value = noteDraft;
+  input.placeholder = 'Drink some water 💧';
+  input.setAttribute('aria-label', `What should the note say?`);
+  input.spellcheck = false;
+  input.disabled = v.full || v.busy;
+  holdWhileEditing(input);
+  input.addEventListener('input', () => {
+    noteDraft = input.value;
+    send.disabled = input.disabled || !noteDraft.trim();
+  });
+  const papers = el('div', 'note-papers');
+  papers.setAttribute('role', 'radiogroup');
+  papers.setAttribute('aria-label', 'Paper colour');
+  if (!v.colors.some((c) => c.id === notePaper)) notePaper = v.colors[0]?.id ?? 'sun';
+  for (const c of v.colors) {
+    const b = el('button', 'note-paper');
+    b.type = 'button';
+    b.style.background = c.paper;
+    b.title = c.name;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-label', c.name);
+    b.setAttribute('aria-checked', String(c.id === notePaper));
+    b.addEventListener('click', () => {
+      notePaper = c.id;
+      for (const o of papers.children) o.setAttribute('aria-checked', String(o === b));
+    });
+    papers.append(b);
+  }
+  const send = el('button', 'chip primary', 'Deliver');
+  send.type = 'submit';
+  send.disabled = input.disabled || !noteDraft.trim();
+  const deliver = () => {
+    const text = input.value.trim();
+    if (!text || input.disabled) return;
+    noteDraft = '';
+    input.value = '';
+    picker = null;
+    act({ type: 'deliverNote', text, color: notePaper });
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    deliver();
+  });
+  // Enter delivers; Shift+Enter starts a new line
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      deliver();
+    }
+  });
+  const row = el('div', 'note-row');
+  row.append(papers, send);
+  form.append(input, row);
+  const help = v.full
+    ? `${v.max} notes is plenty. Tap ✕ on one first.`
+    : v.busy
+      ? `${s.name} is on the way with the last one.`
+      : v.count
+        ? `${v.count} of ${v.max} on your desktop. Tap ✕ on a note when you're done with it.`
+        : `${s.name} fetches it from the edge of the screen and drops it on your desktop.`;
+  p.append(form, el('p', 'note-help', help));
+  return p;
 }
 
 /** "+" at the household limit: a short inline hint under the row, gone after a few seconds */
@@ -660,7 +745,7 @@ document.addEventListener('pointerup', () => {
 }, true);
 
 /** an input that holds pushes off while it has the keyboard; a held push is drawn once it lets go */
-function holdWhileEditing(input: HTMLInputElement): void {
+function holdWhileEditing(input: HTMLInputElement | HTMLTextAreaElement): void {
   input.addEventListener('focus', () => (editingFocus = true));
   input.addEventListener('blur', () => {
     editingFocus = false;
@@ -1056,7 +1141,7 @@ api.onState((s) => {
 });
 
 // capture harness hook (scripts/capture): open an ⓘ or a picker from outside
-(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | 'feedAll' | null; color?: boolean; look?: boolean; into?: boolean; phrases?: boolean; more?: boolean; adding?: boolean; capHint?: boolean; title?: string }) => void }).__perchMenu = (o) => {
+(window as unknown as { __perchMenu?: (o: { info?: MenuSectionId[]; picker?: 'feed' | 'trick' | 'feedAll' | 'note' | null; color?: boolean; look?: boolean; into?: boolean; phrases?: boolean; more?: boolean; adding?: boolean; capHint?: boolean; title?: string }) => void }).__perchMenu = (o) => {
   if (o.info) for (const id of o.info) infoOpen.add(id);
   if (o.picker !== undefined) picker = o.picker;
   if (o.color !== undefined) colorOpen = o.color;

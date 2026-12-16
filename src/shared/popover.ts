@@ -11,6 +11,7 @@ import type { MenuSectionId } from './menu-sections.js';
 import { MAX_SAVED_COLORS, sanitizeCustomColor, type CustomColor } from './pet-palette.js';
 import { isSupportLink, type SupportCardView, type SupportLink } from './support.js';
 import { clampMinutes, cleanTodoText, focusStatus, TODO_MAX, type FocusView } from './focus.js';
+import { cleanNoteText, DEFAULT_NOTE_COLOR, isNoteColor, type NotesView } from './notes.js';
 
 export const POPOVER_WIDTH = 340;
 export const POPOVER_MIN_HEIGHT = 160;
@@ -257,6 +258,8 @@ export interface MenuState {
   focus?: FocusView;
   /** a talking pet's own block (the lyrebird, the cockatoo: src/shared/voice-profiles.ts): voice copy and learned phrases */
   lyre?: LyreView;
+  /** "Deliver a note" (src/shared/notes.ts): how many are on screen, the cap, the paper colours */
+  notes?: NotesView;
 }
 
 /** The lyrebird's menu block (src/shared/lyrebird). */
@@ -392,7 +395,9 @@ export type MenuAction =
   | { type: 'lyreForget'; index: number }
   | { type: 'lyreSay'; index: number }
   /** "How often" in the Phrases sheet: how often this pet's species says its phrases unprompted */
-  | { type: 'lyreRate'; rate: PhraseRate };
+  | { type: 'lyreRate'; rate: PhraseRate }
+  /** "Deliver a note": the pet fetches a sticky note from the edge of its screen and drops it on the desktop */
+  | { type: 'deliverNote'; text: string; color: string };
 
 export const MENU_ACTION_TYPES = [
   'talk', 'feed', 'trick', 'breathe', 'party', 'bringHere', 'pet', 'color', 'customColor', 'saveColor', 'removeSaved', 'openPrivacy', 'sounds', 'volume', 'shy', 'quiet', 'replies', 'alerts', 'pause',
@@ -402,6 +407,7 @@ export const MENU_ACTION_TYPES = [
   'snap', 'clip', 'meetClip', 'yearCardOpen', 'yearCardDismiss',
   'focusStart', 'focusStop', 'focusTreat', 'todoSet', 'todoToggle', 'todoClear',
   'lyreListen', 'lyreTeach', 'lyreForget', 'lyreSay', 'lyreRate',
+  'deliverNote',
 ] as const satisfies readonly MenuAction['type'][];
 
 /** Den actions: the play subset, the privacy links, the Support pane and captures (no quit, no settings writes). */
@@ -448,6 +454,11 @@ export function parseMenuAction(raw: unknown, allowed: readonly string[] = MENU_
       if (typeof r.text !== 'string') return null;
       const text = r.text.replace(/\s+/g, ' ').trim().slice(0, PHRASE_MAX_CHARS);
       return text ? { type: 'lyreTeach', text } : null;
+    }
+    case 'deliverNote': {
+      // a few short lines; main cleans it again (src/shared/notes.ts)
+      const text = cleanNoteText(r.text);
+      return text ? { type: 'deliverNote', text, color: isNoteColor(r.color) ? r.color : DEFAULT_NOTE_COLOR } : null;
     }
     case 'lyreRate':
       return isPhraseRate(r.rate) ? { type: 'lyreRate', rate: r.rate } : null;

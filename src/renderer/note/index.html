@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'none'; font-src 'self'; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Perch note</title>
+    <link rel="stylesheet" href="./note.css" />
+  </head>
+  <body>
+    <div id="paper" class="paper" role="note" hidden>
+      <span class="tape" aria-hidden="true"></span>
+      <button type="button" id="dismiss" class="x" title="Done with it" aria-label="Done with this note">✕</button>
+      <p id="text" class="text"></p>
+      <p id="from" class="from"></p>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

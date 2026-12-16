@@ -2879,6 +2879,21 @@ export class PetController {
     this.playReaction('doubleTap', now, true);
   }
 
+  /** "Deliver a note": the walking speed the errand is timed by (DIP/s). */
+  walkSpeed(): number {
+    return this.env().walkSpeed;
+  }
+
+  /**
+   * "Deliver a note": the note is down, a small happy hop. Asked for, so it plays in Quiet too, but silently there (and
+   * in quiet hours or with sounds off); never through shy or a pause (the note was put down without the pet then).
+   */
+  noteDelivered(now = Date.now()): void {
+    const s = this.store.get();
+    if (this.shy || s.paused || this.suspended) return;
+    this.playReaction('doubleTap', now, !this.soundsAllowed(now));
+  }
+
   /** A household script step: walk or run to x on this pet's display. */
   goTo(x: number, run: boolean): void {
     if (this.state.mode === 'sleep') this.wake();
