@@ -15,8 +15,8 @@
 
 <p align="center">
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/github/v/release/AgentSkillDeck/perch?label=download&color=f59e0b" alt="Latest release"></a>
-  <a href="https://github.com/AgentSkillDeck/perch/releases/download/v0.1.18/Perch-0.1.18-mac-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple%20silicon%20dmg-111827?logo=apple&logoColor=white" alt="Download for macOS (Apple silicon)"></a>
-  <a href="https://github.com/AgentSkillDeck/perch/releases/download/v0.1.18/Perch-0.1.18-mac-x64.dmg"><img src="https://img.shields.io/badge/macOS-Intel%20dmg-111827?logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
+  <a href="https://github.com/AgentSkillDeck/perch/releases/download/v0.1.19/Perch-0.1.19-mac-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple%20silicon%20dmg-111827?logo=apple&logoColor=white" alt="Download for macOS (Apple silicon)"></a>
+  <a href="https://github.com/AgentSkillDeck/perch/releases/download/v0.1.19/Perch-0.1.19-mac-x64.dmg"><img src="https://img.shields.io/badge/macOS-Intel%20dmg-111827?logo=apple&logoColor=white" alt="Download for macOS (Intel)"></a>
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/Windows-exe-0078d4?logo=windows&logoColor=white" alt="Download for Windows"></a>
   <a href="https://github.com/AgentSkillDeck/perch/releases/latest"><img src="https://img.shields.io/badge/Linux-AppImage%20%7C%20deb-e95420?logo=linux&logoColor=white" alt="Download for Linux"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/AgentSkillDeck/perch?color=4b5563" alt="GPL-3.0 licence"></a>
