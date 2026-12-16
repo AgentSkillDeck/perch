@@ -867,7 +867,7 @@ function main(): void {
         errand: (petId, plan, hooks) => hh.deliverNoteErrand(petId, plan, hooks),
         carry: (v) => hh.carryNote(v),
         cheer: (petId) => hh.pet(petId)?.noteDelivered(),
-        say: (petId, text) => hh.pet(petId)?.say({ text, action: 'think' }),
+        say: (petId, text) => hh.pet(petId)?.say({ text }),
         windows: noteWindows,
         onChange: () => menu?.refresh(),
       });

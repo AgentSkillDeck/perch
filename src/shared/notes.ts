@@ -276,18 +276,25 @@ export interface NoteApi {
 export const CARRIED_NOTE_PX = 26;
 
 export type ErrandStep =
-  | { type: 'goTo'; x: number }
+  | { type: 'goTo'; x: number; run: boolean }
   | { type: 'anim'; anim: string; holdMs: number }
   | { type: 'picked' }
   | { type: 'dropped' };
 
-/** The errand as household script steps: to the edge, a look at the note, pick it up, back, drop it. */
+/**
+ * The errand as household script steps: to the edge, a look at the note, pick it up, back, drop it. Each walk is asked
+ * twice: a line the pet says on the way (its hello, a reaction) holds an anim that ends a scripted walk, and the queue
+ * then moves on; the second ask finishes the walk, and does nothing when the pet already got there.
+ */
 export function errandSteps(plan: { edgeX: number; dropX: number }): ErrandStep[] {
   return [
-    { type: 'goTo', x: plan.edgeX },
+    // off to fetch it at a run, back with it at a walk
+    { type: 'goTo', x: plan.edgeX, run: true },
+    { type: 'goTo', x: plan.edgeX, run: true },
     { type: 'anim', anim: 'stare', holdMs: 700 },
     { type: 'picked' },
-    { type: 'goTo', x: plan.dropX },
+    { type: 'goTo', x: plan.dropX, run: false },
+    { type: 'goTo', x: plan.dropX, run: false },
     { type: 'dropped' },
   ];
 }

@@ -211,9 +211,14 @@ export class NoteKeeper {
     this.write();
   }
 
-  /** On quit: an errand still on its way is put down first, so the note is not lost. */
+  /** On quit: an errand still on its way is saved where it was going (its window opens on the next launch). */
   destroy(): void {
-    if (this.pending) this.land(this.pending.note, null);
+    const p = this.pending;
+    if (p) {
+      if (p.timer !== null) (this.d.clearTimeout ?? clearTimeout)(p.timer as NodeJS.Timeout);
+      this.pending = null;
+      if (this.notes.length < NOTES_MAX) this.notes = [...this.notes, p.note];
+    }
     this.flush();
   }
 

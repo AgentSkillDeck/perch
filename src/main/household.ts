@@ -1297,7 +1297,7 @@ export class Household {
       },
     };
     const steps: Step[] = errandSteps(plan).map((e): Step => {
-      if (e.type === 'goTo') return { type: 'goTo', x: e.x, run: false };
+      if (e.type === 'goTo') return { type: 'goTo', x: e.x, run: e.run };
       if (e.type === 'anim') return { type: 'anim', anim: this.animFor(pc, e.anim), holdMs: e.holdMs };
       return { type: 'call', fn: e.type === 'picked' ? hooks.picked : errand.dropped };
     });

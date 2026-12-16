@@ -392,6 +392,17 @@ describe('NoteKeeper', () => {
     expect(r.calls.move).toHaveLength(1);
   });
 
+  it('keeps a note that was still on its way when Perch quits, without opening a window then', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perch-notes-'));
+    const file = join(dir, 'notes.json');
+    const a = rig({ file });
+    a.k.deliver('mid-errand', 'sun');
+    a.k.destroy();
+    expect(a.calls.open).toHaveLength(0);
+    expect(a.timers).toHaveLength(0);
+    expect(JSON.parse(readFileSync(file, 'utf8')).notes[0].text).toBe('mid-errand');
+  });
+
   it('runs no timer while idle', () => {
     const r = rig({ errand: false });
     r.k.deliver('a', 'sun');
@@ -403,12 +414,15 @@ describe('NoteKeeper', () => {
 import { errandSteps, CARRIED_NOTE_PX } from '../src/shared/notes.js';
 
 describe('the errand script', () => {
-  it('walks to the edge, looks, picks up, walks back and drops: in that order', () => {
+  it('walks to the edge, looks, picks up, walks back and drops: in that order, each walk asked twice (a line on the way ends a scripted walk)', () => {
     const s = errandSteps({ edgeX: 0, dropX: 300 });
-    expect(s.map((x) => x.type)).toEqual(['goTo', 'anim', 'picked', 'goTo', 'dropped']);
-    expect(s[0]).toMatchObject({ x: 0 });
-    expect(s[3]).toMatchObject({ x: 300 });
-    const look = s[1] as { anim: string; holdMs: number };
+    expect(s.map((x) => x.type)).toEqual(['goTo', 'goTo', 'anim', 'picked', 'goTo', 'goTo', 'dropped']);
+    // keen on the way out, careful on the way back with the note
+    expect(s[0]).toMatchObject({ x: 0, run: true });
+    expect(s[1]).toMatchObject({ x: 0, run: true });
+    expect(s[4]).toMatchObject({ x: 300, run: false });
+    expect(s[5]).toMatchObject({ x: 300, run: false });
+    const look = s[2] as { anim: string; holdMs: number };
     expect(look.holdMs).toBeGreaterThan(200);
     expect(look.holdMs).toBeLessThan(2000);
   });

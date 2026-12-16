@@ -34,6 +34,7 @@
 - **Make one like your own pet:** colours from a photo, their ways and the little things they did. Cats come in nine coats (tabby, tortie, tuxedo, calico and more) with a long-hair switch, and you can paint on their own markings: the white sock, the patch over one eye.
 - **Their real birthday and gotcha day:** a party hat, confetti and a happy sound on the day. A pet who has died gets a quiet day instead, with a soft glow and a gentle line.
 - **Feed it** its favourite. No hunger, no sickness, no guilt.
+- **Deliver a note:** type a few words in the menu and your pet fetches a sticky note from the edge of the screen and drops it on your desktop. It stays until you tap its ✕, and only ever comes when you ask.
 - **Focus together** (opt-in): a 25 or 50 minute session where your pet sits quietly beside you, a three-line sticky note, and a treat when you finish. Missing a day never costs you anything.
 - **Knows when your coding agent is done:** Claude Code, Codex, Gemini CLI, Aider and more.
 - **Taps you on the shoulder** when the mic or camera turns on.
