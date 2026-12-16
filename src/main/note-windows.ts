@@ -10,7 +10,7 @@
  *   note:move     note → main   dragged to x, y (window top-left, global DIP); `done` on release
  */
 import { app, BrowserWindow, ipcMain, type BrowserWindowConstructorOptions, type IpcMainEvent } from 'electron';
-import { NOTE_CH, NOTE_H, NOTE_W, noteColor, type DeskNote, type NoteShow } from '../shared/notes.js';
+import { crashReopen, NOTE_CH, NOTE_H, NOTE_W, noteColor, type DeskNote, type NoteShow } from '../shared/notes.js';
 import type { NoteWindows } from './notes.js';
 
 export function noteWindowOptions(o: { preload: string; x: number; y: number; mac: boolean; devTools?: boolean }): BrowserWindowConstructorOptions {
@@ -22,7 +22,8 @@ export function noteWindowOptions(o: { preload: string; x: number; y: number; ma
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
-    hasShadow: false,
+    // the paper fills the window edge to edge (no transparent margin that would take clicks): macOS draws its shadow
+    hasShadow: o.mac,
     focusable: false,
     skipTaskbar: true,
     resizable: false,
@@ -54,6 +55,9 @@ export class NoteWindowSet implements NoteWindows {
   private wins = new Map<string, BrowserWindow>();
   /** shy mode: every note is hidden (and a new one opens hidden) until it ends */
   private hidden = false;
+  /** the notes as last opened or moved (a crashed window is reopened from these) and their recent crashes */
+  private notes = new Map<string, DeskNote>();
+  private crashes = new Map<string, number[]>();
   private readonly onDismiss: (e: IpcMainEvent) => void;
   private readonly onMove: (e: IpcMainEvent, x: unknown, y: unknown, done: unknown) => void;
 
@@ -69,7 +73,10 @@ export class NoteWindowSet implements NoteWindows {
       const nx = Math.round(Math.min(MAX_COORD, Math.max(-MAX_COORD, x)));
       const ny = Math.round(Math.min(MAX_COORD, Math.max(-MAX_COORD, y)));
       win.setBounds({ x: nx, y: ny, width: NOTE_W, height: NOTE_H });
-      if (done === true) this.d.moved(id, nx, ny);
+      if (done !== true) return;
+      const n = this.notes.get(id);
+      if (n) this.notes.set(id, { ...n, x: nx, y: ny });
+      this.d.moved(id, nx, ny);
     };
     ipcMain.on(NOTE_CH.dismiss, this.onDismiss);
     ipcMain.on(NOTE_CH.move, this.onMove);
@@ -91,6 +98,7 @@ export class NoteWindowSet implements NoteWindows {
     // Windows, mixed DPI: set the bounds again once it exists (as the overlay does)
     if (process.platform === 'win32') win.setBounds({ x: Math.round(n.x), y: Math.round(n.y), width: NOTE_W, height: NOTE_H });
     this.wins.set(n.id, win);
+    this.notes.set(n.id, n);
     const c = noteColor(n.color);
     const show: NoteShow = { text: n.text, paper: c.paper, ink: c.ink, from: n.from, fresh };
     win.webContents.once('did-finish-load', () => {
@@ -101,6 +109,18 @@ export class NoteWindowSet implements NoteWindows {
     win.on('closed', () => {
       if (this.wins.get(n.id) === win) this.wins.delete(n.id);
     });
+    // a crashed page would leave an empty window that still takes clicks: destroy it at once and open the note again
+    // from what is saved (a few times a minute at most; after that it stays closed until the next launch)
+    win.webContents.on('render-process-gone', (_e, details) => {
+      if (this.wins.get(n.id) !== win) return;
+      this.wins.delete(n.id);
+      if (!win.isDestroyed()) win.destroy();
+      const note = this.notes.get(n.id);
+      const r = crashReopen(this.crashes.get(n.id) ?? [], Date.now());
+      this.crashes.set(n.id, r.times);
+      console.warn(`[perch] note window gone (${details.reason})${note && r.reopen ? ', reopening' : ''}`);
+      if (note && r.reopen) setTimeout(() => this.notes.has(n.id) && !this.wins.has(n.id) && this.open(note, false), 300);
+    });
     void win.loadFile(this.d.html).catch(() => {
       /* a failed load leaves no window up: the note stays saved */
     });
@@ -109,10 +129,13 @@ export class NoteWindowSet implements NoteWindows {
   close(id: string): void {
     const win = this.wins.get(id);
     this.wins.delete(id);
+    this.notes.delete(id);
+    this.crashes.delete(id);
     if (win && !win.isDestroyed()) win.destroy();
   }
 
   move(n: DeskNote): void {
+    if (this.notes.has(n.id)) this.notes.set(n.id, n);
     const win = this.wins.get(n.id);
     if (win && !win.isDestroyed()) win.setBounds({ x: Math.round(n.x), y: Math.round(n.y), width: NOTE_W, height: NOTE_H });
   }

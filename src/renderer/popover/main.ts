@@ -4,6 +4,7 @@
  */
 import { MENU_SECTIONS, type MenuSectionId } from '../../shared/menu-sections.js';
 import { showStatusChip, type MenuAction, type MenuState } from '../../shared/popover.js';
+import { draftAfterState } from '../../shared/notes.js';
 import { PHRASE_RATES, PHRASE_RATE_LABELS, type PhraseRate } from '../../shared/lyrebird/mimic.js';
 import type { CustomColor } from '../../shared/pet-palette.js';
 import { petMonogram } from '../../shared/monogram.js';
@@ -18,6 +19,8 @@ const infoOpen = new Set<MenuSectionId>();
 let picker: 'feed' | 'trick' | 'feedAll' | 'note' | null = null;
 /** "Deliver a note": what is typed so far and the paper picked (kept across pushes and closes, cleared on Deliver) */
 let noteDraft = '';
+/** what Deliver sent and how many notes there were then: the words stay until main shows the note was taken */
+let noteSent: { text: string; count: number } | null = null;
 let notePaper = 'sun';
 /** "+" on the household row: the species row below picks a pet to ADD instead of swapping the focus pet */
 let adding = false;
@@ -325,9 +328,9 @@ function noteForm(s: MenuState, v: NonNullable<MenuState['notes']>): HTMLElement
   const deliver = () => {
     const text = input.value.trim();
     if (!text || input.disabled) return;
-    noteDraft = '';
-    input.value = '';
-    picker = null;
+    // the words stay in the box until main shows the note was taken (a refusal, busy or full, keeps them)
+    noteDraft = input.value;
+    noteSent = { text, count: v.count };
     act({ type: 'deliverNote', text, color: notePaper });
   };
   form.addEventListener('submit', (e) => {
@@ -1137,6 +1140,11 @@ ro.observe($('root'));
 
 api.onState((s) => {
   state = s;
+  if (noteSent && s.notes) {
+    const d = draftAfterState({ text: noteDraft, sentText: noteSent.text, countAtSend: noteSent.count }, s.notes);
+    noteDraft = d.text;
+    if (d.sentText === null) noteSent = null;
+  }
   render();
 });
 

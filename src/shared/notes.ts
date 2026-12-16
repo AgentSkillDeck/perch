@@ -298,3 +298,30 @@ export function errandSteps(plan: { edgeX: number; dropX: number }): ErrandStep[
     { type: 'dropped' },
   ];
 }
+
+/** The menu's typed note: kept until main shows the note was taken, so a refusal (busy, full) never loses the words. */
+export interface NoteDraft {
+  text: string;
+  /** what Deliver sent, waiting for an answer (null: nothing sent) */
+  sentText: string | null;
+  /** how many notes there were when it was sent */
+  countAtSend: number;
+}
+
+/** A fresh menu state arrived: clear the box if the sent note was taken (on its way, or one more on the desktop). */
+export function draftAfterState(d: NoteDraft, v: { count: number; busy: boolean }): NoteDraft {
+  if (d.sentText === null) return d;
+  if (!v.busy && v.count <= d.countAtSend) return d;
+  // the user may have typed on meanwhile: only the words that were sent are cleared
+  return { text: d.text.trim() === d.sentText.trim() ? '' : d.text, sentText: null, countAtSend: 0 };
+}
+
+/** A note window's renderer crashed: reopen it from the saved note, at most this many times a minute. */
+export const NOTE_CRASH_MAX = 3;
+export const NOTE_CRASH_WINDOW_MS = 60_000;
+
+export function crashReopen(times: readonly number[], now: number): { reopen: boolean; times: number[] } {
+  const recent = times.filter((t) => now - t < NOTE_CRASH_WINDOW_MS);
+  if (recent.length >= NOTE_CRASH_MAX) return { reopen: false, times: recent };
+  return { reopen: true, times: [...recent, now] };
+}

@@ -500,3 +500,74 @@ describe('the note window', () => {
     expect(main).toMatch(/setAlwaysOnTop\(true, 'floating'\)/);
   });
 });
+
+import { draftAfterState, crashReopen, NOTE_CRASH_MAX } from '../src/shared/notes.js';
+
+describe('a note never blocks clicks outside its paper', () => {
+  const ROOT = join(__dirname, '..');
+  const css = readFileSync(join(ROOT, 'src/renderer/note/note.css'), 'utf8');
+  const rule = (sel: string) => {
+    const m = css.match(new RegExp(`(^|\\n)${sel.replace('.', '\\.')} \\{([^}]*)\\}`));
+    return m ? m[2] : '';
+  };
+  it('the paper fills the whole window: no transparent margin, no tilt that leaves corners empty', () => {
+    expect(rule('.paper')).toMatch(/inset: 0;/);
+    expect(rule('.paper')).not.toMatch(/rotate\(/);
+    // the landing wobble stays inside the window too (no translate or tilt past its edges)
+    const land = css.slice(css.indexOf('@keyframes land'), css.indexOf('}\n}', css.indexOf('@keyframes land')));
+    expect(land).not.toMatch(/rotate\(|translate/);
+    expect(land).not.toMatch(/scale\(1\.[0-9]*[1-9]/);
+    // nothing reaches past the paper (the tape used to stick out above it)
+    expect(rule('.tape')).not.toMatch(/top: -/);
+  });
+  it('the shadow comes from the system (macOS), not from a margin in the page', () => {
+    expect(noteWindowOptions({ preload: 'p', x: 0, y: 0, mac: true }).hasShadow).toBe(true);
+    expect(rule('.paper')).not.toMatch(/box-shadow/);
+  });
+});
+
+describe('the typed note survives a refusal', () => {
+  it('stays in the box until main shows it was taken (on its way, or one more on the desktop)', () => {
+    const sent = { text: 'buy milk', sentText: 'buy milk', countAtSend: 1 };
+    // refused (full, busy): nothing changed, the words stay
+    expect(draftAfterState(sent, { count: 1, busy: false })).toEqual(sent);
+    // taken: the errand is on its way
+    expect(draftAfterState(sent, { count: 1, busy: true })).toEqual({ text: '', sentText: null, countAtSend: 0 });
+    // taken and already down (paused: put straight down)
+    expect(draftAfterState(sent, { count: 2, busy: false })).toEqual({ text: '', sentText: null, countAtSend: 0 });
+    // the user typed something new meanwhile: keep the new words
+    expect(draftAfterState({ ...sent, text: 'buy milk and eggs' }, { count: 2, busy: false }).text).toBe('buy milk and eggs');
+    // nothing sent: nothing to do
+    const idle = { text: 'draft', sentText: null, countAtSend: 0 };
+    expect(draftAfterState(idle, { count: 3, busy: true })).toBe(idle);
+  });
+  it('the form no longer clears the words when Deliver is pressed', () => {
+    const src = readFileSync(join(__dirname, '../src/renderer/popover/main.ts'), 'utf8');
+    const deliver = src.slice(src.indexOf('const deliver = () =>'), src.indexOf("form.addEventListener('submit'"));
+    expect(deliver).not.toMatch(/noteDraft = ''/);
+    expect(deliver).not.toMatch(/input\.value = ''/);
+    expect(src).toMatch(/draftAfterState\(/);
+  });
+});
+
+describe('a crashed note comes back', () => {
+  it('is reopened from the saved note, a few times a minute at most', () => {
+    let times: number[] = [];
+    for (let i = 0; i < NOTE_CRASH_MAX; i++) {
+      const r = crashReopen(times, 1000 + i);
+      expect(r.reopen).toBe(true);
+      times = r.times;
+    }
+    expect(crashReopen(times, 2000).reopen).toBe(false);
+    // a minute later it may try again
+    expect(crashReopen(times, 1000 + 61_000).reopen).toBe(true);
+  });
+  it('main destroys the gone window (never an invisible rectangle) and opens it again', () => {
+    const win = readFileSync(join(__dirname, '../src/main/note-windows.ts'), 'utf8');
+    expect(win).toMatch(/'render-process-gone'/);
+    const handler = win.slice(win.indexOf("'render-process-gone'"));
+    expect(handler.slice(0, 600)).toMatch(/destroy\(\)/);
+    expect(handler.slice(0, 600)).toMatch(/crashReopen\(/);
+    expect(handler.slice(0, 600)).toMatch(/this\.open\(/);
+  });
+});
