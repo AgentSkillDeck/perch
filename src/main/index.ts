@@ -1,4 +1,4 @@
-import { app, dialog, globalShortcut, ipcMain, Notification, powerMonitor, protocol, session, shell, systemPreferences } from 'electron';
+import { app, dialog, globalShortcut, ipcMain, Notification, powerMonitor, protocol, screen, session, shell, systemPreferences } from 'electron';
 
 // Linux / Wayland: force XWayland before anything else touches the display.
 // Native Wayland has no always-on-top and no click-through forwarding.
@@ -71,6 +71,8 @@ import { installLogCapture, registerBugReportIpc } from './bug-report.js';
 import { logsDirForProfile } from './logs-dir.js';
 import { smokeSecondsFrom, SMOKE_EXIT } from '../shared/smoke.js';
 import { FocusKeeper } from './focus.js';
+import { NoteKeeper } from './notes.js';
+import { NoteWindowSet } from './note-windows.js';
 import { cheerLine } from '../shared/focus.js';
 
 // A copy started with its own profile (--user-data-dir, a test copy) keeps its logs in that profile, so it never
@@ -129,6 +131,8 @@ function main(): void {
     settingsHtml: path.join(outDir, 'renderer', 'settings', 'index.html'),
     popoverPreload: path.join(outDir, 'preload', 'popover.js'),
     popoverHtml: path.join(outDir, 'renderer', 'popover', 'index.html'),
+    notePreload: path.join(outDir, 'preload', 'note.js'),
+    noteHtml: path.join(outDir, 'renderer', 'note', 'index.html'),
     iconsDir: app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(app.getAppPath(), 'resources', 'icons'),
   };
 
@@ -841,7 +845,46 @@ function main(): void {
       powerMonitor.on('lock-screen', () => focusKeeper.setLocked(true));
       powerMonitor.on('resume', () => focusKeeper.setLocked(false));
       powerMonitor.on('unlock-screen', () => focusKeeper.setLocked(false));
+      // "Deliver a note" (src/main/notes.ts): only on request from the menu; each note is its own small window
+      const noteWindows = new NoteWindowSet({
+        preload: paths.notePreload,
+        html: paths.noteHtml,
+        dismissed: (id) => noteKeeper.dismiss(id),
+        moved: (id, x, y) => noteKeeper.moved(id, x, y),
+      });
+      const noteKeeper = new NoteKeeper({
+        file: DEMO ? undefined : path.join(app.getPath('userData'), 'notes.json'),
+        pet: (id) => {
+          const pc = (id && hh.pet(id)) || leadPet;
+          const st = pc.stateView();
+          const d = screen.getAllDisplays().find((x) => x.id === st.displayId) ?? screen.getDisplayNearestPoint({ x: Math.round(st.x), y: Math.round(st.y) });
+          return { petId: pc.petId, name: pc.petName(), x: st.x, width: pc.dims().width, walkSpeed: pc.walkSpeed(), area: d.workArea, canWalk: !s.get().paused && !pc.isShy() };
+        },
+        workAreas: () => {
+          const primary = screen.getPrimaryDisplay();
+          return [primary, ...screen.getAllDisplays().filter((d) => d.id !== primary.id)].map((d) => d.workArea);
+        },
+        errand: (petId, plan, hooks) => hh.deliverNoteErrand(petId, plan, hooks),
+        carry: (v) => hh.carryNote(v),
+        cheer: (petId) => hh.pet(petId)?.noteDelivered(),
+        say: (petId, text) => hh.pet(petId)?.say({ text }),
+        windows: noteWindows,
+        onChange: () => menu?.refresh(),
+      });
+      noteKeeper.start();
+      // shy mode (a screen share, the camera): the notes are private text, so they hide with the pet
+      leadPet.onShyChange = (on) => noteKeeper.setHidden(on);
+      noteKeeper.setHidden(leadPet.isShy());
+      // a screen unplugged or rearranged: every note comes back onto one
+      screen.on('display-added', () => noteKeeper.displaysChanged());
+      screen.on('display-removed', () => noteKeeper.displaysChanged());
+      screen.on('display-metrics-changed', () => noteKeeper.displaysChanged());
+      app.on('before-quit', () => {
+        noteKeeper.destroy();
+        noteWindows.destroy();
+      });
       menu = installMenu({
+        notes: noteKeeper,
         focus: focusKeeper,
         store: s,
         packs,

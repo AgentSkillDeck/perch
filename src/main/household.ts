@@ -11,6 +11,7 @@
 import { seekerBias } from '../shared/behaviour/temperament.js';
 import { app, screen } from 'electron';
 import type { PlayView, ToyMessage } from '../shared/ipc.js';
+import { CARRIED_NOTE_PX, errandSteps } from '../shared/notes.js';
 import { effectiveBreakReminders, LEAD_PET_ID, MAX_PETS_NOW, type PetInstance, type Settings } from '../shared/settings.js';
 import { defaultBudget, refill, type BudgetState, type Gates } from '../shared/behaviour/budget.js';
 import { defaultActivity, type ActivityState } from '../shared/behaviour/activity.js';
@@ -136,6 +137,10 @@ export class Household {
   private looseToy: Toy | null = null;
   private refresh: RefreshState;
   private lastPlayJson = 'null';
+  /** "Deliver a note": the note a pet carries in its mouth during the errand (src/main/notes.ts) */
+  private carriedNote: { petId: string; color: string } | null = null;
+  /** the errand on its way: if its script is cut short (a grab clears the queue), the note is put down at once */
+  private noteErrand: { petId: string; dropped: () => void } | null = null;
   private lastTouchAt = Date.now();
   private lastTouched: Record<string, number> = {};
   private dragged: string | null = null;
@@ -1054,6 +1059,8 @@ export class Household {
 
     // queued script steps
     if (this.pumpQueues(now)) want = Math.min(want ?? SCRIPT_TICK_MS, SCRIPT_TICK_MS);
+    // a note errand whose script was cut short (the pet was grabbed, another script replaced it): put the note down now
+    if (this.noteErrand && !this.queues.has(this.noteErrand.petId)) this.noteErrand.dropped();
     if (this.visit) want = Math.min(want ?? SCRIPT_TICK_MS, SCRIPT_TICK_MS);
     this.publishPlay();
     if (now % 60_000 < 260) this.persist(now);
@@ -1275,6 +1282,36 @@ export class Household {
   // ---------------------------------------------------------------- games
 
   /** Start a game from the menus (Play section) or a refresh / ladder answer. */
+  /**
+   * "Deliver a note" (src/main/notes.ts): the pet walks to the edge of its screen, picks the note up, walks back and
+   * drops it. False when it can't go (no such pet, paused, hiding): the note is then simply put down.
+   */
+  deliverNoteErrand(petId: string, plan: { edgeX: number; dropX: number }, hooks: { picked(): void; dropped(): void }): boolean {
+    const pc = this.pet(petId);
+    if (!pc || this.deps.store.get().paused || pc.isShy()) return false;
+    const errand = {
+      petId,
+      dropped: () => {
+        if (this.noteErrand === errand) this.noteErrand = null;
+        hooks.dropped();
+      },
+    };
+    const steps: Step[] = errandSteps(plan).map((e): Step => {
+      if (e.type === 'goTo') return { type: 'goTo', x: e.x, run: e.run };
+      if (e.type === 'anim') return { type: 'anim', anim: this.animFor(pc, e.anim), holdMs: e.holdMs };
+      return { type: 'call', fn: e.type === 'picked' ? hooks.picked : errand.dropped };
+    });
+    this.noteErrand = errand;
+    this.enqueue(petId, steps, true);
+    return true;
+  }
+
+  /** The note in a pet's mouth during the errand (null: put away). */
+  carryNote(v: { petId: string; color: string } | null): void {
+    this.carriedNote = v;
+    this.publishPlay();
+  }
+
   startGame(kind: 'fetch' | 'laser' | 'tug' | 'hide', petId?: string): boolean {
     const now = Date.now();
     const pc = (petId && this.pet(petId)) || this.pickPlayer(kind);
@@ -1509,6 +1546,14 @@ export class Household {
     if (g?.kind === 'laser' && this.laserCursor) {
       const pc = this.pet(g.petId);
       view = { toy: null, laser: { x: Math.round(this.laserCursor.x), y: Math.round(this.laserCursor.y), displayId: pc?.stateView().displayId ?? 0 } };
+    }
+    // "Deliver a note": the note in the pet's mouth (the overlay draws it at that pet's real mouth)
+    const cn = this.carriedNote;
+    const carrier = cn ? this.pet(cn.petId) : null;
+    if (cn && carrier) {
+      const st = carrier.stateView();
+      const note = { petId: cn.petId, color: cn.color, displayId: st.displayId, x: Math.round(st.x), size: CARRIED_NOTE_PX };
+      view = { ...(view ?? { toy: null, laser: null }), note };
     }
     const json = JSON.stringify(view);
     if (json === this.lastPlayJson) return;

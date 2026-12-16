@@ -31,6 +31,7 @@ import type { Household } from '../household.js';
 import { buildHomeState, buildMenuState, type StateDeps } from './state.js';
 import type { SupportHandle } from '../support.js';
 import type { FocusKeeper } from '../focus.js';
+import type { NoteKeeper } from '../notes.js';
 
 export const DEN_CH = { act: 'den:act', home: 'den:home' } as const;
 
@@ -62,6 +63,8 @@ export interface MenuDeps {
   share?: Share | null;
   /** Focus with your pet (src/main/focus.ts) */
   focus?: FocusKeeper;
+  /** "Deliver a note" (src/main/notes.ts) */
+  notes?: NoteKeeper;
 }
 
 export interface MenuHandle {
@@ -139,6 +142,7 @@ export function installMenu(d: MenuDeps): MenuHandle {
     yearCard: () => d.share?.yearCardBanner(),
     hookSessions: () => d.hookSessions?.() ?? [],
     focusView: d.focus ? () => d.focus!.view() : undefined,
+    notesView: d.notes ? () => d.notes!.view() : undefined,
   };
   // PERCH_SHOW_POPOVER=1: open (and keep open) at the top-right of the primary work area, for screenshots and probes
   // PERCH_SHOW_POPOVER=once: open once at startup and behave normally (closes on blur)
@@ -350,6 +354,10 @@ export function installMenu(d: MenuDeps): MenuHandle {
         break;
       case 'todoClear':
         d.focus?.clearDone();
+        break;
+      case 'deliverNote':
+        // the menu closes so the errand can be watched; a refusal is said by the pet, and the menu stays
+        if (d.notes?.deliver(a.text, a.color, pet.petId) === 'ok') popover.hide();
         break;
       case 'lyreListen':
         popover.hide();

@@ -102,6 +102,8 @@ export interface PlayView {
   laser: { x: number; y: number; displayId: number } | null;
   /** tug: the pet holding the other end (the overlay draws the rope to its mouth) */
   tugPetId?: string | null;
+  /** "Deliver a note": the sticky note in a pet's mouth (src/shared/notes.ts); `color` is a note colour id, `x` the pet's feet */
+  note?: { petId: string; color: string; displayId: number; x: number; size: number } | null;
 }
 
 /** overlay → main: the user handled the toy (display-local px are converted to global by the overlay). */

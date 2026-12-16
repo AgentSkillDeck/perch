@@ -2,6 +2,7 @@ import type { PetCoat } from '../../shared/coat.js';
 import { DEFAULT_JITTER, SYNTH_JITTER, drawJitter } from '../../shared/sound-jitter.js';
 import { volumeGain } from '../../shared/settings.js';
 import { mouthFrom } from './mouth.js';
+import { noteColor } from '../../shared/notes.js';
 import { SPECIES_CALL, clipFor, splitVoice, voiced } from '../../shared/sound-map.js';
 import { advanceGait, stepGaitShown, strideFor } from '../../shared/gait.js';
 import { shouldReportPointer } from '../../shared/pointer-seen.js';
@@ -232,7 +233,11 @@ toyEl.hidden = true;
 const laserEl = document.createElement('div');
 laserEl.id = 'laser';
 laserEl.hidden = true;
-stage.append(toyEl, laserEl);
+// "Deliver a note": the sticky note in a pet's mouth during the errand (the placed note is its own window)
+const noteEl = document.createElement('div');
+noteEl.id = 'carried-note';
+noteEl.hidden = true;
+stage.append(toyEl, laserEl, noteEl);
 let play: PlayView | null = null;
 let toyDown: { samples: { x: number; y: number; t: number }[] } | null = null;
 const TOY_GLYPH: Record<string, string> = { ball: '', yarn: '🧶', pebble: '', gem: '💎' };
@@ -261,6 +266,7 @@ function applyPlay(v: PlayView | null): void {
     toyEl.style.fontSize = `${Math.round(size * 0.9)}px`;
     toyEl.style.transform = `translate(${(at.x - size / 2).toFixed(1)}px, ${(at.y - size / 2).toFixed(1)}px)`;
   }
+  placeCarriedNote();
   const dot = v?.laser && v.laser.displayId === id ? v.laser : null;
   laserEl.hidden = !dot;
   if (dot) {
@@ -268,6 +274,24 @@ function applyPlay(v: PlayView | null): void {
     laserEl.style.transform = `translate(${(l.x - 5).toFixed(1)}px, ${(l.y - 5).toFixed(1)}px)`;
   }
   scheduleShape();
+}
+
+/** The carried note at its pet's mouth (on every update, and on every lead frame so it never lags the walk). */
+function placeCarriedNote(): void {
+  const note = play?.note && play.note.displayId === init?.displayId ? play.note : null;
+  const at = note ? carrierMouth(note.petId) : null;
+  noteEl.hidden = !at;
+  if (!note || !at) return;
+  const c = noteColor(note.color);
+  if (noteEl.dataset.color !== c.id) {
+    noteEl.dataset.color = c.id;
+    noteEl.style.background = c.paper;
+    noteEl.style.borderTopColor = c.ink;
+  }
+  const s = note.size;
+  noteEl.style.width = noteEl.style.height = `${s}px`;
+  // held by its top corner, hanging a little below the mouth
+  noteEl.style.transform = `translate(${(at.x - s / 2).toFixed(1)}px, ${(at.y - s * 0.2).toFixed(1)}px) rotate(${pet && pet.facing < 0 ? 8 : -8}deg)`;
 }
 
 /** The mouth of the pet carrying the toy, in window px (the lead or a companion on this display). */
@@ -1005,6 +1029,7 @@ function frame3d(dt: number, now: number, draw = true): void {
   drawnX = petRect.x;
   drawnGait = gaitShown;
   applyPetWrap();
+  if (!noteEl.hidden) placeCarriedNote();
   // hover hit test right after the render, while the buffer is still valid: one readPixels per frame at most, and
   // only when the pointer is over the pet box (review M15)
   const lx = lastPointer.x - petRect.x;

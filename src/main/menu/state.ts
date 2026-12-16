@@ -3,6 +3,7 @@
  * to show or is visible, and when the Den's Home pane asks: nothing here runs on a timer.
  */
 import type { MenuUpdate } from '../../shared/updates.js';
+import type { NotesView } from '../../shared/notes.js';
 import { app } from 'electron';
 import { shortenPath, type AgentSession } from '../../shared/agents.js';
 import { agentRows, shortDuration, type HookSession } from '../../shared/agent-hooks.js';
@@ -48,6 +49,8 @@ export interface StateDeps {
   hookSessions?(): HookSession[];
   /** Focus with your pet (src/main/focus.ts): the session, to-dos, treats and streak */
   focusView?(): FocusView;
+  /** "Deliver a note" (src/main/notes.ts) */
+  notesView?(): NotesView;
 }
 
 /** A swatch colour for a preset: the species body colour, else a hue from the id. */
@@ -151,6 +154,7 @@ export function buildMenuState(d: StateDeps, now = Date.now()): MenuState {
     ...householdState(d, pet, s),
     ...yearCardState(d),
     ...(focusV ? { focus: focusV } : {}),
+    ...(d.notesView ? { notes: d.notesView() } : {}),
     ...(lyreV ? { lyre: lyreV } : {}),
   };
 }
