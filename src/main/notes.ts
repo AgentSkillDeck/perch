@@ -55,6 +55,8 @@ export interface NoteWindows {
   close(id: string): void;
   /** put an open note's window where the note now is */
   move(n: DeskNote): void;
+  /** shy mode (screen share, meeting): hide every note, or show them again */
+  setHidden(on: boolean): void;
 }
 
 export interface NoteDeps {
@@ -87,6 +89,7 @@ export class NoteKeeper {
   private notes: DeskNote[];
   private pending: { note: DeskNote; petId: string; timer: unknown } | null = null;
   private saveTimer: unknown = null;
+  private hidden = false;
   private readonly now: () => number;
 
   constructor(private readonly d: NoteDeps) {
@@ -165,6 +168,16 @@ export class NoteKeeper {
       this.d.onChange();
     }
     return 'ok';
+  }
+
+  /**
+   * Shy mode is on (a screen share, the camera): the notes are private text, so they hide too, and come back when it
+   * ends. Notes delivered meanwhile are kept and appear then.
+   */
+  setHidden(on: boolean): void {
+    if (this.hidden === on) return;
+    this.hidden = on;
+    this.d.windows.setHidden(on);
   }
 
   /** The note's ✕. */

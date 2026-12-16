@@ -2346,6 +2346,7 @@ export class PetController {
     this.overlays.clearEffects();
     this.stopLoop();
     this.shy = { reason, homeX: this.state.x };
+    if (this.isLead()) this.onShyChange?.(true);
     this.publish(true);
   }
 
@@ -2358,6 +2359,7 @@ export class PetController {
     if (!this.shy) return;
     const { homeX } = this.shy;
     this.shy = null;
+    if (this.isLead()) this.onShyChange?.(false);
     const d = this.overlays.displays().find((x) => x.id === this.state.displayId);
     const { width } = this.dims();
     if (d) {
@@ -2878,6 +2880,9 @@ export class PetController {
     if (this.shy || s.paused || this.suspended || this.state.mode === 'sleep') return;
     this.playReaction('doubleTap', now, true);
   }
+
+  /** The lead went shy (true) or came back (false): the desk notes hide with it (src/main/notes.ts). */
+  onShyChange?: (shy: boolean) => void;
 
   /** "Deliver a note": the walking speed the errand is timed by (DIP/s). */
   walkSpeed(): number {

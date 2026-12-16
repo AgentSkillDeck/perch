@@ -213,7 +213,7 @@ function rig(opts: { file?: string; pet?: Partial<NotePet> | null; errand?: bool
   let now = 1_000_000;
   const timers: { fn: () => void; at: number; id: number }[] = [];
   let tid = 0;
-  const calls = { open: [] as { id: string; fresh: boolean; x: number; y: number }[], close: [] as string[], move: [] as string[], carry: [] as unknown[], cheer: [] as string[], say: [] as string[], change: 0 };
+  const calls = { open: [] as { id: string; fresh: boolean; x: number; y: number }[], close: [] as string[], move: [] as string[], carry: [] as unknown[], cheer: [] as string[], say: [] as string[], hidden: [] as boolean[], change: 0 };
   let hooks: { picked(): void; dropped(): void } | null = null;
   let plan: { edgeX: number; dropX: number } | null = null;
   const pet: NotePet | null = opts.pet === null ? null : { petId: 'p_aaaaaa', name: 'Pip', x: 400, width: 90, walkSpeed: 100, area, canWalk: true, ...opts.pet };
@@ -236,6 +236,7 @@ function rig(opts: { file?: string; pet?: Partial<NotePet> | null; errand?: bool
       open: (n, fresh) => calls.open.push({ id: n.id, fresh, x: n.x, y: n.y }),
       close: (id) => calls.close.push(id),
       move: (n) => calls.move.push(n.id),
+      setHidden: (on) => calls.hidden.push(on),
     },
     onChange: () => calls.change++,
     setTimeout: (fn, ms) => {
@@ -401,6 +402,28 @@ describe('NoteKeeper', () => {
     expect(a.calls.open).toHaveLength(0);
     expect(a.timers).toHaveLength(0);
     expect(JSON.parse(readFileSync(file, 'utf8')).notes[0].text).toBe('mid-errand');
+  });
+
+  it('hides every note while shy mode is on (screen shares, meetings) and shows them again after', () => {
+    const r = rig({ errand: false });
+    r.k.deliver('private', 'sun');
+    r.k.setHidden(true);
+    r.k.setHidden(true); // no repeat
+    expect(r.calls.hidden).toEqual([true]);
+    expect(r.k.list()).toHaveLength(1); // hidden, not forgotten
+    r.k.setHidden(false);
+    expect(r.calls.hidden).toEqual([true, false]);
+  });
+
+  it('the lead pet reports shy on and off, main wires it to the notes, and a hidden set opens new notes hidden', () => {
+    const pc = readFileSync(join(__dirname, '../src/main/pet-controller.ts'), 'utf8');
+    expect(pc).toMatch(/this\.onShyChange\?\.\(true\)/);
+    expect(pc).toMatch(/this\.onShyChange\?\.\(false\)/);
+    const idx = readFileSync(join(__dirname, '../src/main/index.ts'), 'utf8');
+    expect(idx).toMatch(/onShyChange = \(on\) => noteKeeper\.setHidden\(on\)/);
+    expect(idx).toMatch(/noteKeeper\.setHidden\(leadPet\.isShy\(\)\)/);
+    const win = readFileSync(join(__dirname, '../src/main/note-windows.ts'), 'utf8');
+    expect(win).toMatch(/if \(!this\.hidden\) win\.showInactive\(\)/);
   });
 
   it('runs no timer while idle', () => {

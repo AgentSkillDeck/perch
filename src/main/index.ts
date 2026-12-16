@@ -872,6 +872,9 @@ function main(): void {
         onChange: () => menu?.refresh(),
       });
       noteKeeper.start();
+      // shy mode (a screen share, the camera): the notes are private text, so they hide with the pet
+      leadPet.onShyChange = (on) => noteKeeper.setHidden(on);
+      noteKeeper.setHidden(leadPet.isShy());
       // a screen unplugged or rearranged: every note comes back onto one
       screen.on('display-added', () => noteKeeper.displaysChanged());
       screen.on('display-removed', () => noteKeeper.displaysChanged());

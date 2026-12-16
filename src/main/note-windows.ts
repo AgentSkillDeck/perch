@@ -52,6 +52,8 @@ const MAX_COORD = 100_000;
 
 export class NoteWindowSet implements NoteWindows {
   private wins = new Map<string, BrowserWindow>();
+  /** shy mode: every note is hidden (and a new one opens hidden) until it ends */
+  private hidden = false;
   private readonly onDismiss: (e: IpcMainEvent) => void;
   private readonly onMove: (e: IpcMainEvent, x: unknown, y: unknown, done: unknown) => void;
 
@@ -94,7 +96,7 @@ export class NoteWindowSet implements NoteWindows {
     win.webContents.once('did-finish-load', () => {
       if (win.isDestroyed()) return;
       win.webContents.send(NOTE_CH.show, show);
-      win.showInactive();
+      if (!this.hidden) win.showInactive();
     });
     win.on('closed', () => {
       if (this.wins.get(n.id) === win) this.wins.delete(n.id);
@@ -113,6 +115,15 @@ export class NoteWindowSet implements NoteWindows {
   move(n: DeskNote): void {
     const win = this.wins.get(n.id);
     if (win && !win.isDestroyed()) win.setBounds({ x: Math.round(n.x), y: Math.round(n.y), width: NOTE_W, height: NOTE_H });
+  }
+
+  setHidden(on: boolean): void {
+    this.hidden = on;
+    for (const win of this.wins.values()) {
+      if (win.isDestroyed() || win.webContents.isLoading()) continue;
+      if (on) win.hide();
+      else win.showInactive();
+    }
   }
 
   /** Perch is quitting. */
